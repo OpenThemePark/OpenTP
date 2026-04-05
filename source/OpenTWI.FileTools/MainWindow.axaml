@@ -1,0 +1,144 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OpenTWI.FileTools"
+        x:Class="OpenTWI.FileTools.MainWindow"
+        Title="OpenTWI Asset Browser"
+        Width="1280" Height="1100"
+        MinWidth="700" MinHeight="600"
+        FontSize="12">
+
+  <DockPanel>
+
+    <!-- Toolbar: data path -->
+    <Grid DockPanel.Dock="Top"
+          ColumnDefinitions="Auto,*,Auto"
+          Margin="6,6,6,4">
+      <TextBlock Text="Data:"
+                 VerticalAlignment="Center"
+                 Margin="0,0,6,0"/>
+      <TextBox x:Name="DataPathBox"
+               Grid.Column="1"
+               VerticalAlignment="Center"
+               Watermark="Path to game Data/ folder"/>
+      <Button x:Name="BrowseButton"
+              Grid.Column="2"
+              Content="Browse…"
+              Margin="4,0,0,0"
+              Click="OnBrowseClicked"/>
+    </Grid>
+
+    <!-- Status bar -->
+    <TextBlock x:Name="StatusBar"
+               DockPanel.Dock="Bottom"
+               Text="Ready."
+               Margin="8,3,8,4"
+               FontSize="12"
+               Foreground="Gray"/>
+
+    <!-- Outer vertical split: top (tree+preview) / bottom (thumbnails) -->
+    <Grid RowDefinitions="*,5,320">
+
+      <!-- Row 0: left tree + right preview -->
+      <Grid Grid.Row="0" ColumnDefinitions="300,4,*" MinHeight="320">
+
+        <!-- Left: filter + tree/results -->
+        <DockPanel Grid.Column="0">
+          <TextBox x:Name="FilterBox"
+                   DockPanel.Dock="Top"
+                   Watermark="Filter…"
+                   Margin="0,0,0,3"
+                   TextChanged="OnFilterChanged"/>
+          <ScrollViewer x:Name="TreeScroll"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+            <TreeView x:Name="FileTree"
+                      SelectionChanged="OnTreeSelectionChanged">
+              <TreeView.Styles>
+                <Style Selector="TreeViewItem">
+                  <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                  <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                </Style>
+              </TreeView.Styles>
+              <TreeView.ItemTemplate>
+                <TreeDataTemplate ItemsSource="{Binding Children}">
+                  <TextBlock Text="{Binding DisplayName}"
+                             Foreground="{Binding NodeColor}"
+                             FontFamily="Monospace" FontSize="14"/>
+                </TreeDataTemplate>
+              </TreeView.ItemTemplate>
+            </TreeView>
+          </ScrollViewer>
+          <ListBox x:Name="FilterResults"
+                   IsVisible="False"
+                   SelectionChanged="OnFilterResultSelected"
+                   FontFamily="Monospace"
+                   FontSize="14"/>
+        </DockPanel>
+
+        <!-- Vertical splitter -->
+        <GridSplitter Grid.Column="1"
+                      Width="4"
+                      HorizontalAlignment="Stretch"
+                      Background="#333"/>
+
+        <!-- Right: preview (header + content) -->
+        <Grid Grid.Column="2" RowDefinitions="28,*">
+          <Border Grid.Row="0" Background="#222222">
+            <TextBlock x:Name="PreviewHeader"
+                       FontFamily="Monospace"
+                       FontSize="13"
+                       Foreground="#AAAAAA"
+                       VerticalAlignment="Center"
+                       Margin="10,0,0,0"/>
+          </Border>
+          <ContentControl x:Name="PreviewArea"
+                          Grid.Row="1"
+                          HorizontalContentAlignment="Stretch"
+                          VerticalContentAlignment="Stretch"
+                          Background="#1a1a1a"/>
+        </Grid>
+      </Grid>
+
+      <!-- Row 1: horizontal splitter -->
+      <GridSplitter Grid.Row="1"
+                    Height="5"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Background="#2a2a2a"/>
+
+      <!-- Row 2: asset thumbnail panel -->
+      <DockPanel Grid.Row="2" Background="#111" MinHeight="180">
+
+        <!-- Header bar -->
+        <DockPanel DockPanel.Dock="Top"
+                   Background="#1c1c1c"
+                   Height="28">
+          <TextBlock x:Name="ThumbnailHeader"
+                     Text="Asset Browser"
+                     FontFamily="Monospace"
+                     FontSize="13"
+                     Foreground="#888"
+                     VerticalAlignment="Center"
+                     Margin="10,0,0,0"/>
+          <TextBlock x:Name="ThumbnailCount"
+                     DockPanel.Dock="Right"
+                     FontFamily="Monospace"
+                     FontSize="13"
+                     Foreground="#555"
+                     VerticalAlignment="Center"
+                     Margin="0,0,10,0"/>
+        </DockPanel>
+
+        <!-- Thumbnail scroll area — wraps horizontally, scrolls vertically -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+          <WrapPanel x:Name="ThumbnailPanel"
+                     Orientation="Horizontal"
+                     Margin="4,4,4,4"/>
+        </ScrollViewer>
+
+      </DockPanel>
+
+    </Grid>
+  </DockPanel>
+</Window>

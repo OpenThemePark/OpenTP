@@ -1,0 +1,22 @@
+# Binary game data — read-only, binary, large; use FileTools to browse
+OGData/
+extracted/
+
+# Build artifacts
+**/obj/
+**/bin/
+**/.vs/
+
+# Godot auto-generated files
+*.uid
+*.import
+.godot/
+.mono/
+
+# Lock / backup files
+*.lock~
+OpenTPI.lock
+
+# IDE
+.idea/
+*.user

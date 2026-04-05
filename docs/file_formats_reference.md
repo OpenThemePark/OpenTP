@@ -1,0 +1,162 @@
+# Binary File Format Reference
+
+Detailed binary specs for formats referenced in `CLAUDE.md`. All multi-byte values little-endian.
+
+---
+
+## TPC / FPC Frame Format
+
+Used for peep sprites (TPC) and floor/foreground sprites (FPC). Parsers: `TPCFile.cs`, `FPCFile.cs` (OpenTWI.Files).
+
+```
+[0x00] uint16 cols          — sprite grid columns
+[0x02] uint16 rows          — sprite grid rows
+[0x04] uint32 frame_count
+[0x08] 256×RGBA palette     — 1024 bytes; index 0 = transparent
+[0x408] sequential frames:
+  uint32 data_size
+  uint16 width, uint16 height
+  int16  center_x, int16 center_y  (pivot, usually 128,128)
+  int32  draw_offset_x, int32 draw_offset_y
+  byte[data_size]  — PackBits-compressed palette indices
+
+PackBits decode:
+  n = 128 → no-op (skip)
+  n ≤ 127 → copy next n+1 literal bytes
+  n ≥ 129 → repeat next byte (257-n) times
+```
+
+---
+
+## BF4 Font Format (Bullfrog Font)
+
+Magic: `F4FB` (bytes `46 34 46 42`). 180 files in `fonts.wad`. Parser: `BF4Reader.cs` (not yet implemented).
+
+```
+Header:
+  [0x00] uint32 magic = F4FB
+  [0x04] uint8  max_width       — widest character in pixels
+  [0x05] uint8  max_height      — tallest character in pixels
+  [0x06] uint16 offset_count    — number of font entries
+  [0x08] uint16[offset_count]   — byte offsets to each font entry (from end of offset list)
+
+Font entry (variable length):
+  [+0x00] uint16 character      — Unicode code point
+  [+0x02] uint16 unknown
+  [+0x04] uint32 data_size      — size of pixel data
+  [+0x08] uint32 unknown
+  [+0x0C] uint16 width
+  [+0x0E] uint16 height
+  [+0x10] uint8  offset_x       — render x bearing
+  [+0x11] uint8  offset_y       — render y bearing
+  [+0x12] uint16 outer_width    — advance width (including kerning)
+  [+0x14] byte[data_size]       — pixel data (format TBD — likely indexed or alpha)
+```
+
+---
+
+## RSE Bytecode Format
+
+Magic: `RSSEQ`. Parser: `OpenTWI/VM/` (not yet wired to Godot). See also `docs/uncompile.md` for opcode list.
+
+```
+[0x00]  "RSSEQ" (5 bytes)
+[0x05]  0x0F (constant)
+[0x06]  uint16 version = 1
+[0x08]  uint32 variable_count
+[0x0C]  uint32 stack_size       — #setstack N in source
+[0x10]  uint32 0x32             — compiler version marker (50 decimal)
+[0x14]  uint32 limbo_size       — #setlimbo N in source
+[0x18]  8 zero bytes
+[0x20]  "Pad Pad Pad Pad "      — 16 bytes padding marker
+[0x30]  uint32 instruction_count
+[0x34]  instruction_count × 4-byte words
+[0x34 + count*4]  string table: uint32 length + null-terminated strings
+
+Instruction encoding:
+  bit 31    = opcode present
+  bit 30    = variable-ref follows
+  bits 29/28 = immediate operand size
+  Opcodes 0–209 (210 total); 0–105 documented in OpenTWI/VM/Opcode.cs
+```
+
+### RSSE VM Standard Variable Set
+
+Every ride script must declare these (features are exempt):
+
+| Index | Name | Meaning |
+|-------|------|---------|
+| 0 | VAR_LETMEON | First visitor ID in queue ready to board |
+| 1 | VAR_LETMEOFF | First visitor wanting to exit |
+| 2 | VAR_CAPACITY | Max simultaneous visitors |
+| 3 | VAR_DURATION | Ride duration (DurationUnit) |
+| 4 | VAR_BREAKSTAT | Status: 1=broken, 0=working |
+| 5 | VAR_ONRIDE | Current visitor count on ride |
+| 6 | VAR_RIDECLOSED | 0=open, 1=closed |
+| 7 | VAR_BROKEN | 0=ok, 1=broken |
+| 8 | VAR_WORN | Wear level (0–WorkingLife) |
+| 9 | VAR_RUNNING | 0=stopped, 1=running |
+| 10 | VAR_PAD | Unused padding |
+| 11 | VAR_PARAM | Sideshow outcome: 1=win, 0=lose |
+
+Flags: Sign (negative result), Zero (zero result).
+
+---
+
+## LND Format (Procedural Terrain Texture — Partial)
+
+**Not a tile index map.** Drives the ground colour/blend system via palette + 3-channel image sub-blocks.
+
+```
+[0x00]  byte version = 0x03
+[0x01]  10 parameter bytes (gradient ramp config)
+[0x14]  256×RGBA palette (1024 bytes)
+          → palette entry 1 = grass base colour used by BuildTileFloor() placeholder
+[0x414] 3 channel blocks × 13 image sub-blocks each
+```
+
+Real ground texture requires LND + `proc_tex/control.fsh` (SHPI G231, ~384×344 px). Not yet implemented.
+
+---
+
+## TPWS Save File Format
+
+Save files: `OGData/save/users/2OpenTP/{level}/*.TPWS`
+Also seen: `restart.TPWI` and online/upload-style `.LAYS`.
+
+```
+[0x000–0x624]  header + copyright + park metadata
+[0x625]        "BILZ" (4 bytes)
+[0x629–0x640]  BILZ header (compressed size + metadata)
+[0x641]        zlib stream (78 9C) → ~1.7 MB decompressed
+
+Decompressed layout:
+  - [0x004] uint32 total object count
+  - [0x008] uint32 secondary count / marker (0xE7 in current science samples)
+  - Path graph: 3A 00 delimited groups, 0F/14 XY tile-coord pairs
+  - Variable-length path graph, then object pool:
+      328 bytes per path tile
+      2868+ bytes per complex object (ride, shop, etc.)
+```
+
+Current parser/editor status in this repo:
+- `source/OpenTWI.Files/Formats/Save/TpwsSaveFile.cs` parses `TPWS` / `TPWI` / `LAYS`, scans for `BILZ` instead of assuming a fixed offset, and round-trips the file by recompressing the payload.
+- `scripts/Data/TpwsSaveLoader.cs` now reuses that parser instead of doing hard-coded zlib extraction.
+- FileTools has a structured save preview with editable candidate state fields and a `Save Copy...` action.
+
+Current reverse-engineering notes:
+- The object-pool start is found by scanning forward from the path graph until the first `03 00 00 00` record marker.
+- The first state block immediately after that marker changes between milestone saves and appears to carry high-level park/scenario state.
+- The repo currently exposes three editable heuristic fields from that block:
+  - `+0x08`  `CurrentOperationCandidate` (`uint32`)
+  - `+0x0C` low 16 bits `SharePercentageCandidate`
+  - `+0x0C` high 16 bits `ScenarioPhaseCandidate`
+- These names are intentionally marked as candidates. The values are stable enough to surface and round-trip, but the exact in-game semantics still need confirmation from more saves / decompilation.
+
+Reference saves in `OGData/save/users/2OpenTP/science/`:
+- `EmptyScienceClosed.TPWS` — 8 entrance tiles only
+- `ScienceThreeHorizRoads5wide.TPWS` — + 3 horizontal roads
+- `ScienceThreeRoadsOneCoaster.TPWS` — + one coaster
+- `ScienceFirstChallengeDone.TPWS` — first challenge done
+
+Save modules (fixed-size, order-dependent): `SAD_GAMESYS → SAD_CLOCK → SAD_VANILLA_TIME → SAD_MESSAGE → SAD_AI → SAD_PARTICLES → SAD_SPRITE_SCRIPTS → SAD_RSSE → SAD_RIDESYS → SAD_TRACK → SAD_FLYERS → SAD_COASTERS → SAD_CAMERA → SAD_SOUND → SAD_ADV → SAD_ADV_SCORING → SAD_CHEAT → SAD_UI`

@@ -1,0 +1,580 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+/// <summary>
+/// Loads TPI SAM files into typed data objects using the existing
+/// OpenTPW.SettingsFile / SAMParser infrastructure.
+///
+/// Usage:
+///   var obj  = SamLoader.LoadObject("levels/arabian/rides/carpet/carpet.sam");
+///   var lvl  = SamLoader.LoadLevel("levels/science");
+///   var miss = SamLoader.LoadMission("missions/miss00.sam");
+/// </summary>
+public static class SamLoader
+{
+	// ─────────────────────────────────────────────────────────────────────────
+	// Public entry points
+	// ─────────────────────────────────────────────────────────────────────────
+
+	/// <summary>
+	/// Load a single placeable object SAM (ride, shop, facility, feature,
+	/// obstacle, sideshow, or upgrade) from a VFS path.
+	/// </summary>
+	public static TpiObjectInfo? LoadObject( string vfsPath, string category = "" )
+	{
+		var sf      = ReadSettingsFile( vfsPath );
+		if ( sf == null ) return null;
+		var rawText = ReadRawText( vfsPath ) ?? "";
+		var obj      = ParseObject( sf, category );
+		obj.Shape    = ParseShapeBlock( rawText, "Info.Shape" );
+		obj.Hoarding = ParseShapeBlock( rawText, "Info.Hoarding" );
+		if ( obj.Obstacle != null )
+			obj.Obstacle.AfterShape = ParseShapeBlock( rawText, "Obstacle.AfterShape" );
+		return obj;
+	}
+
+	/// <summary>
+	/// Load all objects from a level subdirectory (e.g. "levels/arabian/rides").
+	/// Each immediate sub-WAD is expected to contain a .sam file with the same
+	/// base name as the directory.
+	/// </summary>
+	public static List<TpiObjectInfo> LoadObjectDirectory( string levelPath,
+		string subDir, string category )
+	{
+		var fs      = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var result  = new List<TpiObjectInfo>();
+		var absDir  = fs.GetAbsolutePath( $"{levelPath}/{subDir}" );
+
+		if ( !Directory.Exists( absDir ) ) return result;
+
+		foreach ( var wadFile in Directory.GetFiles( absDir, "*.wad" ) )
+		{
+			var wadName  = Path.GetFileNameWithoutExtension( wadFile );
+			// Scan common SAM filename conventions: same name as dir, or any .sam
+			foreach ( var candidate in new[] { wadName, wadName.ToLower(), wadName.ToUpper() } )
+			{
+				var samPath = $"{levelPath}/{subDir}/{wadName}/{candidate}.sam";
+				if ( fs.FileExists( samPath ) )
+				{
+					var obj = LoadObject( samPath, category );
+					if ( obj != null ) result.Add( obj );
+					break;
+				}
+			}
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// Load Standard.sam and global.sam for a level folder
+	/// (e.g. "levels/science").
+	/// </summary>
+	public static TpiLevelInfo LoadLevel( string levelVfsPath )
+	{
+		var info = new TpiLevelInfo();
+		var fs   = OpenTPW.Common.GlobalNamespace.FileSystem;
+
+		var globalSam   = ReadSettingsFile( $"{levelVfsPath}/global.sam" );
+		var standardSam = ReadSettingsFile( $"{levelVfsPath}/Standard.sam" );
+
+		if ( globalSam != null )   ParseGlobal( globalSam, info );
+		if ( standardSam != null ) ParseStandard( standardSam, info );
+
+		return info;
+	}
+
+	/// <summary>Load a mission file (e.g. "missions/miss00.sam").</summary>
+	public static TpiMissionInfo? LoadMission( string vfsPath )
+	{
+		var sf = ReadSettingsFile( vfsPath );
+		if ( sf == null ) return null;
+		return ParseMission( sf );
+	}
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// SAM → TpiObjectInfo
+	// ─────────────────────────────────────────────────────────────────────────
+
+	private static TpiObjectInfo ParseObject( OpenTPW.SettingsFile sf, string category )
+	{
+		var obj = new TpiObjectInfo { Category = category };
+
+		obj.Id       = Int( sf, "Info.Id" );
+		obj.Name     = Str( sf, "Info.Name" ).Trim( '"' );
+		obj.IsChoosable        = Bool( sf, "Info.IsChoosable" );
+		obj.HasQueue           = Bool( sf, "Info.HasQueue" );
+		obj.IsObstacle         = Bool( sf, "Info.IsObstacle" );
+		obj.IsOutsideFeature   = Bool( sf, "Info.IsOutsideFeature" );
+		obj.IsSpecial          = Bool( sf, "Info.IsSpecial" );
+		obj.IsPhotoBooth       = Bool( sf, "Info.IsPhotoBooth" );
+		obj.IsUsable           = Bool( sf, "Info.IsUsable" );
+		obj.IsFoodAndDrinkShop = Bool( sf, "Info.IsFoodAndDrinkShop" );
+		obj.DontApplyOffset    = Bool( sf, "Info.DontApplyOffset" );
+		obj.GotoExitMode       = Bool( sf, "Info.GotoExitMode" );
+		obj.RunsContinuously   = Bool( sf, "Info.RunsContinuously" );
+		obj.WhichUiType        = Int( sf, "Info.WhichUIType" );
+		obj.IsCameraPath       = Bool( sf, "Info.IsCameraPath" );
+		obj.GenderSpecific     = Int( sf, "Info.GenderSpecific" );
+		obj.RideTypeStringIndex = Int( sf, "Info.RideTypeStringIndex" );
+		obj.DurationUnit       = Int( sf, "Info.DurationUnit" );
+		obj.PreviewAnimNum     = Int( sf, "Info.PreviewAnimNum" );
+		obj.OverwritePriority  = Int( sf, "Info.OverwritePriority" );
+		obj.MapOffsetX         = Int( sf, "Info.MapOffsetX" );
+		obj.MapOffsetY         = Int( sf, "Info.MapOffsetY" );
+		obj.EngineMapOffsetX   = Int( sf, "Info.EngineMapOffsetOverrideX" );
+		obj.EngineMapOffsetY   = Int( sf, "Info.EngineMapOffsetOverrideY" );
+		obj.FootprintWidth     = Int( sf, "Info.EngineFootprintWidthOverride" );
+		obj.FootprintHeight    = Int( sf, "Info.EngineFootprintHeightOverride" );
+		obj.CreateParticleEffect  = Int( sf, "Info.CreateParticleEffect" );
+		obj.DestroyParticleEffect = Int( sf, "Info.DestroyParticleEffect" );
+		obj.ExpectedPrice   = Int( sf, "Info.ExpectedPrice" );
+		obj.AttractionValue = Int( sf, "Info.AttractionValue" );
+		obj.WorkingLife     = Int( sf, "Info.WorkingLife" );
+
+		obj.ResearchGroup    = Int( sf, "Research.Group" );
+		obj.ResearchType     = Int( sf, "Research.Type" );
+		obj.ResearchCategory = Int( sf, "Research.Category" );
+
+		obj.KidScorePct         = IntDef( sf, "GenerationModifier.KidScorePercentage", 100 );
+		obj.ParentScorePct      = IntDef( sf, "GenerationModifier.ParentScorePercentage", 100 );
+		obj.GrandparentScorePct = IntDef( sf, "GenerationModifier.GrandparentScorePercentage", 100 );
+
+		obj.Weather = ParseWeather( sf );
+		obj.Usage   = ParseUsage( sf );
+		obj.Upgrades = ParseUpgrades( sf );
+
+		var bonuses = new List<int>();
+		for ( int i = 0; ; i++ )
+		{
+			var key = $"Attraction[{i}].NewBonus";
+			if ( !Has( sf,key ) ) break;
+			bonuses.Add( Int( sf, key ) );
+		}
+		obj.AttractionBonus = bonuses.ToArray();
+
+		if ( Bool( sf, "Bumper.WhichTrackType" ) || Has( sf,"Bumper.WhichTrackType" ) )
+			obj.Bumper = ParseBumper( sf );
+
+		var meshes = new List<string>();
+		for ( int i = 0; ; i++ )
+		{
+			var key = $"SupplementalMeshes[{i}].FileName";
+			if ( !Has( sf,key ) ) break;
+			meshes.Add( Str( sf, key ).Trim( '"' ) );
+		}
+		obj.SupplementalMeshes = meshes.ToArray();
+
+		var staff = new List<TpiStaffRequirement>();
+		for ( int i = 0; ; i++ )
+		{
+			var typeKey = $"RStaff[{i}].SType";
+			if ( !Has( sf,typeKey ) ) break;
+			staff.Add( new TpiStaffRequirement
+			{
+				StaffType = Int( sf, typeKey ),
+				Ability   = Int( sf, $"RStaff[{i}].SA" )
+			} );
+		}
+		obj.RequiredStaff = staff.ToArray();
+
+		if ( obj.IsObstacle )
+			obj.Obstacle = ParseObstacle( sf );
+
+		if ( Has( sf,"AddOn.UpgradesId" ) || Has( sf,"AddOn.UpgradeType" ) )
+			obj.Addon = ParseAddon( sf );
+
+		return obj;
+	}
+
+	private static TpiWeatherModifier ParseWeather( OpenTPW.SettingsFile sf ) => new()
+	{
+		RainPercentage     = IntDef( sf, "WeatherModifier.RainPercentage",     100 ),
+		SnowPercentage     = IntDef( sf, "WeatherModifier.SnowPercentage",     100 ),
+		StormPercentage    = IntDef( sf, "WeatherModifier.StormPercentage",    100 ),
+		HeatWavePercentage = IntDef( sf, "WeatherModifier.HeatWavePercentage", 100 ),
+		ClosedDuringRain   = Bool( sf, "WeatherModifier.ClosedDuringRain" ),
+		ClosedDuringSnow   = Bool( sf, "WeatherModifier.ClosedDuringSnow" ),
+	};
+
+	private static TpiUsageInfo ParseUsage( OpenTPW.SettingsFile sf ) => new()
+	{
+		InitPricePerUse   = Int( sf, "UsageInfo.InitPricePerUse" ),
+		InitCostOfGoods   = Int( sf, "UsageInfo.InitCostOfGoods" ),
+		MinCapacity       = Int( sf, "UsageInfo.MinCapacity" ),
+		MaxCapacity       = Int( sf, "UsageInfo.MaxCapacity" ),
+		MinDuration       = Int( sf, "UsageInfo.MinDuration" ),
+		MaxDuration       = Int( sf, "UsageInfo.MaxDuration" ),
+		ExcitementLevel   = Int( sf, "UsageInfo.ExcitementLevel" ),
+		NumSimultAnims    = IntDef( sf, "UsageInfo.NumSimultAnims", 1 ),
+		GoldenTicketCost  = Int( sf, "UsageInfo.GoldenTicketCost" ),
+		EntryCellX = Float( sf, "UsageInfo.EntryCellStandPosX" ),
+		EntryCellY = Float( sf, "UsageInfo.EntryCellStandPosY" ),
+		ExitCellX  = Float( sf, "UsageInfo.ExitCellAppearPosX" ),
+		ExitCellY  = Float( sf, "UsageInfo.ExitCellAppearPosY" ),
+		RideHandlesSprite = Bool( sf, "UsageInfo.RideHandlesSprite" ),
+		RequiresTeleport  = Bool( sf, "UsageInfo.RequiresTeleport" ),
+		IsIndoors         = Bool( sf, "UsageInfo.ISIndoors" ),
+		ConstrainCamera   = Bool( sf, "UsageInfo.ConstrainCamera" ),
+		RequiresWatering  = Bool( sf, "UsageInfo.RequiresWatering" ),
+		SingleInstance    = Bool( sf, "UsageInfo.SingleInstance" ),
+		ThinkingSpace     = Bool( sf, "UsageInfo.ThinkingSpace" ),
+		ChillsYouOut      = Bool( sf, "UsageInfo.ChillsYouOut" ),
+		ProvidesRelief    = Bool( sf, "UsageInfo.ProvidesRelief" ),
+		HoldsLitter       = Bool( sf, "UsageInfo.HoldsLitter" ),
+		ProvidesSecurity  = Bool( sf, "UsageInfo.ProvidesSecurity" ),
+		IsInfoDesk        = Bool( sf, "UsageInfo.IsInfoDesk" ),
+		ShopType          = Int( sf, "UsageInfo.ShopType" ),
+		ThirstEffect      = Int( sf, "UsageInfo.ThirstEffect" ),
+		HungerEffect      = Int( sf, "UsageInfo.HungerEffect" ),
+		VomitEffect       = Int( sf, "UsageInfo.VomitEffect" ),
+		HappinessEffect   = Int( sf, "UsageInfo.HappinessEffect" ),
+		LitterEffect      = Int( sf, "UsageInfo.LitterEffect" ),
+		ToiletEffect      = Int( sf, "UsageInfo.ToiletEffect" ),
+		AppearanceEffect  = Int( sf, "UsageInfo.AppearanceEffect" ),
+		SpecialIngredient = Int( sf, "UsageInfo.SpecialIngredient" ),
+		InitChanceOfLosing = Int( sf, "UsageInfo.InitChanceOfLoosing" ),
+		RipOffOK          = Int( sf, "UsageInfo.RipOffOK" ),
+	};
+
+	private static TpiUpgradeLevel[] ParseUpgrades( OpenTPW.SettingsFile sf )
+	{
+		var levels = new List<TpiUpgradeLevel>();
+		for ( int i = 0; ; i++ )
+		{
+			// At least one of these must be present for the upgrade level to exist
+			if ( !Has( sf,$"Upgrades[{i}].CostOfUpgrade" ) &&
+			     !Has( sf,$"Upgrades[{i}].InitCapacity" ) ) break;
+
+			levels.Add( new TpiUpgradeLevel
+			{
+				CostOfUpgrade         = Int( sf, $"Upgrades[{i}].CostOfUpgrade" ),
+				CostOfResearch        = Int( sf, $"Upgrades[{i}].CostOfResearch" ),
+				InitCapacity          = Int( sf, $"Upgrades[{i}].InitCapacity" ),
+				RedLineCapacity       = Int( sf, $"Upgrades[{i}].RedLineCapacity" ),
+				QueueWaitTimeConstant = Int( sf, $"Upgrades[{i}].QueueWaitTimeConstant" ),
+				WearRate              = Int( sf, $"Upgrades[{i}].WearRate" ),
+				RunningCost           = Int( sf, $"Upgrades[{i}].RunningCost" ),
+				InitDuration          = Int( sf, $"Upgrades[{i}].InitDuration" ),
+				RedLineDuration       = Int( sf, $"Upgrades[{i}].RedLineDuration" ),
+			} );
+		}
+		return levels.ToArray();
+	}
+
+	private static TpiBumperInfo ParseBumper( OpenTPW.SettingsFile sf ) => new()
+	{
+		WhichTrackType = Int( sf, "Bumper.WhichTrackType" ),
+		BumperType     = Int( sf, "Bumper.BumperType" ),
+		NorthXAdjust   = Int( sf, "Bumper.NorthXAdjust" ),
+		NorthYAdjust   = Int( sf, "Bumper.NorthYAdjust" ),
+		EastXAdjust    = Int( sf, "Bumper.EastXAdjust" ),
+		EastYAdjust    = Int( sf, "Bumper.EastYAdjust" ),
+		SouthXAdjust   = Int( sf, "Bumper.SouthXAdjust" ),
+		SouthYAdjust   = Int( sf, "Bumper.SouthYAdjust" ),
+		WestXAdjust    = Int( sf, "Bumper.WestXAdjust" ),
+		WestYAdjust    = Int( sf, "Bumper.WestYAdjust" ),
+	};
+
+	private static TpiObstacleData ParseObstacle( OpenTPW.SettingsFile sf ) => new()
+	{
+		ShapeOffsetX   = Int( sf, "Obstacle.ShapeOffsetX" ),
+		ShapeOffsetY   = Int( sf, "Obstacle.ShapeOffsetY" ),
+		EntranceX      = Int( sf, "Obstacle.EntranceX" ),
+		EntranceY      = Int( sf, "Obstacle.EntranceY" ),
+		DeleteAfterUse = Bool( sf, "Obstacle.DeleteAfterUse" ),
+	};
+
+	private static TpiAddonInfo ParseAddon( OpenTPW.SettingsFile sf ) => new()
+	{
+		UpgradesId      = Int( sf, "AddOn.UpgradesId" ),
+		UpgradesAnyRide = Bool( sf, "AddOn.UpgradesAnyRide" ),
+		UpgradeType     = Int( sf, "AddOn.UpgradeType" ),
+		UpgradeDistance = Int( sf, "AddOn.UpgradeDistance" ),
+	};
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// SAM → TpiLevelInfo
+	// ─────────────────────────────────────────────────────────────────────────
+
+	private static void ParseGlobal( OpenTPW.SettingsFile sf, TpiLevelInfo info )
+	{
+		info.CanEarnTickets    = Bool( sf, "Tickets.CanEarnTicketsInTheme" );
+		info.CanSpendTickets   = Bool( sf, "Tickets.CanSpendTicketsInTheme" );
+		info.AvailableFromStart = Bool( sf, "ParkInfo.AvailableFromStart" );
+		info.GateObjectId      = Int( sf, "ParkName.GateObjectId" );
+	}
+
+	private static void ParseStandard( OpenTPW.SettingsFile sf, TpiLevelInfo info )
+	{
+		info.HeightfieldXStart = Int( sf, "MapInfo.HeightfieldXStart" );
+		info.HeightfieldYStart = Int( sf, "MapInfo.HeightfieldYStart" );
+		info.HeightfieldWidth  = Int( sf, "MapInfo.HeightfieldWidth" );
+		info.HeightfieldHeight = Int( sf, "MapInfo.HeightfieldHeight" );
+		info.FixedItemOriginX  = Int( sf, "MapInfo.FixedItemOriginX" );
+		info.FixedItemOriginY  = Int( sf, "MapInfo.FixedItemOriginY" );
+
+		info.AvgGradeHandymen     = IntDef( sf, "StaffPoolInfo.AvgGradeOfHandymen",     2 );
+		info.AvgGradeMechanics    = IntDef( sf, "StaffPoolInfo.AvgGradeOfMechanics",    2 );
+		info.AvgGradeEntertainers = IntDef( sf, "StaffPoolInfo.AvgGradeOfEntertainers", 2 );
+		info.AvgGradeGuards       = IntDef( sf, "StaffPoolInfo.AvgGradeOfGuards",       2 );
+		info.AvgGradeResearchers  = IntDef( sf, "StaffPoolInfo.AvgGradeOfResearchers",  2 );
+
+		var fi = new TpiFixedItemLayout
+		{
+			BusStopAX = Int( sf, "FixedItemInfo.BusStopAPosX" ),
+			BusStopAY = Int( sf, "FixedItemInfo.BusStopAPosY" ),
+			BusStopBX = Int( sf, "FixedItemInfo.BusStopBPosX" ),
+			BusStopBY = Int( sf, "FixedItemInfo.BusStopBPosY" ),
+			BusStopCX = Int( sf, "FixedItemInfo.BusStopCPosX" ),
+			BusStopCY = Int( sf, "FixedItemInfo.BusStopCPosY" ),
+			CrossingBSSideAX  = Int( sf, "FixedItemInfo.CrossingBSSideAPosX" ),
+			CrossingBSSideAY  = Int( sf, "FixedItemInfo.CrossingBSSideAPosY" ),
+			CrossingBSSideBX  = Int( sf, "FixedItemInfo.CrossingBSSideBPosX" ),
+			CrossingBSSideBY  = Int( sf, "FixedItemInfo.CrossingBSSideBPosY" ),
+			CrossingParkSideAX = Int( sf, "FixedItemInfo.CrossingParkSideAPosX" ),
+			CrossingParkSideAY = Int( sf, "FixedItemInfo.CrossingParkSideAPosY" ),
+			CrossingParkSideBX = Int( sf, "FixedItemInfo.CrossingParkSideBPosX" ),
+			CrossingParkSideBY = Int( sf, "FixedItemInfo.CrossingParkSideBPosY" ),
+			EntranceAX = Int( sf, "FixedItemInfo.EntranceAPosX" ),
+			EntranceAY = Int( sf, "FixedItemInfo.EntranceAPosY" ),
+			EntranceBX = Int( sf, "FixedItemInfo.EntranceBPosX" ),
+			EntranceBY = Int( sf, "FixedItemInfo.EntranceBPosY" ),
+			StrikeAreaStartX = Int( sf, "FixedItemInfo.StrikeAreaStartX" ),
+			StrikeAreaStartY = Int( sf, "FixedItemInfo.StrikeAreaStartY" ),
+			StrikeAreaSizeX  = Int( sf, "FixedItemInfo.StrikeAreaSizeX" ),
+			StrikeAreaSizeY  = Int( sf, "FixedItemInfo.StrikeAreaSizeY" ),
+		};
+		info.FixedItems = fi;
+
+		int numBooths = Int( sf, "FixedItemInfo.NumTicketBooths" );
+		var booths = new List<TpiTicketBooth>();
+		for ( int i = 0; i < numBooths; i++ )
+		{
+			if ( !Has( sf,$"TicketBooth[{i}].PosX" ) ) break;
+			booths.Add( new TpiTicketBooth
+			{
+				PosX  = Int( sf, $"TicketBooth[{i}].PosX" ),
+				PosY  = Int( sf, $"TicketBooth[{i}].PosY" ),
+				Angle = Int( sf, $"TicketBooth[{i}].Angle" ),
+			} );
+		}
+		info.TicketBooths = booths.ToArray();
+
+		var seasons = new TpiSeasonWeather[4];
+		for ( int i = 0; i < 4; i++ )
+		{
+			seasons[i] = new TpiSeasonWeather
+			{
+				HeatwavePct = Int( sf, $"Seasons[{i}].PercentageChanceForHeatwave" ),
+				RainPct     = Int( sf, $"Seasons[{i}].PercentageChanceForRain" ),
+				StormPct    = Int( sf, $"Seasons[{i}].PercentageChanceForStorm" ),
+				SnowPct     = Int( sf, $"Seasons[{i}].PercentageChanceForSnow" ),
+			};
+		}
+		info.Seasons = seasons;
+
+		info.FogColour                  = Int( sf, "ThemeEngine.FogColour" );
+		info.AmbientLightLevel          = UInt( sf, "ThemeEngine.AmbientLightLevel" );
+		info.DirectionalLightLevel      = UInt( sf, "ThemeEngine.DirectionalLightLevel" );
+		info.ProceduralTexturingXOffset = Int( sf, "ThemeEngine.ProceduralTexturingXOffset" );
+		info.ProceduralTexturingYOffset = Int( sf, "ThemeEngine.ProceduralTexturingYOffset" );
+		info.LightNormalX = Float( sf, "LightNormal.X" );
+		info.LightNormalY = Float( sf, "LightNormal.Y" );
+		info.LightNormalZ = Float( sf, "LightNormal.Z" );
+		info.WaterStartX  = Float( sf, "WaterStartPos.X" );
+		info.WaterStartY  = Float( sf, "WaterStartPos.Y" );
+		info.WaterStartZ  = Float( sf, "WaterStartPos.Z" );
+
+		var costumes = new List<TpiAdvisorCostume>();
+		for ( int i = 0; ; i++ )
+		{
+			if ( !Has( sf,$"ThemeAdvisorCostumes[{i}].AddOns" ) &&
+			     !Has( sf,$"ThemeAdvisorCostumes[{i}].SubOffs" ) ) break;
+			costumes.Add( new TpiAdvisorCostume
+			{
+				AddOns = Int( sf, $"ThemeAdvisorCostumes[{i}].AddOns" ),
+				SubOffs = Int( sf, $"ThemeAdvisorCostumes[{i}].SubOffs" ),
+			} );
+		}
+		info.AdvisorCostumes = costumes.ToArray();
+
+		var challenges = new List<int>();
+		for ( int i = 0; ; i++ )
+		{
+			var key = $"ChallengesInThisLevel[{i}].ChallengeType";
+			if ( !Has( sf,key ) ) break;
+			challenges.Add( Int( sf, key ) );
+		}
+		info.ChallengeTypes = challenges.ToArray();
+
+		var loans = new List<TpiLoanInfo>();
+		// Loans are sparse (indices 1,3,4,6…) so scan all pairs
+		foreach ( var pair in sf.Entries )
+		{
+			if ( pair.Key.StartsWith( "LoanInfo[", StringComparison.OrdinalIgnoreCase ) &&
+			     pair.Key.EndsWith( "].Lendername", StringComparison.OrdinalIgnoreCase ) )
+			{
+				var idxStr = pair.Key.Substring( 9, pair.Key.IndexOf( ']' ) - 9 );
+				if ( int.TryParse( idxStr, out int idx ) &&
+				     int.TryParse( pair.Value, out int name ) )
+					loans.Add( new TpiLoanInfo { Index = idx, LenderName = name } );
+			}
+		}
+		info.Loans = loans.ToArray();
+	}
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// SAM → TpiMissionInfo
+	// ─────────────────────────────────────────────────────────────────────────
+
+	private static TpiMissionInfo ParseMission( OpenTPW.SettingsFile sf )
+	{
+		var m = new TpiMissionInfo
+		{
+			Number               = Int( sf, "Info.Number" ),
+			NoResearch           = Bool( sf, "Info.NoResearch" ),
+			TechLevelNewMaxGroup = Int( sf, "TechLevel.NewMaxGroup" ),
+			TechLevelTheme       = Int( sf, "TechLevel.Theme" ),
+			ObstacleOpenedId     = Int( sf, "Completion.ObstacleOpened" ),
+			LoadNewHoardings     = Bool( sf, "Completion.LoadNewHoardings" ),
+			EndingTheme          = Int( sf, "Completion.EndingTheme" ),
+			EndOfGame            = Bool( sf, "Completion.EndOfGame" ),
+		};
+
+		var stats = new List<TpiExitStatistic>();
+		for ( int i = 0; ; i++ )
+		{
+			if ( !Has( sf,$"ExitStatistic[{i}].Type" ) ) break;
+			stats.Add( new TpiExitStatistic
+			{
+				Type        = Int( sf, $"ExitStatistic[{i}].Type" ),
+				InTheme     = Int( sf, $"ExitStatistic[{i}].InTheme" ),
+				TargetValue = Int( sf, $"ExitStatistic[{i}].TargetValue" ),
+				TargetTime  = Int( sf, $"ExitStatistic[{i}].TargetTime" ),
+			} );
+		}
+		m.ExitStatistics = stats.ToArray();
+
+		if ( Has( sf,"Obstacle.Type" ) )
+		{
+			var obstStaff = new List<TpiObstacleStaff>();
+			for ( int i = 0; ; i++ )
+			{
+				if ( !Has( sf,$"ObstacleStaff[{i}].Ability" ) ) break;
+				obstStaff.Add( new TpiObstacleStaff
+				{
+					Ability   = Int( sf, $"ObstacleStaff[{i}].Ability" ),
+					StaffType = Int( sf, $"ObstacleStaff[{i}].StaffType" ),
+					Number    = Int( sf, $"ObstacleStaff[{i}].Number" ),
+				} );
+			}
+			m.BlockingObstacle = new TpiMissionObstacle
+			{
+				Type           = Int( sf, "Obstacle.Type" ),
+				InTheme        = Int( sf, "Obstacle.InTheme" ),
+				ResearchEffort = Int( sf, "Obstacle.ResearchEffort" ),
+				GoldenTickets  = Int( sf, "Obstacle.GoldenTickets" ),
+				Staff          = obstStaff.ToArray(),
+			};
+		}
+
+		for ( int i = 0; ; i++ )
+		{
+			if ( !Has( sf,$"BoundaryClicks[{i}].X" ) ) break;
+			int x = Int( sf, $"BoundaryClicks[{i}].X" );
+			int y = Int( sf, $"BoundaryClicks[{i}].Y" );
+			if ( x == 512 && y == 512 ) break; // sentinel
+			m.BoundaryClicks.Add( (x, y) );
+		}
+
+		return m;
+	}
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// Helpers
+	// ─────────────────────────────────────────────────────────────────────────
+
+	private static OpenTPW.SettingsFile? ReadSettingsFile( string vfsPath )
+	{
+		var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+		if ( !fs.FileExists( vfsPath ) ) return null;
+		try
+		{
+			var stream = fs.OpenRead( vfsPath );
+			return new OpenTPW.SettingsFile( stream );
+		}
+		catch { return null; }
+	}
+
+	private static string? ReadRawText( string vfsPath )
+	{
+		var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+		if ( !fs.FileExists( vfsPath ) ) return null;
+		try { return fs.ReadAllText( vfsPath ); }
+		catch { return null; }
+	}
+
+	/// <summary>
+	/// Extract the multi-line block between the first pair of "---" delimiters
+	/// that immediately follows the given key line in raw SAM text.
+	/// Returns the raw block content (with newlines) suitable for PlacementValidator.ParseShape().
+	/// </summary>
+	private static string ParseShapeBlock( string rawText, string key )
+	{
+		// Find the key line
+		int keyIdx = rawText.IndexOf( "\n" + key, System.StringComparison.Ordinal );
+		if ( keyIdx < 0 )
+			keyIdx = rawText.IndexOf( key, System.StringComparison.Ordinal );
+		if ( keyIdx < 0 ) return "";
+
+		// Find the opening "---"
+		int open = rawText.IndexOf( "\n---", keyIdx, System.StringComparison.Ordinal );
+		if ( open < 0 ) return "";
+
+		// Find the closing "---"
+		int close = rawText.IndexOf( "\n---", open + 4, System.StringComparison.Ordinal );
+		if ( close < 0 ) return "";
+
+		// Return just the interior lines (no delimiters) in a format ParseShape expects
+		var interior = rawText.Substring( open + 1, close - open );
+		return interior; // starts with "---\n...\n---" — ParseShape handles the delimiters
+	}
+
+	private static string Str( OpenTPW.SettingsFile sf, string key )
+		=> sf[key] ?? "";
+
+	private static int Int( OpenTPW.SettingsFile sf, string key )
+	{
+		var v = sf[key];
+		return v != null && int.TryParse( v, out int n ) ? n : 0;
+	}
+
+	private static uint UInt( OpenTPW.SettingsFile sf, string key )
+	{
+		var v = sf[key];
+		return v != null && uint.TryParse( v, out uint n ) ? n : 0u;
+	}
+
+	private static int IntDef( OpenTPW.SettingsFile sf, string key, int defaultValue )
+	{
+		var v = sf[key];
+		return v != null && int.TryParse( v, out int n ) ? n : defaultValue;
+	}
+
+	private static float Float( OpenTPW.SettingsFile sf, string key )
+	{
+		var v = sf[key];
+		return v != null && float.TryParse( v,
+			System.Globalization.NumberStyles.Float,
+			System.Globalization.CultureInfo.InvariantCulture, out float f ) ? f : 0f;
+	}
+
+	private static bool Bool( OpenTPW.SettingsFile sf, string key )
+		=> Int( sf, key ) != 0;
+
+	/// <summary>Returns true if the key exists in the settings file.</summary>
+	private static bool Has( OpenTPW.SettingsFile sf, string key )
+		=> sf[key] != null;
+}

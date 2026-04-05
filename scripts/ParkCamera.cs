@@ -1,0 +1,343 @@
+using Godot;
+
+/// <summary>
+/// Two modes:
+///
+///   Park (default) — top-down isometric view.
+///     Scroll / Arrow Up-Down : zoom in / out
+///     WASD                   : pan (speed scales with zoom)
+///     Edge scroll            : pan when cursor within EdgeZonePx of screen border
+///     Q / E                  : continuous orbit-rotate (deg/s)
+///     Arrow Left / Right     : snap-rotate 90° (animated)
+///     RMB drag               : grab-and-drag pan
+///
+///   Free (press C) — free-fly, mouse captured.
+///     WASD / Q / E : translate    Mouse : look    Scroll : speed
+///
+/// </summary>
+public partial class ParkCamera : Camera3D
+{
+	// ── Exports ───────────────────────────────────────────────────────────────
+
+	[Export] public float ZoomSensitivity   { get; set; } = 0.5f;
+	[Export] public float ArrowZoomStep     { get; set; } = 1.0f;
+	[Export] public float RotateSpeedDeg    { get; set; } = 90f;  // deg/s while Q/E held
+	[Export] public float EdgeZonePx        { get; set; } = 20f;  // pixels from screen edge
+	[Export] public float EdgeScrollSpeed   { get; set; } = 0.25f; // fraction of WASD speed
+
+	// ── Park cam constants ────────────────────────────────────────────────────
+
+	private const float ZoomMin    = 1f;
+	private const float ZoomMax    = 10f;
+	private const float HeightMin  = 40f;
+	private const float HeightMax  = 160f;
+	private const float PitchClose = -40f;   // degrees below horizontal (zoomed in)
+	private const float PitchFar   = -90f;   // degrees below horizontal (zoomed out / top-down)
+
+	// ── Park cam state ────────────────────────────────────────────────────────
+
+	private float   _zoom        = 5f;
+	private float   _smoothZoom  = 5f;
+	private float   _orbitYaw    = 0f;   // current target yaw (radians)
+	private float   _smoothYaw   = 0f;
+	private Vector3 _target      = Vector3.Zero;
+	private Vector3 _smoothTarget;
+	private bool    _panning;
+
+	// Park XZ bounds
+	private bool    _hasBounds;
+	private Vector2 _boundsMin;
+	private Vector2 _boundsMax;
+
+	// ── Free cam state ────────────────────────────────────────────────────────
+
+	private bool  _freeCam;
+	private float _freePitch;
+	private float _freeYaw;
+	private float _freeMoveSpeed = 40f;
+
+	// Fog state cached at startup so we can restore it when leaving free cam
+	private bool _fogWasEnabled = false;
+
+	// ─────────────────────────────────────────────────────────────────────────
+
+	public void SetParkBounds( Rect2 bounds, Vector2 entrance )
+	{
+		_hasBounds = true;
+		_boundsMin = bounds.Position;
+		_boundsMax = bounds.End;
+
+		_target = entrance.X >= 0f
+			? new Vector3( entrance.X, 0f, entrance.Y )
+			: new Vector3( ( _boundsMin.X + _boundsMax.X ) * 0.5f, 0f,
+						   ( _boundsMin.Y + _boundsMax.Y ) * 0.5f );
+
+		_smoothTarget = _target;
+		ApplyParkTransform();
+	}
+
+	/// <summary>Smoothly pan the camera to look at <paramref name="worldPos"/>.</summary>
+	public void FocusOn( Vector3 worldPos )
+	{
+		_target = new Vector3( worldPos.X, 0f, worldPos.Z );
+		// Also zoom in a bit if currently very far out
+		if ( _zoom > 6f ) _zoom = 6f;
+	}
+
+	private void ClampTarget()
+	{
+		if ( !_hasBounds ) return;
+		_target.X = Mathf.Clamp( _target.X, _boundsMin.X, _boundsMax.X );
+		_target.Z = Mathf.Clamp( _target.Z, _boundsMin.Y, _boundsMax.Y );
+	}
+
+	public override void _Ready()
+	{
+		_smoothTarget = _target;
+		_smoothZoom   = _zoom;
+		ApplyParkTransform();
+
+		var env = GetParent().GetNodeOrNull<WorldEnvironment>( "WorldEnvironment" )?.Environment;
+		if ( env != null )
+			_fogWasEnabled = env.FogEnabled;
+			env.FogEnabled = false;
+	}
+
+	public override void _Input( InputEvent ev )
+	{
+		// ── C: toggle mode ────────────────────────────────────────────────────
+		if ( ev is InputEventKey key && key.Pressed && !key.Echo )
+		{
+			if ( key.Keycode == Key.C )
+			{
+				_freeCam = !_freeCam;
+				var env = GetParent().GetNodeOrNull<WorldEnvironment>( "WorldEnvironment" )?.Environment;
+				if ( _freeCam )
+				{
+					_freeYaw = Rotation.Y; _freePitch = Rotation.X;
+					_panning = false;
+					Input.MouseMode = Input.MouseModeEnum.Captured;
+					if ( env != null ) env.FogEnabled = _fogWasEnabled;
+				}
+				else
+				{
+					Input.MouseMode = Input.MouseModeEnum.Visible;
+					if ( env != null ) env.FogEnabled = false;
+				}
+				return;
+			}
+
+			if ( !_freeCam )
+			{
+				// Arrow Left / Right: snap-rotate 90°
+				if ( key.Keycode == Key.Left )
+				{
+					_orbitYaw = SnapYaw( _orbitYaw ) + Mathf.Pi / 2f;
+					return;
+				}
+				if ( key.Keycode == Key.Right )
+				{
+					_orbitYaw = SnapYaw( _orbitYaw ) - Mathf.Pi / 2f;
+					return;
+				}
+				// Arrow Up / Down: zoom
+				if ( key.Keycode == Key.Up )
+				{
+					_zoom = Mathf.Clamp( _zoom - ArrowZoomStep, ZoomMin, ZoomMax );
+					return;
+				}
+				if ( key.Keycode == Key.Down )
+				{
+					_zoom = Mathf.Clamp( _zoom + ArrowZoomStep, ZoomMin, ZoomMax );
+					return;
+				}
+			}
+		}
+
+		// ── Free cam input ────────────────────────────────────────────────────
+		if ( _freeCam )
+		{
+			if ( ev is InputEventMouseButton fmb )
+			{
+				if ( fmb.ButtonIndex == MouseButton.WheelUp )   _freeMoveSpeed *= 1.2f;
+				if ( fmb.ButtonIndex == MouseButton.WheelDown ) _freeMoveSpeed /= 1.2f;
+			}
+			if ( ev is InputEventMouseMotion fmm )
+			{
+				const float sens = 0.003f;
+				_freeYaw   -= fmm.Relative.X * sens;
+				_freePitch -= fmm.Relative.Y * sens;
+				_freePitch  = Mathf.Clamp( _freePitch, -1.5f, 1.5f );
+				Rotation    = new Vector3( _freePitch, _freeYaw, 0 );
+			}
+			return;
+		}
+
+		// ── Park cam mouse input ──────────────────────────────────────────────
+		if ( ev is InputEventMouseButton mb )
+		{
+			if ( mb.ButtonIndex == MouseButton.Right )
+			{
+				_panning = mb.Pressed;
+				Input.MouseMode = _panning
+					? Input.MouseModeEnum.Captured
+					: Input.MouseModeEnum.Visible;
+			}
+			if ( mb.ButtonIndex == MouseButton.WheelUp )
+				_zoom = Mathf.Clamp( _zoom - ZoomSensitivity, ZoomMin, ZoomMax );
+			if ( mb.ButtonIndex == MouseButton.WheelDown )
+				_zoom = Mathf.Clamp( _zoom + ZoomSensitivity, ZoomMin, ZoomMax );
+		}
+
+		if ( _panning && ev is InputEventMouseMotion mm )
+		{
+			float t     = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
+			float scale = Mathf.Lerp( 0.5f, 0.6f, t );
+			var right   = RightDir( _smoothYaw );
+			var fwd     = FwdDir( _smoothYaw );
+			_target -= right * mm.Relative.X * scale;
+			_target -= fwd   * mm.Relative.Y * scale;
+			_target.Y = 0f;
+			ClampTarget();
+		}
+	}
+
+	public override void _Process( double delta )
+	{
+		// ── Free cam process ──────────────────────────────────────────────────
+		if ( _freeCam )
+		{
+			var dir = Vector3.Zero;
+			if ( Input.IsKeyPressed( Key.W ) ) dir -= Transform.Basis.Z;
+			if ( Input.IsKeyPressed( Key.S ) ) dir += Transform.Basis.Z;
+			if ( Input.IsKeyPressed( Key.A ) ) dir -= Transform.Basis.X;
+			if ( Input.IsKeyPressed( Key.D ) ) dir += Transform.Basis.X;
+			if ( Input.IsKeyPressed( Key.Q ) ) dir -= Vector3.Up;
+			if ( Input.IsKeyPressed( Key.E ) ) dir += Vector3.Up;
+			if ( dir != Vector3.Zero )
+				Position += dir.Normalized() * _freeMoveSpeed * (float)delta;
+			return;
+		}
+
+		// ── Park cam process ──────────────────────────────────────────────────
+		float t     = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
+		float speed = Mathf.Lerp( 160f, 500f, t ) * (float)delta;
+
+		var fwdMove   = FwdDir( _smoothYaw );
+		var rightMove = RightDir( _smoothYaw );
+
+		// WASD pan
+		if ( Input.IsKeyPressed( Key.Z ) ) _target += fwdMove   * speed;
+		if ( Input.IsKeyPressed( Key.S ) ) _target -= fwdMove   * speed;
+		if ( Input.IsKeyPressed( Key.Q ) ) _target -= rightMove * speed;
+		if ( Input.IsKeyPressed( Key.D ) ) _target += rightMove * speed;
+
+		// Q / E continuous orbit
+		if ( Input.IsKeyPressed( Key.A ) )
+			_orbitYaw -= Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
+		if ( Input.IsKeyPressed( Key.E ) )
+			_orbitYaw += Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
+
+		// Edge scroll: pan when cursor is within EdgeZonePx of the screen border
+		EdgeScroll( speed * EdgeScrollSpeed, fwdMove, rightMove );
+
+		_target.Y = 0f;
+		ClampTarget();
+
+		// Smooth all values
+		_smoothZoom   = Mathf.Lerp( _smoothZoom,  _zoom,      (float)delta * 8f );
+		_smoothTarget = _smoothTarget.Lerp( _target,           (float)delta * 10f );
+		_smoothYaw    = Mathf.LerpAngle( _smoothYaw, _orbitYaw, (float)delta * 8f );
+
+		ApplyParkTransform();
+	}
+
+	private void EdgeScroll( float speed, Vector3 fwd, Vector3 right )
+	{
+		var vp       = GetViewport();
+		var mousePos = vp.GetMousePosition();
+		var viewSize = vp.GetVisibleRect().Size;
+
+		// Cursor must be inside the window
+		if ( mousePos.X < 0 || mousePos.Y < 0 ||
+			 mousePos.X > viewSize.X || mousePos.Y > viewSize.Y ) return;
+
+		if ( mousePos.X < EdgeZonePx )
+			_target -= right * speed;
+		if ( mousePos.X > viewSize.X - EdgeZonePx )
+			_target += right * speed;
+		if ( mousePos.Y < EdgeZonePx )
+			_target += fwd * speed;
+		if ( mousePos.Y > viewSize.Y - EdgeZonePx )
+			_target -= fwd * speed;
+	}
+
+	private void ApplyParkTransform()
+	{
+		float t        = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
+		float h        = Mathf.Lerp( HeightMin, HeightMax, t );
+		float pitchRad = Mathf.DegToRad( Mathf.Lerp( PitchClose, PitchFar, t ) );
+		float absPitch = Mathf.Abs( pitchRad );
+
+		// Horizontal distance behind target (approaches 0 at top-down)
+		float backDist = absPitch < Mathf.DegToRad( 89f )
+			? h / Mathf.Tan( absPitch )
+			: 0f;
+
+		float sy = Mathf.Sin( _smoothYaw );
+		float cy = Mathf.Cos( _smoothYaw );
+
+		Position = new Vector3(
+			_smoothTarget.X - sy * backDist,
+			_smoothTarget.Y + h,
+			_smoothTarget.Z + cy * backDist
+		);
+
+		// ── Manual basis to avoid LookAt gimbal-lock near top-down ───────────
+		//
+		// When pitch → -90°, the view direction approaches (0,-1,0), which is
+		// anti-parallel to Vector3.Up. LookAt becomes degenerate. We compute
+		// the basis explicitly from the known yaw and pitch instead.
+		//
+		// Camera -Z = view direction (position → target)
+		// Camera  X = right (in horizontal plane, perpendicular to view)
+		// Camera  Y = up = right × (-Z) ... wait that gives down.
+		//
+		// Godot Basis: columns are X(right), Y(up), Z(back = -look).
+		// We want: camera -Z ≡ look direction.
+		// So basis.Z = -look.
+
+		var look = ( _smoothTarget - Position ).Normalized();
+
+		Vector3 camRight;
+		if ( absPitch > Mathf.DegToRad( 85f ) )
+		{
+			// Near top-down: derive right from yaw to stay stable
+			camRight = new Vector3( cy, 0f, sy );
+		}
+		else
+		{
+			camRight = look.Cross( Vector3.Up ).Normalized();
+		}
+
+		var camUp   = camRight.Cross( look ).Normalized();
+		var camBack = -look;
+
+		Transform = new Transform3D( new Basis( camRight, camUp, camBack ), Position );
+	}
+
+	// ── Helpers ───────────────────────────────────────────────────────────────
+
+	/// <summary>Round yaw to nearest 90° multiple (avoids half-step snap).</summary>
+	private static float SnapYaw( float yaw )
+	{
+		float step = Mathf.Pi / 2f;
+		return Mathf.Round( yaw / step ) * step;
+	}
+
+	private static Vector3 FwdDir( float yaw )
+		=> new( Mathf.Sin( yaw ), 0f, -Mathf.Cos( yaw ) );
+
+	private static Vector3 RightDir( float yaw )
+		=> new( Mathf.Cos( yaw ), 0f, Mathf.Sin( yaw ) );
+}

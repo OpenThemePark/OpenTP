@@ -1,0 +1,13 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+extracted/
+bin
+obj
+*.import
+OGData/
+idata/
+OpenTPI.rep
+*.log
+*.tmp
+*.bak

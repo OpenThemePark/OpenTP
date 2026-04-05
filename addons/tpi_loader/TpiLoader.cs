@@ -1,0 +1,174 @@
+using Godot;
+
+// Explicit aliases — Godot, System.Numerics, and OpenTPW all define Vector2/Vector3
+using GVec2 = Godot.Vector2;
+using GVec3 = Godot.Vector3;
+using TPVec2 = OpenTPW.Vector2;
+using TPVec3 = OpenTPW.Vector3;
+
+/// <summary>
+/// Static helpers that bridge the OpenTPW/OpenTWI file parsers to Godot types.
+/// Call TpiLoader.Init() before any other method.
+/// </summary>
+public static class TpiLoader
+{
+	private static OpenTPW.BaseFileSystem? _fs;
+
+	/// <summary>Mount the game data directory (contains .wad files and loose assets).</summary>
+	public static void Init( string dataPath )
+	{
+		// Logger must be set before any parser is called — parsers call Log.Info() etc.
+		OpenTPW.Common.GlobalNamespace.Log = new OpenTPW.Logger();
+		OpenTPW.Logger.OnLog = ( _, msg ) => GD.Print( $"[Parser] {msg}" );
+
+		_fs = new OpenTPW.BaseFileSystem( dataPath );
+		_fs.RegisterArchiveHandler<OpenTPW.WadArchive>( ".wad" );
+		OpenTPW.Common.GlobalNamespace.FileSystem = _fs;
+		GD.Print( $"[TpiLoader] Mounted: {dataPath}" );
+	}
+
+	/// <summary>Load a WAD-hosted or loose texture as an ImageTexture.
+	/// Supports .wct (OpenTPW custom wavelet format) and .fsh/.wct SHPI containers.</summary>
+	public static ImageTexture? LoadTexture( string path )
+	{
+		if ( _fs == null ) { GD.PrintErr( "[TpiLoader] Not initialised" ); return null; }
+		try
+		{
+			var bytes = _fs.ReadAllBytes( path );
+			OpenTPW.TextureData data;
+
+			// Detect SHPI container (EA .fsh format) vs the custom Bullfrog .wct wavelet format
+			if ( bytes.Length >= 4 &&
+			     bytes[0] == (byte)'S' && bytes[1] == (byte)'H' &&
+			     bytes[2] == (byte)'P' && bytes[3] == (byte)'I' )
+			{
+				data = new OpenTPW.ShpiFile( bytes ).Data;
+			}
+			else
+			{
+				data = new OpenTPW.TextureFile( new System.IO.MemoryStream( bytes ) ).Data;
+			}
+
+			var img = Image.CreateFromData( data.Width, data.Height, false, Image.Format.Rgba8, data.Data );
+			return ImageTexture.CreateFromImage( img );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[TpiLoader] LoadTexture failed for {path}: {ex.Message}" );
+			return null;
+		}
+	}
+
+	/// <summary>Load a TGA/PNG image from the VFS as an ImageTexture.</summary>
+	public static ImageTexture? LoadTgaTexture( string path )
+	{
+		if ( _fs == null ) return null;
+		try
+		{
+			var bytes = _fs.ReadAllBytes( path );
+			var img = new Image();
+			if ( path.EndsWith( ".tga", System.StringComparison.OrdinalIgnoreCase ) )
+				img.LoadTgaFromBuffer( bytes );
+			else
+				img.LoadPngFromBuffer( bytes );
+			return ImageTexture.CreateFromImage( img );
+		}
+		catch { return null; }
+	}
+
+	/// <summary>Load a TPC/FPC sprite sheet frame as an ImageTexture.</summary>
+	public static ImageTexture? LoadTpcFrame( string path, int frameIndex = 0 )
+	{
+		if ( _fs == null ) { GD.PrintErr( "[TpiLoader] Not initialised" ); return null; }
+		try
+		{
+			var bytes = _fs.ReadAllBytes( path );
+			var tpc = new OpenTPW.TPCFile( new System.IO.MemoryStream( bytes ) );
+			var rgba = tpc.DecodeFrame( frameIndex );
+			var frame = tpc.Frames[frameIndex];
+			var img = Image.CreateFromData( frame.Width, frame.Height, false, Image.Format.Rgba8, rgba );
+			return ImageTexture.CreateFromImage( img );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[TpiLoader] LoadTpcFrame failed for {path}[{frameIndex}]: {ex.Message}" );
+			return null;
+		}
+	}
+
+	/// <summary>Load an MD2 model directly from an absolute file path (bypasses VFS).</summary>
+	public static ArrayMesh? LoadMeshFromFile( string absolutePath )
+	{
+		try
+		{
+			return BuildMesh( new OpenTPW.ModelFile( absolutePath ) );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[TpiLoader] LoadMeshFromFile failed for {absolutePath}: {ex.Message}" );
+			return null;
+		}
+	}
+
+	/// <summary>Load a WAD-hosted MD2 model as an ArrayMesh (Y↔Z swap applied).</summary>
+	public static ArrayMesh? LoadMesh( string path )
+	{
+		if ( _fs == null ) { GD.PrintErr( "[TpiLoader] Not initialised" ); return null; }
+		try
+		{
+			var bytes = _fs.ReadAllBytes( path );
+			return BuildMesh( new OpenTPW.ModelFile( new System.IO.MemoryStream( bytes ) ) );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[TpiLoader] LoadMesh failed for {path}: {ex.Message}" );
+			return null;
+		}
+	}
+
+	private static ArrayMesh BuildMesh( OpenTPW.ModelFile model )
+	{
+		var combined = new ArrayMesh();
+		foreach ( OpenTPW.ModelFile.Mesh mesh in model.Meshes )
+		{
+			var arrays = new Godot.Collections.Array();
+			arrays.Resize( (int)Godot.Mesh.ArrayType.Max );
+
+			var verts = new GVec3[mesh.Vertices.Length];
+			var uvs   = new GVec2[mesh.Vertices.Length];
+
+			for ( int i = 0; i < mesh.Vertices.Length; i++ )
+			{
+				TPVec3 p = mesh.Vertices[i].Position;
+				verts[i] = new GVec3( p.X, p.Y, -p.Z );
+				TPVec2 uv = mesh.TexCoords[i];
+				uvs[i] = new GVec2( uv.X, uv.Y );
+			}
+
+			arrays[(int)Godot.Mesh.ArrayType.Vertex] = verts;
+			arrays[(int)Godot.Mesh.ArrayType.TexUV]  = uvs;
+
+			if ( mesh.Normals?.Length > 0 )
+			{
+				var norms = new GVec3[mesh.Normals.Length];
+				for ( int i = 0; i < mesh.Normals.Length; i++ )
+				{
+					TPVec3 n = mesh.Normals[i];
+					norms[i] = new GVec3( n.X, n.Y, -n.Z );
+				}
+				arrays[(int)Godot.Mesh.ArrayType.Normal] = norms;
+			}
+
+			if ( mesh.Indices?.Length > 0 )
+			{
+				var idx = new int[mesh.Indices.Length];
+				for ( int i = 0; i < mesh.Indices.Length; i++ )
+					idx[i] = (int)mesh.Indices[i];
+				arrays[(int)Godot.Mesh.ArrayType.Index] = idx;
+			}
+
+			combined.AddSurfaceFromArrays( Godot.Mesh.PrimitiveType.Triangles, arrays );
+		}
+		return combined;
+	}
+}

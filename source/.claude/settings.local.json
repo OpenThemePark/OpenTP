@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__godot__get_godot_version",
+      "mcp__godot__get_project_info",
+      "mcp__godot__create_scene",
+      "mcp__godot__add_node",
+      "mcp__godot__run_project",
+      "mcp__godot__get_debug_output",
+      "Bash(/home/bazzite/.local/bin/godot4 --path . --headless)",
+      "Bash(flatpak list:*)",
+      "Bash(flatpak run:*)",
+      "Bash(/var/home/bazzite/Documents/Godot/Godot_v4.6.1-stable_mono_linux.x86_64 --path . --headless --quit 2>&1)",
+      "Bash(/var/home/bazzite/Documents/Godot/Godot_v4.6.1-stable_mono_linux.x86_64 --path . --headless --quit)",
+      "mcp__ghidra__search_functions_by_name",
+      "mcp__ghidra__list_strings",
+      "mcp__ghidra__get_xrefs_to",
+      "mcp__ghidra__decompile_function_by_address",
+      "mcp__ghidra__get_function_by_address",
+      "Bash(python3:*)",
+      "Read(//var/home/bazzite/Documents/repos/OpenTPI/source/**)",
+      "Bash(printf '%X' $\\(\\( 16#70 + 16#3A80 \\)\\))",
+      "Bash(printf '%X' $\\(\\( 16#70 + 16#2D20 \\)\\))",
+      "Bash(printf '%X' $\\(\\(0x70 + 0x38B0\\)\\))",
+      "Bash(printf '%X' $\\(\\(0x70 + 0x2D00\\)\\))",
+      "Bash(dotnet-script /tmp/list_wad.csx)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "ghidra"
+  ]
+}

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenTWI — Resource Map</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222536;
+      --border: #2e3148;
+      --accent: #6c8fff;
+      --accent2: #ff9f43;
+      --green: #26de81;
+      --yellow: #fed330;
+      --red: #fc5c65;
+      --grey: #8892b0;
+      --text: #ccd6f6;
+      --text-dim: #8892b0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; }
+
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #12152a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 32px;
+    }
+    header h1 { font-size: 28px; color: var(--accent); letter-spacing: 1px; }
+    header p { color: var(--text-dim); margin-top: 6px; font-size: 13px; }
+    header .meta { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+    header .meta span { background: var(--surface2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; font-size: 12px; }
+    header .meta .tag-ea  { border-color: #ff9f4355; color: var(--accent2); }
+    header .meta .tag-ver { border-color: #6c8fff55; color: var(--accent); }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex; gap: 0;
+    }
+    nav a {
+      color: var(--text-dim); text-decoration: none; padding: 12px 18px; font-size: 13px;
+      border-bottom: 2px solid transparent; transition: all 0.15s;
+    }
+    nav a:hover, nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 28px 32px; }
+
+    .section { margin-bottom: 40px; }
+    .section h2 { font-size: 18px; color: var(--accent2); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .section h3 { font-size: 14px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 10px; }
+
+    /* Format table */
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--surface2); color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border)20; font-size: 13px; vertical-align: top; }
+    tr:hover td { background: var(--surface); }
+
+    .ext { font-family: monospace; font-size: 12px; background: var(--surface2); padding: 2px 6px; border-radius: 3px; color: var(--accent); }
+    .magic { font-family: monospace; font-size: 11px; color: var(--accent2); }
+
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 3px;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .badge-ok     { background: #26de8122; color: var(--green); border: 1px solid #26de8155; }
+    .badge-wip    { background: #fed33022; color: var(--yellow); border: 1px solid #fed33055; }
+    .badge-none   { background: #fc5c6522; color: var(--red); border: 1px solid #fc5c6555; }
+    .badge-known  { background: #6c8fff22; color: var(--accent); border: 1px solid #6c8fff55; }
+
+    /* WAD tree */
+    .tree { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .wad-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      transition: border-color 0.15s;
+    }
+    .wad-card:hover { border-color: var(--accent); }
+    .wad-card .wad-name { font-family: monospace; color: var(--accent); font-size: 13px; margin-bottom: 6px; }
+    .wad-card .wad-path { color: var(--text-dim); font-size: 11px; margin-bottom: 8px; }
+    .wad-card .wad-desc { color: var(--text); font-size: 12px; line-height: 1.5; }
+    .wad-card .wad-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .wad-card .wad-tag { font-size: 10px; padding: 2px 6px; border-radius: 3px; background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+    .wad-card .wad-tag.tex { color: #a8daff; border-color: #a8daff44; }
+    .wad-card .wad-tag.model { color: #ffd6a5; border-color: #ffd6a544; }
+    .wad-card .wad-tag.script { color: #caffbf; border-color: #caffbf44; }
+    .wad-card .wad-tag.audio { color: #fdffb6; border-color: #fdffb644; }
+    .wad-card .wad-tag.sprite { color: #ffadad; border-color: #ffadad44; }
+
+    .level-group { margin-bottom: 28px; }
+    .level-group h3 { display: flex; align-items: center; gap: 10px; }
+    .level-chip {
+      font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 600;
+    }
+    .chip-arabian { background: #c8760022; color: #ffb347; border: 1px solid #ffb34744; }
+    .chip-science { background: #00609022; color: #7ec8e3; border: 1px solid #7ec8e344; }
+    .chip-water   { background: #00407022; color: #5bc0de; border: 1px solid #5bc0de44; }
+    .chip-intro   { background: #50008022; color: #d4a0ff; border: 1px solid #d4a0ff44; }
+    .chip-global  { background: #20502022; color: #aaffaa; border: 1px solid #aaffaa44; }
+
+    .progress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .progress-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px;
+    }
+    .progress-card h4 { font-size: 13px; margin-bottom: 10px; color: var(--text); }
+    .progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 6px; }
+    .progress-bar .fill { height: 100%; border-radius: 2px; }
+    .fill-done { background: var(--green); }
+    .fill-wip  { background: var(--yellow); }
+    .fill-none { background: var(--red); width: 0%; }
+    .progress-label { font-size: 11px; color: var(--text-dim); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+    .note { background: var(--surface); border-left: 3px solid var(--accent2); padding: 10px 14px; border-radius: 0 4px 4px 0; font-size: 12px; color: var(--text-dim); margin: 10px 0; }
+
+    .tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .tab { padding: 8px 16px; font-size: 13px; cursor: pointer; color: var(--text-dim); border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>OpenTWI — Resource Map</h1>
+  <p>Theme Park Inc (2000, Electronic Arts / Bullfrog) — Complete Game Asset Reference</p>
+  <div class="meta">
+    <span class="tag-ea">EA / Bullfrog 2000</span>
+    <span class="tag-ver">Game Version: Beta_21</span>
+    <span>270 WAD archives</span>
+    <span>4 levels: Arabian · Science · Water · wIntro</span>
+    <span>Engine: Theme Park World (DWFB)</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#formats" class="active" onclick="showTab('formats',this)">File Formats</a>
+  <a href="#archives" onclick="showTab('archives',this)">WAD Archives</a>
+  <a href="#progress" onclick="showTab('progress',this)">Parser Progress</a>
+  <a href="#tools" onclick="showTab('tools',this)">Tools</a>
+</nav>
+
+<main>
+
+<!-- ══════════════════════ FILE FORMATS ══════════════════════ -->
+<div id="tab-formats" class="tab-content active">
+
+<div class="section">
+  <h2>Archive Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.wad</span></td>
+      <td><span class="magic">DWFB</span></td>
+      <td>Main game archive — contains all level assets, sprites, models, textures, scripts. Supports RefPack (LZSS-based) compression per-file.</td>
+      <td>270</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>WadArchive.cs</code> (OpenTPW.Files) · WadTest extractor</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.sdt</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Sound archive — packages MP2/audio files. Paired with the game's audio system.</td>
+      <td>27</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>SDTArchive.cs</code> (OpenTPW.Files)</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Image / Texture Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.fsh</span></td>
+      <td><span class="magic">SHPI</span></td>
+      <td>EA SHPI texture container. Stores one or more bitmaps with an entry directory. Used for UI textures and sprites. Type byte 0xFB observed in TPI (variant of standard 0x7B indexed).</td>
+      <td>1,278 (in WADs) + 162 (loose)</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>TextureFile.cs</code> (OpenTPW.Files) · <a href="https://wiki.niotso.org/SHPI" style="color:var(--accent)">SHPI spec</a></td>
+    </tr>
+    <tr>
+      <td><span class="ext">.tga</span></td>
+      <td><span class="magic">TGA</span></td>
+      <td>Standard Targa uncompressed images. Used for 2D map icons, debug font textures, and sprite sheets.</td>
+      <td>225</td>
+      <td><span class="badge badge-ok">Standard</span></td>
+      <td>Any image editor (GIMP, Photoshop, StbImageSharp in-engine)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.png</span></td>
+      <td><span class="magic">PNG</span></td>
+      <td>Standard PNG images. Mostly UI/menu graphics.</td>
+      <td>172</td>
+      <td><span class="badge badge-ok">Standard</span></td>
+      <td>Any image editor</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.jpg</span></td>
+      <td><span class="magic">JFIF</span></td>
+      <td>Standard JPEG images. Mostly cutscene/loading screen artwork.</td>
+      <td>71</td>
+      <td><span class="badge badge-ok">Standard</span></td>
+      <td>Any image editor</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.TPC</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Peep/character sprite sheet. Header: cols(2) rows(2) frame_count(4), then 1024-byte RGBA palette (256×4), then sequential frame entries (size, w, h, cx, cy, dx, dy + PackBits-compressed palette indices). Fully decoded.</td>
+      <td>45</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>TPCFile.cs</code> (OpenTWI.Files) · <code>TpiLoader.LoadTpcFrame()</code></td>
+    </tr>
+    <tr>
+      <td><span class="ext">.FPC</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Peep costume/accessory sprite frames. Identical binary layout to .TPC. Paired with .ESP definitions.</td>
+      <td>26</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>FPCFile.cs</code> (OpenTWI.Files) — subclass of TPCFile</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Sprite / Character Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.ESP</span></td>
+      <td><span class="magic">ESP_FILE2.00</span></td>
+      <td>Entity Sprite Package — animation manifest for a character sprite set. 12-byte magic, 256-byte .TPS name (loaded as .TPC), animation sequence table at 0x100. Header fully decoded; animation table layout partially known.</td>
+      <td>45</td>
+      <td><span class="badge badge-wip">Partial</span></td>
+      <td><code>ESPFile.cs</code> (OpenTWI.Files) — reads header + sprite name; animation table TBD</td>
+    </tr>
+  </table>
+  <div class="note">ESP + TPC + FPC together define a complete peep/character: ESP = animation manifest, TPC = body sprite frames, FPC = costume accessory frames. The ESP references a .TPS (texture sheet) by name.</div>
+</div>
+
+<div class="section">
+  <h2>Model Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.MD2</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>3D mesh — Bullfrog custom MD2 variant (not Quake MD2). Used for rides, buildings, UI elements. Contains vertex/face data.</td>
+      <td>172 (in WADs) + 18 (loose)</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>ModelFile.cs</code> (OpenTPW.Files)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.ply</span></td>
+      <td><span class="magic">ply</span></td>
+      <td>Stanford PLY mesh format. Used for some static geometry.</td>
+      <td>6</td>
+      <td><span class="badge badge-ok">Standard</span></td>
+      <td>Blender, MeshLab</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Script Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.RSE</span></td>
+      <td><span class="magic">RSSEQ</span></td>
+      <td>Ride Script Executed — compiled bytecode for ride behaviour logic. Binary format with RSSEQ magic. Needs disassembler to read.</td>
+      <td>5 (in WADs) + more in level WADs</td>
+      <td><span class="badge badge-none">Not started</span></td>
+      <td>OpenTWI disassembler needed</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.rss</span></td>
+      <td><span class="magic">text (#include)</span></td>
+      <td>Ride Script Source — assembly-like text source that compiles to .RSE. Human-readable.</td>
+      <td>5</td>
+      <td><span class="badge badge-ok">Readable</span></td>
+      <td>Any text editor</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.cos</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Coaster/path data — defines track layouts and coaster geometry.</td>
+      <td>51</td>
+      <td><span class="badge badge-none">Unknown</span></td>
+      <td>Needs reverse engineering</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.map (base.map)</span></td>
+      <td><span class="magic">TP2M</span></td>
+      <td>Tile attribute map — 128×128 byte grid, 8 world-units/tile. Offset 0x44 = tile data. Values: 0=empty, 1=boundary, 3=path, 8=entrance, 0x10=water, 0x11=waterEdge, 0x90–0x95=obstacle. Stored in terrain.wad with RefPack compression.</td>
+      <td>4 (one per level)</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>scripts/Data/TileGrid.cs</code> (Godot project) — <code>TileGrid.FromBytes()</code></td>
+    </tr>
+    <tr>
+      <td><span class="ext">.map (hoardings.map)</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Hoarding placement map — 128×128 byte grid (all 0x01 bytes in science level). Purpose partially understood: marks hoarding zone tiles.</td>
+      <td>4 (one per level)</td>
+      <td><span class="badge badge-wip">Partial</span></td>
+      <td>Needs further RE to understand individual hoarding positions</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Save File Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.TPWS</span></td>
+      <td><span class="magic">BILZ at 0x625</span></td>
+      <td>Theme Park World Save — full park state. Header (0x000–0x624) + BILZ tag + zlib stream at 0x641. Decompressed: path graph (0x380+, 0x0F/0x14 opcode pairs with tile coords) + fixed-size object pool records (328 bytes for path tiles, 2868+ bytes for rides, each ending in LDMTEJBO tag).</td>
+      <td>8 (per level)</td>
+      <td><span class="badge badge-wip">Partial</span></td>
+      <td><code>scripts/Data/TpwsSaveLoader.cs</code> — extracts path tile positions from path graph section</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.TPWI</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Theme Park World Initial/restart state. Likely same format as .TPWS (restart.TPWI observed).</td>
+      <td>4 (one per level)</td>
+      <td><span class="badge badge-none">Unknown</span></td>
+      <td>Assumed similar to .TPWS</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.GMS</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Global Meta Save — top-level save per-profile (autosave.GMS etc). Contains world selection and profile state. Separate from per-level .TPWS files.</td>
+      <td>several</td>
+      <td><span class="badge badge-none">Unknown</span></td>
+      <td>Not yet investigated</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Configuration / String Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.sam</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Settings/Attributes Map — game configuration, ride parameters, peep AI settings, economy values. Bullfrog's key-value store format.</td>
+      <td>79</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>SAMParser.cs</code> (OpenTPW.Files)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.str</span></td>
+      <td><span class="magic">BFST</span></td>
+      <td>Bullfrog String Table — localized game text (ride names, UI labels, etc). Binary format.</td>
+      <td>185</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>BFSTReader.cs</code> (OpenTPW.Files)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.bf4</span></td>
+      <td><span class="magic">F4FB</span></td>
+      <td>Bullfrog Font 4 — bitmap font format. Used for all in-game text rendering.</td>
+      <td>180</td>
+      <td><span class="badge badge-none">Not started</span></td>
+      <td>OpenTWI parser needed (OpenTPW also missing)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.TTF</span></td>
+      <td><span class="magic">TrueType</span></td>
+      <td>Standard TrueType fonts. Includes Arial and several game-specific fonts.</td>
+      <td>26</td>
+      <td><span class="badge badge-ok">Standard</span></td>
+      <td>Any font renderer</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Audio Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.sdt</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Sound Data Table — archive container for MP2 audio. Used for ambient sounds, ride effects, speech.</td>
+      <td>27</td>
+      <td><span class="badge badge-ok">Supported</span></td>
+      <td><code>SDTArchive.cs</code> · <code>MP2File.cs</code> (OpenTPW.Files)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.SF2</span></td>
+      <td><span class="magic">RIFF</span></td>
+      <td>SoundFont 2 — MIDI instrument bank for background music.</td>
+      <td>1</td>
+      <td><span class="badge badge-ok">Standard</span></td>
+      <td>Any SoundFont player / FluidSynth</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Misc / Unknown Formats</h2>
+  <table>
+    <tr><th>Ext</th><th>Magic</th><th>Description</th><th>Count</th><th>Status</th><th>Open With</th></tr>
+    <tr>
+      <td><span class="ext">.dat</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Generic data files. Purpose varies by context.</td>
+      <td>15</td>
+      <td><span class="badge badge-none">Unknown</span></td>
+      <td>Context-dependent</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.omp</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Possibly Object Map / Occupation Map for terrain pathing.</td>
+      <td>4</td>
+      <td><span class="badge badge-none">Unknown</span></td>
+      <td>Needs reverse engineering</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.tgq</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>EA TGQ video format — used for intro/cutscene FMV movies.</td>
+      <td>2</td>
+      <td><span class="badge badge-none">Not started</span></td>
+      <td>ffmpeg (partial support), EA decoder needed</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.ani</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Animation cursor files (Windows ANI format) or game animation data.</td>
+      <td>25</td>
+      <td><span class="badge badge-none">Unknown</span></td>
+      <td>Needs investigation</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.cdk</span></td>
+      <td><span class="magic">text</span></td>
+      <td>CDK registration keys — DRM/activation data for downloadable rides.</td>
+      <td>2</td>
+      <td><span class="badge badge-known">Ignore</span></td>
+      <td>Text editor (plaintext keys)</td>
+    </tr>
+    <tr>
+      <td><span class="ext">.scc</span></td>
+      <td><span class="magic">binary</span></td>
+      <td>Visual SourceSafe metadata — build artifact, not game data.</td>
+      <td>5</td>
+      <td><span class="badge badge-known">Ignore</span></td>
+      <td>Ignore</td>
+    </tr>
+  </table>
+</div>
+
+</div><!-- /tab-formats -->
+
+
+<!-- ══════════════════════ WAD ARCHIVES ══════════════════════ -->
+<div id="tab-archives" class="tab-content">
+
+<div class="section">
+  <h2>Global Archives</h2>
+  <div class="tree">
+    <div class="wad-card">
+      <div class="wad-name">esprites.wad</div>
+      <div class="wad-path">Data/</div>
+      <div class="wad-desc">All peep/character sprite data. Contains 4 theme groups: Arabian, Science, Water, wIntro, Generic. Each group has: Peep (walkers), Costumeheads, Costumes, Entertainers, Grandparents, Kids, Parents subfolders.</div>
+      <div class="wad-tags">
+        <span class="wad-tag sprite">ESP</span>
+        <span class="wad-tag sprite">TPC</span>
+        <span class="wad-tag sprite">FPC</span>
+      </div>
+    </div>
+    <div class="wad-card">
+      <div class="wad-name">fonts.wad</div>
+      <div class="wad-path">Data/</div>
+      <div class="wad-desc">TrueType font files used for in-game text rendering. Includes Arial, game-specific display fonts (ATMOI, BAYLRG, BIGLA, etc.).</div>
+      <div class="wad-tags">
+        <span class="wad-tag">TTF</span>
+      </div>
+    </div>
+    <div class="wad-card">
+      <div class="wad-name">TestScript.wad</div>
+      <div class="wad-path">Data/</div>
+      <div class="wad-desc">Developer test ride scripts. Contains .rss source and compiled .RSE bytecode for Feature, Shop, Null, and TestAnim ride types.</div>
+      <div class="wad-tags">
+        <span class="wad-tag script">RSE</span>
+        <span class="wad-tag script">rss</span>
+      </div>
+    </div>
+    <div class="wad-card">
+      <div class="wad-name">ui.wad</div>
+      <div class="wad-path">Data/</div>
+      <div class="wad-desc">User interface assets. Contains 3D UI meshes (.MD2) and textures in both stexture/ and textures/ subdirectories (duplicate sets). Includes cursor, logos, HUD elements.</div>
+      <div class="wad-tags">
+        <span class="wad-tag model">MD2</span>
+        <span class="wad-tag tex">fsh</span>
+        <span class="wad-tag tex">tga</span>
+      </div>
+    </div>
+    <div class="wad-card">
+      <div class="wad-name">lips.wad</div>
+      <div class="wad-path">Data/global/Speech/</div>
+      <div class="wad-desc">Lip-sync data for advisor/character speech animations. Format unknown (LIPS extension referenced in OpenTPW docs as unsupported).</div>
+      <div class="wad-tags">
+        <span class="wad-tag">LIPS</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Per-Level Archives</h2>
+  <p style="color:var(--text-dim);font-size:12px;margin-bottom:16px;">Each of the 4 levels (arabian, science, water, wIntro) shares the same WAD structure. The pattern below repeats per level.</p>
+
+  <div class="level-group">
+    <h3><span class="level-chip chip-arabian">Arabian</span> <span class="level-chip chip-science">Science</span> <span class="level-chip chip-water">Water</span> <span class="level-chip chip-intro">wIntro</span> — Shared Per-Level WADs</h3>
+    <div class="tree">
+      <div class="wad-card">
+        <div class="wad-name">terrain.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Level terrain geometry — heightmap tiles, ground textures, and landscaping meshes.</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span><span class="wad-tag">map</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">dynamic.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Dynamically-loaded level objects — moving parts, dynamic entities active during gameplay.</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span><span class="wad-tag script">RSE</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">advisor.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">The floating advisor character model and animations for this level's theme. Contains advisor mesh, textures, and speech data.</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">Sharetex.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Shared textures used across multiple objects in this level. Reduces texture duplication.</div>
+        <div class="wad-tags"><span class="wad-tag tex">fsh</span><span class="wad-tag tex">tga</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">ssharete.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Sideshow shared textures — textures common across sideshow stalls in this level.</div>
+        <div class="wad-tags"><span class="wad-tag tex">fsh</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">hoarding.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Park entrance hoarding/billboard graphics shown during construction or at park edges.</div>
+        <div class="wad-tags"><span class="wad-tag tex">fsh</span><span class="wad-tag model">MD2</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">miscmesh.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Miscellaneous level-specific meshes that don't fit other categories (paths, walls, decorative elements).</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">Queue.wad</div>
+        <div class="wad-path">[level]/</div>
+        <div class="wad-desc">Queue line meshes and textures — the fencing, barriers, and path elements used in ride queues.</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="level-group">
+    <h3>Ride WADs <span style="color:var(--text-dim);font-weight:400;font-size:12px;">(one per ride, inside [level]/rides/)</span></h3>
+    <div class="note">Each ride WAD (e.g. <code>carpet.wad</code>, <code>rocket.wad</code>) contains: MD2 meshes, FSH textures, RSE compiled scripts, SAM configuration, and STR localisation strings.</div>
+    <div class="tree">
+      <div class="wad-card">
+        <div class="wad-name">Arabian rides</div>
+        <div class="wad-path">levels/arabian/rides/</div>
+        <div class="wad-desc">apcoast · arabride · baba · babylon · carpet · demond · ghost · gokarts · g-spnr · horus · kingtut · lake · mummy · scharm · scorps · slide · svoyage · tbounce · tourride · tvsim · twspinr · wateride</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span><span class="wad-tag script">RSE</span><span class="wad-tag">SAM</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">Science rides</div>
+        <div class="wad-path">levels/science/rides/</div>
+        <div class="wad-desc">bellows · bungee · clock · gokarts · hvbumps · isumb · jacobd · logmill · log · miner · power · robot · rocket · slide · spout · st_spin · tesla · tourride · tvsim · twins · vict_hs · wateride · wilbur</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span><span class="wad-tag script">RSE</span><span class="wad-tag">SAM</span></div>
+      </div>
+      <div class="wad-card">
+        <div class="wad-name">Water rides</div>
+        <div class="wad-path">levels/water/rides/</div>
+        <div class="wad-desc">alpine · bobsl · bounce · bumpers · dbdrop · gokarts · husky · jacks · kayak · lake · lostsub · octopus · ptract · slghswg · snowtrac · spins · squid · TourRide · tsunami · tvsim · walrus · wateride · wspout · yeti</div>
+        <div class="wad-tags"><span class="wad-tag model">MD2</span><span class="wad-tag tex">fsh</span><span class="wad-tag script">RSE</span><span class="wad-tag">SAM</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="level-group">
+    <h3>Shop WADs <span style="color:var(--text-dim);font-weight:400;font-size:12px;">([level]/shops/)</span></h3>
+    <div class="note">balloon · brolly · chipshop · costshop · drinks · fruitb · giftshop · hotdog · icecrm — plus science: coffee · floss · profcos · sharkbt (water only)</div>
+  </div>
+
+  <div class="level-group">
+    <h3>Facility WADs <span style="color:var(--text-dim);font-weight:400;font-size:12px;">([level]/facilities/)</span></h3>
+    <div class="note">ftoilet · info · litbin/littbin · mtoilet · resrch · seccam · staffrm/nstaff · train_rm/trn_rm</div>
+  </div>
+
+  <div class="level-group">
+    <h3>Sideshow WADs <span style="color:var(--text-dim);font-weight:400;font-size:12px;">([level]/sideshow/)</span></h3>
+    <div class="note">Arabian: arcade · camel · gemgrab · oblsk · sscab · sshoot. Science: crane · eshoot · Fingbx · lite_ss · natnav · racgam. Water: arcade · fishpond · polest · pshoot · puffin · Skirac</div>
+  </div>
+</div>
+
+</div><!-- /tab-archives -->
+
+
+<!-- ══════════════════════ PROGRESS ══════════════════════ -->
+<div id="tab-progress" class="tab-content">
+<div class="section">
+  <h2>Parser / Support Status</h2>
+  <div class="progress-grid">
+    <div class="progress-card">
+      <h4>WAD Archive (.wad)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:100%"></div></div>
+      <div class="progress-label">✓ Fully supported — read, extract, list (WadArchive.cs)</div>
+    </div>
+    <div class="progress-card">
+      <h4>Textures (.fsh / SHPI)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:90%"></div></div>
+      <div class="progress-label">✓ Mostly done — TextureFile.cs. TPI uses type 0xFB variant; verify decode.</div>
+    </div>
+    <div class="progress-card">
+      <h4>3D Models (.MD2)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:80%"></div></div>
+      <div class="progress-label">✓ Supported — ModelFile.cs. Bullfrog custom variant, not Quake MD2.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Settings (.sam)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:95%"></div></div>
+      <div class="progress-label">✓ Supported — SAMParser.cs</div>
+    </div>
+    <div class="progress-card">
+      <h4>Strings (.str / BFST)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:90%"></div></div>
+      <div class="progress-label">✓ Supported — BFSTReader.cs</div>
+    </div>
+    <div class="progress-card">
+      <h4>Audio (.sdt / MP2)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:90%"></div></div>
+      <div class="progress-label">✓ Supported — SDTArchive.cs + MP2File.cs</div>
+    </div>
+    <div class="progress-card">
+      <h4>Sprites (.TPC + .FPC)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:100%"></div></div>
+      <div class="progress-label">✓ Fully decoded — TPCFile.cs / FPCFile.cs. PackBits decompressor, frame decode → RGBA bytes. TpiLoader.LoadTpcFrame() in Godot bridge.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Sprite manifest (.ESP)</h4>
+      <div class="progress-bar"><div class="fill fill-wip" style="width:50%"></div></div>
+      <div class="progress-label">⚠ Partial — ESPFile.cs reads magic + sprite sheet name. Animation sequence table at 0x100 not yet decoded.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Ride Scripts (.RSE / .rss)</h4>
+      <div class="progress-bar"><div class="fill fill-wip" style="width:70%"></div></div>
+      <div class="progress-label">✓ Format fully decoded — RSSEQ header, instruction encoding, string table. VM exists in OpenTWI source. Not yet wired to Godot.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Fonts (.bf4 / F4FB)</h4>
+      <div class="progress-bar"><div class="fill fill-none" style="width:0%"></div></div>
+      <div class="progress-label">✗ Not started — F4FB magic, 180 files. Needed for in-game UI text.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Tile map (base.map / TP2M)</h4>
+      <div class="progress-bar"><div class="fill fill-done" style="width:100%"></div></div>
+      <div class="progress-label">✓ Fully supported — TileGrid.cs. 128×128 tile attributes, bounding box from boundary tiles, rendered in Godot floor grid with 6 tile-type groups.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Coasters (.cos)</h4>
+      <div class="progress-bar"><div class="fill fill-none" style="width:0%"></div></div>
+      <div class="progress-label">✗ Not started — track layout binary format.</div>
+    </div>
+    <div class="progress-card">
+      <h4>Video (.tgq)</h4>
+      <div class="progress-bar"><div class="fill fill-none" style="width:0%"></div></div>
+      <div class="progress-label">✗ EA TGQ FMV format. ffmpeg has partial support.</div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-progress -->
+
+
+<!-- ══════════════════════ TOOLS ══════════════════════ -->
+<div id="tab-tools" class="tab-content">
+<div class="section">
+  <h2>Available Tools</h2>
+  <div class="two-col">
+    <div>
+      <h3>Godot Renderer (primary)</h3>
+      <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
+        Godot 4.6.1 project at repo root (<code>project.godot</code>). Renders terrain, obstacles, features, floor tile grid, sky. Open in Godot editor and press F5.<br><br>
+        Build check: <code>dotnet build OpenTPGodot.csproj</code><br>
+        Data: set <code>OPENTPI_DATA</code> env var or place data in <code>OGData/Data/</code>.
+      </p>
+    </div>
+    <div>
+      <h3>OpenTWI.FileTools (file viewer)</h3>
+      <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
+        Located at <code>source/OpenTWI.FileTools/</code>. Avalonia-based GUI for browsing WAD archives, previewing textures/models/maps. Use as visual reference — the FileTools map display is the authoritative coordinate reference.<br><br>
+        Run: <code>dotnet run --project source/OpenTWI.FileTools</code>
+      </p>
+    </div>
+    <div>
+      <h3>OpenTPW.Files Library</h3>
+      <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
+        Located at <code>/var/home/bazzite/Documents/repos/OpenTPW/source/OpenTPW.Files/</code>. Provides WadArchive, TextureFile, ModelFile, SAMParser, BFSTReader, SDTArchive, MP2File, Refpack.<br><br>
+        Referenced directly by <code>OpenTPGodot.csproj</code> — no copy needed.
+      </p>
+    </div>
+    <div>
+      <h3>WAD Extractor</h3>
+      <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
+        Located at <code>/tmp/WadTest/</code>. Extracts all WAD files from OGData to <code>extracted/</code>, preserving directory structure.<br><br>
+        Run: <code>cd /tmp/WadTest && dotnet run</code>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Prerequisites</h2>
+  <table>
+    <tr><th>Tool</th><th>Version</th><th>Install</th><th>Purpose</th></tr>
+    <tr><td>.NET SDK</td><td>8.0.124</td><td><code>brew install dotnet@8</code></td><td>Build and run all C# projects</td></tr>
+    <tr><td>Homebrew</td><td>any</td><td>Pre-installed on Bazzite</td><td>Package manager</td></tr>
+    <tr><td>NuGet packages</td><td>—</td><td><code>dotnet restore OpenTPW.sln</code></td><td>Veldrid, ImGui.NET, NAudio, etc.</td></tr>
+  </table>
+</div>
+</div><!-- /tab-tools -->
+
+</main>
+
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+  event.preventDefault();
+}
+</script>
+</body>
+</html>

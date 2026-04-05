@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+
+/// <summary>
+/// Validates and applies object placement against a TileGrid.
+///
+/// Shape grid format (from SAM files, between "---" delimiters):
+///   *  = solid footprint tile  — must be Empty (0x00) to place
+///   2  = entrance tile         — must be Empty; ideally path-adjacent
+///   S  = staff entrance
+///   &lt;  = queue left connector
+///   &gt;  = queue right connector
+///   N  = north exit
+///   .  = explicitly empty (same as space)
+///      = space — skip this column
+///
+/// Any character that is not ' ' or '.' counts as an occupied tile.
+/// </summary>
+public static class PlacementValidator
+{
+	// ── Placement check ────────────────────────────────────────────────────────
+
+	/// <summary>
+	/// Returns true if the object's footprint fits at (tileX, tileY) on the grid.
+	/// Uses MapOffsetX/Y from the object info to align the shape origin to the cursor.
+	/// </summary>
+	public static bool CanPlace( TileGrid grid, TpiObjectInfo obj, int tileX, int tileY )
+	{
+		foreach ( var cell in ParseShape( obj.Shape ) )
+		{
+			int wx = tileX + cell.Dx + obj.MapOffsetX;
+			int wy = tileY + cell.Dy + obj.MapOffsetY;
+			if ( !grid.IsBuildable( wx, wy ) )
+				return false;
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// Stamp the object's footprint onto the grid with the given tile value.
+	/// Call only after CanPlace returns true.
+	/// Typically pass an object-specific value (e.g. 0x02 = object present).
+	/// </summary>
+	public static void Stamp( TileGrid grid, TpiObjectInfo obj, int tileX, int tileY,
+		byte footprintValue = 0x02 )
+	{
+		foreach ( var cell in ParseShape( obj.Shape ) )
+		{
+			int wx = tileX + cell.Dx + obj.MapOffsetX;
+			int wy = tileY + cell.Dy + obj.MapOffsetY;
+			grid.SetRaw( wx, wy, footprintValue );
+		}
+	}
+
+	/// <summary>
+	/// Erase an object's footprint (restore tiles to Empty = 0x00).
+	/// </summary>
+	public static void Erase( TileGrid grid, TpiObjectInfo obj, int tileX, int tileY )
+		=> Stamp( grid, obj, tileX, tileY, 0x00 );
+
+	// ── Shape parser ───────────────────────────────────────────────────────────
+
+	public readonly struct ShapeCell
+	{
+		public readonly int  Dx;    // column offset from shape origin
+		public readonly int  Dy;    // row offset from shape origin
+		public readonly char Type;  // '*','2','S','<','>','N', etc.
+
+		public ShapeCell( int dx, int dy, char type ) { Dx = dx; Dy = dy; Type = type; }
+
+		public bool IsEntrance => Type == '2';
+		public bool IsStaff    => Type == 'S';
+	}
+
+	/// <summary>
+	/// Parse a SAM Shape string into a list of occupied cells.
+	/// The string is the raw multi-line block between the "---" delimiters,
+	/// with newlines preserved (as stored in TpiObjectInfo.Shape).
+	/// </summary>
+	public static IReadOnlyList<ShapeCell> ParseShape( string shape )
+	{
+		var cells = new List<ShapeCell>();
+		if ( string.IsNullOrEmpty( shape ) ) return cells;
+
+		var lines = shape.Split( '\n' );
+		bool inside = false;
+		int row = 0;
+
+		foreach ( var rawLine in lines )
+		{
+			var line = rawLine.TrimEnd( '\r' );
+
+			if ( line == "---" )
+			{
+				if ( !inside ) { inside = true; continue; }
+				break; // closing delimiter
+			}
+			if ( !inside ) continue;
+
+			for ( int col = 0; col < line.Length; col++ )
+			{
+				char c = line[col];
+				if ( c != ' ' && c != '.' )
+					cells.Add( new ShapeCell( col, row, c ) );
+			}
+			row++;
+		}
+		return cells;
+	}
+
+	/// <summary>
+	/// Returns the bounding box (width, height) of the shape in tiles.
+	/// </summary>
+	public static (int width, int height) GetShapeSize( string shape )
+	{
+		int maxCol = 0, maxRow = 0;
+		foreach ( var cell in ParseShape( shape ) )
+		{
+			if ( cell.Dx > maxCol ) maxCol = cell.Dx;
+			if ( cell.Dy > maxRow ) maxRow = cell.Dy;
+		}
+		return ( maxCol + 1, maxRow + 1 );
+	}
+
+	/// <summary>
+	/// Find the entrance tile ('2') offset within a shape, or (-1,-1) if none.
+	/// </summary>
+	public static (int dx, int dy) GetEntranceOffset( string shape )
+	{
+		foreach ( var cell in ParseShape( shape ) )
+			if ( cell.IsEntrance ) return ( cell.Dx, cell.Dy );
+		return ( -1, -1 );
+	}
+
+	// ── Path validation ────────────────────────────────────────────────────────
+
+	/// <summary>
+	/// Returns true if the entrance tile of an object placed at (tileX, tileY)
+	/// has at least one adjacent path tile. Roads must connect to the entrance.
+	/// </summary>
+	public static bool HasAdjacentPath( TileGrid grid, TpiObjectInfo obj,
+		int tileX, int tileY )
+	{
+		var (edx, edy) = GetEntranceOffset( obj.Shape );
+		if ( edx < 0 ) return true; // no entrance defined, skip check
+
+		int ex = tileX + edx + obj.MapOffsetX;
+		int ey = tileY + edy + obj.MapOffsetY;
+
+		return grid.IsPath( ex - 1, ey ) || grid.IsPath( ex + 1, ey ) ||
+		       grid.IsPath( ex, ey - 1 ) || grid.IsPath( ex, ey + 1 );
+	}
+}

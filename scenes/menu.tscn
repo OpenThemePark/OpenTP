@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cscgv6xn7fqpq"]
+
+[ext_resource type="AudioStream" uid="uid://2arswgf46ckn" path="res://content/music/latin.ogg" id="1_yqeox"]
+
+[node name="Menu" type="Control" unique_id=541666528]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=2013689936]
+stream = ExtResource("1_yqeox")
+
+[node name="CanvasGroup" type="CanvasGroup" parent="AudioStreamPlayer" unique_id=974398581]

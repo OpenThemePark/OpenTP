@@ -1,0 +1,21 @@
+<Project Sdk="Godot.NET.Sdk/4.6.0">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Exclude the existing .NET solution from Godot's wildcard C# include -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);source/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Parser libraries — Veldrid native assets excluded to avoid SDL2 conflicts with Godot -->
+    <ProjectReference Include="source/OpenTPW.Common/OpenTPW.Common.csproj">
+      <ExcludeAssets>native</ExcludeAssets>
+    </ProjectReference>
+    <ProjectReference Include="source/OpenTPW.Files/OpenTPW.Files.csproj" />
+    <ProjectReference Include="source/OpenTWI.Files/OpenTWI.Files.csproj" />
+  </ItemGroup>
+
+</Project>
