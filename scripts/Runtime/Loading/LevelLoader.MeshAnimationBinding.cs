@@ -12,7 +12,7 @@ public partial class LevelLoader
 	private static readonly HashSet<string> HiddenTextures =
 		new( System.StringComparer.OrdinalIgnoreCase ) { "sign1", "sign2" };
 
-	private static bool IsHiddenTexture( string name ) => false; //HiddenTextures.Contains( name );
+	private static bool IsHiddenTexture( string name ) => HiddenTextures.Contains( name );
 
 	private static bool IsScrollingTexture( string name ) => ScrollingTextures.Contains( name );
 
@@ -78,7 +78,7 @@ public partial class LevelLoader
 		return animNode;
 	}
 
-	private static void TryBindTextureSwapAnimation(
+	private void TryBindTextureSwapAnimation(
 		MeshInstance3D baseMesh,
 		OpenTPW.ModelFile.UnknownAnimationTiming timing,
 		Dictionary<string, ImageTexture> texCache,
@@ -156,7 +156,7 @@ public partial class LevelLoader
 			CreateTextureSwapAnimator( baseMesh, timing, texCache, mFileName, baseName, surfaces );
 	}
 
-	private static void CreateTextureSwapAnimator(
+	private void CreateTextureSwapAnimator(
 		MeshInstance3D baseMesh,
 		OpenTPW.ModelFile.UnknownAnimationTiming timing,
 		Dictionary<string, ImageTexture> texCache,
@@ -194,6 +194,7 @@ public partial class LevelLoader
 			SurfaceIndices = surfaces.Select( surface => surface.SurfaceIdx ).ToArray(),
 			Frames = frames.ToArray(),
 			FrameDurationMs = frameDurationMs,
+			IsPlaying = EnableAnimations,
 		};
 		animator.SetMeta( "dbg_anim_file", mFileName );
 		animator.SetMeta( "dbg_anim_kind", "texture-swap" );

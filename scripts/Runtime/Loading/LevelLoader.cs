@@ -28,6 +28,9 @@ public partial class LevelLoader : Node3D
 	[Export]
 	public float CompactAnimationDebugMarkerSize { get; set; } = 3.0f;
 
+	[Export]
+	public bool EnableAnimations { get; set; } = true;
+
 	/// <summary>
 	/// Milliseconds per game tick used to convert transform-track animation timing.
 	/// Transform-track files store clip duration and keyframe times in game ticks,
@@ -85,6 +88,31 @@ public partial class LevelLoader : Node3D
 		while ( GetChildCount() > 0 )
 			GetChild( 0 ).Free();
 		Load( newLevel );
+	}
+
+	/// <summary>Sets the camera and context menu parent for all ObjectInteractors in the loaded level.</summary>
+	public void EnableObjectInteraction( Camera3D camera, Control? contextMenuParent = null )
+	{
+		GD.Print( "[LevelLoader] Enabling object interactions..." );
+		int count = 0;
+		SetCameraOnInteractors( this, camera, contextMenuParent, ref count );
+		GD.Print( $"[LevelLoader] Found and initialized {count} object interactors" );
+	}
+
+	private static void SetCameraOnInteractors( Node node, Camera3D camera, Control? contextMenuParent, ref int count )
+	{
+		if ( node is ObjectInteractor interactor )
+		{
+			interactor.Camera = camera;
+			interactor.ContextMenuParent = contextMenuParent;
+			count++;
+			GD.Print( $"[LevelLoader] Set camera on interactor: {node.GetParent()?.Name}" );
+		}
+
+		foreach ( var child in node.GetChildren() )
+		{
+			SetCameraOnInteractors( child, camera, contextMenuParent, ref count );
+		}
 	}
 
 	/// <summary>Returns all MeshInstance3D nodes tagged with debug metadata.</summary>
@@ -221,6 +249,12 @@ public partial class LevelLoader : Node3D
 	/// </summary>
 	public void TriggerObstacleAnimation( Node3D obstacleNode )
 	{
+		if ( !EnableAnimations )
+		{
+			GD.Print( $"[LevelLoader] TriggerObstacleAnimation '{obstacleNode.Name}': skipped because EnableAnimations=false" );
+			return;
+		}
+
 		int triggered = 0;
 		foreach ( var anim in _compactTerrainAnimations )
 		{
@@ -240,6 +274,9 @@ public partial class LevelLoader : Node3D
 	/// </summary>
 	public void PlayAnimation( Node metadataNode )
 	{
+		if ( !EnableAnimations )
+			return;
+
 		// TextureSwapAnimator — simple toggle.
 		if ( metadataNode is TextureSwapAnimator tsa )
 		{
@@ -282,6 +319,9 @@ public partial class LevelLoader : Node3D
 	/// <summary>Returns true if the animation for <paramref name="metadataNode"/> is currently playing.</summary>
 	public bool IsAnimationPlaying( Node metadataNode )
 	{
+		if ( !EnableAnimations )
+			return false;
+
 		if ( metadataNode is TextureSwapAnimator tsa )
 			return tsa.IsPlaying;
 
@@ -307,6 +347,9 @@ public partial class LevelLoader : Node3D
 
 	public bool AreAnyAnimationsPlayingUnder( Node root )
 	{
+		if ( !EnableAnimations )
+			return false;
+
 		foreach ( var anim in _compactTerrainAnimations )
 		{
 			if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
@@ -326,6 +369,9 @@ public partial class LevelLoader : Node3D
 
 	public void SetAnimationsPlayingUnder( Node root, bool isPlaying )
 	{
+		if ( !EnableAnimations )
+			isPlaying = false;
+
 		foreach ( var anim in _compactTerrainAnimations )
 		{
 			if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )

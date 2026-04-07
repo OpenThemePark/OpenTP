@@ -28,6 +28,9 @@ public partial class LevelLoader
 
 	private void AdvanceCompactTerrainAnimations( double delta )
 	{
+		if ( !EnableAnimations )
+			return;
+
 		if ( _compactTerrainAnimations.Count == 0 )
 			return;
 

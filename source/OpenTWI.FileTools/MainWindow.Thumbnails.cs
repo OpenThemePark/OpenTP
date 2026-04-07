@@ -13,11 +13,15 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using OpenTPW;
+using System.Threading;
 
 namespace OpenTWI.FileTools;
 
 public partial class MainWindow
 {
+	private const int MaxConcurrentThumbnailLoads = 4;
+	private static readonly SemaphoreSlim ThumbnailLoadSemaphore = new( MaxConcurrentThumbnailLoads, MaxConcurrentThumbnailLoads );
+
 	private void SetupContextMenus()
 	{
 		FileTree.ContextMenu = BuildContextMenu();
@@ -45,6 +49,7 @@ public partial class MainWindow
 
 	private async Task LoadThumbnailsAsync( TreeNodeVM node )
 	{
+		int thumbnailRequestId = unchecked( ++_thumbnailRequestId );
 		_thumbnailCurrentNode = node;
 		UpdateThumbnailBreadcrumb( node );
 		ThumbnailCount.Text = "Loading…";
@@ -62,6 +67,7 @@ public partial class MainWindow
 			return;
 		}
 
+		ClearThumbnailPanelImages();
 		ThumbnailPanel.Children.Clear();
 
 		foreach ( var child in children )
@@ -76,7 +82,7 @@ public partial class MainWindow
 
 		ThumbnailCount.Text = $"{children.Count} item(s)";
 		foreach ( var fileNode in children.Where( child => child.Kind is NodeKind.File or NodeKind.WadFile ) )
-			_ = LoadThumbnailImageAsync( fileNode );
+			_ = LoadThumbnailImageAsync( fileNode, thumbnailRequestId );
 	}
 
 	private Button BuildFolderTile( TreeNodeVM node )
@@ -219,41 +225,65 @@ public partial class MainWindow
 		};
 	}
 
-	private async Task LoadThumbnailImageAsync( TreeNodeVM node )
+	private async Task LoadThumbnailImageAsync( TreeNodeVM node, int thumbnailRequestId )
 	{
 		if ( !IsTextureFile( node.Name ) )
 			return;
 
 		string key = GetThumbnailKey( node );
+		Bitmap? bitmap = null;
 		try
 		{
-			var bitmap = await Task.Run( () =>
+			await ThumbnailLoadSemaphore.WaitAsync();
+			try
 			{
-				byte[] data;
-				if ( node.Kind == NodeKind.WadFile )
-				{
-					using var wad = new WadArchive( node.WadDiskPath! );
-					var file = TreeNodeVM.FindWadFile( wad.Root, node.InternalPath! );
-					if ( file == null )
-						return null;
-					data = file.GetData();
-				}
-				else
-				{
-					data = File.ReadAllBytes( node.FullPath! );
-				}
+				if ( thumbnailRequestId != _thumbnailRequestId || _thumbnailCurrentNode == null || (node.Parent != null && !NodeMatches( _thumbnailCurrentNode, node.Parent )) )
+					return;
 
-				return LoadBitmapFromTextureFile( data, node.Name, 96 );
-			} );
+				bitmap = await Task.Run( () =>
+				{
+					byte[] data;
+					if ( node.Kind == NodeKind.WadFile )
+					{
+						using var wad = new WadArchive( node.WadDiskPath! );
+						var file = TreeNodeVM.FindWadFile( wad.Root, node.InternalPath! );
+						if ( file == null )
+							return null;
+						data = file.GetData();
+					}
+					else
+					{
+						data = File.ReadAllBytes( node.FullPath! );
+					}
+
+					return LoadBitmapFromTextureFile( data, node.Name, 96 );
+				} );
+			}
+			finally
+			{
+				ThumbnailLoadSemaphore.Release();
+			}
 
 			if ( bitmap == null )
 				return;
 
 			await Dispatcher.UIThread.InvokeAsync( () =>
 			{
+				if ( thumbnailRequestId != _thumbnailRequestId )
+				{
+					bitmap?.Dispose();
+					return;
+				}
+
 				var button = ThumbnailPanel.Children.OfType<Button>().FirstOrDefault( child => string.Equals( child.Name, key, StringComparison.Ordinal ) );
 				if ( button?.Content is not StackPanel content || content.Children.Count == 0 )
+				{
+					bitmap?.Dispose();
 					return;
+				}
+
+				if ( content.Children[0] is Border existingBorder && existingBorder.Child is Image existingImage && existingImage.Source is Bitmap existingBitmap )
+					existingBitmap.Dispose();
 
 				content.Children[0] = new Border
 				{
@@ -273,6 +303,22 @@ public partial class MainWindow
 		}
 		catch
 		{
+			bitmap?.Dispose();
+		}
+	}
+
+	private void ClearThumbnailPanelImages()
+	{
+		foreach ( var button in ThumbnailPanel.Children.OfType<Button>() )
+		{
+			if ( button.Content is not StackPanel content || content.Children.Count == 0 )
+				continue;
+			if ( content.Children[0] is not Border border || border.Child is not Image image )
+				continue;
+			if ( image.Source is Bitmap bitmap )
+				bitmap.Dispose();
+			image.Source = null;
+			border.Child = null;
 		}
 	}
 

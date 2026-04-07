@@ -7,6 +7,7 @@ public partial class ParkBuildHud : CanvasLayer
 {
 	private sealed record CategoryDef( string Label, string SubDir, string TabTexture );
 	private sealed record CatalogEntry( TpiObjectInfo Object, string WadName, string SubDir );
+	private static readonly Theme TooltipTheme = BuildTooltipTheme();
 
 	private static readonly CategoryDef[] AttractCategories =
 	{
@@ -115,6 +116,7 @@ public partial class ParkBuildHud : CanvasLayer
 			TexturePressed = LoadUiTexture( $"{baseName}h.fsh" ) ?? LoadUiTexture( $"{baseName}.fsh" ),
 			TextureDisabled = LoadUiTexture( $"{baseName}d.fsh" ) ?? LoadUiTexture( $"{baseName}.fsh" ),
 			IgnoreTextureSize = true,
+			Theme = TooltipTheme,
 		};
 		button.TooltipText = tooltip;
 
@@ -122,6 +124,26 @@ public partial class ParkBuildHud : CanvasLayer
 			button.Pressed += onPressed;
 
 		return button;
+	}
+
+	private static Theme BuildTooltipTheme()
+	{
+		var theme = new Theme();
+		var panel = new StyleBoxFlat
+		{
+			BgColor = new Color( "0ec0bb" ),
+			CornerRadiusTopLeft = 8,
+			CornerRadiusTopRight = 8,
+			CornerRadiusBottomLeft = 8,
+			CornerRadiusBottomRight = 8,
+			ContentMarginLeft = 10,
+			ContentMarginRight = 10,
+			ContentMarginTop = 6,
+			ContentMarginBottom = 6,
+		};
+		theme.SetStylebox( "panel", "TooltipPanel", panel );
+		theme.SetColor( "font_color", "TooltipLabel", Colors.White );
+		return theme;
 	}
 
 	private void BuildAttractDialog()
@@ -455,9 +477,7 @@ public partial class ParkBuildHud : CanvasLayer
 		var merged = new Aabb();
 		foreach ( var mesh in EnumerateMeshInstances( previewNode ) )
 		{
-			var aabb = mesh.GetAabb();
-			var worldAabb = aabb;
-			worldAabb.Position = mesh.GlobalTransform * aabb.Position;
+			var worldAabb = TransformAabb( mesh.GlobalTransform, mesh.GetAabb() );
 			if ( !found )
 			{
 				merged = worldAabb;
@@ -481,10 +501,35 @@ public partial class ParkBuildHud : CanvasLayer
 		float radius = Mathf.Max( merged.Size.X, Mathf.Max( merged.Size.Y, merged.Size.Z ) );
 		radius = Mathf.Max( radius, 1.0f );
 		// Y/Z ratio of 1.3/2.0 gives ~33° elevation — matches TPI isometric view angle
-		_previewCamera.Position = new Vector3( 0f, radius * 1.3f, radius * 2.0f );
+		_previewCamera.Position = new Vector3( 0f, radius * 2.0f, radius * 2.0f );
 		_previewCamera.LookAt( Vector3.Zero, Vector3.Up );
 		_emptyPreviewLabel.Visible = false;
 		return true;
+	}
+
+	private static Aabb TransformAabb( Transform3D transform, Aabb localAabb )
+	{
+		var corners = new Vector3[8];
+		Vector3 min = localAabb.Position;
+		Vector3 max = localAabb.End;
+		corners[0] = transform * new Vector3( min.X, min.Y, min.Z );
+		corners[1] = transform * new Vector3( max.X, min.Y, min.Z );
+		corners[2] = transform * new Vector3( min.X, max.Y, min.Z );
+		corners[3] = transform * new Vector3( max.X, max.Y, min.Z );
+		corners[4] = transform * new Vector3( min.X, min.Y, max.Z );
+		corners[5] = transform * new Vector3( max.X, min.Y, max.Z );
+		corners[6] = transform * new Vector3( min.X, max.Y, max.Z );
+		corners[7] = transform * new Vector3( max.X, max.Y, max.Z );
+
+		Vector3 worldMin = corners[0];
+		Vector3 worldMax = corners[0];
+		for ( int i = 1; i < corners.Length; i++ )
+		{
+			worldMin = worldMin.Min( corners[i] );
+			worldMax = worldMax.Max( corners[i] );
+		}
+
+		return new Aabb( worldMin, worldMax - worldMin );
 	}
 
 	private static IEnumerable<MeshInstance3D> EnumerateMeshInstances( Node node )

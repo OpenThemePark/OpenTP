@@ -37,6 +37,7 @@ script = ExtResource("3")
 
 [node name="LevelLoader" type="Node3D" parent="." unique_id=1869130959]
 script = ExtResource("2")
+LevelName = "water"
 PixelsPerTile = 2
 CompactAnimationShowDebugMarkers = false
 

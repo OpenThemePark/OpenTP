@@ -36,7 +36,11 @@ OpenTPI currently has one primary runtime path and one primary desktop inspectio
 - Runtime MD2 hierarchy composition now supports both translation-only child links and parent-basis child links, depending on the asset's mesh-attachment pattern.
 - Hidden MD2 helper nodes are collapsed into visible mesh locals during parsing, and transform-track playback now uses helper-collapsed local bases directly instead of the static spawn sanitizer path.
 - Mixed-origin ride models now normalize corner-based `base...` footprint roots against center-based sibling meshes during spawn.
+- Near-corner footprint roots with centered child-body meshes now use the same recentering path, which fixes offset kiosk/shop assets such as `drinks`.
+- Static ride-body meshes inside articulated hierarchies now keep authored 90°/quarter-turn local bases during spawn. The shared static-basis sanitizer is restricted to roots and helper-collapsed meshes, so FileTools and the runtime stay aligned without flattening visible child bodies.
+- Multi-root assemblies that share one authored quarter-turn basis now keep that basis across the whole root family. This fixes gate-style features where sparks, locks, and support meshes were being split apart by partial basis cleanup.
 - Supplemental meshes can be anchored through a full transform delta when the asset set provides a stable attachment point, instead of using position-only snapping.
+- Park HUD ride previews now prefer authored paired `p...` preview families when present, so tracked rides can show their compact showcase model instead of the full in-park assembly.
 - Compact animation parsing and playback for supported MD2 companion layouts.
 - `m`-suffix compact animation companions now loop as idle animations during runtime playback.
 - Transform-track compact animations now use authored track ranges for loop/seek timing, avoiding long static holds at the end of short motion clips.

@@ -15,17 +15,18 @@ public partial class LevelLoader
 		bool texAnimEnabled = false,
 		System.Collections.Generic.HashSet<string>? wadTexNames = null,
 		string[]? supplementalMeshNames = null,
-		bool catalogMode = false )
+		bool catalogMode = false,
+		string[]? explicitMeshList = null )
 	{
 		var qickloadPath = $"{wadVfsBase}/qickload.txt";
-		if ( !_fs.FileExists( qickloadPath ) )
+		if ( explicitMeshList == null && !_fs.FileExists( qickloadPath ) )
 		{
 			GD.PrintErr( $"[LevelLoader] qickload.txt not found in {wadVfsBase}" );
 			return;
 		}
 
-		var meshList = _fs.ReadAllText( qickloadPath )
-			.Split( '\n', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries )
+		var meshList = (explicitMeshList ?? _fs.ReadAllText( qickloadPath )
+				.Split( '\n', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries ))
 			.Where( entry => !entry.EndsWith( "newenv.MD2", System.StringComparison.OrdinalIgnoreCase ) )
 			.Where( entry => !baseOnly ||
 				System.IO.Path.GetFileName( entry ).Equals( "base.MD2", System.StringComparison.OrdinalIgnoreCase ) )

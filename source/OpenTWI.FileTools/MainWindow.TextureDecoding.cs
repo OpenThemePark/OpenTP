@@ -132,6 +132,8 @@ public partial class MainWindow
 		var scaledSize = new PixelSize(
 			Math.Max( 1, (int)Math.Round( width * scale ) ),
 			Math.Max( 1, (int)Math.Round( height * scale ) ) );
-		return bitmap.CreateScaledBitmap( scaledSize, BitmapInterpolationMode.HighQuality );
+		var scaled = bitmap.CreateScaledBitmap( scaledSize, BitmapInterpolationMode.HighQuality );
+		bitmap.Dispose();
+		return scaled;
 	}
 }

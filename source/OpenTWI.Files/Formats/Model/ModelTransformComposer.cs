@@ -203,6 +203,7 @@ public static class ModelTransformComposer
 		footprintRootIndex = -1;
 		recenterOffset = default;
 		const float Epsilon = 0.001f;
+		const float FootprintTolerance = 0.05f;
 
 		for ( int meshIndex = 0; meshIndex < meshes.Count; meshIndex++ )
 		{
@@ -213,9 +214,9 @@ public static class ModelTransformComposer
 				continue;
 
 			var bounds = GetMeshBounds( mesh );
-			bool flatBase = Math.Abs( bounds.MaxY - bounds.MinY ) <= Epsilon;
-			bool cornerAnchored = bounds.MinX >= -Epsilon && bounds.MinZ >= -Epsilon
-				&& bounds.MaxX > Epsilon && bounds.MaxZ > Epsilon;
+			bool flatBase = Math.Abs( bounds.MaxY - bounds.MinY ) <= FootprintTolerance;
+			bool cornerAnchored = bounds.MinX >= -FootprintTolerance && bounds.MinZ >= -FootprintTolerance
+				&& bounds.MaxX > FootprintTolerance && bounds.MaxZ > FootprintTolerance;
 			if ( !flatBase || !cornerAnchored )
 				continue;
 
@@ -239,7 +240,9 @@ public static class ModelTransformComposer
 				}
 			}
 
-			if ( !hasCenteredSiblingRoot )
+			bool hasCenteredDescendantBody = HasCenteredDescendantBody( meshes, meshIndex );
+
+			if ( !hasCenteredSiblingRoot && !hasCenteredDescendantBody )
 				continue;
 
 			footprintRootIndex = meshIndex;
@@ -248,6 +251,51 @@ public static class ModelTransformComposer
 				0f,
 				-( bounds.MinZ + bounds.MaxZ ) * 0.5f );
 				return System.Numerics.Vector3.Dot( recenterOffset, recenterOffset ) > ( Epsilon * Epsilon );
+		}
+
+		return false;
+	}
+
+	private static bool HasCenteredDescendantBody( IReadOnlyList<ModelFile.Mesh> meshes, int rootIndex )
+	{
+		const float Epsilon = 0.001f;
+
+		for ( int meshIndex = 0; meshIndex < meshes.Count; meshIndex++ )
+		{
+			if ( meshIndex == rootIndex || !IsDescendantOf( meshes, meshIndex, rootIndex ) )
+				continue;
+
+			var mesh = meshes[meshIndex];
+			if ( mesh.Vertices == null || mesh.Vertices.Length == 0 )
+				continue;
+
+			var bounds = GetMeshBounds( mesh );
+			bool crossesOriginX = bounds.MinX < -Epsilon && bounds.MaxX > Epsilon;
+			bool crossesOriginZ = bounds.MinZ < -Epsilon && bounds.MaxZ > Epsilon;
+			if ( !crossesOriginX && !crossesOriginZ )
+				continue;
+
+			float spanX = bounds.MaxX - bounds.MinX;
+			float spanY = bounds.MaxY - bounds.MinY;
+			float spanZ = bounds.MaxZ - bounds.MinZ;
+			if ( MathF.Max( spanX, MathF.Max( spanY, spanZ ) ) <= 4f )
+				continue;
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private static bool IsDescendantOf( IReadOnlyList<ModelFile.Mesh> meshes, int meshIndex, int ancestorIndex )
+	{
+		int current = meshIndex;
+		while ( current >= 0 && current < meshes.Count )
+		{
+			int parentIndex = meshes[current].ParentIndex;
+			if ( parentIndex == ancestorIndex )
+				return true;
+			current = parentIndex;
 		}
 
 		return false;
@@ -274,10 +322,17 @@ public static class ModelTransformComposer
 			}
 		}
 
+		if ( HasBasisDependentChildren( meshes, meshIndex ) )
+			return transform;
+		if ( RootBasisKeepsSiblingClusterCoherent( meshes, meshIndex, transform ) )
+			return transform;
+
+		bool allowShapeSanitizer = mesh.ParentIndex < 0 || mesh.HasCollapsedHelperParent;
 		bool strongLocalShapeEvidence =
 			(mesh.HasCollapsedHelperParent && LooksLikeAlreadyUprightGeometry( mesh, transform )) ||
-			LooksLikeFlatFloorTurnedVertical( mesh, transform ) ||
-			LooksLikeHorizontalPropTurnedVertical( mesh, transform );
+			(allowShapeSanitizer && LooksLikeFlatFloorTurnedVertical( mesh, transform )) ||
+			(allowShapeSanitizer && LooksLikeHorizontalPropTurnedVertical( mesh, transform )) ||
+			(allowShapeSanitizer && LooksLikeUprightStructureTurnedSideways( mesh, transform ));
 		bool structuralRootMismatch =
 			mesh.ParentIndex < 0 &&
 			hasChildren &&
@@ -289,6 +344,115 @@ public static class ModelTransformComposer
 			return transform;
 
 		return Matrix4x4.CreateTranslation( transform.M41, transform.M42, transform.M43 );
+	}
+
+	private static bool RootBasisKeepsSiblingClusterCoherent(
+		IReadOnlyList<ModelFile.Mesh> meshes,
+		int meshIndex,
+		Matrix4x4 transform )
+	{
+		if ( meshIndex < 0 || meshIndex >= meshes.Count )
+			return false;
+
+		var mesh = meshes[meshIndex];
+		if ( mesh.ParentIndex >= 0 || mesh.Vertices == null || mesh.Vertices.Length == 0 )
+			return false;
+
+		if ( RootSharesCoherentPeerBasisFamily( meshes, meshIndex, transform ) )
+			return true;
+
+		var siblingCenters = new List<Vector3>();
+		for ( int otherIndex = 0; otherIndex < meshes.Count; otherIndex++ )
+		{
+			if ( otherIndex == meshIndex )
+				continue;
+
+			var other = meshes[otherIndex];
+			if ( other.ParentIndex >= 0 || other.Vertices == null || other.Vertices.Length == 0 )
+				continue;
+
+			var otherBounds = GetTransformedMeshBounds( other, other.TransformMatrix );
+			siblingCenters.Add( GetBoundsCenter( otherBounds ) );
+		}
+
+		if ( siblingCenters.Count < 2 )
+			return false;
+
+		var siblingClusterCenter = Vector3.Zero;
+		foreach ( var center in siblingCenters )
+			siblingClusterCenter += center;
+		siblingClusterCenter /= siblingCenters.Count;
+
+		var rawCenter = GetBoundsCenter( GetTransformedMeshBounds( mesh, transform ) );
+		var translationOnly = Matrix4x4.CreateTranslation( transform.M41, transform.M42, transform.M43 );
+		var translationCenter = GetBoundsCenter( GetTransformedMeshBounds( mesh, translationOnly ) );
+
+		float rawDistance = ( rawCenter - siblingClusterCenter ).Length;
+		float translationDistance = ( translationCenter - siblingClusterCenter ).Length;
+		return rawDistance + 16f < translationDistance;
+	}
+
+	private static bool RootSharesCoherentPeerBasisFamily(
+		IReadOnlyList<ModelFile.Mesh> meshes,
+		int meshIndex,
+		Matrix4x4 transform )
+	{
+		if ( meshIndex < 0 || meshIndex >= meshes.Count )
+			return false;
+
+		var mesh = meshes[meshIndex];
+		if ( mesh.ParentIndex >= 0 || mesh.Vertices == null || mesh.Vertices.Length == 0 )
+			return false;
+		if ( PreservesVerticalAxis( transform ) )
+			return false;
+
+		bool currentHasChildren = RootHasChildren( meshes, meshIndex );
+		int peerCount = 0;
+		bool hasStructuredPeerFamily = currentHasChildren;
+
+		for ( int otherIndex = 0; otherIndex < meshes.Count; otherIndex++ )
+		{
+			if ( otherIndex == meshIndex )
+				continue;
+
+			var other = meshes[otherIndex];
+			if ( other.ParentIndex >= 0 || other.Vertices == null || other.Vertices.Length == 0 )
+				continue;
+			if ( !HasMeaningfulBasis( other.TransformMatrix ) )
+				continue;
+			if ( !HaveSimilarBasis( transform, other.TransformMatrix ) )
+				continue;
+
+			peerCount++;
+			hasStructuredPeerFamily |= RootHasChildren( meshes, otherIndex );
+		}
+
+		return peerCount > 0 && hasStructuredPeerFamily;
+	}
+
+	private static bool RootHasChildren( IReadOnlyList<ModelFile.Mesh> meshes, int meshIndex )
+	{
+		for ( int i = 0; i < meshes.Count; i++ )
+		{
+			if ( meshes[i].ParentIndex == meshIndex )
+				return true;
+		}
+
+		return false;
+	}
+
+	private static bool HaveSimilarBasis( Matrix4x4 left, Matrix4x4 right )
+	{
+		const float Tolerance = 0.05f;
+		return MathF.Abs( left.M11 - right.M11 ) <= Tolerance &&
+			   MathF.Abs( left.M12 - right.M12 ) <= Tolerance &&
+			   MathF.Abs( left.M13 - right.M13 ) <= Tolerance &&
+			   MathF.Abs( left.M21 - right.M21 ) <= Tolerance &&
+			   MathF.Abs( left.M22 - right.M22 ) <= Tolerance &&
+			   MathF.Abs( left.M23 - right.M23 ) <= Tolerance &&
+			   MathF.Abs( left.M31 - right.M31 ) <= Tolerance &&
+			   MathF.Abs( left.M32 - right.M32 ) <= Tolerance &&
+			   MathF.Abs( left.M33 - right.M33 ) <= Tolerance;
 	}
 
 	private static bool HasMeaningfulBasis( Matrix4x4 transform )
@@ -380,6 +544,47 @@ public static class ModelTransformComposer
 		float transformedHorizontal = MathF.Max( transformedX, transformedZ );
 		return transformedY > MathF.Max( localY * 2f, 32f ) &&
 			   transformedY > transformedHorizontal * 0.9f;
+	}
+
+	private static bool LooksLikeUprightStructureTurnedSideways( ModelFile.Mesh mesh, Matrix4x4 transform )
+	{
+		var localBounds = GetMeshBounds( mesh );
+		float localX = localBounds.MaxX - localBounds.MinX;
+		float localY = localBounds.MaxY - localBounds.MinY;
+		float localZ = localBounds.MaxZ - localBounds.MinZ;
+		float localHorizontal = MathF.Max( localX, localZ );
+		if ( localHorizontal < 16f )
+			return false;
+		if ( localY < 8f )
+			return false;
+		if ( localZ > localY * 0.6f )
+			return false;
+		if ( MathF.Abs( transform.M22 ) >= 0.35f )
+			return false;
+
+		var basisOnly = transform;
+		basisOnly.M41 = 0f;
+		basisOnly.M42 = 0f;
+		basisOnly.M43 = 0f;
+		var transformedBounds = GetTransformedMeshBounds( mesh, basisOnly );
+		float transformedY = transformedBounds.MaxY - transformedBounds.MinY;
+		float transformedZ = transformedBounds.MaxZ - transformedBounds.MinZ;
+
+		return transformedY <= localY * 0.5f &&
+			   transformedZ >= localY * 0.75f;
+	}
+
+	private static bool HasBasisDependentChildren( IReadOnlyList<ModelFile.Mesh> meshes, int meshIndex )
+	{
+		for ( int childIndex = 0; childIndex < meshes.Count; childIndex++ )
+		{
+			if ( meshes[childIndex].ParentIndex != meshIndex )
+				continue;
+			if ( ShouldInheritParentBasis( meshes, childIndex ) )
+				return true;
+		}
+
+		return false;
 	}
 
 	private static Matrix4x4 GetSupplementalAttachmentTransform(
@@ -824,6 +1029,12 @@ public static class ModelTransformComposer
 
 	private static Vector3 GetTranslation( Matrix4x4 transform )
 		=> new( transform.M41, transform.M42, transform.M43 );
+
+	private static Vector3 GetBoundsCenter( (float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ) bounds )
+		=> new(
+			(bounds.MinX + bounds.MaxX) * 0.5f,
+			(bounds.MinY + bounds.MaxY) * 0.5f,
+			(bounds.MinZ + bounds.MaxZ) * 0.5f );
 
 	private static (float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ) GetTransformedMeshBounds( ModelFile.Mesh mesh, Matrix4x4 transform )
 	{

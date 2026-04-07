@@ -302,6 +302,7 @@ public partial class LevelLoader
 		Dictionary<string, ImageTexture> texCache )
 	{
 		var material = new ShaderMaterial { Shader = TerrainShader };
+		material.SetShaderParameter( "HoverBrightness", 1.0f );
 		if ( texCache.TryGetValue( textureName, out var texture ) )
 		{
 			material.SetShaderParameter( "Color", texture );
@@ -316,9 +317,10 @@ public partial class LevelLoader
 		if ( IsScrollingTexture( textureName ) )
 		{
 			material.Shader = WaterSurfaceShader;
+			material.SetShaderParameter( "HoverBrightness", 1.0f );
 			material.SetShaderParameter( "Scroll", textureName.Contains( "water3" )
 				? new Vector2( 0.4f, 0f )
-				: new Vector2( -3f, 0f ) );
+				: new Vector2( -2f, 0f ) );
 		}
 
 		return material;

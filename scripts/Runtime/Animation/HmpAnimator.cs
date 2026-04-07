@@ -37,6 +37,9 @@ public partial class HmpAnimator : Node
 	[Export]
 	public double StepRateMs { get; set; } = 33.3;
 
+	/// <summary>Global runtime toggle from LevelLoader; when false the animator stays inert.</summary>
+	public bool AnimationsEnabled { get; set; } = true;
+
 	// ── Runtime state ─────────────────────────────────────────────────────────
 
 	public HmpState CurrentState { get; private set; } = HmpState.Idle;
@@ -53,6 +56,7 @@ public partial class HmpAnimator : Node
 	/// </summary>
 	public void TriggerOpen()
 	{
+		if ( !AnimationsEnabled ) return;
 		if ( CurrentState is HmpState.Opening or HmpState.Held ) return;
 		CurrentState = HmpState.Opening;
 		StepIndex    = 0;
@@ -67,6 +71,7 @@ public partial class HmpAnimator : Node
 	/// </summary>
 	public void TriggerClose()
 	{
+		if ( !AnimationsEnabled ) return;
 		if ( CurrentState is HmpState.Closing or HmpState.Idle ) return;
 		CurrentState = HmpState.Closing;
 		StepIndex    = GetStepCount( HmpState.Closing ) - 1;
@@ -80,6 +85,7 @@ public partial class HmpAnimator : Node
 	/// </summary>
 	public void TriggerHeld()
 	{
+		if ( !AnimationsEnabled ) return;
 		if ( CurrentState == HmpState.Held ) return;
 		CurrentState = HmpState.Held;
 		StepIndex    = 0;
@@ -95,6 +101,7 @@ public partial class HmpAnimator : Node
 	/// </summary>
 	public void LoopSection( int section )
 	{
+		if ( !AnimationsEnabled ) return;
 		if ( section == 3 )
 		{
 			// RSE requested looping the open/held section.
@@ -121,13 +128,13 @@ public partial class HmpAnimator : Node
 		AddToGroup( "hmp_animators" );
 
 		// Apply frame 0 immediately so the object shows the correct rest pose.
-		if ( HmpData != null && LevelLoader != null )
+		if ( AnimationsEnabled && HmpData != null && LevelLoader != null )
 			ApplyCurrentStep();
 	}
 
 	public override void _Process( double delta )
 	{
-		if ( HmpData == null || LevelLoader == null || PartBindings.Count == 0 ) return;
+		if ( !AnimationsEnabled || HmpData == null || LevelLoader == null || PartBindings.Count == 0 ) return;
 
 		_elapsedMs += delta * 1000.0;
 		if ( _elapsedMs < StepRateMs ) return;

@@ -218,7 +218,7 @@ public partial class LevelLoader
 				: null,
 			UseBlendShape = useBlendShape,
 			IsRseControlled = rseControlled,
-			IsPlaying = !rseControlled,
+			IsPlaying = EnableAnimations && !rseControlled,
 			ShouldLoop = !rseControlled || idleCompactLoop,
 			ElapsedMs = 0,
 			CurrentFrame = 0,

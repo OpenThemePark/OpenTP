@@ -103,6 +103,10 @@ public partial class LevelLoader
 			wadTexNames: wadTexNames,
 			supplementalMeshNames: supplementalMeshes );
 
+		// Attach object interactor after meshes are spawned so it can cache them on _Ready().
+		var interactor = new ObjectInteractor();
+		itemNode.AddChild( interactor );
+
 		if ( controllerDriven && _compactTerrainAnimations.Count > animationsBefore )
 			AttachAnimationControllers( vfsBase, wadName, itemNode, animationsBefore );
 
@@ -128,6 +132,9 @@ public partial class LevelLoader
 			itemNode.SetMeta( "dbg_sam_id", objectInfo.Id );
 			itemNode.SetMeta( "dbg_sam_name", objectInfo.Name );
 			itemNode.SetMeta( "dbg_sam_category", objectInfo.Category );
+			itemNode.SetMeta( "dbg_ui_type", objectInfo.WhichUiType );
+			itemNode.SetMeta( "dbg_is_obstacle", objectInfo.IsObstacle );
+			itemNode.SetMeta( "dbg_is_outside_feature", objectInfo.IsOutsideFeature );
 		}
 
 		return itemNode;
@@ -231,6 +238,7 @@ public partial class LevelLoader
 			LevelLoader = this,
 			HmpData = hmp,
 			StepRateMs = AnimationTickMs,
+			AnimationsEnabled = EnableAnimations,
 		};
 		foreach ( var binding in bindings )
 			hmpAnim.PartBindings.Add( binding );

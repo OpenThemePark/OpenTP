@@ -15,10 +15,14 @@ using System.Text;
 /// </summary>
 public partial class DebugMenu : CanvasLayer
 {
+	private static readonly Color EntityBoundsColor = new( 0.35f, 0.85f, 1.0f, 0.9f );
+
 	private LevelLoader _loader  = null!;
 	private Camera3D    _camera  = null!;
 	private Control     _panel   = null!;
 	private TabContainer _tabs   = null!;
+	private MeshInstance3D? _entityBoundsMeshInstance;
+	private Label? _cameraPositionLabel;
 
 	// Level tab widgets
 	private Label?         _currentLevelLabel;
@@ -58,7 +62,9 @@ public partial class DebugMenu : CanvasLayer
 		_camera = camera;
 		Layer   = 200;
 		BuildUI();
+		EnsureEntityBoundsOverlay();
 		_panel.Visible = false;
+		UpdateEntityBoundsVisibility();
 	}
 
 	// ── Input ─────────────────────────────────────────────────────────────────
@@ -71,10 +77,17 @@ public partial class DebugMenu : CanvasLayer
 			_panel.Visible = !_panel.Visible;
 			if ( _panel.Visible )
 				RefreshAll();
+			UpdateEntityBoundsVisibility();
 			GetViewport().SetInputAsHandled();
 			return;
 		}
 
+	}
+
+	public override void _Process( double delta )
+	{
+		if ( _panel.Visible )
+			UpdateCameraPositionLabel();
 	}
 
 	// ── UI construction ───────────────────────────────────────────────────────
@@ -109,9 +122,26 @@ public partial class DebugMenu : CanvasLayer
 		var vbox = new VBoxContainer();
 		margin.AddChild( vbox );
 
-		var header = new Label { Text = "DEBUG  [F1 to close]", HorizontalAlignment = HorizontalAlignment.Center };
+		var headerRow = new HBoxContainer();
+		vbox.AddChild( headerRow );
+
+		var header = new Label
+		{
+			Text = "DEBUG  [F1 to close]",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+		};
 		header.AddThemeColorOverride( "font_color", new Color( 0.55f, 0.85f, 1.0f ) );
-		vbox.AddChild( header );
+		headerRow.AddChild( header );
+
+		_cameraPositionLabel = new Label
+		{
+			Text = "Cam: (0.0, 0.0, 0.0)",
+			HorizontalAlignment = HorizontalAlignment.Right,
+		};
+		_cameraPositionLabel.AddThemeColorOverride( "font_color", new Color( 0.85f, 0.9f, 1.0f ) );
+		_cameraPositionLabel.AddThemeFontSizeOverride( "font_size", 11 );
+		headerRow.AddChild( _cameraPositionLabel );
 
 		_tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
 		vbox.AddChild( _tabs );
@@ -851,5 +881,173 @@ public partial class DebugMenu : CanvasLayer
 		// Return to list view on level change
 		if ( _inspectorListView != null )   _inspectorListView.Visible   = true;
 		if ( _inspectorDetailView != null ) _inspectorDetailView.Visible = false;
+		RebuildEntityBoundsOverlay();
+	}
+
+	private void EnsureEntityBoundsOverlay()
+	{
+		if ( _entityBoundsMeshInstance != null && GodotObject.IsInstanceValid( _entityBoundsMeshInstance ) )
+			return;
+
+		var immediate = new ImmediateMesh();
+		_entityBoundsMeshInstance = new MeshInstance3D
+		{
+			Name = "DebugEntityBounds",
+			Mesh = immediate,
+			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+			Visible = false,
+		};
+
+		var material = new StandardMaterial3D
+		{
+			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+			AlbedoColor = EntityBoundsColor,
+			Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+			NoDepthTest = true,
+			VertexColorUseAsAlbedo = true,
+		};
+		_entityBoundsMeshInstance.MaterialOverride = material;
+		_loader.AddChild( _entityBoundsMeshInstance );
+	}
+
+	private void UpdateEntityBoundsVisibility()
+	{
+		if ( _entityBoundsMeshInstance == null || !GodotObject.IsInstanceValid( _entityBoundsMeshInstance ) )
+			return;
+
+		_entityBoundsMeshInstance.Visible = _panel.Visible;
+	}
+
+	private void UpdateCameraPositionLabel()
+	{
+		if ( _cameraPositionLabel == null || _camera == null )
+			return;
+
+		Vector3 p = _camera.GlobalPosition;
+		_cameraPositionLabel.Text = $"Cam: {p.X:F1}, {p.Y:F1}, {p.Z:F1}";
+	}
+
+	private void RebuildEntityBoundsOverlay()
+	{
+		EnsureEntityBoundsOverlay();
+		if ( _entityBoundsMeshInstance?.Mesh is not ImmediateMesh immediate )
+			return;
+
+		immediate.ClearSurfaces();
+		immediate.SurfaceBegin( Mesh.PrimitiveType.Lines );
+
+		foreach ( var entity in EnumerateDebugEntityNodes() )
+		{
+			if ( !TryGetWorldBounds( entity, out var min, out var max ) )
+				continue;
+
+			AddBoundsLines( immediate, min, max );
+		}
+
+		immediate.SurfaceEnd();
+	}
+
+	private IEnumerable<Node3D> EnumerateDebugEntityNodes()
+	{
+		string[] groups = { "obstacles", "features", "rides", "shops", "hoardings" };
+		foreach ( var groupName in groups )
+		{
+			var groupRoot = _loader.GetNodeOrNull<Node3D>( groupName );
+			if ( groupRoot == null )
+				continue;
+
+			foreach ( var child in groupRoot.GetChildren() )
+			{
+				if ( child is Node3D entity )
+					yield return entity;
+			}
+		}
+	}
+
+	private static bool TryGetWorldBounds( Node3D root, out Vector3 min, out Vector3 max )
+	{
+		min = new Vector3( float.MaxValue, float.MaxValue, float.MaxValue );
+		max = new Vector3( float.MinValue, float.MinValue, float.MinValue );
+		bool found = false;
+
+		foreach ( var mesh in EnumerateMeshInstances( root ) )
+		{
+			if ( mesh.Mesh == null )
+				continue;
+
+			var aabb = mesh.GetAabb();
+			var localMin = aabb.Position;
+			var localMax = aabb.Position + aabb.Size;
+			var corners = new Vector3[]
+			{
+				new( localMin.X, localMin.Y, localMin.Z ),
+				new( localMax.X, localMin.Y, localMin.Z ),
+				new( localMin.X, localMax.Y, localMin.Z ),
+				new( localMax.X, localMax.Y, localMin.Z ),
+				new( localMin.X, localMin.Y, localMax.Z ),
+				new( localMax.X, localMin.Y, localMax.Z ),
+				new( localMin.X, localMax.Y, localMax.Z ),
+				new( localMax.X, localMax.Y, localMax.Z ),
+			};
+
+			foreach ( var corner in corners )
+			{
+				var world = mesh.GlobalTransform * corner;
+				min.X = Mathf.Min( min.X, world.X );
+				min.Y = Mathf.Min( min.Y, world.Y );
+				min.Z = Mathf.Min( min.Z, world.Z );
+				max.X = Mathf.Max( max.X, world.X );
+				max.Y = Mathf.Max( max.Y, world.Y );
+				max.Z = Mathf.Max( max.Z, world.Z );
+				found = true;
+			}
+		}
+
+		return found;
+	}
+
+	private static IEnumerable<MeshInstance3D> EnumerateMeshInstances( Node node )
+	{
+		foreach ( var child in node.GetChildren() )
+		{
+			if ( child is MeshInstance3D mesh )
+				yield return mesh;
+
+			foreach ( var nested in EnumerateMeshInstances( child ) )
+				yield return nested;
+		}
+	}
+
+	private static void AddBoundsLines( ImmediateMesh mesh, Vector3 min, Vector3 max )
+	{
+		var c000 = new Vector3( min.X, min.Y, min.Z );
+		var c100 = new Vector3( max.X, min.Y, min.Z );
+		var c010 = new Vector3( min.X, max.Y, min.Z );
+		var c110 = new Vector3( max.X, max.Y, min.Z );
+		var c001 = new Vector3( min.X, min.Y, max.Z );
+		var c101 = new Vector3( max.X, min.Y, max.Z );
+		var c011 = new Vector3( min.X, max.Y, max.Z );
+		var c111 = new Vector3( max.X, max.Y, max.Z );
+
+		AddLine( mesh, c000, c100 );
+		AddLine( mesh, c100, c110 );
+		AddLine( mesh, c110, c010 );
+		AddLine( mesh, c010, c000 );
+		AddLine( mesh, c001, c101 );
+		AddLine( mesh, c101, c111 );
+		AddLine( mesh, c111, c011 );
+		AddLine( mesh, c011, c001 );
+		AddLine( mesh, c000, c001 );
+		AddLine( mesh, c100, c101 );
+		AddLine( mesh, c110, c111 );
+		AddLine( mesh, c010, c011 );
+	}
+
+	private static void AddLine( ImmediateMesh mesh, Vector3 a, Vector3 b )
+	{
+		mesh.SurfaceSetColor( EntityBoundsColor );
+		mesh.SurfaceAddVertex( a );
+		mesh.SurfaceSetColor( EntityBoundsColor );
+		mesh.SurfaceAddVertex( b );
 	}
 }

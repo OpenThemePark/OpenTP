@@ -17,6 +17,7 @@ public partial class MainWindow
 	private readonly List<TreeNodeVM> _navigationHistory = new();
 	private int _navigationHistoryIndex = -1;
 	private int _previewRequestId;
+	private int _thumbnailRequestId;
 	private bool _suppressTreeSelectionChanged;
 
 	private void RefreshTree( string rootPath )
@@ -38,6 +39,7 @@ public partial class MainWindow
 		_sharedMeshPreviewTextureCaches.Clear();
 		_navigationHistoryIndex = -1;
 		_previewRequestId = 0;
+		_thumbnailRequestId = 0;
 		UpdateHistoryButtons();
 		_ = NavigateToNodeAsync( _rootNode );
 	}

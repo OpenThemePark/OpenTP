@@ -29,8 +29,36 @@ public partial class Main : Node3D
 		loader.Load( loader.LevelName );
 
 		// Give the park camera its world-space bounds so it can constrain panning.
-		if ( GetNode<Camera3D>( "Camera" ) is ParkCamera parkCam )
+		Camera3D? parkCamNode = null;
+		try
+		{
+			parkCamNode = GetNode<Camera3D>( "Camera" );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[Main] ERROR getting Camera node: {ex.Message}" );
+			// Try to find it by type as fallback
+			parkCamNode = FindFirstNodeOfType<ParkCamera>( this );
+			if ( parkCamNode != null )
+			{
+				GD.Print( "[Main] Found ParkCamera via type search" );
+			}
+		}
+
+		if ( parkCamNode is ParkCamera parkCam )
 			parkCam.SetParkBounds( loader.ParkWorldBounds, loader.ParkEntranceWorld );
+
+		// Enable object interaction (hover, click, context menu)
+		GD.Print( "[Main] Enabling object interaction..." );
+		if ( parkCamNode != null )
+		{
+			loader.EnableObjectInteraction( parkCamNode, null );
+			GD.Print( "[Main] Object interaction enabled with camera" );
+		}
+		else
+		{
+			GD.PrintErr( "[Main] ERROR: Camera node not found, object interaction will not work" );
+		}
 
 		GetNode<SkyBox>( "SkyBox" ).Spawn();
 
@@ -55,5 +83,20 @@ public partial class Main : Node3D
 			AddChild( intro );
 			intro.Play( camera );
 		}
+	}
+
+	private T? FindFirstNodeOfType<T>( Node root ) where T : Node
+	{
+		if ( root is T result )
+			return result;
+
+		foreach ( var child in root.GetChildren() )
+		{
+			var found = FindFirstNodeOfType<T>( child );
+			if ( found != null )
+				return found;
+		}
+
+		return null;
 	}
 }
