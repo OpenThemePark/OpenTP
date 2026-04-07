@@ -1,0 +1,521 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using OpenTPW;
+
+namespace OpenTWI.FileTools;
+
+public partial class MainWindow
+{
+	private void SetupContextMenus()
+	{
+		FileTree.ContextMenu = BuildContextMenu();
+		ThumbnailPanel.ContextMenu = BuildContextMenu();
+	}
+
+	private ContextMenu BuildContextMenu()
+	{
+		var extract = new MenuItem { Header = "Extract File…" };
+		extract.Click += async (_, __) =>
+		{
+			var node = GetSelectedNode();
+			if ( node != null )
+				await ExtractNodeAsync( node );
+		};
+		return new ContextMenu { ItemsSource = new object[] { extract } };
+	}
+
+	private TreeNodeVM? GetSelectedNode()
+	{
+		if ( FileTree.SelectedItem is TreeNodeVM treeNode )
+			return treeNode;
+		return _currentSelectionNode ?? _thumbnailCurrentNode;
+	}
+
+	private async Task LoadThumbnailsAsync( TreeNodeVM node )
+	{
+		_thumbnailCurrentNode = node;
+		UpdateThumbnailBreadcrumb( node );
+		ThumbnailCount.Text = "Loading…";
+
+		List<TreeNodeVM> children;
+		try
+		{
+			children = await Task.Run( () => FileBrowserNodeLoader.LoadChildren( node ) );
+		}
+		catch ( Exception ex )
+		{
+			ThumbnailPanel.Children.Clear();
+			ThumbnailCount.Text = "error";
+			SetStatus( $"Thumbnail load failed: {ex.Message}" );
+			return;
+		}
+
+		ThumbnailPanel.Children.Clear();
+
+		foreach ( var child in children )
+		{
+			var tile = child.Kind switch
+			{
+				NodeKind.Folder or NodeKind.WadArchive or NodeKind.WadFolder => BuildFolderTile( child ),
+				_ => BuildFileTile( child ),
+			};
+			ThumbnailPanel.Children.Add( tile );
+		}
+
+		ThumbnailCount.Text = $"{children.Count} item(s)";
+		foreach ( var fileNode in children.Where( child => child.Kind is NodeKind.File or NodeKind.WadFile ) )
+			_ = LoadThumbnailImageAsync( fileNode );
+	}
+
+	private Button BuildFolderTile( TreeNodeVM node )
+	{
+		var badgeKey = GetTileBadgeLabel( node );
+		var badge = string.Equals( badgeKey, "DIR", StringComparison.Ordinal )
+			? BuildPlainFolderSurface()
+			: BuildBadgeSurface( badgeKey, ThemeFolderStyle( node ) );
+		var button = BuildBaseTile( GetTileTitle( node ), null, badge );
+		button.Tag = node;
+		button.Background = Brushes.Transparent;
+		button.BorderBrush = Brushes.Transparent;
+		button.BorderThickness = new Thickness( 0 );
+		button.Padding = new Thickness( 2 );
+		button.Click += (_, __) => SelectThumbnailNode( node );
+		button.AddHandler( InputElement.DoubleTappedEvent, async (_, __) => await NavigateToNodeAsync( node ) );
+		return button;
+	}
+
+	private Button BuildFileTile( TreeNodeVM node )
+	{
+		bool thumbnailable = IsTextureFile( node.Name );
+		var badge = BuildBadgeSurfaceOrPlaceholder(
+			thumbnailable ? null : GetTileBadgeLabel( node ),
+			new SolidColorBrush( Avalonia.Media.Color.Parse( "#1d1d1d" ) ) );
+		var button = BuildBaseTile( GetTileTitle( node ), null, badge );
+		button.Name = GetThumbnailKey( node );
+		button.Tag = node;
+		button.Click += async (_, __) => await NavigateToNodeAsync( node );
+		return button;
+	}
+
+	private string GetThumbnailKey( TreeNodeVM node )
+	{
+		return $"thumb_{Math.Abs( StringComparer.OrdinalIgnoreCase.GetHashCode( node.Name + (node.InternalPath ?? node.FullPath ?? string.Empty) ) ):X8}";
+	}
+
+	private void UpdateThumbnailBreadcrumb( TreeNodeVM node )
+	{
+		ThumbnailBreadcrumb.Children.Clear();
+
+		var segments = new Stack<TreeNodeVM>();
+		for ( TreeNodeVM? current = node; current != null; current = current.Parent )
+			segments.Push( current );
+
+		bool first = true;
+		while ( segments.Count > 0 )
+		{
+			var segment = segments.Pop();
+			if ( !first )
+			{
+				ThumbnailBreadcrumb.Children.Add( new TextBlock
+				{
+					Text = "/",
+					Foreground = Brushes.DimGray,
+					VerticalAlignment = VerticalAlignment.Center,
+					Margin = new Thickness( 6, 0 ),
+				} );
+			}
+
+			var button = new Button
+			{
+				Content = new TextBlock
+				{
+					Text = segment.Name,
+					FontFamily = "Monospace",
+					FontSize = 13,
+					Foreground = Brushes.DarkGray,
+					VerticalAlignment = VerticalAlignment.Center,
+				},
+				Background = Brushes.Transparent,
+				BorderBrush = Brushes.Transparent,
+				BorderThickness = new Thickness( 0 ),
+				Padding = new Thickness( 0 ),
+				Margin = new Thickness( 0 ),
+				MinWidth = 0,
+			};
+			button.Click += async (_, __) => await NavigateToNodeAsync( segment );
+			ThumbnailBreadcrumb.Children.Add( button );
+			first = false;
+		}
+	}
+
+	private void SelectThumbnailNode( TreeNodeVM node )
+	{
+		_currentSelectionNode = node;
+		SelectTreeNode( node );
+		StatusBar.Text = $"Selected: {GetNodeDisplayPath( node )}";
+	}
+
+	private Button BuildBaseTile( string title, string? subtitle, string? badgeText, IBrush badgeBackground )
+	{
+		return BuildBaseTile( title, subtitle, BuildBadgeSurfaceOrPlaceholder( badgeText, badgeBackground ) );
+	}
+
+	private Button BuildBaseTile( string title, string? subtitle, Control badge )
+	{
+		var content = new StackPanel { Spacing = 6 };
+		content.Children.Add( badge );
+		content.Children.Add( new TextBlock
+		{
+			Text = title,
+			TextAlignment = TextAlignment.Center,
+			TextWrapping = TextWrapping.Wrap,
+			MaxHeight = 40,
+		} );
+		if ( !string.IsNullOrWhiteSpace( subtitle ) )
+		{
+			content.Children.Add( new TextBlock
+			{
+				Text = subtitle,
+				TextAlignment = TextAlignment.Center,
+				Foreground = Brushes.Gray,
+				FontFamily = "Monospace",
+			} );
+		}
+
+		return new Button
+		{
+			Width = 108,
+			Height = string.IsNullOrWhiteSpace( subtitle ) ? 128 : 148,
+			Margin = new Thickness( 4 ),
+			Padding = new Thickness( 6 ),
+			Content = content,
+		};
+	}
+
+	private Control BuildBadgeSurfaceOrPlaceholder( string? badgeText, IBrush badgeBackground )
+	{
+		if ( !string.IsNullOrWhiteSpace( badgeText ) )
+			return BuildBadgeSurface( badgeText, badgeBackground );
+
+		return new Border
+		{
+			Width = 96,
+			Height = 96,
+			Background = badgeBackground,
+			CornerRadius = new CornerRadius( 6 ),
+			HorizontalAlignment = HorizontalAlignment.Center,
+		};
+	}
+
+	private async Task LoadThumbnailImageAsync( TreeNodeVM node )
+	{
+		if ( !IsTextureFile( node.Name ) )
+			return;
+
+		string key = GetThumbnailKey( node );
+		try
+		{
+			var bitmap = await Task.Run( () =>
+			{
+				byte[] data;
+				if ( node.Kind == NodeKind.WadFile )
+				{
+					using var wad = new WadArchive( node.WadDiskPath! );
+					var file = TreeNodeVM.FindWadFile( wad.Root, node.InternalPath! );
+					if ( file == null )
+						return null;
+					data = file.GetData();
+				}
+				else
+				{
+					data = File.ReadAllBytes( node.FullPath! );
+				}
+
+				return LoadBitmapFromTextureFile( data, node.Name, 96 );
+			} );
+
+			if ( bitmap == null )
+				return;
+
+			await Dispatcher.UIThread.InvokeAsync( () =>
+			{
+				var button = ThumbnailPanel.Children.OfType<Button>().FirstOrDefault( child => string.Equals( child.Name, key, StringComparison.Ordinal ) );
+				if ( button?.Content is not StackPanel content || content.Children.Count == 0 )
+					return;
+
+				content.Children[0] = new Border
+				{
+					Width = 96,
+					Height = 96,
+					CornerRadius = new CornerRadius( 6 ),
+					ClipToBounds = true,
+					Child = new Image
+					{
+						Source = bitmap,
+						Stretch = Stretch.UniformToFill,
+						Width = 96,
+						Height = 96,
+					},
+				};
+			} );
+		}
+		catch
+		{
+		}
+	}
+
+	private string GetTileTitle( TreeNodeVM node )
+	{
+		return node.Name;
+	}
+
+	private string GetTileBadgeLabel( TreeNodeVM node )
+	{
+		if ( node.Name == ".." )
+			return "↑";
+
+		if ( node.Kind is NodeKind.Folder or NodeKind.WadFolder )
+		{
+			var folderBadge = node.Name.ToLowerInvariant() switch
+			{
+				"rides" => "folder_rides",
+				"shops" => "folder_shops",
+				"sideshow" => "folder_sideshow",
+				"sound" => "folder_sound",
+				"sky" => "folder_sky",
+				"speech" => "folder_speech",
+				_ => null,
+			};
+			if ( folderBadge != null )
+				return folderBadge;
+
+			if ( node.TryGetLevelTheme( out var theme ) && node.Parent != null
+				&& string.Equals( node.Parent.Name, "levels", StringComparison.OrdinalIgnoreCase ) )
+				return theme.Badge;
+
+			return "DIR";
+		}
+
+		return node.Kind switch
+		{
+			NodeKind.File or NodeKind.WadFile when string.Equals( Path.GetExtension( node.Name ), ".md2", StringComparison.OrdinalIgnoreCase ) => "3D",
+			NodeKind.File or NodeKind.WadFile when string.Equals( Path.GetExtension( node.Name ), ".sam", StringComparison.OrdinalIgnoreCase ) => "file_sam",
+			NodeKind.WadArchive => "WAD",
+			_ => Path.GetExtension( node.Name ).TrimStart( '.' ) switch
+			{
+				"" => "FILE",
+				var ext => ext.ToUpperInvariant(),
+			},
+		};
+	}
+
+	private IBrush ThemeFolderStyle( TreeNodeVM node )
+	{
+		if ( node.Kind == NodeKind.WadArchive )
+			return new SolidColorBrush( Avalonia.Media.Color.Parse( "#243a60" ) );
+
+		if ( node.Kind is NodeKind.Folder or NodeKind.WadFolder )
+		{
+			return node.Name.ToLowerInvariant() switch
+			{
+				"rides" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#5C2F49" ) ),
+				"shops" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#7A4A1E" ) ),
+				"sideshow" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#6A2F2F" ) ),
+				"sound" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#2C4F72" ) ),
+				"sky" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#C26B4A" ) ),
+				"speech" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#8A4F68" ) ),
+				_ when node.TryGetLevelTheme( out var theme ) && node.Parent != null
+					&& string.Equals( node.Parent.Name, "levels", StringComparison.OrdinalIgnoreCase ) => theme.Brush,
+				_ => new SolidColorBrush( Avalonia.Media.Color.Parse( "#4a321f" ) ),
+			};
+		}
+
+		if ( node.Kind is NodeKind.File or NodeKind.WadFile )
+		{
+			var ext = Path.GetExtension( node.Name ).ToLowerInvariant();
+			return ext switch
+			{
+				".sam" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#555A2B" ) ),
+				".plb" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#5b341d" ) ),
+				".rse" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#5a1f2d" ) ),
+				".md2" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#183f46" ) ),
+				_ => new SolidColorBrush( Avalonia.Media.Color.Parse( "#1d1d1d" ) ),
+			};
+		}
+
+		return new SolidColorBrush( Avalonia.Media.Color.Parse( "#4a321f" ) );
+	}
+
+	private async Task ExtractNodeAsync( TreeNodeVM node )
+	{
+		switch ( node.Kind )
+		{
+			case NodeKind.File:
+				await ExtractFileAsync( node.Name, File.ReadAllBytes( node.FullPath! ) );
+				break;
+			case NodeKind.WadFile:
+				using ( var wad = new WadArchive( node.WadDiskPath! ) )
+				{
+					var file = TreeNodeVM.FindWadFile( wad.Root, node.InternalPath! );
+					if ( file != null )
+						await ExtractFileAsync( node.Name, file.GetData() );
+				}
+				break;
+		}
+	}
+
+	private Control BuildBadgeSurface( string badgeKey, IBrush badgeBackground )
+	{
+		if ( TryLoadBadgeBitmap( badgeKey, out var bitmap ) )
+		{
+			return new Border
+			{
+				Width = 96,
+				Height = 96,
+				Background = badgeBackground,
+				CornerRadius = new CornerRadius( 6 ),
+				HorizontalAlignment = HorizontalAlignment.Center,
+				Padding = new Thickness( 16 ),
+				Child = new Image
+				{
+					Source = bitmap,
+					Stretch = Stretch.Uniform,
+					HorizontalAlignment = HorizontalAlignment.Center,
+					VerticalAlignment = VerticalAlignment.Center,
+				},
+			};
+		}
+
+		var badgeLabel = new TextBlock
+		{
+			Text = GetBadgeFallbackText( badgeKey ),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			FontFamily = "Monospace",
+			FontSize = badgeKey.Length > 3 ? 18 : 26,
+			Foreground = Brushes.Gainsboro,
+			TextAlignment = TextAlignment.Center,
+			TextWrapping = TextWrapping.NoWrap,
+		};
+
+		return new Border
+		{
+			Width = 96,
+			Height = 96,
+			Background = badgeBackground,
+			CornerRadius = new CornerRadius( 6 ),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			Child = badgeLabel,
+		};
+	}
+
+	private static Control BuildPlainFolderSurface()
+	{
+		var bodyBrush = new SolidColorBrush( Avalonia.Media.Color.Parse( "#B68C4B" ) );
+		var tabBrush = new SolidColorBrush( Avalonia.Media.Color.Parse( "#C79B55" ) );
+		var outlineBrush = new SolidColorBrush( Avalonia.Media.Color.Parse( "#8F6A35" ) );
+
+		var layout = new Grid
+		{
+			Width = 96,
+			Height = 96,
+			HorizontalAlignment = HorizontalAlignment.Center,
+		};
+
+		layout.Children.Add( new Border
+		{
+			Width = 84,
+			Height = 52,
+			Background = bodyBrush,
+			BorderBrush = outlineBrush,
+			BorderThickness = new Thickness( 1 ),
+			CornerRadius = new CornerRadius( 4 ),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			Margin = new Thickness( 0, 14, 0, 0 ),
+		} );
+
+		layout.Children.Add( new Border
+		{
+			Width = 34,
+			Height = 12,
+			Background = tabBrush,
+			BorderBrush = outlineBrush,
+			BorderThickness = new Thickness( 1 ),
+			CornerRadius = new CornerRadius( 4, 4, 0, 0 ),
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Margin = new Thickness( 10, 20, 0, 0 ),
+		} );
+
+		return layout;
+	}
+
+	private bool TryLoadBadgeBitmap( string badgeKey, out Bitmap? bitmap )
+	{
+		bitmap = null;
+		if ( badgeKey.Contains( ' ' ) || badgeKey.Contains( '.' ) || badgeKey == "WAD" || badgeKey == "DIR" || badgeKey == "FILE" || badgeKey == "3D" )
+			return false;
+
+		try
+		{
+			var uri = new Uri( $"avares://OpenTWI.FileTools/Assets/Badges/{badgeKey}.png" );
+			using var stream = AssetLoader.Open( uri );
+			bitmap = new Bitmap( stream );
+			return true;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static string GetBadgeFallbackText( string badgeKey )
+	{
+		return badgeKey switch
+		{
+			"theme_halloween" => "HAL",
+			"theme_fantasy" => "FAN",
+			"theme_space" => "SPC",
+			"theme_water" => "WTR",
+			"theme_science" => "SCI",
+			"theme_arabian" => "ARA",
+			"theme_intro" => "INT",
+			"theme_jungle" => "JNG",
+			"folder_rides" => "RIDE",
+			"folder_shops" => "SHOP",
+			"folder_sideshow" => "SHOW",
+			"folder_sound" => "SND",
+			"folder_sky" => "SKY",
+			"folder_speech" => "SPK",
+			"file_sam" => "SAM",
+			_ => badgeKey,
+		};
+	}
+
+	private async Task ExtractFileAsync( string fileName, byte[] data )
+	{
+		var storageFile = await StorageProvider.SaveFilePickerAsync( new FilePickerSaveOptions
+		{
+			Title = "Extract file",
+			SuggestedFileName = fileName,
+		} );
+		var outputPath = storageFile?.TryGetLocalPath();
+		if ( string.IsNullOrEmpty( outputPath ) )
+			return;
+		await File.WriteAllBytesAsync( outputPath, data );
+		SetStatus( $"Extracted to {outputPath}" );
+	}
+}

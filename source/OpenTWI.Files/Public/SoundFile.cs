@@ -41,9 +41,9 @@ public class SoundFile : BaseFormat
 		 * 4 bytes: Header size
 		 * 4 bytes: Data size
 		 * 16 bytes: File name (usually null terminated)
-		 * 4 bytes: Sample rate (Int16)
-		 * 4 bytes: BitsPerSample
-		 * 4 bytes: Sound type
+		 * 2 bytes: Sample rate (Int16)
+		 * 1 byte: BitsPerSample
+		 * 1 byte: Sound type
 		 * 4 bytes: Unknown
 		 * 4 bytes: Samples
 		 * 4 bytes: Unknown
@@ -51,9 +51,21 @@ public class SoundFile : BaseFormat
 		*/
 
 		memoryStream.Seek( offset, SeekOrigin.Begin );
+		long streamLength = memoryStream.Length;
+		if ( offset < 0 || offset + 8L > streamLength )
+			throw new InvalidDataException( $"SDT entry offset {offset} is outside stream length {streamLength}." );
 
 		var headerSize = memoryStream.ReadInt32();
 		var soundDataSize = memoryStream.ReadInt32();
+		if ( headerSize < 32 || headerSize > 256 )
+			throw new InvalidDataException( $"Unsupported SDT header size {headerSize} at offset {offset}." );
+		if ( soundDataSize < 0 )
+			throw new InvalidDataException( $"Negative SDT sound size {soundDataSize} at offset {offset}." );
+
+		long dataSize = (long)headerSize + soundDataSize;
+		if ( offset + dataSize > streamLength )
+			throw new InvalidDataException( $"SDT entry at offset {offset} extends past stream length {streamLength}." );
+
 		var fileName = memoryStream.ReadString( 16 ).TrimEnd( '\0' );
 		
 		// Add MP2 to end of file so we can handle it properly
@@ -71,8 +83,8 @@ public class SoundFile : BaseFormat
 		}
 
 		var sampleRate = memoryStream.ReadInt16();
-		var bitsPerSample = memoryStream.ReadInt32();
-		var soundType = memoryStream.ReadInt32();
+		var bitsPerSample = memoryStream.ReadByte();
+		var soundType = memoryStream.ReadByte();
 
 		// Unknown
 		_ = memoryStream.ReadInt32();
@@ -85,12 +97,9 @@ public class SoundFile : BaseFormat
 		// Rest of Data
 		var soundData = memoryStream.ReadBytes( soundDataSize );
 
-		// Gather full byte data of file
-		var dataSize = headerSize + soundDataSize;
-
 		// We seek back to offset to capture full data set
 		memoryStream.Seek ( offset, SeekOrigin.Begin );
-		byte[] data = memoryStream.ReadBytes( dataSize );
+		byte[] data = memoryStream.ReadBytes( (int)dataSize );
 		
 		return new MP2File( headerSize, fileName, soundData, sampleRate, bitsPerSample, soundType, samples, data );
 	}

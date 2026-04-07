@@ -5,6 +5,15 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <GenerateAssemblyInformationalVersionAttribute>false</GenerateAssemblyInformationalVersionAttribute>
+    <GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
+    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
     <!-- Exclude the existing .NET solution from Godot's wildcard C# include -->
     <DefaultItemExcludes>$(DefaultItemExcludes);source/**</DefaultItemExcludes>
   </PropertyGroup>
@@ -15,5 +24,9 @@
       <ExcludeAssets>native</ExcludeAssets>
     </ProjectReference>
   </ItemGroup>
+
+  <Target Name="CleanGodotMonoTemp" BeforeTargets="Clean">
+    <RemoveDir Directories=".godot/mono/temp" />
+  </Target>
 
 </Project>

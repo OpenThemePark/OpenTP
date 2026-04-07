@@ -77,7 +77,10 @@
       "Bash(lsmod)",
       "Bash(dotnet-ildasm /home/bazzite/.nuget/packages/avalonia/11.0.0/lib/net6.0/Avalonia.OpenGL.dll)",
       "Bash(unzip -p /home/bazzite/.nuget/packages/avalonia/11.0.0/avalonia.11.0.0.nupkg \"src/Avalonia.OpenGL/GlInterface.cs\")",
-      "Bash(unzip -l /home/bazzite/.nuget/packages/avalonia/11.0.0/avalonia.11.0.0.nupkg)"
+      "Bash(unzip -l /home/bazzite/.nuget/packages/avalonia/11.0.0/avalonia.11.0.0.nupkg)",
+      "Bash(xargs -I{} basename {} .wad)",
+      "Bash(sed -i 's/using System.Numerics;//' Program.cs)",
+      "Bash(sed -i 's/var right   = new Vector3/var right   = new System.Numerics.Vector3/; s/var up      = new Vector3/var up      = new System.Numerics.Vector3/; s/var forward = new Vector3/var forward = new System.Numerics.Vector3/; s/var trans   = new Vector3/var trans   = new System.Numerics.Vector3/' Program.cs)"
     ]
   },
   "enableAllProjectMcpServers": true,

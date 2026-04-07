@@ -42,6 +42,7 @@ public partial class ModelFile
 	public sealed class CompactTransformTrack
 	{
 		public int TrackIndex { get; init; }
+		public int SourceTargetMeshIndex { get; init; }
 		public int TargetMeshIndex { get; init; }
 		public int FallbackTargetMeshIndex { get; init; }
 		public int StartTimeMs { get; init; }
@@ -68,34 +69,37 @@ public partial class ModelFile
 				return false;
 
 			int frameCount = checked( (int)ReadUInt32At( reader, animationBlockOffset ) );
-			int frameDurationMs = checked( (int)ReadUInt32At( reader, animationBlockOffset + 0x08 ) );
+		int frameDurationRaw = checked( (int)ReadUInt32At( reader, animationBlockOffset + 0x08 ) );
+		
+		// Convert ticks (1/30s per tick) to milliseconds; divide by 2 to double speed
+		int frameDurationMs = (int)(frameDurationRaw * 500 / 30 / 2);
 
-			// Save timing now; cleared below if we successfully decode morph/transform.
-			if ( frameCount > 0 && frameDurationMs > 0 )
-				TextureAnimationTiming = new UnknownAnimationTiming { FrameCount = frameCount, FrameDurationMs = frameDurationMs };
+		// Save timing now; cleared below if we successfully decode morph/transform.
+		if ( frameCount > 0 && frameDurationRaw > 0 )
+			TextureAnimationTiming = new UnknownAnimationTiming { FrameCount = frameCount, FrameDurationMs = frameDurationMs };
 
-			uint descriptorOffset = ReadUInt32At( reader, secondaryBlockOffset + 0x2c );
-			if ( IsValidOffset( descriptorOffset, length ) )
-			{
-				bool ok = TryReadMorphCompactAnimation( reader, length, animationBlockOffset, secondaryBlockOffset, descriptorOffset, frameCount, frameDurationMs );
-				if ( ok ) TextureAnimationTiming = null;
-				return ok;
-			}
-
-			{
-				bool ok = TryReadTransformCompactAnimation( reader, length, animationBlockOffset, secondaryBlockOffset, frameCount, frameDurationMs );
-				if ( ok ) TextureAnimationTiming = null;
-				// If neither morph nor transform decoded but we have valid frame timing,
-				// treat as a texture-swap M-file — return true so ReadFromStream doesn't throw.
-				return ok || TextureAnimationTiming != null;
-			}
-		}
-		catch
+		uint descriptorOffset = ReadUInt32At( reader, secondaryBlockOffset + 0x2c );
+		if ( IsValidOffset( descriptorOffset, length ) )
 		{
-			CompactAnimation = null;
-			TextureAnimationTiming = null;
-			return false;
+			bool ok = TryReadMorphCompactAnimation( reader, length, animationBlockOffset, secondaryBlockOffset, descriptorOffset, frameCount, frameDurationMs );
+			if ( ok ) TextureAnimationTiming = null;
+			return ok;
 		}
+
+		{
+			bool ok = TryReadTransformCompactAnimation( reader, length, animationBlockOffset, secondaryBlockOffset, frameCount, frameDurationMs );
+			if ( ok ) TextureAnimationTiming = null;
+			// If neither morph nor transform decoded but we have valid frame timing,
+			// treat as a texture-swap M-file — return true so ReadFromStream doesn't throw.
+			return ok || TextureAnimationTiming != null;
+		}
+	}
+	catch
+	{
+		CompactAnimation = null;
+		TextureAnimationTiming = null;
+		return false;
+	}
 	}
 
 	private bool TryReadMorphCompactAnimation( BinaryReader reader, long length, uint animationBlockOffset,
@@ -211,6 +215,7 @@ public partial class ModelFile
 			tracks.Add( new CompactTransformTrack
 			{
 				TrackIndex = trackIndex,
+				SourceTargetMeshIndex = targetMeshIndex,
 				TargetMeshIndex = targetMeshIndex,
 				FallbackTargetMeshIndex = trackIndex,
 				StartTimeMs = startTimeMs,

@@ -44,6 +44,7 @@ public class SdtArchive : IArchive
 	public void ReadArchive(bool dataOnly = false)
 	{
 		memoryStream.Seek( 0, SeekOrigin.Begin );
+		soundFiles.Clear();
 
 		/*
 			#File header
@@ -65,11 +66,26 @@ public class SdtArchive : IArchive
 		*/
 
 		var fileCount = memoryStream.ReadInt32();
+		var offsets = new List<int>( fileCount );
+		for ( int i = 0; i < fileCount; i++ )
+			offsets.Add( memoryStream.ReadInt32() );
 
-		for ( int i = 0; i < fileCount; i++ ) 
+		for ( int i = 0; i < offsets.Count; i++ )
 		{
-			var file = mp2Reader.GetFile( memoryStream, memoryStream.ReadInt32() );
-			soundFiles.Add( file );
+			int offset = offsets[i];
+			if ( offset < 0 || offset >= memoryStream.Length )
+				continue;
+
+			try
+			{
+				var file = mp2Reader.GetFile( memoryStream, offset );
+				soundFiles.Add( file );
+			}
+			catch ( InvalidDataException )
+			{
+				// Some level music banks contain malformed trailing entries on Linux-extracted data.
+				// Keep the preview usable by skipping entries we cannot safely decode.
+			}
 		}
 	}
 

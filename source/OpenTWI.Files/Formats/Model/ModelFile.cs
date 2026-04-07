@@ -9,6 +9,7 @@ namespace OpenTPW;
 public partial class ModelFile : BaseFormat
 {
 	public List<Mesh> Meshes { get; private set; }
+	public IReadOnlyList<HierarchyNodeInfo> HierarchyNodes { get; private set; } = Array.Empty<HierarchyNodeInfo>();
 	public CompactAnimationData? CompactAnimation { get; private set; }
 
 	/// <summary>
@@ -59,6 +60,33 @@ public partial class ModelFile : BaseFormat
 		public MaterialData[] Materials { get; set; }
 
 		public Vector3[] Normals { get; set; }
+
+		/// <summary>
+		/// Index of the parent mesh in the Meshes list, or -1 if this is a root mesh.
+		/// Transform-only helper nodes from the source file are collapsed into the mesh's
+		/// local TransformMatrix during parsing, so this points at the nearest renderable parent.
+		/// Runtime composition is based on observed asset behavior rather than a fully
+		/// verified original-engine rule: child meshes inherit parent translation, while
+		/// each mesh keeps its own local basis from TransformMatrix.
+		/// </summary>
+		public int ParentIndex { get; set; } = -1;
+
+		/// <summary>
+		/// True when one or more hidden transform-only helper nodes were collapsed into this
+		/// mesh's local TransformMatrix while resolving the hierarchy.
+		/// </summary>
+		public bool HasCollapsedHelperParent { get; set; }
+	}
+
+	private sealed class ParsedNode
+	{
+		public required uint Offset { get; init; }
+		public required uint ParentOffset { get; init; }
+		public required uint SiblingOffset { get; init; }
+		public required uint ChildOffset { get; init; }
+		public required Matrix4x4 TransformMatrix { get; init; }
+		public required string Name { get; init; }
+		public int VisibleMeshIndex { get; set; } = -1;
 	}
 
 	public struct FrameData
@@ -83,11 +111,22 @@ public partial class ModelFile : BaseFormat
 		public uint Flags;
 	}
 
+	public sealed class HierarchyNodeInfo
+	{
+		public required int Index { get; init; }
+		public required uint Offset { get; init; }
+		public required string Name { get; init; }
+		public required int ParentIndex { get; init; }
+		public required int VisibleMeshIndex { get; init; }
+		public bool IsRenderable => VisibleMeshIndex >= 0;
+	}
+
 	protected override void ReadFromStream( Stream stream )
 	{
 		CompactAnimation = null;
 		TextureAnimationTiming = null;
 		Meshes = new List<Mesh>();
+		HierarchyNodes = Array.Empty<HierarchyNodeInfo>();
 
 		using ( BinaryReader reader = new BinaryReader( stream, Encoding.ASCII, true ) )
 		{
@@ -195,12 +234,18 @@ public partial class ModelFile : BaseFormat
 			reader.BaseStream.Seek( meshPtr, SeekOrigin.Begin );
 
 			Meshes = new List<Mesh>( meshCnt );
+			var parsedNodes = new Dictionary<uint, ParsedNode>();
 
 			for ( int meshIdx = 0; meshIdx < meshCnt; meshIdx++ )
 			{
-				reader.BaseStream.Seek( meshPtr + (160 * meshIdx), SeekOrigin.Begin );
+				uint nodeOffset = meshPtr + (uint)(160 * meshIdx);
+				reader.BaseStream.Seek( nodeOffset, SeekOrigin.Begin );
 
-				reader.BaseStream.Seek( 16, SeekOrigin.Current ); // Skip initial mesh data
+				// Mesh node header: flags(4), parentOffset(4), siblingOffset(4), childOffset(4)
+				_ = reader.ReadUInt32(); // flags
+				uint parentOffset = reader.ReadUInt32();
+				uint siblingOffset = reader.ReadUInt32();
+				uint childOffset = reader.ReadUInt32();
 
 				// Read mat4
 				Matrix4x4 transformMatrix;
@@ -288,9 +333,24 @@ public partial class ModelFile : BaseFormat
 					VertexOrderLen = vertexOrderLength,
 					VertexOrderOffset = vertexOrderOffset,
 					TransformMatrix = transformMatrix,
-					Materials = materials.ToArray()
+					Materials = materials.ToArray(),
+					ParentIndex = -1,
 				} );
+
+				parsedNodes[nodeOffset] = new ParsedNode
+				{
+					Offset = nodeOffset,
+					ParentOffset = parentOffset,
+					SiblingOffset = siblingOffset,
+					ChildOffset = childOffset,
+					TransformMatrix = transformMatrix,
+					Name = name,
+					VisibleMeshIndex = meshIdx,
+				};
 			}
+
+			ResolveNodeHierarchy( reader, stream.Length, parsedNodes, Meshes );
+			HierarchyNodes = BuildHierarchyNodes( parsedNodes );
 
 			// Process mesh data
 			for ( int meshIdx = 0; meshIdx < Meshes.Count; meshIdx++ )
@@ -403,6 +463,210 @@ public partial class ModelFile : BaseFormat
 				CalculateNormals( mesh );
 			}
 		}
+	}
+
+	private static void ResolveNodeHierarchy(
+		BinaryReader reader,
+		long streamLength,
+		Dictionary<uint, ParsedNode> parsedNodes,
+		List<Mesh> meshes )
+	{
+		var pendingOffsets = new Queue<uint>();
+		EnqueueLinkedNodeOffsets( parsedNodes.Values, parsedNodes, pendingOffsets );
+
+		while ( pendingOffsets.Count > 0 )
+		{
+			uint offset = pendingOffsets.Dequeue();
+			if ( parsedNodes.ContainsKey( offset ) )
+				continue;
+			if ( !TryReadHelperNode( reader, streamLength, offset, parsedNodes, out var helperNode ) )
+				continue;
+
+			parsedNodes[offset] = helperNode;
+			EnqueueLinkedNodeOffsets( new[] { helperNode }, parsedNodes, pendingOffsets );
+		}
+
+		foreach ( var node in parsedNodes.Values )
+		{
+			if ( node.VisibleMeshIndex < 0 || node.VisibleMeshIndex >= meshes.Count )
+				continue;
+
+			var collapsedTransform = node.TransformMatrix;
+			int resolvedParentIndex = -1;
+			bool hasCollapsedHelperParent = false;
+			uint parentOffset = node.ParentOffset;
+			var visited = new HashSet<uint> { node.Offset };
+
+			while ( parentOffset != 0 && visited.Add( parentOffset ) )
+			{
+				if ( !parsedNodes.TryGetValue( parentOffset, out var parentNode ) )
+					break;
+
+				if ( parentNode.VisibleMeshIndex >= 0 && parentNode.VisibleMeshIndex < meshes.Count )
+				{
+					resolvedParentIndex = parentNode.VisibleMeshIndex;
+					break;
+				}
+
+				hasCollapsedHelperParent = true;
+				collapsedTransform = ComposeHiddenHelperTransform( collapsedTransform, parentNode.TransformMatrix );
+				parentOffset = parentNode.ParentOffset;
+			}
+
+			meshes[node.VisibleMeshIndex].TransformMatrix = collapsedTransform;
+			meshes[node.VisibleMeshIndex].ParentIndex = resolvedParentIndex;
+			meshes[node.VisibleMeshIndex].HasCollapsedHelperParent = hasCollapsedHelperParent;
+		}
+	}
+
+	private static IReadOnlyList<HierarchyNodeInfo> BuildHierarchyNodes( Dictionary<uint, ParsedNode> parsedNodes )
+	{
+		var ordered = parsedNodes.Values
+			.OrderBy( node => node.Offset )
+			.ToArray();
+		var indexByOffset = ordered
+			.Select( (node, index) => (node.Offset, index) )
+			.ToDictionary( pair => pair.Offset, pair => pair.index );
+
+		var result = new HierarchyNodeInfo[ordered.Length];
+		for ( int i = 0; i < ordered.Length; i++ )
+		{
+			var node = ordered[i];
+			result[i] = new HierarchyNodeInfo
+			{
+				Index = i,
+				Offset = node.Offset,
+				Name = node.Name,
+				ParentIndex = node.ParentOffset != 0 && indexByOffset.TryGetValue( node.ParentOffset, out int parentIndex ) ? parentIndex : -1,
+				VisibleMeshIndex = node.VisibleMeshIndex,
+			};
+		}
+
+		return result;
+	}
+
+	private static void EnqueueLinkedNodeOffsets(
+		IEnumerable<ParsedNode> nodes,
+		Dictionary<uint, ParsedNode> knownNodes,
+		Queue<uint> pendingOffsets )
+	{
+		foreach ( var node in nodes )
+		{
+			EnqueueLinkedNodeOffset( node.ParentOffset, knownNodes, pendingOffsets );
+			EnqueueLinkedNodeOffset( node.SiblingOffset, knownNodes, pendingOffsets );
+			EnqueueLinkedNodeOffset( node.ChildOffset, knownNodes, pendingOffsets );
+		}
+	}
+
+	private static void EnqueueLinkedNodeOffset(
+		uint offset,
+		Dictionary<uint, ParsedNode> knownNodes,
+		Queue<uint> pendingOffsets )
+	{
+		if ( offset == 0 || knownNodes.ContainsKey( offset ) )
+			return;
+
+		pendingOffsets.Enqueue( offset );
+	}
+
+	private static bool TryReadHelperNode(
+		BinaryReader reader,
+		long streamLength,
+		uint offset,
+		Dictionary<uint, ParsedNode> knownNodes,
+		out ParsedNode helperNode )
+	{
+		helperNode = null!;
+		const int HelperNodeSize = 88;
+		if ( offset + HelperNodeSize > streamLength )
+			return false;
+
+		reader.BaseStream.Seek( offset, SeekOrigin.Begin );
+		uint flags = reader.ReadUInt32();
+		uint parentOffset = reader.ReadUInt32();
+		uint siblingOffset = reader.ReadUInt32();
+		uint childOffset = reader.ReadUInt32();
+
+		var ma = new Vector4( reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle() );
+		var mb = new Vector4( reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle() );
+		var mc = new Vector4( reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle() );
+		var md = new Vector4( reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle() );
+		var transformMatrix = new Matrix4x4(
+			ma.X, ma.Y, ma.Z, ma.W,
+			mb.X, mb.Y, mb.Z, mb.W,
+			mc.X, mc.Y, mc.Z, mc.W,
+			md.X, md.Y, md.Z, md.W
+		);
+		uint nameOffset = reader.ReadUInt32();
+
+		if ( !IsFiniteMatrix( transformMatrix ) )
+			return false;
+		if ( !TryReadNodeName( reader, streamLength, nameOffset, out string name ) )
+			return false;
+
+		int relationHits = 0;
+		if ( parentOffset != 0 && IsLinkedToKnownNode( parentOffset, knownNodes ) )
+			relationHits++;
+		if ( siblingOffset != 0 && IsLinkedToKnownNode( siblingOffset, knownNodes ) )
+			relationHits++;
+		if ( childOffset != 0 && IsLinkedToKnownNode( childOffset, knownNodes ) )
+			relationHits++;
+		if ( relationHits == 0 && flags != 0x200 )
+			return false;
+
+		helperNode = new ParsedNode
+		{
+			Offset = offset,
+			ParentOffset = parentOffset,
+			SiblingOffset = siblingOffset,
+			ChildOffset = childOffset,
+			TransformMatrix = transformMatrix,
+			Name = name,
+			VisibleMeshIndex = -1,
+		};
+		return true;
+	}
+
+	private static bool IsLinkedToKnownNode( uint offset, Dictionary<uint, ParsedNode> knownNodes )
+		=> knownNodes.ContainsKey( offset );
+
+	private static bool IsFiniteMatrix( Matrix4x4 matrix )
+	{
+		return IsFinite( matrix.M11 ) && IsFinite( matrix.M12 ) && IsFinite( matrix.M13 ) && IsFinite( matrix.M14 ) &&
+		       IsFinite( matrix.M21 ) && IsFinite( matrix.M22 ) && IsFinite( matrix.M23 ) && IsFinite( matrix.M24 ) &&
+		       IsFinite( matrix.M31 ) && IsFinite( matrix.M32 ) && IsFinite( matrix.M33 ) && IsFinite( matrix.M34 ) &&
+		       IsFinite( matrix.M41 ) && IsFinite( matrix.M42 ) && IsFinite( matrix.M43 ) && IsFinite( matrix.M44 );
+	}
+
+	private static bool IsFinite( float value )
+		=> !float.IsNaN( value ) && !float.IsInfinity( value );
+
+	private static Matrix4x4 ComposeHiddenHelperTransform( Matrix4x4 visibleTransform, Matrix4x4 helperTransform )
+		=> visibleTransform * helperTransform;
+
+	private static bool TryReadNodeName( BinaryReader reader, long streamLength, uint nameOffset, out string name )
+	{
+		name = string.Empty;
+		if ( nameOffset == 0 || nameOffset >= streamLength )
+			return false;
+
+		reader.BaseStream.Seek( nameOffset, SeekOrigin.Begin );
+		var chars = new List<byte>( 32 );
+		while ( reader.BaseStream.Position < streamLength && chars.Count < 64 )
+		{
+			byte value = reader.ReadByte();
+			if ( value == 0 )
+				break;
+			if ( value < 0x20 || value > 0x7E )
+				return false;
+			chars.Add( value );
+		}
+
+		if ( chars.Count == 0 )
+			return false;
+
+		name = Encoding.ASCII.GetString( chars.ToArray() );
+		return true;
 	}
 
 	private void CalculateNormals( Mesh mesh )

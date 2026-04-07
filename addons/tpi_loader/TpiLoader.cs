@@ -39,8 +39,8 @@ public static class TpiLoader
 
 			// Detect SHPI container (EA .fsh format) vs the custom Bullfrog .wct wavelet format
 			if ( bytes.Length >= 4 &&
-			     bytes[0] == (byte)'S' && bytes[1] == (byte)'H' &&
-			     bytes[2] == (byte)'P' && bytes[3] == (byte)'I' )
+				 bytes[0] == (byte)'S' && bytes[1] == (byte)'H' &&
+				 bytes[2] == (byte)'P' && bytes[3] == (byte)'I' )
 			{
 				data = new OpenTPW.ShpiFile( bytes ).Data;
 			}

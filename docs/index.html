@@ -303,7 +303,7 @@
       <td>Tile attribute map — 128×128 byte grid, 8 world-units/tile. Offset 0x44 = tile data. Values: 0=empty, 1=boundary, 3=path, 8=entrance, 0x10=water, 0x11=waterEdge, 0x90–0x95=obstacle. Stored in terrain.wad with RefPack compression.</td>
       <td>4 (one per level)</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>scripts/Data/TileGrid.cs</code> (Godot project) — <code>TileGrid.FromBytes()</code></td>
+      <td><code>scripts/Runtime/Data/TileGrid.cs</code> (Godot project) — <code>TileGrid.FromBytes()</code></td>
     </tr>
     <tr>
       <td><span class="ext">.map (hoardings.map)</span></td>
@@ -326,7 +326,7 @@
       <td>Theme Park World Save — full park state. Header (0x000–0x624) + BILZ tag + zlib stream at 0x641. Decompressed: path graph (0x380+, 0x0F/0x14 opcode pairs with tile coords) + fixed-size object pool records (328 bytes for path tiles, 2868+ bytes for rides, each ending in LDMTEJBO tag).</td>
       <td>8 (per level)</td>
       <td><span class="badge badge-wip">Partial</span></td>
-      <td><code>scripts/Data/TpwsSaveLoader.cs</code> — extracts path tile positions from path graph section</td>
+      <td><code>scripts/Runtime/Data/TpwsSaveLoader.cs</code> — extracts path tile positions from path graph section</td>
     </tr>
     <tr>
       <td><span class="ext">.TPWI</span></td>

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cn15wwrlyv2na"]
 
-[ext_resource type="Script" uid="uid://b8xnbadkqinyk" path="res://scripts/Main.cs" id="1"]
-[ext_resource type="Script" uid="uid://x6kum47knnpb" path="res://scripts/LevelLoader.cs" id="2"]
-[ext_resource type="Script" uid="uid://cl145db248d73" path="res://scripts/ParkCamera.cs" id="3"]
-[ext_resource type="Script" uid="uid://buuplc7ff4k55" path="res://scripts/SkyBox.cs" id="6"]
+[ext_resource type="Script" uid="uid://b8xnbadkqinyk" path="res://scripts/App/Main.cs" id="1"]
+[ext_resource type="Script" uid="uid://x6kum47knnpb" path="res://scripts/Runtime/Loading/LevelLoader.cs" id="2"]
+[ext_resource type="Script" uid="uid://cl145db248d73" path="res://scripts/Runtime/Rendering/ParkCamera.cs" id="3"]
+[ext_resource type="Script" uid="uid://buuplc7ff4k55" path="res://scripts/Runtime/Rendering/SkyBox.cs" id="6"]
 
 [sub_resource type="Environment" id="Environment_jyhfs"]
 background_mode = 1
@@ -15,8 +15,9 @@ fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0, 0.5625713, 0.9548896, 1)
 fog_density = 1.0
+fog_depth_curve = 3.03143
 fog_depth_begin = 0.0
-fog_depth_end = 800.0
+fog_depth_end = 350.0
 
 [node name="root" type="Node3D" unique_id=1969330081]
 script = ExtResource("1")

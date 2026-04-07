@@ -40,7 +40,7 @@ public class SAMParser : BaseParser
 	protected SettingsPair ParsePair()
 	{
 		var key = ConsumeWhile( c => !char.IsWhiteSpace( c ) );
-		ConsumeWhitespace();
+		ConsumeWhile( c => c == ' ' || c == '\t' ); // horizontal whitespace only — don't cross line boundaries
 		var value = ConsumeWhile( c => !char.IsWhiteSpace( c ) && c != '#' );
 		ConsumeWhile( c => c != '\r' && c != '\n' );
 

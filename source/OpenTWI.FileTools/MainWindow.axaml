@@ -11,17 +11,29 @@
 
     <!-- Toolbar: data path -->
     <Grid DockPanel.Dock="Top"
-          ColumnDefinitions="Auto,*,Auto"
+          ColumnDefinitions="Auto,Auto,Auto,*,Auto"
           Margin="6,6,6,4">
+      <Button x:Name="BackButton"
+              Content="←"
+              Width="32"
+              Margin="0,0,4,0"
+              Click="OnBackClicked"/>
+      <Button x:Name="ForwardButton"
+              Grid.Column="1"
+              Content="→"
+              Width="32"
+              Margin="0,0,8,0"
+              Click="OnForwardClicked"/>
       <TextBlock Text="Data:"
+                 Grid.Column="2"
                  VerticalAlignment="Center"
                  Margin="0,0,6,0"/>
       <TextBox x:Name="DataPathBox"
-               Grid.Column="1"
+               Grid.Column="3"
                VerticalAlignment="Center"
                Watermark="Path to game Data/ folder"/>
       <Button x:Name="BrowseButton"
-              Grid.Column="2"
+              Grid.Column="4"
               Content="Browse…"
               Margin="4,0,0,0"
               Click="OnBrowseClicked"/>
@@ -113,13 +125,6 @@
         <DockPanel DockPanel.Dock="Top"
                    Background="#1c1c1c"
                    Height="28">
-          <TextBlock x:Name="ThumbnailHeader"
-                     Text="Asset Browser"
-                     FontFamily="Monospace"
-                     FontSize="13"
-                     Foreground="#888"
-                     VerticalAlignment="Center"
-                     Margin="10,0,0,0"/>
           <TextBlock x:Name="ThumbnailCount"
                      DockPanel.Dock="Right"
                      FontFamily="Monospace"
@@ -127,6 +132,13 @@
                      Foreground="#555"
                      VerticalAlignment="Center"
                      Margin="0,0,10,0"/>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="ThumbnailBreadcrumb"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="10,0,0,0"/>
+          </ScrollViewer>
         </DockPanel>
 
         <!-- Thumbnail scroll area — wraps horizontally, scrolls vertically -->
