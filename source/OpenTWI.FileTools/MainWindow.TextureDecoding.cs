@@ -40,22 +40,77 @@ public partial class MainWindow
 
 	private Bitmap LoadEaTextureBitmap( byte[] data, string extensionOrName, int maxDimension )
 	{
+		if ( IsShpiContainer( data ) )
+			return CreateBitmapFromTextureData( new ShpiFile( data ).Data, maxDimension );
+
 		try
 		{
 			using var stream = new MemoryStream( data, writable: false );
 			var texture = new TextureFile( stream );
-			return ScaleBitmapIfNeeded(
-				CreateBitmapFromRgba( texture.Data.Data, texture.Data.Width, texture.Data.Height ),
-				maxDimension );
+			return CreateBitmapFromTextureData( texture.Data, maxDimension );
 		}
-		catch when ( extensionOrName.Equals( ".fsh", StringComparison.OrdinalIgnoreCase ) )
+		catch when (
+			extensionOrName.Equals( ".fsh", StringComparison.OrdinalIgnoreCase ) ||
+			extensionOrName.Equals( ".wct", StringComparison.OrdinalIgnoreCase ) )
 		{
-			using var stream = new MemoryStream( data, writable: false );
-			var shpi = new ShpiFile( stream );
-			return ScaleBitmapIfNeeded(
-				CreateBitmapFromRgba( shpi.Data.Data, shpi.Data.Width, shpi.Data.Height ),
-				maxDimension );
+			return CreateBitmapFromTextureData( new ShpiFile( data ).Data, maxDimension );
 		}
+	}
+
+	private static bool IsShpiContainer( byte[] data )
+	{
+		return data.Length >= 4 &&
+			   data[0] == (byte)'S' &&
+			   data[1] == (byte)'H' &&
+			   data[2] == (byte)'P' &&
+			   data[3] == (byte)'I';
+	}
+
+	private Bitmap CreateBitmapFromTextureData( TextureData data, int maxDimension )
+	{
+		int width = data.Width;
+		int height = data.Height;
+		byte[] rgba = data.Data;
+
+		if ( maxDimension > 0 )
+		{
+			int currentMax = Math.Max( width, height );
+			if ( currentMax > maxDimension )
+			{
+				double scale = maxDimension / (double)currentMax;
+				int scaledWidth = Math.Max( 1, (int)Math.Round( width * scale ) );
+				int scaledHeight = Math.Max( 1, (int)Math.Round( height * scale ) );
+				rgba = ResizeRgbaNearest( rgba, width, height, scaledWidth, scaledHeight );
+				width = scaledWidth;
+				height = scaledHeight;
+			}
+		}
+
+		return CreateBitmapFromRgba( rgba, width, height );
+	}
+
+	private static byte[] ResizeRgbaNearest( byte[] source, int sourceWidth, int sourceHeight, int targetWidth, int targetHeight )
+	{
+		if ( sourceWidth == targetWidth && sourceHeight == targetHeight )
+			return source;
+
+		var resized = new byte[targetWidth * targetHeight * 4];
+		for ( int y = 0; y < targetHeight; y++ )
+		{
+			int sourceY = Math.Min( sourceHeight - 1, (int)( y * (long)sourceHeight / targetHeight ) );
+			for ( int x = 0; x < targetWidth; x++ )
+			{
+				int sourceX = Math.Min( sourceWidth - 1, (int)( x * (long)sourceWidth / targetWidth ) );
+				int src = (sourceY * sourceWidth + sourceX) * 4;
+				int dst = (y * targetWidth + x) * 4;
+				resized[dst + 0] = source[src + 0];
+				resized[dst + 1] = source[src + 1];
+				resized[dst + 2] = source[src + 2];
+				resized[dst + 3] = source[src + 3];
+			}
+		}
+
+		return resized;
 	}
 
 	private Bitmap DecodeTga( byte[] data )

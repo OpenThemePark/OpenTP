@@ -8,11 +8,12 @@
 ///   [0x28] uint32  chunk_size
 ///   [0x2C] uint32  width  = 128
 ///   [0x30] uint32  height = 128
-///   [0x34-0x43] 5 × uint32 = 8  (tile world-unit size, all identical)
+///   [0x34-0x43] 5 × uint32 = 8  (repeated header values; not yet proven to be the final runtime world scale)
 ///   [0x44] width×height bytes — one byte per tile
 ///   [trailing] "END \0\0\0\0" marker
 ///
-/// One tile = 8 world units on each axis → 128 × 8 = 1024 world units total.
+/// The release executable also uses literal 10.0f spacing when operating on the runtime
+/// terrain height grid, so do not treat the repeated 8s as a settled world-scale answer.
 ///
 /// Confirmed tile attribute values:
 ///   0x00 = Empty     — buildable space inside the park

@@ -9,11 +9,6 @@ public partial class LevelLoader
 		new( System.StringComparer.OrdinalIgnoreCase )
 		{ "river2", "river3", "river4", "waterfall", "wfall", "lakesurf", "lake", "wr_water3", "dk_water3" };
 
-	private static readonly HashSet<string> HiddenTextures =
-		new( System.StringComparer.OrdinalIgnoreCase ) { "sign1", "sign2" };
-
-	private static bool IsHiddenTexture( string name ) => HiddenTextures.Contains( name );
-
 	private static bool IsScrollingTexture( string name ) => ScrollingTextures.Contains( name );
 
 	private static string? TryGetCompactAnimationBaseStem( string stem )
@@ -38,31 +33,41 @@ public partial class LevelLoader
 	}
 
 	/// <summary>
-	/// Finds a base mesh for a texture-swap companion file by stripping 1–4 trailing characters.
-	/// Handles suffixes like c/e/i/s (tvsim → tvsimc) and longer patterns.
-	/// Returns the base stem if found in <paramref name="meshByStem"/>, otherwise null.
+	/// Finds a base mesh for a companion animation file by stripping 1-4 trailing characters.
+	/// This lets animation companions bind even when they appear before the base mesh in qickload.txt.
 	/// </summary>
-	private static string? FindTextureSwapBaseStem( string stem, Dictionary<string, SpawnedModelInfo> meshByStem )
+	private static string? FindCompanionBaseStem(
+		string stem,
+		Dictionary<string, SpawnedModelInfo> meshByStem,
+		HashSet<string> meshStemHints )
 	{
 		for ( int strip = 1; strip <= 4; strip++ )
 		{
 			if ( stem.Length <= strip )
 				break;
 			var candidate = stem[..^strip];
-			if ( meshByStem.ContainsKey( candidate ) )
+			if ( meshByStem.ContainsKey( candidate ) || meshStemHints.Contains( candidate ) )
 				return candidate;
 		}
 
 		return null;
 	}
 
-	private static Node AttachCompactAnimationMetadata( Node target, string fileName, OpenTPW.ModelFile.CompactAnimationData anim )
+	private static Node AttachCompactAnimationMetadata(
+		Node target,
+		string fileName,
+		OpenTPW.ModelFile.CompactAnimationData anim,
+		string status = "discovered",
+		string? error = null,
+		string? baseStem = null )
 	{
 		var animNode = new Node
 		{
 			Name = $"{System.IO.Path.GetFileNameWithoutExtension( fileName )}_compact_anim"
 		};
 		animNode.SetMeta( "dbg_model", fileName );
+		animNode.SetMeta( "dbg_anim_file", fileName );
+		animNode.SetMeta( "dbg_anim_kind", "compact" );
 		animNode.SetMeta( "dbg_anim_frames", anim.FrameCount );
 		animNode.SetMeta( "dbg_anim_frame_ms", anim.FrameDurationMs );
 		animNode.SetMeta( "dbg_anim_scale_16_16", anim.PlaybackScale16_16 );
@@ -72,22 +77,58 @@ public partial class LevelLoader
 		animNode.SetMeta( "dbg_anim_payload_table", anim.PayloadTableOffset );
 		animNode.SetMeta( "dbg_anim_scalar_table", anim.ScalarTableOffset );
 		animNode.SetMeta( "dbg_anim_current_frame", -1 );
+		animNode.SetMeta( "dbg_anim_status", status );
+		if ( !string.IsNullOrWhiteSpace( error ) )
+			animNode.SetMeta( "dbg_anim_error", error );
+		if ( !string.IsNullOrWhiteSpace( baseStem ) )
+			animNode.SetMeta( "dbg_anim_base_stem", baseStem );
 		target.AddChild( animNode );
 
-		GD.Print( $"[LevelLoader] compact MD2 animation {fileName}: {anim.FrameCount} frame(s), {anim.FrameDurationMs} ms, {anim.SegmentCount} range(s), {anim.TotalAffectedVertices} affected vertices" );
 		return animNode;
 	}
 
-	private void TryBindTextureSwapAnimation(
+	private static Node AttachTextureSwapAnimationMetadata(
+		Node target,
+		string fileName,
+		OpenTPW.ModelFile.UnknownAnimationTiming timing,
+		string status,
+		string? error = null,
+		string? baseStem = null )
+	{
+		var animNode = new Node
+		{
+			Name = $"{System.IO.Path.GetFileNameWithoutExtension( fileName )}_texswap_diag"
+		};
+		animNode.SetMeta( "dbg_anim_file", fileName );
+		animNode.SetMeta( "dbg_anim_kind", "texture-swap" );
+		animNode.SetMeta( "dbg_anim_frames", timing.FrameCount );
+		animNode.SetMeta( "dbg_anim_frame_ms", timing.FrameDurationMs );
+		animNode.SetMeta( "dbg_anim_current_frame", -1 );
+		animNode.SetMeta( "dbg_anim_status", status );
+		if ( !string.IsNullOrWhiteSpace( error ) )
+			animNode.SetMeta( "dbg_anim_error", error );
+		if ( !string.IsNullOrWhiteSpace( baseStem ) )
+			animNode.SetMeta( "dbg_anim_base_stem", baseStem );
+		target.AddChild( animNode );
+		return animNode;
+	}
+
+	private bool TryBindTextureSwapAnimation(
 		MeshInstance3D baseMesh,
 		OpenTPW.ModelFile.UnknownAnimationTiming timing,
 		Dictionary<string, ImageTexture> texCache,
 		string mFileName,
-		System.Collections.Generic.HashSet<string>? wadTexNames = null )
+		System.Collections.Generic.HashSet<string>? wadTexNames,
+		out string? failureReason )
 	{
+		failureReason = null;
 		var mesh = baseMesh.Mesh as ArrayMesh;
 		if ( mesh == null )
-			return;
+		{
+			failureReason = $"base mesh '{baseMesh.Name}' has no ArrayMesh";
+			GD.PrintErr( $"[LevelLoader] {System.IO.Path.GetFileName( mFileName )}: {failureReason}" );
+			return false;
+		}
 
 		// Retrieve surface names from metadata (stored as pipe-separated string when mesh was created)
 		var surfaceNamesStr = baseMesh.GetMeta( "SurfaceNames", "" ).AsString();
@@ -100,7 +141,7 @@ public partial class LevelLoader
 		for ( int surfaceIndex = 0; surfaceIndex < mesh.GetSurfaceCount(); surfaceIndex++ )
 		{
 			// Get surface name from stored metadata, or fall back to SurfaceGetName
-			string textureName = null;
+			string? textureName = null;
 			if ( surfaceIndex < surfaceNamesArray.Length && !string.IsNullOrEmpty( surfaceNamesArray[surfaceIndex] ) )
 				textureName = surfaceNamesArray[surfaceIndex];
 			if ( string.IsNullOrEmpty( textureName ) )
@@ -136,8 +177,8 @@ public partial class LevelLoader
 
 		if ( swapSurfaces.Count == 0 )
 		{
-			GD.Print( $"[LevelLoader] {System.IO.Path.GetFileName( mFileName )}: no sequential-texture surfaces found on '{baseMesh.Name}' (found {allSurfaceNames.Count} surfaces: {string.Join( ", ", allSurfaceNames )})" );
-			return;
+			failureReason = $"no sequential-texture surfaces found on '{baseMesh.Name}' (found {allSurfaceNames.Count} surfaces: {string.Join( ", ", allSurfaceNames )})";
+			return false;
 		}
 
 		var groups = new Dictionary<string, List<(int SurfaceIdx, int StartNum)>>();
@@ -152,11 +193,23 @@ public partial class LevelLoader
 			list.Add( (surfaceIndex, startNum) );
 		}
 
+		int createdAnimators = 0;
 		foreach ( var (baseName, surfaces) in groups )
-			CreateTextureSwapAnimator( baseMesh, timing, texCache, mFileName, baseName, surfaces );
+		{
+			if ( CreateTextureSwapAnimator( baseMesh, timing, texCache, mFileName, baseName, surfaces ) )
+				createdAnimators++;
+		}
+
+		if ( createdAnimators == 0 )
+		{
+			failureReason = $"no usable texture-swap groups were created on '{baseMesh.Name}'";
+			return false;
+		}
+
+		return true;
 	}
 
-	private void CreateTextureSwapAnimator(
+	private bool CreateTextureSwapAnimator(
 		MeshInstance3D baseMesh,
 		OpenTPW.ModelFile.UnknownAnimationTiming timing,
 		Dictionary<string, ImageTexture> texCache,
@@ -182,8 +235,7 @@ public partial class LevelLoader
 
 		if ( frames.Count < 2 )
 		{
-			GD.Print( $"[LevelLoader] {System.IO.Path.GetFileName( mFileName )}: only {frames.Count} frame(s) for '{baseName}', skipping" );
-			return;
+			return false;
 		}
 
 		int frameDurationMs = System.Math.Max( 1, timing.FrameDurationMs );
@@ -194,7 +246,7 @@ public partial class LevelLoader
 			SurfaceIndices = surfaces.Select( surface => surface.SurfaceIdx ).ToArray(),
 			Frames = frames.ToArray(),
 			FrameDurationMs = frameDurationMs,
-			IsPlaying = EnableAnimations,
+			IsPlaying = AnimatingTextures,
 		};
 		animator.SetMeta( "dbg_anim_file", mFileName );
 		animator.SetMeta( "dbg_anim_kind", "texture-swap" );
@@ -202,8 +254,10 @@ public partial class LevelLoader
 		animator.SetMeta( "dbg_anim_frame_ms", frameDurationMs );
 		animator.SetMeta( "dbg_anim_current_frame", 0 );
 		animator.SetMeta( "dbg_anim_base_name", baseName );
+		animator.SetMeta( "dbg_anim_status", "bound" );
 		baseMesh.AddChild( animator );
 
 		GD.Print( $"[LevelLoader] {System.IO.Path.GetFileName( mFileName )}: texture swap '{baseName}' {frames.Count} frames × {frameDurationMs}ms on '{baseMesh.Name}'" );
+		return true;
 	}
 }

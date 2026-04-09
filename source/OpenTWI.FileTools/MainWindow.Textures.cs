@@ -11,7 +11,7 @@ public partial class MainWindow
 {
 	private static readonly string[] TextureDirectoryNames = { "textures", "stexture" };
 	private static readonly string[] TextureFileExtensions = { ".fsh", ".wct", ".tga", ".png", ".jpg", ".jpeg", ".bmp" };
-	private readonly Dictionary<string, IReadOnlyDictionary<string, MeshPreviewTextureLookup>> _sharedMeshPreviewTextureCaches = new( StringComparer.OrdinalIgnoreCase );
+	private readonly Dictionary<string, Dictionary<string, MeshPreviewTextureLookup>> _sharedMeshPreviewTextureCaches = new( StringComparer.OrdinalIgnoreCase );
 
 	private enum MeshPreviewTextureSource
 	{
@@ -22,7 +22,7 @@ public partial class MainWindow
 	private sealed class MeshPreviewTextureEntry
 	{
 		public string Key { get; init; } = string.Empty;
-		public byte[] Data { get; init; } = Array.Empty<byte>();
+		public Func<byte[]> ReadData { get; init; } = static () => Array.Empty<byte>();
 		public string SourceInfo { get; init; } = string.Empty;
 		public string DisplaySource { get; init; } = string.Empty;
 		public MeshPreviewTextureSource Source { get; init; }
@@ -60,70 +60,81 @@ public partial class MainWindow
 		if ( needed.Count == 0 )
 			return cache;
 
-		foreach ( var entry in EnumerateLocalPreviewTextures( node, openWad ) )
-			TryAddTextureLookup( cache, needed, entry );
-
-		foreach ( var pair in GetOrBuildSharedMeshPreviewTextureCache( node ) )
+		var unresolved = new HashSet<string>( needed, StringComparer.OrdinalIgnoreCase );
+		foreach ( var entry in EnumerateLocalPreviewTextures( node, openWad, unresolved ) )
 		{
-			if ( needed.Contains( pair.Key ) && !cache.ContainsKey( pair.Key ) )
+			if ( TryAddTextureLookup( cache, entry, out var resolvedKey ) )
+			{
+				unresolved.Remove( resolvedKey );
+				if ( unresolved.Count == 0 )
+					return cache;
+			}
+		}
+
+		foreach ( var pair in GetOrBuildSharedMeshPreviewTextureCache( node, unresolved ) )
+		{
+			if ( unresolved.Contains( pair.Key ) && !cache.ContainsKey( pair.Key ) )
+			{
 				cache[pair.Key] = pair.Value;
+				unresolved.Remove( pair.Key );
+				if ( unresolved.Count == 0 )
+					break;
+			}
 		}
 
 		return cache;
 	}
 
-	private IReadOnlyDictionary<string, MeshPreviewTextureLookup> GetOrBuildSharedMeshPreviewTextureCache( TreeNodeVM node )
+	private IReadOnlyDictionary<string, MeshPreviewTextureLookup> GetOrBuildSharedMeshPreviewTextureCache(
+		TreeNodeVM node,
+		IReadOnlySet<string> needed )
 	{
 		var cacheKey = BuildSharedTextureCacheKey( node );
 		if ( string.IsNullOrEmpty( cacheKey ) )
 			return new Dictionary<string, MeshPreviewTextureLookup>( StringComparer.OrdinalIgnoreCase );
 
-		if ( _sharedMeshPreviewTextureCaches.TryGetValue( cacheKey, out var cached ) )
+		if ( !_sharedMeshPreviewTextureCaches.TryGetValue( cacheKey, out var cached ) )
+		{
+			cached = new Dictionary<string, MeshPreviewTextureLookup>( StringComparer.OrdinalIgnoreCase );
+			_sharedMeshPreviewTextureCaches[cacheKey] = cached;
+		}
+
+		if ( needed.Count == 0 )
 			return cached;
 
-		var cache = new Dictionary<string, MeshPreviewTextureLookup>( StringComparer.OrdinalIgnoreCase );
-		foreach ( var entry in EnumerateSharedPreviewTextures( node ) )
-		{
-			var key = NormalizeTextureLookupKey( entry.Key );
-			if ( string.IsNullOrWhiteSpace( key ) || cache.ContainsKey( key ) )
-				continue;
+		var missing = needed
+			.Where( key => !cached.ContainsKey( key ) )
+			.ToHashSet( StringComparer.OrdinalIgnoreCase );
+		if ( missing.Count == 0 )
+			return cached;
 
-			try
+		foreach ( var entry in EnumerateSharedPreviewTextures( node, missing ) )
+		{
+			if ( TryAddTextureLookup( cached, entry, out var resolvedKey ) )
 			{
-				cache[key] = new MeshPreviewTextureLookup
-				{
-					Bitmap = LoadBitmapFromTextureFile( entry.Data, entry.Extension ),
-					SourceInfo = entry.SourceInfo,
-					DisplaySource = entry.DisplaySource,
-					Source = entry.Source,
-					DiskPath = entry.DiskPath,
-					WadDiskPath = entry.WadDiskPath,
-					InternalPath = entry.InternalPath,
-				};
-			}
-			catch
-			{
+				missing.Remove( resolvedKey );
+				if ( missing.Count == 0 )
+					break;
 			}
 		}
 
-		_sharedMeshPreviewTextureCaches[cacheKey] = cache;
-		return cache;
+		return cached;
 	}
 
-	private void TryAddTextureLookup(
+	private bool TryAddTextureLookup(
 		Dictionary<string, MeshPreviewTextureLookup> cache,
-		HashSet<string> needed,
-		MeshPreviewTextureEntry entry )
+		MeshPreviewTextureEntry entry,
+		out string normalizedKey )
 	{
-		var normalizedKey = NormalizeTextureLookupKey( entry.Key );
-		if ( !needed.Contains( normalizedKey ) || cache.ContainsKey( normalizedKey ) )
-			return;
+		normalizedKey = NormalizeTextureLookupKey( entry.Key );
+		if ( string.IsNullOrWhiteSpace( normalizedKey ) || cache.ContainsKey( normalizedKey ) )
+			return false;
 
 		try
 		{
 			cache[normalizedKey] = new MeshPreviewTextureLookup
 			{
-				Bitmap = LoadBitmapFromTextureFile( entry.Data, entry.Extension ),
+				Bitmap = LoadBitmapFromTextureFile( entry.ReadData(), entry.Extension ),
 				SourceInfo = entry.SourceInfo,
 				DisplaySource = entry.DisplaySource,
 				Source = entry.Source,
@@ -131,17 +142,22 @@ public partial class MainWindow
 				WadDiskPath = entry.WadDiskPath,
 				InternalPath = entry.InternalPath,
 			};
+			return true;
 		}
 		catch
 		{
+			return false;
 		}
 	}
 
-	private IEnumerable<MeshPreviewTextureEntry> EnumerateLocalPreviewTextures( TreeNodeVM node, WadArchive? openWad )
+	private IEnumerable<MeshPreviewTextureEntry> EnumerateLocalPreviewTextures(
+		TreeNodeVM node,
+		WadArchive? openWad,
+		IReadOnlySet<string> needed )
 	{
 		if ( node.Kind == NodeKind.WadFile && openWad != null )
 		{
-			foreach ( var entry in EnumerateLocalPreviewTexturesFromWad( node, openWad ) )
+			foreach ( var entry in EnumerateLocalPreviewTexturesFromWad( node, openWad, needed ) )
 				yield return entry;
 			yield break;
 		}
@@ -149,11 +165,13 @@ public partial class MainWindow
 		if ( string.IsNullOrEmpty( node.FullPath ) )
 			yield break;
 
-		foreach ( var entry in EnumerateLocalPreviewTexturesFromDirectory( Path.GetDirectoryName( node.FullPath )! ) )
+		foreach ( var entry in EnumerateLocalPreviewTexturesFromDirectory( Path.GetDirectoryName( node.FullPath )!, needed ) )
 			yield return entry;
 	}
 
-	private IEnumerable<MeshPreviewTextureEntry> EnumerateLocalPreviewTexturesFromDirectory( string directory )
+	private IEnumerable<MeshPreviewTextureEntry> EnumerateLocalPreviewTexturesFromDirectory(
+		string directory,
+		IReadOnlySet<string> needed )
 	{
 		foreach ( var dir in EnumerateLocalTextureDirectories( directory ).Distinct( StringComparer.OrdinalIgnoreCase ) )
 		{
@@ -161,11 +179,14 @@ public partial class MainWindow
 			{
 				if ( !IsTextureFile( file ) )
 					continue;
+				var key = NormalizeTextureLookupKey( file );
+				if ( !needed.Contains( key ) )
+					continue;
 
 				yield return new MeshPreviewTextureEntry
 				{
-					Key = NormalizeTextureLookupKey( file ),
-					Data = File.ReadAllBytes( file ),
+					Key = key,
+					ReadData = () => File.ReadAllBytes( file ),
 					SourceInfo = file,
 					DisplaySource = BuildDirectoryDisplayName( Path.GetDirectoryName( file ) ),
 					Source = MeshPreviewTextureSource.Local,
@@ -176,7 +197,10 @@ public partial class MainWindow
 		}
 	}
 
-	private IEnumerable<MeshPreviewTextureEntry> EnumerateLocalPreviewTexturesFromWad( TreeNodeVM node, WadArchive wad )
+	private IEnumerable<MeshPreviewTextureEntry> EnumerateLocalPreviewTexturesFromWad(
+		TreeNodeVM node,
+		WadArchive wad,
+		IReadOnlySet<string> needed )
 	{
 		var internalDir = GetDirectoryPart( node.InternalPath );
 		var candidateDirectories = new List<(ArchiveDirectory Directory, string? InternalPath)>();
@@ -209,11 +233,14 @@ public partial class MainWindow
 		{
 			foreach ( var file in EnumerateTextureFilesFromWadDirectory( candidate.Directory ) )
 			{
+				var key = NormalizeTextureLookupKey( file.Name );
+				if ( !needed.Contains( key ) )
+					continue;
 				var internalPath = JoinInternalPath( candidate.InternalPath, file.Name );
 				yield return new MeshPreviewTextureEntry
 				{
-					Key = NormalizeTextureLookupKey( file.Name ),
-					Data = file.GetData(),
+					Key = key,
+					ReadData = file.GetData,
 					SourceInfo = $"{node.WadDiskPath}::{internalPath}",
 					DisplaySource = BuildDirectoryDisplayName( candidate.InternalPath ),
 					Source = MeshPreviewTextureSource.Local,
@@ -225,7 +252,9 @@ public partial class MainWindow
 		}
 	}
 
-	private IEnumerable<MeshPreviewTextureEntry> EnumerateSharedPreviewTextures( TreeNodeVM node )
+	private IEnumerable<MeshPreviewTextureEntry> EnumerateSharedPreviewTextures(
+		TreeNodeVM node,
+		IReadOnlySet<string> needed )
 	{
 		var startDirectory = node.Kind == NodeKind.WadFile
 			? Path.GetDirectoryName( node.WadDiskPath! )
@@ -237,19 +266,21 @@ public partial class MainWindow
 		{
 			if ( Directory.Exists( sharetexPath ) )
 			{
-				foreach ( var entry in EnumerateSharedPreviewTexturesFromDirectory( sharetexPath ) )
+				foreach ( var entry in EnumerateSharedPreviewTexturesFromDirectory( sharetexPath, needed ) )
 					yield return entry;
 			}
 			else if ( File.Exists( sharetexPath ) )
 			{
 				using var wad = new WadArchive( sharetexPath );
-				foreach ( var entry in EnumerateSharedPreviewTexturesFromWad( sharetexPath, wad ) )
+				foreach ( var entry in EnumerateSharedPreviewTexturesFromWad( sharetexPath, wad, needed ) )
 					yield return entry;
 			}
 		}
 	}
 
-	private IEnumerable<MeshPreviewTextureEntry> EnumerateSharedPreviewTexturesFromDirectory( string sharetexDirectory )
+	private IEnumerable<MeshPreviewTextureEntry> EnumerateSharedPreviewTexturesFromDirectory(
+		string sharetexDirectory,
+		IReadOnlySet<string> needed )
 	{
 		foreach ( var dir in EnumerateSharedTextureDirectories( sharetexDirectory ) )
 		{
@@ -257,11 +288,14 @@ public partial class MainWindow
 			{
 				if ( !IsTextureFile( file ) )
 					continue;
+				var key = NormalizeTextureLookupKey( file );
+				if ( !needed.Contains( key ) )
+					continue;
 
 				yield return new MeshPreviewTextureEntry
 				{
-					Key = NormalizeTextureLookupKey( file ),
-					Data = File.ReadAllBytes( file ),
+					Key = key,
+					ReadData = () => File.ReadAllBytes( file ),
 					SourceInfo = file,
 					DisplaySource = BuildDirectoryDisplayName( Path.GetDirectoryName( file ) ),
 					Source = MeshPreviewTextureSource.Shared,
@@ -272,7 +306,10 @@ public partial class MainWindow
 		}
 	}
 
-	private IEnumerable<MeshPreviewTextureEntry> EnumerateSharedPreviewTexturesFromWad( string wadPath, WadArchive wad )
+	private IEnumerable<MeshPreviewTextureEntry> EnumerateSharedPreviewTexturesFromWad(
+		string wadPath,
+		WadArchive wad,
+		IReadOnlySet<string> needed )
 	{
 		var candidateDirectories = new List<(ArchiveDirectory Directory, string? InternalPath)> { (wad.Root, null) };
 		foreach ( var childName in TextureDirectoryNames )
@@ -288,11 +325,14 @@ public partial class MainWindow
 		{
 			foreach ( var file in EnumerateTextureFilesFromWadDirectory( candidate.Directory ) )
 			{
+				var key = NormalizeTextureLookupKey( file.Name );
+				if ( !needed.Contains( key ) )
+					continue;
 				var internalPath = JoinInternalPath( candidate.InternalPath, file.Name );
 				yield return new MeshPreviewTextureEntry
 				{
-					Key = NormalizeTextureLookupKey( file.Name ),
-					Data = file.GetData(),
+					Key = key,
+					ReadData = file.GetData,
 					SourceInfo = $"{wadPath}::{internalPath}",
 					DisplaySource = BuildDirectoryDisplayName( candidate.InternalPath ),
 					Source = MeshPreviewTextureSource.Shared,

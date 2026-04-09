@@ -19,6 +19,7 @@ public partial class MainWindow
 	private int _previewRequestId;
 	private int _thumbnailRequestId;
 	private bool _suppressTreeSelectionChanged;
+	private string? _rootPath;
 
 	private void RefreshTree( string rootPath )
 	{
@@ -28,6 +29,8 @@ public partial class MainWindow
 			return;
 		}
 
+		_rootPath = rootPath;
+		UpdateWindowTitle( rootPath );
 		_rootNode = new TreeNodeVM( Path.GetFileName( rootPath ), NodeKind.Folder, rootPath );
 		StatusBar.Text = $"Loading: {rootPath}";
 		_rootNode.IsExpanded = true;
@@ -36,6 +39,7 @@ public partial class MainWindow
 		_thumbnailCurrentNode = _rootNode;
 		_currentSelectionNode = null;
 		_navigationHistory.Clear();
+		ClearThumbnailCaches();
 		_sharedMeshPreviewTextureCaches.Clear();
 		_navigationHistoryIndex = -1;
 		_previewRequestId = 0;
@@ -73,7 +77,7 @@ public partial class MainWindow
 		{
 			FilterResults.IsVisible = false;
 			TreeScroll.IsVisible = true;
-			StatusBar.Text = _rootNode != null ? $"Browsing: {DataPathBox.Text}" : "Ready.";
+			StatusBar.Text = _rootNode != null ? $"Browsing: {_rootPath}" : "Ready.";
 			return;
 		}
 

@@ -9,9 +9,26 @@
 
   <DockPanel>
 
-    <!-- Toolbar: data path -->
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem Header="_Open Data Folder…"
+                  Click="OnBrowseClicked"/>
+        <Separator/>
+        <MenuItem Header="_Extract Selected…"
+                  Click="OnExtractSelectedClicked"/>
+        <MenuItem Header="Extract Selected _WAD…"
+                  Click="OnExtractArchiveClicked"/>
+        <MenuItem Header="_Pack Folder to WAD…"
+                  Click="OnRepackFolderAsWadClicked"/>
+        <Separator/>
+        <MenuItem Header="E_xit"
+                  Click="OnExitClicked"/>
+      </MenuItem>
+    </Menu>
+
+    <!-- Toolbar: navigation -->
     <Grid DockPanel.Dock="Top"
-          ColumnDefinitions="Auto,Auto,Auto,*,Auto"
+          ColumnDefinitions="Auto,Auto,*"
           Margin="6,6,6,4">
       <Button x:Name="BackButton"
               Content="←"
@@ -24,19 +41,6 @@
               Width="32"
               Margin="0,0,8,0"
               Click="OnForwardClicked"/>
-      <TextBlock Text="Data:"
-                 Grid.Column="2"
-                 VerticalAlignment="Center"
-                 Margin="0,0,6,0"/>
-      <TextBox x:Name="DataPathBox"
-               Grid.Column="3"
-               VerticalAlignment="Center"
-               Watermark="Path to game Data/ folder"/>
-      <Button x:Name="BrowseButton"
-              Grid.Column="4"
-              Content="Browse…"
-              Margin="4,0,0,0"
-              Click="OnBrowseClicked"/>
     </Grid>
 
     <!-- Status bar -->

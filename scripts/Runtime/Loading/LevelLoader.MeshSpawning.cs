@@ -124,9 +124,6 @@ public partial class LevelLoader
 
 		foreach ( var textureName in verticesByTexture.Keys )
 		{
-			if ( IsHiddenTexture( textureName ) )
-				continue;
-
 			var surface = BuildAnimatedSurface(
 				textureName,
 				fileName,
@@ -303,6 +300,7 @@ public partial class LevelLoader
 	{
 		var material = new ShaderMaterial { Shader = TerrainShader };
 		material.SetShaderParameter( "HoverBrightness", 1.0f );
+		material.SetShaderParameter( "TileBrightness", 1.0f );
 		if ( texCache.TryGetValue( textureName, out var texture ) )
 		{
 			material.SetShaderParameter( "Color", texture );

@@ -117,6 +117,18 @@ Flags: Sign (negative result), Zero (zero result).
 
 Real ground texture requires LND + `proc_tex/control.fsh` (SHPI G231, ~384×344 px). Not yet implemented.
 
+Release-`Game.exe` confirmation from 2026-04-08:
+- `base.lnd` is loaded by the same terrain-side path that also opens `base.md2`.
+- `base.lnd` is handed to the procedural-texture subsystem (`006ce3d0` path in the release decompile), not to the `base.map` parser.
+- The only confirmed `Terrain\Base.*` filename in the release EXE is `"%s\Terrain\Base.map"`.
+- No separate `Terrain\Base.*` height asset name has been recovered yet beyond `Base.map`, `base.md2`, and `base.lnd`.
+
+Current best read:
+- terrain height originates from the terrain object loaded from `base.md2` and is then copied into a runtime heightfield/grid structure,
+- tile/state data plus active-rectangle origin/size come from `base.map`,
+- terrain surface colour/blend comes from `base.lnd`,
+- path autotile visuals come from `Terrain\<theme>.tct` (`PathTex` / `SPathTex`).
+
 ---
 
 ## TPWS Save File Format
@@ -152,6 +164,24 @@ Current reverse-engineering notes:
   - `+0x0C` low 16 bits `SharePercentageCandidate`
   - `+0x0C` high 16 bits `ScenarioPhaseCandidate`
 - These names are intentionally marked as candidates. The values are stable enough to surface and round-trip, but the exact in-game semantics still need confirmation from more saves / decompilation.
+- Comparing `EmptyScienceClosed.TPWS` against `EmptyScienceOpened26.TPWS` shows that most of the ~1.69 MB decompressed payload is unchanged. The first differences begin inside the early path/object region (`0x03D0`), while the bulk of save-to-save churn sits near the end of the payload (`~0x161D00+`). That makes `TPWS` look like a full runtime snapshot for the loaded park, not a small delta file.
+- The decompressed payload also embeds many level-local object/resource strings such as `data\levels\science\Features\...` and ride paths. So far this supports "`TPWS` contains live park/object state plus references back to the authored level", but does **not** yet prove a dedicated persisted terrain-height array.
+- A naive search for the raw `science/terrain/base.map` tile payload does **not** find an exact embedded copy inside `TPWS`. There are approximate 16 KB windows with high similarity, but they do not yet line up cleanly enough to claim "`TPWS` stores a plain 128×128 `base.map` clone".
+
+## GMS Global Save Notes
+
+Files such as `OGData/save/users/2OpenTP/EmptyScienceOpened26.GMS` are much smaller (~18 KB) and look different from `TPWS`:
+
+- no `BILZ` compressed payload was found,
+- the file begins with a compact fixed-width table of small integers,
+- level names such as `arabian`, `science`, `wIntro`, and `water` appear in-place,
+- only a handful of bytes differ between `EmptyScienceClosed.GMS` and `EmptyScienceOpened26.GMS`.
+
+Current interpretation:
+
+- `GMS` behaves like a global/profile meta-save or index over scenarios/slots,
+- it likely records unlock/progress/slot metadata,
+- it is **not** currently the leading candidate for persisted per-tile terrain height.
 
 Reference saves in `OGData/save/users/2OpenTP/science/`:
 - `EmptyScienceClosed.TPWS` — 8 entrance tiles only

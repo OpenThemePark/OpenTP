@@ -21,19 +21,29 @@ public partial class RideVM
 	public VMFlags Flags { get; set; } = VMFlags.None;
 	public VMConfig Config { get; set; } = new VMConfig();
 	public List<Branch> Branches { get; set; } = new List<Branch>();
-	public byte[] FileData { get; set; }
+	public byte[] FileData { get; set; } = Array.Empty<byte>();
 
 	public List<int> Visitors { get; set; } = new();
 	public Queue<int> Stack { get; set; } = new();
 
 	private Dictionary<Opcode, MethodInfo> OpcodeHandlers { get; } = Assembly.GetExecutingAssembly().GetTypes()
 		.SelectMany( t => t.GetMethods() )
-		.Where( x => x.GetCustomAttribute<OpcodeHandlerAttribute>() != null )
-		.Select( x => (x.GetCustomAttribute<OpcodeHandlerAttribute>().Opcode, x) )
-		.ToDictionary( x => x.Opcode, x => x.x );
+		.Select( method => new
+		{
+			Method = method,
+			Attribute = method.GetCustomAttribute<OpcodeHandlerAttribute>()
+		} )
+		.Where( entry => entry.Attribute != null )
+		.ToDictionary( entry => entry.Attribute!.Opcode, entry => entry.Method );
 
 	public RideVM( Stream stream )
 	{
+		using ( var ms = new MemoryStream() )
+		{
+			stream.CopyTo( ms );
+			FileData = ms.ToArray();
+		}
+
 		// rsseqFile = new RideScriptFile( this, stream );
 
 		// DEBUG: Log implemented opcode counts
@@ -45,6 +55,7 @@ public partial class RideVM
 		Log.Info( $"Implemented {implementedCount} / {totalCount} ({totalPercent.CeilToInt()}%) opcodes" );
 
 		// Set up basic ride variables
+		Variables = Enumerable.Repeat( 0, Enum.GetValues<RideVariables>().Length ).ToList();
 		Variables[(int)RideVariables.VAR_RIDECLOSED] = 1;
 		Variables[(int)RideVariables.VAR_CAPACITY] = 16;
 		Variables[(int)RideVariables.VAR_DURATION] = 30;

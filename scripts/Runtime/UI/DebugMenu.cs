@@ -602,11 +602,7 @@ public partial class DebugMenu : CanvasLayer
 		foreach ( var child in _animContainer.GetChildren() )
 			child.QueueFree();
 
-		// Animation metadata lives on child nodes named *_compact_anim
-		var animNodes = new List<Node>();
-		foreach ( var child in node.GetChildren() )
-			if ( child.HasMeta( "dbg_anim_file" ) )
-				animNodes.Add( child );
+		var animNodes = AnimationDebugInfo.GetAnimationNodes( node );
 
 		if ( animNodes.Count == 0 ) return;
 
@@ -619,14 +615,18 @@ public partial class DebugMenu : CanvasLayer
 		foreach ( var an in animNodes )
 		{
 			string file    = (string)an.GetMeta( "dbg_anim_file" );
-			string kind    = an.HasMeta( "dbg_anim_kind" )     ? (string)an.GetMeta( "dbg_anim_kind" )     : "?";
-			int    frames  = an.HasMeta( "dbg_anim_frames" )   ? (int)   an.GetMeta( "dbg_anim_frames" )   : -1;
-			int    frameMs = an.HasMeta( "dbg_anim_frame_ms" ) ? (int)   an.GetMeta( "dbg_anim_frame_ms" ) : -1;
+			string kind    = AnimationDebugInfo.GetKind( an );
+			int    frames  = AnimationDebugInfo.GetFrames( an );
+			int    frameMs = AnimationDebugInfo.GetFrameDurationMs( an );
+			string status  = AnimationDebugInfo.GetStatus( an );
+			string error   = AnimationDebugInfo.GetError( an );
+			string baseRef = AnimationDebugInfo.GetBaseReference( an );
 
 			var row = new HBoxContainer();
 			row.AddThemeConstantOverride( "separation", 6 );
 
-			bool playing  = _loader.IsAnimationPlaying( an );
+			bool canToggle = _loader.CanControlAnimation( an );
+			bool playing  = canToggle && _loader.IsAnimationPlaying( an );
 			var captured  = an;
 			var captNode  = node;  // for rebuild
 
@@ -634,7 +634,10 @@ public partial class DebugMenu : CanvasLayer
 			{
 				Text              = playing ? "■" : "▶",
 				CustomMinimumSize = new Vector2( 28, 0 ),
-				TooltipText       = playing ? "Stop" : $"Play {System.IO.Path.GetFileName( file )}",
+				TooltipText       = canToggle
+					? ( playing ? "Stop" : $"Play {System.IO.Path.GetFileName( file )}" )
+					: string.IsNullOrWhiteSpace( error ) ? $"Animation status: {status}" : error,
+				Disabled          = !canToggle,
 			};
 			toggleBtn.Pressed += () =>
 			{
@@ -649,7 +652,12 @@ public partial class DebugMenu : CanvasLayer
 			int    cycleMs = frames > 0 && frameMs > 0 ? frames * frameMs : -1;
 			string dur     = cycleMs > 0 ? $"{cycleMs}ms" : "?ms";
 			string lbl     = $"[b]{System.IO.Path.GetFileName( file )}[/b]  " +
+			                 $"[color={GetAnimationStatusColor( status )}]{status}[/color]  " +
 			                 $"[color=#888888]{kind}  {frames}f  {dur}[/color]";
+			if ( !string.IsNullOrWhiteSpace( baseRef ) )
+				lbl += $"  [color=#77aadd]-> {baseRef}[/color]";
+			if ( !string.IsNullOrWhiteSpace( error ) )
+				lbl += $"\n[color=#cc8866]{error}[/color]";
 
 			var rtl = new RichTextLabel { BbcodeEnabled = true, FitContent = true };
 			rtl.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -660,6 +668,16 @@ public partial class DebugMenu : CanvasLayer
 			_animContainer.AddChild( row );
 		}
 	}
+
+	private static string GetAnimationStatusColor( string status ) => status switch
+	{
+		"bound" => "#88cc66",
+		"disabled" => "#ccaa55",
+		"skipped-existing" => "#ffaa55",
+		"bind-failed" => "#ff7777",
+		"unresolved" => "#ff6666",
+		_ => "#aaaaaa",
+	};
 
 	// ── Shared SAM formatter ──────────────────────────────────────────────────
 

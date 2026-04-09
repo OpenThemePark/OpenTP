@@ -46,15 +46,29 @@ public partial class LevelLoader
 	}
 
 	// Resolves a WAD path case-insensitively (e.g. sharetex.wad → Sharetex.wad on Linux).
-	// Resolves a WAD path case-insensitively (e.g. sharetex.wad → Sharetex.wad on Linux).
 	private string ResolveWadPath( string p )
+		=> ResolveVfsPath( p );
+
+	private string ResolveVfsPath( string p )
 	{
 		var abs = _fs.GetAbsolutePath( p );
-		var dir = System.IO.Path.GetDirectoryName( abs ) ?? "";
-		return System.IO.Directory.GetFiles( dir )
+		var dir = System.IO.Path.GetDirectoryName( abs ) ?? string.Empty;
+		var name = System.IO.Path.GetFileName( abs );
+		if ( !System.IO.Directory.Exists( dir ) )
+			return p;
+
+		var fileMatch = System.IO.Directory.GetFiles( dir )
 			.FirstOrDefault( f => System.IO.Path.GetFileName( f )
-				.Equals( System.IO.Path.GetFileName( abs ), System.StringComparison.OrdinalIgnoreCase ) )
-			is string m ? _fs.GetRelativePath( m ).TrimStart( '/' ) : p;
+				.Equals( name, System.StringComparison.OrdinalIgnoreCase ) );
+		if ( fileMatch != null )
+			return _fs.GetRelativePath( fileMatch ).TrimStart( '/' );
+
+		var dirMatch = System.IO.Directory.GetDirectories( dir )
+			.FirstOrDefault( d => System.IO.Path.GetFileName( d )
+				.Equals( name, System.StringComparison.OrdinalIgnoreCase ) );
+		return dirMatch != null
+			? _fs.GetRelativePath( dirMatch ).TrimStart( '/' )
+			: p;
 	}
 
 	private bool VfsDirExists( string path )

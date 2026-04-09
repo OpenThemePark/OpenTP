@@ -8,6 +8,8 @@ namespace OpenTWI.FileTools;
 
 public partial class MainWindow : Window
 {
+	private const string WindowTitleBase = "OpenTWI Asset Browser";
+
 	public MainWindow()
 	{
 		InitializeComponent();
@@ -20,7 +22,7 @@ public partial class MainWindow : Window
 		if ( !Directory.Exists( defaultData ) )
 			defaultData = string.Empty;
 
-		DataPathBox.Text = defaultData;
+		UpdateWindowTitle( defaultData );
 		if ( !string.IsNullOrEmpty( defaultData ) )
 			RefreshTree( defaultData );
 	}
@@ -39,7 +41,13 @@ public partial class MainWindow : Window
 		if ( path == null )
 			return;
 
-		DataPathBox.Text = path;
 		RefreshTree( path );
+	}
+
+	private void UpdateWindowTitle( string? rootPath )
+	{
+		Title = string.IsNullOrWhiteSpace( rootPath )
+			? WindowTitleBase
+			: $"{WindowTitleBase} - {rootPath}";
 	}
 }

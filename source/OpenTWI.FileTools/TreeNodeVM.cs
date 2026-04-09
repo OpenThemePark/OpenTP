@@ -135,7 +135,7 @@ public sealed class TreeNodeVM : INotifyPropertyChanged
 			".rse" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#FF5370" ) ),
 			".hmp" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#FF9580" ) ),
 			".tpc" or ".fpc" or ".esp" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#ADDB67" ) ),
-			".tpws" or ".tpwi" or ".lays" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#89DDFF" ) ),
+			".tpws" or ".tpwi" or ".lays" or ".gms" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#89DDFF" ) ),
 			_ => new SolidColorBrush( Avalonia.Media.Color.Parse( "#D9D9D9" ) ),
 		};
 	}

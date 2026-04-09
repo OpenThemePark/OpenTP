@@ -31,6 +31,9 @@ public partial class LevelLoader : Node3D
 	[Export]
 	public bool EnableAnimations { get; set; } = true;
 
+	[Export]
+	public bool AnimatingTextures { get; set; } = true;
+
 	/// <summary>
 	/// Milliseconds per game tick used to convert transform-track animation timing.
 	/// Transform-track files store clip duration and keyframe times in game ticks,
@@ -54,6 +57,7 @@ public partial class LevelLoader : Node3D
 
 	// Global fonts loaded at startup
 	private bool _globalFontsLoaded = false;
+	private bool _lastAnimatingTextures = true;
 
 	// Park bounding box in base.map tile coords (boundary=0x01 tiles).
 	private int _bbMinTx, _bbMinTy, _bbMaxTx, _bbMaxTy;
@@ -91,27 +95,29 @@ public partial class LevelLoader : Node3D
 	}
 
 	/// <summary>Sets the camera and context menu parent for all ObjectInteractors in the loaded level.</summary>
-	public void EnableObjectInteraction( Camera3D camera, Control? contextMenuParent = null )
+	public void EnableObjectInteraction( Camera3D camera, Control? contextMenuParent = null, AnimationDebugWindow? animationWindow = null )
 	{
 		GD.Print( "[LevelLoader] Enabling object interactions..." );
 		int count = 0;
-		SetCameraOnInteractors( this, camera, contextMenuParent, ref count );
+		SetCameraOnInteractors( this, camera, contextMenuParent, animationWindow, ref count );
 		GD.Print( $"[LevelLoader] Found and initialized {count} object interactors" );
 	}
 
-	private static void SetCameraOnInteractors( Node node, Camera3D camera, Control? contextMenuParent, ref int count )
+	private void SetCameraOnInteractors( Node node, Camera3D camera, Control? contextMenuParent, AnimationDebugWindow? animationWindow, ref int count )
 	{
 		if ( node is ObjectInteractor interactor )
 		{
 			interactor.Camera = camera;
 			interactor.ContextMenuParent = contextMenuParent;
+			interactor.Loader = this;
+			interactor.AnimationWindow = animationWindow;
 			count++;
 			GD.Print( $"[LevelLoader] Set camera on interactor: {node.GetParent()?.Name}" );
 		}
 
 		foreach ( var child in node.GetChildren() )
 		{
-			SetCameraOnInteractors( child, camera, contextMenuParent, ref count );
+			SetCameraOnInteractors( child, camera, contextMenuParent, animationWindow, ref count );
 		}
 	}
 
@@ -274,15 +280,17 @@ public partial class LevelLoader : Node3D
 	/// </summary>
 	public void PlayAnimation( Node metadataNode )
 	{
-		if ( !EnableAnimations )
-			return;
-
 		// TextureSwapAnimator — simple toggle.
 		if ( metadataNode is TextureSwapAnimator tsa )
 		{
+			if ( !AnimatingTextures )
+				return;
 			tsa.IsPlaying = true;
 			return;
 		}
+
+		if ( !EnableAnimations )
+			return;
 
 		foreach ( var anim in _compactTerrainAnimations )
 			anim.IsPlaying = false;
@@ -319,15 +327,32 @@ public partial class LevelLoader : Node3D
 	/// <summary>Returns true if the animation for <paramref name="metadataNode"/> is currently playing.</summary>
 	public bool IsAnimationPlaying( Node metadataNode )
 	{
+		if ( metadataNode is TextureSwapAnimator tsa )
+			return AnimatingTextures && tsa.IsPlaying;
+
 		if ( !EnableAnimations )
 			return false;
-
-		if ( metadataNode is TextureSwapAnimator tsa )
-			return tsa.IsPlaying;
 
 		foreach ( var anim in _compactTerrainAnimations )
 			if ( anim.MetadataNode == metadataNode )
 				return anim.IsPlaying;
+		return false;
+	}
+
+	public bool CanControlAnimation( Node metadataNode )
+	{
+		if ( metadataNode is TextureSwapAnimator )
+			return AnimatingTextures;
+
+		if ( !EnableAnimations )
+			return false;
+
+		foreach ( var anim in _compactTerrainAnimations )
+		{
+			if ( anim.MetadataNode == metadataNode )
+				return true;
+		}
+
 		return false;
 	}
 
@@ -347,16 +372,19 @@ public partial class LevelLoader : Node3D
 
 	public bool AreAnyAnimationsPlayingUnder( Node root )
 	{
-		if ( !EnableAnimations )
-			return false;
-
-		foreach ( var anim in _compactTerrainAnimations )
+		if ( EnableAnimations )
 		{
-			if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
-				continue;
-			if ( anim.IsPlaying )
-				return true;
+			foreach ( var anim in _compactTerrainAnimations )
+			{
+				if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
+					continue;
+				if ( anim.IsPlaying )
+					return true;
+			}
 		}
+
+		if ( !AnimatingTextures )
+			return false;
 
 		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( root ) )
 		{
@@ -369,21 +397,21 @@ public partial class LevelLoader : Node3D
 
 	public void SetAnimationsPlayingUnder( Node root, bool isPlaying )
 	{
-		if ( !EnableAnimations )
-			isPlaying = false;
+		bool compactIsPlaying = EnableAnimations && isPlaying;
+		bool textureIsPlaying = AnimatingTextures && isPlaying;
 
 		foreach ( var anim in _compactTerrainAnimations )
 		{
 			if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
 				continue;
 
-			anim.IsPlaying = isPlaying;
-			if ( isPlaying )
+			anim.IsPlaying = compactIsPlaying;
+			if ( compactIsPlaying )
 				anim.HasCompleted = false;
 		}
 
 		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( root ) )
-			textureAnimator.IsPlaying = isPlaying;
+			textureAnimator.IsPlaying = textureIsPlaying;
 	}
 
 	private static bool IsDescendantOf( Node node, Node ancestor )
@@ -413,7 +441,8 @@ public partial class LevelLoader : Node3D
 	private Dictionary<string, ImageTexture> BuildTerrainTextureCache(
 		string levelName, string terrainBase )
 	{
-		var cache = LoadAllTexturesFromWad( ResolveWadPath( $"levels/{levelName}/sharetex.wad" ) );
+		var cache = LoadAllTexturesFromWad( ResolveVfsPath( $"levels/{levelName}/sharetex.wad" ) );
+		MergeInto( cache, LoadAllTexturesFromWad( ResolveVfsPath( $"levels/{levelName}/sharetex" ) ), overwrite: false );
 		MergeInto( cache, LoadAllTexturesFromWad( ResolveWadPath( $"levels/{levelName}/miscmesh.wad" ) ), overwrite: false );
 		MergeInto( cache, LoadAllTexturesFromWad( terrainBase ), overwrite: true );
 		return cache;

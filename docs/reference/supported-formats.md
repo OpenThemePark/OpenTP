@@ -4,7 +4,7 @@ summary: Canonical support matrix for file formats, parser coverage, runtime usa
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-07
+last_verified: 2026-04-08
 source_paths:
   - source/OpenTWI.Files
   - source/OpenTWI.FileTools
@@ -44,8 +44,9 @@ Status labels:
 | `.tpc` | Sprite / peep frames | `source/OpenTWI.Files/Formats/Sprite/TPCFile.cs` | Not active in Godot runtime | No dedicated FileTools viewer yet | Implemented | parser exists | FileTools and runtime rendering are still missing |
 | `.fpc` | Sprite / floor frames | `source/OpenTWI.Files/Formats/Sprite/FPCFile.cs` | Not active in Godot runtime | No dedicated FileTools viewer yet | Implemented | parser exists | FileTools and runtime rendering are still missing |
 | `.esp` / `ESP_FILE2.00` | Sprite / animation | `source/OpenTWI.Files/Formats/Sprite/ESPFile.cs` | Not active in runtime | No dedicated FileTools viewer yet | Partial | parser exists + archive notes | Animation table and full semantics remain incomplete |
-| `.sgn` / `0x65` | Sign definition | `source/OpenTWI.Files/Formats/Sign/SgnFile.cs` | `LevelLoader.SignLoader` and `SignComponent` | Text preview | Partial | code + runtime usage | Full sign text parity is not finished |
+| `.sgn` / `0x65` | Sign definition | `source/OpenTWI.Files/Formats/Sign/SgnFile.cs` | `LevelLoader.SignLoader` and `SignTextRenderer` | Text preview | Partial | code + runtime usage | Full sign text parity is not finished |
 | `.tpws`, `.tpwi`, `.lays` | Save data | `source/OpenTWI.Files/Formats/Save/TpwsSaveFile.cs` | Utility loading; save editing candidate fields in FileTools | Structured preview | Implemented | code + FileTools routing | Save coverage is structured but not claimed complete |
+| `.gms` | Global/profile save data | `source/OpenTWI.Files/Formats/Save/GmsFile.cs` | Reverse-engineering support only | Structured inspection preview | Partial | code + sample save comparisons | Field semantics are still mostly unknown; current parser exposes markers, ASCII strings, and the front record table |
 | `base.map` / `TP2M` | Tile map | `scripts/Runtime/Data/TileGrid.cs` | Floor classification and bounds | Map preview | Implemented | code + runtime usage | Semantic coverage of every byte value is still evolving |
 | `.lnd` | Terrain generation | No dedicated maintained parser beyond limited handling | Placeholder terrain color only | None | Partial | archive notes + runtime comments | Full decode and procedural ground recreation missing |
 | `.bf4` / `F4FB` | Bullfrog font | None | Required for full sign/font parity | None | Not started | archive notes only | Parser and integration missing |

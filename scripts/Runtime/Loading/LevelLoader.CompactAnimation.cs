@@ -239,6 +239,7 @@ public partial class LevelLoader
 		metadataNode.SetMeta( "dbg_anim_frames", anim.FrameCount );
 		metadataNode.SetMeta( "dbg_anim_frame_ms", anim.FrameDurationMs );
 		metadataNode.SetMeta( "dbg_anim_current_frame", 0 );
+		metadataNode.SetMeta( "dbg_anim_status", "bound" );
 		metadataNode.SetMeta( "dbg_anim_playback_vertices", playback?.TargetPositions.Length ?? 0 );
 		metadataNode.SetMeta( "dbg_anim_transform_tracks", transformPlayback?.Tracks.Length ?? 0 );
 		metadataNode.SetMeta( "dbg_anim_scale16_16", anim.PlaybackScale16_16 );

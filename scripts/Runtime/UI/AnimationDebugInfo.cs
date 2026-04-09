@@ -1,0 +1,75 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+
+public static class AnimationDebugInfo
+{
+	public static List<Node> GetAnimationNodes( Node root )
+	{
+		var result = new List<Node>();
+		CollectAnimationNodes( root, result );
+		return result
+			.OrderBy( GetSortName, System.StringComparer.OrdinalIgnoreCase )
+			.ThenBy( GetKind, System.StringComparer.OrdinalIgnoreCase )
+			.ToList();
+	}
+
+	public static string GetSortName( Node node )
+	{
+		if ( !node.HasMeta( "dbg_anim_file" ) )
+			return node.Name;
+		return System.IO.Path.GetFileName( node.GetMeta( "dbg_anim_file" ).AsString() );
+	}
+
+	public static string GetDisplayName( Node node ) => GetSortName( node );
+
+	public static string GetKind( Node node )
+		=> node.HasMeta( "dbg_anim_kind" ) ? node.GetMeta( "dbg_anim_kind" ).AsString() : "?";
+
+	public static int GetFrames( Node node )
+		=> node.HasMeta( "dbg_anim_frames" ) ? (int)node.GetMeta( "dbg_anim_frames" ) : -1;
+
+	public static int GetFrameDurationMs( Node node )
+		=> node.HasMeta( "dbg_anim_frame_ms" ) ? (int)node.GetMeta( "dbg_anim_frame_ms" ) : -1;
+
+	public static int GetCurrentFrame( Node node )
+		=> node.HasMeta( "dbg_anim_current_frame" ) ? (int)node.GetMeta( "dbg_anim_current_frame" ) : -1;
+
+	public static string GetStatus( Node node )
+		=> node.HasMeta( "dbg_anim_status" ) ? node.GetMeta( "dbg_anim_status" ).AsString() : "bound";
+
+	public static string GetError( Node node )
+		=> node.HasMeta( "dbg_anim_error" ) ? node.GetMeta( "dbg_anim_error" ).AsString() : "";
+
+	public static string GetBaseReference( Node node )
+	{
+		if ( node.HasMeta( "dbg_anim_base_name" ) )
+			return node.GetMeta( "dbg_anim_base_name" ).AsString();
+		if ( node.HasMeta( "dbg_anim_base_stem" ) )
+			return node.GetMeta( "dbg_anim_base_stem" ).AsString();
+		return "";
+	}
+
+	public static int GetCycleDurationMs( Node node )
+	{
+		int frames = GetFrames( node );
+		int frameMs = GetFrameDurationMs( node );
+		return frames > 0 && frameMs > 0 ? frames * frameMs : -1;
+	}
+
+	public static bool IsSeekable( Node node )
+		=> !string.Equals( GetKind( node ), "texture-swap", System.StringComparison.OrdinalIgnoreCase )
+			&& string.Equals( GetStatus( node ), "bound", System.StringComparison.OrdinalIgnoreCase );
+
+	private static void CollectAnimationNodes( Node root, List<Node> output )
+	{
+		if ( root.HasMeta( "dbg_anim_file" ) )
+			output.Add( root );
+
+		foreach ( var child in root.GetChildren() )
+		{
+			if ( child is Node childNode )
+				CollectAnimationNodes( childNode, output );
+		}
+	}
+}

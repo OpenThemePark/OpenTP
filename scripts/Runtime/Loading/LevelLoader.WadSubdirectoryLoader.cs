@@ -113,7 +113,7 @@ public partial class LevelLoader
 		var sgnPath = ResolveCaseInsensitiveCompanionPath( $"{vfsBase}/{wadName}", $"{wadName}.sgn" );
 		var sgn = TryLoadSgnFile( sgnPath, wadName );
 		if ( sgn != null )
-			ApplySignsToChildren( itemNode, wadName, sgn );
+			ApplySignsToChildren( itemNode, wadName, sgn, objectInfo?.Name );
 	}
 
 	private static Node3D BuildSubdirectoryItemNode(
@@ -142,9 +142,7 @@ public partial class LevelLoader
 
 	private static void ApplySpecialRotations( string wadName, Node3D itemNode )
 	{
-		if ( wadName.Equals( "water", System.StringComparison.OrdinalIgnoreCase ) )
-			itemNode.RotationDegrees = new Vector3( 90, 0, 90 );
-		else if ( wadName.Equals( "swamp", System.StringComparison.OrdinalIgnoreCase ) )
+		if ( wadName.Equals( "swamp", System.StringComparison.OrdinalIgnoreCase ) )
 			itemNode.RotationDegrees = new Vector3( 90, 0, 0 );
 	}
 

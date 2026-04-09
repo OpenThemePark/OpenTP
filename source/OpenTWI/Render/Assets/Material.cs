@@ -23,7 +23,7 @@ public partial class Material : Asset
 
 	private Dictionary<string, BindableResource> _boundResources = new();
 
-	private ResourceLayout[] _resourceLayouts;
+	private ResourceLayout[]? _resourceLayouts;
 
 	public Material( string shaderPath, MaterialFlags flags = MaterialFlags.None )
 	{
@@ -44,7 +44,7 @@ public partial class Material : Asset
 		SetupResources( flags );
 	}
 
-	private DeviceBuffer ScratchBuffer;
+	private DeviceBuffer ScratchBuffer = null!;
 
 	private static readonly Sampler[] Samplers =
 	[
@@ -91,8 +91,6 @@ public partial class Material : Asset
 
 	private void ClearBoundResources()
 	{
-		return;
-
 		if ( _boundResources.Count > 0 )
 		{
 			_boundResources.Clear();
@@ -132,7 +130,7 @@ public partial class Material : Asset
 
 	internal ResourceSet[] CreateResourceSets()
 	{
-		Debug.Assert( _resourceLayouts != null );
+		var resourceLayouts = _resourceLayouts ?? throw new InvalidOperationException( "Resource layouts have not been created yet." );
 
 		List<ResourceSetDescription> resourceSetDescriptions = new();
 
@@ -155,7 +153,7 @@ public partial class Material : Asset
 
 			var resourceSetDescription = new ResourceSetDescription()
 			{
-				Layout = _resourceLayouts[i],
+				Layout = resourceLayouts[i],
 				BoundResources = [.. sortedBoundResources]
 			};
 

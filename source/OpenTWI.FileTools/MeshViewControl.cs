@@ -27,9 +27,6 @@ public sealed class MeshViewControl : Control
 	public event Action<string>? FatalError;
 
 	// Placeholder sign textures — omitted from all 3-D previews.
-	private static readonly HashSet<string> HiddenTextures =
-		new( StringComparer.OrdinalIgnoreCase ) { "sign1", "sign2" };
-
 	// ── Model data (set once per SetModel call) ──────────────────────────────
 	private PreviewVertex[]? _vertices;
 	private PreviewTriangle[]? _triangles;
@@ -176,7 +173,6 @@ public sealed class MeshViewControl : Control
 					string texName = vertices[a].TextureName;
 					if ( string.IsNullOrWhiteSpace( texName ) ) texName = vertices[b].TextureName;
 					if ( string.IsNullOrWhiteSpace( texName ) ) texName = vertices[c].TextureName;
-					if ( HiddenTextures.Contains( texName ) ) continue;
 
 					triangles.Add( new PreviewTriangle
 					{

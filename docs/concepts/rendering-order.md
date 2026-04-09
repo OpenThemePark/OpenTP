@@ -45,12 +45,14 @@ The primary render path starts in `Main._Ready()`, initializes the virtual files
 - Hidden MD2 helper nodes are now resolved during parsing so transform-only dummies can contribute placement without requiring a visible mesh entry; visible meshes retain a flag indicating whether hidden helper parents were collapsed into their local transform.
 - Model spawn also normalizes mixed-space rides where a corner-anchored `base...` footprint mesh coexists with center-anchored sibling roots.
 - Footprint recentering also handles near-corner `base...` roots whose visible body is centered in child meshes instead of a separate root sibling. This matters for shop/kiosk hierarchies such as `drinks`.
+- Footprint recentering now also accepts flat base roots whose mesh name only contains `base` and whose footprint lives in any single local quadrant. This covers authored roots such as `3 x 3 base`, including rotated shop bases that are not stored in the positive X/Z quadrant.
 - Static mesh-basis cleanup is now narrower: the "already upright" basis sanitizer only applies to meshes whose visible transform came through collapsed helper parents, which avoids rotating ordinary structural meshes such as `trckentr`.
 - Static mesh-basis cleanup now avoids articulated child bodies that sit inside a visible hierarchy. Shape-based "upright" correction is limited to root meshes and helper-collapsed meshes, so authored quarter-turn ride-body bases survive in both Godot and FileTools instead of being flattened to translation-only.
 - Static mesh-basis cleanup now also preserves multi-root assemblies that share one authored quarter-turn basis. This matters for gate-like feature sets where several visible root meshes belong to one rotated object cluster; flattening only part of that family tears the model apart.
 - Supplemental meshes now resolve through a full attachment transform: the loader matches an anchor mesh in the primary model, finds the supplemental model's own attachment root, and applies the delta between them instead of snapping position only.
 - Animation binding happens during or immediately after mesh spawning rather than as a separate scene pass.
 - Ride catalog previews now prefer authored paired `p...` preview families when the `qickload.txt` set proves they exist, instead of rendering the entire tracked ride assembly.
+- When several paired `p...` preview families exist for one ride, catalog previews prefer the exact ride-name family and ignore numbered alternates such as `pwalrus2`.
 - UI overlays are added after the level is loaded, not baked into the scene.
 
 ## Implemented
@@ -74,8 +76,10 @@ The primary render path starts in `Main._Ready()`, initializes the virtual files
 ## Pitfalls
 
 - Do not assume footprint roots are mathematically exact. Many authored `base...` meshes are only approximately corner-aligned, so footprint tests need a small tolerance.
+- Do not assume footprint roots are always named `base...` or stored in the positive X/Z quadrant. Some shops use names like `3 x 3 base`, and some rotated bases occupy a different single quadrant in local space.
 - Do not assume the centered object body is a separate root. Some shops keep the centered body entirely under child meshes of the footprint root.
 - Do not sanitize only part of a rotated root family. If several root meshes share the same non-vertical authored basis, preserving some while flattening others can throw effects and support pieces far out of bounds.
+- Do not assume every paired `p...` family belongs in the same catalog preview. Some rides ship an exact preview family plus numbered alternates, and the preview picker should favor the exact ride-name family.
 - Do not treat every `p...` mesh as a preview mesh. Only paired `p`-prefix stems whose unprefixed stem also exists in the same ride folder are preview-family members; ordinary meshes like `pylon`, `pole`, or `plane` must stay excluded.
 - Do not recenter preview scenes from a partially transformed AABB. HUD/catalog framing must transform all AABB corners, otherwise rotated previews can drift even when the underlying model placement is correct.
 

@@ -14,6 +14,7 @@ public partial class ObjectInteractor : Node3D
 	private readonly List<MeshInstance3D> _meshes = new();
 
 	private Camera3D? _camera;
+	private LevelLoader? _loader;
 	private bool _isHovering;
 	private bool _isInitialized;
 	private bool _hoverHighlightEnabled = true;
@@ -27,6 +28,13 @@ public partial class ObjectInteractor : Node3D
 	}
 
 	public Control? ContextMenuParent { get; set; }
+	public AnimationDebugWindow? AnimationWindow { get; set; }
+
+	public LevelLoader? Loader
+	{
+		get => _loader;
+		set => _loader = value;
+	}
 
 	private Node3D? ParentObject => GetParent() as Node3D;
 
@@ -114,7 +122,7 @@ public partial class ObjectInteractor : Node3D
 			CollectMeshInstances( ParentObject, _meshes );
 
 		if ( _meshes.Count == 0 )
-			GD.PrintErr( $"[ObjectInteractor] WARNING: Found 0 mesh instances in {ParentObject?.Name ?? "unknown"} - hover detection will not work!" );
+			GD.Print( $"[ObjectInteractor] WARNING: Found 0 mesh instances in {ParentObject?.Name ?? "unknown"} - hover detection will not work!" );
 	}
 
 	private bool IsMouseOver( Vector2 mousePos )
@@ -347,10 +355,14 @@ public partial class ObjectInteractor : Node3D
 
 	private void ShowContextMenu( Vector2 screenPos )
 	{
+		bool hasAnimations = _loader != null && ParentObject != null && _loader.HasAnimationsUnder( ParentObject );
 		var contextMenu = new PopupMenu();
 		contextMenu.AddItem( "Call an engineer", 0 );
 		contextMenu.AddItem( "Open/Close", 1 );
 		contextMenu.AddItem( "Edit entrance", 2 );
+		contextMenu.AddSeparator();
+		contextMenu.AddItem( "[DEBUG] Animations", 3 );
+		contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, !hasAnimations );
 		contextMenu.AddSeparator();
 		contextMenu.AddItem( "Destroy", 4 );
 		contextMenu.IndexPressed += HandleContextMenuAction;
@@ -373,6 +385,12 @@ public partial class ObjectInteractor : Node3D
 				break;
 			case 2:
 				GD.Print( $"[{parentName}] Editing entrance..." );
+				break;
+			case 3:
+				if ( ParentObject != null && AnimationWindow != null )
+					AnimationWindow.OpenForTarget( ParentObject );
+				else
+					GD.PrintErr( $"[{parentName}] Animation debug window is not available" );
 				break;
 			case 4:
 				GD.Print( $"[{parentName}] Destroying..." );

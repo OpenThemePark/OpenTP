@@ -210,13 +210,12 @@ public static class ModelTransformComposer
 			var mesh = meshes[meshIndex];
 			if ( mesh.ParentIndex >= 0 || mesh.Vertices == null || mesh.Vertices.Length == 0 )
 				continue;
-			if ( string.IsNullOrWhiteSpace( mesh.Name ) || !mesh.Name.StartsWith( "base", StringComparison.OrdinalIgnoreCase ) )
+			if ( !LooksLikeFootprintBaseRoot( mesh ) )
 				continue;
 
 			var bounds = GetMeshBounds( mesh );
 			bool flatBase = Math.Abs( bounds.MaxY - bounds.MinY ) <= FootprintTolerance;
-			bool cornerAnchored = bounds.MinX >= -FootprintTolerance && bounds.MinZ >= -FootprintTolerance
-				&& bounds.MaxX > FootprintTolerance && bounds.MaxZ > FootprintTolerance;
+			bool cornerAnchored = IsSingleQuadrantFootprint( bounds, FootprintTolerance );
 			if ( !flatBase || !cornerAnchored )
 				continue;
 
@@ -650,13 +649,12 @@ public static class ModelTransformComposer
 			var other = meshes[otherIndex];
 			if ( other.ParentIndex >= 0 || other.Vertices == null || other.Vertices.Length == 0 )
 				continue;
-			if ( string.IsNullOrWhiteSpace( other.Name ) || !other.Name.StartsWith( "base", StringComparison.OrdinalIgnoreCase ) )
+			if ( !LooksLikeFootprintBaseRoot( other ) )
 				continue;
 
 			var bounds = GetMeshBounds( other );
 			bool flatBase = Math.Abs( bounds.MaxY - bounds.MinY ) <= Epsilon;
-			bool cornerAnchored = bounds.MinX >= -Epsilon && bounds.MinZ >= -Epsilon
-				&& bounds.MaxX > Epsilon && bounds.MaxZ > Epsilon;
+			bool cornerAnchored = IsSingleQuadrantFootprint( bounds, Epsilon );
 			if ( flatBase && cornerAnchored )
 				return true;
 		}
@@ -761,14 +759,32 @@ public static class ModelTransformComposer
 		return horizontal > 4f && spanY <= MathF.Max( 1f, horizontal * 0.18f );
 	}
 
+	private static bool LooksLikeFootprintBaseRoot( ModelFile.Mesh mesh )
+	{
+		var name = mesh.Name ?? string.Empty;
+		return name.Contains( "base", StringComparison.OrdinalIgnoreCase );
+	}
+
+	private static bool IsSingleQuadrantFootprint(
+		(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ) bounds,
+		float tolerance )
+	{
+		float spanX = bounds.MaxX - bounds.MinX;
+		float spanZ = bounds.MaxZ - bounds.MinZ;
+		float overshootTolerance = MathF.Max( tolerance, MathF.Min( 1f, MathF.Max( spanX, spanZ ) * 0.03f ) );
+		bool oneSidedX = bounds.MinX >= -overshootTolerance || bounds.MaxX <= overshootTolerance;
+		bool oneSidedZ = bounds.MinZ >= -overshootTolerance || bounds.MaxZ <= overshootTolerance;
+		return oneSidedX &&
+			   oneSidedZ &&
+			   MathF.Max( MathF.Abs( bounds.MinX ), MathF.Abs( bounds.MaxX ) ) > overshootTolerance &&
+			   MathF.Max( MathF.Abs( bounds.MinZ ), MathF.Abs( bounds.MaxZ ) ) > overshootTolerance;
+	}
+
 	private static bool IsCornerAnchoredRootLike( ModelFile.Mesh mesh )
 	{
 		const float Epsilon = 0.001f;
 		var bounds = GetMeshBounds( mesh );
-		return bounds.MinX >= -Epsilon &&
-			   bounds.MinZ >= -Epsilon &&
-			   bounds.MaxX > Epsilon &&
-			   bounds.MaxZ > Epsilon;
+		return IsSingleQuadrantFootprint( bounds, Epsilon );
 	}
 
 	private static bool ShouldReceiveFootprintRecentering(
@@ -795,8 +811,7 @@ public static class ModelTransformComposer
 		float spanX = bounds.MaxX - bounds.MinX;
 		float spanY = bounds.MaxY - bounds.MinY;
 		float spanZ = bounds.MaxZ - bounds.MinZ;
-		return bounds.MinX >= -Epsilon &&
-			   bounds.MinZ >= -Epsilon &&
+		return IsSingleQuadrantFootprint( bounds, Epsilon ) &&
 			   spanX > 4f &&
 			   spanY > 4f &&
 			   spanZ > 4f;
@@ -806,10 +821,7 @@ public static class ModelTransformComposer
 	{
 		const float Epsilon = 0.001f;
 		var bounds = GetMeshBounds( mesh );
-		return bounds.MinX >= -Epsilon &&
-			   bounds.MinZ >= -Epsilon &&
-			   bounds.MaxX > Epsilon &&
-			   bounds.MaxZ > Epsilon;
+		return IsSingleQuadrantFootprint( bounds, Epsilon );
 	}
 
 	private static void ApplyDetachedMicroRootAnchoring(

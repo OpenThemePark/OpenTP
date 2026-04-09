@@ -23,7 +23,18 @@ public partial class LevelLoader
 			GD.Print( $"[LevelLoader] Music initialized for {levelName}" );
 		}
 
+		SyncTextureAnimationToggle();
 		AdvanceCompactTerrainAnimations( delta );
+	}
+
+	private void SyncTextureAnimationToggle()
+	{
+		if ( _lastAnimatingTextures == AnimatingTextures )
+			return;
+
+		_lastAnimatingTextures = AnimatingTextures;
+		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( this ) )
+			textureAnimator.IsPlaying = AnimatingTextures;
 	}
 
 	private void AdvanceCompactTerrainAnimations( double delta )

@@ -48,18 +48,6 @@ public partial class Main : Node3D
 		if ( parkCamNode is ParkCamera parkCam )
 			parkCam.SetParkBounds( loader.ParkWorldBounds, loader.ParkEntranceWorld );
 
-		// Enable object interaction (hover, click, context menu)
-		GD.Print( "[Main] Enabling object interaction..." );
-		if ( parkCamNode != null )
-		{
-			loader.EnableObjectInteraction( parkCamNode, null );
-			GD.Print( "[Main] Object interaction enabled with camera" );
-		}
-		else
-		{
-			GD.PrintErr( "[Main] ERROR: Camera node not found, object interaction will not work" );
-		}
-
 		GetNode<SkyBox>( "SkyBox" ).Spawn();
 
 		// Pause menu — ESC to open/close.
@@ -69,6 +57,22 @@ public partial class Main : Node3D
 		var buildHud = new ParkBuildHud();
 		AddChild( buildHud );
 		buildHud.Init( loader );
+
+		var animationDebugWindow = new AnimationDebugWindow();
+		AddChild( animationDebugWindow );
+		animationDebugWindow.Init( loader );
+
+		// Enable object interaction (hover, click, context menu)
+		GD.Print( "[Main] Enabling object interaction..." );
+		if ( parkCamNode != null )
+		{
+			loader.EnableObjectInteraction( parkCamNode, null, animationDebugWindow );
+			GD.Print( "[Main] Object interaction enabled with camera" );
+		}
+		else
+		{
+			GD.PrintErr( "[Main] ERROR: Camera node not found, object interaction will not work" );
+		}
 
 		// Debug overlay — F1 to show/hide.
 		var debugMenu = new DebugMenu();

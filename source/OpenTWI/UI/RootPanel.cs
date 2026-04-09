@@ -25,7 +25,8 @@ public class RootPanel : Panel
 	public T AddChild<T>( T? obj = null ) where T : Panel
 	{
 		if ( obj is null )
-			obj = Activator.CreateInstance( typeof( T ) ) as T;
+			obj = Activator.CreateInstance( typeof( T ) ) as T
+				?? throw new InvalidOperationException( $"Could not create UI panel of type {typeof( T ).FullName}." );
 
 		Children.Add( obj );
 

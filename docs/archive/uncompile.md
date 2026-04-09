@@ -27,15 +27,20 @@ Companion to `game_exe_decompile.md` (session log). This file is the **structure
 3. Install and start the Ghidra MCP bridge for remote tool access
 4. Do **not** rely on cross-references via MCP — `get_xrefs_to` returns empty for most `.rdata` addresses because Ghidra's auto-analysis did not trace obfuscated code paths
 
+**2026-04-09 Codex/MCP status**
+- Local Codex config now points at the `bethington/ghidra-mcp` checkout via a framed stdio wrapper with explicit `GHIDRA_MCP_URL=http://127.0.0.1:8089/`
+- The bridge supplements `/mcp/schema` with the headless-only project/program endpoints missing from the live schema (`list_projects`, `open_project`, `load_program_from_project`, etc.), so normal Codex use no longer needs raw HTTP fallbacks
+- Headless import + auto-analysis of `TPi_Debug.exe` succeeded through the patched MCP path; current program info reports **1,842 functions**, **2,793 symbols**, and **17 memory blocks**
+
 ### 1.3 What Ghidra CAN Find
 
 | Source | Reliability |
 |--------|-------------|
 | `.rdata` strings (`list_strings`) | ✅ Reliable — all assert strings intact |
-| Named functions (`search_functions_by_name`) | ❌ Almost none — only `entry`, `__itoa`, `xtoa`, one thunk |
-| `FUN_` unnamed functions | ⚠ Partial — 71 found; most in `0x00b3xxxx`/`0x0163xxxx` range (CRT/loader) |
+| Named functions (`search_functions_by_name`) | ⚠ Still sparse after headless analysis — useful anchors remain string/source-path driven |
+| `FUN_` unnamed functions | ⚠ Better than the initial string-only pass — headless analysis now finds **1,842** functions, but many gameplay regions remain partially analyzed or obfuscated |
 | `Catch@` / `Unwind@` functions | ⚠ These are SEH landing pads, not game logic; some overlap obfuscated regions |
-| Cross-references from code to `.rdata` | ❌ Not resolved by MCP |
+| Cross-references from code to `.rdata` | ❌ Still not resolved reliably — `analyze_data_region(0x00f600d0)` and `analyze_data_region(0x00f3934c)` both returned `xref_count=0` |
 | Decompilation of game functions | ❌ Blocked by obfuscation in most tested addresses |
 
 ### 1.4 Effective Techniques
@@ -44,12 +49,51 @@ Companion to `game_exe_decompile.md` (session log). This file is the **structure
 - `list_strings(filter="keyword")` finds assert conditions, format strings, and source file markers
 - Source file markers (e.g. `"C:\park2000\source\game\Core\Code\TPHField.cpp"`) cluster with the assert strings from that file — everything between two file markers belongs to that source file
 - Field names in assert messages (e.g. `"mNumObjectControls"`) reveal class layouts
+- Even after headless auto-analysis, `.rdata` string anchors remain more reliable than xrefs for texture-generation work
 
 **Known function addresses** — use `decompile_function_by_address` with addresses found from:
 - CLAUDE.md function table (e.g. `FUN_00660d80` = path placement)
 - Prior Game.exe analysis in `game_exe_decompile.md` (same source, different build)
 
 **Game.exe as parallel target** — Game.exe (release build, `game_exe_decompile.md`) has ~20,717 analyzed functions. For any function blocked by obfuscation in TPI_Debug.exe, find the equivalent address in Game.exe.
+
+### 1.5 Decompilation Workflow Used Here
+
+For the terrain/proc-texture path, the working order is:
+
+1. **Object dump / object inventory**  
+   Start with memory blocks, image base, strings, and currently analyzed function count. This tells us which binary is usable for which stage:
+   - `TPi_Debug.exe` is best for source-file markers and asserts.
+   - `Game.exe` is best for actual function recovery.
+
+2. **Disassembly**  
+   Confirm the raw branch/call structure before trusting decompiler output, especially around wrappers and flag gates.
+
+3. **Control-flow analysis**  
+   Use `analyze_control_flow` to measure complexity, block count, and loop presence. This separates:
+   - small wrappers/gates,
+   - medium initialization workers,
+   - large orchestration/load functions.
+
+4. **Control-flow graph generation/reduction**  
+   Treat the MCP block list as the recoverable CFG summary, then reduce it to semantic stages:
+   - resource/path setup,
+   - object/grid preparation,
+   - per-cell terrain pass,
+   - optional proc-texture path,
+   - final renderer/mesh follow-up.
+
+5. **Data-flow analysis**  
+   Infer data flow from decompiler locals, pointer offsets, globals, and repeated memory accesses. In this setup the dedicated `analyze_data_flow` tool is not exposed, so this step is manual.
+
+6. **Variable inference**  
+   Infer structure roles from field offsets and usage patterns, not from current OpenTPI naming. Example:
+   - terrain runtime grid at `terrainObj + 0x6c`
+   - proc-texture working object at `procContext + 0x440`
+   - height samples at `grid + 0x28`
+   - per-cell flags at `grid + 0x2c`
+
+This ordering matters because the original executable is the source of truth; current OpenTPI code is only a comparison aid.
 
 ---
 
@@ -233,13 +277,69 @@ c:\park2000\source\game\
 Game.cpp: SetupNewLevel()
   └─ TPLevel.cpp: Load()
        ├─ TPHField.cpp: Init(levelPath)      ← loads base.lnd
-       ├─ TPHMap.cpp: Load()                 ← loads height map
+       ├─ TPHMap.cpp: Load()                 ← loads `Terrain\Base.map` in the release `Game.exe`
        ├─ TPLevel.cpp: LoadTerrain()
        │    └─ tb_hfield_proctexture.cpp: Init()
        │         "Attempting to initialize procedural textures"
        │         (fails gracefully: "Procedural textures not allowed...")
        └─ ParseTCT.cpp: Load(name.tct)       ← loads path tile config
 ```
+
+2026-04-08 release-`Game.exe` follow-up:
+- `thunk_FUN_004a52c0()` constructs `"%s\Terrain\Base.map"` and passes it into the `MAP ` chunk parser wrapper at `thunk_FUN_0064e650()`.
+- `FUN_004b0530()` calls that map loader, then reads four globals via `0064e890/8b0/8d0/8f0`.
+  Further tracing shows they are the active map rectangle:
+  - `0xA0259C` = X start / origin offset
+  - `0xA025A0` = Y start / origin offset
+  - `0xA025A4` = width
+  - `0xA025A8` = height
+  `FUN_00647fd0()` uses width/height to clear/init only the active rectangle in the 128×128 runtime tile array, and `FUN_005d83e0()` subtracts the origin pair before copying parsed MAP bytes into runtime tile records.
+- `thunk_FUN_004a4dd0()` separately loads `base.md2`, then `base.lnd`, and routes `base.lnd` into the procedural-texture path (`006ce3d0` family).
+- No extra `Terrain\Base.*` filename has been recovered yet for a standalone height asset.
+
+Inference:
+- the older `TPHMap.cpp = "height map"` label likely refers to the park map/tile subsystem rather than a confirmed separate terrain-height file,
+- terrain height is at least authored from the `base.md2` terrain object, while `base.map` provides tile/state data and `base.lnd` provides terrain surface generation.
+
+### 3.1.1 Working Terrain Layer Model
+
+Current best executable-and-asset-backed model:
+
+1. **Static terrain mesh layer**  
+   `base.MD2` and companion terrain meshes carry the authored terrain geometry and reference ordinary terrain-local textures such as:
+   - `rock1.tga`, `rockblend.tga`, `rocktop.tga`
+   - `cliffblend.tga`
+   - `river2.tga`
+   - theme-local materials such as `ww_g03a.tga` or `an_g04.tga`
+
+   This is the first visible terrain base. It is not built from `proc_tex/base1.fsh` / `base2.fsh`.
+
+2. **Park tile/state layer**  
+   `base.map` describes the 128x128 park tile/state grid and active rectangle, not the terrain color-generation recipe.
+
+3. **Path/queue texture layer**  
+   `<theme>.tct` maps `PathTex` and `QueueTex` entries onto `terrain/pathtex/` and queue/path assets.
+   This is the autotiled path surface system, separate from the terrain proc-texture system.
+
+4. **Procedural terrain surface layer**  
+   `base.lnd` plus `terrain/proc_tex/control.fsh` feed the procedural terrain generator.
+   The `control.fsh` asset is confirmed SHPI `G231`, one `cont` image, `384x344`, in all tested themes.
+   In at least the extracted water-theme assets, `proc_tex/` also contains:
+   - `base1.fsh`, `base2.fsh`
+   - `mid1.fsh`, `mid2.fsh`
+   - `top1.fsh`, `top2.fsh`
+   - `baseblend`, `midblend`, `topblend`
+   - `basecover`, `mid1cover`, `mid2cover`, `top1cover`, `top2cover`
+
+Best current interpretation:
+- if you mean `proc_tex/base1.fsh` / `base2.fsh`, those look like **inputs to the procedural terrain generator**, not the raw static terrain base;
+- the authored visible terrain base starts from `base.MD2` + ordinary terrain textures;
+- path tiles are a separate `.tct`-driven overlay system again.
+
+Practical takeaway:
+- **static terrain mesh/materials first**
+- **path/queue autotiles as a separate system**
+- **procedural terrain colouring/blending on top of the terrain runtime**
 
 ### 3.2 CTPHField — Heightfield Class (`Core\Code\TPHField.cpp`)
 
@@ -260,6 +360,58 @@ sprintf(path, "%sbase.lnd", levelTerrainPath);
 
 **Confirmed:** the LND is NOT a tile-index map. It drives a *procedural texture generator* that runs at level load time to bake terrain surface textures onto the mesh.
 
+Release-`Game.exe` confirmation:
+- `thunk_FUN_004a4dd0()` opens `base.md2` before its `base.lnd` path build.
+- `thunk_FUN_004a4dd0()` calls `FUN_00461000()` to load `Terrain\<theme>.tct`, then later calls `FUN_006ce3d0(base.lnd, mode)` for procedural textures.
+- `FUN_004a5330()` clones the terrain object's internal `+0x6c` grid into a separate heap structure, copying:
+  - header fields,
+  - a float height row array at `+0x28`,
+  - a per-cell flag array at `+0x2c`.
+- `FUN_004a4ed6()` then walks that runtime grid using literal `10.0f` spacing between neighbouring samples, derives slope vectors, and writes terrain-cell flags back into the copied structure.
+- This strengthens the split:
+  - `base.md2` = terrain geometry source for a runtime heightfield/grid,
+  - `base.lnd` = procedural terrain surface generation,
+  - `.tct` = path texture config.
+
+Executable-backed function roles:
+- `FUN_004a4dd0()` is the high-level terrain loader/orchestrator.
+  Control-flow metrics from MCP:
+  - 29 basic blocks
+  - cyclomatic complexity 38
+  - 2 loops
+  - 25 calls
+- The function reduces into five stages:
+  1. build/open `Terrain` path and load `base.md2`
+  2. resolve the terrain object and cache `terrainObj->grid`
+  3. call `FUN_00461000()` for `<theme>.tct`
+  4. walk the runtime grid and set per-cell terrain flags from neighbouring height samples
+  5. clone the grid, optionally run `base.lnd` procedural textures, then finish renderer-side setup
+
+- `FUN_004a5330()` is not a renderer; it is a grid-clone helper for the terrain runtime data.
+  Control-flow metrics:
+  - 15 basic blocks
+  - cyclomatic complexity 11
+  - no loops detected by MCP, but two bounded copy regions are visible in the decompiler
+  It copies:
+  - a 0x30-byte header,
+  - the array referenced from slot `+0x28` / index 10,
+  - the array referenced from slot `+0x2c` / index 11.
+
+Executable-backed LND parsing details:
+- `FUN_006bba20()` is a strong candidate for the core `base.lnd` parser used by the proc-texture system.
+  It:
+  - opens the file path passed in from the proc-texture worker,
+  - requires leading version byte `0x03`,
+  - reads the next 10 config bytes into the proc-texture context,
+  - builds several 256-entry ramp/lookup tables from those bytes,
+  - then iterates **3 channel blocks** and **13 sub-blocks per block**.
+- `FUN_006b9410()` is the small helper used when the currently selected block should actually be consumed rather than skipped.
+  It reads one 4-byte field, one 1-byte field, then advances over **13** image payloads.
+- This matches the asset-side structure already inferred from `base.lnd`:
+  - version byte,
+  - 10-byte parameter block,
+  - 3 x 13 image-sub-block grouping.
+
 ### 3.3 Procedural Texture Generator (`Engine2000\Code\tb_hfield_proctexture.cpp`)
 
 The engine's terrain surface baking system. Profiler labels confirm the pipeline stages:
@@ -277,6 +429,71 @@ The engine's terrain surface baking system. Profiler labels confirm the pipeline
 "Procedural textures not allowed, refer to enginedebug.txt for possible explaination"
 ```
 
+**2026-04-09 MCP/headless confirmation**
+- `search_strings("procedural")` still resolves the key proc-texture anchors at:
+  - `0x00f600d0` — `"Procedural textures not allowed, refer to enginedebug.txt for possible explaination"`
+  - `0x00f60134` — `"Attempting to initialize procedural textures"`
+  - `0x00f63168` — `"Using procedural textures: %d"`
+- `search_strings("tb_hfield_proctexture\\.cpp|TPHField\\.cpp|TPSettings\\.cpp|Using procedural textures")` confirms the source-file cluster:
+  - `0x00f36234` — `TPSettings.cpp`
+  - `0x00f392c4` — `TPHField.cpp`
+  - `0x00f601f4` — `tb_hfield_proctexture.cpp`
+  - `0x00f63168` — `"Using procedural textures: %d"`
+- This strengthens the runtime split already inferred from string archaeology:
+  - `TPSettings.cpp` holds the `TextureCacheSize` / runtime-config side,
+  - `TPHField.cpp` holds the `base.lnd` load side,
+  - `tb_hfield_proctexture.cpp` holds the terrain proc-texture bake path itself
+
+Executable-backed worker split from release `Game.exe`:
+- `FUN_006ce3d0()` is the proc-texture **gate**, not the heavy worker.
+  - 6 basic blocks
+  - cyclomatic complexity 5
+  - checks `_DAT_00be2380 & 0x10000000`
+  - if allowed and `DAT_00b8fa58 != 0`, forwards to `FUN_006cec50()`
+  - otherwise, if debug logging is enabled, emits `"Procedural textures not allowed..."`
+- `FUN_006cec50()` is the real proc-texture **initialization/apply worker**.
+  - 19 basic blocks
+  - cyclomatic complexity 19
+  - 10 calls
+  - allocates/frees working state at `param_1 + 0x440`
+  - logs `"Attempting to initialize procedural textures"` when the debug bit is set
+  - validates/initializes subordinate state via `006d4300/006d4360`
+  - applies the requested work via `006d4780(param_2)`
+  - cleans up and clears `+0x440` on failure
+
+Current best variable inference from executable truth:
+- `param_1` = proc-texture owner/context object
+- `param_2` = required input/work descriptor
+- `param_3` = setup/config handle passed into subordinate initialization
+- `param_1 + 0x440` = cached proc-texture runtime object
+
+Proc-texture quality / allocation path:
+- `FUN_006d4360()` sets up the working proc-texture slots and may reduce requested quality from `0x40` to `0x20` or `0x10` based on runtime memory thresholds.
+- `FUN_006b9830()` maps those values onto an internal quality mode and allocates a square RGBA scratch buffer of:
+  - `64 x 64` for `0x40`
+  - `32 x 32` for `0x20`
+  - `16 x 16` for `0x10`
+- This lines up with the repo-side note that original proc-texture output quality was configurable around 16 / 32 / 64 pixels per tile.
+
+Proc-texture asset family observations from extracted theme data:
+- `terrain/proc_tex/control.fsh` is a single-entry SHPI `G231` image named `cont`, size **384 x 344**, in all tested themes.
+- In extracted water-theme assets, `terrain/proc_tex/` also contains six single-entry SHPI `G231` images:
+  - `base1.fsh`, `base2.fsh`
+  - `mid1.fsh`, `mid2.fsh`
+  - `top1.fsh`, `top2.fsh`
+  all at **128 x 128**.
+- Their companions:
+  - `baseblend.tga`, `basecover.tga`
+  - `midblend.tga`, `mid1cover.tga`, `mid2cover.tga`
+  - `topblend.tga`, `top1cover.tga`, `top2cover.tga`
+  are also **128 x 128** grayscale images.
+
+Best current interpretation:
+- `control.fsh` is the low-resolution terrain-control map spread over the park,
+- `base/mid/top` are procedural source layers,
+- `blend/cover` images are mask-like companions for compositing those layers,
+- so `proc_tex/base1.fsh` / `base2.fsh` are part of the procedural terrain recipe, not the original static terrain-mesh base.
+
 **Texture flag `TF_IsGeneratedTexture`** (from `tb_mesh_exttexture.cpp` assert):
 ```cpp
 assert((*cst)->GetsTexture() && (*cst)->GetsTexture()->us_TextureFlags & TF_IsGeneratedTexture);
@@ -289,6 +506,11 @@ The gamut system converts the LND palette into a lookup table used during proc-t
 ```
 " (gamut,matrix,drawprimitive ok)"  ← profiler / startup assert
 ```
+
+Additional confirmed anchors from MCP string search:
+- `0x00f60010` — `c:\park2000\source\game\engine2000\code\tb_gamut.cpp`
+- `0x00f603d0` — `" (gamut,matrix,drawprimitive ok)"`
+- `0x00f6269c` — `" - gamut"`
 
 ### 3.5 Ride Procedural Textures (`Core\Code\TPRide.cpp`, `TPRide2.cpp`)
 
@@ -303,6 +525,27 @@ TCT files define which FSH textures map to which autotile combination:
 - Section `PathTex` — primary path texture set
 - Section `SPathTex` — secondary path texture set (activated by a game flag)
 - 16 base entries (autotile patterns 0–15), + special entries 16–21 (baseblue, arrows, dark, straight, edge variants)
+- `FUN_00461000()` picks the active section name at runtime:
+  - defaults to `PathTex`,
+  - switches to `SPathTex` when `FUN_004091d3()` returns true,
+  - then tokenizes `levels/{name}/terrain/{name}.tct` and resolves entry filenames into terrain texture paths.
+- `FUN_00461000()` is a path-texture loader wrapper, not the autotile placement state machine.
+  Control-flow metrics:
+  - 9 basic blocks
+  - cyclomatic complexity 14
+  - 10 calls
+  - no loops
+  Its concrete job is:
+  1. choose `PathTex` vs `SPathTex`,
+  2. build `"%s\\Terrain\\%s.tct"`,
+  3. load/parse the TCT text,
+  4. build the final terrain path prefix,
+  5. hand the resolved section data to `004d7f60(...)`.
+- The extracted `.tct` files still expose `QueueTex` sections rather than `SPathTex`; this mismatch is now an explicit open question rather than a settled rename.
+
+Latest MCP string search still confirms the key parse tokens:
+- `0x00f36670` — `PathTex`
+- `0x00f3673c` — `SPathTex`
 
 ### 3.7 Texture Cache (`Engine2000\Code\tb_texturecache_*.cpp`)
 
@@ -398,6 +641,11 @@ Bits 1,3,5,7 appear unused.
 
 Second mesh table: `DAT_00aa1484 + 0x120438 + meshIndex * 0x28` (40 bytes/entry), indexed via `mParentID`.
 
+`FUN_005d83e0()` fills the tile-state array from parsed MAP bytes after rebasing through the active rectangle globals:
+- subtracts `0xA0259C` / `0xA025A0` from parsed map coordinates,
+- writes the MAP attribute byte into each tile record,
+- only affects cells that fall inside the 128×128 runtime array.
+
 ---
 
 ## Path Tile Texture Selection (TCT Autotiling)
@@ -410,3 +658,4 @@ Second mesh table: `DAT_00aa1484 + 0x120438 + meshIndex * 0x28` (40 bytes/entry)
 - TCT indices 0–15 = autotile patterns (N+E+S+W combinations)
 - TCT indices 16–21 = special: baseblue, arrows, dark, variant straight/edge
 - Exact mNeighbours→TCT index lookup not yet found in Ghidra; `FUN_00660d80` is the placement state machine (~115 KB decompiled)
+- The current Godot loader does not implement this pipeline yet; it loads `pathtex/` and `spathtex/` into cache but never parses `.tct` or maps neighbour masks onto those textures.

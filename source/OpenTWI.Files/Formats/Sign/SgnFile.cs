@@ -37,6 +37,16 @@ namespace OpenTWI.Files
         private const int RECORD_SIZE = 0x168;
 
         /// <summary>
+        /// Offset of the font metrics block inside each record.
+        /// </summary>
+        private const int FONT_METRICS_OFFSET = 0x10;
+
+        /// <summary>
+        /// Size of the font metrics block inside each record.
+        /// </summary>
+        private const int FONT_METRICS_SIZE = 0x30;
+
+        /// <summary>
         /// Offset where font info starts (after magic/counts)
         /// </summary>
         private const int FONT_INFO_OFFSET = 0x10;
@@ -243,6 +253,7 @@ namespace OpenTWI.Files
             record.OffsetX = BitConverter.ToInt32(recordData, 4);
             record.OffsetY = BitConverter.ToInt32(recordData, 8);
             record.OffsetZ = BitConverter.ToInt32(recordData, 12);
+            record.FontMetrics = ExtractStringBuffer(recordData, FONT_METRICS_OFFSET, FONT_METRICS_SIZE);
 
             // Font info appears around offset 0x1C-0x24 in the record
             // Look for font name (typically at offset ~0x1C within record)

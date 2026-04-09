@@ -12,7 +12,7 @@ public class Shader : Asset
 	public ResourceLayoutDescription[] ResourceLayouts => shaderInfo.Reflection.ResourceLayouts;
 	public Veldrid.Shader[] ShaderProgram => shaderInfo.ShaderProgram;
 	public bool IsDirty { get; private set; }
-	public Action OnRecompile { get; set; }
+	public Action? OnRecompile { get; set; }
 
 	private FileSystemWatcher watcher;
 
@@ -23,7 +23,7 @@ public class Shader : Asset
 
 		Recompile();
 
-		var directoryName = System.IO.Path.GetDirectoryName( Path );
+		var directoryName = System.IO.Path.GetDirectoryName( Path ) ?? ".";
 		var fileName = System.IO.Path.GetFileName( Path );
 
 		watcher = new FileSystemWatcher( directoryName, fileName );

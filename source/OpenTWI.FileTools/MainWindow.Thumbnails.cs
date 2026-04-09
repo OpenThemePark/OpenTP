@@ -21,6 +21,10 @@ public partial class MainWindow
 {
 	private const int MaxConcurrentThumbnailLoads = 4;
 	private static readonly SemaphoreSlim ThumbnailLoadSemaphore = new( MaxConcurrentThumbnailLoads, MaxConcurrentThumbnailLoads );
+	private readonly Dictionary<string, Bitmap> _thumbnailBitmapCache = new( StringComparer.Ordinal );
+	private readonly HashSet<string> _thumbnailFailureCache = new( StringComparer.Ordinal );
+	private readonly Dictionary<string, WadArchive> _wadArchiveCache = new( StringComparer.OrdinalIgnoreCase );
+	private readonly object _thumbnailCacheLock = new();
 
 	private void SetupContextMenus()
 	{
@@ -30,14 +34,33 @@ public partial class MainWindow
 
 	private ContextMenu BuildContextMenu()
 	{
-		var extract = new MenuItem { Header = "Extract File…" };
+		var extract = new MenuItem { Header = "Extract Selected…" };
 		extract.Click += async (_, __) =>
 		{
 			var node = GetSelectedNode();
 			if ( node != null )
 				await ExtractNodeAsync( node );
 		};
-		return new ContextMenu { ItemsSource = new object[] { extract } };
+
+		var extractArchive = new MenuItem { Header = "Extract WAD…" };
+		extractArchive.Click += async (_, __) =>
+		{
+			var node = GetSelectedNode();
+			if ( node == null )
+				return;
+			if ( node.Kind is not NodeKind.WadArchive and not NodeKind.WadFolder )
+			{
+				SetStatus( "Select a .wad or WAD folder to extract." );
+				return;
+			}
+
+			await ExtractNodeAsync( node );
+		};
+
+		var packFolder = new MenuItem { Header = "Pack Folder to WAD…" };
+		packFolder.Click += (_, __) => OnRepackFolderAsWadClicked( _, __ );
+
+		return new ContextMenu { ItemsSource = new object[] { extract, extractArchive, packFolder } };
 	}
 
 	private TreeNodeVM? GetSelectedNode()
@@ -231,6 +254,15 @@ public partial class MainWindow
 			return;
 
 		string key = GetThumbnailKey( node );
+		if ( TryGetCachedThumbnailBitmap( key, out var cachedBitmap ) )
+		{
+			await ApplyThumbnailBitmapAsync( key, cachedBitmap, thumbnailRequestId );
+			return;
+		}
+
+		if ( IsThumbnailMarkedFailed( key ) )
+			return;
+
 		Bitmap? bitmap = null;
 		try
 		{
@@ -245,7 +277,7 @@ public partial class MainWindow
 					byte[] data;
 					if ( node.Kind == NodeKind.WadFile )
 					{
-						using var wad = new WadArchive( node.WadDiskPath! );
+						var wad = GetOrOpenCachedWadArchive( node.WadDiskPath! );
 						var file = TreeNodeVM.FindWadFile( wad.Root, node.InternalPath! );
 						if ( file == null )
 							return null;
@@ -265,45 +297,18 @@ public partial class MainWindow
 			}
 
 			if ( bitmap == null )
-				return;
-
-			await Dispatcher.UIThread.InvokeAsync( () =>
 			{
-				if ( thumbnailRequestId != _thumbnailRequestId )
-				{
-					bitmap?.Dispose();
-					return;
-				}
+				MarkThumbnailFailed( key );
+				return;
+			}
 
-				var button = ThumbnailPanel.Children.OfType<Button>().FirstOrDefault( child => string.Equals( child.Name, key, StringComparison.Ordinal ) );
-				if ( button?.Content is not StackPanel content || content.Children.Count == 0 )
-				{
-					bitmap?.Dispose();
-					return;
-				}
+			bitmap = CacheThumbnailBitmap( key, bitmap );
 
-				if ( content.Children[0] is Border existingBorder && existingBorder.Child is Image existingImage && existingImage.Source is Bitmap existingBitmap )
-					existingBitmap.Dispose();
-
-				content.Children[0] = new Border
-				{
-					Width = 96,
-					Height = 96,
-					CornerRadius = new CornerRadius( 6 ),
-					ClipToBounds = true,
-					Child = new Image
-					{
-						Source = bitmap,
-						Stretch = Stretch.UniformToFill,
-						Width = 96,
-						Height = 96,
-					},
-				};
-			} );
+			await ApplyThumbnailBitmapAsync( key, bitmap, thumbnailRequestId );
 		}
 		catch
 		{
-			bitmap?.Dispose();
+			MarkThumbnailFailed( key );
 		}
 	}
 
@@ -315,10 +320,99 @@ public partial class MainWindow
 				continue;
 			if ( content.Children[0] is not Border border || border.Child is not Image image )
 				continue;
-			if ( image.Source is Bitmap bitmap )
-				bitmap.Dispose();
 			image.Source = null;
 			border.Child = null;
+		}
+	}
+
+	private async Task ApplyThumbnailBitmapAsync( string key, Bitmap bitmap, int thumbnailRequestId )
+	{
+		await Dispatcher.UIThread.InvokeAsync( () =>
+		{
+			if ( thumbnailRequestId != _thumbnailRequestId )
+				return;
+
+			var button = ThumbnailPanel.Children.OfType<Button>().FirstOrDefault( child => string.Equals( child.Name, key, StringComparison.Ordinal ) );
+			if ( button?.Content is not StackPanel content || content.Children.Count == 0 )
+				return;
+
+			content.Children[0] = new Border
+			{
+				Width = 96,
+				Height = 96,
+				CornerRadius = new CornerRadius( 6 ),
+				ClipToBounds = true,
+				Child = new Image
+				{
+					Source = bitmap,
+					Stretch = Stretch.UniformToFill,
+					Width = 96,
+					Height = 96,
+				},
+			};
+		} );
+	}
+
+	private bool TryGetCachedThumbnailBitmap( string key, out Bitmap bitmap )
+	{
+		lock ( _thumbnailCacheLock )
+			return _thumbnailBitmapCache.TryGetValue( key, out bitmap! );
+	}
+
+	private Bitmap CacheThumbnailBitmap( string key, Bitmap bitmap )
+	{
+		lock ( _thumbnailCacheLock )
+		{
+			if ( _thumbnailBitmapCache.TryGetValue( key, out var cached ) )
+			{
+				bitmap.Dispose();
+				return cached;
+			}
+
+			_thumbnailBitmapCache[key] = bitmap;
+			_thumbnailFailureCache.Remove( key );
+			return bitmap;
+		}
+	}
+
+	private bool IsThumbnailMarkedFailed( string key )
+	{
+		lock ( _thumbnailCacheLock )
+			return _thumbnailFailureCache.Contains( key );
+	}
+
+	private void MarkThumbnailFailed( string key )
+	{
+		lock ( _thumbnailCacheLock )
+			_thumbnailFailureCache.Add( key );
+	}
+
+	private WadArchive GetOrOpenCachedWadArchive( string wadPath )
+	{
+		lock ( _thumbnailCacheLock )
+		{
+			if ( !_wadArchiveCache.TryGetValue( wadPath, out var wad ) )
+			{
+				wad = new WadArchive( wadPath );
+				_wadArchiveCache[wadPath] = wad;
+			}
+
+			return wad;
+		}
+	}
+
+	private void ClearThumbnailCaches()
+	{
+		lock ( _thumbnailCacheLock )
+		{
+			foreach ( var bitmap in _thumbnailBitmapCache.Values )
+				bitmap.Dispose();
+			_thumbnailBitmapCache.Clear();
+			_thumbnailFailureCache.Clear();
+
+			foreach ( var wad in _wadArchiveCache.Values )
+				wad.Dispose();
+			_wadArchiveCache.Clear();
 		}
 	}
 
@@ -408,8 +502,15 @@ public partial class MainWindow
 	{
 		switch ( node.Kind )
 		{
+			case NodeKind.Folder:
+				await ExtractFolderAsync( node );
+				break;
 			case NodeKind.File:
 				await ExtractFileAsync( node.Name, File.ReadAllBytes( node.FullPath! ) );
+				break;
+			case NodeKind.WadArchive:
+			case NodeKind.WadFolder:
+				await ExtractArchiveAsync( node );
 				break;
 			case NodeKind.WadFile:
 				using ( var wad = new WadArchive( node.WadDiskPath! ) )

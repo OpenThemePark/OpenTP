@@ -4,7 +4,7 @@ summary: Describes the current relationship between compact MD2 animation compan
 kind: concept
 status: active
 audience: both
-last_verified: 2026-04-07
+last_verified: 2026-04-08
 source_paths:
   - scripts/Runtime/Loading/LevelLoader.CompactAnimation.cs
   - scripts/Runtime/Loading/LevelLoader.MeshAnimationBinding.cs
@@ -31,12 +31,25 @@ Animation in the current runtime is a layered system:
 ## Render / Data Flow
 
 - `LevelLoader` discovers animation companions during mesh loading.
+- Companion `.md2` animation files now resolve their target stem against both already-spawned meshes and the full `qickload.txt` mesh list, so files that appear earlier than their base mesh can still queue and bind later.
 - If a compact animation parses successfully, `LevelLoader` binds morph or transform playback helpers.
 - Compact companions with `m`-suffix stems are treated as idle-loop animations in runtime playback.
 - If a compact file describes texture swaps, `TextureSwapAnimator` is attached to the mesh instance.
+- If compact or texture-swap companions still cannot bind, `LevelLoader` now leaves a diagnostic metadata node with status/error details so the debug inspector can show the failure by file name.
 - Fixed level features use the direct compact-animation loop path by default so they visibly animate in the park without waiting for controller state changes.
 - `HmpAnimator` handles idle/transition/held animation state tables, including asset sets that ship with `.hmp` data but no `.rse`.
 - `GodotRideVM` interprets `RseFile` bytecode and can trigger HMP-driven animation state changes.
+
+## Runtime Inspection
+
+- The F1 debug inspector still shows per-object animation rows inline.
+- Right-clicking an in-park object that has animation metadata now exposes `[DEBUG] Animations`.
+- That context-menu action opens a dedicated animation window for the selected object, with:
+  - a sorted animation list by file name,
+  - object-level play-all / stop-all controls,
+  - selected-animation play / stop controls,
+  - a compact seek slider for bound non-texture-swap animations,
+  - detailed status, frame, cycle, base-reference, and bind-error readouts.
 
 ## Current State
 
@@ -48,6 +61,8 @@ Animation in the current runtime is a layered system:
 - Feature loads now auto-start texture-swap animators by default, even when the asset only provides HMP state data.
 - Fixed level features now auto-play bound compact animations by default instead of entering the controller-driven idle-rest path on load.
 - HMP-backed assets now log whether every moving part in the HMP table received a bound compact animation state.
+- Texture-swap companions now log unresolved base-stem and bind-failure cases through `GD.PrintErr`, and unresolved files remain visible in the debug inspector instead of being dropped silently.
+- The debug inspector now lists animation metadata recursively under the selected node and sorts entries by animation file name for easier per-asset auditing.
 - HMP and RSE are understood enough for active runtime usage.
 - The system is functional but still format-family-driven rather than generalized into a unified animation authoring layer.
 

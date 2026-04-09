@@ -267,7 +267,7 @@ public partial class ParkBuildHud : CanvasLayer
 		env.Environment = new Godot.Environment
 		{
 			BackgroundMode = Godot.Environment.BGMode.Color,
-			BackgroundColor = new Color( 0.04f, 0.05f, 0.08f ),
+			BackgroundColor = Colors.Black,
 			AmbientLightSource = Godot.Environment.AmbientSource.Color,
 			AmbientLightColor = new Color( 1f, 1f, 1f ),
 			AmbientLightEnergy = 0.85f,
@@ -278,7 +278,7 @@ public partial class ParkBuildHud : CanvasLayer
 		{
 			Current = true,
 			Position = new Vector3( 0, 18, 60 ),
-			RotationDegrees = new Vector3( -12f, 0f, 0f ),
+			RotationDegrees = new Vector3( 12f, 0f, 0f ),
 			Fov = 35f,
 		};
 		_previewSceneRoot.AddChild( _previewCamera );

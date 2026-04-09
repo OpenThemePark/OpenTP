@@ -32,6 +32,9 @@ public partial class LevelLoader
 				System.IO.Path.GetFileName( entry ).Equals( "base.MD2", System.StringComparison.OrdinalIgnoreCase ) )
 			.Take( firstOnly ? 1 : int.MaxValue )
 			.ToArray();
+		var meshStemHints = new HashSet<string>(
+			meshList.Select( file => System.IO.Path.GetFileNameWithoutExtension( file ) ?? string.Empty ),
+			System.StringComparer.OrdinalIgnoreCase );
 
 		GD.Print( $"[LevelLoader] {label}: {meshList.Length} mesh(es)" );
 
@@ -62,13 +65,13 @@ public partial class LevelLoader
 			try
 			{
 				var model = new OpenTPW.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
-				if ( HandleCompactAnimationModel( model, fileName, stem, parent, meshByStem, pendingCompact, animatedInstances, rseControlled ) )
+				if ( HandleCompactAnimationModel( model, fileName, stem, parent, meshByStem, meshStemHints, pendingCompact, animatedInstances, rseControlled ) )
 				{
 					animated++;
 					continue;
 				}
 
-				if ( HandleTextureSwapModel( model, fileName, stem, texCache, meshByStem, pendingTexSwap, texAnimEnabled, wadTexNames ) )
+				if ( HandleTextureSwapModel( model, fileName, stem, parent, texCache, meshByStem, meshStemHints, pendingTexSwap, texAnimEnabled, wadTexNames ) )
 				{
 					animated++;
 					continue;
@@ -93,8 +96,9 @@ public partial class LevelLoader
 		}
 
 		LogUnresolvedCompactAnimations( parent, label, pendingCompact );
+		LogUnresolvedTextureSwapAnimations( parent, label, pendingTexSwap );
 		ResolveSupplementalMeshAnchors( parent, meshByStem, supplementalMeshNames );
-		GD.Print( $"[LevelLoader] {label}: {loaded} mesh(es), {animated} compact animation file(s), {failed} skipped" );
+		GD.Print( $"[LevelLoader] {label}: {loaded} mesh(es), {animated} animation companion file(s), {failed} skipped" );
 	}
 
 	private void ResolveSupplementalMeshAnchors(
@@ -172,6 +176,7 @@ public partial class LevelLoader
 		string stem,
 		Node3D parent,
 		Dictionary<string, SpawnedModelInfo> meshByStem,
+		HashSet<string> meshStemHints,
 		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.CompactAnimationData Anim)>> pendingCompact,
 		HashSet<MeshInstance3D> animatedInstances,
 		bool rseControlled )
@@ -180,11 +185,12 @@ public partial class LevelLoader
 			return false;
 
 		var baseStem = TryGetCompactAnimationBaseStem( stem )
-			?? FindTextureSwapBaseStem( stem, meshByStem );
+			?? FindCompanionBaseStem( stem, meshByStem, meshStemHints );
 		if ( baseStem == null )
 		{
-			GD.Print( $"[LevelLoader] {fileName}: no base stem match — attached to parent '{parent.Name}'" );
-			AttachCompactAnimationMetadata( parent, fileName, model.CompactAnimation );
+			const string error = "no base stem match";
+			GD.PrintErr( $"[LevelLoader] {fileName}: {error} — attached to parent '{parent.Name}'" );
+			AttachCompactAnimationMetadata( parent, fileName, model.CompactAnimation, status: "unresolved", error: error );
 			return true;
 		}
 
@@ -202,8 +208,10 @@ public partial class LevelLoader
 		OpenTPW.ModelFile model,
 		string fileName,
 		string stem,
+		Node3D parent,
 		Dictionary<string, ImageTexture> texCache,
 		Dictionary<string, SpawnedModelInfo> meshByStem,
+		HashSet<string> meshStemHints,
 		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
 		bool texAnimEnabled,
 		System.Collections.Generic.HashSet<string>? wadTexNames )
@@ -211,25 +219,29 @@ public partial class LevelLoader
 		if ( model.TextureAnimationTiming == null )
 			return false;
 
+		var baseStem = TryGetCompactAnimationBaseStem( stem )
+			?? FindCompanionBaseStem( stem, meshByStem, meshStemHints );
+
 		if ( !texAnimEnabled )
 		{
-			GD.Print( $"[LevelLoader] {fileName}: texture-swap timing found but texAnimEnabled=false, skipping" );
+			const string error = "texture-swap timing found but texAnimEnabled=false";
+			GD.PrintErr( $"[LevelLoader] {fileName}: {error}" );
+			AttachTextureSwapAnimationMetadata( parent, fileName, model.TextureAnimationTiming, status: "disabled", error: error, baseStem: baseStem );
 			return true;
 		}
 
-		// Try m-suffix first (e.g. waterm), then prefix-strip for c/e/i/s etc. (e.g. tvsimc → tvsim)
-		var baseStem = TryGetCompactAnimationBaseStem( stem )
-			?? FindTextureSwapBaseStem( stem, meshByStem );
-
 		if ( baseStem == null )
 		{
-			GD.Print( $"[LevelLoader] {fileName}: texture-swap timing found but no base stem match — dropped (unrecognised suffix pattern)" );
+			const string error = "texture-swap timing found but no base stem match";
+			GD.PrintErr( $"[LevelLoader] {fileName}: {error} — dropped (unrecognised suffix pattern)" );
+			AttachTextureSwapAnimationMetadata( parent, fileName, model.TextureAnimationTiming, status: "unresolved", error: error );
 			return true; // consumed — don't pass to SpawnModel (TEXSWAP files have no geometry)
 		}
 
 		if ( meshByStem.TryGetValue( baseStem, out var baseMesh ) )
 		{
-			TryBindTextureSwapAnimation( baseMesh.Instance, model.TextureAnimationTiming, texCache, fileName, wadTexNames );
+			if ( !TryBindTextureSwapAnimation( baseMesh.Instance, model.TextureAnimationTiming, texCache, fileName, wadTexNames, out var failureReason ) )
+				AttachTextureSwapAnimationMetadata( baseMesh.Instance, fileName, model.TextureAnimationTiming, status: "bind-failed", error: failureReason, baseStem: baseStem );
 		}
 		else
 		{
@@ -258,7 +270,10 @@ public partial class LevelLoader
 		if ( pendingTexSwap.TryGetValue( stem, out var deferredTextureSwaps ) )
 		{
 			foreach ( var entry in deferredTextureSwaps )
-				TryBindTextureSwapAnimation( spawned.Instance, entry.Timing, texCache, entry.FileName, entry.WadTexNames );
+			{
+				if ( !TryBindTextureSwapAnimation( spawned.Instance, entry.Timing, texCache, entry.FileName, entry.WadTexNames, out var failureReason ) )
+					AttachTextureSwapAnimationMetadata( spawned.Instance, entry.FileName, entry.Timing, status: "bind-failed", error: failureReason, baseStem: stem );
+			}
 			pendingTexSwap.Remove( stem );
 		}
 	}
@@ -274,8 +289,8 @@ public partial class LevelLoader
 		bool alreadyBound = animatedInstances.Contains( spawned.Instance );
 		if ( alreadyBound && !rseControlled )
 		{
-			GD.Print( $"[LevelLoader] {fileName}: skipped — '{stem}' already has an animation (enable RSE VM for multi-state)" );
-			AttachCompactAnimationMetadata( spawned.Instance, fileName, animation );
+			const string error = "already has an animation (enable RSE VM for multi-state)";
+			AttachCompactAnimationMetadata( spawned.Instance, fileName, animation, status: "skipped-existing", error: error, baseStem: stem );
 			return;
 		}
 
@@ -283,7 +298,10 @@ public partial class LevelLoader
 		if ( TryBindCompactTerrainAnimation( spawned, fileName, animation, metadataNode, rseControlled ) )
 			animatedInstances.Add( spawned.Instance );
 		else
-			GD.Print( $"[LevelLoader] {fileName}: bind failed, leaving '{stem}' static" );
+		{
+			metadataNode.SetMeta( "dbg_anim_status", "bind-failed" );
+			metadataNode.SetMeta( "dbg_anim_error", "compact animation bind failed" );
+		}
 	}
 
 	private static void QueuePendingCompactAnimation(
@@ -325,9 +343,31 @@ public partial class LevelLoader
 		foreach ( var (baseStem, deferred) in pendingCompact )
 		{
 			foreach ( var entry in deferred )
-				AttachCompactAnimationMetadata( parent, entry.FileName, entry.Anim );
+				AttachCompactAnimationMetadata( parent, entry.FileName, entry.Anim, status: "unresolved", error: "no base mesh found in load group", baseStem: baseStem );
 
 			GD.Print( $"[LevelLoader] UNRESOLVED stem '{baseStem}': no base mesh found in '{label}' for {deferred.Count} M file(s) — check qickload.txt for name mismatches" );
+		}
+	}
+
+	private static void LogUnresolvedTextureSwapAnimations(
+		Node3D parent,
+		string label,
+		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap )
+	{
+		foreach ( var (baseStem, deferred) in pendingTexSwap )
+		{
+			foreach ( var entry in deferred )
+			{
+				AttachTextureSwapAnimationMetadata(
+					parent,
+					entry.FileName,
+					entry.Timing,
+					status: "unresolved",
+					error: "no base mesh found in load group",
+					baseStem: baseStem );
+			}
+
+			GD.Print( $"[LevelLoader] UNRESOLVED texture-swap stem '{baseStem}': no base mesh found in '{label}' for {deferred.Count} companion file(s) — check qickload.txt for name mismatches" );
 		}
 	}
 }

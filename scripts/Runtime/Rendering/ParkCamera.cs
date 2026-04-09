@@ -30,8 +30,9 @@ public partial class ParkCamera : Camera3D
 	private const float ZoomMin    = 1f;
 	private const float ZoomMax    = 10f;
 	private const float HeightMin  = 40f;
-	private const float HeightMax  = 160f;
-	private const float PitchClose = -40f;   // degrees below horizontal (zoomed in)
+	private const float HeightMax  = 190f;
+	private const float PitchFarZoomThreshold = 7f;
+	private const float PitchClose = -45f;   // degrees below horizontal (zoomed in)
 	private const float PitchFar   = -90f;   // degrees below horizontal (zoomed out / top-down)
 
 	// ── Park cam state ────────────────────────────────────────────────────────
@@ -79,7 +80,7 @@ public partial class ParkCamera : Camera3D
 	{
 		_target = new Vector3( worldPos.X, 0f, worldPos.Z );
 		// Also zoom in a bit if currently very far out
-		if ( _zoom > 6f ) _zoom = 6f;
+		if ( _zoom > PitchFarZoomThreshold ) _zoom = PitchFarZoomThreshold;
 	}
 
 	private void ClampTarget()
@@ -170,9 +171,8 @@ public partial class ParkCamera : Camera3D
 			if ( mb.ButtonIndex == MouseButton.Right )
 			{
 				_panning = mb.Pressed;
-				Input.MouseMode = _panning
-					? Input.MouseModeEnum.Captured
-					: Input.MouseModeEnum.Visible;
+				if ( !_freeCam )
+					Input.MouseMode = Input.MouseModeEnum.Visible;
 			}
 			if ( mb.ButtonIndex == MouseButton.WheelUp )
 				_zoom = Mathf.Clamp( _zoom - ZoomSensitivity, ZoomMin, ZoomMax );
@@ -281,9 +281,10 @@ public partial class ParkCamera : Camera3D
 
 	private void ApplyParkTransform()
 	{
-		float t        = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
-		float h        = Mathf.Lerp( HeightMin, HeightMax, t );
-		float pitchRad = Mathf.DegToRad( Mathf.Lerp( PitchClose, PitchFar, t ) );
+		float zoomT    = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
+		float pitchT   = Mathf.Clamp( ( _smoothZoom - ZoomMin ) / ( PitchFarZoomThreshold - ZoomMin ), 0f, 1f );
+		float h        = Mathf.Lerp( HeightMin, HeightMax, zoomT );
+		float pitchRad = Mathf.DegToRad( Mathf.Lerp( PitchClose, PitchFar, pitchT ) );
 		float absPitch = Mathf.Abs( pitchRad );
 
 		// Horizontal distance behind target (approaches 0 at top-down)

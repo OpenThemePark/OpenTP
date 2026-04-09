@@ -98,6 +98,9 @@ public partial class MainWindow
 				case ".lays":
 					ShowTpwsPreview( data, node.Name );
 					break;
+				case ".gms":
+					ShowGmsPreview( data, node.Name );
+					break;
 				case ".dat":
 					if ( data.Length >= 4 && data[0] == 'B' && data[1] == 'F' && data[2] == 'M' && data[3] == 'U' )
 						ShowBfmuPreview( data );

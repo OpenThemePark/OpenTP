@@ -4,7 +4,7 @@ summary: Canonical summary of the SGN file format and the current parser/viewer/
 kind: format
 status: partial
 audience: both
-last_verified: 2026-04-07
+last_verified: 2026-04-08
 source_paths:
   - source/OpenTWI.Files/Formats/Sign/SgnFile.cs
   - source/OpenTWI.FileTools/MainWindow.Previews.cs
@@ -35,12 +35,13 @@ related:
 ## Loader / Viewer Support
 
 - Parser: `source/OpenTWI.Files/Formats/Sign/SgnFile.cs`
-- Runtime consumers: `LevelLoader.SignLoader` and `SignComponent`
+- Runtime consumers: `LevelLoader.SignLoader` and `SignTextRenderer`
 - FileTools: `.sgn` preview now lives in the active FileTools project
 
 ## Current Knowledge
 
 - Header-level font metadata is stable enough for active runtime and tooling use.
+- The first valid record exposes a usable text-box width, placement offsets, and a metrics block that the runtime now uses as layout hints.
 - Record validation is intentionally conservative because the format is not fully confirmed.
 - The current runtime uses SGN mainly as sign metadata and text-rendering hints, not as a complete replica of the original sign pipeline.
 
@@ -48,13 +49,14 @@ related:
 
 - Header parsing
 - Record extraction and basic validation
+- Capture of the per-record font-metrics block for runtime layout heuristics
 - FileTools preview
-- Runtime SGN discovery and metadata caching
+- Runtime SGN discovery plus park and Park HUD sign attachment
 
 ## Missing
 
 - Full semantic decode for every record field.
-- Full parity with original text caching and sign-material behavior.
+- Full parity with original text caching, sign-material behavior, and font/color treatment.
 - End-to-end validation against original font rendering.
 
 ## Unknowns

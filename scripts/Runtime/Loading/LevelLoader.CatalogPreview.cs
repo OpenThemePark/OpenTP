@@ -34,6 +34,12 @@ public partial class LevelLoader
 			supplementalMeshNames: objectInfo?.SupplementalMeshes,
 			catalogMode: true,
 			explicitMeshList: previewMeshList );
+
+		var sgnPath = ResolveCaseInsensitiveCompanionPath( $"{ResolveCategoryDir( subDir )}/{wadName}", $"{wadName}.sgn" );
+		var sgn = TryLoadSgnFile( sgnPath, wadName );
+		if ( sgn != null )
+			ApplySignsToChildren( root, wadName, sgn, objectInfo?.Name );
+
 		return root;
 	}
 
@@ -58,9 +64,20 @@ public partial class LevelLoader
 		var normalizedStems = new HashSet<string>(
 			stems.Select( NormalizePreviewPairStem ),
 			System.StringComparer.OrdinalIgnoreCase );
+		var normalizedWadName = NormalizePreviewPairStem( wadName );
+		bool hasExactRidePreview = meshList.Any( file =>
+			string.Equals(
+				GetPreviewFamilyStem( System.IO.Path.GetFileNameWithoutExtension( file ) ),
+				normalizedWadName,
+				System.StringComparison.OrdinalIgnoreCase ) );
 
 		var previewMeshList = meshList
-			.Where( file => IsRidePreviewMesh( System.IO.Path.GetFileNameWithoutExtension( file ), stems, normalizedStems ) )
+			.Where( file => IsRidePreviewMesh(
+				System.IO.Path.GetFileNameWithoutExtension( file ),
+				stems,
+				normalizedStems,
+				normalizedWadName,
+				hasExactRidePreview ) )
 			.ToArray();
 
 		if ( previewMeshList.Length == 0 )
@@ -70,7 +87,12 @@ public partial class LevelLoader
 		return previewMeshList;
 	}
 
-	private static bool IsRidePreviewMesh( string stem, HashSet<string> allStems, HashSet<string> normalizedStems )
+	private static bool IsRidePreviewMesh(
+		string stem,
+		HashSet<string> allStems,
+		HashSet<string> normalizedStems,
+		string normalizedWadName,
+		bool hasExactRidePreview )
 	{
 		if ( string.IsNullOrWhiteSpace( stem ) || stem.Length < 2 )
 			return false;
@@ -78,8 +100,17 @@ public partial class LevelLoader
 			return false;
 
 		var unprefixedStem = stem.Substring( 1 );
-		return allStems.Contains( unprefixedStem ) ||
-			   normalizedStems.Contains( NormalizePreviewPairStem( unprefixedStem ) );
+		var familyStem = GetPreviewFamilyStem( stem );
+		bool isPairedPreview =
+			allStems.Contains( unprefixedStem ) ||
+			normalizedStems.Contains( NormalizePreviewPairStem( unprefixedStem ) );
+		if ( !isPairedPreview )
+			return false;
+		if ( !hasExactRidePreview )
+			return true;
+		if ( string.Equals( familyStem, normalizedWadName, System.StringComparison.OrdinalIgnoreCase ) )
+			return true;
+		return !IsNumberedRidePreviewVariant( familyStem, normalizedWadName );
 	}
 
 	private static string NormalizePreviewPairStem( string stem )
@@ -113,6 +144,58 @@ public partial class LevelLoader
 		}
 
 		return normalized;
+	}
+
+	private static string GetPreviewFamilyStem( string stem )
+	{
+		if ( string.IsNullOrWhiteSpace( stem ) )
+			return string.Empty;
+
+		var familyStem = stem[0] == 'p' || stem[0] == 'P'
+			? stem.Substring( 1 )
+			: stem;
+		familyStem = NormalizePreviewPairStem( familyStem );
+
+		for ( int suffixLength = 1; suffixLength < familyStem.Length; suffixLength++ )
+		{
+			if ( familyStem[familyStem.Length - suffixLength] != 'm' )
+				continue;
+
+			bool digitsOnly = true;
+			for ( int i = familyStem.Length - suffixLength + 1; i < familyStem.Length; i++ )
+			{
+				if ( !char.IsDigit( familyStem[i] ) )
+				{
+					digitsOnly = false;
+					break;
+				}
+			}
+
+			if ( digitsOnly )
+				return familyStem[..(familyStem.Length - suffixLength)];
+		}
+
+		return familyStem;
+	}
+
+	private static bool IsNumberedRidePreviewVariant( string familyStem, string normalizedWadName )
+	{
+		if ( string.IsNullOrWhiteSpace( familyStem ) || string.IsNullOrWhiteSpace( normalizedWadName ) )
+			return false;
+		if ( !familyStem.StartsWith( normalizedWadName, System.StringComparison.OrdinalIgnoreCase ) )
+			return false;
+
+		var suffix = familyStem[normalizedWadName.Length..].TrimStart( '-', '_' );
+		if ( suffix.Length == 0 )
+			return false;
+
+		foreach ( var ch in suffix )
+		{
+			if ( !char.IsDigit( ch ) )
+				return false;
+		}
+
+		return true;
 	}
 
 	public string ResolveCategoryDir( string subDir )

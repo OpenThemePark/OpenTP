@@ -4,7 +4,7 @@ summary: Consolidated status page for sprite, terrain, tile-map, font, and save-
 kind: format
 status: partial
 audience: both
-last_verified: 2026-04-07
+last_verified: 2026-04-09
 source_paths:
   - source/OpenTWI.Files/Formats/Sprite
   - source/OpenTWI.Files/Formats/Save/TpwsSaveFile.cs
@@ -31,6 +31,7 @@ This page groups formats that are supported or partially understood, but are not
 - `TPC` and `FPC` are palette-based sprite frame containers.
 - `ESP` is partially parsed sprite/animation data.
 - `TPWS`, `TPWI`, and `LAYS` are save-state containers handled by a maintained structured parser.
+- `GMS` is a smaller global/profile save container that appears to track slot/meta state rather than a full park snapshot.
 - `base.map` is a `TP2M` tile-classification map used directly by the runtime.
 - `LND` is a terrain-related binary format that is only partially decoded.
 - `BF4` is the Bullfrog font format and is not yet implemented.
@@ -39,12 +40,15 @@ This page groups formats that are supported or partially understood, but are not
 
 - `TPC`, `FPC`, and `ESP` have parser coverage but limited or no active FileTools/runtime integration.
 - `TPWS` family files have maintained parser support and FileTools preview support.
+- `GMS` is only partially understood but now has a read-only structured `FileTools` inspection preview.
 - `base.map` is an active runtime input and also has FileTools preview support.
 - `LND` and `BF4` remain partial or missing.
 
 ## Current Knowledge
 
 - Save parsing is stronger than sprite/terrain parity.
+- `TPWS` currently looks like a large runtime park snapshot with compressed object/state data, not just a tiny path overlay.
+- `GMS` currently looks like a compact profile/index format with scenario names, known markers, and a large fixed-width record table near the front.
 - `base.map` is actively used by the runtime for floor and bounds logic.
 - Terrain and font fidelity still depend on unfinished reverse engineering.
 
@@ -54,6 +58,7 @@ This page groups formats that are supported or partially understood, but are not
 - `FPCFile`
 - partial `ESPFile`
 - `TpwsSaveFile`
+- `GmsFile`
 - runtime `TileGrid`
 
 ## Missing
@@ -66,6 +71,8 @@ This page groups formats that are supported or partially understood, but are not
 
 - Complete `ESP` semantics.
 - Complete `LND` procedural terrain behavior.
+- Exact `TPWS` storage for tile/state/runtime terrain-derived data beyond the known path graph and object/state blocks.
+- Exact `GMS` field semantics.
 - Full original font layout/render behavior from `BF4`.
 
 ## Examples

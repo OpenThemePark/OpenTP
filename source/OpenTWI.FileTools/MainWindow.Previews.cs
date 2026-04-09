@@ -442,6 +442,130 @@ public partial class MainWindow
 		return box;
 	}
 
+	private void ShowGmsPreview( byte[] data, string name )
+	{
+		try
+		{
+			using var stream = new MemoryStream( data, writable: false );
+			var file = new GmsFile( stream );
+
+			var root = new StackPanel
+			{
+				Margin = new Thickness( 12 ),
+				Spacing = 10,
+			};
+
+			var summary = new Grid { ColumnDefinitions = new ColumnDefinitions( "220,*" ) };
+			int row = 0;
+			AddInfoRow( summary, ref row, "Name", name );
+			AddInfoRow( summary, ref row, "File type", "GMS save/meta container" );
+			AddInfoRow( summary, ref row, "Size", $"{file.RawData.Length:N0} bytes" );
+			AddInfoRow( summary, ref row, "First marker offset", file.FirstMarkerOffset >= 0 ? $"0x{file.FirstMarkerOffset:X}" : "(none)" );
+			AddInfoRow( summary, ref row, "Header records", file.HeaderRecords.Count.ToString() );
+			AddInfoRow( summary, ref row, "Known markers", file.Markers.Count.ToString() );
+			AddInfoRow( summary, ref row, "ASCII strings", file.AsciiStrings.Count.ToString() );
+			root.Children.Add( summary );
+
+			if ( file.Markers.Count > 0 )
+			{
+				root.Children.Add( new TextBlock
+				{
+					Text = "Known markers",
+					FontFamily = "Monospace",
+					Foreground = Brushes.Gainsboro,
+					FontSize = 14,
+				} );
+
+				var markerText = string.Join(
+					Environment.NewLine,
+					file.Markers.Select( marker => $"0x{marker.Offset:X4}  {marker.Name}" ) );
+				root.Children.Add( CreateMonospaceBlock( markerText ) );
+			}
+
+			var displayStrings = file.AsciiStrings
+				.Where( entry => entry.Text.All( ch => char.IsLetterOrDigit( ch ) || ch == '_' || ch == '-' ) )
+				.Take( 24 )
+				.ToArray();
+			if ( displayStrings.Length > 0 )
+			{
+				root.Children.Add( new TextBlock
+				{
+					Text = "ASCII strings",
+					FontFamily = "Monospace",
+					Foreground = Brushes.Gainsboro,
+					FontSize = 14,
+				} );
+
+				var stringText = string.Join(
+					Environment.NewLine,
+					displayStrings.Select( entry => $"0x{entry.Offset:X4}  {entry.Text}" ) );
+				root.Children.Add( CreateMonospaceBlock( stringText ) );
+			}
+
+			var interestingRecords = file.HeaderRecords
+				.Where( record => !record.IsAllZero )
+				.Take( 24 )
+				.ToArray();
+			if ( interestingRecords.Length > 0 )
+			{
+				root.Children.Add( new TextBlock
+				{
+					Text = "Header record preview",
+					FontFamily = "Monospace",
+					Foreground = Brushes.Gainsboro,
+					FontSize = 14,
+				} );
+
+				var recordSb = new StringBuilder();
+				recordSb.AppendLine( "offset    u32[0]      u32[1]      u32[2]      u32[3]" );
+				foreach ( var record in interestingRecords )
+				{
+					recordSb.AppendLine(
+						$"0x{record.Offset:X4}  0x{record.Value0:X8}  0x{record.Value1:X8}  0x{record.Value2:X8}  0x{record.Value3:X8}" );
+				}
+
+				root.Children.Add( CreateMonospaceBlock( recordSb.ToString() ) );
+			}
+
+			root.Children.Add( new TextBlock
+			{
+				Text = "Hex preview",
+				FontFamily = "Monospace",
+				Foreground = Brushes.Gainsboro,
+				FontSize = 14,
+			} );
+			root.Children.Add( CreateMonospaceBlock( BuildHexDump( data ) ) );
+
+			PreviewArea.Content = new ScrollViewer
+			{
+				Content = root,
+				HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+				VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+			};
+		}
+		catch ( Exception ex )
+		{
+			SetTextPreview( $"[GMS preview error: {ex.Message}]\n\n{BuildHexDump( data )}" );
+		}
+	}
+
+	private static TextBox CreateMonospaceBlock( string text )
+	{
+		return new TextBox
+		{
+			Text = text,
+			IsReadOnly = true,
+			FontFamily = "Monospace",
+			TextWrapping = TextWrapping.NoWrap,
+			AcceptsReturn = true,
+			AcceptsTab = true,
+			Background = new SolidColorBrush( Avalonia.Media.Color.Parse( "#101010" ) ),
+			Foreground = Brushes.Gainsboro,
+			BorderThickness = new Thickness( 0 ),
+			Padding = new Thickness( 12 ),
+		};
+	}
+
 	private void ShowSdtPreview( byte[] data )
 	{
 		try
