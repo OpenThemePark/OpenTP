@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public sealed class TpwsSaveFile : BaseFormat
 {

@@ -32,7 +32,7 @@ public partial class SkyBox : Node3D
 		if ( tex == null )
 		{
 			GD.Print( "[SkyBox] No sky texture found, using solid colour" );
-			// Sky blue: #4FD6FF  (matches original OpenTPW Sky.cs hardcoded colour)
+			// Sky blue: #4FD6FF  (matches original OpenTP Sky.cs hardcoded colour)
 			var img = Image.CreateFromData( 1, 1, false, Image.Format.Rgba8,
 				new byte[] { 79, 214, 255, 255 } );
 			tex = ImageTexture.CreateFromImage( img );
@@ -63,7 +63,7 @@ public partial class SkyBox : Node3D
 	{
 		// sky/ and ssky/ folders hold loose TGA files, not inside a WAD —
 		// resolve them via the OS path alongside the level folder.
-		var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
 
 		// The VFS root maps to OGData/Data/, so try those virtual paths.
 		string[] candidates = {

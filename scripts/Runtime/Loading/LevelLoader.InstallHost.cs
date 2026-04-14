@@ -1,10 +1,10 @@
 using Godot;
-using OpenTWI.Files;
+using OpenTP.Files;
 using System.Collections.Generic;
 
 public partial class LevelLoader
 {
-	OpenTPW.BaseFileSystem ILevelLoadInstallerHost.FileSystem => _fs;
+	OpenTP.BaseFileSystem ILevelLoadInstallerHost.FileSystem => _fs;
 	ILevelAnimationService ILevelLoadInstallerHost.AnimationService => AnimationService;
 	float ILevelLoadInstallerHost.AnimationTickMs => AnimationTickMs;
 	bool ILevelLoadInstallerHost.AnimationsEnabled => EnableAnimations;
@@ -52,10 +52,10 @@ public partial class LevelLoader
 	void ILevelLoadInstallerHost.ApplySignsToChildren( Node3D root, string objectName, SgnFile sgn, string? displayName )
 		=> ApplySignsToChildren( root, objectName, sgn, displayName );
 
-	OpenTPW.RseFile? ILevelLoadInstallerHost.TryLoadRseFile( string rsePath, string wadName )
+	OpenTP.RseFile? ILevelLoadInstallerHost.TryLoadRseFile( string rsePath, string wadName )
 		=> TryLoadRseFile( rsePath, wadName );
 
-	OpenTPW.HmpFile? ILevelLoadInstallerHost.TryLoadHmpFile( string hmpPath, string wadName )
+	OpenTP.HmpFile? ILevelLoadInstallerHost.TryLoadHmpFile( string hmpPath, string wadName )
 		=> TryLoadHmpFile( hmpPath, wadName );
 
 	IReadOnlyList<Node> ILevelLoadInstallerHost.GetCompactAnimationMetadataNodes( int startIndex, int count )

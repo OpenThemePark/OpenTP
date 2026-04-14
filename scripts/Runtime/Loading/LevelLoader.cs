@@ -59,7 +59,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	private static readonly Shader WaterSurfaceShader =
 		GD.Load<Shader>( "res://shaders/terrain_water.gdshader" );
 
-	private OpenTPW.BaseFileSystem _fs = null!;
+	private OpenTP.BaseFileSystem _fs = null!;
 
 	// Global fonts loaded at startup
 	private bool _globalFontsLoaded = false;
@@ -149,7 +149,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		_terrainBrightnessByMapCoord.Clear();
 		_terrainGlobalBrightnessFactor = 1.0f;
 		
-		_fs = (OpenTPW.BaseFileSystem)OpenTPW.Common.GlobalNamespace.FileSystem;
+		_fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		
 		CurrentLevel = levelName;
 		GD.Print( $"[LevelLoader] Loading '{levelName}'" );

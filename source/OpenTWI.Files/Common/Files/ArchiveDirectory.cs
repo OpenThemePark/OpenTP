@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 /// <summary>
 /// Represents a directory within a <see cref="WadArchive"/>. Can contain

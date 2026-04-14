@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-**SGN files** store font definitions and cached texture data for interactive game signs. The format is now fully parsed in C# (`SgnFile.cs`), and this guide explains how to integrate dynamic text rendering into OpenTPI.
+**SGN files** store font definitions and cached texture data for interactive game signs. The format is now fully parsed in C# (`SgnFile.cs`), and this guide explains how to integrate dynamic text rendering into OpenTP.
 
 ## Architecture Overview
 

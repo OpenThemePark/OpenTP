@@ -1,13 +1,13 @@
 # SGN Implementation Status — Phase 2: Godot Integration
 
 ## Summary
-Successfully integrated SGN (Sign Definition) file loading into OpenTPI Godot engine.
+Successfully integrated SGN (Sign Definition) file loading into OpenTP Godot engine.
 - ✅ SgnFile.cs parser (source/OpenTWI.Files/)
 - ✅ SgnViewer.cs FileTools viewer (source/OpenTWI.ModKit/)
 - ✅ LevelLoader.SignLoader.cs sign loading orchestrator (scripts/)
 - ✅ SignComponent.cs Godot sign renderer (scripts/)
 
-**Compilation Status:** Both OpenTPGodot and OpenTWI.ModKit build successfully (0 errors).
+**Compilation Status:** Both OpenTP and OpenTWI.ModKit build successfully (0 errors).
 
 ---
 
@@ -145,7 +145,7 @@ if (signMeta != null) {
 
 **Implementation Steps:**
 1. Reverse-engineer BF4 header + glyph tables from 2-3 sample fonts
-2. Implement `BF4Reader.cs` in OpenTWI.Files
+2. Implement `BF4Reader.cs` in OpenTP.Files
 3. Add `BF4Font` class with glyph lookup API
 4. Create `ProceduralTextureRenderer` to rasterize glyphs
 5. Update `SignComponent.RenderTextToTexture()` to use real font
@@ -219,15 +219,15 @@ For details on SGN binary structure, font embedding, and texture data, see:
 ### Build & Test
 ```bash
 # Godot project (includes sign loading)
-cd /home/bazzite/Documents/repos/OpenTPI
-dotnet build OpenTPGodot.csproj
+cd <repo-root>
+dotnet build OpenTP.csproj
 
 # FileTools with SgnViewer
-cd /home/bazzite/Documents/repos/OpenTPI/source
+cd <repo-root>/source
 dotnet build OpenTWI.ModKit/OpenTWI.ModKit.csproj
 
 # Run FileTools
-cd /home/bazzite/Documents/repos/OpenTPI/source
+cd <repo-root>/source
 dotnet run --project OpenTWI.ModKit/OpenTWI.ModKit.csproj
 ```
 

@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:OpenTWI.FileTools"
-        x:Class="OpenTWI.FileTools.MainWindow"
-        Title="OpenTWI Asset Browser"
+        xmlns:local="clr-namespace:OpenTP.FileTools"
+        x:Class="OpenTP.FileTools.MainWindow"
+        Title="OpenTP Asset Browser"
         Width="1280" Height="1100"
         MinWidth="700" MinHeight="600"
         FontSize="12">

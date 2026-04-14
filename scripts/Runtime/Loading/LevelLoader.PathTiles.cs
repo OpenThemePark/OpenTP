@@ -470,7 +470,7 @@ public partial class LevelLoader
 				return null;
 			}
 
-			var bytes = OpenTPW.Common.GlobalNamespace.FileSystem.ReadAllBytes( tctPath );
+			var bytes = OpenTP.Common.GlobalNamespace.FileSystem.ReadAllBytes( tctPath );
 			var text = Encoding.ASCII.GetString( bytes );
 			var entries = ParseSectionEntries( text, "PathTex" );
 			if ( entries.Count == 0 )
@@ -498,7 +498,7 @@ public partial class LevelLoader
 
 		private static string? ResolveTctPath( string levelName )
 		{
-			var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+			var fs = OpenTP.Common.GlobalNamespace.FileSystem;
 			var capitalized = levelName.Length > 0
 				? char.ToUpperInvariant( levelName[0] ) + levelName[1..]
 				: levelName;

@@ -1,4 +1,4 @@
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// Parser for EA SHPI/FSH old-shape container files.

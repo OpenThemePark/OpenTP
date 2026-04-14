@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 public interface Singleton<T> where T : new()
 {

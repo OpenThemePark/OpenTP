@@ -1,11 +1,11 @@
 using Godot;
-using OpenTWI.Files;
+using OpenTP.Files;
 using System;
 using System.Collections.Generic;
 
 internal interface ILevelLoadInstallerHost
 {
-	OpenTPW.BaseFileSystem FileSystem { get; }
+	OpenTP.BaseFileSystem FileSystem { get; }
 	ILevelAnimationService AnimationService { get; }
 	float AnimationTickMs { get; }
 	bool AnimationsEnabled { get; }
@@ -28,8 +28,8 @@ internal interface ILevelLoadInstallerHost
 	string ResolveCaseInsensitiveCompanionPath( string vfsDirectory, string fileName );
 	SgnFile? TryLoadSgnFile( string sgnVfsPath, string wadName );
 	void ApplySignsToChildren( Node3D root, string objectName, SgnFile sgn, string? displayName = null );
-	OpenTPW.RseFile? TryLoadRseFile( string rsePath, string wadName );
-	OpenTPW.HmpFile? TryLoadHmpFile( string hmpPath, string wadName );
+	OpenTP.RseFile? TryLoadRseFile( string rsePath, string wadName );
+	OpenTP.HmpFile? TryLoadHmpFile( string hmpPath, string wadName );
 	IReadOnlyList<Node> GetCompactAnimationMetadataNodes( int startIndex, int count );
 }
 

@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 internal static class LZSS
 {

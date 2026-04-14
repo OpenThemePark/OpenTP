@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// Parser for cat_*SFX.map files — maps sound effect indices to SDT positions

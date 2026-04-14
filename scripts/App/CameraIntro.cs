@@ -250,7 +250,7 @@ public partial class CameraIntro : Node
 		var fallbackPark  = new Vector3( 499.8f, 194.0f, -505.0f );
 		var fallbackEnd   = new Vector3( 753.8f, 276.5f, -860.6f );
 
-		var fs = (OpenTPW.BaseFileSystem)OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		if ( !fs.FileExists( CameraModelPath ) )
 		{
 			GD.PrintErr( $"[CameraIntro] {CameraModelPath} not found — using fallback path" );
@@ -259,12 +259,12 @@ public partial class CameraIntro : Node
 
 		try
 		{
-			var model = new OpenTPW.ModelFile( new System.IO.MemoryStream( fs.ReadAllBytes( CameraModelPath ) ) );
-			var meshNames = OpenTPW.ModelTransformComposer.GetMeshNames( model.Meshes );
-			var localTransforms = OpenTPW.ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
-			var inheritParentBasis = OpenTPW.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
+			var model = new OpenTP.ModelFile( new System.IO.MemoryStream( fs.ReadAllBytes( CameraModelPath ) ) );
+			var meshNames = OpenTP.ModelTransformComposer.GetMeshNames( model.Meshes );
+			var localTransforms = OpenTP.ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
+			var inheritParentBasis = OpenTP.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
 			var meshParentIndices = model.Meshes.Select( mesh => mesh.ParentIndex ).ToArray();
-			var worldTransforms = OpenTPW.ModelTransformComposer.ComposeMeshTransforms( localTransforms, meshParentIndices, inheritParentBasis, meshes: model.Meshes );
+			var worldTransforms = OpenTP.ModelTransformComposer.ComposeMeshTransforms( localTransforms, meshParentIndices, inheritParentBasis, meshes: model.Meshes );
 
 			var room = FindMeshPosition( meshNames, worldTransforms, "Room", fallbackRoom );
 			var leftDoor = FindMeshPosition( meshNames, worldTransforms, "lobbyleftdoor", fallbackDoor );
@@ -291,7 +291,7 @@ public partial class CameraIntro : Node
 	}
 
 	private static (Vector3 center, Vector3 end) ReadCameraBounds(
-		OpenTPW.BaseFileSystem fs,
+		OpenTP.BaseFileSystem fs,
 		Vector3 fallbackCenter,
 		Vector3 fallbackEnd )
 	{
@@ -301,7 +301,7 @@ public partial class CameraIntro : Node
 
 		try
 		{
-			var hmp = new OpenTPW.HmpFile( new System.IO.MemoryStream( fs.ReadAllBytes( hmpPath ) ) );
+			var hmp = new OpenTP.HmpFile( new System.IO.MemoryStream( fs.ReadAllBytes( hmpPath ) ) );
 			var center = ToGodot( new System.Numerics.Vector3(
 				( hmp.BoundsMin.X + hmp.BoundsMax.X ) * 0.5f,
 				( hmp.BoundsMin.Y + hmp.BoundsMax.Y ) * 0.5f,

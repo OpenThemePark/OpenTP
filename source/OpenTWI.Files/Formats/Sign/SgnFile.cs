@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace OpenTWI.Files
+namespace OpenTP.Files
 {
     /// <summary>
     /// Represents an SGN (Sign Definition) file that stores font info for interactive signs.

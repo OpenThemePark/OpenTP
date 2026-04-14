@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 public static class Screen
 {

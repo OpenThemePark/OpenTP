@@ -50,7 +50,7 @@ public partial class LevelLoader
 	}
 
 	private static System.Numerics.Quaternion?[] BuildTransformRotationMap(
-		OpenTPW.ModelFile.CompactTransformPlaybackData playback, float timeTicks, int meshCount )
+		OpenTP.ModelFile.CompactTransformPlaybackData playback, float timeTicks, int meshCount )
 	{
 		var rotations = new System.Numerics.Quaternion?[meshCount];
 		foreach ( var track in playback.Tracks )
@@ -68,7 +68,7 @@ public partial class LevelLoader
 		return rotations;
 	}
 
-	private static float GetTransformPlaybackDurationTicks( OpenTPW.ModelFile.CompactTransformPlaybackData playback )
+	private static float GetTransformPlaybackDurationTicks( OpenTP.ModelFile.CompactTransformPlaybackData playback )
 	{
 		float maxTick = 0f;
 		foreach ( var track in playback.Tracks )
@@ -86,7 +86,7 @@ public partial class LevelLoader
 		return System.Math.Max( 1f, maxTick );
 	}
 
-	private static System.Numerics.Quaternion? SampleRotationTrack( OpenTPW.ModelFile.CompactTransformTrack track, float timeTicks )
+	private static System.Numerics.Quaternion? SampleRotationTrack( OpenTP.ModelFile.CompactTransformTrack track, float timeTicks )
 	{
 		if ( track.RotationKeyframes.Length == 0 )
 			return null;
@@ -116,11 +116,11 @@ public partial class LevelLoader
 		IReadOnlyList<int> parentIndices,
 		IReadOnlyList<bool>? inheritParentBasis = null,
 		System.Numerics.Quaternion?[]? localRotations = null,
-		IReadOnlyList<OpenTPW.ModelFile.Mesh>? meshes = null )
-		=> OpenTPW.ModelTransformComposer.ComposeMeshTransforms( localTransforms, parentIndices, inheritParentBasis, localRotations, meshes );
+		IReadOnlyList<OpenTP.ModelFile.Mesh>? meshes = null )
+		=> OpenTP.ModelTransformComposer.ComposeMeshTransforms( localTransforms, parentIndices, inheritParentBasis, localRotations, meshes );
 
-	private static System.Numerics.Matrix4x4[] NormalizeModelLocalTransforms( IReadOnlyList<OpenTPW.ModelFile.Mesh> meshes )
-		=> OpenTPW.ModelTransformComposer.NormalizeLocalTransforms( meshes );
+	private static System.Numerics.Matrix4x4[] NormalizeModelLocalTransforms( IReadOnlyList<OpenTP.ModelFile.Mesh> meshes )
+		=> OpenTP.ModelTransformComposer.NormalizeLocalTransforms( meshes );
 
 	private static Vector3 TransformModelPoint( System.Numerics.Vector3 point, System.Numerics.Matrix4x4 transform )
 	{

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// Parser for cat_*BANK.map files — maps a sound category to SDT archive paths.

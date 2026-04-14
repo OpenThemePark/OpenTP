@@ -1,6 +1,6 @@
 ﻿using ICSharpCode.SharpZipLib.Zip.Compression.Streams;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public record struct TextureData( int Width, int Height, byte[] Data );
 

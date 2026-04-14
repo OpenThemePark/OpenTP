@@ -821,14 +821,14 @@ public partial class LevelLoader
 				if ( !_fs.FileExists( modelPath ) )
 					continue;
 
-				var model = new OpenTPW.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( modelPath ) ) );
-				var localTransforms = OpenTPW.ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
+				var model = new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( modelPath ) ) );
+				var localTransforms = OpenTP.ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
 				var parentIndices = new int[model.Meshes.Count];
 				for ( int i = 0; i < model.Meshes.Count; i++ )
 					parentIndices[i] = model.Meshes[i].ParentIndex;
 
-				var inheritParentBasis = OpenTPW.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
-				var worldTransforms = OpenTPW.ModelTransformComposer.ComposeMeshTransforms(
+				var inheritParentBasis = OpenTP.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
+				var worldTransforms = OpenTP.ModelTransformComposer.ComposeMeshTransforms(
 					localTransforms,
 					parentIndices,
 					inheritParentBasis,

@@ -8,8 +8,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using AColor = Avalonia.Media.Color;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {
@@ -35,7 +36,7 @@ public partial class MainWindow
 
 			var layout = new DockPanel
 			{
-				Background = new SolidColorBrush( Color.Parse( "#101010" ) ),
+				Background = new SolidColorBrush( AColor.Parse( "#101010" ) ),
 			};
 
 			var header = new StackPanel
@@ -150,7 +151,7 @@ public partial class MainWindow
 
 			var layout = new DockPanel
 			{
-				Background = new SolidColorBrush( Color.Parse( "#101010" ) ),
+				Background = new SolidColorBrush( AColor.Parse( "#101010" ) ),
 			};
 
 			var header = new StackPanel
@@ -198,8 +199,8 @@ public partial class MainWindow
 				Foreground = Brushes.Gray,
 				TextWrapping = TextWrapping.Wrap,
 			} );
-			side.Children.Add( BuildMiniLegendSwatch( "alpha / every fourth byte often acts like image alpha/control", Color.FromRgb( 180, 180, 180 ) ) );
-			side.Children.Add( BuildMiniLegendSwatch( "visible color channels are shown literally as RGB", Color.FromRgb( 95, 186, 0 ) ) );
+			side.Children.Add( BuildMiniLegendSwatch( "alpha / every fourth byte often acts like image alpha/control", AColor.FromRgb( 180, 180, 180 ) ) );
+			side.Children.Add( BuildMiniLegendSwatch( "visible color channels are shown literally as RGB", AColor.FromRgb( 95, 186, 0 ) ) );
 			DockPanel.SetDock( side, Dock.Right );
 			layout.Children.Add( side );
 
@@ -364,7 +365,7 @@ public partial class MainWindow
 			: null;
 	}
 
-	private static StackPanel BuildLegendPanel( IEnumerable<(string Label, Color Color)> entries, Dictionary<byte, int> counts )
+	private static StackPanel BuildLegendPanel( IEnumerable<(string Label, AColor Color)> entries, Dictionary<byte, int> counts )
 	{
 		var panel = new StackPanel
 		{
@@ -396,7 +397,7 @@ public partial class MainWindow
 		return panel;
 	}
 
-	private static Control BuildMiniLegendSwatch( string label, Color color )
+	private static Control BuildMiniLegendSwatch( string label, AColor color )
 	{
 		var panel = new StackPanel
 		{
@@ -408,7 +409,7 @@ public partial class MainWindow
 			Width = 18,
 			Height = 18,
 			Background = new SolidColorBrush( color ),
-			BorderBrush = new SolidColorBrush( Color.Parse( "#333333" ) ),
+			BorderBrush = new SolidColorBrush( AColor.Parse( "#333333" ) ),
 			BorderThickness = new Thickness( 1 ),
 		} );
 		panel.Children.Add( new TextBlock
@@ -445,18 +446,18 @@ public partial class MainWindow
 			.ToArray();
 	}
 
-	private static Color MapTileColor( byte value )
+	private static AColor MapTileColor( byte value )
 	{
 		return value switch
 		{
-			0x00 => Color.Parse( "#47683D" ),
-			0x01 => Color.Parse( "#8A7464" ),
-			0x03 => Color.Parse( "#3D7FD6" ),
-			0x08 => Color.Parse( "#F2C14E" ),
-			0x10 => Color.Parse( "#245BBD" ),
-			0x11 => Color.Parse( "#2F2F34" ),
-			>= 0x90 and <= 0x95 => Color.Parse( "#C6A15B" ),
-			_ => Color.FromRgb( value, value, value ),
+			0x00 => AColor.Parse( "#47683D" ),
+			0x01 => AColor.Parse( "#8A7464" ),
+			0x03 => AColor.Parse( "#3D7FD6" ),
+			0x08 => AColor.Parse( "#F2C14E" ),
+			0x10 => AColor.Parse( "#245BBD" ),
+			0x11 => AColor.Parse( "#2F2F34" ),
+			>= 0x90 and <= 0x95 => AColor.Parse( "#C6A15B" ),
+			_ => AColor.FromRgb( value, value, value ),
 		};
 	}
 
@@ -498,13 +499,13 @@ internal enum ByteGridPreviewOrientation
 internal sealed class ByteGridPreviewControl : Control
 {
 	private readonly byte[] _values;
-	private readonly Func<byte, Color> _colorForValue;
+	private readonly Func<byte, AColor> _colorForValue;
 	private int _cellSize = 8;
 	private ParkRect _crop;
 	private ByteGridPreviewOrientation _orientation = ByteGridPreviewOrientation.BottomLeft;
 	private (int X, int Y)? _hoveredTile;
 
-	public ByteGridPreviewControl( byte[] values, int gridWidth, int gridHeight, Func<byte, Color> colorForValue )
+	public ByteGridPreviewControl( byte[] values, int gridWidth, int gridHeight, Func<byte, AColor> colorForValue )
 	{
 		_values = values;
 		GridWidth = gridWidth;
@@ -566,10 +567,10 @@ internal sealed class ByteGridPreviewControl : Control
 			var brush = new SolidColorBrush( _colorForValue( _values[index] ) );
 			context.FillRectangle( brush, new Rect( screenX * CellSize, screenY * CellSize, CellSize, CellSize ) );
 		}
-		var border = new Pen( new SolidColorBrush( Color.Parse( "#333333" ) ), 1 );
+		var border = new Pen( new SolidColorBrush( AColor.Parse( "#333333" ) ), 1 );
 		context.DrawRectangle( null, border, new Rect( 0, 0, displayWidth * CellSize, displayHeight * CellSize ) );
 
-		var gridLine = new Pen( new SolidColorBrush( Color.FromArgb( 80, 0, 0, 0 ) ), 1 );
+		var gridLine = new Pen( new SolidColorBrush( AColor.FromArgb( 80, 0, 0, 0 ) ), 1 );
 		for ( int x = 1; x < displayWidth; x++ )
 			context.DrawLine( gridLine, new Point( x * CellSize, 0 ), new Point( x * CellSize, displayHeight * CellSize ) );
 		for ( int y = 1; y < displayHeight; y++ )
@@ -578,7 +579,7 @@ internal sealed class ByteGridPreviewControl : Control
 		if ( _hoveredTile is { } tile )
 		{
 			(int screenX, int screenY) = TileToDisplay( tile.X, tile.Y );
-			var hoverBorder = new Pen( new SolidColorBrush( Color.Parse( "#F8E16C" ) ), 2 );
+			var hoverBorder = new Pen( new SolidColorBrush( AColor.Parse( "#F8E16C" ) ), 2 );
 			context.DrawRectangle( null, hoverBorder, new Rect( screenX * CellSize + 1, screenY * CellSize + 1, CellSize - 2, CellSize - 2 ) );
 		}
 	}
@@ -688,13 +689,13 @@ internal sealed class RgbaGridPreviewControl : Control
 		for ( int x = 0; x < GridWidth; x++ )
 		{
 			int index = SourceOffset + (y * GridWidth + x) * 4;
-			Color color = index + 2 < Source.Length
-				? Color.FromRgb( Source[index], Source[index + 1], Source[index + 2] )
-				: Color.Parse( "#222222" );
+			AColor color = index + 2 < Source.Length
+				? AColor.FromRgb( Source[index], Source[index + 1], Source[index + 2] )
+				: AColor.Parse( "#222222" );
 			var brush = new SolidColorBrush( color );
 			context.FillRectangle( brush, new Rect( x * CellSize, y * CellSize, CellSize, CellSize ) );
 		}
-		var border = new Pen( new SolidColorBrush( Color.Parse( "#333333" ) ), 1 );
+		var border = new Pen( new SolidColorBrush( AColor.Parse( "#333333" ) ), 1 );
 		context.DrawRectangle( null, border, new Rect( 0, 0, GridWidth * CellSize, GridHeight * CellSize ) );
 	}
 }

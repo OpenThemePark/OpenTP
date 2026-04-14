@@ -3,7 +3,7 @@ using AuroraCompresionStrategy = global::AuroraLib.Compression.CompresionStrateg
 using AuroraRefPack = global::AuroraLib.Compression.Formats.EA.RefPack;
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public readonly record struct WadArchiveWriterEntry(
 	string InternalPath,

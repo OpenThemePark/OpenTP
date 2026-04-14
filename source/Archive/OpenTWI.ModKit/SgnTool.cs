@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using OpenTWI.Files;
+using OpenTP.Files;
 
 namespace OpenTWI.ModKit
 {

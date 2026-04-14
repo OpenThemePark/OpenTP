@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 /// <summary>
 /// Handles all debug logging functionality.

@@ -5,7 +5,7 @@ using System.Text;
 
 /// <summary>
 /// Loads TPI SAM files into typed data objects using the existing
-/// OpenTPW.SettingsFile / SAMParser infrastructure.
+/// OpenTP.SettingsFile / SAMParser infrastructure.
 ///
 /// Usage:
 ///   var obj  = SamLoader.LoadObject("levels/arabian/rides/carpet/carpet.sam");
@@ -43,7 +43,7 @@ public static class SamLoader
 	public static List<TpiObjectInfo> LoadObjectDirectory( string levelPath,
 		string subDir, string category )
 	{
-		var fs      = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs      = OpenTP.Common.GlobalNamespace.FileSystem;
 		var result  = new List<TpiObjectInfo>();
 		var absDir  = fs.GetAbsolutePath( $"{levelPath}/{subDir}" );
 
@@ -74,7 +74,7 @@ public static class SamLoader
 	public static TpiLevelInfo LoadLevel( string levelVfsPath )
 	{
 		var info = new TpiLevelInfo();
-		var fs   = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs   = OpenTP.Common.GlobalNamespace.FileSystem;
 
 		var globalSam   = ReadSettingsFile( $"{levelVfsPath}/global.sam" );
 		var standardSam = ReadSettingsFile( $"{levelVfsPath}/Standard.sam" );
@@ -97,7 +97,7 @@ public static class SamLoader
 	// SAM → TpiObjectInfo
 	// ─────────────────────────────────────────────────────────────────────────
 
-	private static TpiObjectInfo ParseObject( OpenTPW.SettingsFile sf, string category )
+	private static TpiObjectInfo ParseObject( OpenTP.SettingsFile sf, string category )
 	{
 		var obj = new TpiObjectInfo { Category = category };
 
@@ -190,7 +190,7 @@ public static class SamLoader
 		return obj;
 	}
 
-	private static TpiWeatherModifier ParseWeather( OpenTPW.SettingsFile sf ) => new()
+	private static TpiWeatherModifier ParseWeather( OpenTP.SettingsFile sf ) => new()
 	{
 		RainPercentage     = IntDef( sf, "WeatherModifier.RainPercentage",     100 ),
 		SnowPercentage     = IntDef( sf, "WeatherModifier.SnowPercentage",     100 ),
@@ -200,7 +200,7 @@ public static class SamLoader
 		ClosedDuringSnow   = Bool( sf, "WeatherModifier.ClosedDuringSnow" ),
 	};
 
-	private static TpiUsageInfo ParseUsage( OpenTPW.SettingsFile sf ) => new()
+	private static TpiUsageInfo ParseUsage( OpenTP.SettingsFile sf ) => new()
 	{
 		InitPricePerUse   = Int( sf, "UsageInfo.InitPricePerUse" ),
 		InitCostOfGoods   = Int( sf, "UsageInfo.InitCostOfGoods" ),
@@ -240,7 +240,7 @@ public static class SamLoader
 		RipOffOK          = Int( sf, "UsageInfo.RipOffOK" ),
 	};
 
-	private static TpiUpgradeLevel[] ParseUpgrades( OpenTPW.SettingsFile sf )
+	private static TpiUpgradeLevel[] ParseUpgrades( OpenTP.SettingsFile sf )
 	{
 		var levels = new List<TpiUpgradeLevel>();
 		for ( int i = 0; ; i++ )
@@ -265,7 +265,7 @@ public static class SamLoader
 		return levels.ToArray();
 	}
 
-	private static TpiBumperInfo ParseBumper( OpenTPW.SettingsFile sf ) => new()
+	private static TpiBumperInfo ParseBumper( OpenTP.SettingsFile sf ) => new()
 	{
 		WhichTrackType = Int( sf, "Bumper.WhichTrackType" ),
 		BumperType     = Int( sf, "Bumper.BumperType" ),
@@ -279,7 +279,7 @@ public static class SamLoader
 		WestYAdjust    = Int( sf, "Bumper.WestYAdjust" ),
 	};
 
-	private static TpiObstacleData ParseObstacle( OpenTPW.SettingsFile sf ) => new()
+	private static TpiObstacleData ParseObstacle( OpenTP.SettingsFile sf ) => new()
 	{
 		ShapeOffsetX   = Int( sf, "Obstacle.ShapeOffsetX" ),
 		ShapeOffsetY   = Int( sf, "Obstacle.ShapeOffsetY" ),
@@ -288,7 +288,7 @@ public static class SamLoader
 		DeleteAfterUse = Bool( sf, "Obstacle.DeleteAfterUse" ),
 	};
 
-	private static TpiAddonInfo ParseAddon( OpenTPW.SettingsFile sf ) => new()
+	private static TpiAddonInfo ParseAddon( OpenTP.SettingsFile sf ) => new()
 	{
 		UpgradesId      = Int( sf, "AddOn.UpgradesId" ),
 		UpgradesAnyRide = Bool( sf, "AddOn.UpgradesAnyRide" ),
@@ -300,7 +300,7 @@ public static class SamLoader
 	// SAM → TpiLevelInfo
 	// ─────────────────────────────────────────────────────────────────────────
 
-	private static void ParseGlobal( OpenTPW.SettingsFile sf, TpiLevelInfo info )
+	private static void ParseGlobal( OpenTP.SettingsFile sf, TpiLevelInfo info )
 	{
 		info.CanEarnTickets    = Bool( sf, "Tickets.CanEarnTicketsInTheme" );
 		info.CanSpendTickets   = Bool( sf, "Tickets.CanSpendTicketsInTheme" );
@@ -308,7 +308,7 @@ public static class SamLoader
 		info.GateObjectId      = Int( sf, "ParkName.GateObjectId" );
 	}
 
-	private static void ParseStandard( OpenTPW.SettingsFile sf, TpiLevelInfo info )
+	private static void ParseStandard( OpenTP.SettingsFile sf, TpiLevelInfo info )
 	{
 		info.HeightfieldXStart = Int( sf, "MapInfo.HeightfieldXStart" );
 		info.HeightfieldYStart = Int( sf, "MapInfo.HeightfieldYStart" );
@@ -431,7 +431,7 @@ public static class SamLoader
 	// SAM → TpiMissionInfo
 	// ─────────────────────────────────────────────────────────────────────────
 
-	private static TpiMissionInfo ParseMission( OpenTPW.SettingsFile sf )
+	private static TpiMissionInfo ParseMission( OpenTP.SettingsFile sf )
 	{
 		var m = new TpiMissionInfo
 		{
@@ -498,21 +498,21 @@ public static class SamLoader
 	// Helpers
 	// ─────────────────────────────────────────────────────────────────────────
 
-	private static OpenTPW.SettingsFile? ReadSettingsFile( string vfsPath )
+	private static OpenTP.SettingsFile? ReadSettingsFile( string vfsPath )
 	{
-		var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
 		if ( !fs.FileExists( vfsPath ) ) return null;
 		try
 		{
 			var stream = fs.OpenRead( vfsPath );
-			return new OpenTPW.SettingsFile( stream );
+			return new OpenTP.SettingsFile( stream );
 		}
 		catch { return null; }
 	}
 
 	private static string? ReadRawText( string vfsPath )
 	{
-		var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
 		if ( !fs.FileExists( vfsPath ) ) return null;
 		try { return fs.ReadAllText( vfsPath ); }
 		catch { return null; }
@@ -544,28 +544,28 @@ public static class SamLoader
 		return interior; // starts with "---\n...\n---" — ParseShape handles the delimiters
 	}
 
-	private static string Str( OpenTPW.SettingsFile sf, string key )
+	private static string Str( OpenTP.SettingsFile sf, string key )
 		=> sf[key] ?? "";
 
-	private static int Int( OpenTPW.SettingsFile sf, string key )
+	private static int Int( OpenTP.SettingsFile sf, string key )
 	{
 		var v = sf[key];
 		return v != null && int.TryParse( v, out int n ) ? n : 0;
 	}
 
-	private static uint UInt( OpenTPW.SettingsFile sf, string key )
+	private static uint UInt( OpenTP.SettingsFile sf, string key )
 	{
 		var v = sf[key];
 		return v != null && uint.TryParse( v, out uint n ) ? n : 0u;
 	}
 
-	private static int IntDef( OpenTPW.SettingsFile sf, string key, int defaultValue )
+	private static int IntDef( OpenTP.SettingsFile sf, string key, int defaultValue )
 	{
 		var v = sf[key];
 		return v != null && int.TryParse( v, out int n ) ? n : defaultValue;
 	}
 
-	private static float Float( OpenTPW.SettingsFile sf, string key )
+	private static float Float( OpenTP.SettingsFile sf, string key )
 	{
 		var v = sf[key];
 		return v != null && float.TryParse( v,
@@ -573,10 +573,10 @@ public static class SamLoader
 			System.Globalization.CultureInfo.InvariantCulture, out float f ) ? f : 0f;
 	}
 
-	private static bool Bool( OpenTPW.SettingsFile sf, string key )
+	private static bool Bool( OpenTP.SettingsFile sf, string key )
 		=> Int( sf, key ) != 0;
 
 	/// <summary>Returns true if the key exists in the settings file.</summary>
-	private static bool Has( OpenTPW.SettingsFile sf, string key )
+	private static bool Has( OpenTP.SettingsFile sf, string key )
 		=> sf[key] != null;
 }

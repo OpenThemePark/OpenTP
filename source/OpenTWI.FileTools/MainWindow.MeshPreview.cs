@@ -9,9 +9,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
-using OpenTPW;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {

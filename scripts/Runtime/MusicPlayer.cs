@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using OpenTPW;
+using OpenTP;
 
 /// <summary>
 /// Loads and plays music tracks from a level's musichd.sdt file.
@@ -83,7 +83,7 @@ public partial class MusicPlayer : Node
 		try
 		{
 			var musicPath = $"levels/{levelName}/Music/musichd.sdt";
-			var fs = (BaseFileSystem)OpenTPW.Common.GlobalNamespace.FileSystem;
+			var fs = (BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 			
 			if (!fs.FileExists(musicPath))
 			{

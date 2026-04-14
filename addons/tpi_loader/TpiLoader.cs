@@ -1,29 +1,29 @@
 using Godot;
 
-// Explicit aliases — Godot, System.Numerics, and OpenTPW all define Vector2/Vector3
+// Explicit aliases — Godot, System.Numerics, and OpenTP all define Vector2/Vector3
 using GVec2 = Godot.Vector2;
 using GVec3 = Godot.Vector3;
-using TPVec2 = OpenTPW.Vector2;
-using TPVec3 = OpenTPW.Vector3;
+using TPVec2 = OpenTP.Vector2;
+using TPVec3 = OpenTP.Vector3;
 
 /// <summary>
-/// Static helpers that bridge the OpenTPW/OpenTWI file parsers to Godot types.
+/// Static helpers that bridge the OpenTP/OpenTWI file parsers to Godot types.
 /// Call TpiLoader.Init() before any other method.
 /// </summary>
 public static class TpiLoader
 {
-	private static OpenTPW.BaseFileSystem? _fs;
+	private static OpenTP.BaseFileSystem? _fs;
 
 	/// <summary>Mount the game data directory (contains .wad files and loose assets).</summary>
 	public static void Init( string dataPath )
 	{
 		// Logger must be set before any parser is called — parsers call Log.Info() etc.
-		OpenTPW.Common.GlobalNamespace.Log = new OpenTPW.Logger();
-		OpenTPW.Logger.OnLog = ( _, msg ) => GD.Print( $"[Parser] {msg}" );
+		OpenTP.Common.GlobalNamespace.Log = new OpenTP.Logger();
+		OpenTP.Logger.OnLog = ( _, msg ) => GD.Print( $"[Parser] {msg}" );
 
-		_fs = new OpenTPW.BaseFileSystem( dataPath );
-		_fs.RegisterArchiveHandler<OpenTPW.WadArchive>( ".wad" );
-		OpenTPW.Common.GlobalNamespace.FileSystem = _fs;
+		_fs = new OpenTP.BaseFileSystem( dataPath );
+		_fs.RegisterArchiveHandler<OpenTP.WadArchive>( ".wad" );
+		OpenTP.Common.GlobalNamespace.FileSystem = _fs;
 		GD.Print( $"[TpiLoader] Mounted: {dataPath}" );
 		var fullDataPath = System.IO.Path.GetFullPath( dataPath );
 		foreach ( var root in _fs.MountedRoots )
@@ -36,7 +36,7 @@ public static class TpiLoader
 	}
 
 	/// <summary>Load a WAD-hosted or loose texture as an ImageTexture.
-	/// Supports .wct (OpenTPW custom wavelet format) and .fsh/.wct SHPI containers.</summary>
+	/// Supports .wct (OpenTP custom wavelet format) and .fsh/.wct SHPI containers.</summary>
 	public static ImageTexture? LoadTexture( string path )
 	{
 		if ( _fs == null ) { GD.PrintErr( "[TpiLoader] Not initialised" ); return null; }
@@ -59,18 +59,18 @@ public static class TpiLoader
 				return ImageTexture.CreateFromImage( tga );
 			}
 
-			OpenTPW.TextureData data;
+			OpenTP.TextureData data;
 
 			// Detect SHPI container (EA .fsh format) vs the custom Bullfrog .wct wavelet format
 			if ( bytes.Length >= 4 &&
 				 bytes[0] == (byte)'S' && bytes[1] == (byte)'H' &&
 				 bytes[2] == (byte)'P' && bytes[3] == (byte)'I' )
 			{
-				data = new OpenTPW.ShpiFile( bytes ).Data;
+				data = new OpenTP.ShpiFile( bytes ).Data;
 			}
 			else
 			{
-				data = new OpenTPW.TextureFile( new System.IO.MemoryStream( bytes ) ).Data;
+				data = new OpenTP.TextureFile( new System.IO.MemoryStream( bytes ) ).Data;
 			}
 
 			var img = Image.CreateFromData( data.Width, data.Height, false, Image.Format.Rgba8, data.Data );
@@ -115,7 +115,7 @@ public static class TpiLoader
 		try
 		{
 			var bytes = _fs.ReadAllBytes( path );
-			var tpc = new OpenTPW.TPCFile( new System.IO.MemoryStream( bytes ) );
+			var tpc = new OpenTP.TPCFile( new System.IO.MemoryStream( bytes ) );
 			var rgba = tpc.DecodeFrame( frameIndex );
 			var frame = tpc.Frames[frameIndex];
 			var img = Image.CreateFromData( frame.Width, frame.Height, false, Image.Format.Rgba8, rgba );
@@ -133,7 +133,7 @@ public static class TpiLoader
 	{
 		try
 		{
-			return BuildMesh( new OpenTPW.ModelFile( absolutePath ) );
+			return BuildMesh( new OpenTP.ModelFile( absolutePath ) );
 		}
 		catch ( System.Exception ex )
 		{
@@ -149,7 +149,7 @@ public static class TpiLoader
 		try
 		{
 			var bytes = _fs.ReadAllBytes( path );
-			return BuildMesh( new OpenTPW.ModelFile( new System.IO.MemoryStream( bytes ) ) );
+			return BuildMesh( new OpenTP.ModelFile( new System.IO.MemoryStream( bytes ) ) );
 		}
 		catch ( System.Exception ex )
 		{
@@ -158,10 +158,10 @@ public static class TpiLoader
 		}
 	}
 
-	private static ArrayMesh BuildMesh( OpenTPW.ModelFile model )
+	private static ArrayMesh BuildMesh( OpenTP.ModelFile model )
 	{
 		var combined = new ArrayMesh();
-		foreach ( OpenTPW.ModelFile.Mesh mesh in model.Meshes )
+		foreach ( OpenTP.ModelFile.Mesh mesh in model.Meshes )
 		{
 			var arrays = new Godot.Collections.Array();
 			arrays.Resize( (int)Godot.Mesh.ArrayType.Max );

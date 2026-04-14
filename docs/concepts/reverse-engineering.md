@@ -17,7 +17,7 @@ related:
 
 ## Overview
 
-OpenTPI uses reverse engineering as a support tool, not as the only source of truth. Canonical implementation claims should come from code, assets, and decompilation evidence together. When certainty is low, pages should explicitly say so.
+OpenTP uses reverse engineering as a support tool, not as the only source of truth. Canonical implementation claims should come from code, assets, and decompilation evidence together. When certainty is low, pages should explicitly say so.
 
 ## Render / Data Flow
 

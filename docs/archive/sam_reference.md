@@ -2,7 +2,7 @@
 
 SAM files are plain-text key-value config files used by Theme Park Inc to define every placeable game object (rides, shops, facilities, features, obstacles, sideshows, upgrades) as well as level-wide settings and mission objectives.
 
-**Parser:** `source/OpenTPW.Files/Formats/String/SAMParser.cs` → `SettingsFile` → `List<SettingsPair>`  
+**Parser:** `source/OpenTP.Files/Formats/String/SAMParser.cs` → `SettingsFile` → `List<SettingsPair>`  
 **Syntax:** `Key.SubKey   Value   # optional inline comment`  
 **Arrays:** `Array[N].Property   Value`  
 **Multiline blocks:** delimited by `---` on their own line (Shape, AfterShape, Hoarding)

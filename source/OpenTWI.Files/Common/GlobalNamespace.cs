@@ -1,6 +1,6 @@
-﻿global using static OpenTPW.Common.GlobalNamespace;
+﻿global using static OpenTP.Common.GlobalNamespace;
 
-namespace OpenTPW.Common;
+namespace OpenTP.Common;
 public static class GlobalNamespace
 {
 	public static Logger Log { get; set; } = null!;

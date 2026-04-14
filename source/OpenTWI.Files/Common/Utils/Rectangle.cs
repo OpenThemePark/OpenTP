@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 public record struct Rectangle( float X, float Y, float Width, float Height )
 {

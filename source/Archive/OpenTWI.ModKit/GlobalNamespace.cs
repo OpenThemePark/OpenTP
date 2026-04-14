@@ -1,6 +1,6 @@
-﻿global using static OpenTPW.Common.GlobalNamespace;
+﻿global using static OpenTP.Common.GlobalNamespace;
 global using static OpenTWI.ModKit.GlobalNamespace;
-global using OpenTPW;
+global using OpenTP;
 
 namespace OpenTWI.ModKit;
 

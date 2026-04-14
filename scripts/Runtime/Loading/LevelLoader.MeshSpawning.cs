@@ -9,7 +9,7 @@ public partial class LevelLoader
 		=> new Vector3( wp.X, wp.Y, -wp.Z );
 
 	private bool SpawnModel(
-		OpenTPW.ModelFile model,
+		OpenTP.ModelFile model,
 		string fileName,
 		Dictionary<string, ImageTexture> texCache,
 		Node3D parent,
@@ -29,9 +29,9 @@ public partial class LevelLoader
 		var bindingMeshIndices = new List<int>();
 		var bindingLocalPositions = new List<System.Numerics.Vector3>();
 		var localMeshTransforms = NormalizeModelLocalTransforms( model.Meshes );
-		var playbackLocalMeshTransforms = OpenTPW.ModelTransformComposer.BuildAnimationLocalTransforms( model.Meshes );
-		var inheritParentBasis = OpenTPW.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
-		var sourceMeshNames = OpenTPW.ModelTransformComposer.GetMeshNames( model.Meshes );
+		var playbackLocalMeshTransforms = OpenTP.ModelTransformComposer.BuildAnimationLocalTransforms( model.Meshes );
+		var inheritParentBasis = OpenTP.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
+		var sourceMeshNames = OpenTP.ModelTransformComposer.GetMeshNames( model.Meshes );
 		var meshParentIndices = model.Meshes.Select( mesh => mesh.ParentIndex ).ToArray();
 		LogModelTransformComposition( fileName, model.Meshes, sourceMeshNames, localMeshTransforms, inheritParentBasis, meshParentIndices );
 		var worldTransforms = ComposeModelMeshTransforms( localMeshTransforms, meshParentIndices, inheritParentBasis, meshes: model.Meshes );
@@ -199,7 +199,7 @@ public partial class LevelLoader
 
 	private static void LogModelTransformComposition(
 		string fileName,
-		IReadOnlyList<OpenTPW.ModelFile.Mesh> meshes,
+		IReadOnlyList<OpenTP.ModelFile.Mesh> meshes,
 		IReadOnlyList<string> meshNames,
 		IReadOnlyList<System.Numerics.Matrix4x4> normalizedLocalTransforms,
 		IReadOnlyList<bool> inheritParentBasis,

@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 public sealed class MP2File : ArchiveFile
 {

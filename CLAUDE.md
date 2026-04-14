@@ -1,4 +1,4 @@
-# OpenTPI Session Notes
+# OpenTP Session Notes
 
 `docs/` is canonical. Use this file for repo-specific routing and working rules, not for long-form technical reference.
 
@@ -13,7 +13,7 @@
 
 ## Active Paths
 
-- Primary runtime: repo-root Godot project (`OpenTPGodot.csproj`).
+- Primary runtime: repo-root Godot project (`OpenTP.csproj`).
 - Shared parser layer: `source/OpenTWI.Files`.
 - Active desktop viewer: `source/OpenTWI.FileTools`.
 - Archived editor experiment: `source/Archive/OpenTWI.ModKit`.
@@ -22,7 +22,7 @@
 
 - `OGData/` is original game data. Treat it as read-only.
 - `extracted/` is generated output. It can be regenerated.
-- Prefer adapting equivalent logic from OpenTPW when the format already exists there.
+- Prefer adapting equivalent logic from OpenTP when the format already exists there.
 
 ## Build
 
@@ -35,9 +35,9 @@ Local SDK path for this environment:
 Use that binary if `dotnet` is not on `PATH`.
 
 ```bash
-dotnet build OpenTPGodot.csproj
-dotnet build source/OpenTWI.sln
-dotnet build source/OpenTWI.FileTools/OpenTWI.FileTools.csproj
+dotnet build OpenTP.csproj
+dotnet build source/OpenTP.sln
+dotnet build source/OpenTWI.FileTools/OpenTP.FileTools.csproj
 ```
 
 ## Documentation Rule

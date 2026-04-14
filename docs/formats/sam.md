@@ -36,7 +36,7 @@ SAM files are plain-text key/value configuration files used throughout Theme Par
 
 ## Loader / Viewer Support
 
-- Parser: `SAMParser` in `OpenTWI.Files`.
+- Parser: `SAMParser` in `OpenTP.Files`.
 - Structured loaders: `SamLoader`, `TpiObjectInfo`, `TpiLevelInfo`, and `TpiMissionInfo`.
 - FileTools currently treats `.sam` as raw text rather than a specialized structured preview.
 

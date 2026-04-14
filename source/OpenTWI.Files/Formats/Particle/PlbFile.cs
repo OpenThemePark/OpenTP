@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// Parser for TPI particle libraries (.plb).

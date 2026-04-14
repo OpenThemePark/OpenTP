@@ -4,7 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class App : Application
 {

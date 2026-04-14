@@ -137,7 +137,7 @@ public static class TerrainTextureGen
 			Buffer.BlockCopy( file, payloadOffset, payload, 0, payloadSize );
 
 			byte[] raw = IsRefPackPayload( payload )
-				? new OpenTPW.Refpack( payload ).Decompress().ToArray()
+				? new OpenTP.Refpack( payload ).Decompress().ToArray()
 				: payload;
 
 			int pixelCount = width * height;

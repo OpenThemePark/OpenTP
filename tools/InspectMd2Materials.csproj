@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="OpenTWI.Files">
-      <HintPath>../source/OpenTWI.Files/bin/Release/net8.0/OpenTWI.Files.dll</HintPath>
+    <Reference Include="OpenTP.Files">
+      <HintPath>../source/OpenTWI.Files/bin/Release/net8.0/OpenTP.Files.dll</HintPath>
     </Reference>
   </ItemGroup>
 

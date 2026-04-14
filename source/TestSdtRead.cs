@@ -1,15 +1,16 @@
 using System;
 using System.IO;
-using OpenTPW;
+using OpenTP;
 
 class Program
 {
     static void Main(string[] args)
     {
+        var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", ".."));
         var levels = new[] { "science", "arabian", "water" };
         foreach (var level in levels)
         {
-            var path = $"/home/bazzite/Documents/repos/OpenTPI/OGData/Data/levels/{level}/Music/MusicHD.sdt";
+            var path = Path.Combine(repoRoot, "OGData", "Data", "levels", level, "Music", "MusicHD.sdt");
             Console.WriteLine($"\n=== {level} ===");
             Console.WriteLine($"File size: {new FileInfo(path).Length:N0}");
             

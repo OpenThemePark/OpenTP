@@ -18,7 +18,7 @@ public partial class WaterPlane : Node3D
 
 	public void Spawn()
 	{
-		var fs = OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
 
 		// Try terrain WAD water texture; fall back to a solid blue colour swatch
 		ImageTexture? tex = null;

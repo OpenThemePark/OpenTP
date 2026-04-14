@@ -56,14 +56,14 @@ public partial class LevelLoader
 		_categoryInstaller.Install( request );
 	}
 
-	private OpenTPW.RseFile? TryLoadRseFile( string rsePath, string wadName )
+	private OpenTP.RseFile? TryLoadRseFile( string rsePath, string wadName )
 	{
 		if ( string.IsNullOrEmpty( rsePath ) || !_fs.FileExists( rsePath ) )
 			return null;
 
 		try
 		{
-			return new OpenTPW.RseFile( new System.IO.MemoryStream( _fs.ReadAllBytes( rsePath ) ) );
+			return new OpenTP.RseFile( new System.IO.MemoryStream( _fs.ReadAllBytes( rsePath ) ) );
 		}
 		catch ( Exception ex )
 		{
@@ -72,14 +72,14 @@ public partial class LevelLoader
 		}
 	}
 
-	private OpenTPW.HmpFile? TryLoadHmpFile( string hmpPath, string wadName )
+	private OpenTP.HmpFile? TryLoadHmpFile( string hmpPath, string wadName )
 	{
 		if ( string.IsNullOrEmpty( hmpPath ) || !_fs.FileExists( hmpPath ) )
 			return null;
 
 		try
 		{
-			return new OpenTPW.HmpFile( new System.IO.MemoryStream( _fs.ReadAllBytes( hmpPath ) ) );
+			return new OpenTP.HmpFile( new System.IO.MemoryStream( _fs.ReadAllBytes( hmpPath ) ) );
 		}
 		catch ( Exception ex )
 		{

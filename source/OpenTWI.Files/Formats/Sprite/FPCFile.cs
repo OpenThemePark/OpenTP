@@ -1,4 +1,4 @@
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// TPI foreground/floor palette sprite (.FPC) — identical binary layout to .TPC.

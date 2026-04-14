@@ -1,7 +1,7 @@
 ﻿using System.Drawing;
 using System.Numerics;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public static class ByteExtension
 {

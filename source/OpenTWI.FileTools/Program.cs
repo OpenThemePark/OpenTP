@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 internal static class Program
 {

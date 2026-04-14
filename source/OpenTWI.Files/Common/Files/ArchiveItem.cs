@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 /// <summary>
 /// An object use as a base for <see cref="ArchiveDirectory"/> and <see cref="ArchiveFile"/>.

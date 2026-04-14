@@ -75,8 +75,8 @@ Required files per level (Godot renderer):
 ## `SAM` file format
 
 SAM files are parsed by:
-- `source/OpenTPW.Files/Public/SettingsFile.cs`
-- `source/OpenTPW.Files/Formats/String/SAMParser.cs`
+- `source/OpenTP.Files/Public/SettingsFile.cs`
+- `source/OpenTP.Files/Formats/String/SAMParser.cs`
 
 The parser is simple:
 - file is read as ASCII text

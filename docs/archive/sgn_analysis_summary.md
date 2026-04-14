@@ -212,7 +212,7 @@ Animation: ansign1 (hidden) → ansign2 (revealed)
 ## 📁 Deliverable Organizations
 
 ```
-OpenTPI/
+OpenTP/
 ├── docs/
 │   ├── sgn_format.md ..................... Format specification
 │   └── sgn_implementation_guide.md ....... Integration roadmap

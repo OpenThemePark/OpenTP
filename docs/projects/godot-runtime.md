@@ -6,7 +6,7 @@ status: active
 audience: both
 last_verified: 2026-04-14
 source_paths:
-  - OpenTPGodot.csproj
+  - OpenTP.csproj
   - scripts/App
   - scripts/Runtime
   - scenes/main.tscn
@@ -19,7 +19,7 @@ related:
 
 ## Purpose
 
-`OpenTPGodot.csproj` is the primary runtime for this repo. It is the preferred place for rendering, level loading, runtime animation, sign work, and gameplay-facing implementation.
+`OpenTP.csproj` is the primary runtime for this repo. It is the preferred place for rendering, level loading, runtime animation, sign work, and gameplay-facing implementation.
 
 ## Responsibilities
 
@@ -28,7 +28,7 @@ related:
 - Bind animations, signs, camera limits, skybox, and UI overlays.
 - Expose stable runtime module contracts so post-load systems do not depend on the full loader type.
 - Route load-time category/WAD installation and post-load interactor binding through dedicated helper services.
-- Consume `OpenTWI.Files` parsers without duplicating format logic.
+- Consume `OpenTP.Files` parsers without duplicating format logic.
 
 ## Entry Points
 
@@ -40,13 +40,13 @@ related:
 
 ## Dependencies
 
-- `source/OpenTWI.Files/OpenTWI.Files.csproj`
+- `source/OpenTWI.Files/OpenTP.Files.csproj`
 - original game data under `OGData/Data` or `OPENTPI_DATA`
 
 ## Build / Test
 
 ```bash
-dotnet build OpenTPGodot.csproj
+dotnet build OpenTP.csproj
 ```
 
 ## Current State

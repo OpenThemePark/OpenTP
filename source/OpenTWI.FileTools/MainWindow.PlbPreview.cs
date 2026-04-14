@@ -2,9 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using OpenTPW;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// TPI sprite animation descriptor (.ESP).

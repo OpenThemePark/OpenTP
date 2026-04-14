@@ -56,7 +56,7 @@ public partial class LevelLoader
 	private static Node AttachCompactAnimationMetadata(
 		Node target,
 		string fileName,
-		OpenTPW.ModelFile.CompactAnimationData anim,
+		OpenTP.ModelFile.CompactAnimationData anim,
 		string status = "discovered",
 		string? error = null,
 		string? baseStem = null )
@@ -90,7 +90,7 @@ public partial class LevelLoader
 	private static Node AttachTextureSwapAnimationMetadata(
 		Node target,
 		string fileName,
-		OpenTPW.ModelFile.UnknownAnimationTiming timing,
+		OpenTP.ModelFile.UnknownAnimationTiming timing,
 		string status,
 		string? error = null,
 		string? baseStem = null )
@@ -115,7 +115,7 @@ public partial class LevelLoader
 
 	private bool TryBindTextureSwapAnimation(
 		MeshInstance3D baseMesh,
-		OpenTPW.ModelFile.UnknownAnimationTiming timing,
+		OpenTP.ModelFile.UnknownAnimationTiming timing,
 		Dictionary<string, ImageTexture> texCache,
 		string mFileName,
 		System.Collections.Generic.HashSet<string>? wadTexNames,
@@ -211,7 +211,7 @@ public partial class LevelLoader
 
 	private bool CreateTextureSwapAnimator(
 		MeshInstance3D baseMesh,
-		OpenTPW.ModelFile.UnknownAnimationTiming timing,
+		OpenTP.ModelFile.UnknownAnimationTiming timing,
 		Dictionary<string, ImageTexture> texCache,
 		string mFileName,
 		string baseName,

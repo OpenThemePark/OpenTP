@@ -23,5 +23,5 @@ For the authoritative coverage matrix, update `docs/reference/supported-formats.
 
 1. Route the extension or magic in `MainWindow.PreviewRouting.cs`.
 2. Add `Show*Preview` logic in `MainWindow.Previews.cs`.
-3. Reuse `OpenTWI.Files` parsers instead of reimplementing format logic.
+3. Reuse `OpenTP.Files` parsers instead of reimplementing format logic.
 4. Update `docs/reference/supported-formats.md` and `docs/projects/filetools.md`.

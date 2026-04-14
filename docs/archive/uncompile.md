@@ -87,13 +87,13 @@ For the terrain/proc-texture path, the working order is:
    Infer data flow from decompiler locals, pointer offsets, globals, and repeated memory accesses. In this setup the dedicated `analyze_data_flow` tool is not exposed, so this step is manual.
 
 6. **Variable inference**  
-   Infer structure roles from field offsets and usage patterns, not from current OpenTPI naming. Example:
+   Infer structure roles from field offsets and usage patterns, not from current OpenTP naming. Example:
    - terrain runtime grid at `terrainObj + 0x6c`
    - proc-texture working object at `procContext + 0x440`
    - height samples at `grid + 0x28`
    - per-cell flags at `grid + 0x2c`
 
-This ordering matters because the original executable is the source of truth; current OpenTPI code is only a comparison aid.
+This ordering matters because the original executable is the source of truth; current OpenTP code is only a comparison aid.
 
 ---
 

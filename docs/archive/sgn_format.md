@@ -290,7 +290,7 @@ Records: 47
 
 ### Current Implementation
 
-In **OpenTPI**, SGN support is **not yet fully implemented**. Current workarounds:
+In **OpenTP**, SGN support is **not yet fully implemented**. Current workarounds:
 
 1. **Placeholder sign textures** (MeshViewControl.cs)
    - Hardcoded exclusion: `{ "sign1", "sign2" }` (skipped in mesh preview)

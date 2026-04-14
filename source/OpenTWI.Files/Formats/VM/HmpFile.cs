@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// HMP (animation Hitmap) — per-frame state lookup table for obstacle/ride M-file parts.

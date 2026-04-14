@@ -25,7 +25,7 @@ public partial class HmpAnimator : Node
 	internal ILevelAnimationService? AnimationService { get; init; }
 
 	/// <summary>HMP data decoded from the .hmp file.</summary>
-	internal OpenTPW.HmpFile? HmpData { get; init; }
+	internal OpenTP.HmpFile? HmpData { get; init; }
 
 	/// <summary>
 	/// List of (metadataNode, hmpPartIndex) pairs — one per M-file that was bound.

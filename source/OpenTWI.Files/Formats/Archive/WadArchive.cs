@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 /*
  * Special thanks to Fatbag: http://wiki.niotso.org/RefPack, 

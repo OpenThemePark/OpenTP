@@ -21,7 +21,7 @@ related:
 |---|---|---|---|---|
 | [index.md](../index.md) | index | active | 2026-04-07 | Canonical docs entrypoint. |
 | [summary/current-state.md](current-state.md) | summary | active | 2026-04-14 | Cross-project implementation snapshot. |
-| [summary/sub-agent-roster.md](sub-agent-roster.md) | summary | active | 2026-04-14 | Reusable delegation roles for recurring OpenTPI work. |
+| [summary/sub-agent-roster.md](sub-agent-roster.md) | summary | active | 2026-04-14 | Reusable delegation roles for recurring OpenTP work. |
 | [summary/page-catalog.md](page-catalog.md) | summary | active | 2026-04-14 | This catalog of maintained and archived pages. |
 | [reference/supported-formats.md](../reference/supported-formats.md) | reference | active | 2026-04-07 | Parser/viewer/runtime support matrix. |
 | [concepts/rendering-order.md](../concepts/rendering-order.md) | concept | active | 2026-04-07 | Render/load order for level objects and visual systems. |

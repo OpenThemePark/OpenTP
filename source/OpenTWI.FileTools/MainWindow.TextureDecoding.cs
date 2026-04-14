@@ -5,9 +5,8 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using OpenTPW;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {

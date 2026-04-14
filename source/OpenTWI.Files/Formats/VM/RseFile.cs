@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// RSE compiled bytecode (RSSEQ) — ride/obstacle script.

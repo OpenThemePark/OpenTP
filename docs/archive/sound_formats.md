@@ -6,7 +6,7 @@ All multi-byte values little-endian. Reference: https://github.com/ufdada/dk2-to
 
 ## SDT — Sound Data Archive
 
-Parser: `SDTArchive.cs` (OpenTPW.Files). FileTools: track list viewer on `.sdt` extension.
+Parser: `SDTArchive.cs` (OpenTP.Files). FileTools: track list viewer on `.sdt` extension.
 
 ```
 [0x00] uint32 file_count
@@ -40,7 +40,7 @@ SDT archives per level:
 ## cat_*BANK.map — Sound Category Bank Map
 
 Magic: first 4 bytes = `01 2C 61 E9` (LE uint32 = `0xE9612C01`).  
-Parser: `SoundCatBankFile.cs` (OpenTPW.Files). FileTools: shown in `.map` viewer when magic matches.
+Parser: `SoundCatBankFile.cs` (OpenTP.Files). FileTools: shown in `.map` viewer when magic matches.
 
 Maps a sound category to the SDT archive path. One entry per file (TPI uses one bank per cat_*.map).
 
@@ -75,7 +75,7 @@ A single `cat_*BANK.map` may reference multiple SDT archives (count > 1). Exampl
 ## cat_*SFX.map — Sound Category SFX Map
 
 Magic: first 4 bytes = `00 2C 61 E9` (LE uint32 = `0xE9612C00`).  
-Parser: `SoundCatSfxFile.cs` (OpenTPW.Files). FileTools: shown in `.map` viewer when magic matches.
+Parser: `SoundCatSfxFile.cs` (OpenTP.Files). FileTools: shown in `.map` viewer when magic matches.
 
 Maps sound effect indices to SDT entries with spatial audio parameters.
 
@@ -113,7 +113,7 @@ The EEntry `sound_index` values map directly into the associated SDT archive's e
 ## MBToUni.dat / UniToMB.dat — Multibyte ↔ Unicode Tables
 
 Magic: `BFMU` (bytes `42 46 4D 55`). Located at `OGData/Data/Language/{lang}/`.  
-Parser: `BFMUReader.cs` (OpenTPW.Files). FileTools: shown for `.dat` files with BFMU magic.
+Parser: `BFMUReader.cs` (OpenTP.Files). FileTools: shown for `.dat` files with BFMU magic.
 
 ```
 [0x00] char[4] magic = "BFMU"

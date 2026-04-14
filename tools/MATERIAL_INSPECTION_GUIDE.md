@@ -2,7 +2,7 @@
 
 ## Summary
 
-**File:** `/home/bazzite/Documents/repos/OpenTPI/extracted/Data/levels/science/rides/tvsim/tvsim.MD2`
+**File:** `<repo-root>/extracted/Data/levels/science/rides/tvsim/tvsim.MD2`
 
 **Total Meshes:** 19  
 **Total Materials:** ~78 (spread across meshes)
@@ -68,7 +68,7 @@ The standalone `InspectMd2Materials` helper has been removed from the repo. This
 1. **Material names** are derived from frame names in the texture table, NOT a hardcoded mapping
 2. **StartIndex / EndIndex** are vertex indices within each mesh (not global)
 3. **Material count** can be large (e.g., mesh "base" has 16 materials)
-4. The original inspection used the shared `OpenTWI.Files` MD2 parser
+4. The original inspection used the shared `OpenTP.Files` MD2 parser
 5. To understand what texture each material references, cross-check with the WAD texture loader
 
 ## Next Steps

@@ -9,7 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {

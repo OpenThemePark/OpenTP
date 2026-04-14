@@ -1,4 +1,4 @@
-﻿namespace OpenTPW.Files;
+﻿namespace OpenTP.Files;
 
 public sealed class ModelFile : BaseFormat
 {

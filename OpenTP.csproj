@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <!-- Parser libraries — Veldrid native assets excluded to avoid SDL2 conflicts with Godot -->
-    <ProjectReference Include="source/OpenTWI.Files/OpenTWI.Files.csproj">
+    <ProjectReference Include="source/OpenTWI.Files/OpenTP.Files.csproj">
       <ExcludeAssets>native</ExcludeAssets>
     </ProjectReference>
   </ItemGroup>

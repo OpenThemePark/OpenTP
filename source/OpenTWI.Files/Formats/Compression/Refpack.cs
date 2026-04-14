@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public sealed partial class Refpack
 {

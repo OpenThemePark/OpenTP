@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public record struct SettingsPair( string Key, string Value );
 

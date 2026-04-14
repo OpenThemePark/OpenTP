@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public struct Vector3 : IEquatable<Vector3>
 {

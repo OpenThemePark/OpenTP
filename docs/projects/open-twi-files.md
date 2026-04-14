@@ -1,5 +1,5 @@
 ---
-title: OpenTWI.Files
+title: OpenTP.Files
 summary: Overview of the parser library that acts as the shared format layer for runtime and tooling.
 kind: project
 status: active
@@ -7,17 +7,17 @@ audience: both
 last_verified: 2026-04-07
 source_paths:
   - source/OpenTWI.Files
-  - source/OpenTWI.Files/OpenTWI.Files.csproj
+  - source/OpenTWI.Files/OpenTP.Files.csproj
 related:
   - ../reference/supported-formats.md
   - ../formats/render-assets.md
 ---
 
-# OpenTWI.Files
+# OpenTP.Files
 
 ## Purpose
 
-`OpenTWI.Files` is the shared parser library for archive, texture, model, sound, save, sign, and settings formats. Runtime and tooling should use it as the main source of binary/text format knowledge.
+`OpenTP.Files` is the shared parser library for archive, texture, model, sound, save, sign, and settings formats. Runtime and tooling should use it as the main source of binary/text format knowledge.
 
 ## Responsibilities
 
@@ -33,13 +33,13 @@ related:
 
 ## Dependencies
 
-- Used by `OpenTPGodot.csproj`
-- Used by `source/OpenTWI.FileTools/OpenTWI.FileTools.csproj`
+- Used by `OpenTP.csproj`
+- Used by `source/OpenTWI.FileTools/OpenTP.FileTools.csproj`
 
 ## Build / Test
 
 ```bash
-dotnet build source/OpenTWI.Files/OpenTWI.Files.csproj
+dotnet build source/OpenTWI.Files/OpenTP.Files.csproj
 ```
 
 ## Current State

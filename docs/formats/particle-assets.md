@@ -76,7 +76,7 @@ Verified auxiliary record layout for `104`-byte entries:
 
 ## Implemented
 
-- Fixed-record `.plb` parser in `OpenTWI.Files`
+- Fixed-record `.plb` parser in `OpenTP.Files`
 - Auxiliary table parsing
 - ARGB ramp decoding for primary particle entries
 - FileTools text preview for `.plb`

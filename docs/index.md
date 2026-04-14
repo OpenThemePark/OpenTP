@@ -1,5 +1,5 @@
 ---
-title: OpenTPI Documentation Index
+title: OpenTP Documentation Index
 summary: Canonical entrypoint for project, format, concept, and tooling documentation.
 kind: index
 status: active
@@ -8,22 +8,22 @@ last_verified: 2026-04-07
 source_paths:
   - README.md
   - CLAUDE.md
-  - OpenTPGodot.csproj
-  - source/OpenTWI.sln
+  - OpenTP.csproj
+  - source/OpenTP.sln
 related:
   - summary/current-state.md
   - summary/page-catalog.md
   - reference/supported-formats.md
 ---
 
-# OpenTPI Documentation Index
+# OpenTP Documentation Index
 
 `docs/` is the canonical source of truth for both developers and AI agents. Historical writeups live under [archive](archive/README.md); stable knowledge lives in the pages below.
 
 ## Start Here
 
 - [Current state](summary/current-state.md) for a cross-project status snapshot.
-- [Sub-agent roster](summary/sub-agent-roster.md) for recurring OpenTPI delegation roles.
+- [Sub-agent roster](summary/sub-agent-roster.md) for recurring OpenTP delegation roles.
 - [Page catalog](summary/page-catalog.md) for one-line summaries of every maintained page.
 - [Supported formats](reference/supported-formats.md) for parser/viewer/runtime support status.
 
@@ -47,7 +47,7 @@ related:
 ## Projects
 
 - [Godot runtime](projects/godot-runtime.md)
-- [OpenTWI.Files](projects/open-twi-files.md)
+- [OpenTP.Files](projects/open-twi-files.md)
 - [FileTools](projects/filetools.md)
 
 ## Templates and History

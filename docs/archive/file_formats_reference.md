@@ -6,7 +6,7 @@ Detailed binary specs for formats referenced in `CLAUDE.md`. All multi-byte valu
 
 ## TPC / FPC Frame Format
 
-Used for peep sprites (TPC) and floor/foreground sprites (FPC). Parsers: `TPCFile.cs`, `FPCFile.cs` (OpenTWI.Files).
+Used for peep sprites (TPC) and floor/foreground sprites (FPC). Parsers: `TPCFile.cs`, `FPCFile.cs` (OpenTP.Files).
 
 ```
 [0x00] uint16 cols          — sprite grid columns

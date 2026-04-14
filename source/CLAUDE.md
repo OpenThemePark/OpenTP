@@ -17,13 +17,13 @@
 ## Build
 
 ```bash
-dotnet build source/OpenTWI.sln
-dotnet build source/OpenTWI.Files/OpenTWI.Files.csproj
-dotnet build source/OpenTWI.FileTools/OpenTWI.FileTools.csproj
+dotnet build source/OpenTP.sln
+dotnet build source/OpenTWI.Files/OpenTP.Files.csproj
+dotnet build source/OpenTWI.FileTools/OpenTP.FileTools.csproj
 ```
 
 ## Gotchas
 
 - `ExpandedMemoryStream.ReadInt16()` reads 4 bytes; use `BinaryReader.ReadInt16()` for true 2-byte reads.
 - `SdtArchive` exposes `soundFiles` as a field.
-- Some namespaces remain `OpenTPW.*` in inherited/common code. Do not churn them without a reason.
+- Some namespaces remain `OpenTP.*` in inherited/common code. Do not churn them without a reason.

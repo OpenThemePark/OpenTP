@@ -1,6 +1,6 @@
 ---
 title: Sub-Agent Roster
-summary: Reusable delegation roster for recurring OpenTPI engineering tasks.
+summary: Reusable delegation roster for recurring OpenTP engineering tasks.
 kind: summary
 status: active
 audience: both

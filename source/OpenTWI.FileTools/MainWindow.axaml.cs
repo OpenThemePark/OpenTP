@@ -4,11 +4,11 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Avalonia.Controls.Window
 {
-	private const string WindowTitleBase = "OpenTWI Asset Browser";
+	private const string WindowTitleBase = "OpenTP Asset Browser";
 
 	public MainWindow()
 	{

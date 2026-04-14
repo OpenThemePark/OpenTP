@@ -57,7 +57,7 @@ public partial class GodotRideVM : Node
 	// ── Configuration ─────────────────────────────────────────────────────────
 
 	/// <summary>Parsed RSE bytecode to run.</summary>
-	internal OpenTPW.RseFile? RseData { get; init; }
+	internal OpenTP.RseFile? RseData { get; init; }
 
 	/// <summary>HmpAnimator to drive when TRIGANIM / FLUSHANIM fire.</summary>
 	internal HmpAnimator? HmpAnim { get; init; }
@@ -149,15 +149,15 @@ public partial class GodotRideVM : Node
 		while ( i < words.Length )
 		{
 			uint w = words[i];
-			if ( !OpenTPW.RseFile.IsOpcodeWord( w ) ) { i++; continue; }
+			if ( !OpenTP.RseFile.IsOpcodeWord( w ) ) { i++; continue; }
 
-			int opcode     = OpenTPW.RseFile.WordValue( w );
+			int opcode     = OpenTP.RseFile.WordValue( w );
 			int wordOffset = i;
 			var operands   = new List<int>();
 			i++;
 
 			// Collect following operand words (non-opcode).
-			while ( i < words.Length && !OpenTPW.RseFile.IsOpcodeWord( words[i] ) )
+			while ( i < words.Length && !OpenTP.RseFile.IsOpcodeWord( words[i] ) )
 			{
 				operands.Add( ResolveWord( words[i] ) );
 				i++;
@@ -190,10 +190,10 @@ public partial class GodotRideVM : Node
 	/// <summary>Resolves a word to an integer value (literal, var index placeholder, or branch addr).</summary>
 	private int ResolveWord( uint w )
 	{
-		if ( OpenTPW.RseFile.IsVariableWord( w ) )
-			return -(OpenTPW.RseFile.WordValue( w ) + 1); // negative = variable reference
-		int mode = OpenTPW.RseFile.ImmediateMode( w );
-		return OpenTPW.RseFile.WordValue( w ); // literal or branch addr (same raw value)
+		if ( OpenTP.RseFile.IsVariableWord( w ) )
+			return -(OpenTP.RseFile.WordValue( w ) + 1); // negative = variable reference
+		int mode = OpenTP.RseFile.ImmediateMode( w );
+		return OpenTP.RseFile.WordValue( w ); // literal or branch addr (same raw value)
 	}
 
 	/// <summary>Resolves an operand at runtime: negative means variable reference.</summary>

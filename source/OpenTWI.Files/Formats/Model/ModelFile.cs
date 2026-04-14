@@ -4,7 +4,7 @@ using System.IO;
 using System.Numerics;
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public partial class ModelFile : BaseFormat
 {

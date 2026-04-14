@@ -1,20 +1,21 @@
 using System;
 using System.IO;
-using OpenTPW;
+using OpenTP;
 
 /// <summary>
 /// Console tool to inspect MD2 file material structure.
 /// Prints: material count, names, and vertex ranges (StartIndex/EndIndex).
 /// 
 /// Usage: dotnet run -- [path/to/file.MD2]
-/// Example: dotnet run -- /home/bazzite/Documents/repos/OpenTPI/extracted/Data/levels/science/rides/tvsim/tvsim.MD2
+/// Example: dotnet run -- extracted/Data/levels/science/rides/tvsim/tvsim.MD2
 /// </summary>
 class Program
 {
     static void Main(string[] args)
     {
+        var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, ".."));
         string filePath = args.Length > 0 ? args[0] :
-            "/home/bazzite/Documents/repos/OpenTPI/extracted/Data/levels/science/rides/tvsim/tvsim.MD2";
+            Path.Combine(repoRoot, "extracted", "Data", "levels", "science", "rides", "tvsim", "tvsim.MD2");
 
         if (!File.Exists(filePath))
         {

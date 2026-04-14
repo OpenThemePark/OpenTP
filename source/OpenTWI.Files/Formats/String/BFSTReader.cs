@@ -1,7 +1,7 @@
 ﻿using System.IO;
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 internal sealed class BFSTReader : BaseFormat
 {

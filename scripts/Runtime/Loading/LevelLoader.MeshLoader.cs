@@ -40,8 +40,8 @@ public partial class LevelLoader
 		GD.Print( $"[LevelLoader] {label}: {meshList.Length} mesh(es)" );
 
 		var meshByStem = new Dictionary<string, SpawnedModelInfo>( System.StringComparer.OrdinalIgnoreCase );
-		var pendingCompact = new Dictionary<string, List<(string FileName, OpenTPW.ModelFile.CompactAnimationData Anim)>>( System.StringComparer.OrdinalIgnoreCase );
-		var pendingTexSwap = new Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>>( System.StringComparer.OrdinalIgnoreCase );
+		var pendingCompact = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>>( System.StringComparer.OrdinalIgnoreCase );
+		var pendingTexSwap = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>>( System.StringComparer.OrdinalIgnoreCase );
 		var animatedInstances = new HashSet<MeshInstance3D>();
 
 		int loaded = 0;
@@ -65,7 +65,7 @@ public partial class LevelLoader
 
 			try
 			{
-				var model = new OpenTPW.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
+				var model = new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
 				if ( HandleCompactAnimationModel( model, fileName, stem, parent, meshByStem, meshStemHints, pendingCompact, animatedInstances, rseControlled ) )
 				{
 					animated++;
@@ -143,8 +143,8 @@ public partial class LevelLoader
 		out string anchorModelName,
 		out string anchorMeshName,
 		out string attachmentMeshName )
-		=> OpenTPW.ModelTransformComposer.TryResolveSupplementalPlacement(
-			meshByStem.Select( pair => new OpenTPW.ModelTransformComposer.ScenePlacement(
+		=> OpenTP.ModelTransformComposer.TryResolveSupplementalPlacement(
+			meshByStem.Select( pair => new OpenTP.ModelTransformComposer.ScenePlacement(
 				pair.Key,
 				pair.Value.SourceMeshNames,
 				pair.Value.SourceMeshTransforms ) ),
@@ -173,13 +173,13 @@ public partial class LevelLoader
 	}
 
 	private bool HandleCompactAnimationModel(
-		OpenTPW.ModelFile model,
+		OpenTP.ModelFile model,
 		string fileName,
 		string stem,
 		Node3D parent,
 		Dictionary<string, SpawnedModelInfo> meshByStem,
 		HashSet<string> meshStemHints,
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.CompactAnimationData Anim)>> pendingCompact,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>> pendingCompact,
 		HashSet<MeshInstance3D> animatedInstances,
 		bool rseControlled )
 	{
@@ -207,14 +207,14 @@ public partial class LevelLoader
 	}
 
 	private bool HandleTextureSwapModel(
-		OpenTPW.ModelFile model,
+		OpenTP.ModelFile model,
 		string fileName,
 		string stem,
 		Node3D parent,
 		Dictionary<string, ImageTexture> texCache,
 		Dictionary<string, SpawnedModelInfo> meshByStem,
 		HashSet<string> meshStemHints,
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
 		bool texAnimEnabled,
 		System.Collections.Generic.HashSet<string>? wadTexNames )
 	{
@@ -256,8 +256,8 @@ public partial class LevelLoader
 	private void BindDeferredAnimations(
 		string stem,
 		SpawnedModelInfo spawned,
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.CompactAnimationData Anim)>> pendingCompact,
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>> pendingCompact,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
 		HashSet<MeshInstance3D> animatedInstances,
 		Dictionary<string, ImageTexture> texCache,
 		bool rseControlled )
@@ -284,7 +284,7 @@ public partial class LevelLoader
 		SpawnedModelInfo spawned,
 		string fileName,
 		string stem,
-		OpenTPW.ModelFile.CompactAnimationData animation,
+		OpenTP.ModelFile.CompactAnimationData animation,
 		HashSet<MeshInstance3D> animatedInstances,
 		bool rseControlled )
 	{
@@ -307,10 +307,10 @@ public partial class LevelLoader
 	}
 
 	private static void QueuePendingCompactAnimation(
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.CompactAnimationData Anim)>> pendingCompact,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>> pendingCompact,
 		string baseStem,
 		string fileName,
-		OpenTPW.ModelFile.CompactAnimationData animation )
+		OpenTP.ModelFile.CompactAnimationData animation )
 	{
 		if ( !pendingCompact.TryGetValue( baseStem, out var pending ) )
 		{
@@ -322,10 +322,10 @@ public partial class LevelLoader
 	}
 
 	private static void QueuePendingTextureSwap(
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
 		string baseStem,
 		string fileName,
-		OpenTPW.ModelFile.UnknownAnimationTiming timing,
+		OpenTP.ModelFile.UnknownAnimationTiming timing,
 		System.Collections.Generic.HashSet<string>? wadTexNames )
 	{
 		if ( !pendingTexSwap.TryGetValue( baseStem, out var pending ) )
@@ -340,7 +340,7 @@ public partial class LevelLoader
 	private static void LogUnresolvedCompactAnimations(
 		Node3D parent,
 		string label,
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.CompactAnimationData Anim)>> pendingCompact )
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>> pendingCompact )
 	{
 		foreach ( var (baseStem, deferred) in pendingCompact )
 		{
@@ -354,7 +354,7 @@ public partial class LevelLoader
 	private static void LogUnresolvedTextureSwapAnimations(
 		Node3D parent,
 		string label,
-		Dictionary<string, List<(string FileName, OpenTPW.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap )
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap )
 	{
 		foreach ( var (baseStem, deferred) in pendingTexSwap )
 		{

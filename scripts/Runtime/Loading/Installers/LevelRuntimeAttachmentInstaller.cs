@@ -25,12 +25,12 @@ internal sealed class LevelRuntimeAttachmentInstaller
 	private void AttachAnimationControllers( InstalledLevelWad installedWad )
 	{
 		string companionDir = $"{installedWad.VfsBase}/{installedWad.WadName}";
-		OpenTPW.RseFile? rse = installedWad.HasRse
+		OpenTP.RseFile? rse = installedWad.HasRse
 			? _host.TryLoadRseFile(
 				_host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{installedWad.WadName}.RSE" ),
 				installedWad.WadName )
 			: null;
-		OpenTPW.HmpFile? hmp = installedWad.HasHmp
+		OpenTP.HmpFile? hmp = installedWad.HasHmp
 			? _host.TryLoadHmpFile(
 				_host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{installedWad.WadName}.hmp" ),
 				installedWad.WadName )
@@ -49,7 +49,7 @@ internal sealed class LevelRuntimeAttachmentInstaller
 		GD.Print( $"[LevelLoader] ObstacleController (no HMP) attached to '{installedWad.WadName}'" );
 	}
 
-	private void AttachHmpAnimator( InstalledLevelWad installedWad, OpenTPW.HmpFile hmp, OpenTPW.RseFile? rse )
+	private void AttachHmpAnimator( InstalledLevelWad installedWad, OpenTP.HmpFile hmp, OpenTP.RseFile? rse )
 	{
 		int animationCount = Math.Max( 0, installedWad.AnimationsAfter - installedWad.AnimationsBefore );
 		var metadataNodes = _host.GetCompactAnimationMetadataNodes( installedWad.AnimationsBefore, animationCount );
@@ -93,7 +93,7 @@ internal sealed class LevelRuntimeAttachmentInstaller
 		GD.Print( $"[LevelLoader] GodotRideVM '{installedWad.WadName}': {rse.VariableCount} vars  script='{( rse.Strings.Length > 0 ? rse.Strings[0] : "?" )}'" );
 	}
 
-	private static void LogAnimationControllerSetup( string wadName, OpenTPW.RseFile? rse, OpenTPW.HmpFile? hmp, int animationCount )
+	private static void LogAnimationControllerSetup( string wadName, OpenTP.RseFile? rse, OpenTP.HmpFile? hmp, int animationCount )
 	{
 		string variableNames = rse != null ? string.Join( ", ", rse.VariableNames ) : "?";
 		string hmpInfo = hmp != null

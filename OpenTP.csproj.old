@@ -11,11 +11,11 @@
 
   <ItemGroup>
     <!-- Parser libraries — Veldrid native assets excluded to avoid SDL2 conflicts with Godot -->
-    <ProjectReference Include="source/OpenTPW.Common/OpenTPW.Common.csproj">
+    <ProjectReference Include="source/OpenTP.Common/OpenTP.Common.csproj">
       <ExcludeAssets>native</ExcludeAssets>
     </ProjectReference>
-    <ProjectReference Include="source/OpenTPW.Files/OpenTPW.Files.csproj" />
-    <ProjectReference Include="source/OpenTWI.Files/OpenTWI.Files.csproj" />
+    <ProjectReference Include="source/OpenTP.Files/OpenTP.Files.csproj" />
+    <ProjectReference Include="source/OpenTWI.Files/OpenTP.Files.csproj" />
   </ItemGroup>
 
 </Project>

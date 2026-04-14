@@ -9,10 +9,9 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using OpenTPW;
 using SNVec3 = System.Numerics.Vector3;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 /// <summary>
 /// MD2 preview control using a CPU software rasterizer that renders to a WriteableBitmap.

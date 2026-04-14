@@ -1,4 +1,4 @@
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// TPI sprite sheet format (.TPC / .FPC).

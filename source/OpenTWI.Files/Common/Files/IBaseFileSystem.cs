@@ -1,5 +1,5 @@
 ﻿
-namespace OpenTPW;
+namespace OpenTP;
 
 public interface IBaseFileSystem
 {

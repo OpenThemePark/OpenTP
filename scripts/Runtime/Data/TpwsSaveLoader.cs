@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using OpenTPW;
+using OpenTP;
 
 /// <summary>
 /// Reads player-placed path tile positions from a TPWS save file.

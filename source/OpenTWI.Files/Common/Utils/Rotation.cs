@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public partial struct Rotation : IEquatable<Rotation>
 {

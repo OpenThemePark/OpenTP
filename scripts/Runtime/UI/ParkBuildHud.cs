@@ -389,7 +389,7 @@ public partial class ParkBuildHud : CanvasLayer
 	private List<CatalogEntry> LoadCategoryEntries( CategoryDef category, bool hideUiType4 )
 	{
 		var result = new List<CatalogEntry>();
-		var fs = (OpenTPW.BaseFileSystem)OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		var absDir = fs.GetAbsolutePath( _loader.ResolveCategoryDir( category.SubDir ) );
 		if ( !System.IO.Directory.Exists( absDir ) )
 			return result;
@@ -418,7 +418,7 @@ public partial class ParkBuildHud : CanvasLayer
 
 	private string? FindSamPath( string subDir, string wadName )
 	{
-		var fs = (OpenTPW.BaseFileSystem)OpenTPW.Common.GlobalNamespace.FileSystem;
+		var fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		foreach ( var candidate in new[] { wadName, wadName.ToLowerInvariant(), wadName.ToUpperInvariant() } )
 		{
 			var path = $"{_loader.ResolveCategoryDir( subDir )}/{wadName}/{candidate}.sam";

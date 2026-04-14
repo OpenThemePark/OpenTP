@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 public sealed class BFMUReader : BaseFormat
 {
 	private ExpandedMemoryStream memoryStream;

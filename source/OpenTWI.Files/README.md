@@ -1,6 +1,6 @@
-# OpenTWI.Files
+# OpenTP.Files
 
-`OpenTWI.Files` is the shared parser layer for runtime and tooling.
+`OpenTP.Files` is the shared parser layer for runtime and tooling.
 
 - `Formats/` contains format-family implementations.
 - `Public/` contains stable outward-facing wrappers.

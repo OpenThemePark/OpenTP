@@ -3,7 +3,7 @@ using Veldrid.Sdl2;
 using Veldrid.StartupUtilities;
 using Vulkan.Win32;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 /// <summary>
 /// Contains code for the instantiation and management of a window, the game editor,

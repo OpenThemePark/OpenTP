@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public class SaveReader : BaseFormat
 {

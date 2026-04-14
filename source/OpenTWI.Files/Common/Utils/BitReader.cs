@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 /// <summary>
 /// Allows reading from a byte array on a bit-by-bit basis.

@@ -1,6 +1,6 @@
 # TTF Font Loading & Sign Text Rendering — Implementation Complete
 
-**Status:** ✅ **WORKING** — OpenTPGodot.csproj builds successfully (0 errors, 2 pre-existing warnings)
+**Status:** ✅ **WORKING** — OpenTP.csproj builds successfully (0 errors, 2 pre-existing warnings)
 
 ## Summary
 
@@ -176,7 +176,7 @@ Use any of these in SignComponent.FontName property.
 ## Testing Checklist
 
 ### ✅ Compilation
-- [x] OpenTPGodot.csproj builds (0 errors)
+- [x] OpenTP.csproj builds (0 errors)
 - [x] LevelLoader.FontLoader.cs compiles
 - [x] SignComponent.cs compiles
 
@@ -260,8 +260,8 @@ sign.SetText("My Custom Ride");
 ## Build Command
 
 ```bash
-cd /home/bazzite/Documents/repos/OpenTPI
-dotnet build OpenTPGodot.csproj
+cd <repo-root>
+dotnet build OpenTP.csproj
 # Output: 0 Erreur(s), 2 Avertissement(s)
 ```
 

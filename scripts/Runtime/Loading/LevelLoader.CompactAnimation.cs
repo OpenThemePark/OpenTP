@@ -7,7 +7,7 @@ public partial class LevelLoader
 	private bool TryBindCompactTerrainAnimation(
 		SpawnedModelInfo spawned,
 		string fileName,
-		OpenTPW.ModelFile.CompactAnimationData anim,
+		OpenTP.ModelFile.CompactAnimationData anim,
 		Node metadataNode,
 		bool rseControlled = false )
 	{
@@ -75,9 +75,9 @@ public partial class LevelLoader
 	private static void LogCompactAnimationSummary(
 		SpawnedModelInfo spawned,
 		string fileName,
-		OpenTPW.ModelFile.CompactAnimationData anim,
-		OpenTPW.ModelFile.CompactPlaybackData? playback,
-		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback,
+		OpenTP.ModelFile.CompactAnimationData anim,
+		OpenTP.ModelFile.CompactPlaybackData? playback,
+		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		float animationTickMs )
 	{
 		if ( transformPlayback != null )
@@ -108,7 +108,7 @@ public partial class LevelLoader
 	private static void LogTransformPlaybackBasisDifferences(
 		SpawnedModelInfo spawned,
 		string fileName,
-		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback )
+		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback )
 	{
 		if ( transformPlayback == null )
 			return;
@@ -134,7 +134,7 @@ public partial class LevelLoader
 	private Dictionary<int, List<CompactVertexTarget>> BuildCompactVertexTargetGroups(
 		SpawnedModelInfo spawned,
 		string fileName,
-		OpenTPW.ModelFile.CompactPlaybackData playback )
+		OpenTP.ModelFile.CompactPlaybackData playback )
 	{
 		var grouped = new Dictionary<int, List<CompactVertexTarget>>();
 		int outOfRange = 0;
@@ -187,7 +187,7 @@ public partial class LevelLoader
 
 	private CompactBindingSummary BuildCompactBindingSummary(
 		SpawnedModelInfo spawned,
-		OpenTPW.ModelFile.CompactPlaybackData playback )
+		OpenTP.ModelFile.CompactPlaybackData playback )
 	{
 		var surfaceCounts = new Dictionary<int, int>();
 		var meshCounts = new Dictionary<int, int>();
@@ -273,11 +273,11 @@ public partial class LevelLoader
 	private CompactTerrainAnimationState CreateCompactAnimationState(
 		SpawnedModelInfo spawned,
 		string fileName,
-		OpenTPW.ModelFile.CompactAnimationData anim,
+		OpenTP.ModelFile.CompactAnimationData anim,
 		Node metadataNode,
 		Dictionary<int, List<CompactVertexTarget>> groupedTargets,
 		AnimatedSurfaceState[] animatedSurfaces,
-		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback,
+		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		bool useBlendShape,
 		bool rseControlled )
 	{
@@ -318,9 +318,9 @@ public partial class LevelLoader
 	private void ApplyCompactAnimationMetadata(
 		Node metadataNode,
 		string fileName,
-		OpenTPW.ModelFile.CompactAnimationData anim,
-		OpenTPW.ModelFile.CompactPlaybackData? playback,
-		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback,
+		OpenTP.ModelFile.CompactAnimationData anim,
+		OpenTP.ModelFile.CompactPlaybackData? playback,
+		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		bool useBlendShape,
 		CompactBindingSummary? bindingSummary )
 	{
@@ -346,8 +346,8 @@ public partial class LevelLoader
 	private void InitializeBoundAnimationState(
 		SpawnedModelInfo spawned,
 		CompactTerrainAnimationState state,
-		OpenTPW.ModelFile.CompactPlaybackData? playback,
-		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback,
+		OpenTP.ModelFile.CompactPlaybackData? playback,
+		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		CompactBindingSummary? bindingSummary )
 	{
 		if ( transformPlayback != null )

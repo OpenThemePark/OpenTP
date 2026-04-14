@@ -39,7 +39,7 @@ The current sign pipeline discovers `.sgn` files next to ride, feature, shop, fa
 
 ## Implemented
 
-- SGN parser in `OpenTWI.Files`.
+- SGN parser in `OpenTP.Files`.
 - FileTools SGN preview.
 - Runtime SGN parsing of header dimensions plus per-record layout/metrics bytes.
 - Font cache lookup from extracted TTF files.

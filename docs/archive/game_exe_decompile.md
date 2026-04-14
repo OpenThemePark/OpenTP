@@ -121,7 +121,7 @@ Priority order based on CLAUDE.md next steps:
 
 ### 2. RSE Bytecode VM ✅ FORMAT DECODED
 - Magic: `RSSEQ` (`0x52 0x53 0x53 0x45 0x51`)
-- OpenTPW's RideVM is already cloned into `OpenTWI/VM/`
+- OpenTP's RideVM is already cloned into `OpenTWI/VM/`
 - Status: **Format fully documented below; VM opcode dispatcher still TODO in binary**
 
 **RSE File Format:**
@@ -171,7 +171,7 @@ char[]  string  (null terminated)
 
 ### 6. Map Loader (`.map`)
 - No magic known
-- OpenTPW's reader may work — needs testing
+- OpenTP's reader may work — needs testing
 - Status: **TODO**
 
 ### 7. Main Loop / WinMain
@@ -214,7 +214,7 @@ char[]  string  (null terminated)
 - WAD backend: `FUN_007fab50`–`FUN_007faf90` (reads DWFB header, builds in-memory tree)
 - WAD entry table is 0x28 bytes/entry; field offsets documented above
 - WAD header is 0x58 bytes; file count at +0x48, string table at +0x4C/+0x50
-- zlib 1.1.3 present — compression in WADs uses zlib (in addition to RefPack from OpenTPW)
+- zlib 1.1.3 present — compression in WADs uses zlib (in addition to RefPack from OpenTP)
 - Language/string loader: `FUN_004468E0` loads 30+ named string tables from `Data\Language\`
 - String table IDs: KEYBOARD=0x40B, ERRORMSG=0x3E9, UITEXT=0x3EF, THOUGHTS=0x3EC, etc.
 - Game classes found: `ccRideInfo`, `ccParkInfo`, `ccServerInfo`, `ccThemeInfo` etc. — online/community system
@@ -331,7 +331,7 @@ To find RSE VM:
 - `/mcp/schema` from the headless server still omits some project/program routes even though the HTTP server exposes them (`/list_projects`, `/open_project`, `/load_program_from_project`, etc.).
 - Patched the bridge to supplement its MCP tool registry from the repo's `tests/endpoints.json` for the headless-safe project/program endpoints.
 - Verified via MCP:
-  - `list_projects` is callable and returns both `TPWINC.gpr` and `OpenTPI.gpr`
+  - `list_projects` is callable and returns both `TPWINC.gpr` and `OpenTP.gpr`
   - `check_tools(...)` reports `list_projects`, `open_project`, `load_program_from_project`, `list_open_programs`, `get_current_program_info`, `analyze_data_region`, and `search_strings` as callable
 
 **`TPi_Debug.exe` headless verification:**
@@ -492,7 +492,7 @@ To find RSE VM:
 - `<theme>.tct` controls path texture section/file resolution
 - `base.lnd` feeds the procedural terrain surface path
 - the proc-texture path is guarded by `006ce3d0()` and actually performed by `006cec50()`
-- the current OpenTPI implementation should be compared against these roles, not used to redefine them
+- the current OpenTP implementation should be compared against these roles, not used to redefine them
 
 **Additional proc-texture detail from the same chain:**
 

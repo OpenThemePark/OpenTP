@@ -1,4 +1,4 @@
-﻿namespace OpenTPW;
+﻿namespace OpenTP;
 
 public struct Vector2 : IEquatable<Vector2>
 {

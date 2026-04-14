@@ -18,7 +18,7 @@ related:
 
 # Current State
 
-OpenTPI currently has one primary runtime path and one primary desktop inspection tool:
+OpenTP currently has one primary runtime path and one primary desktop inspection tool:
 
 - Primary runtime: the Godot 4 C# project at repo root.
 - Primary parser library: `source/OpenTWI.Files`.

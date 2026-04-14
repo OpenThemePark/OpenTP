@@ -162,7 +162,7 @@
       <td>Main game archive — contains all level assets, sprites, models, textures, scripts. Supports RefPack (LZSS-based) compression per-file.</td>
       <td>270</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>WadArchive.cs</code> (OpenTPW.Files) · WadTest extractor</td>
+      <td><code>WadArchive.cs</code> (OpenTP.Files) · WadTest extractor</td>
     </tr>
     <tr>
       <td><span class="ext">.sdt</span></td>
@@ -170,7 +170,7 @@
       <td>Sound archive — packages MP2/audio files. Paired with the game's audio system.</td>
       <td>27</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>SDTArchive.cs</code> (OpenTPW.Files)</td>
+      <td><code>SDTArchive.cs</code> (OpenTP.Files)</td>
     </tr>
   </table>
 </div>
@@ -185,7 +185,7 @@
       <td>EA SHPI texture container. Stores one or more bitmaps with an entry directory. Used for UI textures and sprites. Type byte 0xFB observed in TPI (variant of standard 0x7B indexed).</td>
       <td>1,278 (in WADs) + 162 (loose)</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>TextureFile.cs</code> (OpenTPW.Files) · <a href="https://wiki.niotso.org/SHPI" style="color:var(--accent)">SHPI spec</a></td>
+      <td><code>TextureFile.cs</code> (OpenTP.Files) · <a href="https://wiki.niotso.org/SHPI" style="color:var(--accent)">SHPI spec</a></td>
     </tr>
     <tr>
       <td><span class="ext">.tga</span></td>
@@ -217,7 +217,7 @@
       <td>Peep/character sprite sheet. Header: cols(2) rows(2) frame_count(4), then 1024-byte RGBA palette (256×4), then sequential frame entries (size, w, h, cx, cy, dx, dy + PackBits-compressed palette indices). Fully decoded.</td>
       <td>45</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>TPCFile.cs</code> (OpenTWI.Files) · <code>TpiLoader.LoadTpcFrame()</code></td>
+      <td><code>TPCFile.cs</code> (OpenTP.Files) · <code>TpiLoader.LoadTpcFrame()</code></td>
     </tr>
     <tr>
       <td><span class="ext">.FPC</span></td>
@@ -225,7 +225,7 @@
       <td>Peep costume/accessory sprite frames. Identical binary layout to .TPC. Paired with .ESP definitions.</td>
       <td>26</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>FPCFile.cs</code> (OpenTWI.Files) — subclass of TPCFile</td>
+      <td><code>FPCFile.cs</code> (OpenTP.Files) — subclass of TPCFile</td>
     </tr>
   </table>
 </div>
@@ -240,7 +240,7 @@
       <td>Entity Sprite Package — animation manifest for a character sprite set. 12-byte magic, 256-byte .TPS name (loaded as .TPC), animation sequence table at 0x100. Header fully decoded; animation table layout partially known.</td>
       <td>45</td>
       <td><span class="badge badge-wip">Partial</span></td>
-      <td><code>ESPFile.cs</code> (OpenTWI.Files) — reads header + sprite name; animation table TBD</td>
+      <td><code>ESPFile.cs</code> (OpenTP.Files) — reads header + sprite name; animation table TBD</td>
     </tr>
   </table>
   <div class="note">ESP + TPC + FPC together define a complete peep/character: ESP = animation manifest, TPC = body sprite frames, FPC = costume accessory frames. The ESP references a .TPS (texture sheet) by name.</div>
@@ -256,7 +256,7 @@
       <td>3D mesh — Bullfrog custom MD2 variant (not Quake MD2). Used for rides, buildings, UI elements. Contains vertex/face data.</td>
       <td>172 (in WADs) + 18 (loose)</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>ModelFile.cs</code> (OpenTPW.Files)</td>
+      <td><code>ModelFile.cs</code> (OpenTP.Files)</td>
     </tr>
     <tr>
       <td><span class="ext">.ply</span></td>
@@ -357,7 +357,7 @@
       <td>Settings/Attributes Map — game configuration, ride parameters, peep AI settings, economy values. Bullfrog's key-value store format.</td>
       <td>79</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>SAMParser.cs</code> (OpenTPW.Files)</td>
+      <td><code>SAMParser.cs</code> (OpenTP.Files)</td>
     </tr>
     <tr>
       <td><span class="ext">.str</span></td>
@@ -365,7 +365,7 @@
       <td>Bullfrog String Table — localized game text (ride names, UI labels, etc). Binary format.</td>
       <td>185</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>BFSTReader.cs</code> (OpenTPW.Files)</td>
+      <td><code>BFSTReader.cs</code> (OpenTP.Files)</td>
     </tr>
     <tr>
       <td><span class="ext">.bf4</span></td>
@@ -373,7 +373,7 @@
       <td>Bullfrog Font 4 — bitmap font format. Used for all in-game text rendering.</td>
       <td>180</td>
       <td><span class="badge badge-none">Not started</span></td>
-      <td>OpenTWI parser needed (OpenTPW also missing)</td>
+      <td>OpenTWI parser needed (OpenTP also missing)</td>
     </tr>
     <tr>
       <td><span class="ext">.TTF</span></td>
@@ -396,7 +396,7 @@
       <td>Sound Data Table — archive container for MP2 audio. Used for ambient sounds, ride effects, speech.</td>
       <td>27</td>
       <td><span class="badge badge-ok">Supported</span></td>
-      <td><code>SDTArchive.cs</code> · <code>MP2File.cs</code> (OpenTPW.Files)</td>
+      <td><code>SDTArchive.cs</code> · <code>MP2File.cs</code> (OpenTP.Files)</td>
     </tr>
     <tr>
       <td><span class="ext">.SF2</span></td>
@@ -513,7 +513,7 @@
     <div class="wad-card">
       <div class="wad-name">lips.wad</div>
       <div class="wad-path">Data/global/Speech/</div>
-      <div class="wad-desc">Lip-sync data for advisor/character speech animations. Format unknown (LIPS extension referenced in OpenTPW docs as unsupported).</div>
+      <div class="wad-desc">Lip-sync data for advisor/character speech animations. Format unknown (LIPS extension referenced in OpenTP docs as unsupported).</div>
       <div class="wad-tags">
         <span class="wad-tag">LIPS</span>
       </div>
@@ -707,22 +707,22 @@
       <h3>Godot Renderer (primary)</h3>
       <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
         Godot 4.6.1 project at repo root (<code>project.godot</code>). Renders terrain, obstacles, features, floor tile grid, sky. Open in Godot editor and press F5.<br><br>
-        Build check: <code>dotnet build OpenTPGodot.csproj</code><br>
+        Build check: <code>dotnet build OpenTP.csproj</code><br>
         Data: set <code>OPENTPI_DATA</code> env var or place data in <code>OGData/Data/</code>.
       </p>
     </div>
     <div>
-      <h3>OpenTWI.FileTools (file viewer)</h3>
+      <h3>OpenTP.FileTools (file viewer)</h3>
       <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
         Located at <code>source/OpenTWI.FileTools/</code>. Avalonia-based GUI for browsing WAD archives, previewing textures/models/maps. Use as visual reference — the FileTools map display is the authoritative coordinate reference.<br><br>
         Run: <code>dotnet run --project source/OpenTWI.FileTools</code>
       </p>
     </div>
     <div>
-      <h3>OpenTPW.Files Library</h3>
+      <h3>OpenTP.Files Library</h3>
       <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
-        Located at <code>/var/home/bazzite/Documents/repos/OpenTPW/source/OpenTPW.Files/</code>. Provides WadArchive, TextureFile, ModelFile, SAMParser, BFSTReader, SDTArchive, MP2File, Refpack.<br><br>
-        Referenced directly by <code>OpenTPGodot.csproj</code> — no copy needed.
+        Located at <code><repo-root>/source/OpenTP.Files/</code>. Provides WadArchive, TextureFile, ModelFile, SAMParser, BFSTReader, SDTArchive, MP2File, Refpack.<br><br>
+        Referenced directly by <code>OpenTP.csproj</code> — no copy needed.
       </p>
     </div>
     <div>
@@ -741,7 +741,7 @@
     <tr><th>Tool</th><th>Version</th><th>Install</th><th>Purpose</th></tr>
     <tr><td>.NET SDK</td><td>8.0.124</td><td><code>brew install dotnet@8</code></td><td>Build and run all C# projects</td></tr>
     <tr><td>Homebrew</td><td>any</td><td>Pre-installed on Bazzite</td><td>Package manager</td></tr>
-    <tr><td>NuGet packages</td><td>—</td><td><code>dotnet restore OpenTPW.sln</code></td><td>Veldrid, ImGui.NET, NAudio, etc.</td></tr>
+    <tr><td>NuGet packages</td><td>—</td><td><code>dotnet restore OpenTP.sln</code></td><td>Veldrid, ImGui.NET, NAudio, etc.</td></tr>
   </table>
 </div>
 </div><!-- /tab-tools -->

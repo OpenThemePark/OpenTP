@@ -7,9 +7,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Threading;
-using OpenTPW;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public enum NodeKind { Folder, WadArchive, WadFolder, WadFile, File }
 

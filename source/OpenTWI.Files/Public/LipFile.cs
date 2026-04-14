@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public sealed class LipFile : BaseFormat
 {

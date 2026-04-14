@@ -12,10 +12,9 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
-using OpenTPW;
 using System.Threading;
 
-namespace OpenTWI.FileTools;
+namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {
@@ -618,7 +617,7 @@ public partial class MainWindow
 
 		try
 		{
-			var uri = new Uri( $"avares://OpenTWI.FileTools/Assets/Badges/{badgeKey}.png" );
+			var uri = new Uri( $"avares://OpenTP.FileTools/Assets/Badges/{badgeKey}.png" );
 			using var stream = AssetLoader.Open( uri );
 			bitmap = new Bitmap( stream );
 			return true;

@@ -2,7 +2,7 @@
 
 Theme Park Inc / Theme Park World use two distinct `.MD2` containers:
 
-- **Render meshes**: the larger files already parsed by `OpenTPW.ModelFile`, with mesh data at header offset `0x70`.
+- **Render meshes**: the larger files already parsed by `OpenTP.ModelFile`, with mesh data at header offset `0x70`.
 - **Compact animation companions**: small files such as `basem.MD2`, `lakem1.MD2`, `install1m.MD2`, `atmm1.MD2`. These keep the same outer magic/version but have `meshPtr == 0` at `0x70` and instead point to animation tables near the tail of the file.
 
 ## File-level detection
@@ -184,7 +184,7 @@ The animated region targets only a small subset of the combined `base.MD2` geome
 
 ## Current implementation status
 
-`OpenTPW.ModelFile` now:
+`OpenTP.ModelFile` now:
 
 - detects compact animation companions automatically
 - distinguishes morph-layout and transform-layout compact files

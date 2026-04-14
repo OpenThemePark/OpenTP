@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public partial class ModelFile
 {

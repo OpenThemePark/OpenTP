@@ -27,7 +27,7 @@ public partial class LevelLoader
 		public required ArrayMesh Mesh { get; init; }
 		public required SurfaceAnimationBuffer[] Surfaces { get; init; }
 		public required CompactVertexBinding[] SequentialBindings { get; init; }
-		public required OpenTPW.ModelFile.Mesh[] SourceMeshes { get; init; }
+		public required OpenTP.ModelFile.Mesh[] SourceMeshes { get; init; }
 		public required string[] SourceMeshNames { get; init; }
 		public required System.Numerics.Matrix4x4[] LocalMeshTransforms { get; init; }
 		public required System.Numerics.Matrix4x4[] PlaybackLocalMeshTransforms { get; init; }
@@ -62,8 +62,8 @@ public partial class LevelLoader
 		public required SurfaceAnimationBuffer[] Surfaces { get; init; }
 		public required AnimatedSurfaceState[] AnimatedSurfaces { get; init; }
 		public required float[] FrameWeights { get; init; }
-		public OpenTPW.ModelFile.CompactTransformPlaybackData? TransformPlayback { get; init; }
-		public required OpenTPW.ModelFile.Mesh[] SourceMeshes { get; init; }
+		public OpenTP.ModelFile.CompactTransformPlaybackData? TransformPlayback { get; init; }
+		public required OpenTP.ModelFile.Mesh[] SourceMeshes { get; init; }
 		public required System.Numerics.Matrix4x4[] LocalMeshTransforms { get; init; }
 		public required System.Numerics.Matrix4x4[] PlaybackLocalMeshTransforms { get; init; }
 		public required bool[] InheritParentBasis { get; init; }
@@ -90,13 +90,13 @@ public partial class LevelLoader
 	private readonly Dictionary<Vector2I, float> _terrainBrightnessByMapCoord = new();
 	private float _terrainGlobalBrightnessFactor = 1.0f;
 
-	private static OpenTPW.ModelFile.CompactTransformPlaybackData? SanitizeTransformPlayback(
+	private static OpenTP.ModelFile.CompactTransformPlaybackData? SanitizeTransformPlayback(
 		string fileName,
-		OpenTPW.ModelFile.CompactTransformPlaybackData playback,
+		OpenTP.ModelFile.CompactTransformPlaybackData playback,
 		int meshCount,
 		int[] meshParentIndices )
 	{
-		var validTracks = new List<OpenTPW.ModelFile.CompactTransformTrack>( playback.Tracks.Length );
+		var validTracks = new List<OpenTP.ModelFile.CompactTransformTrack>( playback.Tracks.Length );
 		int droppedTracks = 0;
 		int remappedTracks = 0;
 
@@ -112,7 +112,7 @@ public partial class LevelLoader
 			if ( meshIndex != track.TargetMeshIndex )
 				remappedTracks++;
 
-			validTracks.Add( new OpenTPW.ModelFile.CompactTransformTrack
+			validTracks.Add( new OpenTP.ModelFile.CompactTransformTrack
 			{
 				TrackIndex = track.TrackIndex,
 				SourceTargetMeshIndex = track.SourceTargetMeshIndex,
@@ -132,14 +132,14 @@ public partial class LevelLoader
 		if ( validTracks.Count == 0 )
 			return null;
 
-		return new OpenTPW.ModelFile.CompactTransformPlaybackData
+		return new OpenTP.ModelFile.CompactTransformPlaybackData
 		{
 			Tracks = validTracks.ToArray(),
 		};
 	}
 
 	private static int ResolveTransformTrackTargetMeshIndex(
-		OpenTPW.ModelFile.CompactTransformTrack track,
+		OpenTP.ModelFile.CompactTransformTrack track,
 		int meshCount,
 		int[] meshParentIndices )
 	{

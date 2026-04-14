@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
-namespace OpenTPW;
+namespace OpenTP;
 
 public static class ModelTransformComposer
 {

@@ -7,7 +7,7 @@ audience: both
 last_verified: 2026-04-07
 source_paths:
   - source/OpenTWI.FileTools
-  - source/OpenTWI.FileTools/OpenTWI.FileTools.csproj
+  - source/OpenTWI.FileTools/OpenTP.FileTools.csproj
 related:
   - ../reference/supported-formats.md
 ---
@@ -16,7 +16,7 @@ related:
 
 ## Purpose
 
-`OpenTWI.FileTools` is the active desktop inspection tool for archives, textures, models, maps, saves, sound, animation metadata, and sign files.
+`OpenTP.FileTools` is the active desktop inspection tool for archives, textures, models, maps, saves, sound, animation metadata, and sign files.
 
 ## Responsibilities
 
@@ -33,13 +33,13 @@ related:
 
 ## Dependencies
 
-- `source/OpenTWI.Files/OpenTWI.Files.csproj`
+- `source/OpenTWI.Files/OpenTP.Files.csproj`
 - Avalonia 11 packages
 
 ## Build / Test
 
 ```bash
-dotnet build source/OpenTWI.FileTools/OpenTWI.FileTools.csproj
+dotnet build source/OpenTWI.FileTools/OpenTP.FileTools.csproj
 ```
 
 ## Current State
