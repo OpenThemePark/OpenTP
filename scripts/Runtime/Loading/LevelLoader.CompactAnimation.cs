@@ -37,6 +37,9 @@ public partial class LevelLoader
 
 		LogCompactAnimationSummary( spawned, fileName, anim, playback, transformPlayback, AnimationTickMs );
 		LogTransformPlaybackBasisDifferences( spawned, fileName, transformPlayback );
+		var bindingSummary = playback != null
+			? BuildCompactBindingSummary( spawned, playback )
+			: null;
 
 		var groupedTargets = playback != null
 			? BuildCompactVertexTargetGroups( spawned, fileName, playback )
@@ -58,12 +61,14 @@ public partial class LevelLoader
 			.OrderBy( pair => pair.SurfaceIndex )
 			.ToArray();
 
-		bool useBlendShape = playback != null && TryBuildMorphBlendShape( spawned, animatedSurfaces, fileName );
+		bool useBlendShape = playback != null &&
+			!_terrainModels.Contains( spawned ) &&
+			TryBuildMorphBlendShape( spawned, animatedSurfaces, fileName );
 		var state = CreateCompactAnimationState( spawned, fileName, anim, metadataNode, groupedTargets, animatedSurfaces, transformPlayback, useBlendShape, rseControlled );
-		ApplyCompactAnimationMetadata( metadataNode, fileName, anim, playback, transformPlayback, useBlendShape );
+		ApplyCompactAnimationMetadata( metadataNode, fileName, anim, playback, transformPlayback, useBlendShape, bindingSummary );
 
 		_compactTerrainAnimations.Add( state );
-		InitializeBoundAnimationState( spawned, state, playback, transformPlayback );
+		InitializeBoundAnimationState( spawned, state, playback, transformPlayback, bindingSummary );
 		return true;
 	}
 
@@ -180,6 +185,91 @@ public partial class LevelLoader
 		return grouped;
 	}
 
+	private CompactBindingSummary BuildCompactBindingSummary(
+		SpawnedModelInfo spawned,
+		OpenTPW.ModelFile.CompactPlaybackData playback )
+	{
+		var surfaceCounts = new Dictionary<int, int>();
+		var meshCounts = new Dictionary<int, int>();
+		int unmappedCompactIndices = 0;
+
+		foreach ( int compactIndex in playback.AffectedVertexIndices )
+		{
+			if ( compactIndex < 0 || compactIndex >= spawned.SequentialBindings.Length )
+			{
+				unmappedCompactIndices++;
+				continue;
+			}
+
+			var binding = spawned.SequentialBindings[compactIndex];
+			if ( binding.SurfaceIndex >= 0 && binding.SurfaceIndex < spawned.Surfaces.Length )
+			{
+				surfaceCounts.TryGetValue( binding.SurfaceIndex, out int surfaceCount );
+				surfaceCounts[binding.SurfaceIndex] = surfaceCount + 1;
+			}
+			else
+			{
+				unmappedCompactIndices++;
+			}
+
+			if ( binding.MeshIndex >= 0 && binding.MeshIndex < spawned.SourceMeshNames.Length )
+			{
+				meshCounts.TryGetValue( binding.MeshIndex, out int meshCount );
+				meshCounts[binding.MeshIndex] = meshCount + 1;
+			}
+		}
+
+		return new CompactBindingSummary
+		{
+			SurfaceEntries = surfaceCounts
+				.Select( pair => new CompactBindingSummaryEntry(
+					pair.Key,
+					ResolveCompactSurfaceName( spawned, pair.Key ),
+					pair.Value ) )
+				.OrderByDescending( entry => entry.VertexCount )
+				.ThenBy( entry => entry.Name, System.StringComparer.OrdinalIgnoreCase )
+				.ToArray(),
+			SourceMeshEntries = meshCounts
+				.Select( pair => new CompactBindingSummaryEntry(
+					pair.Key,
+					ResolveCompactSourceMeshName( spawned, pair.Key ),
+					pair.Value ) )
+				.OrderByDescending( entry => entry.VertexCount )
+				.ThenBy( entry => entry.Name, System.StringComparer.OrdinalIgnoreCase )
+				.ToArray(),
+			UnmappedCompactIndices = unmappedCompactIndices,
+		};
+	}
+
+	private static string ResolveCompactSurfaceName( SpawnedModelInfo spawned, int surfaceIndex )
+	{
+		if ( surfaceIndex >= 0 && surfaceIndex < spawned.Mesh.GetSurfaceCount() )
+		{
+			string name = spawned.Mesh.SurfaceGetName( surfaceIndex );
+			if ( !string.IsNullOrWhiteSpace( name ) )
+				return name;
+		}
+
+		return $"surface#{surfaceIndex}";
+	}
+
+	private static string ResolveCompactSourceMeshName( SpawnedModelInfo spawned, int meshIndex )
+	{
+		if ( meshIndex >= 0 && meshIndex < spawned.SourceMeshNames.Length )
+		{
+			string name = spawned.SourceMeshNames[meshIndex];
+			if ( !string.IsNullOrWhiteSpace( name ) )
+				return name;
+		}
+
+		return $"mesh#{meshIndex}";
+	}
+
+	private static string FormatCompactBindingSummary( CompactBindingSummaryEntry[] entries )
+		=> entries.Length == 0
+			? ""
+			: string.Join( ", ", entries.Select( entry => $"{entry.Name}({entry.VertexCount})" ) );
+
 	private CompactTerrainAnimationState CreateCompactAnimationState(
 		SpawnedModelInfo spawned,
 		string fileName,
@@ -231,7 +321,8 @@ public partial class LevelLoader
 		OpenTPW.ModelFile.CompactAnimationData anim,
 		OpenTPW.ModelFile.CompactPlaybackData? playback,
 		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback,
-		bool useBlendShape )
+		bool useBlendShape,
+		CompactBindingSummary? bindingSummary )
 	{
 		string animKind = transformPlayback != null ? "transform" : "morph";
 		metadataNode.SetMeta( "dbg_anim_file", fileName );
@@ -246,13 +337,18 @@ public partial class LevelLoader
 		metadataNode.SetMeta( "dbg_anim_tick_ms", AnimationTickMs );
 		metadataNode.SetMeta( "dbg_anim_blend_shape", useBlendShape );
 		metadataNode.SetMeta( "dbg_anim_debug_scale", CompactAnimationDebugDeformationScale );
+		metadataNode.SetMeta( "dbg_anim_surface_count", bindingSummary?.SurfaceEntries.Length ?? 0 );
+		metadataNode.SetMeta( "dbg_anim_surface_summary", bindingSummary != null ? FormatCompactBindingSummary( bindingSummary.SurfaceEntries ) : "" );
+		metadataNode.SetMeta( "dbg_anim_mesh_summary", bindingSummary != null ? FormatCompactBindingSummary( bindingSummary.SourceMeshEntries ) : "" );
+		metadataNode.SetMeta( "dbg_anim_unmapped_vertices", bindingSummary?.UnmappedCompactIndices ?? 0 );
 	}
 
 	private void InitializeBoundAnimationState(
 		SpawnedModelInfo spawned,
 		CompactTerrainAnimationState state,
 		OpenTPW.ModelFile.CompactPlaybackData? playback,
-		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback )
+		OpenTPW.ModelFile.CompactTransformPlaybackData? transformPlayback,
+		CompactBindingSummary? bindingSummary )
 	{
 		if ( transformPlayback != null )
 		{
@@ -269,6 +365,20 @@ public partial class LevelLoader
 		{
 			RebuildAnimatedTerrainMesh( state, playback!.FrameWeights[0] );
 			GD.Print( $"[LevelLoader] BIND morph(cpu) {state.AnimationFileName} → {spawned.Instance.Name}  {playback.TargetPositions.Length} verts / {state.AnimatedSurfaces.Length} surfaces" );
+		}
+
+		if ( bindingSummary != null )
+		{
+			string surfaceSummary = FormatCompactBindingSummary( bindingSummary.SurfaceEntries );
+			if ( !string.IsNullOrWhiteSpace( surfaceSummary ) )
+				GD.Print( $"[LevelLoader]   affected surfaces: {surfaceSummary}" );
+
+			string meshSummary = FormatCompactBindingSummary( bindingSummary.SourceMeshEntries );
+			if ( !string.IsNullOrWhiteSpace( meshSummary ) )
+				GD.Print( $"[LevelLoader]   affected source meshes: {meshSummary}" );
+
+			if ( bindingSummary.UnmappedCompactIndices > 0 )
+				GD.Print( $"[LevelLoader]   unmapped compact vertices: {bindingSummary.UnmappedCompactIndices}" );
 		}
 	}
 

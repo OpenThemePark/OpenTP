@@ -3,15 +3,29 @@ using System.Collections.Generic;
 
 public partial class LevelLoader
 {
-	private static Godot.Collections.Array BuildSurfaceArrays( Vector3[] vertices, Vector2[] uvs, Vector3[] normals, int[] indices )
+	private static Godot.Collections.Array BuildSurfaceArrays(
+		Vector3[] vertices,
+		Vector2[] uvs,
+		Vector3[] normals,
+		int[] indices,
+		Color[]? colors = null )
 	{
 		var arrays = new Godot.Collections.Array();
 		arrays.Resize( (int)Mesh.ArrayType.Max );
 		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
 		arrays[(int)Mesh.ArrayType.TexUV] = uvs;
 		arrays[(int)Mesh.ArrayType.Normal] = normals;
+		arrays[(int)Mesh.ArrayType.Color] = colors ?? BuildWhiteVertexColors( vertices.Length );
 		arrays[(int)Mesh.ArrayType.Index] = indices;
 		return arrays;
+	}
+
+	private static Color[] BuildWhiteVertexColors( int count )
+	{
+		var colors = new Color[count];
+		for ( int i = 0; i < colors.Length; i++ )
+			colors[i] = Colors.White;
+		return colors;
 	}
 
 	private static Vector3[] CalculateSurfaceNormals( Vector3[] vertices, int[] indices )

@@ -62,6 +62,7 @@ public sealed class MeshViewControl : Control
 
 	// Background colour in Bgra8888 layout (A=0xFF, R=0x14, G=0x14, B=0x14).
 	private const uint BgColor = 0xFF141414u;
+	private const float MinCameraDistance = 0.1f;
 
 	public MeshViewControl()
 	{
@@ -615,7 +616,7 @@ public sealed class MeshViewControl : Control
 
 	protected override void OnPointerWheelChanged( PointerWheelEventArgs e )
 	{
-		_dist = Math.Max( 0.5f, _dist - (float)e.Delta.Y * 0.25f );
+		_dist = Math.Max( MinCameraDistance, _dist - (float)e.Delta.Y * 0.25f );
 		InvalidateVisual();
 		e.Handled = true;
 	}

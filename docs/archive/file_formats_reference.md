@@ -101,11 +101,56 @@ Every ride script must declare these (features are exempt):
 
 Flags: Sign (negative result), Zero (zero result).
 
+### EVENT opcode semantics
+
+`EVENT type, param, value` — dispatches a typed event to the global event bus. Type determines the subsystem; param and value are subsystem-specific.
+
+Known event types decoded from wIntro/obstacles/camera.RSE and wIntro RSE corpus:
+
+| Type | param | value | Meaning |
+|------|-------|-------|---------|
+| 2 | 11–14 | duration | Camera path: advance camera to named path node, transition over `duration` ticks |
+| 2 | 1 | 89 | Camera path: unknown (fade / end-of-path signal) |
+| 4 | 65535 | X | Gate/obstacle event (seen in gates.RSE — values 115, 126–128 correspond to gate phase IDs) |
+| 5 | 1 | dialog_id | **Speech/dialog trigger**: dispatched to `TPDialog` subsystem; `dialog_id` selects the speech line from `global/Speech/speechHD.SDT`. Param=1 = global speech channel. |
+| 5 | 65535 | dialog_id | Speech trigger broadcast to all listeners (seen in bellows.RSE) |
+
+**Speech dialog_id → SDT mapping**: `dialog_id` is a **0-based position index** into `speechHD.SDT`, so `dialog_id = N` plays the file at SDT position N, whose name is `SP_{N+1:D4}.mp2`. Example: `EVENT 5, 1, 224` → SDT[224] = `SP_0225.mp2`.
+
+The mapping is handled by the `TPDialog` subsystem (`C:\park2000\source\game\Core\Code\TPDialog.cpp`, rdata `0x00F38F08` in `TPi_Debug.exe`). A `dialog.tcf` config file is referenced but not present in this build; the runtime lookup table cannot be statically decoded from the obfuscated .text section.
+
+**wIntro/obstacles/camera.RSE speech events** (complete list):
+
+| dialog_id | Resolves to | Phase |
+|-----------|-------------|-------|
+| 224 | SP_0225.mp2 | Phase 1 (intro) |
+| 242 | SP_0243.mp2 | Phase 1 |
+| 250 | SP_0251.mp2 | Phase 1 / Phase 2 |
+| 245 | SP_0246.mp2 | Phase 2 |
+| 252 | SP_0253.mp2 | Phase 3 (×2) |
+| 253 | SP_0254.mp2 | Phase 3 |
+| 254 | SP_0255.mp2 | Phase 2 |
+
+Note: the RSE dialog_id values are all in the 224–254 range; SP_1018 and similar high-numbered files are NOT referenced by camera.RSE.
+
+### Camera path obstacle variables (wIntro/obstacles/camera.RSE)
+
+This obstacle uses a non-standard variable set (no standard ride variables):
+
+| Index | Name | Meaning |
+|-------|------|---------|
+| 0 | VAR_OBSTACLETRIG | Written to 1 externally to start the sequence; script resets to 0 on completion |
+| 1 | VAR_OBSTACLEFLAG | Written to 1 by script when sequence completes |
+| 2 | VAR_TEMP2 | Internal scratch variable |
+| 3 | VAR_SPEECHSTATUS | Speech phase: 0=idle, 1=first speech block, 2=second speech block, 3=final speech block |
+
+Script flow: poll VAR_OBSTACLETRIG → trigger camera animation (TRIGANIM 5,0,0) → fire speech events interleaved with camera path node events → set VAR_OBSTACLEFLAG=1 → loop idle.
+
 ---
 
-## LND Format (Procedural Terrain Texture — Partial)
+## LND Format (Terrain Surface Control / Procedural Texture — Partial)
 
-**Not a tile index map.** Drives the ground colour/blend system via palette + 3-channel image sub-blocks.
+**Not a simple one-byte-per-tile index map.** It drives the ground colour/blend system via palette + image/control sub-blocks, but newer TPW asset checks show it also carries terrain-surface selector/control data that influences which base ground variant is used over the buildable heightfield.
 
 ```
 [0x00]  byte version = 0x03
@@ -115,7 +160,7 @@ Flags: Sign (negative result), Zero (zero result).
 [0x414] 3 channel blocks × 13 image sub-blocks each
 ```
 
-Real ground texture requires LND + `proc_tex/control.fsh` (SHPI G231, ~384×344 px). Not yet implemented.
+Real ground texture requires the LND control data plus the theme terrain texture family. TPI also uses `proc_tex/control.fsh` (SHPI G231, ~384×344 px); TPW terrain WADs tested so far do not expose that external `proc_tex/control.fsh` file, so more of the selector/control data appears to live inside `base.lnd`.
 
 Release-`Game.exe` confirmation from 2026-04-08:
 - `base.lnd` is loaded by the same terrain-side path that also opens `base.md2`.
@@ -124,9 +169,10 @@ Release-`Game.exe` confirmation from 2026-04-08:
 - No separate `Terrain\Base.*` height asset name has been recovered yet beyond `Base.map`, `base.md2`, and `base.lnd`.
 
 Current best read:
-- terrain height originates from the terrain object loaded from `base.md2` and is then copied into a runtime heightfield/grid structure,
-- tile/state data plus active-rectangle origin/size come from `base.map`,
-- terrain surface colour/blend comes from `base.lnd`,
+- terrain height originates from the terrain runtime built from `terrain.wad` data and the `base.md2` heightfield marker/terrain object,
+- tile/state/buildability data plus active-rectangle origin/size come from `base.map`,
+- terrain surface colour/blend and base-variant control come from `base.lnd`,
+- base terrain texture variants are named in `base.MD2`'s texture frame list and loaded from `textures/` / `stexture/`,
 - path autotile visuals come from `Terrain\<theme>.tct` (`PathTex` / `SPathTex`).
 
 ---

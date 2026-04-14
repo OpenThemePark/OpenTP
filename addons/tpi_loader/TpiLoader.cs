@@ -25,6 +25,14 @@ public static class TpiLoader
 		_fs.RegisterArchiveHandler<OpenTPW.WadArchive>( ".wad" );
 		OpenTPW.Common.GlobalNamespace.FileSystem = _fs;
 		GD.Print( $"[TpiLoader] Mounted: {dataPath}" );
+		var fullDataPath = System.IO.Path.GetFullPath( dataPath );
+		foreach ( var root in _fs.MountedRoots )
+		{
+			if ( string.Equals( root, fullDataPath, System.StringComparison.OrdinalIgnoreCase ) )
+				continue;
+
+			GD.Print( $"[TpiLoader] Mod override root: {root}" );
+		}
 	}
 
 	/// <summary>Load a WAD-hosted or loose texture as an ImageTexture.
@@ -34,7 +42,23 @@ public static class TpiLoader
 		if ( _fs == null ) { GD.PrintErr( "[TpiLoader] Not initialised" ); return null; }
 		try
 		{
-			var bytes = _fs.ReadAllBytes( path );
+			var resolvedPath = ResolveTexturePath( path );
+			var bytes = _fs.ReadAllBytes( resolvedPath );
+
+			if ( resolvedPath.EndsWith( ".png", System.StringComparison.OrdinalIgnoreCase ) || IsPng( bytes ) )
+			{
+				var png = new Image();
+				png.LoadPngFromBuffer( bytes );
+				return ImageTexture.CreateFromImage( png );
+			}
+
+			if ( resolvedPath.EndsWith( ".tga", System.StringComparison.OrdinalIgnoreCase ) )
+			{
+				var tga = new Image();
+				tga.LoadTgaFromBuffer( bytes );
+				return ImageTexture.CreateFromImage( tga );
+			}
+
 			OpenTPW.TextureData data;
 
 			// Detect SHPI container (EA .fsh format) vs the custom Bullfrog .wct wavelet format
@@ -57,6 +81,14 @@ public static class TpiLoader
 			GD.PrintErr( $"[TpiLoader] LoadTexture failed for {path}: {ex.Message}" );
 			return null;
 		}
+	}
+
+	public static bool TextureExists( string path )
+	{
+		if ( _fs == null )
+			return false;
+
+		return _fs.FileExists( ResolveTexturePath( path ) );
 	}
 
 	/// <summary>Load a TGA/PNG image from the VFS as an ImageTexture.</summary>
@@ -170,5 +202,43 @@ public static class TpiLoader
 			combined.AddSurfaceFromArrays( Godot.Mesh.PrimitiveType.Triangles, arrays );
 		}
 		return combined;
+	}
+
+	private static string ResolveTexturePath( string path )
+	{
+		if ( _fs == null )
+			return path;
+
+		string normalized = path.Replace( '\\', '/' );
+		string extension = System.IO.Path.GetExtension( normalized );
+		string directory = System.IO.Path.GetDirectoryName( normalized )?.Replace( '\\', '/' ) ?? string.Empty;
+		string stem = System.IO.Path.GetFileNameWithoutExtension( normalized );
+
+		foreach ( var candidateExtension in new[] { ".png", ".tga", extension, ".fsh", ".wct" } )
+		{
+			if ( string.IsNullOrEmpty( candidateExtension ) )
+				continue;
+
+			string candidate = string.IsNullOrEmpty( directory )
+				? $"{stem}{candidateExtension}"
+				: $"{directory}/{stem}{candidateExtension}";
+			if ( _fs.FileExists( candidate ) )
+				return candidate;
+		}
+
+		return normalized;
+	}
+
+	private static bool IsPng( byte[] bytes )
+	{
+		return bytes.Length >= 8 &&
+			   bytes[0] == 0x89 &&
+			   bytes[1] == (byte)'P' &&
+			   bytes[2] == (byte)'N' &&
+			   bytes[3] == (byte)'G' &&
+			   bytes[4] == 0x0D &&
+			   bytes[5] == 0x0A &&
+			   bytes[6] == 0x1A &&
+			   bytes[7] == 0x0A;
 	}
 }

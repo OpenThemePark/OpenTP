@@ -4,7 +4,7 @@ using System.Text;
 
 public partial class AnimationDebugWindow : Window
 {
-	private LevelLoader _loader = null!;
+	private ILevelAnimationService _animations = null!;
 	private Node3D? _targetNode;
 	private Label? _targetLabel;
 	private Label? _summaryLabel;
@@ -19,9 +19,9 @@ public partial class AnimationDebugWindow : Window
 	private bool _updatingSeekSlider;
 	private readonly List<Node> _animationNodes = new();
 
-	public void Init( LevelLoader loader )
+	public void Init( ILevelAnimationService animations )
 	{
-		_loader = loader;
+		_animations = animations;
 		Name = "AnimationDebugWindow";
 		Title = "Animation Debug";
 		MinSize = new Vector2I( 860, 560 );
@@ -99,7 +99,7 @@ public partial class AnimationDebugWindow : Window
 		{
 			if ( _targetNode != null && GodotObject.IsInstanceValid( _targetNode ) )
 			{
-				_loader.SetAnimationsPlayingUnder( _targetNode, true );
+				_animations.SetAnimationsPlayingUnder( _targetNode, true );
 				UpdateSelectionDetails();
 			}
 		};
@@ -110,7 +110,7 @@ public partial class AnimationDebugWindow : Window
 		{
 			if ( _targetNode != null && GodotObject.IsInstanceValid( _targetNode ) )
 			{
-				_loader.SetAnimationsPlayingUnder( _targetNode, false );
+				_animations.SetAnimationsPlayingUnder( _targetNode, false );
 				UpdateSelectionDetails();
 			}
 		};
@@ -172,7 +172,7 @@ public partial class AnimationDebugWindow : Window
 			var selected = GetSelectedAnimationNode();
 			if ( selected != null )
 			{
-				_loader.PlayAnimation( selected );
+				_animations.PlayAnimation( selected );
 				UpdateSelectionDetails();
 			}
 		};
@@ -184,7 +184,7 @@ public partial class AnimationDebugWindow : Window
 			var selected = GetSelectedAnimationNode();
 			if ( selected != null )
 			{
-				_loader.StopAnimation( selected );
+				_animations.StopAnimation( selected );
 				UpdateSelectionDetails();
 			}
 		};
@@ -245,7 +245,7 @@ public partial class AnimationDebugWindow : Window
 		_animationNodes.AddRange( AnimationDebugInfo.GetAnimationNodes( _targetNode ) );
 		if ( _summaryLabel != null )
 		{
-			bool anyPlaying = _loader.AreAnyAnimationsPlayingUnder( _targetNode );
+			bool anyPlaying = _animations.AreAnyAnimationsPlayingUnder( _targetNode );
 			_summaryLabel.Text = $"{_animationNodes.Count} animation node(s) found  |  any playing: {( anyPlaying ? "yes" : "no" )}";
 		}
 
@@ -283,7 +283,7 @@ public partial class AnimationDebugWindow : Window
 		if ( selected == null || !AnimationDebugInfo.IsSeekable( selected ) )
 			return;
 
-		_loader.SeekAnimation( selected, (float)( value / 100.0 ) );
+		_animations.SeekAnimation( selected, (float)( value / 100.0 ) );
 		UpdateSelectionDetails();
 	}
 
@@ -312,8 +312,10 @@ public partial class AnimationDebugWindow : Window
 		int currentFrame = AnimationDebugInfo.GetCurrentFrame( selected );
 		string error = AnimationDebugInfo.GetError( selected );
 		string baseRef = AnimationDebugInfo.GetBaseReference( selected );
-		bool canControl = _loader.CanControlAnimation( selected );
-		bool isPlaying = canControl && _loader.IsAnimationPlaying( selected );
+		string surfaceSummary = AnimationDebugInfo.GetAffectedSurfaceSummary( selected );
+		string meshSummary = AnimationDebugInfo.GetAffectedMeshSummary( selected );
+		bool canControl = _animations.CanControlAnimation( selected );
+		bool isPlaying = canControl && _animations.IsAnimationPlaying( selected );
 
 		var sb = new StringBuilder();
 		sb.AppendLine( $"[color=#ffd777][b]{AnimationDebugInfo.GetDisplayName( selected )}[/b][/color]" );
@@ -327,6 +329,10 @@ public partial class AnimationDebugWindow : Window
 		sb.AppendLine( $"Cycle duration: {( cycleMs > 0 ? $"{cycleMs} ms" : "?" )}" );
 		if ( !string.IsNullOrWhiteSpace( baseRef ) )
 			sb.AppendLine( $"Base reference: {baseRef}" );
+		if ( !string.IsNullOrWhiteSpace( surfaceSummary ) )
+			sb.AppendLine( $"Affected surfaces: {surfaceSummary}" );
+		if ( !string.IsNullOrWhiteSpace( meshSummary ) )
+			sb.AppendLine( $"Affected source meshes: {meshSummary}" );
 		sb.AppendLine( $"Metadata node: {selected.Name}" );
 		sb.AppendLine( $"File: {file}" );
 		if ( !string.IsNullOrWhiteSpace( error ) )
@@ -343,13 +349,13 @@ public partial class AnimationDebugWindow : Window
 	private void UpdateActionState( Node? selected )
 	{
 		bool hasTarget = _targetNode != null && GodotObject.IsInstanceValid( _targetNode );
-		bool hasAnimations = hasTarget && _loader.HasAnimationsUnder( _targetNode! );
+		bool hasAnimations = hasTarget && _animations.HasAnimationsUnder( _targetNode! );
 		if ( _playAllButton != null )
 			_playAllButton.Disabled = !hasAnimations;
 		if ( _stopAllButton != null )
 			_stopAllButton.Disabled = !hasAnimations;
 
-		bool canControl = selected != null && _loader.CanControlAnimation( selected );
+		bool canControl = selected != null && _animations.CanControlAnimation( selected );
 		if ( _playSelectedButton != null )
 			_playSelectedButton.Disabled = !canControl;
 		if ( _stopSelectedButton != null )

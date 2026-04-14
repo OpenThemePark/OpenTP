@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 public partial class LevelLoader
 {
+	private const float FloorTerrainClearanceY = -0.01f;
+	private const float FloorTileBrightness = 1.0f;
+
 	private readonly Dictionary<Vector2I, MeshInstance3D> _floorTilesByMapCoord = new();
 
 	private static readonly Dictionary<string, string> DefaultTileTextureByLevel =
@@ -16,6 +19,18 @@ public partial class LevelLoader
 			["science"] = "sharetex.wad/base1.fsh",
 			["water"] = "terrain.wad/proc_text/bas1.fsh",
 			["arabian"] = "Sharetex.wad/an_g04.fsh",
+		};
+
+	private static readonly Dictionary<string, string[]> GroundTileVariantNamesByLevel =
+		new( System.StringComparer.OrdinalIgnoreCase )
+		{
+			["jungle"] = new[] { "jgr_bas1", "jgr_bas2", "jgr_bas3", "jgr_bas4", "jgr_bas5", "jgr_bas6" },
+			["fantasy"] = new[] { "jgr_bas1", "jgr_bas2", "jgr_bas3", "jgr_bas4", "jgr_bas5", "jgr_bas6" },
+			["hallow"] = new[] { "hrk_bas1", "hrk_bas2", "hrk_bas3", "hrk_bas4", "hrk_bas5", "hrk_bas6", "hrk_bas7" },
+			["space"] = new[] { "sfl_bas1", "sfl_bas2", "sfl_bas3", "sfl_bas4", "sfl_bas5", "sfl_bas6" },
+			["science"] = new[] { "base1" },
+			["water"] = new[] { "base1", "base2" },
+			["arabian"] = new[] { "an_g04" },
 		};
 
 	// ── Bounding box ──────────────────────────────────────────────────────────
@@ -51,6 +66,9 @@ public partial class LevelLoader
 
 	private static bool TryGetActiveMapRect( TileGrid grid, out int minTx, out int maxTx, out int minTy, out int maxTy )
 	{
+		if ( TryGetBoundaryHeuristicRect( grid, out minTx, out maxTx, out minTy, out maxTy ) )
+			return true;
+
 		minTx = TileGrid.Width;
 		maxTx = -1;
 		minTy = TileGrid.Height;
@@ -71,7 +89,7 @@ public partial class LevelLoader
 		if ( maxTx >= minTx && maxTy >= minTy )
 			return true;
 
-		return TryGetBoundaryHeuristicRect( grid, out minTx, out maxTx, out minTy, out maxTy );
+		return false;
 	}
 
 	private static bool TryGetBoundaryHeuristicRect( TileGrid grid, out int minTx, out int maxTx, out int minTy, out int maxTy )
@@ -112,6 +130,10 @@ public partial class LevelLoader
 	private void BuildTileFloor( string terrainWadBase, Dictionary<string, ImageTexture> texCache, Node3D parent )
 	{
 		_floorTilesByMapCoord.Clear();
+		_pathTilesByMapCoord.Clear();
+		_tileGrid = null;
+		_pathTilesNode = null;
+		_pathTextureTable = null;
 
 		var mapPath = $"{terrainWadBase}/base.map";
 		if ( !_fs.FileExists( mapPath ) )
@@ -123,6 +145,7 @@ public partial class LevelLoader
 		TileGrid grid;
 		try { grid = TileGrid.FromBytes( _fs.ReadAllBytes( mapPath ) ); }
 		catch ( System.Exception ex ) { GD.PrintErr( $"[LevelLoader] base.map error: {ex.Message}" ); return; }
+		_tileGrid = grid;
 
 		const float Y  = 0.02f;
 		const float TS = TileGrid.TileWorldSize;
@@ -136,9 +159,8 @@ public partial class LevelLoader
 		int floorTileWidth = bbMaxTy - bbMinTy + 1;
 		int floorTileHeight = bbMaxTx - bbMinTx + 1;
 
-		var groundTex = LoadGroundTexture();
-		var terrainHeightSampler = BuildTerrainHeightSampler( floorTileWidth, floorTileHeight );
-		var sharedFloorMaterial = groundTex != null ? CreateFloorTileMaterial( groundTex ) : null;
+		var groundMaterials = LoadGroundTileMaterials( terrainWadBase, texCache, floorTileWidth, floorTileHeight );
+		float boundaryTileY = ResolveBoundaryTileElevationY( CurrentLevel );
 
 		// Footprint mask from obstacle + special-ride SAMs
 		var mask = BuildFootprintMask();
@@ -167,18 +189,20 @@ public partial class LevelLoader
 			int rtx  = tx - bbMinTx, rty = ty - bbMinTy;
 			float x0 = rty * TS, x1 = x0 + TS;
 			float z0 = -(rtx * TS), z1 = z0 - TS;
+			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty );
+			float tileY = nearBoundary ? boundaryTileY : 0f;
 
 			// Boundary: debug quad only.
 			if ( baseAttr == 0x01 )
-				AddQuad( dbgBoundary, x0, x1, z0, z1, Y );
+				AddQuad( dbgBoundary, x0, x1, z0, z1, tileY );
 
 			// Debug: obstacle sub-tiles from base.map
 			if ( hasObstacle )
-				AddQuad( dbgObsMap, x0, x1, z0, z1, Y );
+				AddQuad( dbgObsMap, x0, x1, z0, z1, tileY );
 
 			if ( baseAttr is 0x03 or 0x08 )
 			{
-				AddQuad( baseAttr == 0x08 ? dbgEntrance : dbgPath, x0, x1, z0, z1, Y );
+				AddQuad( baseAttr == 0x08 ? dbgEntrance : dbgPath, x0, x1, z0, z1, tileY );
 			}
 			else if ( baseAttr is 0x00 or 0x01 )
 			{
@@ -189,23 +213,23 @@ public partial class LevelLoader
 				// Debug quad for 0x00 (0x01 already queued above).
 				if ( baseAttr == 0x00 )
 				{
-					if      ( noRender ) AddQuad( dbgNoRender,  x0, x1, z0, z1, Y );
-					else if ( isOpTile ) AddQuad( dbgOperation, x0, x1, z0, z1, Y );
-					else                 AddQuad( dbgEmpty,     x0, x1, z0, z1, Y );
+					if      ( noRender ) AddQuad( dbgNoRender,  x0, x1, z0, z1, tileY );
+					else if ( isOpTile ) AddQuad( dbgOperation, x0, x1, z0, z1, tileY );
+					else                 AddQuad( dbgEmpty,     x0, x1, z0, z1, tileY );
 				}
 			}
 
-			// Current renderer still needs a fallback ground proxy for the full active map rect.
-			// Original executable evidence says this is not the final terrain-surface model,
-			// but rendering a base floor everywhere is better than exposing void in cells whose
-			// real terrain/procedural surface pipeline we have not reimplemented yet.
-			if ( sharedFloorMaterial != null && TryCreateFloorTile( tilesNode, sharedFloorMaterial, terrainHeightSampler, tx, ty, rtx, rty ) )
+			// Render only empty terrain and boundary tiles.
+			var floorMaterial = groundMaterials?.GetMaterial( rty, rtx );
+			if ( ( baseAttr == 0x00 || baseAttr == 0x01 ) &&
+				 floorMaterial != null &&
+				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileY, nearBoundary ) )
 				realTileCount++;
 
 			// TODO: H tiles -> attach clickable operation/objective node
 		}
 
-		if ( groundTex != null )
+		if ( groundMaterials != null )
 		{
 			GD.Print( $"[LevelLoader] Floor: {realTileCount} textured tile instance(s)" );
 		}
@@ -213,6 +237,8 @@ public partial class LevelLoader
 		{
 			GD.PrintErr( $"[LevelLoader] Floor: skipping textured tiles for '{CurrentLevel}' because no default tile texture was resolved" );
 		}
+
+		InitializePathTiles( terrainWadBase, parent );
 
 		// ── Emit debug node (hidden by default) ───────────────────────────────
 		var debugNode = new Node3D { Name = "debug", Visible = false };
@@ -230,6 +256,113 @@ public partial class LevelLoader
 	}
 
 	// ── Ground texture ────────────────────────────────────────────────────────
+
+	private GroundTileMaterialSet? LoadGroundTileMaterials(
+		string terrainWadBase,
+		Dictionary<string, ImageTexture> texCache,
+		int floorTileWidth,
+		int floorTileHeight )
+	{
+		var textures = LoadGroundVariantTextures( texCache );
+		if ( textures.Count == 0 )
+			return null;
+
+		var materials = new ShaderMaterial[textures.Count];
+		for ( int i = 0; i < textures.Count; i++ )
+			materials[i] = CreateFloorTileMaterial( textures[i].Texture );
+
+		bool hasVariantMap = HasRecoveredLndVariantMap( terrainWadBase, floorTileWidth, floorTileHeight, materials.Length );
+		GD.Print(
+			$"[LevelLoader] Ground textures: {materials.Length} variant(s) [{string.Join( ", ", textures.ConvertAll( t => t.Name ) )}]" +
+			( hasVariantMap ? " using base.lnd selector" : " using fallback variant" ) );
+		return new GroundTileMaterialSet( materials, CurrentLevel );
+	}
+
+	private List<(string Name, ImageTexture Texture)> LoadGroundVariantTextures( Dictionary<string, ImageTexture> texCache )
+	{
+		var textures = new List<(string Name, ImageTexture Texture)>();
+		var seen = new HashSet<string>( System.StringComparer.OrdinalIgnoreCase );
+
+		if ( !string.IsNullOrWhiteSpace( CurrentLevel ) &&
+			 GroundTileVariantNamesByLevel.TryGetValue( CurrentLevel, out var variantNames ) )
+		{
+			foreach ( var name in variantNames )
+			{
+				if ( !seen.Add( name ) )
+					continue;
+
+				if ( texCache.TryGetValue( name, out var texture ) && texture != null )
+				{
+					textures.Add( (name, texture) );
+					continue;
+				}
+
+				texture = TryLoadGroundTextureByName( name );
+				if ( texture != null )
+					textures.Add( (name, texture) );
+			}
+		}
+
+		if ( textures.Count == 0 )
+		{
+			var fallback = LoadGroundTexture();
+			if ( fallback != null )
+				textures.Add( ("fallback", fallback) );
+		}
+
+		return textures;
+	}
+
+	private ImageTexture? TryLoadGroundTextureByName( string name )
+	{
+		if ( string.IsNullOrWhiteSpace( CurrentLevel ) )
+			return null;
+
+		var candidates = new[]
+		{
+			$"levels/{CurrentLevel}/terrain.wad/textures/{name}.wct",
+			$"levels/{CurrentLevel}/terrain.wad/textures/{name}.fsh",
+			$"levels/{CurrentLevel}/terrain.wad/proc_tex/{name}.fsh",
+			$"levels/{CurrentLevel}/sharetex.wad/{name}.wct",
+			$"levels/{CurrentLevel}/sharetex.wad/{name}.fsh",
+			$"levels/{CurrentLevel}/Sharetex.wad/{name}.wct",
+			$"levels/{CurrentLevel}/Sharetex.wad/{name}.fsh",
+		};
+
+		foreach ( var candidate in candidates )
+		{
+			if ( !_fs.FileExists( candidate ) )
+				continue;
+
+			var texture = TpiLoader.LoadTexture( candidate );
+			if ( texture != null )
+				return texture;
+		}
+
+		return null;
+	}
+
+	private bool HasRecoveredLndVariantMap(
+		string terrainWadBase,
+		int floorTileWidth,
+		int floorTileHeight,
+		int variantCount )
+	{
+		if ( variantCount <= 1 || floorTileWidth <= 0 || floorTileHeight <= 0 )
+			return false;
+
+		var lndPath = $"{terrainWadBase}/base.lnd";
+		if ( !_fs.FileExists( lndPath ) )
+		{
+			GD.Print( $"[LevelLoader] base.lnd not found at {lndPath}; ground variants use fallback texture" );
+			return false;
+		}
+
+		GD.Print(
+			"[LevelLoader] base.lnd variant selector disabled: exact bas1/bas2/... decoding is not recovered yet; " +
+			"using fallback ground variant" );
+		return false;
+	}
 
 	private ImageTexture? LoadGroundTexture()
 	{
@@ -261,6 +394,61 @@ public partial class LevelLoader
 
 		GD.Print( $"[LevelLoader] Ground texture: {fullPath}" );
 		return texture;
+	}
+
+	private sealed class GroundTileMaterialSet
+	{
+		private readonly ShaderMaterial[] _materials;
+		private readonly uint _levelSeed;
+
+		public GroundTileMaterialSet( ShaderMaterial[] materials, string levelName )
+		{
+			_materials = materials;
+			_levelSeed = HashLevelName( levelName );
+		}
+
+		public ShaderMaterial? GetMaterial( int tileX, int tileY )
+		{
+			if ( _materials.Length == 0 )
+				return null;
+
+			if ( _materials.Length == 1 )
+				return _materials[0];
+
+			uint hash = HashTileCoordinate( tileX, tileY );
+			if ( hash % 100 < 90 )
+				return _materials[0];
+
+			int alternateCount = _materials.Length - 1;
+			return _materials[1 + (int)( ( hash / 100 ) % (uint)alternateCount )];
+		}
+
+		private uint HashTileCoordinate( int tileX, int tileY )
+		{
+			unchecked
+			{
+				uint hash = _levelSeed;
+				hash = ( hash ^ (uint)tileX ) * 16777619u;
+				hash = ( hash ^ (uint)tileY ) * 16777619u;
+				hash ^= hash >> 16;
+				hash *= 2246822519u;
+				hash ^= hash >> 13;
+				hash *= 3266489917u;
+				hash ^= hash >> 16;
+				return hash;
+			}
+		}
+
+		private static uint HashLevelName( string levelName )
+		{
+			unchecked
+			{
+				uint hash = 2166136261u;
+				foreach ( char c in levelName ?? string.Empty )
+					hash = ( hash ^ char.ToLowerInvariant( c ) ) * 16777619u;
+				return hash == 0 ? 2166136261u : hash;
+			}
+		}
 	}
 
 	// ── Tile group helpers ────────────────────────────────────────────────────
@@ -310,7 +498,7 @@ public partial class LevelLoader
 
 		var mat = new ShaderMaterial { Shader = shader };
 		mat.SetShaderParameter( "Color", tex );
-		mat.SetShaderParameter( "TileBrightness", 3.0f );
+		mat.SetShaderParameter( "TileBrightness", 1.0f );
 		extraSetup?.Invoke( mat );
 
 		var inst = new MeshInstance3D { Mesh = am, Name = g.Name, Visible = g.Visible };
@@ -324,49 +512,45 @@ public partial class LevelLoader
 		var material = new ShaderMaterial { Shader = TerrainShader };
 		material.SetShaderParameter( "Color", texture );
 		material.SetShaderParameter( "HoverBrightness", 1.0f );
-		material.SetShaderParameter( "TileBrightness", 3.0f );
+		material.SetShaderParameter( "TileBrightness", FloorTileBrightness );
 		return material;
 	}
 
 	private bool TryCreateFloorTile(
 		Node3D parent,
 		ShaderMaterial material,
-		TerrainHeightSampler? terrainHeightSampler,
 		int tx,
 		int ty,
 		int relativeTx,
-		int relativeTy )
+		int relativeTy,
+		float elevationY,
+		bool nearBoundary )
 	{
 		const float ts = TileGrid.TileWorldSize;
-		const float lift = 0.05f;
 		float x0 = relativeTy * ts;
 		float x1 = x0 + ts;
 		float z0 = -( relativeTx * ts );
 		float z1 = z0 - ts;
-		float centerX = ( x0 + x1 ) * 0.5f;
-		float centerZ = ( z0 + z1 ) * 0.5f;
 
-		float centerY = terrainHeightSampler?.SampleHeight( centerX, centerZ, 0f ) ?? 0f;
-		float y00 = ( terrainHeightSampler?.SampleHeight( x0, z0, centerY ) ?? centerY ) + lift;
-		float y10 = ( terrainHeightSampler?.SampleHeight( x1, z0, centerY ) ?? centerY ) + lift;
-		float y01 = ( terrainHeightSampler?.SampleHeight( x0, z1, centerY ) ?? centerY ) + lift;
-		float y11 = ( terrainHeightSampler?.SampleHeight( x1, z1, centerY ) ?? centerY ) + lift;
-
-		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, y00, y10, y01, y11 );
+		float visualY = elevationY + FloorTerrainClearanceY;
+		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, visualY, visualY, visualY, visualY );
 		if ( mesh == null )
 			return false;
 
 		var tile = new MeshInstance3D
 		{
-			Name = $"tile_{tx}_{ty}",
+			Name = $"tile_{relativeTx}_{relativeTy}",
 			Mesh = mesh,
 		};
 		tile.SetSurfaceOverrideMaterial( 0, material );
-		tile.SetMeta( "dbg_floor_tile_x", tx );
-		tile.SetMeta( "dbg_floor_tile_y", ty );
-		tile.SetMeta( "dbg_floor_center_y", centerY );
-		tile.SetMeta( "dbg_floor_heightfield_flags", terrainHeightSampler?.GetCellFlags( relativeTy, relativeTx ) ?? 0 );
-		tile.SetMeta( "dbg_floor_height_source", terrainHeightSampler != null ? "runtime_heightfield" : "flat_fallback" );
+		tile.SetMeta( "dbg_floor_tile_x", relativeTx );
+		tile.SetMeta( "dbg_floor_tile_y", relativeTy );
+		tile.SetMeta( "dbg_floor_map_x", tx );
+		tile.SetMeta( "dbg_floor_map_y", ty );
+		tile.SetMeta( "dbg_floor_source_y", elevationY );
+		tile.SetMeta( "dbg_floor_center_y", visualY );
+		tile.SetMeta( "dbg_floor_near_boundary", nearBoundary );
+		tile.SetMeta( "dbg_floor_height_source", nearBoundary ? "hoarding_boundary_step" : "zero_step" );
 		parent.AddChild( tile );
 		_floorTilesByMapCoord[new Vector2I( tx, ty )] = tile;
 		return true;
@@ -396,6 +580,7 @@ public partial class LevelLoader
 		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
 		arrays[(int)Mesh.ArrayType.TexUV] = uvs;
 		arrays[(int)Mesh.ArrayType.Normal] = RecalculateQuadNormals( vertices, indices );
+		arrays[(int)Mesh.ArrayType.Color] = BuildWhiteVertexColors( vertices.Length );
 		arrays[(int)Mesh.ArrayType.Index] = indices;
 
 		var mesh = new ArrayMesh();
@@ -405,22 +590,159 @@ public partial class LevelLoader
 
 	public bool SetFloorTileBrightness( int tx, int ty, float brightness )
 	{
+		float clamped = Mathf.Max( 0f, brightness );
+		bool terrainChanged = SetTerrainTileBrightnessFactor( tx, ty, NormalizeFloorBrightnessFactor( clamped ) );
+		bool floorChanged = SetFloorTileBrightnessOnly( tx, ty, clamped );
+		return floorChanged || terrainChanged;
+	}
+
+	private bool SetFloorTileBrightnessOnly( int tx, int ty, float brightness )
+	{
 		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var tile ) || !GodotObject.IsInstanceValid( tile ) )
 			return false;
 
 		var material = EnsureUniqueFloorTileMaterial( tile );
-		material.SetShaderParameter( "TileBrightness", Mathf.Max( 0f, brightness ) );
+		material.SetShaderParameter( "TileBrightness", brightness );
 		return true;
 	}
 
 	public void SetAllFloorTileBrightness( float brightness )
 	{
 		float clamped = Mathf.Max( 0f, brightness );
+		SetAllTerrainBrightnessFactor( NormalizeFloorBrightnessFactor( clamped ) );
 		foreach ( var tile in _floorTilesByMapCoord.Values )
 		{
 			if ( GodotObject.IsInstanceValid( tile ) )
 				EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", clamped );
 		}
+	}
+
+	public bool SetParkTileLightFactor( int tx, int ty, float lightFactor )
+	{
+		float clamped = Mathf.Max( 0f, lightFactor );
+		bool terrainChanged = SetTerrainTileBrightnessFactor( tx, ty, clamped );
+		bool floorChanged = SetFloorTileBrightnessOnly( tx, ty, FloorTileBrightness * clamped );
+		return floorChanged || terrainChanged;
+	}
+
+	public void SetAllParkTileLightFactor( float lightFactor )
+	{
+		float clamped = Mathf.Max( 0f, lightFactor );
+		SetAllTerrainBrightnessFactor( clamped );
+		foreach ( var tile in _floorTilesByMapCoord.Values )
+		{
+			if ( GodotObject.IsInstanceValid( tile ) )
+				EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", FloorTileBrightness * clamped );
+		}
+	}
+
+	private static float NormalizeFloorBrightnessFactor( float brightness )
+		=> FloorTileBrightness > 0f ? brightness / FloorTileBrightness : brightness;
+
+	private bool SetTerrainTileBrightnessFactor( int tx, int ty, float lightFactor )
+	{
+		if ( _terrainModels.Count == 0 )
+			return false;
+
+		_terrainBrightnessByMapCoord[new Vector2I( tx, ty )] = Mathf.Max( 0f, lightFactor );
+		ApplyTerrainBrightnessMask();
+		return true;
+	}
+
+	private void SetAllTerrainBrightnessFactor( float lightFactor )
+	{
+		_terrainGlobalBrightnessFactor = Mathf.Max( 0f, lightFactor );
+		ApplyTerrainBrightnessMask();
+	}
+
+	private void ApplyTerrainBrightnessMask()
+	{
+		foreach ( var model in _terrainModels )
+		{
+			if ( !GodotObject.IsInstanceValid( model.Instance ) )
+				continue;
+
+			if ( TryRefreshAnimatedTerrainBrightness( model ) )
+				continue;
+
+			var oldMesh = model.Instance.Mesh as ArrayMesh;
+			var rebuilt = new ArrayMesh();
+
+			for ( int surfaceIndex = 0; surfaceIndex < model.Surfaces.Length; surfaceIndex++ )
+			{
+				var surface = model.Surfaces[surfaceIndex];
+				var colors = BuildTerrainVertexBrightnessColors( model.Instance, surface.BaseVertices );
+				rebuilt.AddSurfaceFromArrays(
+					Mesh.PrimitiveType.Triangles,
+					BuildSurfaceArrays( surface.BaseVertices, surface.Uvs, surface.BaseNormals, surface.Indices, colors ) );
+
+				if ( oldMesh != null && surfaceIndex < oldMesh.GetSurfaceCount() )
+					rebuilt.SurfaceSetName( surfaceIndex, oldMesh.SurfaceGetName( surfaceIndex ) );
+			}
+
+			model.Instance.Mesh = rebuilt;
+			for ( int surfaceIndex = 0; surfaceIndex < model.Surfaces.Length; surfaceIndex++ )
+				model.Instance.SetSurfaceOverrideMaterial( surfaceIndex, model.Surfaces[surfaceIndex].Material );
+		}
+	}
+
+	private bool TryRefreshAnimatedTerrainBrightness( SpawnedModelInfo model )
+	{
+		foreach ( var anim in _compactTerrainAnimations )
+		{
+			if ( !ReferenceEquals( anim.Instance, model.Instance ) )
+				continue;
+
+			if ( anim.TransformPlayback != null )
+			{
+				RebuildTransformAnimatedMesh( anim, anim.CurrentFrame );
+				return true;
+			}
+
+			if ( anim.FrameWeights.Length == 0 )
+				return true;
+
+			int frameIndex = System.Math.Clamp( anim.CurrentFrame, 0, anim.FrameWeights.Length - 1 );
+			RebuildAnimatedTerrainMesh( anim, anim.FrameWeights[frameIndex] );
+			return true;
+		}
+
+		return false;
+	}
+
+	private Color[] BuildTerrainVertexBrightnessColors( MeshInstance3D mesh, Vector3[] vertices )
+	{
+		var colors = new Color[vertices.Length];
+		for ( int i = 0; i < vertices.Length; i++ )
+		{
+			float brightness = ResolveTerrainVertexBrightnessFactor( mesh, vertices[i] );
+			colors[i] = new Color( brightness, brightness, brightness, 1.0f );
+		}
+
+		return colors;
+	}
+
+	private float ResolveTerrainVertexBrightnessFactor( MeshInstance3D mesh, Vector3 vertex )
+	{
+		if ( TryTerrainVertexToMapTile( mesh, vertex, out var mapCoord ) &&
+			 _terrainBrightnessByMapCoord.TryGetValue( mapCoord, out float tileBrightness ) )
+		{
+			return tileBrightness;
+		}
+
+		return _terrainGlobalBrightnessFactor;
+	}
+
+	private bool TryTerrainVertexToMapTile( MeshInstance3D mesh, Vector3 vertex, out Vector2I mapCoord )
+	{
+		const float tileSize = TileGrid.TileWorldSize;
+		var worldVertex = mesh.GlobalTransform * vertex;
+		int relativeTy = Mathf.FloorToInt( worldVertex.X / tileSize );
+		int relativeTx = Mathf.FloorToInt( -worldVertex.Z / tileSize );
+		int tx = _bbMinTx + relativeTx;
+		int ty = _bbMinTy + relativeTy;
+		mapCoord = new Vector2I( tx, ty );
+		return (uint)tx < TileGrid.Width && (uint)ty < TileGrid.Height;
 	}
 
 	private static ShaderMaterial EnsureUniqueFloorTileMaterial( MeshInstance3D tile )
@@ -458,6 +780,88 @@ public partial class LevelLoader
 		}
 
 		return normals;
+	}
+
+	private static bool IsNearBoundaryTile( TileGrid grid, int tx, int ty )
+	{
+		for ( int dy = -1; dy <= 1; dy++ )
+		for ( int dx = -1; dx <= 1; dx++ )
+		{
+			if ( ( grid.GetRaw( tx + dx, ty + dy ) & 0x7f ) == 0x01 )
+				return true;
+		}
+
+		return false;
+	}
+
+	private float ResolveBoundaryTileElevationY( string levelName )
+	{
+		var hoardingBase = $"levels/{levelName}/hoarding.wad";
+		var qickloadPath = $"{hoardingBase}/qickload.txt";
+		if ( !_fs.FileExists( qickloadPath ) )
+		{
+			GD.Print( $"[LevelLoader] Floor elevation step: no hoarding qickload at {qickloadPath}; boundary-near tiles use Y=0" );
+			return 0f;
+		}
+
+		float lowestY = float.MaxValue;
+		int vertexCount = 0;
+
+		try
+		{
+			var entries = _fs.ReadAllText( qickloadPath )
+				.Split( new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries );
+
+			foreach ( var entry in entries )
+			{
+				if ( !entry.EndsWith( ".md2", StringComparison.OrdinalIgnoreCase ) )
+					continue;
+
+				var modelPath = $"{hoardingBase}/{entry.Replace( '\\', '/' )}";
+				if ( !_fs.FileExists( modelPath ) )
+					continue;
+
+				var model = new OpenTPW.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( modelPath ) ) );
+				var localTransforms = OpenTPW.ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
+				var parentIndices = new int[model.Meshes.Count];
+				for ( int i = 0; i < model.Meshes.Count; i++ )
+					parentIndices[i] = model.Meshes[i].ParentIndex;
+
+				var inheritParentBasis = OpenTPW.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
+				var worldTransforms = OpenTPW.ModelTransformComposer.ComposeMeshTransforms(
+					localTransforms,
+					parentIndices,
+					inheritParentBasis,
+					meshes: model.Meshes );
+
+				for ( int meshIndex = 0; meshIndex < model.Meshes.Count && meshIndex < worldTransforms.Length; meshIndex++ )
+				{
+					foreach ( var vertex in model.Meshes[meshIndex].Vertices )
+					{
+						var position = System.Numerics.Vector3.Transform(
+							new System.Numerics.Vector3( vertex.Position.X, vertex.Position.Y, vertex.Position.Z ),
+							worldTransforms[meshIndex] );
+						if ( position.Y < lowestY )
+							lowestY = position.Y;
+						vertexCount++;
+					}
+				}
+			}
+		}
+		catch ( Exception ex )
+		{
+			GD.PrintErr( $"[LevelLoader] Floor elevation step: hoarding Y lookup failed for '{levelName}': {ex.Message}" );
+			return 0f;
+		}
+
+		if ( vertexCount <= 0 || lowestY == float.MaxValue )
+		{
+			GD.Print( $"[LevelLoader] Floor elevation step: no hoarding vertices for '{levelName}'; boundary-near tiles use Y=0" );
+			return 0f;
+		}
+
+		GD.Print( $"[LevelLoader] Floor elevation step: boundary-near tiles use hoarding Y={lowestY:F3}; other tiles use Y=0" );
+		return lowestY;
 	}
 
 	private TerrainHeightSampler? BuildTerrainHeightSampler( int floorTileWidth, int floorTileHeight )
@@ -505,7 +909,8 @@ public partial class LevelLoader
 		sampler.BuildHeightField( floorTileWidth, floorTileHeight );
 		GD.Print(
 			$"[LevelLoader] Floor terrain sampler: {triangleCount} triangle(s) from {meshCount} terrain mesh instance(s); " +
-			$"heightfield {sampler.SampleWidth}x{sampler.SampleGridHeight}, {sampler.SteepCellCount} steep cell(s)" );
+			$"heightfield {sampler.SampleWidth}x{sampler.SampleGridHeight}, {sampler.VertexSampleCount} exact vertex sample(s), " +
+			$"{sampler.SteepCellCount} steep cell(s)" );
 		return sampler;
 	}
 
@@ -514,16 +919,19 @@ public partial class LevelLoader
 		private const byte CellFlagMissingSample = 0x01;
 		private const byte CellFlagSteep = 0x02;
 		private const float VertexSnapTolerance = 1.0f;
+		private const float TriangleFlatnessTie = 0.05f;
+		private const float HeightTie = 0.1f;
 
-		private readonly List<(Vector3 A, Vector3 B, Vector3 C)> _triangles = new();
+		private readonly List<(Vector3 A, Vector3 B, Vector3 C, float Flatness)> _triangles = new();
 		private readonly Dictionary<Vector2I, List<int>> _triangleIndicesByCell = new();
-		private readonly Dictionary<Vector2I, float> _vertexHeightBySample = new();
+		private readonly Dictionary<Vector2I, (float Height, float Flatness)> _vertexHeightBySample = new();
 		private float[]? _heightSamples;
 		private byte[]? _cellFlags;
 
 		public int SampleWidth { get; private set; }
 		public int SampleGridHeight { get; private set; }
 		public int SteepCellCount { get; private set; }
+		public int VertexSampleCount => _vertexHeightBySample.Count;
 
 		public bool AddTriangle( Vector3 a, Vector3 b, Vector3 c )
 		{
@@ -533,7 +941,8 @@ public partial class LevelLoader
 				return false;
 
 			normal /= normalLength;
-			if ( Mathf.Abs( normal.Y ) < 0.2f )
+			float flatness = Mathf.Abs( normal.Y );
+			if ( flatness < 0.2f )
 				return false;
 
 			float twiceArea = Mathf.Abs( ( b.X - a.X ) * ( c.Z - a.Z ) - ( b.Z - a.Z ) * ( c.X - a.X ) );
@@ -541,7 +950,10 @@ public partial class LevelLoader
 				return false;
 
 			int index = _triangles.Count;
-			_triangles.Add( (a, b, c) );
+			_triangles.Add( (a, b, c, flatness) );
+			AddVertexSample( a, flatness );
+			AddVertexSample( b, flatness );
+			AddVertexSample( c, flatness );
 
 			int minCellX = Mathf.FloorToInt( Mathf.Min( a.X, Mathf.Min( b.X, c.X ) ) / TileGrid.TileWorldSize );
 			int maxCellX = Mathf.FloorToInt( Mathf.Max( a.X, Mathf.Max( b.X, c.X ) ) / TileGrid.TileWorldSize );
@@ -564,7 +976,7 @@ public partial class LevelLoader
 			return true;
 		}
 
-		public void AddVertexSample( Vector3 vertex )
+		private void AddVertexSample( Vector3 vertex, float flatness )
 		{
 			float sampleXFloat = vertex.X / TileGrid.TileWorldSize;
 			float sampleZFloat = -vertex.Z / TileGrid.TileWorldSize;
@@ -578,8 +990,11 @@ public partial class LevelLoader
 				return;
 
 			var key = new Vector2I( sampleX, sampleZ );
-			if ( !_vertexHeightBySample.TryGetValue( key, out float existingHeight ) || vertex.Y > existingHeight )
-				_vertexHeightBySample[key] = vertex.Y;
+			if ( !_vertexHeightBySample.TryGetValue( key, out var existing ) ||
+				 IsBetterHeightCandidate( vertex.Y, flatness, float.NaN, true, existing.Height, existing.Flatness ) )
+			{
+				_vertexHeightBySample[key] = (vertex.Y, flatness);
+			}
 		}
 
 		public void BuildHeightField( int tileWidth, int tileHeight )
@@ -597,9 +1012,9 @@ public partial class LevelLoader
 			{
 				int sampleIndex = GetSampleIndex( sampleX, sampleZ );
 				var key = new Vector2I( sampleX, sampleZ );
-				if ( _vertexHeightBySample.TryGetValue( key, out float vertexHeight ) )
+				if ( _vertexHeightBySample.TryGetValue( key, out var vertexHeight ) )
 				{
-					_heightSamples[sampleIndex] = vertexHeight;
+					_heightSamples[sampleIndex] = vertexHeight.Height;
 					continue;
 				}
 
@@ -784,6 +1199,7 @@ public partial class LevelLoader
 		private float SampleHeightFromTriangles( float x, float z, float fallback, int maxRadius )
 		{
 			float bestY = float.MinValue;
+			float bestFlatness = 0f;
 			bool found = false;
 
 			int baseCellX = Mathf.FloorToInt( x / TileGrid.TileWorldSize );
@@ -802,9 +1218,10 @@ public partial class LevelLoader
 						if ( !TrySampleTriangleHeight( triangle.A, triangle.B, triangle.C, x, z, out float y ) )
 							continue;
 
-						if ( !found || y > bestY )
+						if ( IsBetterHeightCandidate( y, triangle.Flatness, fallback, found, bestY, bestFlatness ) )
 						{
 							bestY = y;
+							bestFlatness = triangle.Flatness;
 							found = true;
 						}
 					}
@@ -812,6 +1229,37 @@ public partial class LevelLoader
 			}
 
 			return found ? bestY : fallback;
+		}
+
+		private static bool IsBetterHeightCandidate(
+			float candidateY,
+			float candidateFlatness,
+			float fallback,
+			bool found,
+			float bestY,
+			float bestFlatness )
+		{
+			if ( !found )
+				return true;
+
+			if ( candidateFlatness > bestFlatness + TriangleFlatnessTie )
+				return true;
+			if ( candidateFlatness < bestFlatness - TriangleFlatnessTie )
+				return false;
+
+			if ( !float.IsNaN( fallback ) )
+			{
+				float candidateDelta = Mathf.Abs( candidateY - fallback );
+				float bestDelta = Mathf.Abs( bestY - fallback );
+				if ( candidateDelta < bestDelta - HeightTie )
+					return true;
+				if ( candidateDelta > bestDelta + HeightTie )
+					return false;
+			}
+
+			// When two surfaces overlap equally well, prefer the lower one: the fallback
+			// floor is meant to reconstruct the terrain skin, not climb onto mesh caps.
+			return candidateY < bestY - HeightTie;
 		}
 
 		private static bool TrySampleTriangleHeight( Vector3 a, Vector3 b, Vector3 c, float x, float z, out float y )

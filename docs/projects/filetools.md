@@ -10,7 +10,6 @@ source_paths:
   - source/OpenTWI.FileTools/OpenTWI.FileTools.csproj
 related:
   - ../reference/supported-formats.md
-  - open-twi-legacy.md
 ---
 
 # FileTools

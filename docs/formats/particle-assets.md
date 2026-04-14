@@ -4,11 +4,10 @@ summary: Canonical summary for `.plb` particle libraries, their fixed-record lay
 kind: format
 status: active
 audience: both
-last_verified: 2026-04-07
+last_verified: 2026-04-14
 source_paths:
   - source/OpenTWI.Files/Formats/Particle/PlbFile.cs
   - source/OpenTWI.FileTools/MainWindow.PlbPreview.cs
-  - source/OpenTWI/VM/Includes/ParLib.cs
 related:
   - ../reference/supported-formats.md
   - ../archive/game_exe_decompile.md
@@ -28,7 +27,7 @@ The parser now exposes two layers:
 ## File Location
 
 - Main particle library: `Data/Particle/Tp2.plb`
-- Particle IDs also appear in legacy VM include material such as `source/OpenTWI/VM/Includes/ParLib.cs`
+- Particle IDs also appear in archived reverse-engineering material and older VM notes.
 
 ## Encoding / Binary Layout
 

@@ -38,6 +38,8 @@ script = ExtResource("3")
 script = ExtResource("2")
 PixelsPerTile = 2
 CompactAnimationShowDebugMarkers = false
+EnableAnimations = false
+AnimatingTextures = false
 
 [node name="SkyBox" type="Node3D" parent="." unique_id=872639005]
 script = ExtResource("6")

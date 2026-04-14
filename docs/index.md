@@ -23,6 +23,7 @@ related:
 ## Start Here
 
 - [Current state](summary/current-state.md) for a cross-project status snapshot.
+- [Sub-agent roster](summary/sub-agent-roster.md) for recurring OpenTPI delegation roles.
 - [Page catalog](summary/page-catalog.md) for one-line summaries of every maintained page.
 - [Supported formats](reference/supported-formats.md) for parser/viewer/runtime support status.
 
@@ -48,7 +49,6 @@ related:
 - [Godot runtime](projects/godot-runtime.md)
 - [OpenTWI.Files](projects/open-twi-files.md)
 - [FileTools](projects/filetools.md)
-- [Legacy OpenTWI](projects/open-twi-legacy.md)
 
 ## Templates and History
 

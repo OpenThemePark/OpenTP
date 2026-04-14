@@ -11,8 +11,14 @@ using System.Collections.Generic;
 ///   LevelLoader.WadSubdirectoryLoader.cs — rides / features / obstacles / hoardings
 ///   LevelLoader.TileFloor.cs   — base.map tile grid
 /// </summary>
-public partial class LevelLoader : Node3D
+public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 {
+	private readonly GameClockModule _clockModule;
+	private readonly AnimationRuntimeModule _animationModule;
+	private readonly TerrainRuntimeModule _terrainModule;
+	private readonly LevelCategoryInstaller _categoryInstaller;
+	private readonly LevelInteractionBinder _interactionBinder;
+
 	[Export(PropertyHint.Enum, "science,water,arabian,jungle,hallow,fantasy,space,wIntro,demo")]
 	public string LevelName { get; set; } = "science";
 
@@ -83,11 +89,26 @@ public partial class LevelLoader : Node3D
 	/// <summary>Level that was last successfully loaded.</summary>
 	public string CurrentLevel { get; private set; } = "";
 
+	public IGameClock Clock => _clockModule;
+	public ILevelAnimationService AnimationService => _animationModule;
+	public IParkTerrainRuntime TerrainRuntime => _terrainModule;
+
+	public LevelLoader()
+	{
+		_clockModule = new GameClockModule();
+		_animationModule = new AnimationRuntimeModule( this );
+		_terrainModule = new TerrainRuntimeModule( this );
+		var runtimeAttachmentInstaller = new LevelRuntimeAttachmentInstaller( this );
+		_categoryInstaller = new LevelCategoryInstaller( this, new LevelWadInstaller( this, runtimeAttachmentInstaller ) );
+		_interactionBinder = new LevelInteractionBinder();
+	}
+
 	public override void _Ready() { }
 
 	/// <summary>Frees all spawned children and reloads a different level.</summary>
 	public void Reload( string newLevel )
 	{
+		_animationModule.ResetForReload();
 		_compactTerrainAnimations.Clear();
 		while ( GetChildCount() > 0 )
 			GetChild( 0 ).Free();
@@ -98,27 +119,8 @@ public partial class LevelLoader : Node3D
 	public void EnableObjectInteraction( Camera3D camera, Control? contextMenuParent = null, AnimationDebugWindow? animationWindow = null )
 	{
 		GD.Print( "[LevelLoader] Enabling object interactions..." );
-		int count = 0;
-		SetCameraOnInteractors( this, camera, contextMenuParent, animationWindow, ref count );
+		int count = _interactionBinder.Bind( this, camera, contextMenuParent, animationWindow, AnimationService );
 		GD.Print( $"[LevelLoader] Found and initialized {count} object interactors" );
-	}
-
-	private void SetCameraOnInteractors( Node node, Camera3D camera, Control? contextMenuParent, AnimationDebugWindow? animationWindow, ref int count )
-	{
-		if ( node is ObjectInteractor interactor )
-		{
-			interactor.Camera = camera;
-			interactor.ContextMenuParent = contextMenuParent;
-			interactor.Loader = this;
-			interactor.AnimationWindow = animationWindow;
-			count++;
-			GD.Print( $"[LevelLoader] Set camera on interactor: {node.GetParent()?.Name}" );
-		}
-
-		foreach ( var child in node.GetChildren() )
-		{
-			SetCameraOnInteractors( child, camera, contextMenuParent, animationWindow, ref count );
-		}
 	}
 
 	/// <summary>Returns all MeshInstance3D nodes tagged with debug metadata.</summary>
@@ -143,6 +145,9 @@ public partial class LevelLoader : Node3D
 	public void Load( string levelName )
 	{
 		_compactTerrainAnimations.Clear();
+		_terrainModels.Clear();
+		_terrainBrightnessByMapCoord.Clear();
+		_terrainGlobalBrightnessFactor = 1.0f;
 		
 		_fs = (OpenTPW.BaseFileSystem)OpenTPW.Common.GlobalNamespace.FileSystem;
 		
@@ -168,7 +173,7 @@ public partial class LevelLoader : Node3D
 
 		// Terrain perimeter mesh (base.MD2 only)
 		var terrainNode = AddNamedChild( "terrain" );
-		LoadWadMeshes( terrainBase, texCache, terrainNode, "terrain", baseOnly: true );
+		LoadWadMeshes( terrainBase, texCache, terrainNode, "terrain", baseOnly: true, spawnedModels: _terrainModels );
 
 		ComputeBoundingBox( terrainBase );
 
@@ -195,8 +200,7 @@ public partial class LevelLoader : Node3D
 				texCache, AddNamedChild( "hoardings" ) );
 
 		// Music will be loaded on next _Process call to avoid "parent is busy" errors
-		_deferredMusicLevel = levelName;
-		_musicLoaded = false;
+		_animationModule.QueueMusicLoad( levelName );
 
 	}
 
@@ -254,176 +258,34 @@ public partial class LevelLoader : Node3D
 	/// <paramref name="obstacleNode"/>.  Called by <see cref="ObstacleController"/>.
 	/// </summary>
 	public void TriggerObstacleAnimation( Node3D obstacleNode )
-	{
-		if ( !EnableAnimations )
-		{
-			GD.Print( $"[LevelLoader] TriggerObstacleAnimation '{obstacleNode.Name}': skipped because EnableAnimations=false" );
-			return;
-		}
-
-		int triggered = 0;
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( !anim.IsRseControlled || anim.HasCompleted ) continue;
-			if ( !IsDescendantOf( anim.Instance, obstacleNode ) ) continue;
-			anim.IsPlaying   = true;
-			anim.ElapsedMs   = 0;
-			anim.HasCompleted = false;
-			triggered++;
-		}
-		GD.Print( $"[LevelLoader] TriggerObstacleAnimation '{obstacleNode.Name}': started {triggered} animation(s)" );
-	}
+		=> _animationModule.TriggerObstacleAnimation( obstacleNode );
 
 	/// <summary>
 	/// Stops all animations, then resets and plays the one identified by <paramref name="metadataNode"/>.
 	/// Used by the debug inspector.
 	/// </summary>
 	public void PlayAnimation( Node metadataNode )
-	{
-		// TextureSwapAnimator — simple toggle.
-		if ( metadataNode is TextureSwapAnimator tsa )
-		{
-			if ( !AnimatingTextures )
-				return;
-			tsa.IsPlaying = true;
-			return;
-		}
-
-		if ( !EnableAnimations )
-			return;
-
-		foreach ( var anim in _compactTerrainAnimations )
-			anim.IsPlaying = false;
-
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.MetadataNode != metadataNode ) continue;
-			anim.CurrentFrame = 0;
-			anim.ElapsedMs    = 0;
-			anim.HasCompleted = false;
-			anim.IsPlaying    = true;
-			anim.ShouldLoop   = false; // inspector: play once
-			return;
-		}
-	}
+		=> _animationModule.PlayAnimation( metadataNode );
 
 	/// <summary>Stops a single animation, freezing it at its current frame.</summary>
 	public void StopAnimation( Node metadataNode )
-	{
-		if ( metadataNode is TextureSwapAnimator tsa )
-		{
-			tsa.IsPlaying = false;
-			return;
-		}
-
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.MetadataNode != metadataNode ) continue;
-			anim.IsPlaying = false;
-			return;
-		}
-	}
+		=> _animationModule.StopAnimation( metadataNode );
 
 	/// <summary>Returns true if the animation for <paramref name="metadataNode"/> is currently playing.</summary>
 	public bool IsAnimationPlaying( Node metadataNode )
-	{
-		if ( metadataNode is TextureSwapAnimator tsa )
-			return AnimatingTextures && tsa.IsPlaying;
-
-		if ( !EnableAnimations )
-			return false;
-
-		foreach ( var anim in _compactTerrainAnimations )
-			if ( anim.MetadataNode == metadataNode )
-				return anim.IsPlaying;
-		return false;
-	}
+		=> _animationModule.IsAnimationPlaying( metadataNode );
 
 	public bool CanControlAnimation( Node metadataNode )
-	{
-		if ( metadataNode is TextureSwapAnimator )
-			return AnimatingTextures;
-
-		if ( !EnableAnimations )
-			return false;
-
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.MetadataNode == metadataNode )
-				return true;
-		}
-
-		return false;
-	}
+		=> _animationModule.CanControlAnimation( metadataNode );
 
 	public bool HasAnimationsUnder( Node root )
-	{
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.MetadataNode == root || IsDescendantOf( anim.MetadataNode, root ) || IsDescendantOf( anim.Instance, root ) )
-				return true;
-		}
-
-		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( root ) )
-			return true;
-
-		return false;
-	}
+		=> _animationModule.HasAnimationsUnder( root );
 
 	public bool AreAnyAnimationsPlayingUnder( Node root )
-	{
-		if ( EnableAnimations )
-		{
-			foreach ( var anim in _compactTerrainAnimations )
-			{
-				if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
-					continue;
-				if ( anim.IsPlaying )
-					return true;
-			}
-		}
-
-		if ( !AnimatingTextures )
-			return false;
-
-		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( root ) )
-		{
-			if ( textureAnimator.IsPlaying )
-				return true;
-		}
-
-		return false;
-	}
+		=> _animationModule.AreAnyAnimationsPlayingUnder( root );
 
 	public void SetAnimationsPlayingUnder( Node root, bool isPlaying )
-	{
-		bool compactIsPlaying = EnableAnimations && isPlaying;
-		bool textureIsPlaying = AnimatingTextures && isPlaying;
-
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
-				continue;
-
-			anim.IsPlaying = compactIsPlaying;
-			if ( compactIsPlaying )
-				anim.HasCompleted = false;
-		}
-
-		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( root ) )
-			textureAnimator.IsPlaying = textureIsPlaying;
-	}
-
-	private static bool IsDescendantOf( Node node, Node ancestor )
-	{
-		var cur = node.GetParent();
-		while ( cur != null )
-		{
-			if ( cur == ancestor ) return true;
-			cur = cur.GetParent();
-		}
-		return false;
-	}
+		=> _animationModule.SetAnimationsPlayingUnder( root, isPlaying );
 
 	private static IEnumerable<T> EnumerateDescendants<T>( Node node ) where T : Node
 	{

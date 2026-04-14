@@ -38,6 +38,15 @@ public partial class LevelLoader
 
 	private readonly record struct CompactVertexTarget( int VertexIndex, Vector3 BasePosition, Vector3 TargetPosition );
 
+	private readonly record struct CompactBindingSummaryEntry( int Index, string Name, int VertexCount );
+
+	private sealed class CompactBindingSummary
+	{
+		public required CompactBindingSummaryEntry[] SurfaceEntries { get; init; }
+		public required CompactBindingSummaryEntry[] SourceMeshEntries { get; init; }
+		public int UnmappedCompactIndices { get; init; }
+	}
+
 	private sealed class AnimatedSurfaceState
 	{
 		public required int SurfaceIndex { get; init; }
@@ -77,6 +86,9 @@ public partial class LevelLoader
 	}
 
 	private readonly List<CompactTerrainAnimationState> _compactTerrainAnimations = new();
+	private readonly List<SpawnedModelInfo> _terrainModels = new();
+	private readonly Dictionary<Vector2I, float> _terrainBrightnessByMapCoord = new();
+	private float _terrainGlobalBrightnessFactor = 1.0f;
 
 	private static OpenTPW.ModelFile.CompactTransformPlaybackData? SanitizeTransformPlayback(
 		string fileName,
@@ -131,27 +143,16 @@ public partial class LevelLoader
 		int meshCount,
 		int[] meshParentIndices )
 	{
+		// Primary: trackIndex (direct sequential mesh index in the base model).
 		if ( track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount )
 			return track.TargetMeshIndex;
 
+		// Fallback: the raw value from +0x14 in the track header, preserved for older/simpler
+		// companion files where it happens to be a valid in-range mesh index.
 		int fallbackMeshIndex = track.FallbackTargetMeshIndex;
-		if ( fallbackMeshIndex < 0 || fallbackMeshIndex >= meshCount )
-			return -1;
-
-		if ( meshCount <= 1 )
+		if ( fallbackMeshIndex >= 0 && fallbackMeshIndex < meshCount )
 			return fallbackMeshIndex;
 
-		int rootCount = 0;
-		for ( int i = 0; i < meshParentIndices.Length && i < meshCount; i++ )
-		{
-			if ( meshParentIndices[i] < 0 )
-				rootCount++;
-		}
-
-		bool fallbackIsRoot = fallbackMeshIndex < meshParentIndices.Length && meshParentIndices[fallbackMeshIndex] < 0;
-		if ( fallbackIsRoot && rootCount > 1 )
-			return -1;
-
-		return fallbackMeshIndex;
+		return -1;
 	}
 }

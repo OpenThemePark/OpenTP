@@ -6,7 +6,6 @@
 
 - `OpenTWI.Files/` is the shared parser library. See `docs/projects/open-twi-files.md`.
 - `OpenTWI.FileTools/` is the active desktop viewer. See `docs/projects/filetools.md`.
-- `OpenTWI/` is legacy runtime/reference code. See `docs/projects/open-twi-legacy.md`.
 - `Archive/OpenTWI.ModKit/` is historical only.
 
 ## Parser Placement

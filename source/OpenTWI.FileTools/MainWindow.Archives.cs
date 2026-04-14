@@ -175,4 +175,165 @@ public partial class MainWindow
 			CopyDirectoryRecursive( subDirectory, childDestination );
 		}
 	}
+
+	private async void OnExportAllTexturesClicked( object? sender, RoutedEventArgs e )
+	{
+		var node = GetSelectedNode();
+		if ( node == null )
+		{
+			SetStatus( "Select a folder or WAD directory containing textures." );
+			return;
+		}
+
+		await ExportAllTexturesAsync( node );
+	}
+
+	private async Task ExportAllTexturesAsync( TreeNodeVM node )
+	{
+		string? sourceDir = null;
+		bool isWadDirectory = false;
+
+		if ( node.Kind == NodeKind.Folder && node.FullPath != null )
+		{
+			sourceDir = node.FullPath;
+		}
+		else if ( node.Kind == NodeKind.WadFolder && node.WadDiskPath != null )
+		{
+			sourceDir = node.InternalPath;
+			isWadDirectory = true;
+		}
+
+		if ( string.IsNullOrWhiteSpace( sourceDir ) )
+		{
+			SetStatus( "Invalid source directory." );
+			return;
+		}
+
+		var folders = await StorageProvider.OpenFolderPickerAsync( new FolderPickerOpenOptions
+		{
+			Title = "Export textures to folder",
+			AllowMultiple = false,
+		} );
+		var outputDir = folders.FirstOrDefault()?.TryGetLocalPath();
+		if ( string.IsNullOrWhiteSpace( outputDir ) )
+			return;
+
+		try
+		{
+			if ( isWadDirectory )
+			{
+				using var wad = new WadArchive( node.WadDiskPath! );
+				var wadDir = FileBrowserNodeLoader.FindWadDirectory( wad.Root, sourceDir );
+				if ( wadDir == null )
+					throw new DirectoryNotFoundException( $"Unable to locate '{sourceDir}' inside {node.WadDiskPath}." );
+
+				int count = await Task.Run( () => ExportTexturesFromWadDirectory( wadDir, outputDir, "" ) );
+				SetStatus( $"Exported {count} textures to {outputDir}" );
+			}
+			else
+			{
+				int count = await Task.Run( () => ExportTexturesFromDisk( sourceDir, outputDir ) );
+				SetStatus( $"Exported {count} textures to {outputDir}" );
+			}
+		}
+		catch ( Exception ex )
+		{
+			SetStatus( $"Export failed: {ex.Message}" );
+		}
+	}
+
+	private int ExportTexturesFromWadDirectory( ArchiveDirectory dir, string outputDir, string relPath )
+	{
+		int count = 0;
+		foreach ( var child in dir.Children )
+		{
+			if ( child is ArchiveDirectory subDir )
+			{
+				string subPath = Path.Combine( outputDir, child.Name! );
+				Directory.CreateDirectory( subPath );
+				string newRelPath = string.IsNullOrEmpty( relPath ) ? child.Name! : $"{relPath}/{child.Name}";
+				count += ExportTexturesFromWadDirectory( subDir, subPath, newRelPath );
+			}
+			else if ( child is ArchiveFile file )
+			{
+				string ext = Path.GetExtension( child.Name ?? "" ).ToLowerInvariant();
+				if ( ext == ".fsh" || ext == ".wct" )
+				{
+					try
+					{
+						byte[] data = file.GetData();
+						var textureData = LoadTextureDataForExport( data );
+						string outputPath = Path.Combine( outputDir, Path.GetFileNameWithoutExtension( child.Name ) + ".png" );
+						SaveTextureAsPng( textureData, outputPath );
+						count++;
+					}
+					catch ( Exception ex )
+					{
+						SetStatus( $"Failed to export {child.Name}: {ex.Message}" );
+					}
+				}
+			}
+		}
+		return count;
+	}
+
+	private int ExportTexturesFromDisk( string sourceDir, string outputDir )
+	{
+		int count = 0;
+		foreach ( var file in Directory.GetFiles( sourceDir ) )
+		{
+			string ext = Path.GetExtension( file ).ToLowerInvariant();
+			if ( ext == ".fsh" || ext == ".wct" )
+			{
+				try
+				{
+					byte[] data = File.ReadAllBytes( file );
+					var textureData = LoadTextureDataForExport( data );
+					string outputPath = Path.Combine( outputDir, Path.GetFileNameWithoutExtension( file ) + ".png" );
+					SaveTextureAsPng( textureData, outputPath );
+					count++;
+				}
+				catch ( Exception ex )
+				{
+					SetStatus( $"Failed to export {Path.GetFileName( file )}: {ex.Message}" );
+				}
+			}
+		}
+
+		foreach ( var subDir in Directory.GetDirectories( sourceDir ) )
+		{
+			string childDestination = Path.Combine( outputDir, Path.GetFileName( subDir ) );
+			Directory.CreateDirectory( childDestination );
+			count += ExportTexturesFromDisk( subDir, childDestination );
+		}
+
+		return count;
+	}
+
+	private TextureData LoadTextureDataForExport( byte[] data )
+	{
+		try
+		{
+			using var stream = new MemoryStream( data, writable: false );
+			var texture = new TextureFile( stream );
+			return texture.Data;
+		}
+		catch
+		{
+			if ( IsShpiContainer( data ) )
+				return new ShpiFile( data ).Data;
+			throw;
+		}
+	}
+
+	private void SaveTextureAsPng( TextureData textureData, string outputPath )
+	{
+		int width = textureData.Width;
+		int height = textureData.Height;
+		byte[] rgba = textureData.Data;
+
+		var bitmap = CreateBitmapFromRgba( rgba, width, height );
+		using var fileStream = File.Create( outputPath );
+		bitmap.Save( fileStream );
+	}
 }

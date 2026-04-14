@@ -21,8 +21,8 @@ public partial class HmpAnimator : Node
 
 	// ── Configuration ─────────────────────────────────────────────────────────
 
-	/// <summary>Reference to the level loader that owns the compact animation states.</summary>
-	internal LevelLoader? LevelLoader { get; init; }
+	/// <summary>Runtime animation service that owns the compact animation states.</summary>
+	internal ILevelAnimationService? AnimationService { get; init; }
 
 	/// <summary>HMP data decoded from the .hmp file.</summary>
 	internal OpenTPW.HmpFile? HmpData { get; init; }
@@ -128,13 +128,13 @@ public partial class HmpAnimator : Node
 		AddToGroup( "hmp_animators" );
 
 		// Apply frame 0 immediately so the object shows the correct rest pose.
-		if ( AnimationsEnabled && HmpData != null && LevelLoader != null )
+		if ( AnimationsEnabled && HmpData != null && AnimationService != null )
 			ApplyCurrentStep();
 	}
 
 	public override void _Process( double delta )
 	{
-		if ( !AnimationsEnabled || HmpData == null || LevelLoader == null || PartBindings.Count == 0 ) return;
+		if ( !AnimationsEnabled || HmpData == null || AnimationService == null || PartBindings.Count == 0 ) return;
 
 		_elapsedMs += delta * 1000.0;
 		if ( _elapsedMs < StepRateMs ) return;
@@ -192,13 +192,23 @@ public partial class HmpAnimator : Node
 
 	private void ApplyCurrentStep()
 	{
-		if ( HmpData == null || LevelLoader == null ) return;
+		if ( HmpData == null || AnimationService == null ) return;
 
-		foreach ( var (metaNode, partIndex) in PartBindings )
+		if ( PartBindings.Count <= 1 )
 		{
-			float fraction = GetFraction( CurrentState, StepIndex, partIndex );
-			LevelLoader.SeekAnimation( metaNode, fraction );
+			foreach ( var (metaNode, partIndex) in PartBindings )
+				AnimationService.SeekAnimation( metaNode, GetFraction( CurrentState, StepIndex, partIndex ) );
+			return;
 		}
+
+		// Multiple parts: batch all seeks so that companions sharing the same base mesh
+		// (e.g. bridgem1/2/3 all animating bridge.MD2) combine their transforms in one
+		// rebuild instead of each overwriting the previous.
+		var batch = new System.Collections.Generic.List<(Node MetadataNode, float Fraction)>( PartBindings.Count );
+		foreach ( var (metaNode, partIndex) in PartBindings )
+			batch.Add( (metaNode, GetFraction( CurrentState, StepIndex, partIndex )) );
+
+		AnimationService.SeekAnimationBatch( batch );
 	}
 
 	private float GetFraction( HmpState state, int step, int partIndex ) => state switch

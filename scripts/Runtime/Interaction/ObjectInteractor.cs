@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// </summary>
 public partial class ObjectInteractor : Node3D
 {
-	private const float HoverBrightnessMultiplier = 2.0f;
+	private const float HoverBrightnessMultiplier = 1.0f;
 	private const float RayParallelThreshold = 0.0001f;
 
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex, string ParamName), Variant> _originalShaderParams = new();
@@ -14,7 +14,7 @@ public partial class ObjectInteractor : Node3D
 	private readonly List<MeshInstance3D> _meshes = new();
 
 	private Camera3D? _camera;
-	private LevelLoader? _loader;
+	private ILevelAnimationService? _animations;
 	private bool _isHovering;
 	private bool _isInitialized;
 	private bool _hoverHighlightEnabled = true;
@@ -30,10 +30,10 @@ public partial class ObjectInteractor : Node3D
 	public Control? ContextMenuParent { get; set; }
 	public AnimationDebugWindow? AnimationWindow { get; set; }
 
-	public LevelLoader? Loader
+	public ILevelAnimationService? Animations
 	{
-		get => _loader;
-		set => _loader = value;
+		get => _animations;
+		set => _animations = value;
 	}
 
 	private Node3D? ParentObject => GetParent() as Node3D;
@@ -355,7 +355,7 @@ public partial class ObjectInteractor : Node3D
 
 	private void ShowContextMenu( Vector2 screenPos )
 	{
-		bool hasAnimations = _loader != null && ParentObject != null && _loader.HasAnimationsUnder( ParentObject );
+		bool hasAnimations = _animations != null && ParentObject != null && _animations.HasAnimationsUnder( ParentObject );
 		var contextMenu = new PopupMenu();
 		contextMenu.AddItem( "Call an engineer", 0 );
 		contextMenu.AddItem( "Open/Close", 1 );

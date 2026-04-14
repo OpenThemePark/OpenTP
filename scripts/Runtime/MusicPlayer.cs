@@ -18,6 +18,17 @@ public partial class MusicPlayer : Node
 	private string _tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opentpi_music");
 	private bool _ffmpegAvailable = false;
 
+	public IReadOnlyList<string> TrackNames => _trackNames;
+	public int TrackCount => _trackNames.Count;
+	public int CurrentTrackIndex => _currentTrackIndex;
+	public string CurrentTrackName => _currentTrackIndex >= 0 && _currentTrackIndex < _trackNames.Count
+		? _trackNames[_currentTrackIndex]
+		: "";
+	public bool IsPaused => _streamPlayer != null && _streamPlayer.StreamPaused;
+	public bool IsPlaying => _streamPlayer != null && _streamPlayer.Playing;
+	public float PlaybackPositionSeconds => _streamPlayer?.GetPlaybackPosition() ?? 0f;
+	public bool FfmpegAvailable => _ffmpegAvailable;
+
 	public override void _Ready()
 	{
 		_streamPlayer = new AudioStreamPlayer
@@ -195,6 +206,7 @@ public partial class MusicPlayer : Node
 	public void Stop()
 	{
 		_streamPlayer.Stop();
+		_streamPlayer.StreamPaused = false;
 	}
 
 	/// <summary>
@@ -211,6 +223,26 @@ public partial class MusicPlayer : Node
 	public void Resume()
 	{
 		_streamPlayer.StreamPaused = false;
+	}
+
+	public void NextTrack()
+	{
+		if ( _trackNames.Count == 0 )
+			return;
+
+		Stop();
+		_currentTrackIndex++;
+		PlayNextTrack();
+	}
+
+	public void PlayTrack( int index )
+	{
+		if ( index < 0 || index >= _trackNames.Count )
+			return;
+
+		Stop();
+		_currentTrackIndex = index;
+		PlayNextTrack();
 	}
 
 	public override void _Notification(int what)

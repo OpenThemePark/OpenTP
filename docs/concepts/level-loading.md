@@ -4,7 +4,7 @@ summary: Explains how theme directories are structured and how the current Godot
 kind: concept
 status: active
 audience: both
-last_verified: 2026-04-08
+last_verified: 2026-04-14
 source_paths:
   - scripts/Runtime/Loading
   - scripts/Runtime/Data/SamLoader.cs
@@ -36,7 +36,8 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 
 ## Current State
 
-- The loader is subsystem-split but still centered around `LevelLoader`.
+- `LevelLoader` remains the one-shot load orchestrator, but runtime-facing concerns are now exposed through explicit modules for animation, clock, and terrain interaction.
+- Category/WAD installation and post-load interaction binding now route through dedicated installer/helper classes instead of being embedded directly in `LevelLoader`.
 - Level metadata, tile data, animation companions, and sign metadata are all discovered from the original directory structure.
 - `wIntro` intentionally exits early after terrain/theme setup because it follows a different presentation flow.
 
@@ -49,6 +50,8 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 - Terrain-snapped floor tiles backed by a runtime heightfield sampled from the authored terrain mesh instead of staying flat at Y=0.
 - Heuristic bounding-box and entrance extraction from tile data.
 - SAM-backed theme lighting and object metadata loading.
+- Explicit runtime module contracts (`IGameClock`, `ILevelAnimationService`, `IParkTerrainRuntime`) so UI, interaction, and animation code no longer need the full loader type for post-load work.
+- Dedicated load-time installers for category scans, per-WAD install policy, runtime attachment binding, and post-load interactor binding.
 
 ## Missing
 
@@ -59,9 +62,20 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 - Full original-engine terrain heightfield parity, including the same cell flags and bounds/origin inputs.
 - A preprocessing/cache layer for faster large-scale analysis.
 
+## Runtime Module Boundary
+
+- `LevelLoader` is responsible for assembling a level scene and wiring runtime modules during load.
+- `LevelCategoryInstaller`, `LevelWadInstaller`, and `LevelRuntimeAttachmentInstaller` now own category scans, per-WAD install policy, and runtime attachment wiring.
+- `ILevelAnimationService` owns post-load animation control, queries, and seek operations.
+- `IGameClock` owns advancing and formatting game time.
+- `IParkTerrainRuntime` owns terrain projection and path/edit interactions used after load.
+- `LevelInteractionBinder` owns the recursive post-load binding of `ObjectInteractor` nodes to camera/UI/animation services.
+
 ## Entry Points
 
 - `scripts/Runtime/Loading/LevelLoader.cs`
+- `scripts/Runtime/Loading/Installers`
+- `scripts/Runtime/Modules/LevelRuntimeContracts.cs`
 - `scripts/Runtime/Data/SamLoader.cs`
 - `scripts/Runtime/Data/TileGrid.cs`
 

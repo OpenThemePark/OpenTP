@@ -50,6 +50,12 @@ public static class AnimationDebugInfo
 		return "";
 	}
 
+	public static string GetAffectedSurfaceSummary( Node node )
+		=> node.HasMeta( "dbg_anim_surface_summary" ) ? node.GetMeta( "dbg_anim_surface_summary" ).AsString() : "";
+
+	public static string GetAffectedMeshSummary( Node node )
+		=> node.HasMeta( "dbg_anim_mesh_summary" ) ? node.GetMeta( "dbg_anim_mesh_summary" ).AsString() : "";
+
 	public static int GetCycleDurationMs( Node node )
 	{
 		int frames = GetFrames( node );

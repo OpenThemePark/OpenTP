@@ -489,10 +489,23 @@ Proc-texture asset family observations from extracted theme data:
   are also **128 x 128** grayscale images.
 
 Best current interpretation:
-- `control.fsh` is the low-resolution terrain-control map spread over the park,
+- `control.fsh` is the low-resolution terrain-control map spread over the park in TPI-era data,
 - `base/mid/top` are procedural source layers,
 - `blend/cover` images are mask-like companions for compositing those layers,
 - so `proc_tex/base1.fsh` / `base2.fsh` are part of the procedural terrain recipe, not the original static terrain-mesh base.
+
+**2026-04-10 TPW cross-check (`tp.exe` / Theme Park World assets):**
+- TPW `terrain.wad` files tested for `hallow` and `space` contain `base.lnd` and `base.map`, but no external `terrain/proc_tex/control.fsh` entry.
+- Their `base.map` boundary rectangle is `x=4..88`, `y=0..95` (`85 x 96` cells), matching the SAM `HeightfieldWidth=95` / `HeightfieldHeight=84` values when treated as inclusive extents with swapped map axes.
+- Their `base.MD2` still has a mesh named `heightfield`, but it has `0` vertices and `0` faces. This keeps supporting a runtime-generated buildable heightfield surface rather than a visible MD2 floor mesh.
+- Space `base.MD2` contains the base texture family in its texture frame list: `sfl_bas2`, `sfl_bas6`, `sfl_bas1`, `sfl_bas5`, `sfl_bas3`, `sfl_bas4`.
+- Halloween `base.MD2` contains the matching base-rock family: `hrk_bas1`, `hrk_bas2`, `hrk_bas3`, `hrk_bas6`, `hrk_bas4`, `hrk_bas5`.
+- Static mesh material assignments mostly use one member of that family on cliffs (`sfl_bas2` for Space, `hrk_bas1` for Halloween), while the empty `heightfield` marker implies the buildable park surface is generated separately and can select among the family variants.
+- Therefore `base.lnd` should not be described as *only* final colour data. It appears to carry the terrain-surface control/selector data that works with the base texture family to alternate buildable-ground tile variants.
+- Space original-game sample, first buildable column with game-style origin `(0,0)` at bottom-left and the first coordinate increasing toward top-left: `0,0=sfl_bas1`, `1,0=sfl_bas2`, `2,0=sfl_bas2`, `3,0=sfl_bas6`, `4,0=sfl_bas2`, `5,0=sfl_bas1`, `6,0=sfl_bas5`, `7,0=sfl_bas2`, `8,0=sfl_bas2`, `9,0=sfl_bas2`, `10,0=sfl_bas2`, `11,0=sfl_bas2`, `12,0=sfl_bas1`, `13,0=sfl_bas2`, `14,0=sfl_bas1`, `15,0=sfl_bas2`, `16,0=sfl_bas3`, `17,0=sfl_bas6`.
+- Negative decoder check: treating `base.lnd` body bytes at `0x414` as a raw RGBA tile plane/signature map does **not** reproduce that sample. The current heuristic matched only 6 of 18 entries and the same raw RGB signature mapped to different original variants, so that path is not a valid `bas1..bas6` decoder.
+- `tp.exe` and Space data make a direct `base.map = bas index` interpretation unlikely: Space `base.map` only stores attribute classes (`0x00`, `0x01`, `0x08`, `0x11`, `0x90`, `0x94`), while `tp.exe` has separate xrefs for `Base.map` and `base.lnd` and no hardcoded `sfl_bas*` strings.
+- The Space texture family is asset-side: `base.MD2` stores `sfl_bas2.TGA`, `sfl_bas6.TGA`, `sfl_bas1.TGA`, `sfl_bas5.TGA`, `sfl_bas3.TGA`, `sfl_bas4.TGA`. The unknown remaining step is the selector/compositor that maps procedural terrain control to that family order.
 
 **Texture flag `TF_IsGeneratedTexture`** (from `tb_mesh_exttexture.cpp` assert):
 ```cpp

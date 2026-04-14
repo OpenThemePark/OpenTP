@@ -22,7 +22,7 @@ using Godot;
 public partial class ObstacleController : Node
 {
 	/// <summary>Set by LevelLoader before AddChild.</summary>
-	internal LevelLoader? LevelLoader { get; init; }
+	internal ILevelAnimationService? AnimationService { get; init; }
 
 	private bool _parkOpen;
 	private bool _triggered;
@@ -51,7 +51,7 @@ public partial class ObstacleController : Node
 
 	private void TriggerOpen()
 	{
-		if ( _triggered || LevelLoader == null ) return;
+		if ( _triggered || AnimationService == null ) return;
 		_triggered = true;
 
 		var parent = GetParent() as Node3D;
@@ -79,7 +79,7 @@ public partial class ObstacleController : Node
 			return;
 		}
 
-		LevelLoader.TriggerObstacleAnimation( parent );
+		AnimationService.TriggerObstacleAnimation( parent );
 	}
 
 	/// <summary>

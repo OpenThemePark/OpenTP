@@ -16,7 +16,6 @@
 - Primary runtime: repo-root Godot project (`OpenTPGodot.csproj`).
 - Shared parser layer: `source/OpenTWI.Files`.
 - Active desktop viewer: `source/OpenTWI.FileTools`.
-- Legacy runtime: `source/OpenTWI`.
 - Archived editor experiment: `source/Archive/OpenTWI.ModKit`.
 
 ## Data Rules

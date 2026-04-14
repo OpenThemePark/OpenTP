@@ -4,74 +4,10 @@ using System.Linq;
 
 public partial class LevelLoader
 {
-	private const double RebuildIntervalMs = 1000.0 / 30.0;
-	private string _deferredMusicLevel = "";
-	private bool _musicLoaded = false;
-
 	public override void _Process( double delta )
 	{
-		// Load music on first frame after Level Load completes
-		if ( !string.IsNullOrEmpty( _deferredMusicLevel ) && !_musicLoaded )
-		{
-			_musicLoaded = true;
-			var levelName = _deferredMusicLevel;
-			_deferredMusicLevel = "";
-
-			var musicPlayer = new MusicPlayer();
-			AddChild( musicPlayer );
-			musicPlayer.LoadLevelMusic( levelName );
-			GD.Print( $"[LevelLoader] Music initialized for {levelName}" );
-		}
-
-		SyncTextureAnimationToggle();
-		AdvanceCompactTerrainAnimations( delta );
-	}
-
-	private void SyncTextureAnimationToggle()
-	{
-		if ( _lastAnimatingTextures == AnimatingTextures )
-			return;
-
-		_lastAnimatingTextures = AnimatingTextures;
-		foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( this ) )
-			textureAnimator.IsPlaying = AnimatingTextures;
-	}
-
-	private void AdvanceCompactTerrainAnimations( double delta )
-	{
-		if ( !EnableAnimations )
-			return;
-
-		if ( _compactTerrainAnimations.Count == 0 )
-			return;
-
-		_compactTerrainAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
-
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.HasCompleted || !anim.IsPlaying )
-				continue;
-
-			anim.ElapsedMs += delta * 1000.0;
-			anim.RebuildElapsedMs += delta * 1000.0;
-			bool shouldRebuild = anim.RebuildElapsedMs >= RebuildIntervalMs;
-
-			int frame0;
-			if ( anim.TransformPlayback != null )
-			{
-				frame0 = AdvanceTransformAnimationFrame( anim, shouldRebuild );
-			}
-			else
-			{
-				frame0 = AdvanceMorphAnimationFrame( anim );
-			}
-
-			if ( frame0 != anim.CurrentFrame )
-			{
-				anim.CurrentFrame = frame0;
-				anim.MetadataNode.SetMeta( "dbg_anim_current_frame", frame0 );
-			}
-		}
+		_animationModule.Process( delta );
+		_clockModule.Advance( delta );
 	}
 
 	private int AdvanceTransformAnimationFrame( CompactTerrainAnimationState anim, bool shouldRebuild )
@@ -156,16 +92,89 @@ public partial class LevelLoader
 	}
 
 	public void SeekAnimation( Node metadataNode, float fraction )
-	{
-		fraction = System.Math.Clamp( fraction, 0f, 1f );
-		foreach ( var anim in _compactTerrainAnimations )
-		{
-			if ( anim.MetadataNode != metadataNode )
-				continue;
+		=> _animationModule.SeekAnimation( metadataNode, fraction );
 
-			SeekAnimationInternal( anim, fraction );
-			return;
+	/// <summary>
+	/// Seeks multiple animation parts simultaneously.  When all parts share the same mesh
+	/// and are transform-track animations, combines their rotation maps into a single mesh
+	/// rebuild so that each part animates its own sub-meshes concurrently (e.g. a bridge
+	/// obstacle with bridgem1/2/3 each targeting different deck mesh indices).
+	/// Falls back to sequential individual seeks for morph or mixed cases.
+	/// </summary>
+	public void SeekAnimationBatch( List<(Node MetadataNode, float Fraction)> parts )
+		=> _animationModule.SeekAnimationBatch( parts );
+
+	/// <summary>
+	/// Rebuilds the shared mesh once, merging rotation maps and playback-local transforms
+	/// from all supplied companion animation states.  Each companion is expected to target
+	/// a disjoint subset of sub-mesh indices (e.g. bridge deck sections).
+	/// </summary>
+	private void RebuildCombinedTransformAnimatedMesh(
+		IReadOnlyList<(CompactTerrainAnimationState State, float TimeTicks)> parts )
+	{
+		var baseState = parts[0].State;
+		int meshCount  = baseState.SourceMeshTransforms.Length;
+
+		// Merge rotation maps: each companion contributes its own track-targeted indices.
+		var combinedRotations = new System.Numerics.Quaternion?[meshCount];
+		foreach ( var (state, timeTicks) in parts )
+		{
+			var rotations = BuildTransformRotationMap( state.TransformPlayback!, timeTicks, meshCount );
+			for ( int i = 0; i < rotations.Length; i++ )
+			{
+				if ( rotations[i].HasValue )
+					combinedRotations[i] = rotations[i];
+			}
 		}
+
+		// Merge playback-local transforms: start from base static locals, override each
+		// track-targeted index with the companion's playback-adjusted local transform.
+		var mergedLocalTransforms = (System.Numerics.Matrix4x4[])baseState.LocalMeshTransforms.Clone();
+		foreach ( var (state, _) in parts )
+		{
+			foreach ( var track in state.TransformPlayback!.Tracks )
+			{
+				int meshIndex = track.TargetMeshIndex;
+				if ( meshIndex >= 0 && meshIndex < mergedLocalTransforms.Length
+				     && meshIndex < state.PlaybackLocalMeshTransforms.Length )
+					mergedLocalTransforms[meshIndex] = state.PlaybackLocalMeshTransforms[meshIndex];
+			}
+		}
+
+		var animatedMeshTransforms = ComposeModelMeshTransforms(
+			mergedLocalTransforms,
+			baseState.MeshParentIndices,
+			baseState.InheritParentBasis,
+			combinedRotations,
+			baseState.SourceMeshes );
+
+		baseState.Mesh.ClearSurfaces();
+		for ( int surfaceIndex = 0; surfaceIndex < baseState.Surfaces.Length; surfaceIndex++ )
+		{
+			var surface  = baseState.Surfaces[surfaceIndex];
+			var vertices = new Vector3[surface.BaseVertices.Length];
+
+			for ( int i = 0; i < vertices.Length; i++ )
+			{
+				int meshIndex = surface.SourceMeshIndices[i];
+				vertices[i] = ( meshIndex >= 0 && meshIndex < animatedMeshTransforms.Length )
+					? TransformModelPoint( surface.BaseLocalVertices[i], animatedMeshTransforms[meshIndex] )
+					: surface.BaseVertices[i];
+			}
+
+			var normals = CalculateSurfaceNormals( vertices, surface.Indices );
+			baseState.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,
+				BuildSurfaceArrays(
+					vertices,
+					surface.Uvs,
+					normals,
+					surface.Indices,
+					BuildTerrainVertexBrightnessColors( baseState.Instance, vertices ) ) );
+			baseState.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
+		}
+
+		foreach ( var (state, timeTicks) in parts )
+			state.CurrentFrame = (int)timeTicks;
 	}
 
 	private void SeekAnimationInternal( CompactTerrainAnimationState anim, float fraction )
@@ -231,7 +240,12 @@ public partial class LevelLoader
 			}
 
 			anim.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,
-				BuildSurfaceArrays( vertices, surface.Uvs, normals, surface.Indices ) );
+				BuildSurfaceArrays(
+					vertices,
+					surface.Uvs,
+					normals,
+					surface.Indices,
+					BuildTerrainVertexBrightnessColors( anim.Instance, vertices ) ) );
 			anim.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
 		}
 
@@ -270,7 +284,12 @@ public partial class LevelLoader
 
 			var normals = CalculateSurfaceNormals( vertices, surface.Indices );
 			anim.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,
-				BuildSurfaceArrays( vertices, surface.Uvs, normals, surface.Indices ) );
+				BuildSurfaceArrays(
+					vertices,
+					surface.Uvs,
+					normals,
+					surface.Indices,
+					BuildTerrainVertexBrightnessColors( anim.Instance, vertices ) ) );
 			anim.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
 		}
 	}

@@ -18,6 +18,8 @@
                   Click="OnExtractSelectedClicked"/>
         <MenuItem Header="Extract Selected _WAD…"
                   Click="OnExtractArchiveClicked"/>
+        <MenuItem Header="_Export All Textures to PNG…"
+                  Click="OnExportAllTexturesClicked"/>
         <MenuItem Header="_Pack Folder to WAD…"
                   Click="OnRepackFolderAsWadClicked"/>
         <Separator/>

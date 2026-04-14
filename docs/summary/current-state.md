@@ -4,7 +4,7 @@ summary: Cross-project snapshot of what is implemented, what is partial, and whi
 kind: summary
 status: active
 audience: both
-last_verified: 2026-04-08
+last_verified: 2026-04-14
 source_paths:
   - scripts/App/Main.cs
   - scripts/Runtime/Loading/LevelLoader.cs
@@ -23,12 +23,13 @@ OpenTPI currently has one primary runtime path and one primary desktop inspectio
 - Primary runtime: the Godot 4 C# project at repo root.
 - Primary parser library: `source/OpenTWI.Files`.
 - Primary desktop inspection tool: `source/OpenTWI.FileTools`.
-- Secondary legacy runtime: `source/OpenTWI`.
 - Archived editor experiment: `source/Archive/OpenTWI.ModKit`.
 
 ## Implemented
 
 - Level bootstrapping through `Main` and `LevelLoader`.
+- Runtime-facing clock, animation, and terrain interactions now sit behind explicit module contracts so UI and interaction systems no longer need the full loader type for post-load work.
+- Level category scans, per-WAD installation, runtime attachment wiring, and interactor binding now live in dedicated helper classes, with `LevelLoader` acting as the stable load-time façade.
 - Terrain perimeter loading from `terrain.wad` plus `base.map` tile classification.
 - Terrain height currently follows authored terrain mesh geometry from `terrain/base.MD2`, while `base.lnd` remains only partially decoded on the runtime side.
 - Tile-floor rendering now uses fixed theme-to-default-texture bindings for the supported park themes instead of a single shared fallback probe.
@@ -53,12 +54,12 @@ OpenTPI currently has one primary runtime path and one primary desktop inspectio
 - Companion animation files can now queue against base meshes that appear later in `qickload.txt`, instead of requiring the base mesh to have spawned first.
 - `m`-suffix compact animation companions now loop as idle animations during runtime playback.
 - Transform-track compact animations now use authored track ranges for loop/seek timing, avoiding long static holds at the end of short motion clips.
-- HMP and RSE parsing, with runtime animation/VM integration paths present.
+- HMP and RSE parsing, with runtime animation/VM integration paths present. The wIntro camera.RSE intro sequence has been fully decoded: `EVENT 5, 1, X` triggers TPDialog speech (dialog_id → speechHD.SDT entry); `EVENT 2, N, dur` advances named camera path nodes. See `docs/archive/file_formats_reference.md` for the full EVENT opcode semantics table.
 - HMP-only feature asset sets now bind through the same runtime controller path as RSE-backed features, so multi-part feature animations load completely and idle-loop by default.
 - Fixed feature assets now auto-play their bound compact animations in the main park view by default, matching the expected always-animated showcase behavior.
 - Animation bind failures and unresolved texture-swap companions now leave diagnostic metadata nodes that the debug inspector lists by animation file name.
 - Right-click object interaction now includes a dedicated `[DEBUG] Animations` window for per-object animation control and richer runtime diagnostics.
-- FileTools previews for mesh, texture, text, map, save, sound, HMP, RSE, SGN, and PLB files.
+- FileTools previews for mesh, texture, text, map, save, sound, HMP, RSE, SGN, and PLB files. The RSE preview now shows a full annotated disassembly (mnemonics, operand names, semantic annotations for EVENT and ADDOBJ) instead of raw hex words.
 - Sequential music playback from level `musichd.sdt` archives via `MusicPlayer` component (ffmpeg-based MP2→WAV conversion).
 - Parsers for the currently supported formats listed in [supported formats](../reference/supported-formats.md).
 
@@ -67,7 +68,6 @@ OpenTPI currently has one primary runtime path and one primary desktop inspectio
 - Ground/floor texturing now has theme-specific default tile bindings, but it is still not a full procedural terrain recreation.
 - SGN sign support is parsed and attached in both park and preview views, but full in-game sign text parity is not complete and the current runtime still uses a temporary debug text string.
 - ESP, LND, OMP, and some save/state-related formats are only partially understood or partially integrated.
-- `source/OpenTWI` remains buildable legacy code, but it is no longer the preferred implementation path.
 
 ## Missing
 
@@ -81,6 +81,8 @@ OpenTPI currently has one primary runtime path and one primary desktop inspectio
 
 - `scripts/App` contains scene bootstrapping and one-shot intro flow.
 - `scripts/Runtime/Loading` contains `LevelLoader` and closely related load/bind helpers, including `MusicPlayer`.
+- `scripts/Runtime/Loading/Installers` contains load-time installer services used by `LevelLoader`.
+- `scripts/Runtime/Modules` contains shared runtime module contracts that separate post-load systems from the loader itself.
 - `scripts/Runtime/Rendering`, `Animation`, `UI`, `Data`, and `VM` group the runtime by subsystem.
 - `source/OpenTWI.Files/Formats` is the parser home; `Public` remains the outward-facing wrapper layer.
 - `source/OpenTWI.FileTools` is the only active desktop inspection tool path.

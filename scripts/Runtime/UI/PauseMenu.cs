@@ -69,7 +69,16 @@ public partial class PauseMenu : CanvasLayer
 		btn.AddThemeColorOverride( "font_color",         new Color( 1,    1,    1    ) );
 		btn.AddThemeColorOverride( "font_hover_color",   new Color( 1,    0.85f, 0.3f ) );
 		btn.AddThemeColorOverride( "font_pressed_color", new Color( 0.9f, 0.7f, 0.2f ) );
-		btn.Pressed += action.Invoke;
+		if ( action != null )
+		{
+			btn.Pressed += action.Invoke;
+		}
+		else
+		{
+			btn.Disabled = true;
+			btn.MouseDefaultCursorShape = Control.CursorShape.Arrow;
+			btn.AddThemeColorOverride( "font_color", new Color( 1f, 1f, 1f, 0.35f ) );
+		}
 		parent.AddChild( btn );
 	}
 

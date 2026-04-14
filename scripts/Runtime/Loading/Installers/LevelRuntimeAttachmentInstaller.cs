@@ -1,0 +1,104 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+internal sealed class LevelRuntimeAttachmentInstaller
+{
+	private readonly ILevelLoadInstallerHost _host;
+
+	public LevelRuntimeAttachmentInstaller( ILevelLoadInstallerHost host )
+	{
+		_host = host;
+	}
+
+	public void Attach( InstalledLevelWad installedWad )
+	{
+		// Attach object interactor after meshes are spawned so it can cache them on _Ready().
+		installedWad.RootNode.AddChild( new ObjectInteractor() );
+
+		if ( !installedWad.ControllerDriven || installedWad.AnimationsAfter <= installedWad.AnimationsBefore )
+			return;
+
+		AttachAnimationControllers( installedWad );
+	}
+
+	private void AttachAnimationControllers( InstalledLevelWad installedWad )
+	{
+		string companionDir = $"{installedWad.VfsBase}/{installedWad.WadName}";
+		OpenTPW.RseFile? rse = installedWad.HasRse
+			? _host.TryLoadRseFile(
+				_host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{installedWad.WadName}.RSE" ),
+				installedWad.WadName )
+			: null;
+		OpenTPW.HmpFile? hmp = installedWad.HasHmp
+			? _host.TryLoadHmpFile(
+				_host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{installedWad.WadName}.hmp" ),
+				installedWad.WadName )
+			: null;
+
+		LogAnimationControllerSetup( installedWad.WadName, rse, hmp, installedWad.AnimationsAfter - installedWad.AnimationsBefore );
+
+		if ( hmp != null && hmp.IdleStepCount > 0 )
+		{
+			AttachHmpAnimator( installedWad, hmp, rse );
+			return;
+		}
+
+		var controller = new ObstacleController { AnimationService = _host.AnimationService };
+		installedWad.RootNode.AddChild( controller );
+		GD.Print( $"[LevelLoader] ObstacleController (no HMP) attached to '{installedWad.WadName}'" );
+	}
+
+	private void AttachHmpAnimator( InstalledLevelWad installedWad, OpenTPW.HmpFile hmp, OpenTPW.RseFile? rse )
+	{
+		int animationCount = Math.Max( 0, installedWad.AnimationsAfter - installedWad.AnimationsBefore );
+		var metadataNodes = _host.GetCompactAnimationMetadataNodes( installedWad.AnimationsBefore, animationCount );
+		var bindings = new List<(Node MetadataNode, int PartIndex)>( metadataNodes.Count );
+		for ( int i = 0; i < metadataNodes.Count; i++ )
+			bindings.Add( (metadataNodes[i], i) );
+
+		if ( hmp.NumMovingParts != bindings.Count )
+		{
+			GD.Print( $"[LevelLoader] HMP binding mismatch for '{installedWad.WadName}': expected {hmp.NumMovingParts} moving part(s), bound {bindings.Count}" );
+		}
+		else
+		{
+			GD.Print( $"[LevelLoader] HMP binding coverage for '{installedWad.WadName}': bound all {bindings.Count} moving part(s)" );
+		}
+
+		var hmpAnim = new HmpAnimator
+		{
+			Name = $"{installedWad.WadName}_hmp",
+			AnimationService = _host.AnimationService,
+			HmpData = hmp,
+			StepRateMs = _host.AnimationTickMs,
+			AnimationsEnabled = _host.AnimationsEnabled,
+		};
+		foreach ( var binding in bindings )
+			hmpAnim.PartBindings.Add( binding );
+
+		installedWad.RootNode.AddChild( hmpAnim );
+		GD.Print( $"[LevelLoader] HmpAnimator '{installedWad.WadName}': {bindings.Count} binding(s)  idle={hmp.IdleStepCount} trans={hmp.TransitionStepCount} held={hmp.HeldStepCount}" );
+
+		if ( rse == null )
+			return;
+
+		var vm = new GodotRideVM
+		{
+			Name = $"{installedWad.WadName}_rse",
+			RseData = rse,
+			HmpAnim = hmpAnim,
+		};
+		installedWad.RootNode.AddChild( vm );
+		GD.Print( $"[LevelLoader] GodotRideVM '{installedWad.WadName}': {rse.VariableCount} vars  script='{( rse.Strings.Length > 0 ? rse.Strings[0] : "?" )}'" );
+	}
+
+	private static void LogAnimationControllerSetup( string wadName, OpenTPW.RseFile? rse, OpenTPW.HmpFile? hmp, int animationCount )
+	{
+		string variableNames = rse != null ? string.Join( ", ", rse.VariableNames ) : "?";
+		string hmpInfo = hmp != null
+			? $"parts={hmp.NumMovingParts} idle={hmp.IdleStepCount} trans={hmp.TransitionStepCount} held={hmp.HeldStepCount}"
+			: "none";
+		GD.Print( $"[LevelLoader] anim-control '{wadName}': vars=[{variableNames}]  hmp=[{hmpInfo}]  anims={animationCount}" );
+	}
+}

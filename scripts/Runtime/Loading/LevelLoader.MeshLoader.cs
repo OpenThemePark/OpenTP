@@ -16,7 +16,8 @@ public partial class LevelLoader
 		System.Collections.Generic.HashSet<string>? wadTexNames = null,
 		string[]? supplementalMeshNames = null,
 		bool catalogMode = false,
-		string[]? explicitMeshList = null )
+		string[]? explicitMeshList = null,
+		List<SpawnedModelInfo>? spawnedModels = null )
 	{
 		var qickloadPath = $"{wadVfsBase}/qickload.txt";
 		if ( explicitMeshList == null && !_fs.FileExists( qickloadPath ) )
@@ -81,6 +82,7 @@ public partial class LevelLoader
 				{
 					loaded++;
 					meshByStem[stem] = spawned!;
+					spawnedModels?.Add( spawned! );
 					BindDeferredAnimations( stem, spawned!, pendingCompact, pendingTexSwap, animatedInstances, texCache, rseControlled );
 				}
 				else

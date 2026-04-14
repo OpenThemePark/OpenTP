@@ -125,7 +125,7 @@ public sealed class TreeNodeVM : INotifyPropertyChanged
 		{
 			".fsh" or ".wct" or ".tga" or ".png" or ".jpg" or ".jpeg" or ".bmp" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#69FF47" ) ),
 			".md2" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#18FFFF" ) ),
-			".map" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#C792EA" ) ),
+			".map" or ".lnd" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#C792EA" ) ),
 			".str" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#FFCB6B" ) ),
 			".sam" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#7FDBCA" ) ),
 			".plb" => new SolidColorBrush( Avalonia.Media.Color.Parse( "#FFB86C" ) ),

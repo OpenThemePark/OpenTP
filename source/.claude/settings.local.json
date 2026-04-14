@@ -23,7 +23,9 @@
       "Bash(printf '%X' $\\(\\( 16#70 + 16#2D20 \\)\\))",
       "Bash(printf '%X' $\\(\\(0x70 + 0x38B0\\)\\))",
       "Bash(printf '%X' $\\(\\(0x70 + 0x2D00\\)\\))",
-      "Bash(dotnet-script /tmp/list_wad.csx)"
+      "Bash(dotnet-script /tmp/list_wad.csx)",
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet build:*)",
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet run:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

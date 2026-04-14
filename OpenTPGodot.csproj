@@ -15,7 +15,7 @@
     <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
     <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
     <!-- Exclude the existing .NET solution from Godot's wildcard C# include -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);source/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);source/**;tools/**;obj/**;bin/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

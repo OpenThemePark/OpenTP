@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-// Local copy of the RSE opcode enum (source of truth: source/OpenTWI/VM/Opcode.cs).
+// Local RSE opcode enum for the active Godot runtime.
 // Integer values must stay in sync with the .RSE compiled bytecode.
 internal enum RseOpcode
 {

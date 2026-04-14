@@ -161,8 +161,12 @@ This implementation is targeted primarily at `install1m.MD2`, where the track la
 - `FrameDurationMs = 100`
 - `174` ranges
 - `348` affected vertices
+- current bind trace on `science/terrain/base.MD2` resolves those vertices to:
+  - `jho_fnt1`: `304`
+  - `ns_oh01`: `40`
+  - `ns_oh02`: `4`
 
-The animated region appears to target a subset of the combined `base.MD2` geometry, not the entire terrain mass.
+The animated region targets only a small subset of the combined `base.MD2` geometry, not the full terrain shell. Based on the texture stems, this appears to be localized decorative terrain detail rather than the buildable park floor. `jho_fnt1` strongly suggests the fountain/water patch, while the tiny `ns_oh01` / `ns_oh02` remainder looks like adjacent science-terrain overlay or hoarding detail. This interpretation is still an inference from the texture names, but the surface breakdown itself is now verified from the executable-side binding path.
 
 ### `install1m.MD2`
 

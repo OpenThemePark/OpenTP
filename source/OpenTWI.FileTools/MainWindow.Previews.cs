@@ -95,26 +95,7 @@ public partial class MainWindow
 				return;
 			}
 
-			byte[] gridBytes;
-			if ( data.Length == 128 * 128 )
-			{
-				gridBytes = data;
-			}
-			else if ( data.Length >= 4 &&
-			          data[0] == (byte)'T' && data[1] == (byte)'P' &&
-			          data[2] == (byte)'2' && data[3] == (byte)'M' &&
-			          data.Length >= 4 + (128 * 128) )
-			{
-				gridBytes = data.Skip( 4 ).Take( 128 * 128 ).ToArray();
-			}
-			else
-			{
-				SetTextPreview( BuildHexDump( data ) );
-				return;
-			}
-
-			var bitmap = BuildMapBitmap( gridBytes, 128, 128 );
-			ShowBitmapPreview( bitmap, "128x128 tile map" );
+			ShowTerrainMapPreview( data, name );
 		}
 		catch ( Exception ex )
 		{
@@ -161,127 +142,50 @@ public partial class MainWindow
 
 			// ─── Header ───────────────────────────────────────────
 			sb.AppendLine( $"═ {name}" );
-			sb.AppendLine();
-
-			// ─── Script Name ───────────────────────────────────────
 			if ( file.Strings.Length > 0 )
-				sb.AppendLine( $"Script: {file.Strings[0]}" );
+				sb.AppendLine( $"Script: \"{file.Strings[0]}\"" );
 			sb.AppendLine();
 
-			// ─── Memory Layout ─────────────────────────────────────
-			sb.AppendLine( "Memory Configuration:" );
-			sb.AppendLine( $"  Variables:      {file.VariableCount}" );
-			sb.AppendLine( $"  Stack Size:     {file.StackSize}" );
-			sb.AppendLine( $"  Limbo Size:     {file.LimboSize}" );
-			sb.AppendLine( $"  Bounce Size:    {file.BounceSize}" );
-			sb.AppendLine( $"  Walk Size:      {file.WalkSize}" );
-			sb.AppendLine();
-
-			// ─── Code Statistics ───────────────────────────────────
-			sb.AppendLine( "Code Statistics:" );
-			sb.AppendLine( $"  Instruction Words: {file.Words.Length}" );
-			sb.AppendLine( $"  String Table:      {file.Strings.Length} entries" );
-			
-			// Count instruction types
-			int opcodeCount = 0, varCount = 0, strCount = 0, branchCount = 0, litCount = 0;
-			foreach ( var w in file.Words )
-			{
-				if ( RseFile.IsOpcodeWord( w ) )
-					opcodeCount++;
-				else if ( RseFile.IsVariableWord( w ) )
-					varCount++;
-				else
-				{
-					int mode = RseFile.ImmediateMode( w );
-					if ( mode == 1 ) strCount++;
-					else if ( mode == 2 ) branchCount++;
-					else litCount++;
-				}
-			}
-			sb.AppendLine( $"  Opcodes:           {opcodeCount}" );
-			sb.AppendLine( $"  Variables:         {varCount}" );
-			sb.AppendLine( $"  Strings:           {strCount}" );
-			sb.AppendLine( $"  Branches:          {branchCount}" );
-			sb.AppendLine( $"  Literals:          {litCount}" );
+			// ─── Memory layout ─────────────────────────────────────
+			sb.AppendLine( $"vars={file.VariableCount}  stack={file.StackSize}  limbo={file.LimboSize}  bounce={file.BounceSize}  walk={file.WalkSize}  words={file.Words.Length}" );
 			sb.AppendLine();
 
 			// ─── Variable Names ────────────────────────────────────
 			if ( file.VariableNames.Length > 0 )
 			{
 				sb.AppendLine( "Variables:" );
-				int i = 0;
-				foreach ( var variable in file.VariableNames )
-				{
-					sb.AppendLine( $"  [{i}] {variable}" );
-					i++;
-				}
+				for ( int i = 0; i < file.VariableNames.Length; i++ )
+					sb.AppendLine( $"  [{i}] {file.VariableNames[i]}" );
 				sb.AppendLine();
 			}
 
-			// ─── String Table ──────────────────────────────────────
-			if ( file.Strings.Length > 0 )
+			// ─── Disassembly ───────────────────────────────────────
+			sb.AppendLine( "Disassembly:" );
+			var words = file.Words;
+			int wi = 0;
+			while ( wi < words.Length )
 			{
-				sb.AppendLine( "String Table:" );
-				for ( int i = 0; i < file.Strings.Length; i++ )
+				uint w = words[wi];
+				if ( !RseFile.IsOpcodeWord( w ) ) { wi++; continue; }
+
+				int opcode = RseFile.WordValue( w );
+				int wordOffset = wi;
+				var operands = new System.Collections.Generic.List<string>();
+				wi++;
+
+				while ( wi < words.Length && !RseFile.IsOpcodeWord( words[wi] ) )
 				{
-					string escaped = file.Strings[i]
-						.Replace( "\n", "\\n" )
-						.Replace( "\r", "\\r" )
-						.Replace( "\t", "\\t" );
-					sb.AppendLine( $"  [{i}] \"{escaped}\"" );
+					operands.Add( FormatRseOperand( words[wi], file ) );
+					wi++;
 				}
-				sb.AppendLine();
+
+				string mnemonic = RseOpcodeName( opcode );
+				string ops = operands.Count > 0 ? "  " + string.Join( ", ", operands ) : "";
+				string annotation = RseEventAnnotation( opcode, operands );
+				string annotStr = annotation.Length > 0 ? $"  ; {annotation}" : "";
+
+				sb.AppendLine( $"  [{wordOffset:D4}] {mnemonic,-20}{ops}{annotStr}" );
 			}
-
-			// ─── Instructions ──────────────────────────────────────
-			sb.AppendLine( "Instructions:" );
-			int maxToShow = Math.Min( file.Words.Length, 256 );
-			for ( int i = 0; i < maxToShow; i++ )
-			{
-				uint w = file.Words[i];
-				sb.Append( $"  {i,5}: 0x{w:X8}  " );
-
-				if ( RseFile.IsOpcodeWord( w ) )
-				{
-					int opcodeId = RseFile.WordValue( w );
-					sb.AppendLine( $"OPCODE #{opcodeId}" );
-				}
-				else if ( RseFile.IsVariableWord( w ) )
-				{
-					int varIdx = RseFile.WordValue( w );
-					string varName = varIdx >= 0 && varIdx < file.VariableNames.Length
-						? file.VariableNames[varIdx]
-						: $"var[{varIdx}]";
-					sb.AppendLine( $"VAR {varName} (#{varIdx})" );
-				}
-				else
-				{
-					int mode = RseFile.ImmediateMode( w );
-					int val = RseFile.WordValue( w );
-					switch ( mode )
-					{
-						case 0: // literal
-							int lit = RseFile.LiteralValue( w );
-							sb.AppendLine( $"LITERAL {lit}" );
-							break;
-						case 1: // string ref
-							string str = val >= 0 && val < file.Strings.Length
-								? $"\"{file.Strings[val]}\""
-								: $"[#{val}]";
-							sb.AppendLine( $"STRING {str}" );
-							break;
-						case 2: // branch addr
-							sb.AppendLine( $"BRANCH @{val}" );
-							break;
-						default:
-							sb.AppendLine( $"UNKNOWN mode={mode} val={val}" );
-							break;
-					}
-				}
-			}
-
-			if ( file.Words.Length > maxToShow )
-				sb.AppendLine( $"  ... ({file.Words.Length - maxToShow} more instructions)" );
 
 			SetTextPreview( sb.ToString() );
 		}
@@ -290,6 +194,104 @@ public partial class MainWindow
 			SetTextPreview( $"[RSE preview error: {ex.Message}]\n\n{BuildHexDump( data )}" );
 		}
 	}
+
+	private static string FormatRseOperand( uint w, RseFile file )
+	{
+		if ( RseFile.IsVariableWord( w ) )
+		{
+			int idx = RseFile.WordValue( w );
+			string vname = idx >= 0 && idx < file.VariableNames.Length ? file.VariableNames[idx] : $"var{idx}";
+			return $"VAR[{idx}:{vname}]";
+		}
+		int mode = RseFile.ImmediateMode( w );
+		int val  = RseFile.WordValue( w );
+		return mode switch
+		{
+			1 => $"STR[{val}:\"{(val < file.Strings.Length ? file.Strings[val] : "?")}\" ]",
+			2 => $"ADDR[{val}]",
+			_ => RseFile.LiteralValue( w ).ToString()
+		};
+	}
+
+	private static string RseEventAnnotation( int opcode, System.Collections.Generic.List<string> operands )
+	{
+		// Annotate EVENT and ADDOBJ with known semantic meanings
+		if ( opcode == 13 || opcode == 14 ) // EVENT / EVENT_EXT
+		{
+			if ( operands.Count < 3 ) return "";
+			if ( !int.TryParse( operands[0], out int type ) ) return "";
+			if ( !int.TryParse( operands[2], out int value ) ) return "";
+			// For EVENT 5 resolve the 0-based dialog_id to the SP_XXXX.mp2 filename.
+			// id=N (0-based) → SP_{N+1:D4}.mp2 in global/Speech/speechHD.SDT.
+			static string SpeechFile( int id ) => $"SP_{id + 1:D4}.mp2";
+			return type switch
+			{
+				2  => $"camera-path node={operands[1]} dur={value}",
+				4  => $"gate phase={value}",
+				5  => $"dialog id={value} → {SpeechFile( value )}",
+				_  => ""
+			};
+		}
+		if ( opcode == 8 ) // ADDOBJ
+		{
+			if ( operands.Count < 1 ) return "";
+			if ( !int.TryParse( operands[0], out int type ) ) return "";
+			return type switch
+			{
+				1  => "OBJ_PTCL / OBJ_SOUND_LOC_AMB",
+				3  => "OBJ_SOUND_LOC_RID",
+				5  => "OBJ_SOUND_GLO_RID",
+				6  => "OBJ_SOUND_GLO_KID",
+				7  => "OBJ_SOUND_GLO_STA",
+				8  => "OBJ_SOUND_GLO_AMB",
+				9  => "OBJ_SOUND_GLO_UI",
+				11 => "OBJ_SOUND_GLO_BMP",
+				_  => ""
+			};
+		}
+		return "";
+	}
+
+	private static string RseOpcodeName( int op ) => op switch
+	{
+		0   => "NOP",         1   => "CRIT_LOCK",    2   => "CRIT_UNLOCK",
+		3   => "COPY",        4   => "SETLV",         5   => "SUB",
+		6   => "ENDSLICE",    7   => "GETTIME",       8   => "ADDOBJ",
+		9   => "ADDOBJ_EXT",  10  => "KILLOBJ",       11  => "FADEOBJ",
+		12  => "SETOBJPARAM", 13  => "EVENT",         14  => "EVENT_EXT",
+		15  => "FLUSHANIM",   16  => "TRIGANIM",      17  => "WAITANIM",
+		18  => "LOOPANIM",    19  => "TRIGWAITANIM",  20  => "GETANIM",
+		21  => "TRIGANIMSPEED",22 => "FLUSHANIM_CH",  23  => "TRIGANIM_CH",
+		24  => "WAITANIM_CH", 25  => "LOOPANIM_CH",   26  => "TRIGWAITANIM_CH",
+		27  => "GETANIM_CH",  28  => "RAND",          29  => "JSR",
+		30  => "RETURN",      31  => "BRANCH",        32  => "BRANCH_Z",
+		33  => "BRANCH_NZ",   34  => "BRANCH_NV",     35  => "BRANCH_PV",
+		36  => "DBGMSG",      37  => "NAME",          38  => "TEST",
+		39  => "CMP",         40  => "PUSH",          41  => "POP",
+		42  => "HUSH",        43  => "HOP",           44  => "WAIT",
+		45  => "WAITABS",     46  => "WAIT4ANIM",     47  => "ADD",
+		48  => "MULT",        49  => "DIV",           50  => "MOD",
+		51  => "TURBO",       52  => "END",           53  => "TOUR",
+		54  => "BUMP",        55  => "COAST",         56  => "ADDHEAD",
+		57  => "DELHEAD",     58  => "LIMBO",         59  => "UNLIMBO",
+		60  => "FORCEUNLIMBO",61  => "INLIMBO",       62  => "LIMBOSPACE",
+		63  => "SPAWNCHILD",  64  => "SPAWNSOUND",    65  => "REMOVECHILD",
+		66  => "SETVARINCHILD",67 => "GETVARINCHILD", 68  => "SETVARINPARENT",
+		69  => "GETVARINPARENT",70 => "BOUNCESETNODE",71  => "BOUNCESETBASE",
+		72  => "BOUNCE",      73  => "UNBOUNCE",      74  => "FORCEUNBOUNCE",
+		75  => "BOUNCING",    76  => "WALKON",        77  => "WALKOFF",
+		78  => "WALKGET",     79  => "WALKST_FLOAT",  80  => "WALKFLOATSTAT",
+		81  => "WALKFLOATSTOP",82 => "ENABLELIGHT",   83  => "DISABLELIGHT",
+		84  => "SETLIGHT",    85  => "COLOURLIGHT",   86  => "STARTSCREAM",
+		87  => "STOPSCREAM",  88  => "SINGLESCREAM",  89  => "SCREAMLEVEL",
+		90  => "FINDSCRIPTRAND",91 => "GETREMOTEVAR", 92  => "SETREMOTEVAR",
+		93  => "REPAIREFFECT",94  => "GETCUSTPTCLCODE",95 => "SETTIMER",
+		96  => "GETTIMER",    97  => "YEAR",          98  => "MONTH",
+		99  => "DAY",         100 => "HOUR",          101 => "MIN",
+		102 => "SEC",         103 => "SETREVERB",     104 => "DIPMUSIC",
+		105 => "SPARK",
+		_   => $"OP_{op}"
+	};
 
 	private void ShowHmpPreview( byte[] data, string name )
 	{

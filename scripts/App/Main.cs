@@ -2,6 +2,12 @@ using Godot;
 
 public partial class Main : Node3D
 {
+	[Export]
+	public ThemeParkGameUiStyle GameUiStyle { get; set; } = ThemeParkGameUiStyle.ThemeParkInc;
+
+	[Export( PropertyHint.Range, "100,300,1" )]
+	public int UiScalePercent { get; set; } = 200;
+
 	public override void _Ready()
 	{
 		var envPath  = System.Environment.GetEnvironmentVariable( "OPENTPI_DATA" );
@@ -45,22 +51,20 @@ public partial class Main : Node3D
 			}
 		}
 
-		if ( parkCamNode is ParkCamera parkCam )
-			parkCam.SetParkBounds( loader.ParkWorldBounds, loader.ParkEntranceWorld );
+		var parkCamera = parkCamNode as ParkCamera;
+		if ( parkCamera != null )
+			parkCamera.SetParkBounds( loader.ParkWorldBounds, loader.ParkEntranceWorld );
+
+		var camcorderCamera = FindFirstNodeOfType<CamcorderCamera>( this ) ?? CreateCamcorderCamera();
 
 		GetNode<SkyBox>( "SkyBox" ).Spawn();
 
 		// Pause menu — ESC to open/close.
 		AddChild( new PauseMenu() );
 
-		// Bottom build bar / attract browser.
-		var buildHud = new ParkBuildHud();
-		AddChild( buildHud );
-		buildHud.Init( loader );
-
 		var animationDebugWindow = new AnimationDebugWindow();
 		AddChild( animationDebugWindow );
-		animationDebugWindow.Init( loader );
+		animationDebugWindow.Init( loader.AnimationService );
 
 		// Enable object interaction (hover, click, context menu)
 		GD.Print( "[Main] Enabling object interaction..." );
@@ -73,6 +77,22 @@ public partial class Main : Node3D
 		{
 			GD.PrintErr( "[Main] ERROR: Camera node not found, object interaction will not work" );
 		}
+
+		var gameUiRoot = new GameUiRoot();
+		AddChild( gameUiRoot );
+		gameUiRoot.Init(
+			new GameUiContext
+			{
+				Root = this,
+				Loader = loader,
+				Clock = loader.Clock,
+				Animations = loader.AnimationService,
+				Terrain = loader.TerrainRuntime,
+				ParkCamera = parkCamera,
+				CamcorderCamera = camcorderCamera,
+				UiScale = Mathf.Clamp( UiScalePercent, 100, 300 ) / 100f,
+			},
+			GameUiStyle );
 
 		// Debug overlay — F1 to show/hide.
 		var debugMenu = new DebugMenu();
@@ -102,5 +122,16 @@ public partial class Main : Node3D
 		}
 
 		return null;
+	}
+
+	private CamcorderCamera CreateCamcorderCamera()
+	{
+		var camcorder = new CamcorderCamera
+		{
+			Name = "CamcorderCamera",
+			Current = false,
+		};
+		AddChild( camcorder );
+		return camcorder;
 	}
 }

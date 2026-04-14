@@ -83,6 +83,23 @@ public partial class ParkCamera : Camera3D
 		if ( _zoom > PitchFarZoomThreshold ) _zoom = PitchFarZoomThreshold;
 	}
 
+	public float OrbitYaw => _orbitYaw;
+
+	public void RotateLeft90()
+		=> _orbitYaw = SnapYaw( _orbitYaw ) + Mathf.Pi / 2f;
+
+	public void RotateRight90()
+		=> _orbitYaw = SnapYaw( _orbitYaw ) - Mathf.Pi / 2f;
+
+	public void ZoomInStep()
+		=> _zoom = Mathf.Clamp( _zoom - ArrowZoomStep, ZoomMin, ZoomMax );
+
+	public void ZoomOutStep()
+		=> _zoom = Mathf.Clamp( _zoom + ArrowZoomStep, ZoomMin, ZoomMax );
+
+	public void ResetNorth()
+		=> _orbitYaw = 0f;
+
 	private void ClampTarget()
 	{
 		if ( !_hasBounds ) return;
@@ -124,23 +141,23 @@ public partial class ParkCamera : Camera3D
 				// Arrow Left / Right: snap-rotate 90°
 				if ( key.Keycode == Key.Left )
 				{
-					_orbitYaw = SnapYaw( _orbitYaw ) + Mathf.Pi / 2f;
+					RotateLeft90();
 					return;
 				}
 				if ( key.Keycode == Key.Right )
 				{
-					_orbitYaw = SnapYaw( _orbitYaw ) - Mathf.Pi / 2f;
+					RotateRight90();
 					return;
 				}
 				// Arrow Up / Down: zoom
 				if ( key.Keycode == Key.Up )
 				{
-					_zoom = Mathf.Clamp( _zoom - ArrowZoomStep, ZoomMin, ZoomMax );
+					ZoomInStep();
 					return;
 				}
 				if ( key.Keycode == Key.Down )
 				{
-					_zoom = Mathf.Clamp( _zoom + ArrowZoomStep, ZoomMin, ZoomMax );
+					ZoomOutStep();
 					return;
 				}
 			}

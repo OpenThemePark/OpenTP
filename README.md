@@ -4,4 +4,4 @@ OpenTPI is a reimplementation effort for Theme Park Inc using a Godot 4 C# runti
 
 The canonical documentation lives in [docs/index.md](docs/index.md). Start with [docs/summary/current-state.md](docs/summary/current-state.md) for status, [docs/reference/supported-formats.md](docs/reference/supported-formats.md) for parser/viewer/runtime coverage, and the `docs/projects/` pages for module-level orientation.
 
-The primary implementation path is the Godot runtime. `source/OpenTWI` is legacy reference code, and `source/Archive/OpenTWI.ModKit` is preserved only as an archived experiment rather than an active tool.
+The primary implementation path is the Godot runtime. The retired legacy `OpenTWI` project has been removed from the active tree, and `source/Archive/OpenTWI.ModKit` is preserved only as an archived experiment rather than an active tool.

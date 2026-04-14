@@ -4,7 +4,7 @@ summary: One-line index of canonical docs plus archived historical snapshots.
 kind: summary
 status: active
 audience: both
-last_verified: 2026-04-08
+last_verified: 2026-04-14
 source_paths:
   - docs
 related:
@@ -20,11 +20,12 @@ related:
 | Page | Kind | Status | Freshness | Summary |
 |---|---|---|---|---|
 | [index.md](../index.md) | index | active | 2026-04-07 | Canonical docs entrypoint. |
-| [summary/current-state.md](current-state.md) | summary | active | 2026-04-08 | Cross-project implementation snapshot. |
-| [summary/page-catalog.md](page-catalog.md) | summary | active | 2026-04-08 | This catalog of maintained and archived pages. |
+| [summary/current-state.md](current-state.md) | summary | active | 2026-04-14 | Cross-project implementation snapshot. |
+| [summary/sub-agent-roster.md](sub-agent-roster.md) | summary | active | 2026-04-14 | Reusable delegation roles for recurring OpenTPI work. |
+| [summary/page-catalog.md](page-catalog.md) | summary | active | 2026-04-14 | This catalog of maintained and archived pages. |
 | [reference/supported-formats.md](../reference/supported-formats.md) | reference | active | 2026-04-07 | Parser/viewer/runtime support matrix. |
 | [concepts/rendering-order.md](../concepts/rendering-order.md) | concept | active | 2026-04-07 | Render/load order for level objects and visual systems. |
-| [concepts/level-loading.md](../concepts/level-loading.md) | concept | active | 2026-04-08 | Level directory structure, terrain height/texturing roles, terrain-snapped per-tile floor rendering, tile-floor theme mapping, and loader responsibilities. |
+| [concepts/level-loading.md](../concepts/level-loading.md) | concept | active | 2026-04-14 | Level directory structure, terrain height/texturing roles, terrain-snapped per-tile floor rendering, tile-floor theme mapping, loader responsibilities, runtime module boundaries, and installer helpers. |
 | [concepts/animation-system.md](../concepts/animation-system.md) | concept | active | 2026-04-08 | M-file, HMP, RSE, texture-swap, bind diagnostics, and runtime animation inspection tools. |
 | [concepts/sign-rendering.md](../concepts/sign-rendering.md) | concept | partial | 2026-04-08 | SGN loading, layout hints, and park/Park HUD sign application status. |
 | [concepts/reverse-engineering.md](../concepts/reverse-engineering.md) | concept | active | 2026-04-07 | How decompilation findings are used and where they remain uncertain. |
@@ -34,10 +35,9 @@ related:
 | [formats/sound-assets.md](../formats/sound-assets.md) | format | active | 2026-04-07 | SDT, BANK.map, SFX.map, and BFMU support summary. |
 | [formats/sign-definition.md](../formats/sign-definition.md) | format | partial | 2026-04-08 | SGN structure plus the current parser/runtime layout hints. |
 | [formats/sprite-terrain-save.md](../formats/sprite-terrain-save.md) | format | partial | 2026-04-07 | TPC, FPC, ESP, TPWS, LND, BF4, base.map, and adjacent formats. |
-| [projects/godot-runtime.md](../projects/godot-runtime.md) | project | active | 2026-04-07 | Primary runtime architecture and subsystem map. |
+| [projects/godot-runtime.md](../projects/godot-runtime.md) | project | active | 2026-04-14 | Primary runtime architecture, subsystem map, runtime module contracts, and installer/helper structure. |
 | [projects/open-twi-files.md](../projects/open-twi-files.md) | project | active | 2026-04-07 | Parser library structure and extension points. |
 | [projects/filetools.md](../projects/filetools.md) | project | active | 2026-04-07 | Active desktop inspection tool and preview architecture. |
-| [projects/open-twi-legacy.md](../projects/open-twi-legacy.md) | project | archived-secondary | 2026-04-07 | Legacy runtime kept for reference, not primary feature work. |
 | [templates/format-template.md](../templates/format-template.md) | template | active | 2026-04-07 | Canonical format page template. |
 | [templates/concept-template.md](../templates/concept-template.md) | template | active | 2026-04-07 | Canonical concept page template. |
 | [templates/project-template.md](../templates/project-template.md) | template | active | 2026-04-07 | Canonical project page template. |

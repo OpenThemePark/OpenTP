@@ -5,6 +5,7 @@ namespace OpenTPW;
 public class BaseFileSystem
 {
 	private readonly string basePath;
+	private readonly List<string> searchRoots;
 	private readonly Dictionary<string, Type> archiveHandlers = new();
 	private readonly Dictionary<string, IArchive> archiveCache = new();
 
@@ -14,7 +15,10 @@ public class BaseFileSystem
 			Directory.CreateDirectory( relativePath );
 
 		basePath = Path.GetFullPath( relativePath, Directory.GetCurrentDirectory() );
+		searchRoots = DiscoverSearchRoots( basePath );
 	}
+
+	public IReadOnlyList<string> MountedRoots => searchRoots;
 
 	public void RegisterArchiveHandler<T>( string extension ) where T : IArchive
 	{
@@ -38,22 +42,42 @@ public class BaseFileSystem
 
 	public bool FileExists( string relativePath )
 	{
-		var absolutePath = GetAbsolutePath( relativePath );
-		var (archivePath, internalPath) = FindArchivePath( absolutePath );
-
-		if ( !string.IsNullOrEmpty( archivePath ) )
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
 		{
-			var archive = GetArchive( archivePath );
-			return archive?.GetFile( internalPath ) != null;
+			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
+			{
+				var archive = GetArchive( candidate.ArchivePath );
+				if ( archive?.GetFile( candidate.InternalPath ) != null )
+					return true;
+				continue;
+			}
+
+			if ( File.Exists( candidate.AbsolutePath ) )
+				return true;
 		}
 
-		return File.Exists( absolutePath );
+		return false;
 	}
 
 	public bool DirectoryExists( string relativePath )
 	{
-		var absolutePath = GetAbsolutePath( relativePath );
-		return Directory.Exists( absolutePath );
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
+		{
+			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
+			{
+				var archive = GetArchive( candidate.ArchivePath );
+				if ( archive != null &&
+					 ( archive.GetDirectories( candidate.InternalPath ).Length > 0 ||
+					   archive.GetFiles( candidate.InternalPath ).Length > 0 ) )
+					return true;
+				continue;
+			}
+
+			if ( Directory.Exists( candidate.AbsolutePath ) )
+				return true;
+		}
+
+		return false;
 	}
 
 	public Stream OpenWrite( string relativePath )
@@ -75,9 +99,22 @@ public class BaseFileSystem
 
 	public Stream OpenRead( string relativePath )
 	{
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
+		{
+			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
+			{
+				var archive = GetArchive( candidate.ArchivePath );
+				if ( archive?.GetFile( candidate.InternalPath ) != null )
+					return archive.OpenFile( candidate.InternalPath );
+				continue;
+			}
+
+			if ( File.Exists( candidate.AbsolutePath ) )
+				return File.Open( candidate.AbsolutePath, FileMode.Open, FileAccess.Read, FileShare.Read );
+		}
+
 		var absolutePath = GetAbsolutePath( relativePath );
 		var (archivePath, internalPath) = FindArchivePath( absolutePath );
-
 		if ( !string.IsNullOrEmpty( archivePath ) )
 		{
 			var archive = GetArchive( archivePath );
@@ -89,30 +126,40 @@ public class BaseFileSystem
 
 	public long GetSize( string relativePath )
 	{
-		var absolutePath = GetAbsolutePath( relativePath );
-		var (archivePath, internalPath) = FindArchivePath( absolutePath );
-
-		if ( !string.IsNullOrEmpty( archivePath ) )
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
 		{
-			var archive = GetArchive( archivePath );
-			return archive?.GetFileSize( internalPath ) ?? 0L;
+			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
+			{
+				var archive = GetArchive( candidate.ArchivePath );
+				if ( archive?.GetFile( candidate.InternalPath ) != null )
+					return archive.GetFileSize( candidate.InternalPath );
+				continue;
+			}
+
+			if ( File.Exists( candidate.AbsolutePath ) )
+				return new FileInfo( candidate.AbsolutePath ).Length;
 		}
 
-		return new FileInfo( absolutePath ).Length;
+		return new FileInfo( GetAbsolutePath( relativePath ) ).Length;
 	}
 
 	public DateTime GetModifiedTime( string relativePath )
 	{
-		var absolutePath = GetAbsolutePath( relativePath );
-		var (archivePath, internalPath) = FindArchivePath( absolutePath );
-
-		if ( !string.IsNullOrEmpty( archivePath ) )
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
 		{
-			var archive = GetArchive( archivePath );
-			return archive?.GetModifiedTime() ?? DateTime.UnixEpoch;
+			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
+			{
+				var archive = GetArchive( candidate.ArchivePath );
+				if ( archive?.GetFile( candidate.InternalPath ) != null )
+					return archive.GetModifiedTime();
+				continue;
+			}
+
+			if ( File.Exists( candidate.AbsolutePath ) )
+				return new FileInfo( candidate.AbsolutePath ).LastWriteTime;
 		}
 
-		return new FileInfo( absolutePath ).LastWriteTime;
+		return new FileInfo( GetAbsolutePath( relativePath ) ).LastWriteTime;
 	}
 
 	public string[] GetFiles( string relativePath )
@@ -127,27 +174,68 @@ public class BaseFileSystem
 
 	private string[] GetFileSystemEntries( string relativePath, bool directories )
 	{
-		var absolutePath = GetAbsolutePath( relativePath );
-		var (archivePath, internalPath) = FindArchivePath( absolutePath );
+		var results = new List<string>();
+		var seen = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
 
-		if ( !string.IsNullOrEmpty( archivePath ) )
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
 		{
-			var archive = GetArchive( archivePath );
-			var entries = directories ? archive.GetDirectories( internalPath ) : archive.GetFiles( internalPath );
-			return entries.Select( entry => Path.Combine( relativePath, entry ) ).ToArray();
+			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
+			{
+				var archive = GetArchive( candidate.ArchivePath );
+				if ( archive == null )
+					continue;
+
+				var entries = directories
+					? archive.GetDirectories( candidate.InternalPath )
+					: archive.GetFiles( candidate.InternalPath );
+
+				foreach ( var entry in entries )
+				{
+					var combined = CombineRelativePath( relativePath, entry );
+					if ( seen.Add( combined ) )
+						results.Add( combined );
+				}
+
+				continue;
+			}
+
+			if ( !Directory.Exists( candidate.AbsolutePath ) )
+				continue;
+
+			if ( directories )
+			{
+				foreach ( var directory in Directory.GetDirectories( candidate.AbsolutePath ) )
+				{
+					var combined = CombineRelativePath( relativePath, Path.GetFileName( directory ) );
+					if ( seen.Add( combined ) )
+						results.Add( combined );
+				}
+
+				foreach ( var archiveFile in Directory.GetFiles( candidate.AbsolutePath ) )
+				{
+					if ( !archiveHandlers.ContainsKey( Path.GetExtension( archiveFile ) ) )
+						continue;
+
+					var combined = CombineRelativePath( relativePath, Path.GetFileNameWithoutExtension( archiveFile ) );
+					if ( seen.Add( combined ) )
+						results.Add( combined );
+				}
+			}
+			else
+			{
+				foreach ( var file in Directory.GetFiles( candidate.AbsolutePath ) )
+				{
+					if ( archiveHandlers.ContainsKey( Path.GetExtension( file ) ) )
+						continue;
+
+					var combined = CombineRelativePath( relativePath, Path.GetFileName( file ) );
+					if ( seen.Add( combined ) )
+						results.Add( combined );
+				}
+			}
 		}
 
-		if ( directories )
-		{
-			var fileSystemDirectories = Directory.GetDirectories( absolutePath );
-			var fileSystemArchives = Directory.GetFiles( absolutePath ).Where( x => archiveHandlers.Keys.Contains( Path.GetExtension( x ) ) ).Select( x => x[..x.LastIndexOf( "." )] );
-
-			return fileSystemDirectories.Concat( fileSystemArchives ).ToArray();
-		}
-		else
-		{
-			return Directory.GetFiles( absolutePath ).Where( x => !archiveHandlers.Keys.Contains( Path.GetExtension( x ) ) ).ToArray();
-		}
+		return results.ToArray();
 	}
 
 	private IArchive GetArchive( string archivePath )
@@ -226,6 +314,15 @@ public class BaseFileSystem
 
 	public string GetRelativePath( string absolutePath )
 	{
+		foreach ( var root in searchRoots.OrderByDescending( path => path.Length ) )
+		{
+			var relative = Path.GetRelativePath( root, absolutePath );
+			if ( relative.StartsWith( ".." ) )
+				continue;
+
+			return $"/{relative.Replace( "\\", "/" )}";
+		}
+
 		var path = Path.GetRelativePath( basePath, absolutePath ).Replace( "\\", "/" );
 		return $"/{path}";
 	}
@@ -254,5 +351,39 @@ public class BaseFileSystem
 		watcher.EnableRaisingEvents = true;
 
 		return watcher;
+	}
+
+	private static List<string> DiscoverSearchRoots( string basePath )
+	{
+		var roots = new List<string>();
+		var modsPath = Path.Combine( basePath, "mods" );
+		if ( Directory.Exists( modsPath ) )
+		{
+			foreach ( var modDir in Directory.GetDirectories( modsPath )
+						 .OrderByDescending( path => Path.GetFileName( path ), StringComparer.OrdinalIgnoreCase ) )
+				roots.Add( modDir );
+		}
+
+		roots.Add( basePath );
+		return roots;
+	}
+
+	private IEnumerable<(string Root, string AbsolutePath, string ArchivePath, string InternalPath)> EnumerateCandidates( string relativePath )
+	{
+		var trimmed = relativePath.TrimStart( '/', '\\' );
+		foreach ( var root in searchRoots )
+		{
+			var absolutePath = Path.Combine( root, trimmed );
+			var (archivePath, internalPath) = FindArchivePath( absolutePath );
+			yield return (root, absolutePath, archivePath, internalPath);
+		}
+	}
+
+	private static string CombineRelativePath( string baseRelativePath, string entry )
+	{
+		if ( string.IsNullOrEmpty( baseRelativePath ) )
+			return entry.Replace( "\\", "/" );
+
+		return Path.Combine( baseRelativePath, entry ).Replace( "\\", "/" );
 	}
 }

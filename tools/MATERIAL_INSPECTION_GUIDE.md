@@ -59,48 +59,17 @@ MESH 15 "screen" (the TV display)
 
 The `tv00` material references vertices 32-39, which are the active display mesh. This would be the target for texture-swapping in an animation sequence (e.g., `tvsimm1.MD2`, `tvsimm2.MD2` have the actual frame geometry).
 
-## How to Use the Inspection Tool
+## Tool Status
 
-### Build:
-```bash
-cd /home/bazzite/Documents/repos/OpenTPI/tools
-dotnet build InspectMd2Materials.csproj -c Release
-```
-
-### Run:
-```bash
-# Default (inspectstvsim.MD2):
-dotnet run --project InspectMd2Materials.csproj -c Release
-
-# Custom file:
-dotnet run --project InspectMd2Materials.csproj -c Release -- /path/to/file.MD2
-```
-
-### Example Commands:
-```bash
-# Inspect all TV Sim meshes
-dotnet run --project InspectMd2Materials.csproj -c Release -- ../extracted/Data/levels/science/rides/tvsim/tvsimm1.MD2
-dotnet run --project InspectMd2Materials.csproj -c Release -- ../extracted/Data/levels/science/rides/tvsim/tvsimm2.MD2
-
-# Inspect science level terrain
-dotnet run --project InspectMd2Materials.csproj -c Release -- ../extracted/Data/levels/science/terrain.wad/base.MD2
-```
-
-## Files Created
-
-- `/home/bazzite/Documents/repos/OpenTPI/tools/InspectMd2Materials.cs` — Source code
-- `/home/bazzite/Documents/repos/OpenTPI/tools/InspectMd2Materials.csproj` — Project file
-- `/home/bazzite/Documents/repos/OpenTPI/tools/bin/Release/net8.0/InspectMd2Materials.exe` — Compiled executable
-
-The tool is **standalone** and can be run from any directory with the path argument.
+The standalone `InspectMd2Materials` helper has been removed from the repo. This page is kept as an investigation note documenting the material-name findings from that earlier inspection pass.
 
 ## Important Notes
 
 1. **Material names** are derived from frame names in the texture table, NOT a hardcoded mapping
 2. **StartIndex / EndIndex** are vertex indices within each mesh (not global)
 3. **Material count** can be large (e.g., mesh "base" has 16 materials)
-4. The tool uses `OpenTPW.ModelFile` parser from OpenTWI.Files library
-5. To understand what texture each material references, you'd need to cross-check with the WAD texture loader
+4. The original inspection used the shared `OpenTWI.Files` MD2 parser
+5. To understand what texture each material references, cross-check with the WAD texture loader
 
 ## Next Steps
 

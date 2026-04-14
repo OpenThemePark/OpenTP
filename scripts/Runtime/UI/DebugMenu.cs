@@ -39,6 +39,13 @@ public partial class DebugMenu : CanvasLayer
 	// Inspector tab
 	private RichTextLabel? _inspectorLabel;
 	private VBoxContainer? _animContainer;
+	private RichTextLabel? _audioStatusLabel;
+	private ItemList? _audioTrackList;
+	private Button? _audioPlayButton;
+	private Button? _audioPauseButton;
+	private Button? _audioResumeButton;
+	private Button? _audioStopButton;
+	private Button? _audioNextButton;
 
 	private static readonly string[] LevelNames =
 		{ "science", "water", "arabian", "jungle", "hallow", "fantasy", "space", "wIntro", "demo" };
@@ -87,7 +94,10 @@ public partial class DebugMenu : CanvasLayer
 	public override void _Process( double delta )
 	{
 		if ( _panel.Visible )
+		{
 			UpdateCameraPositionLabel();
+			RefreshAudioTab();
+		}
 	}
 
 	// ── UI construction ───────────────────────────────────────────────────────
@@ -149,6 +159,7 @@ public partial class DebugMenu : CanvasLayer
 		BuildLevelTab();
 		BuildSamTab();
 		BuildInspectorTab();
+		BuildAudioTab();
 	}
 
 	// ── Level tab ─────────────────────────────────────────────────────────────
@@ -464,6 +475,92 @@ public partial class DebugMenu : CanvasLayer
 
 		((VBoxContainer)_inspectorDetailView).AddChild( scroll );
 		tab.AddChild( _inspectorDetailView );
+	}
+
+	private void BuildAudioTab()
+	{
+		var tab = new VBoxContainer { Name = "Audio" };
+		_tabs.AddChild( tab );
+
+		_audioStatusLabel = new RichTextLabel
+		{
+			BbcodeEnabled = true,
+			FitContent = true,
+		};
+		_audioStatusLabel.AddThemeFontSizeOverride( "normal_font_size", 11 );
+		tab.AddChild( _audioStatusLabel );
+
+		var controls = new HBoxContainer();
+		controls.AddThemeConstantOverride( "separation", 6 );
+		tab.AddChild( controls );
+
+		_audioPlayButton = new Button { Text = "Play Selected" };
+		_audioPlayButton.Pressed += () =>
+		{
+			var player = FindMusicPlayer();
+			if ( player == null || _audioTrackList == null )
+				return;
+
+			var selected = _audioTrackList.GetSelectedItems();
+			if ( selected.Length == 0 )
+				return;
+
+			player.PlayTrack( selected[0] );
+			RefreshAudioTab();
+		};
+		controls.AddChild( _audioPlayButton );
+
+		_audioPauseButton = new Button { Text = "Pause" };
+		_audioPauseButton.Pressed += () =>
+		{
+			FindMusicPlayer()?.Pause();
+			RefreshAudioTab();
+		};
+		controls.AddChild( _audioPauseButton );
+
+		_audioResumeButton = new Button { Text = "Resume" };
+		_audioResumeButton.Pressed += () =>
+		{
+			FindMusicPlayer()?.Resume();
+			RefreshAudioTab();
+		};
+		controls.AddChild( _audioResumeButton );
+
+		_audioStopButton = new Button { Text = "Stop" };
+		_audioStopButton.Pressed += () =>
+		{
+			FindMusicPlayer()?.Stop();
+			RefreshAudioTab();
+		};
+		controls.AddChild( _audioStopButton );
+
+		_audioNextButton = new Button { Text = "Next" };
+		_audioNextButton.Pressed += () =>
+		{
+			FindMusicPlayer()?.NextTrack();
+			RefreshAudioTab();
+		};
+		controls.AddChild( _audioNextButton );
+
+		var refreshButton = new Button { Text = "Refresh" };
+		refreshButton.Pressed += RefreshAudioTab;
+		controls.AddChild( refreshButton );
+
+		_audioTrackList = new ItemList
+		{
+			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+		};
+		_audioTrackList.AddThemeFontSizeOverride( "font_size", 11 );
+		_audioTrackList.ItemActivated += index =>
+		{
+			var player = FindMusicPlayer();
+			if ( player == null )
+				return;
+
+			player.PlayTrack( (int)index );
+			RefreshAudioTab();
+		};
+		tab.AddChild( _audioTrackList );
 	}
 
 	private void RefreshInspectorList()
@@ -895,11 +992,82 @@ public partial class DebugMenu : CanvasLayer
 		RefreshSamList();
 		RefreshLevelSam();
 		RefreshInspectorList();
+		RefreshAudioTab();
 
 		// Return to list view on level change
 		if ( _inspectorListView != null )   _inspectorListView.Visible   = true;
 		if ( _inspectorDetailView != null ) _inspectorDetailView.Visible = false;
 		RebuildEntityBoundsOverlay();
+	}
+
+	private void RefreshAudioTab()
+	{
+		if ( _audioStatusLabel == null || _audioTrackList == null )
+			return;
+
+		var player = FindMusicPlayer();
+		if ( player == null )
+		{
+			_audioStatusLabel.Text =
+				"[color=#cc8866][b]Music player not initialized[/b][/color]\n" +
+				"Level music is created lazily after load. Re-open or press Refresh once the level has started processing.";
+			_audioTrackList.Clear();
+			UpdateAudioButtons( hasPlayer: false, hasTrackSelection: false, isPlaying: false, isPaused: false );
+			return;
+		}
+
+		string state = player.IsPaused ? "paused" : player.IsPlaying ? "playing" : "stopped";
+		string currentTrack = string.IsNullOrEmpty( player.CurrentTrackName ) ? "—" : player.CurrentTrackName;
+		_audioStatusLabel.Text =
+			$"[color=#88ccff][b]Level music[/b][/color]\n" +
+			$"State: [color=#ffdd88]{state}[/color]\n" +
+			$"Track: [color=#aaddff]{currentTrack}[/color]\n" +
+			$"Index: {player.CurrentTrackIndex + 1}/{System.Math.Max( player.TrackCount, 1 )}\n" +
+			$"Position: {player.PlaybackPositionSeconds:F1}s\n" +
+			$"ffmpeg: {( player.FfmpegAvailable ? "[color=#77dd77]available[/color]" : "[color=#dd7777]missing[/color]" )}";
+
+		int[] selected = _audioTrackList.GetSelectedItems();
+		int selectedIndex = selected.Length > 0 ? selected[0] : -1;
+		_audioTrackList.Clear();
+
+		for ( int i = 0; i < player.TrackNames.Count; i++ )
+		{
+			string prefix = i == player.CurrentTrackIndex ? "▶ " : "  ";
+			_audioTrackList.AddItem( $"{prefix}{player.TrackNames[i]}" );
+		}
+
+		if ( player.CurrentTrackIndex >= 0 && player.CurrentTrackIndex < _audioTrackList.ItemCount )
+			_audioTrackList.Select( player.CurrentTrackIndex );
+		else if ( selectedIndex >= 0 && selectedIndex < _audioTrackList.ItemCount )
+			_audioTrackList.Select( selectedIndex );
+
+		bool hasTrackSelection = _audioTrackList.GetSelectedItems().Length > 0;
+		UpdateAudioButtons( hasPlayer: true, hasTrackSelection: hasTrackSelection, isPlaying: player.IsPlaying, isPaused: player.IsPaused );
+	}
+
+	private void UpdateAudioButtons( bool hasPlayer, bool hasTrackSelection, bool isPlaying, bool isPaused )
+	{
+		if ( _audioPlayButton != null )
+			_audioPlayButton.Disabled = !hasPlayer || !hasTrackSelection;
+		if ( _audioPauseButton != null )
+			_audioPauseButton.Disabled = !hasPlayer || !isPlaying || isPaused;
+		if ( _audioResumeButton != null )
+			_audioResumeButton.Disabled = !hasPlayer || !isPaused;
+		if ( _audioStopButton != null )
+			_audioStopButton.Disabled = !hasPlayer || ( !isPlaying && !isPaused );
+		if ( _audioNextButton != null )
+			_audioNextButton.Disabled = !hasPlayer || !hasTrackSelection;
+	}
+
+	private MusicPlayer? FindMusicPlayer()
+	{
+		foreach ( var child in _loader.GetChildren() )
+		{
+			if ( child is MusicPlayer player )
+				return player;
+		}
+
+		return null;
 	}
 
 	private void EnsureEntityBoundsOverlay()

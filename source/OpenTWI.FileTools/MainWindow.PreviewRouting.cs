@@ -73,6 +73,9 @@ public partial class MainWindow
 				case ".map":
 					ShowMapPreview( data, node.Name );
 					break;
+				case ".lnd":
+					ShowLndPreview( data, node.Name );
+					break;
 				case ".sdt":
 					ShowSdtPreview( data );
 					break;

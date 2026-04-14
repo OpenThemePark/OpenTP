@@ -212,12 +212,18 @@ public partial class ModelFile
 				keyframes[k] = new CompactRotationKeyframe( (int)(packedTime & 0xffff), rotation );
 			}
 
+			// trackIndex (at +0x00) is the direct mesh index in the base model's mesh list.
+			// The value at +0x14 is a Bullfrog internal handle, not a sequential mesh index —
+			// for complex models (e.g. bridge.MD2 with 49 meshes) it contains packed flags/IDs
+			// that are outside the valid mesh range.  Use trackIndex as the primary target and
+			// keep the raw +0x14 value as the fallback for simpler models where it happens to
+			// be a valid in-range mesh index.
 			tracks.Add( new CompactTransformTrack
 			{
 				TrackIndex = trackIndex,
 				SourceTargetMeshIndex = targetMeshIndex,
-				TargetMeshIndex = targetMeshIndex,
-				FallbackTargetMeshIndex = trackIndex,
+				TargetMeshIndex = trackIndex,
+				FallbackTargetMeshIndex = targetMeshIndex,
 				StartTimeMs = startTimeMs,
 				EndTimeMs = endTimeMs,
 				RotationKeyframes = keyframes,

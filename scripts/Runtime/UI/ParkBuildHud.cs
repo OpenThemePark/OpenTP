@@ -33,12 +33,14 @@ public partial class ParkBuildHud : CanvasLayer
 	private Node3D _previewPivot = null!;
 	private Camera3D _previewCamera = null!;
 	private readonly Dictionary<int, List<CatalogEntry>> _tabEntries = new();
+	private GameUiScale _scale = new( 1.0f );
 	private Node3D? _currentPreviewNode;
 	private bool _suppressPreviewAnimToggle;
 
-	public void Init( LevelLoader loader )
+	public void Init( LevelLoader loader, float uiScale = 1.0f )
 	{
 		_loader = loader;
+		_scale = new GameUiScale( uiScale );
 		Layer = 20;
 		ProcessMode = ProcessModeEnum.Always;
 		BuildUi();
@@ -68,34 +70,35 @@ public partial class ParkBuildHud : CanvasLayer
 		_bar.AnchorRight = 0.5f;
 		_bar.AnchorTop = 1f;
 		_bar.AnchorBottom = 1f;
-		_bar.OffsetLeft = -280;
-		_bar.OffsetRight = 280;
-		_bar.OffsetTop = -74;
-		_bar.OffsetBottom = -14;
+		_bar.OffsetLeft = -_scale.F( 280 );
+		_bar.OffsetRight = _scale.F( 280 );
+		_bar.OffsetTop = -_scale.F( 74 );
+		_bar.OffsetBottom = -_scale.F( 14 );
 		_root.AddChild( _bar );
 
 		var style = new StyleBoxFlat
 		{
 			BgColor = new Color( 0.05f, 0.07f, 0.1f, 0.92f ),
 			BorderColor = new Color( 0.35f, 0.5f, 0.65f, 0.9f ),
-			BorderWidthLeft = 2,
-			BorderWidthTop = 2,
-			BorderWidthRight = 2,
-			BorderWidthBottom = 2,
-			CornerRadiusTopLeft = 10,
-			CornerRadiusTopRight = 10,
-			CornerRadiusBottomLeft = 10,
-			CornerRadiusBottomRight = 10,
-			ContentMarginLeft = 10,
-			ContentMarginRight = 10,
-			ContentMarginTop = 8,
-			ContentMarginBottom = 8,
+			BorderWidthLeft = _scale.I( 2 ),
+			BorderWidthTop = _scale.I( 2 ),
+			BorderWidthRight = _scale.I( 2 ),
+			BorderWidthBottom = _scale.I( 2 ),
+			CornerRadiusTopLeft = _scale.I( 10 ),
+			CornerRadiusTopRight = _scale.I( 10 ),
+			CornerRadiusBottomLeft = _scale.I( 10 ),
+			CornerRadiusBottomRight = _scale.I( 10 ),
+			ContentMarginLeft = _scale.F( 10 ),
+			ContentMarginRight = _scale.F( 10 ),
+			ContentMarginTop = _scale.F( 8 ),
+			ContentMarginBottom = _scale.F( 8 ),
 		};
-		_bar.AddThemeStyleboxOverride( "panel", style );
+		// Background removed for now
+		// _bar.AddThemeStyleboxOverride( "panel", style );
 
 		var buttons = new HBoxContainer();
 		buttons.Alignment = BoxContainer.AlignmentMode.Center;
-		buttons.AddThemeConstantOverride( "separation", 12 );
+		buttons.AddThemeConstantOverride( "separation", _scale.I( 2 ) );
 		_bar.AddChild( buttons );
 
 		buttons.AddChild( CreateGizmoButton( "giz_attract", "Attract", () => ToggleAttractDialog() ) );
@@ -103,13 +106,20 @@ public partial class ParkBuildHud : CanvasLayer
 		buttons.AddChild( CreateGizmoButton( "giz_visitors", "Visitors", null ) );
 		buttons.AddChild( CreateGizmoButton( "giz_finance", "Finance", null ) );
 		buttons.AddChild( CreateGizmoButton( "giz_park", "Park", null ) );
+		buttons.AddChild( CreateGizmoButton( "giz_maps", "Maps", null ) );
+	}
+
+	/// <summary>Sets the visibility of the bottom button bar.</summary>
+	public void SetBottomBarVisible( bool visible )
+	{
+		_bar.Visible = visible;
 	}
 
 	private TextureButton CreateGizmoButton( string baseName, string tooltip, Action? onPressed )
 	{
 		var button = new TextureButton
 		{
-			CustomMinimumSize = new Vector2( 88, 42 ),
+			CustomMinimumSize = _scale.V( 88, 42 ),
 			StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered,
 			TextureNormal = LoadUiTexture( $"{baseName}.fsh" ),
 			TextureHover = LoadUiTexture( $"{baseName}h.fsh" ) ?? LoadUiTexture( $"{baseName}.fsh" ),
@@ -161,29 +171,28 @@ public partial class ParkBuildHud : CanvasLayer
 		var style = new StyleBoxFlat
 		{
 			BgColor = new Color( 0.06f, 0.07f, 0.1f, 0.96f ),
-			BorderColor = new Color( 0.72f, 0.78f, 0.86f, 0.9f ),
-			BorderWidthLeft = 2,
-			BorderWidthTop = 2,
-			BorderWidthRight = 2,
-			BorderWidthBottom = 2,
-			CornerRadiusTopLeft = 12,
-			CornerRadiusTopRight = 12,
-			CornerRadiusBottomLeft = 12,
-			CornerRadiusBottomRight = 12,
-			ContentMarginLeft = 14,
-			ContentMarginRight = 14,
-			ContentMarginTop = 14,
-			ContentMarginBottom = 14,
+			BorderWidthLeft = _scale.I( 2 ),
+			BorderWidthTop = _scale.I( 2 ),
+			BorderWidthRight = _scale.I( 2 ),
+			BorderWidthBottom = _scale.I( 2 ),
+			CornerRadiusTopLeft = _scale.I( 12 ),
+			CornerRadiusTopRight = _scale.I( 12 ),
+			CornerRadiusBottomLeft = _scale.I( 12 ),
+			CornerRadiusBottomRight = _scale.I( 12 ),
+			ContentMarginLeft = _scale.F( 14 ),
+			ContentMarginRight = _scale.F( 14 ),
+			ContentMarginTop = _scale.F( 14 ),
+			ContentMarginBottom = _scale.F( 14 ),
 		};
 		_dialog.AddThemeStyleboxOverride( "panel", style );
 
 		var outer = new VBoxContainer();
 		outer.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-		outer.AddThemeConstantOverride( "separation", 10 );
+		outer.AddThemeConstantOverride( "separation", _scale.I( 10 ) );
 		_dialog.AddChild( outer );
 
 		var topRow = new HBoxContainer();
-		topRow.AddThemeConstantOverride( "separation", 10 );
+		topRow.AddThemeConstantOverride( "separation", _scale.I( 10 ) );
 		outer.AddChild( topRow );
 
 		var title = new Label
@@ -191,7 +200,7 @@ public partial class ParkBuildHud : CanvasLayer
 			Text = "Attractions",
 			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 		};
-		title.AddThemeFontSizeOverride( "font_size", 26 );
+		title.AddThemeFontSizeOverride( "font_size", _scale.I( 26 ) );
 		title.AddThemeColorOverride( "font_color", new Color( 0.95f, 0.92f, 0.75f ) );
 		topRow.AddChild( title );
 
@@ -206,24 +215,24 @@ public partial class ParkBuildHud : CanvasLayer
 		var closeBtn = new Button
 		{
 			Text = "Close",
-			CustomMinimumSize = new Vector2( 96, 32 ),
+			CustomMinimumSize = _scale.V( 96, 32 ),
 		};
 		closeBtn.Pressed += () => _dialog.Visible = false;
 		topRow.AddChild( closeBtn );
 
 		var split = new HSplitContainer();
 		split.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-		split.SplitOffset = 420;
+		split.SplitOffset = _scale.I( 420 );
 		outer.AddChild( split );
 
 		var previewSide = new VBoxContainer();
 		previewSide.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		previewSide.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-		previewSide.AddThemeConstantOverride( "separation", 8 );
+		previewSide.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
 		split.AddChild( previewSide );
 
 		_selectedNameLabel = new Label { Text = "Select an item" };
-		_selectedNameLabel.AddThemeFontSizeOverride( "font_size", 22 );
+		_selectedNameLabel.AddThemeFontSizeOverride( "font_size", _scale.I( 22 ) );
 		_selectedNameLabel.AddThemeColorOverride( "font_color", new Color( 0.93f, 0.92f, 0.9f ) );
 		previewSide.AddChild( _selectedNameLabel );
 
@@ -245,7 +254,7 @@ public partial class ParkBuildHud : CanvasLayer
 			Stretch = true,
 			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-			CustomMinimumSize = new Vector2( 320, 340 ),
+			CustomMinimumSize = _scale.V( 320, 340 ),
 		};
 		previewSide.AddChild( viewportContainer );
 
