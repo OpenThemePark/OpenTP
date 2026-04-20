@@ -8,6 +8,13 @@ public partial class ObjectInteractor : Node3D
 {
 	private const float HoverBrightnessMultiplier = 1.0f;
 	private const float RayParallelThreshold = 0.0001f;
+	private const float ContextMenuDragThresholdPx = 14.0f;
+	private const int MenuCallEngineerId = 100;
+	private const int MenuOpenCloseId = 101;
+	private const int MenuEditEntranceId = 102;
+	private const int MenuShowAnimationsId = 103;
+	private const int MenuTriggerObstacleAnimationId = 104;
+	private const int MenuDestroyId = 105;
 
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex, string ParamName), Variant> _originalShaderParams = new();
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex), Color> _originalStandardAlbedoColors = new();
@@ -18,8 +25,12 @@ public partial class ObjectInteractor : Node3D
 	private bool _isHovering;
 	private bool _isInitialized;
 	private bool _hoverHighlightEnabled = true;
+	private bool _pendingContextMenu;
 	private int _whichUiType = -1;
+	private bool _isMouseInteractionEnabled = true;
 	private Vector3 _objectCenter = Vector3.Zero;
+	private Vector2 _contextMenuPressPosition = Vector2.Zero;
+	private float _contextMenuMaxDragDistanceSq;
 
 	public Camera3D? Camera
 	{
@@ -53,7 +64,7 @@ public partial class ObjectInteractor : Node3D
 			Initialize();
 		}
 
-		if ( _camera == null )
+		if ( _camera == null || !_isMouseInteractionEnabled )
 			return;
 
 		var viewport = GetViewport();
@@ -65,17 +76,54 @@ public partial class ObjectInteractor : Node3D
 
 	public override void _Input( InputEvent ev )
 	{
-		if ( !_isInitialized || _camera == null || ev is not InputEventMouseButton mouseEv || !mouseEv.Pressed )
-			return;
-
-		if ( mouseEv.ButtonIndex != MouseButton.Right || _whichUiType == 4 )
+		if ( !_isInitialized || _camera == null || !_isMouseInteractionEnabled )
 			return;
 
 		var viewport = GetViewport();
-		if ( viewport == null || !IsMouseOver( viewport.GetMousePosition() ) )
+		if ( viewport == null )
 			return;
 
-		ShowContextMenu( viewport.GetMousePosition() );
+		if ( ev is InputEventMouseMotion motion && _pendingContextMenu )
+		{
+			var currentPos = motion.Position;
+			float dragDistanceSq = currentPos.DistanceSquaredTo( _contextMenuPressPosition );
+			if ( dragDistanceSq > _contextMenuMaxDragDistanceSq )
+				_contextMenuMaxDragDistanceSq = dragDistanceSq;
+			return;
+		}
+
+		if ( ev is not InputEventMouseButton mouseEv || mouseEv.ButtonIndex != MouseButton.Right )
+			return;
+
+		if ( mouseEv.Pressed )
+		{
+			if ( IsMouseOver( mouseEv.Position ) )
+			{
+				_pendingContextMenu = true;
+				_contextMenuPressPosition = mouseEv.Position;
+				_contextMenuMaxDragDistanceSq = 0.0f;
+			}
+			else
+			{
+				CancelPendingContextMenu();
+			}
+			return;
+		}
+
+		if ( !_pendingContextMenu )
+			return;
+
+		float releaseDistanceSq = mouseEv.Position.DistanceSquaredTo( _contextMenuPressPosition );
+		if ( releaseDistanceSq > _contextMenuMaxDragDistanceSq )
+			_contextMenuMaxDragDistanceSq = releaseDistanceSq;
+
+		bool allowPopup = _contextMenuMaxDragDistanceSq <= ContextMenuDragThresholdPx * ContextMenuDragThresholdPx
+			&& IsMouseOver( mouseEv.Position );
+		CancelPendingContextMenu();
+		if ( !allowPopup )
+			return;
+
+		ShowContextMenu( mouseEv.Position );
 		GetTree().Root.SetInputAsHandled();
 	}
 
@@ -92,6 +140,8 @@ public partial class ObjectInteractor : Node3D
 
 			bool isObstacle = parent.HasMeta( "dbg_is_obstacle" ) && (bool)parent.GetMeta( "dbg_is_obstacle" );
 			bool isOutsideFeature = parent.HasMeta( "dbg_is_outside_feature" ) && (bool)parent.GetMeta( "dbg_is_outside_feature" );
+			bool isGateLike = IsGateLikeObject();
+			_isMouseInteractionEnabled = _whichUiType != 4 || isObstacle || isGateLike;
 			_hoverHighlightEnabled = !isObstacle && !isOutsideFeature;
 		}
 
@@ -127,7 +177,7 @@ public partial class ObjectInteractor : Node3D
 
 	private bool IsMouseOver( Vector2 mousePos )
 	{
-		if ( _camera == null || _meshes.Count == 0 )
+		if ( !_isMouseInteractionEnabled || _camera == null || _meshes.Count == 0 )
 			return false;
 
 		Vector3 rayOrigin = _camera.ProjectRayOrigin( mousePos );
@@ -355,17 +405,33 @@ public partial class ObjectInteractor : Node3D
 
 	private void ShowContextMenu( Vector2 screenPos )
 	{
-		bool hasAnimations = _animations != null && ParentObject != null && _animations.HasAnimationsUnder( ParentObject );
+		bool isObstacle = IsObstacleObject();
+		bool isGateLike = IsGateLikeObject();
+		bool hasAnimations = ParentObject != null && AnimationDebugInfo.GetAnimationNodes( ParentObject ).Count > 0;
 		var contextMenu = new PopupMenu();
-		contextMenu.AddItem( "Call an engineer", 0 );
-		contextMenu.AddItem( "Open/Close", 1 );
-		contextMenu.AddItem( "Edit entrance", 2 );
+		contextMenu.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
+		{
+			BgColor = new Color( "#5a9ccd" ),
+			CornerRadiusTopLeft = 8,
+			CornerRadiusTopRight = 8,
+			CornerRadiusBottomLeft = 8,
+			CornerRadiusBottomRight = 8,
+		} );
+		contextMenu.AddItem( "Call an engineer", MenuCallEngineerId );
+		contextMenu.AddItem( "Open/Close", MenuOpenCloseId );
+		contextMenu.AddItem( "Edit entrance", MenuEditEntranceId );
 		contextMenu.AddSeparator();
-		contextMenu.AddItem( "[DEBUG] Animations", 3 );
-		contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, !hasAnimations );
+		contextMenu.AddItem( "[DEBUG] Animations", MenuShowAnimationsId );
+		contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, !hasAnimations || AnimationWindow == null );
+		if ( isObstacle || isGateLike )
+		{
+			contextMenu.AddItem( isGateLike ? "[DEBUG] Trigger gate animation" : "[DEBUG] Trigger obstacle animation", MenuTriggerObstacleAnimationId );
+			contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, ParentObject == null || _animations == null );
+		}
 		contextMenu.AddSeparator();
-		contextMenu.AddItem( "Destroy", 4 );
-		contextMenu.IndexPressed += HandleContextMenuAction;
+		contextMenu.AddItem( "Destroy", MenuDestroyId );
+		contextMenu.IdPressed += HandleContextMenuAction;
+		contextMenu.PopupHide += () => contextMenu.QueueFree();
 
 		Node parent = ContextMenuParent != null ? ContextMenuParent : GetTree().Root;
 		parent.AddChild( contextMenu );
@@ -377,25 +443,88 @@ public partial class ObjectInteractor : Node3D
 		var parentName = ParentObject?.Name ?? "unknown";
 		switch ( idx )
 		{
-			case 0:
+			case MenuCallEngineerId:
 				GD.Print( $"[{parentName}] Calling engineer..." );
 				break;
-			case 1:
-				GD.Print( $"[{parentName}] Opening/Closing..." );
+			case MenuOpenCloseId:
+				if ( IsObstacleObject() || IsGateLikeObject() )
+					TriggerInteractiveDebugAnimation();
+				else
+					GD.Print( $"[{parentName}] Opening/Closing..." );
 				break;
-			case 2:
+			case MenuEditEntranceId:
 				GD.Print( $"[{parentName}] Editing entrance..." );
 				break;
-			case 3:
+			case MenuShowAnimationsId:
 				if ( ParentObject != null && AnimationWindow != null )
 					AnimationWindow.OpenForTarget( ParentObject );
 				else
 					GD.PrintErr( $"[{parentName}] Animation debug window is not available" );
 				break;
-			case 4:
+			case MenuTriggerObstacleAnimationId:
+				TriggerInteractiveDebugAnimation();
+				break;
+			case MenuDestroyId:
 				GD.Print( $"[{parentName}] Destroying..." );
 				ParentObject?.QueueFree();
 				break;
 		}
+	}
+
+	private bool IsObstacleObject()
+		=> ParentObject != null
+		&& ParentObject.HasMeta( "dbg_is_obstacle" )
+		&& (bool)ParentObject.GetMeta( "dbg_is_obstacle" );
+
+	private bool IsGateLikeObject()
+	{
+		var parent = ParentObject;
+		if ( parent == null )
+			return false;
+
+		string nodeName = parent.Name ?? string.Empty;
+		if ( nodeName.Contains( "gate", System.StringComparison.OrdinalIgnoreCase ) )
+			return true;
+
+		if ( parent.HasMeta( "dbg_sam_name" ) )
+		{
+			var samName = parent.GetMeta( "dbg_sam_name" ).AsString();
+			if ( samName.Contains( "gate", System.StringComparison.OrdinalIgnoreCase ) )
+				return true;
+		}
+
+		return false;
+	}
+
+	private void TriggerInteractiveDebugAnimation()
+	{
+		if ( ParentObject == null )
+			return;
+
+		var parentName = ParentObject.Name;
+		var controller = ParentObject.GetNodeOrNull<ObstacleController>( "ObstacleController" );
+		if ( controller != null )
+		{
+			controller.Reset();
+			controller.ParkOpen = false;
+			controller.ParkOpen = true;
+			GD.Print( $"[{parentName}] Triggered obstacle animation through ObstacleController." );
+			return;
+		}
+
+		if ( _animations != null )
+		{
+			_animations.TriggerObstacleAnimation( ParentObject );
+			GD.Print( $"[{parentName}] Triggered obstacle animation through animation service." );
+			return;
+		}
+
+		GD.PrintErr( $"[{parentName}] No obstacle/gate animation service is available." );
+	}
+
+	private void CancelPendingContextMenu()
+	{
+		_pendingContextMenu = false;
+		_contextMenuMaxDragDistanceSq = 0.0f;
 	}
 }

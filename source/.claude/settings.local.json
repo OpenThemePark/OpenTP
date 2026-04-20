@@ -25,7 +25,22 @@
       "Bash(printf '%X' $\\(\\(0x70 + 0x2D00\\)\\))",
       "Bash(dotnet-script /tmp/list_wad.csx)",
       "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet build:*)",
-      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet run:*)"
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet run:*)",
+      "Bash(ffmpeg -version)",
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet /tmp/tpc_compare/out/tpc_compare.dll)",
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet /tmp/tpc_ascii/out/tpc_ascii.dll)",
+      "Bash(ffmpeg -y -i /tmp/Spr_gd_noflip.png -vf \"crop=82:75:0:0,scale=328:300:flags=neighbor\" -update 1 /tmp/frame0_noflip_zoom.png)",
+      "Bash(ffmpeg -y -i /tmp/Spr_gd_pivot.png -vf \"crop=75:88:0:0,scale=300:352:flags=neighbor\" -update 1 /tmp/frame0_pivot_zoom.png)",
+      "Bash(ffmpeg -y -i /tmp/Spr_gd_pivot.png -vf \"crop=300:88:0:0,scale=900:264:flags=neighbor\" -update 1 /tmp/frames0_3_zoom.png)",
+      "Bash(ffmpeg -y -f rawvideo -pixel_format rgba -video_size 45x60 -i /tmp/tpc_frame0.rgba -update 1 /tmp/tpc_frame0_1x.png)",
+      "Bash(ffmpeg -y -f rawvideo -pixel_format rgba -video_size 45x60 -i /tmp/tpc_frame0.rgba -vf scale=90:120:flags=neighbor -update 1 /tmp/tpc_frame0_2x.png)",
+      "Bash(curl -s http://127.0.0.1:8089/)",
+      "Bash(curl -sv http://127.0.0.1:8089/)",
+      "Bash(curl -s http://127.0.0.1:8089/tools)",
+      "Bash(curl -s http://127.0.0.1:8089/api)",
+      "Bash(curl -s --max-time 3 http://127.0.0.1:8089/)",
+      "Bash(curl *)",
+      "Bash(gh api *)"
     ]
   },
   "enableAllProjectMcpServers": true,

@@ -34,37 +34,6 @@ public partial class LevelLoader
 		public void ResetGameTime() => _currentGameTime = 0.0f;
 	}
 
-	private sealed class TerrainRuntimeModule : IParkTerrainRuntime
-	{
-		private readonly LevelLoader _owner;
-
-		public TerrainRuntimeModule( LevelLoader owner )
-		{
-			_owner = owner;
-		}
-
-		public Node3D SceneRoot => _owner;
-
-		public int PlacePathTiles( IReadOnlyList<Vector2I> coords ) => _owner.PlacePathTiles( coords );
-
-		public int DestroyPlacedContentInRect( Vector2I a, Vector2I b ) => _owner.DestroyPlacedContentInRect( a, b );
-
-		public bool TryProjectMouseToTerrainTileWorld( Camera3D? camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 worldCenter )
-		{
-			if ( camera == null )
-			{
-				mapCoord = default;
-				worldCenter = default;
-				return false;
-			}
-
-			return _owner.TryProjectMouseToTerrainTileWorld( camera, mousePosition, out mapCoord, out worldCenter );
-		}
-
-		public bool TryGetTerrainTileWorldCenter( int tx, int ty, out Vector3 worldCenter )
-			=> _owner.TryGetTerrainTileWorldCenter( tx, ty, out worldCenter );
-	}
-
 	private sealed class AnimationRuntimeModule : ILevelAnimationService
 	{
 		private const double RebuildIntervalMs = 1000.0 / 30.0;
@@ -149,6 +118,9 @@ public partial class LevelLoader
 			foreach ( var anim in _owner._compactTerrainAnimations )
 				anim.IsPlaying = false;
 
+			foreach ( var anim in _owner._unknownConstructAnimations )
+				anim.IsPlaying = false;
+
 			foreach ( var anim in _owner._compactTerrainAnimations )
 			{
 				if ( anim.MetadataNode != metadataNode )
@@ -159,6 +131,20 @@ public partial class LevelLoader
 				anim.HasCompleted = false;
 				anim.IsPlaying = true;
 				anim.ShouldLoop = false;
+				return;
+			}
+
+			foreach ( var anim in _owner._unknownConstructAnimations )
+			{
+				if ( anim.MetadataNode != metadataNode )
+					continue;
+
+				anim.ElapsedMs = 0;
+				anim.CurrentFrame = 0;
+				anim.HasCompleted = false;
+				anim.IsPlaying = true;
+				anim.ShouldLoop = false;
+				_owner.SeekUnknownConstructAnimation( anim, 0f );
 				return;
 			}
 		}
@@ -178,6 +164,14 @@ public partial class LevelLoader
 				anim.IsPlaying = false;
 				return;
 			}
+
+			foreach ( var anim in _owner._unknownConstructAnimations )
+			{
+				if ( anim.MetadataNode != metadataNode )
+					continue;
+				anim.IsPlaying = false;
+				return;
+			}
 		}
 
 		public bool IsAnimationPlaying( Node metadataNode )
@@ -189,6 +183,10 @@ public partial class LevelLoader
 				return false;
 
 			foreach ( var anim in _owner._compactTerrainAnimations )
+				if ( anim.MetadataNode == metadataNode )
+					return anim.IsPlaying;
+
+			foreach ( var anim in _owner._unknownConstructAnimations )
 				if ( anim.MetadataNode == metadataNode )
 					return anim.IsPlaying;
 			return false;
@@ -206,12 +204,22 @@ public partial class LevelLoader
 				if ( anim.MetadataNode == metadataNode )
 					return true;
 
+			foreach ( var anim in _owner._unknownConstructAnimations )
+				if ( anim.MetadataNode == metadataNode )
+					return true;
+
 			return false;
 		}
 
 		public bool HasAnimationsUnder( Node root )
 		{
 			foreach ( var anim in _owner._compactTerrainAnimations )
+			{
+				if ( anim.MetadataNode == root || IsDescendantOf( anim.MetadataNode, root ) || IsDescendantOf( anim.Instance, root ) )
+					return true;
+			}
+
+			foreach ( var anim in _owner._unknownConstructAnimations )
 			{
 				if ( anim.MetadataNode == root || IsDescendantOf( anim.MetadataNode, root ) || IsDescendantOf( anim.Instance, root ) )
 					return true;
@@ -228,6 +236,14 @@ public partial class LevelLoader
 			if ( _owner.EnableAnimations )
 			{
 				foreach ( var anim in _owner._compactTerrainAnimations )
+				{
+					if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
+						continue;
+					if ( anim.IsPlaying )
+						return true;
+				}
+
+				foreach ( var anim in _owner._unknownConstructAnimations )
 				{
 					if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
 						continue;
@@ -263,6 +279,16 @@ public partial class LevelLoader
 					anim.HasCompleted = false;
 			}
 
+			foreach ( var anim in _owner._unknownConstructAnimations )
+			{
+				if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
+					continue;
+
+				anim.IsPlaying = compactIsPlaying;
+				if ( compactIsPlaying )
+					anim.HasCompleted = false;
+			}
+
 			foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( root ) )
 				textureAnimator.IsPlaying = textureIsPlaying;
 		}
@@ -276,6 +302,15 @@ public partial class LevelLoader
 					continue;
 
 				_owner.SeekAnimationInternal( anim, fraction );
+				return;
+			}
+
+			foreach ( var anim in _owner._unknownConstructAnimations )
+			{
+				if ( anim.MetadataNode != metadataNode )
+					continue;
+
+				_owner.SeekUnknownConstructAnimation( anim, fraction );
 				return;
 			}
 		}
@@ -351,10 +386,12 @@ public partial class LevelLoader
 
 		private void AdvanceCompactTerrainAnimations( double delta )
 		{
-			if ( !_owner.EnableAnimations || _owner._compactTerrainAnimations.Count == 0 )
+			if ( !_owner.EnableAnimations ||
+			     ( _owner._compactTerrainAnimations.Count == 0 && _owner._unknownConstructAnimations.Count == 0 ) )
 				return;
 
 			_owner._compactTerrainAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
+			_owner._unknownConstructAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
 
 			foreach ( var anim in _owner._compactTerrainAnimations )
 			{
@@ -374,6 +411,35 @@ public partial class LevelLoader
 					anim.CurrentFrame = frame0;
 					anim.MetadataNode.SetMeta( "dbg_anim_current_frame", frame0 );
 				}
+			}
+
+			foreach ( var anim in _owner._unknownConstructAnimations )
+			{
+				if ( anim.HasCompleted || !anim.IsPlaying )
+					continue;
+
+				anim.ElapsedMs += delta * 1000.0;
+				double totalMs = System.Math.Max( 1, anim.FrameCount * anim.FrameDurationMs );
+				double clampedMs = System.Math.Min( anim.ElapsedMs, totalMs );
+				float fraction = (float)( clampedMs / totalMs );
+				if ( anim.DebugAdvanceLogCount < 6 )
+				{
+					GD.Print(
+						$"[LevelLoader] construct tick '{anim.AnimationFileName}' instance='{anim.Instance.Name}' " +
+						$"elapsedMs={anim.ElapsedMs:F1}/{totalMs:F1} fraction={fraction:F3} completed={anim.HasCompleted}" );
+					anim.DebugAdvanceLogCount++;
+				}
+				if ( anim.ElapsedMs >= totalMs )
+				{
+					anim.HasCompleted = true;
+					anim.IsPlaying = false;
+					fraction = 1f;
+					GD.Print(
+						$"[LevelLoader] construct completed '{anim.AnimationFileName}' instance='{anim.Instance.Name}' " +
+						$"elapsedMs={anim.ElapsedMs:F1}/{totalMs:F1}" );
+				}
+
+				_owner.SeekUnknownConstructAnimation( anim, fraction );
 			}
 		}
 

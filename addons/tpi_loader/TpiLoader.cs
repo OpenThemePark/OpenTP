@@ -13,6 +13,7 @@ using TPVec3 = OpenTP.Vector3;
 public static class TpiLoader
 {
 	private static OpenTP.BaseFileSystem? _fs;
+	private const string MissingTexturePath = "generic/defaulttexture/NotFound.tga";
 
 	/// <summary>Mount the game data directory (contains .wad files and loose assets).</summary>
 	public static void Init( string dataPath )
@@ -79,7 +80,7 @@ public static class TpiLoader
 		catch ( System.Exception ex )
 		{
 			GD.PrintErr( $"[TpiLoader] LoadTexture failed for {path}: {ex.Message}" );
-			return null;
+			return TryLoadMissingTextureFallback( path );
 		}
 	}
 
@@ -105,7 +106,10 @@ public static class TpiLoader
 				img.LoadPngFromBuffer( bytes );
 			return ImageTexture.CreateFromImage( img );
 		}
-		catch { return null; }
+		catch
+		{
+			return TryLoadMissingTextureFallback( path );
+		}
 	}
 
 	/// <summary>Load a TPC/FPC sprite sheet frame as an ImageTexture.</summary>
@@ -116,8 +120,8 @@ public static class TpiLoader
 		{
 			var bytes = _fs.ReadAllBytes( path );
 			var tpc = new OpenTP.TPCFile( new System.IO.MemoryStream( bytes ) );
-			var rgba = tpc.DecodeFrame( frameIndex );
-			var frame = tpc.Frames[frameIndex];
+			OpenTP.TPCFile? fpc = TryLoadCompanionFpc( path );
+			var rgba = tpc.DecodeCompositeFrame( frameIndex, fpc, out var frame );
 			var img = Image.CreateFromData( frame.Width, frame.Height, false, Image.Format.Rgba8, rgba );
 			return ImageTexture.CreateFromImage( img );
 		}
@@ -126,6 +130,23 @@ public static class TpiLoader
 			GD.PrintErr( $"[TpiLoader] LoadTpcFrame failed for {path}[{frameIndex}]: {ex.Message}" );
 			return null;
 		}
+	}
+
+	private static OpenTP.TPCFile? TryLoadCompanionFpc( string tpcPath )
+	{
+		if ( _fs == null )
+			return null;
+
+		string directory = System.IO.Path.GetDirectoryName( tpcPath )?.Replace( '\\', '/' ) ?? string.Empty;
+		string stem = System.IO.Path.GetFileNameWithoutExtension( tpcPath );
+		foreach ( string ext in new[] { ".fpc", ".FPC" } )
+		{
+			string candidate = string.IsNullOrEmpty( directory ) ? stem + ext : directory + "/" + stem + ext;
+			if ( _fs.FileExists( candidate ) )
+				return new OpenTP.TPCFile( new System.IO.MemoryStream( _fs.ReadAllBytes( candidate ) ) );
+		}
+
+		return null;
 	}
 
 	/// <summary>Load an MD2 model directly from an absolute file path (bypasses VFS).</summary>
@@ -227,6 +248,39 @@ public static class TpiLoader
 		}
 
 		return normalized;
+	}
+
+	public static ImageTexture? LoadMissingTexture()
+	{
+		if ( _fs == null )
+			return null;
+
+		try
+		{
+			if ( !_fs.FileExists( MissingTexturePath ) )
+				return null;
+
+			var bytes = _fs.ReadAllBytes( MissingTexturePath );
+			var img = new Image();
+			img.LoadTgaFromBuffer( bytes );
+			return ImageTexture.CreateFromImage( img );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[TpiLoader] Missing-texture fallback failed for {MissingTexturePath}: {ex.Message}" );
+			return null;
+		}
+	}
+
+	private static ImageTexture? TryLoadMissingTextureFallback( string originalPath )
+	{
+		if ( string.Equals( originalPath.Replace( '\\', '/' ), MissingTexturePath, System.StringComparison.OrdinalIgnoreCase ) )
+			return null;
+
+		var fallback = LoadMissingTexture();
+		if ( fallback != null )
+			GD.Print( $"[TpiLoader] Using missing-texture fallback for {originalPath} -> {MissingTexturePath}" );
+		return fallback;
 	}
 
 	private static bool IsPng( byte[] bytes )

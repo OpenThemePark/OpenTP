@@ -4,22 +4,22 @@
 
 ## Project Map
 
-- `OpenTWI.Files/` is the shared parser library. See `docs/projects/open-twi-files.md`.
-- `OpenTWI.FileTools/` is the active desktop viewer. See `docs/projects/filetools.md`.
+- `OpenTP.Files/` is the shared parser library. See `docs/projects/open-tp-files.md`.
+- `OpenTP.FileTools/` is the active desktop viewer. See `docs/projects/filetools.md`.
 - `Archive/OpenTWI.ModKit/` is historical only.
 
 ## Parser Placement
 
-- Put new parsers under `OpenTWI.Files/Formats/<Domain>/`.
-- Keep `OpenTWI.Files/Public/` as the stable outward-facing wrapper layer.
+- Put new parsers under `OpenTP.Files/Formats/<Domain>/`.
+- Keep `OpenTP.Files/Public/` as the stable outward-facing wrapper layer.
 - Reflect support changes in `docs/reference/supported-formats.md`.
 
 ## Build
 
 ```bash
 dotnet build source/OpenTP.sln
-dotnet build source/OpenTWI.Files/OpenTP.Files.csproj
-dotnet build source/OpenTWI.FileTools/OpenTP.FileTools.csproj
+dotnet build source/OpenTP.Files/OpenTP.Files.csproj
+dotnet build source/OpenTP.FileTools/OpenTP.FileTools.csproj
 ```
 
 ## Gotchas

@@ -214,7 +214,7 @@
     <tr>
       <td><span class="ext">.TPC</span></td>
       <td><span class="magic">binary</span></td>
-      <td>Peep/character sprite sheet. Header: cols(2) rows(2) frame_count(4), then 1024-byte RGBA palette (256×4), then sequential frame entries (size, w, h, cx, cy, dx, dy + PackBits-compressed palette indices). Fully decoded.</td>
+      <td>Peep/character sprite sheet. Current working interpretation: third-person body frames. Header: cols(2) rows(2) frame_count(4), then 1024-byte palette (256×4 BGRA on disk), then sequential frame entries (size, w, h, cx, cy, dx, dy + row-packed Bullfrog PackBits-style palette indices).</td>
       <td>45</td>
       <td><span class="badge badge-ok">Supported</span></td>
       <td><code>TPCFile.cs</code> (OpenTP.Files) · <code>TpiLoader.LoadTpcFrame()</code></td>
@@ -222,7 +222,7 @@
     <tr>
       <td><span class="ext">.FPC</span></td>
       <td><span class="magic">binary</span></td>
-      <td>Peep costume/accessory sprite frames. Identical binary layout to .TPC. Paired with .ESP definitions.</td>
+      <td>Peep costume/accessory sprite frames. Current working interpretation: first-person / companion character overlay frames. Identical binary layout to .TPC and commonly composited with the matching .TPC body frames.</td>
       <td>26</td>
       <td><span class="badge badge-ok">Supported</span></td>
       <td><code>FPCFile.cs</code> (OpenTP.Files) — subclass of TPCFile</td>
@@ -243,7 +243,7 @@
       <td><code>ESPFile.cs</code> (OpenTP.Files) — reads header + sprite name; animation table TBD</td>
     </tr>
   </table>
-  <div class="note">ESP + TPC + FPC together define a complete peep/character: ESP = animation manifest, TPC = body sprite frames, FPC = costume accessory frames. The ESP references a .TPS (texture sheet) by name.</div>
+  <div class="note">ESP + TPC + FPC together define a complete peep/character: ESP = animation manifest, TPC = body sprite frames, FPC = companion costume/accessory frames. Current working interpretation is third-person body + first-person/companion overlay. The ESP references a .TPS (texture sheet) by name.</div>
 </div>
 
 <div class="section">
@@ -714,8 +714,8 @@
     <div>
       <h3>OpenTP.FileTools (file viewer)</h3>
       <p style="color:var(--text-dim);font-size:12px;line-height:1.6;margin-top:8px;">
-        Located at <code>source/OpenTWI.FileTools/</code>. Avalonia-based GUI for browsing WAD archives, previewing textures/models/maps. Use as visual reference — the FileTools map display is the authoritative coordinate reference.<br><br>
-        Run: <code>dotnet run --project source/OpenTWI.FileTools</code>
+        Located at <code>source/OpenTP.FileTools/</code>. Avalonia-based GUI for browsing WAD archives, previewing textures/models/maps. Use as visual reference — the FileTools map display is the authoritative coordinate reference.<br><br>
+        Run: <code>dotnet run --project source/OpenTP.FileTools</code>
       </p>
     </div>
     <div>

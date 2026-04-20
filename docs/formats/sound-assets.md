@@ -6,11 +6,11 @@ status: active
 audience: both
 last_verified: 2026-04-07
 source_paths:
-  - source/OpenTWI.Files/Formats/Archive/SDTArchive.cs
-  - source/OpenTWI.Files/Formats/Sound/SoundCatBankFile.cs
-  - source/OpenTWI.Files/Formats/Sound/SoundCatSfxFile.cs
-  - source/OpenTWI.Files/Formats/String/BFMUReader.cs
-  - source/OpenTWI.FileTools/MainWindow.Previews.cs
+  - source/OpenTP.Files/Formats/Archive/SDTArchive.cs
+  - source/OpenTP.Files/Formats/Sound/SoundCatBankFile.cs
+  - source/OpenTP.Files/Formats/Sound/SoundCatSfxFile.cs
+  - source/OpenTP.Files/Formats/String/BFMUReader.cs
+  - source/OpenTP.FileTools/MainWindow.Previews.cs
 related:
   - ../reference/supported-formats.md
 ---
@@ -75,4 +75,3 @@ Detailed historic binary notes remain available in the archive.
 ## References
 
 - [Supported formats](../reference/supported-formats.md)
-- [Archived sound reference](../archive/sound_formats.md)

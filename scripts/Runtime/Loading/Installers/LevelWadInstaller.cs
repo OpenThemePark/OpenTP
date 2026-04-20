@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using OpenTP;
 
 internal sealed class LevelWadInstaller
 {
@@ -36,18 +37,16 @@ internal sealed class LevelWadInstaller
 		var itemNode = BuildSubdirectoryItemNode( wadName, objectInfo, request.VisibilityPredicate );
 		request.Parent.AddChild( itemNode );
 
-		ApplySpecialRotations( wadName, itemNode );
 		ApplySamPosition( objectInfo, itemNode, request.Label, wadName );
+		ApplyModelSceneRotation( fs, wadVfsPath, objectInfo, itemNode, request.Label, wadName );
 
 		bool hasRse = fs.FileExists( _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.RSE" ) );
 		bool hasHmp = fs.FileExists( _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.hmp" ) );
 
-		// Fixed level features are expected to visibly animate by default in the park,
-		// so they follow the direct compact-animation loop path even if authoring ships
-		// with HMP/RSE companions. Interactive obstacle/shop states still use controllers.
-		bool autoPlayFeatureCompactAnimations = request.Label == "feature";
-		bool controllerDriven = request.UseRseControl && !autoPlayFeatureCompactAnimations && ( hasRse || hasHmp );
+		bool autoPlayFeatureCompactAnimations = false;
+		bool controllerDriven = request.UseRseControl && ( hasRse || hasHmp );
 		bool autoStartTextureAnimations = request.Label == "feature" || hasRse || hasHmp;
+		bool skipRideTemplateMeshes = request.Label == "ride" && objectInfo?.Bumper?.WhichTrackType > 0;
 		int animationsBefore = _host.CompactAnimationCount;
 		string[]? supplementalMeshes = objectInfo != null && objectInfo.SupplementalMeshes.Length > 0
 			? objectInfo.SupplementalMeshes
@@ -59,9 +58,12 @@ internal sealed class LevelWadInstaller
 			itemNode,
 			$"{request.Label}/{wadName}",
 			rseControlled: controllerDriven,
+			autoPlayCompactAnimations: autoPlayFeatureCompactAnimations,
 			texAnimEnabled: autoStartTextureAnimations,
 			wadTexNames: wadTexNames,
-			supplementalMeshNames: supplementalMeshes );
+			supplementalMeshNames: supplementalMeshes,
+			skipRideTemplateMeshes: skipRideTemplateMeshes,
+			runtimeWadStem: wadName );
 
 		var installedWad = new InstalledLevelWad(
 			RootNode: itemNode,
@@ -110,10 +112,32 @@ internal sealed class LevelWadInstaller
 		return itemNode;
 	}
 
-	private static void ApplySpecialRotations( string wadName, Node3D itemNode )
+	private static void ApplyModelSceneRotation(
+		BaseFileSystem fs,
+		string wadVfsPath,
+		TpiObjectInfo? obj,
+		Node3D itemNode,
+		string label,
+		string wadName )
 	{
-		if ( wadName.Equals( "swamp", StringComparison.OrdinalIgnoreCase ) )
-			itemNode.RotationDegrees = new Vector3( 90, 0, 0 );
+		if ( obj?.DontApplyOffset != true )
+			return;
+		if ( IsGateLikeObject( obj, wadName ) )
+			return;
+
+		if ( !TryResolveWorldSpaceSceneRotation( fs, wadVfsPath, out var rotationDegrees ) )
+			return;
+
+		itemNode.RotationDegrees = rotationDegrees;
+		GD.Print( $"[LevelLoader] {label}/{wadName}: applied world-space scene rotation {rotationDegrees}" );
+	}
+
+	private static bool IsGateLikeObject( TpiObjectInfo? obj, string wadName )
+	{
+		if ( obj?.Name?.Contains( "gate", StringComparison.OrdinalIgnoreCase ) == true )
+			return true;
+
+		return wadName.Contains( "gate", StringComparison.OrdinalIgnoreCase );
 	}
 
 	private static void ApplySamPosition( TpiObjectInfo? obj, Node3D node, string label, string wadName )
@@ -130,8 +154,135 @@ internal sealed class LevelWadInstaller
 		const float tileSize = TileGrid.TileWorldSize;
 		float worldX = tileX * tileSize;
 		float worldZ = -( tileY * tileSize );
-		node.Position = new Vector3( worldX, 0, worldZ );
+		node.Position = new Godot.Vector3( worldX, 0, worldZ );
 		GD.Print( $"[LevelLoader] {label}/{wadName}: tile ({tileX},{tileY}) → world ({worldX:F0},{worldZ:F0})"
 			+ ( hasOverride ? " [override]" : " [mapoffset]" ) );
+	}
+
+	private static bool TryResolveWorldSpaceSceneRotation(
+		BaseFileSystem fs,
+		string wadVfsPath,
+		out Godot.Vector3 rotationDegrees )
+	{
+		rotationDegrees = Godot.Vector3.Zero;
+		var qickloadPath = $"{wadVfsPath}/qickload.txt";
+		if ( !fs.FileExists( qickloadPath ) )
+			return false;
+
+		var meshList = fs.ReadAllText( qickloadPath )
+			.Split( '\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries );
+
+		foreach ( var entry in meshList )
+		{
+			if ( !entry.EndsWith( ".MD2", StringComparison.OrdinalIgnoreCase ) ||
+			     entry.EndsWith( "newenv.MD2", StringComparison.OrdinalIgnoreCase ) )
+				continue;
+
+			var modelPath = $"{wadVfsPath}/{entry}";
+			if ( !fs.FileExists( modelPath ) )
+				continue;
+
+			try
+			{
+				using var stream = new System.IO.MemoryStream( fs.ReadAllBytes( modelPath ) );
+				var model = new OpenTP.ModelFile( stream );
+				if ( model.Meshes.Count == 0 )
+					continue;
+				if ( TryResolveWorldSpaceSceneRotation( model.Meshes, out rotationDegrees ) )
+					return true;
+			}
+			catch
+			{
+			}
+		}
+
+		return false;
+	}
+
+
+	private static bool TryResolveWorldSpaceSceneRotation(
+		IReadOnlyList<OpenTP.ModelFile.Mesh> meshes,
+		out Godot.Vector3 rotationDegrees )
+	{
+		rotationDegrees = Godot.Vector3.Zero;
+		if ( meshes.Count == 0 )
+			return false;
+
+		int rootIndex = FindSceneRootMeshIndex( meshes );
+		if ( rootIndex < 0 || rootIndex >= meshes.Count )
+			return false;
+
+		var normalizedLocalTransforms = OpenTP.ModelTransformComposer.NormalizeLocalTransforms( meshes );
+		if ( rootIndex >= normalizedLocalTransforms.Length )
+			return false;
+
+		var transform = normalizedLocalTransforms[rootIndex];
+		var up = new System.Numerics.Vector3( transform.M21, transform.M22, transform.M23 );
+		if ( up.LengthSquared() <= 0.0001f )
+			return false;
+
+		up = System.Numerics.Vector3.Normalize( up );
+		float absX = MathF.Abs( up.X );
+		float absY = MathF.Abs( up.Y );
+		float absZ = MathF.Abs( up.Z );
+
+		if ( absY >= absX && absY >= absZ )
+			return false;
+
+		if ( absZ >= absX )
+		{
+			rotationDegrees = new Godot.Vector3( up.Z > 0f ? -90f : 90f, 0f, 0f );
+			return true;
+		}
+
+		rotationDegrees = new Godot.Vector3( 0f, 0f, up.X > 0f ? 90f : -90f );
+		return true;
+	}
+
+	private static int FindSceneRootMeshIndex( IReadOnlyList<OpenTP.ModelFile.Mesh> meshes )
+	{
+		int bestIndex = -1;
+		int bestDescendants = -1;
+		int bestVertices = -1;
+
+		for ( int meshIndex = 0; meshIndex < meshes.Count; meshIndex++ )
+		{
+			var mesh = meshes[meshIndex];
+			if ( mesh.ParentIndex >= 0 || mesh.Vertices == null || mesh.Vertices.Length == 0 )
+				continue;
+
+			int descendants = CountDescendants( meshes, meshIndex );
+			int vertices = mesh.Vertices.Length;
+			if ( descendants > bestDescendants ||
+			     ( descendants == bestDescendants && vertices > bestVertices ) )
+			{
+				bestIndex = meshIndex;
+				bestDescendants = descendants;
+				bestVertices = vertices;
+			}
+		}
+
+		return bestIndex;
+	}
+
+	private static int CountDescendants( IReadOnlyList<OpenTP.ModelFile.Mesh> meshes, int rootIndex )
+	{
+		int count = 0;
+		for ( int meshIndex = 0; meshIndex < meshes.Count; meshIndex++ )
+		{
+			int current = meshes[meshIndex].ParentIndex;
+			while ( current >= 0 && current < meshes.Count )
+			{
+				if ( current == rootIndex )
+				{
+					count++;
+					break;
+				}
+
+				current = meshes[current].ParentIndex;
+			}
+		}
+
+		return count;
 	}
 }

@@ -31,7 +31,6 @@ public partial class Main : Node3D
 		// All child nodes with VFS access must be driven from here,
 		// because Godot fires children's _Ready() before the parent's.
 		var loader = GetNode<LevelLoader>( "LevelLoader" );
-		GD.Print( "[Main] Starting level load" );
 		loader.Load( loader.LevelName );
 
 		// Give the park camera its world-space bounds so it can constrain panning.
@@ -59,7 +58,7 @@ public partial class Main : Node3D
 
 		GetNode<SkyBox>( "SkyBox" ).Spawn();
 
-		// Pause menu — ESC to open/close.
+		// Pause controls: P for quick pause overlay, ESC for full pause menu.
 		AddChild( new PauseMenu() );
 
 		var animationDebugWindow = new AnimationDebugWindow();

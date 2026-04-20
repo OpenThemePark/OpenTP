@@ -8,14 +8,14 @@
 - Current status lives in `docs/summary/current-state.md`.
 - Format support status lives in `docs/reference/supported-formats.md`.
 - Runtime architecture lives in `docs/projects/godot-runtime.md`.
-- Parser architecture lives in `docs/projects/open-twi-files.md`.
+- Parser architecture lives in `docs/projects/open-tp-files.md`.
 - FileTools architecture lives in `docs/projects/filetools.md`.
 
 ## Active Paths
 
 - Primary runtime: repo-root Godot project (`OpenTP.csproj`).
-- Shared parser layer: `source/OpenTWI.Files`.
-- Active desktop viewer: `source/OpenTWI.FileTools`.
+- Shared parser layer: `source/OpenTP.Files`.
+- Active desktop viewer: `source/OpenTP.FileTools`.
 - Archived editor experiment: `source/Archive/OpenTWI.ModKit`.
 
 ## Data Rules
@@ -37,7 +37,7 @@ Use that binary if `dotnet` is not on `PATH`.
 ```bash
 dotnet build OpenTP.csproj
 dotnet build source/OpenTP.sln
-dotnet build source/OpenTWI.FileTools/OpenTP.FileTools.csproj
+dotnet build source/OpenTP.FileTools/OpenTP.FileTools.csproj
 ```
 
 ## Documentation Rule

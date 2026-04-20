@@ -83,5 +83,6 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 
 - [Rendering order](rendering-order.md)
 - [SAM settings](../formats/sam.md)
-- [Render assets](../formats/render-assets.md)
-- [Archived level writeup](../archive/level_definition.md)
+- [WAD archives](../formats/wad-archives.md)
+- [FSH and FSHPI textures](../formats/fsh-fshpi-textures.md)
+- [MD2 models](../formats/md2-models.md)

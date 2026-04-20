@@ -9,7 +9,8 @@ public partial class LevelLoader
 		string fileName,
 		OpenTP.ModelFile.CompactAnimationData anim,
 		Node metadataNode,
-		bool rseControlled = false )
+		bool rseControlled = false,
+		bool autoPlayCompactAnimations = false )
 	{
 		var playback = anim.Playback;
 		var transformPlayback = anim.TransformPlayback;
@@ -64,7 +65,7 @@ public partial class LevelLoader
 		bool useBlendShape = playback != null &&
 			!_terrainModels.Contains( spawned ) &&
 			TryBuildMorphBlendShape( spawned, animatedSurfaces, fileName );
-		var state = CreateCompactAnimationState( spawned, fileName, anim, metadataNode, groupedTargets, animatedSurfaces, transformPlayback, useBlendShape, rseControlled );
+		var state = CreateCompactAnimationState( spawned, fileName, anim, metadataNode, groupedTargets, animatedSurfaces, transformPlayback, useBlendShape, rseControlled, autoPlayCompactAnimations );
 		ApplyCompactAnimationMetadata( metadataNode, fileName, anim, playback, transformPlayback, useBlendShape, bindingSummary );
 
 		_compactTerrainAnimations.Add( state );
@@ -84,7 +85,7 @@ public partial class LevelLoader
 		{
 			int meshCount = spawned.SourceMeshTransforms.Length;
 			float totalMs = anim.FrameDurationMs * animationTickMs;
-			GD.Print( $"[LevelLoader] {fileName}: transform-track  duration={anim.FrameDurationMs} ticks × {animationTickMs}ms = {totalMs:F0}ms  tracks={transformPlayback.Tracks.Length}  base-meshes={meshCount}" );
+			// UNUSED GD.Print( $"[LevelLoader] {fileName}: transform-track  duration={anim.FrameDurationMs} ticks × {animationTickMs}ms = {totalMs:F0}ms  tracks={transformPlayback.Tracks.Length}  base-meshes={meshCount}" );
 			foreach ( var track in transformPlayback.Tracks )
 			{
 				bool primary = track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount;
@@ -279,9 +280,11 @@ public partial class LevelLoader
 		AnimatedSurfaceState[] animatedSurfaces,
 		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		bool useBlendShape,
-		bool rseControlled )
+		bool rseControlled,
+		bool autoPlayCompactAnimations )
 	{
 		bool idleCompactLoop = IsIdleCompactAnimationFile( fileName );
+		bool constructCompact = IsConstructCompactAnimationFile( fileName );
 		float transformDurationTicks = transformPlayback != null
 			? GetTransformPlaybackDurationTicks( transformPlayback )
 			: 0f;
@@ -308,8 +311,9 @@ public partial class LevelLoader
 				: null,
 			UseBlendShape = useBlendShape,
 			IsRseControlled = rseControlled,
-			IsPlaying = EnableAnimations && !rseControlled,
-			ShouldLoop = !rseControlled || idleCompactLoop,
+			IsPlaying = EnableAnimations && autoPlayCompactAnimations && !rseControlled && !constructCompact,
+			HasCompleted = constructCompact,
+			ShouldLoop = autoPlayCompactAnimations && !constructCompact && ( !rseControlled || idleCompactLoop ),
 			ElapsedMs = 0,
 			CurrentFrame = 0,
 		};
@@ -380,6 +384,20 @@ public partial class LevelLoader
 			if ( bindingSummary.UnmappedCompactIndices > 0 )
 				GD.Print( $"[LevelLoader]   unmapped compact vertices: {bindingSummary.UnmappedCompactIndices}" );
 		}
+
+		if ( IsConstructCompactAnimationFile( state.AnimationFileName ) )
+			PrimeConstructAnimationToFinishedPose( state );
+	}
+
+	private void PrimeConstructAnimationToFinishedPose( CompactTerrainAnimationState state )
+	{
+		// Construction companions should render as fully built by default; placement rewinds and plays them once.
+		float finalFraction = state.TransformPlayback != null ? 0.9999f : 1.0f;
+		state.LastSeekFraction = -1f;
+		SeekAnimationInternal( state, finalFraction );
+		state.IsPlaying = false;
+		state.HasCompleted = true;
+		state.ShouldLoop = false;
 	}
 
 	private bool TryBuildMorphBlendShape( SpawnedModelInfo spawned, AnimatedSurfaceState[] animatedSurfaces, string fileName )

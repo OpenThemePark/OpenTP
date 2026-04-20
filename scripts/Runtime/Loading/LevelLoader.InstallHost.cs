@@ -20,10 +20,13 @@ public partial class LevelLoader
 		string label,
 		bool baseOnly,
 		bool rseControlled,
+		bool autoPlayCompactAnimations,
 		bool firstOnly,
 		bool texAnimEnabled,
 		HashSet<string>? wadTexNames,
 		string[]? supplementalMeshNames,
+		bool skipRideTemplateMeshes,
+		string? runtimeWadStem,
 		bool catalogMode,
 		string[]? explicitMeshList )
 	{
@@ -34,10 +37,13 @@ public partial class LevelLoader
 			label,
 			baseOnly,
 			rseControlled,
+			autoPlayCompactAnimations,
 			firstOnly,
 			texAnimEnabled,
 			wadTexNames,
 			supplementalMeshNames,
+			skipRideTemplateMeshes,
+			runtimeWadStem,
 			catalogMode,
 			explicitMeshList,
 			_terrainModels );

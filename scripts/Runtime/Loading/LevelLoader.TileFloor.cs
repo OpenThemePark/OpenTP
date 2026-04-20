@@ -6,6 +6,7 @@ public partial class LevelLoader
 {
 	private const float FloorTerrainClearanceY = -0.01f;
 	private const float FloorTileBrightness = 1.0f;
+	private const float LockedHoardingTileBrightness = 0.33f;
 
 	private readonly Dictionary<Vector2I, MeshInstance3D> _floorTilesByMapCoord = new();
 
@@ -26,7 +27,7 @@ public partial class LevelLoader
 		{
 			["jungle"] = new[] { "jgr_bas1", "jgr_bas2", "jgr_bas3", "jgr_bas4", "jgr_bas5", "jgr_bas6" },
 			["fantasy"] = new[] { "jgr_bas1", "jgr_bas2", "jgr_bas3", "jgr_bas4", "jgr_bas5", "jgr_bas6" },
-			["hallow"] = new[] { "hrk_bas1", "hrk_bas2", "hrk_bas3", "hrk_bas4", "hrk_bas5", "hrk_bas6", "hrk_bas7" },
+			["hallow"] = new[] { "hrk_bas1", "hrk_bas2", "hrk_bas3", "hrk_bas4", "hrk_bas5", "hrk_bas6" },
 			["space"] = new[] { "sfl_bas1", "sfl_bas2", "sfl_bas3", "sfl_bas4", "sfl_bas5", "sfl_bas6" },
 			["science"] = new[] { "base1" },
 			["water"] = new[] { "base1", "base2" },
@@ -130,10 +131,7 @@ public partial class LevelLoader
 	private void BuildTileFloor( string terrainWadBase, Dictionary<string, ImageTexture> texCache, Node3D parent )
 	{
 		_floorTilesByMapCoord.Clear();
-		_pathTilesByMapCoord.Clear();
-		_tileGrid = null;
-		_pathTilesNode = null;
-		_pathTextureTable = null;
+		_terrainModule.ClearLoadedTerrain( CurrentLevel );
 
 		var mapPath = $"{terrainWadBase}/base.map";
 		if ( !_fs.FileExists( mapPath ) )
@@ -145,7 +143,6 @@ public partial class LevelLoader
 		TileGrid grid;
 		try { grid = TileGrid.FromBytes( _fs.ReadAllBytes( mapPath ) ); }
 		catch ( System.Exception ex ) { GD.PrintErr( $"[LevelLoader] base.map error: {ex.Message}" ); return; }
-		_tileGrid = grid;
 
 		const float Y  = 0.02f;
 		const float TS = TileGrid.TileWorldSize;
@@ -158,8 +155,11 @@ public partial class LevelLoader
 
 		int floorTileWidth = bbMaxTy - bbMinTy + 1;
 		int floorTileHeight = bbMaxTx - bbMinTx + 1;
+		_terrainModule.BeginLoad( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 
 		var groundMaterials = LoadGroundTileMaterials( terrainWadBase, texCache, floorTileWidth, floorTileHeight );
+		var lockedHoardingTiles = BuildLockedHoardingTileMask( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
+		_terrainModule.SetLockedHoardingTiles( lockedHoardingTiles );
 		float boundaryTileY = ResolveBoundaryTileElevationY( CurrentLevel );
 
 		// Footprint mask from obstacle + special-ride SAMs
@@ -191,6 +191,7 @@ public partial class LevelLoader
 			float z0 = -(rtx * TS), z1 = z0 - TS;
 			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty );
 			float tileY = nearBoundary ? boundaryTileY : 0f;
+			bool lockedByHoarding = lockedHoardingTiles.Contains( new Vector2I( tx, ty ) );
 
 			// Boundary: debug quad only.
 			if ( baseAttr == 0x01 )
@@ -219,11 +220,11 @@ public partial class LevelLoader
 				}
 			}
 
-			// Render only empty terrain and boundary tiles.
+			// Render floor for empty terrain, boundary, and entrance tiles.
 			var floorMaterial = groundMaterials?.GetMaterial( rty, rtx );
-			if ( ( baseAttr == 0x00 || baseAttr == 0x01 ) &&
+			if ( ( baseAttr == 0x00 || baseAttr == 0x01 || baseAttr == 0x08 ) &&
 				 floorMaterial != null &&
-				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileY, nearBoundary ) )
+				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileY, nearBoundary, lockedByHoarding ) )
 				realTileCount++;
 
 			// TODO: H tiles -> attach clickable operation/objective node
@@ -238,7 +239,9 @@ public partial class LevelLoader
 			GD.PrintErr( $"[LevelLoader] Floor: skipping textured tiles for '{CurrentLevel}' because no default tile texture was resolved" );
 		}
 
-		InitializePathTiles( terrainWadBase, parent );
+		_terrainModule.InitializePathTiles( parent );
+		if ( lockedHoardingTiles.Count > 0 )
+			ApplyTerrainBrightnessMask();
 
 		// ── Emit debug node (hidden by default) ───────────────────────────────
 		var debugNode = new Node3D { Name = "debug", Visible = false };
@@ -524,7 +527,8 @@ public partial class LevelLoader
 		int relativeTx,
 		int relativeTy,
 		float elevationY,
-		bool nearBoundary )
+		bool nearBoundary,
+		bool lockedByHoarding )
 	{
 		const float ts = TileGrid.TileWorldSize;
 		float x0 = relativeTy * ts;
@@ -551,11 +555,120 @@ public partial class LevelLoader
 		tile.SetMeta( "dbg_floor_center_y", visualY );
 		tile.SetMeta( "dbg_floor_near_boundary", nearBoundary );
 		tile.SetMeta( "dbg_floor_height_source", nearBoundary ? "hoarding_boundary_step" : "zero_step" );
+		tile.SetMeta( "dbg_floor_locked_hoarding", lockedByHoarding );
 		parent.AddChild( tile );
+
+		if ( lockedByHoarding )
+		{
+			EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", LockedHoardingTileBrightness );
+			_terrainBrightnessByMapCoord[new Vector2I( tx, ty )] = NormalizeFloorBrightnessFactor( LockedHoardingTileBrightness );
+		}
+
 		_floorTilesByMapCoord[new Vector2I( tx, ty )] = tile;
+		_terrainModule.RegisterFloorTile( tx, ty, tile );
 		return true;
 	}
 
+	private HashSet<Vector2I> BuildLockedHoardingTileMask(
+		string levelName,
+		TileGrid grid,
+		int bbMinTx,
+		int bbMaxTx,
+		int bbMinTy,
+		int bbMaxTy )
+	{
+		var locked = new HashSet<Vector2I>();
+		if ( string.IsNullOrWhiteSpace( levelName ) )
+			return locked;
+
+		var levelInfo = SamLoader.LoadLevel( $"levels/{levelName}" );
+		var clicks = levelInfo.HoardingClicks
+			.Where( click => click.X != 512 || click.Y != 512 )
+			.ToArray();
+
+		if ( clicks.Length >= 3 )
+		{
+			var polygon = clicks
+				.Select( click => new Vector2(
+					levelInfo.FixedItemOriginX + click.X,
+					levelInfo.FixedItemOriginY + click.Y ) )
+				.Select( point => ConvertHoardingMapPointToDisplaySpace( point.X, point.Y, bbMinTx, bbMinTy ) )
+				.ToArray();
+
+			for ( int ty = bbMinTy; ty <= bbMaxTy; ty++ )
+			for ( int tx = bbMinTx; tx <= bbMaxTx; tx++ )
+			{
+				byte attr = grid.GetRaw( tx, ty );
+				byte baseAttr = (byte)( attr & 0x7f );
+				if ( baseAttr is not (0x00 or 0x01 or 0x08) )
+					continue;
+
+				var sample = ConvertHoardingMapPointToDisplaySpace( tx + 0.5f, ty + 0.5f, bbMinTx, bbMinTy );
+				if ( !IsPointInsidePolygon( polygon, sample.X, sample.Y ) )
+					locked.Add( new Vector2I( tx, ty ) );
+			}
+
+			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from Hoardings.sam polygon" );
+			return locked;
+		}
+
+		var hoardingMapPath = $"levels/{levelName}/hoardings.map";
+		if ( !_fs.FileExists( hoardingMapPath ) )
+			return locked;
+
+		try
+		{
+			var data = _fs.ReadAllBytes( hoardingMapPath );
+			if ( data.Length < TileGrid.Width * TileGrid.Height )
+				return locked;
+
+			for ( int sourceTy = 0; sourceTy < TileGrid.Height; sourceTy++ )
+			for ( int sourceTx = 0; sourceTx < TileGrid.Width; sourceTx++ )
+			{
+				int index = sourceTy * TileGrid.Width + sourceTx;
+				if ( index < 0 || index >= data.Length )
+					continue;
+
+				if ( data[index] == 0 )
+					continue;
+
+				var parkTile = ConvertHoardingMapTileToParkTile( sourceTx, sourceTy, bbMinTx, bbMinTy );
+				if ( parkTile.X < bbMinTx || parkTile.X > bbMaxTx || parkTile.Y < bbMinTy || parkTile.Y > bbMaxTy )
+					continue;
+
+				byte attr = grid.GetRaw( parkTile.X, parkTile.Y );
+				byte baseAttr = (byte)( attr & 0x7f );
+				if ( baseAttr is not (0x00 or 0x01 or 0x08) )
+					continue;
+
+				locked.Add( parkTile );
+			}
+
+			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from hoardings.map" );
+		}
+		catch ( Exception ex )
+		{
+			GD.PrintErr( $"[LevelLoader] hoardings.map read failed for '{levelName}': {ex.Message}" );
+		}
+
+		return locked;
+	}
+
+	private static bool IsPointInsidePolygon( IReadOnlyList<Vector2> polygon, float x, float y )
+	{
+		bool inside = false;
+		for ( int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++ )
+		{
+			var a = polygon[i];
+			var b = polygon[j];
+			bool intersects = ( ( a.Y > y ) != ( b.Y > y ) ) &&
+				( x < ( b.X - a.X ) * ( y - a.Y ) / ( ( b.Y - a.Y ) == 0f ? 0.00001f : ( b.Y - a.Y ) ) + a.X );
+			if ( intersects )
+				inside = !inside;
+		}
+
+		return inside;
+	}
 	private static ArrayMesh BuildFloorTileMesh( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
 	{
 		var vertices = new[]
@@ -736,6 +849,12 @@ public partial class LevelLoader
 	private bool TryTerrainVertexToMapTile( MeshInstance3D mesh, Vector3 vertex, out Vector2I mapCoord )
 	{
 		const float tileSize = TileGrid.TileWorldSize;
+		if ( !mesh.IsInsideTree() )
+		{
+			mapCoord = new Vector2I();
+			return false;
+		}
+
 		var worldVertex = mesh.GlobalTransform * vertex;
 		int relativeTy = Mathf.FloorToInt( worldVertex.X / tileSize );
 		int relativeTx = Mathf.FloorToInt( -worldVertex.Z / tileSize );

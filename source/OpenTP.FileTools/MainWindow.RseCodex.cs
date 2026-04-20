@@ -1,0 +1,228 @@
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+namespace OpenTP.FileTools;
+
+public partial class MainWindow
+{
+	private readonly List<RseCodexEntry> _currentRseCodexEntries = [];
+	private string _currentRseCodexTitle = "RSE CODEX";
+
+	private sealed record RseCodexEntry( RseOpcode Opcode, int Count, string Description );
+
+	private void ClearRseCodex()
+	{
+		_currentRseCodexEntries.Clear();
+		_currentRseCodexTitle = "RSE CODEX";
+		if ( RseCodexButton != null )
+			RseCodexButton.IsVisible = false;
+	}
+
+	private void SetRseCodexEntries( string title, IEnumerable<RseInstruction> instructions )
+	{
+		_currentRseCodexEntries.Clear();
+		_currentRseCodexTitle = title;
+
+		foreach ( var group in instructions
+			.GroupBy( instruction => instruction.Opcode )
+			.OrderBy( group => group.First().WordOffset ) )
+		{
+			_currentRseCodexEntries.Add( new RseCodexEntry(
+				group.Key,
+				group.Count(),
+				DescribeOpcode( group.Key ) ) );
+		}
+
+		RseCodexButton.IsVisible = _currentRseCodexEntries.Count > 0;
+	}
+
+	private async void OnRseCodexClicked( object? sender, RoutedEventArgs e )
+	{
+		if ( _currentRseCodexEntries.Count == 0 )
+			return;
+
+		var stack = new StackPanel
+		{
+			Spacing = 12,
+			Margin = new Thickness( 16 ),
+		};
+
+		foreach ( var entry in _currentRseCodexEntries )
+		{
+				var card = new Border
+				{
+					Background = new SolidColorBrush( Avalonia.Media.Color.Parse( "#1a1a1a" ) ),
+					BorderBrush = new SolidColorBrush( Avalonia.Media.Color.Parse( "#303030" ) ),
+				BorderThickness = new Thickness( 1 ),
+				CornerRadius = new CornerRadius( 6 ),
+				Padding = new Thickness( 12 ),
+				Child = new StackPanel
+				{
+					Spacing = 6,
+					Children =
+					{
+						new TextBlock
+						{
+							Text = $"{entry.Opcode}  ({entry.Count}x)",
+							FontFamily = "Monospace",
+							FontSize = 15,
+							FontWeight = FontWeight.SemiBold,
+							Foreground = Brushes.Gainsboro,
+						},
+						new TextBlock
+						{
+							Text = entry.Description,
+							TextWrapping = TextWrapping.Wrap,
+							Foreground = Brushes.Gainsboro,
+						},
+					}
+				}
+			};
+
+			stack.Children.Add( card );
+		}
+
+		var closeButton = new Button
+		{
+			Content = "Close",
+			HorizontalAlignment = HorizontalAlignment.Right,
+			Padding = new Thickness( 14, 6 ),
+		};
+
+		var root = new DockPanel();
+		DockPanel.SetDock( closeButton, Dock.Bottom );
+		root.Children.Add( closeButton );
+		root.Children.Add( new ScrollViewer
+		{
+			Content = stack,
+		} );
+
+		var popup = new Avalonia.Controls.Window
+		{
+			Title = $"{_currentRseCodexTitle} - Opcode Guide",
+			Width = 760,
+			Height = 640,
+			MinWidth = 520,
+			MinHeight = 420,
+			Content = root,
+		};
+
+		closeButton.Click += (_, __) => popup.Close();
+		await popup.ShowDialog( this );
+	}
+
+	private static string DescribeOpcode( RseOpcode opcode ) => opcode switch
+	{
+		RseOpcode.NOP => "Does nothing. A placeholder instruction with no runtime effect.",
+		RseOpcode.CRIT_LOCK => "Marks the start of a critical section in the original script model. The current runtime treats it as a control-flow hint.",
+		RseOpcode.CRIT_UNLOCK => "Marks the end of a critical section. The current runtime treats it as a control-flow hint.",
+		RseOpcode.COPY => "Copies a value into a destination variable.",
+		RseOpcode.SETLV => "Writes a value into a destination variable. In current runtime use it behaves like a direct assignment.",
+		RseOpcode.SUB => "Subtracts one value from another. Some scripts use the 3-operand form to write the result into a separate variable.",
+		RseOpcode.ENDSLICE => "Pauses the script until the next VM tick, then resumes from the following instruction.",
+		RseOpcode.GETTIME => "Reads the VM clock in milliseconds and stores it into a variable.",
+		RseOpcode.ADDOBJ => "Requests creation of an external object or effect handle. Runtime side effects beyond known annotations are still mostly reverse-engineered.",
+		RseOpcode.ADDOBJ_EXT => "Extended object/effect spawn request. Exact payload semantics are still only partially verified.",
+		RseOpcode.KILLOBJ => "Requests removal of a previously created external object/effect handle.",
+		RseOpcode.FADEOBJ => "Requests a fade transition for an external object/effect handle.",
+		RseOpcode.SETOBJPARAM => "Updates parameters on an external object/effect handle.",
+		RseOpcode.EVENT => "Emits an RSE event to outside systems such as dialog or camera logic.",
+		RseOpcode.EVENT_EXT => "Extended event emission with the same external-system role as EVENT.",
+		RseOpcode.FLUSHANIM => "Stops or resets the targeted animation state back to its idle/default loop.",
+		RseOpcode.TRIGANIM => "Triggers an animation transition, typically open/close/held depending on segment value.",
+		RseOpcode.WAITANIM => "Waits until the current animation transition finishes before continuing.",
+		RseOpcode.LOOPANIM => "Switches the animation to a named loop section, usually idle/closed or held/open.",
+		RseOpcode.TRIGWAITANIM => "Triggers an animation transition and then waits for it to finish.",
+		RseOpcode.GETANIM => "Reads animation state. Exact return semantics are not fully documented yet.",
+		RseOpcode.TRIGANIMSPEED => "Triggers animation playback with an explicit speed parameter. Detailed behavior is still being verified.",
+		RseOpcode.FLUSHANIM_CH => "Channel-specific variant of FLUSHANIM.",
+		RseOpcode.TRIGANIM_CH => "Channel-specific variant of TRIGANIM.",
+		RseOpcode.WAITANIM_CH => "Channel-specific variant of WAITANIM.",
+		RseOpcode.LOOPANIM_CH => "Channel-specific variant of LOOPANIM.",
+		RseOpcode.TRIGWAITANIM_CH => "Channel-specific variant of TRIGWAITANIM.",
+		RseOpcode.GETANIM_CH => "Channel-specific variant of GETANIM.",
+		RseOpcode.RAND => "Generates a random value from a bounded range and stores it in a variable.",
+		RseOpcode.JSR => "Calls a subroutine by branching to another instruction address and pushing a return point.",
+		RseOpcode.RETURN => "Returns from a JSR subroutine call.",
+		RseOpcode.BRANCH => "Unconditional jump to another instruction address.",
+		RseOpcode.BRANCH_Z => "Branches if the zero flag is set.",
+		RseOpcode.BRANCH_NZ => "Branches if the zero flag is not set.",
+		RseOpcode.BRANCH_NV => "Branches if the sign/negative flag is set.",
+		RseOpcode.BRANCH_PV => "Branches if the sign/negative flag is not set.",
+		RseOpcode.DBGMSG => "Debug-message opcode used by original tooling or authoring paths.",
+		RseOpcode.NAME => "Associates the script with a human-readable name string.",
+		RseOpcode.TEST => "Sets the VM flags based on a single value, usually for later conditional branching.",
+		RseOpcode.CMP => "Compares two values by subtracting them and updating the VM flags.",
+		RseOpcode.PUSH => "Pushes a value onto the VM stack.",
+		RseOpcode.POP => "Pops a value from the VM stack into a destination variable.",
+		RseOpcode.HUSH => "Original game-side queue or visitor handshake opcode. Full semantics are still partially reverse-engineered.",
+		RseOpcode.HOP => "Original game-side queue or visitor handoff opcode. Full semantics are still partially reverse-engineered.",
+		RseOpcode.WAIT => "Waits for the specified number of milliseconds before resuming execution.",
+		RseOpcode.WAITABS => "Waits until the VM clock reaches a specific absolute millisecond timestamp.",
+		RseOpcode.WAIT4ANIM => "Waits for animation completion, similar to WAITANIM.",
+		RseOpcode.ADD => "Adds values together and stores the result.",
+		RseOpcode.MULT => "Multiplies values together and stores the result.",
+		RseOpcode.DIV => "Divides values and stores the result.",
+		RseOpcode.MOD => "Stores the remainder from integer division.",
+		RseOpcode.TURBO => "Ride-specific state/control opcode. Exact behavior still needs executable-side confirmation.",
+		RseOpcode.END => "Stops the script.",
+		RseOpcode.TOUR => "Ride/tour-system opcode. Exact runtime semantics are still only partially verified.",
+		RseOpcode.BUMP => "Ride physics/state opcode related to bump behavior. Detailed semantics are still being verified.",
+		RseOpcode.COAST => "Ride motion/state opcode related to coasting behavior. Detailed semantics are still being verified.",
+		RseOpcode.ADDHEAD => "Adds an entry to a ride-head or vehicle chain structure. Exact side effects are not fully implemented.",
+		RseOpcode.DELHEAD => "Removes an entry from a ride-head or vehicle chain structure.",
+		RseOpcode.LIMBO => "Moves an entity into limbo storage, usually with a timeout or dwell period.",
+		RseOpcode.UNLIMBO => "Removes an entity from limbo storage.",
+		RseOpcode.FORCEUNLIMBO => "Forces an entity out of limbo storage even if normal conditions are not met.",
+		RseOpcode.INLIMBO => "Queries how many entities are currently in limbo storage.",
+		RseOpcode.LIMBOSPACE => "Queries remaining limbo capacity or space.",
+		RseOpcode.SPAWNCHILD => "Spawns a child object/script instance.",
+		RseOpcode.SPAWNSOUND => "Requests playback of a sound or scream-related effect.",
+		RseOpcode.REMOVECHILD => "Removes a previously spawned child object/script instance.",
+		RseOpcode.SETVARINCHILD => "Writes a variable into a child object/script instance.",
+		RseOpcode.GETVARINCHILD => "Reads a variable from a child object/script instance.",
+		RseOpcode.SETVARINPARENT => "Writes a variable into the parent object/script instance.",
+		RseOpcode.GETVARINPARENT => "Reads a variable from the parent object/script instance.",
+		RseOpcode.BOUNCESETNODE => "Configures the node used for bounce behavior.",
+		RseOpcode.BOUNCESETBASE => "Configures the base state used for bounce behavior.",
+		RseOpcode.BOUNCE => "Starts bounce behavior.",
+		RseOpcode.UNBOUNCE => "Stops bounce behavior.",
+		RseOpcode.FORCEUNBOUNCE => "Forces bounce behavior to stop immediately.",
+		RseOpcode.BOUNCING => "Queries whether bounce behavior is active.",
+		RseOpcode.WALKON => "Registers walk-on behavior or occupancy on a path/walk target.",
+		RseOpcode.WALKOFF => "Removes walk-on behavior or occupancy from a path/walk target.",
+		RseOpcode.WALKGET => "Queries walk/path state.",
+		RseOpcode.WALKST_FLOAT => "Sets walking/floating state details. Exact semantics still need verification.",
+		RseOpcode.WALKFLOATSTAT => "Queries walking/floating state details.",
+		RseOpcode.WALKFLOATSTOP => "Stops a walk/floating state.",
+		RseOpcode.ENABLELIGHT => "Enables a scripted light source.",
+		RseOpcode.DISABLELIGHT => "Disables a scripted light source.",
+		RseOpcode.SETLIGHT => "Changes light parameters such as brightness or target light slot.",
+		RseOpcode.COLOURLIGHT => "Changes light color values.",
+		RseOpcode.STARTSCREAM => "Starts a looping scream/sound effect.",
+		RseOpcode.STOPSCREAM => "Stops a looping scream/sound effect.",
+		RseOpcode.SINGLESCREAM => "Plays a one-shot scream/sound effect.",
+		RseOpcode.SCREAMLEVEL => "Changes scream/sound intensity or level.",
+		RseOpcode.FINDSCRIPTRAND => "Finds or selects a random script target. Detailed semantics are still being verified.",
+		RseOpcode.GETREMOTEVAR => "Reads a variable from a remote object or script.",
+		RseOpcode.SETREMOTEVAR => "Writes a variable to a remote object or script.",
+		RseOpcode.REPAIREFFECT => "Triggers or updates a repair effect state.",
+		RseOpcode.GETCUSTPTCLCODE => "Queries a custom particle/effect code.",
+		RseOpcode.SETTIMER => "Stores a value in one of the VM timer slots.",
+		RseOpcode.GETTIMER => "Reads a value from one of the VM timer slots.",
+		RseOpcode.YEAR => "Queries the current year value from the original environment clock.",
+		RseOpcode.MONTH => "Queries the current month value from the original environment clock.",
+		RseOpcode.DAY => "Queries the current day value from the original environment clock.",
+		RseOpcode.HOUR => "Queries the current hour value from the original environment clock.",
+		RseOpcode.MIN => "Queries the current minute value from the original environment clock.",
+		RseOpcode.SEC => "Queries the current second value from the original environment clock.",
+		RseOpcode.SETREVERB => "Changes reverb or environmental audio parameters.",
+		RseOpcode.DIPMUSIC => "Requests a temporary music ducking/dip effect.",
+		RseOpcode.SPARK => "Triggers a spark or effect event.",
+		_ => "Opcode present in the script, but a precise human-readable description has not been written yet."
+	};
+}

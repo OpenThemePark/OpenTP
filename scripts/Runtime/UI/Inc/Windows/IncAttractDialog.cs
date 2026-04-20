@@ -1,0 +1,184 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+/// Attract / Build dialog: tabbed object catalog with 3-D preview and animation toggle.
+/// Registers with UiWindowStack while open so ESC closes it first.
+/// </summary>
+public sealed partial class IncAttractDialog : Control
+{
+	private sealed record CategoryDef(string Label, string SubDir, string TabTexture);
+	private sealed record CatalogEntry(IGameObject Definition);
+	private const float CatalogWidthRatio = 0.6f;
+	private const float WindowBackdropScale = 1.0f;
+	private const int DialogContentPadding = 20;
+	private const int SplitGutter = 20;
+
+	private static readonly CategoryDef[] Categories =
+	{
+		new("Rides",      "rides",      "tab_arides"),
+		new("Showcase",   "sideshow",   "tab_asshows"),
+		new("Shops",      "shops",      "tab_ashops"),
+		new("Facilities", "facilities", "tab_afacility"),
+		new("Features",   "features",   "tab_afeatures"),
+	};
+
+	private LevelLoader _loader = null!;
+	private GameUiScale _scale;
+
+	private PanelContainer _panel = null!;
+	private SubViewport _windowViewport = null!;
+	private CheckBox _hideUiType4Check = null!;
+	private HBoxContainer _catalogTabStrip = null!;
+	private TabContainer _tabContainer = null!;
+	private Label _selectedNameLabel = null!;
+	private Label _selectedMetaLabel = null!;
+	private Label _emptyPreviewLabel = null!;
+	private SubViewport _previewViewport = null!;
+	private ShapeFootprintControl _shapePreview = null!;
+	private Node3D _windowBackdropNode = null!;
+	private Node3D _windowBackdropPivot = null!;
+	private Camera3D _windowBackdropCamera = null!;
+	private Node3D _previewPivot = null!;
+	private Camera3D _previewCamera = null!;
+	private HSplitContainer _split = null!;
+
+	private readonly Dictionary<int, List<CatalogEntry>> _tabEntries = new();
+	private readonly Dictionary<string, int> _tabIndexBySubDir = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<int, TextureButton> _catalogTabButtons = new();
+
+	private Node3D? _currentPreviewNode;
+	private CatalogEntry? _currentSelection;
+	private string? _catalogLevel;
+	private bool _catalogHideUiType4;
+	private bool _catalogBuilt;
+	private bool _suppressPreviewAnimToggle;
+	private bool _suppressTabChange;
+	private bool _suppressSelectionChange;
+	private Action _closeAction = null!;
+
+	public event Action<IGameObject>? PlaceRequested;
+
+	private sealed partial class ShapeFootprintControl : Control
+	{
+		private readonly GameUiScale _scale;
+		private IReadOnlyList<PlacementValidator.ShapeCell> _cells = Array.Empty<PlacementValidator.ShapeCell>();
+		private int _width;
+		private int _height;
+
+		public ShapeFootprintControl(GameUiScale scale)
+		{
+			_scale = scale;
+			MouseFilter = MouseFilterEnum.Ignore;
+			Size = _scale.V(64, 64);
+			Visible = false;
+		}
+
+		public void SetShape(string shape)
+		{
+			_cells = PlacementValidator.ParseShape(shape);
+			(_width, _height) = PlacementValidator.GetShapeSize(shape);
+			_width = Mathf.Max(_width, 1);
+			_height = Mathf.Max(_height, 1);
+			Visible = _cells.Count > 0;
+			QueueRedraw();
+		}
+
+		public override void _Draw()
+		{
+			var size = Size;
+			DrawRect(new Rect2(Vector2.Zero, size), new Color(0f, 0f, 0f, 0.35f));
+
+			float padding = _scale.I(6);
+			float available = Mathf.Min(size.X, size.Y) - padding * 2f;
+			if (available <= 0f || _cells.Count == 0)
+				return;
+
+			float tileSize = Mathf.Floor(available / Mathf.Max(_width, _height));
+			if (tileSize <= 0f)
+				return;
+
+			float totalWidth = tileSize * _width;
+			float totalHeight = tileSize * _height;
+			var origin = new Vector2((size.X - totalWidth) * 0.5f, (size.Y - totalHeight) * 0.5f);
+
+			for (int y = 0; y < _height; y++)
+			{
+				for (int x = 0; x < _width; x++)
+				{
+					var rect = new Rect2(
+						origin + new Vector2(x * tileSize, y * tileSize),
+						new Vector2(tileSize, tileSize));
+					DrawRect(rect, new Color(0f, 0f, 0f, 0.10f));
+				}
+			}
+
+			foreach (var cell in _cells)
+			{
+				Color fillColor = cell.Type switch
+				{
+					'2' => new Color(0.2f, 0.8f, 0.2f, 0.75f),
+					'N' => new Color(0.85f, 0.2f, 0.2f, 0.75f),
+					'<' => new Color(0.2f, 0.45f, 0.85f, 0.75f),
+					'>' => new Color(0.2f, 0.45f, 0.85f, 0.75f),
+					'S' => new Color(0.2f, 0.45f, 0.85f, 0.75f),
+					_   => new Color(0.2f, 0.45f, 0.85f, 0.75f),
+				};
+
+				var rectPos = origin + new Vector2(cell.Dx * tileSize, cell.Dy * tileSize);
+				DrawRect(new Rect2(rectPos, new Vector2(tileSize, tileSize)), fillColor);
+			}
+
+			DrawRect(
+				new Rect2(origin, new Vector2(totalWidth, totalHeight)),
+				new Color(1f, 1f, 1f, 0.25f),
+				false,
+				2f);
+		}
+	}
+
+	public void Init(LevelLoader loader, GameUiScale scale)
+	{
+		_loader = loader;
+		_scale = scale;
+		_closeAction = CloseDialog;
+		MouseFilter = MouseFilterEnum.Ignore;
+		SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+		Build();
+		PopulateTabs();
+	}
+
+	public override void _Process(double delta)
+	{
+		if (_panel.Visible && _currentPreviewNode != null && GodotObject.IsInstanceValid(_currentPreviewNode))
+			_previewPivot.RotateY((float)delta * 0.65f);
+	}
+
+	public void Open(string? initialSubDir = null)
+	{
+		if (!_panel.Visible)
+			UiWindowStack.Push(_closeAction);
+
+		EnsureCatalogReady(initialSubDir);
+		_panel.Visible = true;
+	}
+
+	public void CloseDialog()
+	{
+		UiWindowStack.Remove(_closeAction);
+		_panel.Visible = false;
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationResized)
+		{
+			ApplyPanelPadding();
+			CallDeferred(nameof(SyncWindowBackdropViewport));
+			CallDeferred(nameof(ApplySplitLayout));
+		}
+	}
+}

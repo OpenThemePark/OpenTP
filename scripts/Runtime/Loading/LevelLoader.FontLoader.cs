@@ -23,8 +23,6 @@ public partial class LevelLoader
 	/// </summary>
 	public void LoadGlobalFonts()
 	{
-		GD.Print("[LevelLoader] Loading TTF fonts from extracted/fonts/");
-
 		try
 		{
 			// Fonts are pre-extracted to extracted/fonts/ directory
@@ -53,7 +51,6 @@ public partial class LevelLoader
 						
 						_fontCache[fontName] = fontPath;
 						fontCount++;
-						GD.Print($"  ✓ {fontName}");
 					}
 					catch (System.Exception ex)
 					{

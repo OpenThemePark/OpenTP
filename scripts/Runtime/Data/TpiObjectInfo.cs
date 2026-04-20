@@ -37,18 +37,53 @@ public class TpiObjectInfo
 	public bool GotoExitMode       { get; set; }  // enters exit mode immediately on placement
 	public bool RunsContinuously   { get; set; }  // ride never stops between visitor sessions
 	public bool IsCameraPath       { get; set; }  // obstacle that visitors won't avoid, used for scripted camera paths
-	public int  WhichUiType        { get; set; }  // 0/1=shop, 4=hidden, 5=facility
+	public int  WhichUiType        { get; set; }  // 0=rides, 1=shops, 2=sideshows, 3=features, 4=hidden, 5=facilities
 	public int  GenderSpecific     { get; set; }  // 0=any, 1=boys, 2=girls
 	public int  RideTypeStringIndex { get; set; } // index into localised ride-type strings
 	public int  DurationUnit       { get; set; }  // 0=default, 1=ticks, 2=seconds, 3=minutes
 	/// <summary>
-	/// "m" = main loop (always observed). Controls which animation plays in the
-		/// attraction-menu 3D preview. See docs/concepts/animation-system.md for the canonical overview.
+	/// Controls which animation family the attraction-menu 3D preview uses.
+	/// Verified asset comments/companions: "m" = main loop, "c" = construct.
+	/// "x" is still not fully decoded.
 	/// </summary>
 	public string PreviewAnimType  { get; set; } = "m";
 
 	/// <summary>1-based index of the compact animation to play as the preview loop.</summary>
 	public int  PreviewAnimNum     { get; set; }
+	public string WhichUiTypeLabel => DescribeWhichUiType( WhichUiType );
+	public string PreviewAnimTypeLabel => DescribePreviewAnimType( PreviewAnimType );
+	public string PreviewAnimTypeDisplay => $"{PreviewAnimType} ({PreviewAnimTypeLabel})";
+
+	public static string DescribeWhichUiType( int value ) => value switch
+	{
+		0 => "rides",
+		1 => "shops",
+		2 => "sideshows",
+		3 => "features",
+		4 => "not shown in UI",
+		5 => "facilities",
+		_ => $"unknown ({value})",
+	};
+
+	public static string DescribePreviewAnimType( string? value )
+	{
+		string normalized = NormalizeSamString( value, "m" );
+		return normalized switch
+		{
+			"m" => "main loop",
+			"c" => "construct animation",
+			"x" => "observed in assets, meaning not yet confirmed",
+			_ => "meaning not yet confirmed",
+		};
+	}
+
+	public static string NormalizeSamString( string? value, string defaultValue = "" )
+	{
+		if ( string.IsNullOrWhiteSpace( value ) )
+			return defaultValue;
+
+		return value.Trim().Trim( '"' );
+	}
 
 	// ── Particles ─────────────────────────────────────────────────────────────
 	public int CreateParticleEffect  { get; set; }

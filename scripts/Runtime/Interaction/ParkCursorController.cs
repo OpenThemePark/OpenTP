@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 
 public partial class ParkCursorController : Node
@@ -10,28 +11,54 @@ public partial class ParkCursorController : Node
 		Delete,
 	}
 
-	private const float PreviewLiftY = 2.5f;
-	private const float PreviewHoverBrightness = 1.0f;
-	private const float PreviewTileBrightness = 1.0f;
-	private const float PreviewWaveAmplitude = 0.4f;
-	private const float PreviewWaveFrequency = 5.25f;
-	private static readonly Vector2 PreviewWaveDirection = new( 0.0f, 1.0f );
+	private enum ObjectPreviewVisual
+	{
+		Footprint,
+		Front,
+		Enter,
+		Exit,
+		InOut,
+	}
+
+	private enum PlacementEdge
+	{
+		North,
+		East,
+		South,
+		West,
+	}
+
+	private readonly record struct ObjectPreviewTile( Vector2I Coord, ObjectPreviewVisual Visual, int RotationTurns );
+	private readonly record struct ObjectAttachmentMarker( Vector2I Coord, PlacementEdge Edge, bool HasEntrance, bool HasExit );
+
+	private const float PreviewLiftY = 1.6f;
 
 	private GameUiContext _context = null!;
-	private ParkBuildHud _buildHud = null!;
+	private IncBuildLayer _buildLayer = null!;
 	private TerrainCursorTool _tool = TerrainCursorTool.Pointer;
 	private Node3D _previewRoot = null!;
 	private Mesh _previewMesh = null!;
 	private ShaderMaterial _pathPreviewMaterial = null!;
+	private ShaderMaterial _pathPreviewInvalidMaterial = null!;
 	private ShaderMaterial _deletePreviewMaterial = null!;
+	private ShaderMaterial _objectPreviewMaterial = null!;
+	private ShaderMaterial _objectPreviewInvalidMaterial = null!;
+	private Texture2D? _objectPreviewFrontTexture;
+	private Texture2D? _objectPreviewEnterTexture;
+	private Texture2D? _objectPreviewExitTexture;
+	private Texture2D? _objectPreviewInOutTexture;
+	private readonly Dictionary<(ObjectPreviewVisual Visual, int RotationTurns), ShaderMaterial> _objectPreviewVariantMaterials = new();
 	private readonly Dictionary<Vector2I, MeshInstance3D> _previewTiles = new();
 	private Vector2I? _pathAnchor;
 	private Vector2I? _deleteAnchor;
+	private Vector2I? _landPurchaseAnchor;
+	private IGameObject? _pendingPlacementObject;
+	private IGameObject? _pendingLandPurchaseObject;
 
-	public void Init( GameUiContext context, ParkBuildHud buildHud )
+	public void Init( GameUiContext context, IncBuildLayer buildLayer )
 	{
-		_context = context;
-		_buildHud = buildHud;
+		_context    = context;
+		_buildLayer = buildLayer;
 		Name = "ParkCursorController";
 		ProcessMode = ProcessModeEnum.Always;
 
@@ -39,20 +66,54 @@ public partial class ParkCursorController : Node
 		_context.Terrain.SceneRoot.AddChild( _previewRoot );
 
 		_previewMesh = BuildPreviewMesh();
+		var blueTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/blue.tga" );
 		_pathPreviewMaterial = BuildPreviewMaterial(
-			TpiLoader.LoadTexture( "generic/dynamic/textures/blue.tga" ),
+			blueTexture,
+			rotate180: false,
+			flipHorizontal: false );
+		_pathPreviewInvalidMaterial = BuildPreviewMaterial(
+			LevelLoader.MakeSolidColour( 214, 74, 74 ),
 			rotate180: false,
 			flipHorizontal: false );
 		_deletePreviewMaterial = BuildPreviewMaterial(
-			TpiLoader.LoadTexture( "generic/dynamic/textures/m_erase.fsh" ) ??
-			TpiLoader.LoadTexture( "generic/dynamic/textures/lightblue.tga" ),
+			TpiLoader.LoadTexture( "generic/dynamic/textures/m_erase.fsh" ),
 			rotate180: true,
 			flipHorizontal: true );
+		_objectPreviewMaterial = BuildPreviewMaterial( blueTexture, rotate180: false, flipHorizontal: false );
+		_objectPreviewInvalidMaterial = BuildPreviewMaterial( LevelLoader.MakeSolidColour( 214, 74, 74 ), rotate180: false, flipHorizontal: false );
+		_objectPreviewFrontTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/m_front.tga" );
+		_objectPreviewEnterTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/m_enter.fsh" );
+		_objectPreviewExitTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/m_exit.fsh" );
+		_objectPreviewInOutTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/m_inout.fsh" );
 	}
 
 	public void SetTool( TerrainCursorTool tool )
 	{
 		_tool = tool;
+		_pendingPlacementObject = null;
+		_pendingLandPurchaseObject = null;
+		ClearAnchors();
+		HidePreview();
+	}
+
+	public void BeginObjectPlacement( IGameObject definition )
+	{
+		if ( definition.Metadata == null && !IsLandPurchaseDefinition( definition ) )
+			return;
+
+		if ( IsLandPurchaseDefinition( definition ) )
+		{
+			_tool = TerrainCursorTool.Pointer;
+			_pendingPlacementObject = null;
+			_pendingLandPurchaseObject = definition;
+			ClearAnchors();
+			HidePreview();
+			return;
+		}
+
+		_tool = TerrainCursorTool.Pointer;
+		_pendingLandPurchaseObject = null;
+		_pendingPlacementObject = definition;
 		ClearAnchors();
 		HidePreview();
 	}
@@ -77,14 +138,37 @@ public partial class ParkCursorController : Node
 			return;
 		}
 
+		if ( _pendingPlacementObject?.Metadata != null )
+		{
+			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
+			bool canPlace = _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
+			SyncObjectPreview( previewTiles, canPlace );
+			return;
+		}
+
+		if ( _pendingLandPurchaseObject != null )
+		{
+			var tiles = _landPurchaseAnchor.HasValue
+				? BuildRectangleFill( _landPurchaseAnchor.Value, hoveredTile )
+				: BuildRectangleFill( hoveredTile, hoveredTile );
+			bool canPurchase = _landPurchaseAnchor.HasValue
+				? _context.Terrain.CanPurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile )
+				: true;
+			SyncPreview( tiles, PreviewKind.Path, canPurchase );
+			return;
+		}
+
 		switch ( _tool )
 		{
 			case TerrainCursorTool.Path:
-				SyncPreview(
+				var pathTiles =
 					_pathAnchor.HasValue
-						? BuildOrthogonalPath( _pathAnchor.Value, hoveredTile )
-						: BuildOrthogonalPath( hoveredTile, hoveredTile ),
-					PreviewKind.Path );
+						? BuildOrthogonalPath( _pathAnchor.Value, hoveredTile, disableLPositioning: true )
+						: BuildOrthogonalPath( hoveredTile, hoveredTile, disableLPositioning: true );
+				SyncPreview(
+					pathTiles,
+					PreviewKind.Path,
+					_context.Terrain.CanPlacePathTiles( pathTiles ) );
 				break;
 			case TerrainCursorTool.Delete:
 				SyncPreview(
@@ -106,6 +190,8 @@ public partial class ParkCursorController : Node
 
 		if ( ev is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape )
 		{
+			_pendingPlacementObject = null;
+			_pendingLandPurchaseObject = null;
 			ClearAnchors();
 			HidePreview();
 			return;
@@ -116,6 +202,8 @@ public partial class ParkCursorController : Node
 
 		if ( mouse.ButtonIndex == MouseButton.Right )
 		{
+			_pendingPlacementObject = null;
+			_pendingLandPurchaseObject = null;
 			ClearAnchors();
 			HidePreview();
 			GetViewport()?.SetInputAsHandled();
@@ -127,6 +215,20 @@ public partial class ParkCursorController : Node
 
 		if ( !TryGetHoveredTile( out var hoveredTile, out var worldPoint ) )
 			return;
+
+		if ( _pendingPlacementObject != null )
+		{
+			HandleObjectPlacementClick( hoveredTile );
+			GetViewport()?.SetInputAsHandled();
+			return;
+		}
+
+		if ( _pendingLandPurchaseObject != null )
+		{
+			HandleLandPurchaseClick( hoveredTile );
+			GetViewport()?.SetInputAsHandled();
+			return;
+		}
 
 		switch ( _tool )
 		{
@@ -191,16 +293,34 @@ public partial class ParkCursorController : Node
 	{
 		if ( !_pathAnchor.HasValue )
 		{
+			var initialPath = BuildOrthogonalPath( hoveredTile, hoveredTile );
+			if ( !_context.Terrain.CanPlacePathTiles( initialPath ) )
+			{
+				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+				SyncPreview( initialPath, PreviewKind.Path, false );
+				return;
+			}
+
 			_pathAnchor = hoveredTile;
-			SyncPreview( BuildOrthogonalPath( hoveredTile, hoveredTile ), PreviewKind.Path );
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
+			SyncPreview( initialPath, PreviewKind.Path, true );
 			return;
 		}
 
-		var previewTiles = BuildOrthogonalPath( _pathAnchor.Value, hoveredTile );
+		var previewTiles = BuildOrthogonalPath( _pathAnchor.Value, hoveredTile, disableLPositioning: true );
+		if ( !_context.Terrain.CanPlacePathTiles( previewTiles ) )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			SyncPreview( previewTiles, PreviewKind.Path, false );
+			return;
+		}
+
 		_context.Terrain.PlacePathTiles( previewTiles );
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
 		_pathAnchor = null;
 		HidePreview();
 	}
+
 
 	private void HandleDeleteClick( Vector2I hoveredTile )
 	{
@@ -211,8 +331,70 @@ public partial class ParkCursorController : Node
 			return;
 		}
 
-		_context.Terrain.DestroyPlacedContentInRect( _deleteAnchor.Value, hoveredTile );
+		var destroyed = _context.Terrain.DestroyPlacedContentInRect( _deleteAnchor.Value, hoveredTile );
+		if ( destroyed.RemovedAnyPaths )
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.TearUp );
+		if ( destroyed.RemovedAnyObjects )
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Bomb );
 		_deleteAnchor = null;
+		HidePreview();
+	}
+
+	private void HandleObjectPlacementClick( Vector2I hoveredTile )
+	{
+		if ( _pendingPlacementObject?.Metadata == null )
+			return;
+
+		if ( !_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			return;
+		}
+
+		var placedNode = _context.Loader.SpawnPlacedCatalogObject( _pendingPlacementObject, hoveredTile );
+		if ( placedNode == null )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			return;
+		}
+
+		if ( !_context.Terrain.PlaceObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) )
+		{
+			placedNode.QueueFree();
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			return;
+		}
+
+		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
+		PlaceObjectAttachmentPaths( _pendingPlacementObject.Metadata, hoveredTile );
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayRide );
+		_pendingPlacementObject = null;
+		HidePreview();
+	}
+
+	private void HandleLandPurchaseClick( Vector2I hoveredTile )
+	{
+		if ( !_landPurchaseAnchor.HasValue )
+		{
+			_landPurchaseAnchor = hoveredTile;
+			SyncPreview( BuildRectangleFill( hoveredTile, hoveredTile ), PreviewKind.Path, true );
+			return;
+		}
+
+		if ( !_context.Terrain.CanPurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile ) )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			SyncPreview( BuildRectangleFill( _landPurchaseAnchor.Value, hoveredTile ), PreviewKind.Path, false );
+			return;
+		}
+
+		int purchased = _context.Terrain.PurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile );
+		if ( purchased > 0 )
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
+		else
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+
+		_landPurchaseAnchor = null;
 		HidePreview();
 	}
 
@@ -226,7 +408,7 @@ public partial class ParkCursorController : Node
 		_context.ParkCamera.Current = false;
 		_context.CamcorderCamera.Current = true;
 		_context.CamcorderCamera.IsActive = true;
-		_buildHud.SetBottomBarVisible( false );
+		_buildLayer.SetBottomBarVisible( false );
 		_context.CamcorderCamera.CamcorderExited -= OnCamcorderExited;
 		_context.CamcorderCamera.CamcorderExited += OnCamcorderExited;
 	}
@@ -237,13 +419,13 @@ public partial class ParkCursorController : Node
 			return;
 
 		_context.CamcorderCamera.CamcorderExited -= OnCamcorderExited;
-		_buildHud.SetBottomBarVisible( true );
+		_buildLayer.SetBottomBarVisible( true );
 		_context.CamcorderCamera.Current = false;
 		_context.ParkCamera.Current = true;
 		_context.CamcorderCamera.IsActive = false;
 	}
 
-	private void SyncPreview( IReadOnlyList<Vector2I> tiles, PreviewKind kind )
+	private void SyncPreview( IReadOnlyList<Vector2I> tiles, PreviewKind kind, bool isValid = true )
 	{
 		var active = new HashSet<Vector2I>( tiles );
 		foreach ( var coord in active )
@@ -266,7 +448,41 @@ public partial class ParkCursorController : Node
 
 			tile.Visible = true;
 			tile.GlobalPosition = worldCenter + Vector3.Up * PreviewLiftY;
-			tile.SetSurfaceOverrideMaterial( 0, kind == PreviewKind.Delete ? _deletePreviewMaterial : _pathPreviewMaterial );
+			tile.SetSurfaceOverrideMaterial( 0, ResolvePreviewMaterial( kind, isValid ) );
+		}
+
+		foreach ( var (coord, tile) in _previewTiles )
+		{
+			if ( GodotObject.IsInstanceValid( tile ) )
+				tile.Visible = active.Contains( coord );
+		}
+	}
+
+	private void SyncObjectPreview( IReadOnlyList<ObjectPreviewTile> tiles, bool canPlace )
+	{
+		var active = new HashSet<Vector2I>();
+		foreach ( var preview in tiles )
+		{
+			active.Add( preview.Coord );
+			if ( !_context.Terrain.TryGetTerrainTileWorldCenter( preview.Coord.X, preview.Coord.Y, out var worldCenter ) )
+				continue;
+
+			if ( !_previewTiles.TryGetValue( preview.Coord, out var tile ) || !GodotObject.IsInstanceValid( tile ) )
+			{
+				tile = new MeshInstance3D
+				{
+					Name = $"preview_{preview.Coord.X}_{preview.Coord.Y}",
+					Mesh = _previewMesh,
+					CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+				};
+				tile.SetMeta( "dbg_ignore_interactor", true );
+				_previewRoot.AddChild( tile );
+				_previewTiles[preview.Coord] = tile;
+			}
+
+			tile.Visible = true;
+			tile.GlobalPosition = worldCenter + Vector3.Up * PreviewLiftY;
+			tile.SetSurfaceOverrideMaterial( 0, ResolveObjectPreviewMaterial( preview.Visual, preview.RotationTurns, canPlace ) );
 		}
 
 		foreach ( var (coord, tile) in _previewTiles )
@@ -289,14 +505,146 @@ public partial class ParkCursorController : Node
 	{
 		_pathAnchor = null;
 		_deleteAnchor = null;
+		_landPurchaseAnchor = null;
 	}
 
-	private static List<Vector2I> BuildOrthogonalPath( Vector2I start, Vector2I end )
+	private ShaderMaterial ResolvePreviewMaterial( PreviewKind kind, bool isValid )
+	{
+		if ( !isValid && kind != PreviewKind.Delete )
+			return _pathPreviewInvalidMaterial;
+
+		return kind switch
+		{
+			PreviewKind.Delete => _deletePreviewMaterial,
+			_ => _pathPreviewMaterial,
+		};
+	}
+
+	private ShaderMaterial ResolveObjectPreviewMaterial( ObjectPreviewVisual visual, int rotationTurns, bool canPlace )
+	{
+		if ( !canPlace )
+			return _objectPreviewInvalidMaterial;
+
+		if ( visual == ObjectPreviewVisual.Footprint )
+			return _objectPreviewMaterial;
+
+		var normalizedTurns = NormalizeQuarterTurns( rotationTurns );
+		var key = (visual, normalizedTurns);
+		if ( _objectPreviewVariantMaterials.TryGetValue( key, out var cached ) )
+			return cached;
+
+		var texture = visual switch
+		{
+			ObjectPreviewVisual.Front => _objectPreviewFrontTexture,
+			ObjectPreviewVisual.Enter => _objectPreviewEnterTexture,
+			ObjectPreviewVisual.Exit => _objectPreviewExitTexture,
+			ObjectPreviewVisual.InOut => _objectPreviewInOutTexture,
+			_ => null,
+		};
+
+		bool rotate180 =
+			visual == ObjectPreviewVisual.Front ||
+			visual == ObjectPreviewVisual.Enter ||
+			visual == ObjectPreviewVisual.InOut;
+		cached = BuildPreviewMaterial( texture, rotate180: rotate180, flipHorizontal: false, rotateQuarterTurns: normalizedTurns );
+		_objectPreviewVariantMaterials[key] = cached;
+		return cached;
+	}
+
+	private static List<ObjectPreviewTile> BuildObjectFootprint( TpiObjectInfo obj, Vector2I anchor )
+	{
+		var cells = PlacementValidator.GetPlacedShapeCells( obj, anchor.X, anchor.Y );
+		if ( cells.Count == 0 )
+			return new List<ObjectPreviewTile> { new( anchor, ObjectPreviewVisual.Footprint, 0 ) };
+
+		var result = new Dictionary<Vector2I, ObjectPreviewTile>();
+		int minX = int.MaxValue;
+		int maxX = int.MinValue;
+		int minY = int.MaxValue;
+		int maxY = int.MinValue;
+
+		foreach ( var cell in cells )
+		{
+			var coord = new Vector2I( cell.TileX, cell.TileY );
+			result[coord] = new ObjectPreviewTile( coord, ObjectPreviewVisual.Footprint, 0 );
+			minX = Mathf.Min( minX, coord.X );
+			maxX = Mathf.Max( maxX, coord.X );
+			minY = Mathf.Min( minY, coord.Y );
+			maxY = Mathf.Max( maxY, coord.Y );
+		}
+
+		var (_, shapeHeight) = PlacementValidator.GetShapeSize( obj.Shape );
+		if ( shapeHeight <= 0 )
+			shapeHeight = 1;
+
+		var edgeStates = new Dictionary<PlacementEdge, EdgePreviewEdgeState>();
+		foreach ( var cell in cells )
+		{
+			if ( !TryResolveMarkerEdge( cell, shapeHeight, out var edge, out bool isEntrance, out bool isExit ) )
+				continue;
+
+			if ( !edgeStates.TryGetValue( edge, out var state ) )
+			{
+				state = new EdgePreviewEdgeState();
+				edgeStates[edge] = state;
+			}
+			state.AddConnector( edge, cell, isEntrance, isExit );
+		}
+
+		foreach ( var (edge, state) in edgeStates )
+		{
+			int rotationTurns = GetEdgeRotationTurns( edge );
+			if ( state.HasEntrance )
+			{
+				foreach ( var coord in EnumerateEdgeFootprintCoords( cells, edge, minX, maxX, minY, maxY ) )
+					result[coord] = new ObjectPreviewTile( coord, ObjectPreviewVisual.Front, rotationTurns );
+			}
+
+			bool useInOutForEntranceOnlyPair = state.HasEntrance && !state.HasExit && state.Markers.Count == 2;
+			foreach ( var marker in state.Markers )
+			{
+				var markerCoord = BuildExternalMarkerCoord( edge, marker.AxisCoord, minX, maxX, minY, maxY );
+				var visual = useInOutForEntranceOnlyPair
+					? ObjectPreviewVisual.InOut
+					: marker.HasEntrance && marker.HasExit
+					? ObjectPreviewVisual.InOut
+					: marker.HasEntrance
+						? ObjectPreviewVisual.Enter
+						: ObjectPreviewVisual.Exit;
+				result[markerCoord] = new ObjectPreviewTile( markerCoord, visual, rotationTurns );
+			}
+		}
+
+		return new List<ObjectPreviewTile>( result.Values );
+	}
+
+	private static List<Vector2I> BuildOrthogonalPath( Vector2I start, Vector2I end, bool disableLPositioning = false )
 	{
 		var result = new List<Vector2I>();
 		int x = start.X;
 		int y = start.Y;
 		result.Add( new Vector2I( x, y ) );
+
+		if ( disableLPositioning && x != end.X && y != end.Y )
+		{
+			if ( System.Math.Abs( end.X - x ) >= System.Math.Abs( end.Y - y ) )
+			{
+				while ( x != end.X )
+				{
+					x += end.X > x ? 1 : -1;
+					result.Add( new Vector2I( x, y ) );
+				}
+			}
+			else
+			{
+				while ( y != end.Y )
+				{
+					y += end.Y > y ? 1 : -1;
+					result.Add( new Vector2I( x, y ) );
+				}
+			}
+			return result;
+		}
 
 		while ( x != end.X )
 		{
@@ -338,6 +686,27 @@ public partial class ParkCursorController : Node
 		return result;
 	}
 
+	private static List<Vector2I> BuildRectangleFill( Vector2I a, Vector2I b )
+	{
+		int minX = Mathf.Min( a.X, b.X );
+		int maxX = Mathf.Max( a.X, b.X );
+		int minY = Mathf.Min( a.Y, b.Y );
+		int maxY = Mathf.Max( a.Y, b.Y );
+		var result = new List<Vector2I>();
+
+		for ( int y = minY; y <= maxY; y++ )
+		for ( int x = minX; x <= maxX; x++ )
+			result.Add( new Vector2I( x, y ) );
+
+		return result;
+	}
+
+	private static bool IsLandPurchaseDefinition( IGameObject definition )
+	{
+		return definition.SubDir.Equals( "prout", System.StringComparison.OrdinalIgnoreCase ) &&
+		       definition.WadName.Equals( "feature_ground", System.StringComparison.OrdinalIgnoreCase );
+	}
+
 	private static ArrayMesh BuildPreviewMesh()
 	{
 		const float half = TileGrid.TileWorldSize * 0.5f;
@@ -370,20 +739,223 @@ public partial class ParkCursorController : Node
 		return mesh;
 	}
 
-	private static ShaderMaterial BuildPreviewMaterial( Texture2D? texture, bool rotate180, bool flipHorizontal )
+	private static bool TryResolveMarkerEdge(
+		PlacementValidator.PlacedShapeCell cell,
+		int shapeHeight,
+		out PlacementEdge edge,
+		out bool isEntrance,
+		out bool isExit )
 	{
-		var material = new ShaderMaterial { Shader = GD.Load<Shader>( "res://shaders/terrain.gdshader" ) };
-		if ( texture != null )
-			material.SetShaderParameter( "Color", texture );
-		material.SetShaderParameter( "Scroll", Vector2.Zero );
+		isEntrance = cell.IsEntrance;
+		isExit = cell.IsExit;
+		if ( !isEntrance && !isExit )
+		{
+			edge = default;
+			return false;
+		}
+
+		int northDistance = cell.SourceRow;
+		int southDistance = shapeHeight - 1 - cell.SourceRow;
+		edge = northDistance < southDistance ? PlacementEdge.North : PlacementEdge.South;
+		return true;
+	}
+
+	private static IEnumerable<Vector2I> EnumerateEdgeFootprintCoords(
+		IReadOnlyList<PlacementValidator.PlacedShapeCell> cells,
+		PlacementEdge edge,
+		int minX,
+		int maxX,
+		int minY,
+		int maxY )
+	{
+		foreach ( var cell in cells )
+		{
+			bool matches = edge switch
+			{
+				PlacementEdge.North => cell.TileX == maxX,
+				PlacementEdge.South => cell.TileX == minX,
+				PlacementEdge.West => cell.TileY == minY,
+				PlacementEdge.East => cell.TileY == maxY,
+				_ => false,
+			};
+			if ( matches )
+				yield return new Vector2I( cell.TileX, cell.TileY );
+		}
+	}
+
+	private static Vector2I BuildExternalMarkerCoord(
+		PlacementEdge edge,
+		int axisCoord,
+		int minX,
+		int maxX,
+		int minY,
+		int maxY )
+	{
+		return edge switch
+		{
+			PlacementEdge.North => new Vector2I( maxX + 1, axisCoord ),
+			PlacementEdge.South => new Vector2I( minX - 1, axisCoord ),
+			PlacementEdge.West => new Vector2I( axisCoord, minY - 1 ),
+			PlacementEdge.East => new Vector2I( axisCoord, maxY + 1 ),
+			_ => Vector2I.Zero,
+		};
+	}
+
+	private static int GetMarkerAxisCoord( PlacementEdge edge, PlacementValidator.PlacedShapeCell cell )
+	{
+		return edge switch
+		{
+			PlacementEdge.North => cell.TileY,
+			PlacementEdge.South => cell.TileY,
+			PlacementEdge.West => cell.TileX,
+			PlacementEdge.East => cell.TileX,
+			_ => 0,
+		};
+	}
+
+	private static int GetEdgeRotationTurns( PlacementEdge edge )
+	{
+		return edge switch
+		{
+			PlacementEdge.South => 0,
+			PlacementEdge.West => 1,
+			PlacementEdge.North => 2,
+			PlacementEdge.East => 3,
+			_ => 0,
+		};
+	}
+
+	private static int NormalizeQuarterTurns( int turns )
+	{
+		int normalized = turns % 4;
+		return normalized < 0 ? normalized + 4 : normalized;
+	}
+
+	private static ShaderMaterial BuildPreviewMaterial( Texture2D? texture, bool rotate180, bool flipHorizontal, int rotateQuarterTurns = 0 )
+	{
+		var material = new ShaderMaterial { Shader = GD.Load<Shader>( "res://shaders/placement_preview.gdshader" ) };
+		var resolvedTexture = texture ?? LevelLoader.MakeSolidColour( 255, 255, 255 );
+
+		material.SetShaderParameter( "Color", resolvedTexture );
+		material.SetShaderParameter( "TileBrightness", 1.0f );
+
 		material.SetShaderParameter( "RotateTexture180", rotate180 );
 		material.SetShaderParameter( "FlipTextureHorizontal", flipHorizontal );
-		material.SetShaderParameter( "HoverBrightness", PreviewHoverBrightness );
-		material.SetShaderParameter( "TileBrightness", PreviewTileBrightness );
-		material.SetShaderParameter( "WaveAmplitude", PreviewWaveAmplitude );
-		material.SetShaderParameter( "WaveFrequency", PreviewWaveFrequency );
-		material.SetShaderParameter( "WaveUseWorldSpace", true );
-		material.SetShaderParameter( "WaveDirection", PreviewWaveDirection );
+		material.SetShaderParameter( "RotateQuarterTurns", NormalizeQuarterTurns( rotateQuarterTurns ) );
 		return material;
+	}
+
+	private void PlaceObjectAttachmentPaths( TpiObjectInfo obj, Vector2I anchor )
+	{
+		var placements = new Dictionary<Vector2I, TerrainPathPlacement>();
+		foreach ( var attachment in BuildObjectAttachmentMarkers( obj, anchor ) )
+		{
+			var kind = attachment.HasEntrance && !attachment.HasExit
+				? TerrainPathTileKind.Queue
+				: TerrainPathTileKind.Normal;
+			placements[attachment.Coord] = new TerrainPathPlacement(
+				attachment.Coord,
+				kind,
+				GetAttachmentConnectionDirection( attachment.Edge ) );
+		}
+
+		if ( placements.Count > 0 )
+			_context.Terrain.PlacePathTiles( new List<TerrainPathPlacement>( placements.Values ) );
+	}
+
+	private static List<ObjectAttachmentMarker> BuildObjectAttachmentMarkers( TpiObjectInfo obj, Vector2I anchor )
+	{
+		var cells = PlacementValidator.GetPlacedShapeCells( obj, anchor.X, anchor.Y );
+		var markers = new List<ObjectAttachmentMarker>();
+		if ( cells.Count == 0 )
+			return markers;
+
+		int minX = int.MaxValue;
+		int maxX = int.MinValue;
+		int minY = int.MaxValue;
+		int maxY = int.MinValue;
+		foreach ( var cell in cells )
+		{
+			minX = Mathf.Min( minX, cell.TileX );
+			maxX = Mathf.Max( maxX, cell.TileX );
+			minY = Mathf.Min( minY, cell.TileY );
+			maxY = Mathf.Max( maxY, cell.TileY );
+		}
+
+		var (_, shapeHeight) = PlacementValidator.GetShapeSize( obj.Shape );
+		if ( shapeHeight <= 0 )
+			shapeHeight = 1;
+
+		var edgeStates = new Dictionary<PlacementEdge, EdgePreviewEdgeState>();
+		foreach ( var cell in cells )
+		{
+			if ( !TryResolveMarkerEdge( cell, shapeHeight, out var edge, out bool isEntrance, out bool isExit ) )
+				continue;
+
+			if ( !edgeStates.TryGetValue( edge, out var state ) )
+			{
+				state = new EdgePreviewEdgeState();
+				edgeStates[edge] = state;
+			}
+
+			state.AddConnector( edge, cell, isEntrance, isExit );
+		}
+
+		foreach ( var (edge, state) in edgeStates )
+		{
+			foreach ( var marker in state.Markers )
+			{
+				var markerCoord = BuildExternalMarkerCoord( edge, marker.AxisCoord, minX, maxX, minY, maxY );
+					markers.Add( new ObjectAttachmentMarker( markerCoord, edge, marker.HasEntrance, marker.HasExit ) );
+				}
+			}
+
+		return markers;
+	}
+
+	private sealed class EdgePreviewEdgeState
+	{
+		public bool HasEntrance { get; set; }
+		public bool HasExit { get; set; }
+		public List<EdgePreviewMarker> Markers { get; } = new();
+		private readonly Dictionary<int, EdgePreviewMarker> _markersByAxis = new();
+
+		public void AddConnector( PlacementEdge edge, PlacementValidator.PlacedShapeCell cell, bool isEntrance, bool isExit )
+		{
+			HasEntrance |= isEntrance;
+			HasExit |= isExit;
+
+			int axisCoord = GetMarkerAxisCoord( edge, cell );
+			if ( !_markersByAxis.TryGetValue( axisCoord, out var marker ) )
+			{
+				marker = new EdgePreviewMarker( axisCoord );
+				_markersByAxis[axisCoord] = marker;
+				Markers.Add( marker );
+			}
+
+			marker.HasEntrance |= isEntrance;
+			marker.HasExit |= isExit;
+		}
+	}
+
+	private sealed class EdgePreviewMarker
+	{
+		public EdgePreviewMarker( int axisCoord ) => AxisCoord = axisCoord;
+
+		public int AxisCoord { get; }
+		public bool HasEntrance { get; set; }
+		public bool HasExit { get; set; }
+	}
+
+	private static TerrainPathConnectionFlags GetAttachmentConnectionDirection( PlacementEdge edge )
+	{
+		return edge switch
+		{
+			PlacementEdge.North => TerrainPathConnectionFlags.East,
+			PlacementEdge.South => TerrainPathConnectionFlags.West,
+			PlacementEdge.West => TerrainPathConnectionFlags.South,
+			PlacementEdge.East => TerrainPathConnectionFlags.North,
+			_ => TerrainPathConnectionFlags.None,
+		};
 	}
 }

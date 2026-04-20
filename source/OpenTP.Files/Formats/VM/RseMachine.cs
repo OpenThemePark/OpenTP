@@ -1,0 +1,412 @@
+namespace OpenTP;
+
+public sealed class RseMachine
+{
+	private readonly IRseRuntimeHost? _host;
+	private readonly int[] _variables;
+	private readonly Dictionary<string, int> _variableIndexByName = new( StringComparer.OrdinalIgnoreCase );
+	private readonly Stack<int> _valueStack = new();
+	private readonly Stack<int> _callStack = new();
+	private readonly Dictionary<int, int> _timers = new();
+
+	public RseMachine( RseFile file, IRseRuntimeHost? host = null )
+		: this( RseProgram.Decode( file ), host )
+	{
+	}
+
+	public RseMachine( RseProgram program, IRseRuntimeHost? host = null )
+	{
+		Program = program ?? throw new ArgumentNullException( nameof( program ) );
+		_host = host;
+		_variables = new int[Math.Max( 1, program.Source.VariableCount )];
+		BuildVariableIndex();
+		IsRunning = program.Instructions.Count > 0;
+	}
+
+	public RseProgram Program { get; }
+
+	public double ElapsedMilliseconds { get; private set; }
+
+	public int InstructionPointer { get; private set; }
+
+	public bool IsRunning { get; private set; }
+
+	public bool IsWaitingForAnimation { get; private set; }
+
+	public bool SliceBlocked { get; private set; }
+
+	public double WaitRemainingMilliseconds { get; private set; }
+
+	public IReadOnlyList<string> VariableNames => Program.Source.VariableNames;
+
+	public void Advance( double deltaSeconds, int maxSteps = 64 )
+	{
+		if ( !IsRunning || Program.Instructions.Count == 0 )
+			return;
+
+		if ( deltaSeconds > 0 )
+			ElapsedMilliseconds += deltaSeconds * 1000.0;
+
+		if ( WaitRemainingMilliseconds > 0 )
+		{
+			WaitRemainingMilliseconds = Math.Max( 0, WaitRemainingMilliseconds - ( deltaSeconds * 1000.0 ) );
+			if ( WaitRemainingMilliseconds > 0 )
+				return;
+		}
+
+		if ( IsWaitingForAnimation )
+		{
+			if ( _host?.IsAnimationBusy == true )
+				return;
+
+			IsWaitingForAnimation = false;
+		}
+
+		if ( SliceBlocked )
+			SliceBlocked = false;
+
+		int steps = 0;
+		int budget = Math.Max( 1, maxSteps );
+		while ( IsRunning &&
+		        !SliceBlocked &&
+		        WaitRemainingMilliseconds <= 0 &&
+		        !IsWaitingForAnimation &&
+		        steps < budget )
+		{
+			if ( InstructionPointer < 0 || InstructionPointer >= Program.Instructions.Count )
+			{
+				IsRunning = false;
+				break;
+			}
+
+			ExecuteInstruction( Program.Instructions[InstructionPointer++] );
+			steps++;
+		}
+	}
+
+	public int GetVar( int index )
+		=> index >= 0 && index < _variables.Length ? _variables[index] : 0;
+
+	public int GetVar( string name, int defaultValue = 0 )
+		=> TryGetVarIndex( name, out int index ) ? GetVar( index ) : defaultValue;
+
+	public bool HasVar( string name )
+		=> TryGetVarIndex( name, out _ );
+
+	public void SetVar( int index, int value )
+	{
+		if ( index >= 0 && index < _variables.Length )
+			_variables[index] = value;
+	}
+
+	public bool SetVar( string name, int value )
+	{
+		if ( !TryGetVarIndex( name, out int index ) )
+			return false;
+
+		SetVar( index, value );
+		return true;
+	}
+
+	public bool TryGetVarIndex( string name, out int index )
+	{
+		index = -1;
+		if ( string.IsNullOrWhiteSpace( name ) )
+			return false;
+
+		if ( _variableIndexByName.TryGetValue( name.Trim(), out index ) )
+			return true;
+
+		string normalized = NormalizeVariableName( name );
+		return _variableIndexByName.TryGetValue( normalized, out index );
+	}
+
+	private void BuildVariableIndex()
+	{
+		_variableIndexByName.Clear();
+		for ( int i = 0; i < Program.Source.VariableNames.Length; i++ )
+		{
+			string? rawName = Program.Source.VariableNames[i]?.Trim();
+			if ( string.IsNullOrWhiteSpace( rawName ) || _variableIndexByName.ContainsKey( rawName ) )
+				continue;
+
+			_variableIndexByName[rawName] = i;
+			string normalized = NormalizeVariableName( rawName );
+			if ( !_variableIndexByName.ContainsKey( normalized ) )
+				_variableIndexByName[normalized] = i;
+		}
+	}
+
+	private void ExecuteInstruction( RseInstruction instruction )
+	{
+		RseOperand[] ops = instruction.Operands;
+		switch ( instruction.Opcode )
+		{
+			case RseOpcode.NOP:
+			case RseOpcode.CRIT_LOCK:
+			case RseOpcode.CRIT_UNLOCK:
+			case RseOpcode.NAME:
+				break;
+
+			case RseOpcode.END:
+				IsRunning = false;
+				break;
+
+			case RseOpcode.ENDSLICE:
+				SliceBlocked = true;
+				break;
+
+			case RseOpcode.COPY:
+			case RseOpcode.SETLV:
+				if ( ops.Length >= 2 )
+					SetValue( ops[0], GetValue( ops[1] ) );
+				break;
+
+			case RseOpcode.ADD:
+				ApplyArithmetic( ops, static ( left, right ) => left + right );
+				break;
+
+			case RseOpcode.SUB:
+				ApplyArithmetic( ops, static ( left, right ) => left - right );
+				break;
+
+			case RseOpcode.MULT:
+				ApplyArithmetic( ops, static ( left, right ) => left * right );
+				break;
+
+			case RseOpcode.DIV:
+				ApplyArithmetic( ops, static ( left, right ) => right == 0 ? left : left / right );
+				break;
+
+			case RseOpcode.MOD:
+				ApplyArithmetic( ops, static ( left, right ) => right == 0 ? left : left % right );
+				break;
+
+			case RseOpcode.CMP:
+			{
+				int left = ops.Length >= 1 ? GetValue( ops[0] ) : 0;
+				int right = ops.Length >= 2 ? GetValue( ops[1] ) : 0;
+				SetFlags( left - right );
+				break;
+			}
+
+			case RseOpcode.TEST:
+				SetFlags( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.BRANCH:
+				if ( ops.Length >= 1 )
+					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
+				break;
+
+			case RseOpcode.BRANCH_Z:
+				if ( _flagZero && ops.Length >= 1 )
+					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
+				break;
+
+			case RseOpcode.BRANCH_NZ:
+				if ( !_flagZero && ops.Length >= 1 )
+					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
+				break;
+
+			case RseOpcode.BRANCH_NV:
+				if ( _flagSign && ops.Length >= 1 )
+					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
+				break;
+
+			case RseOpcode.BRANCH_PV:
+				if ( !_flagSign && ops.Length >= 1 )
+					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
+				break;
+
+			case RseOpcode.JSR:
+				if ( ops.Length >= 1 )
+				{
+					_callStack.Push( InstructionPointer );
+					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
+				}
+				break;
+
+			case RseOpcode.RETURN:
+				InstructionPointer = _callStack.Count > 0 ? _callStack.Pop() : Program.Instructions.Count;
+				break;
+
+			case RseOpcode.PUSH:
+				if ( ops.Length >= 1 )
+					_valueStack.Push( GetValue( ops[0] ) );
+				break;
+
+			case RseOpcode.POP:
+				if ( ops.Length >= 1 && _valueStack.Count > 0 )
+					SetValue( ops[0], _valueStack.Pop() );
+				break;
+
+			case RseOpcode.WAIT:
+				WaitRemainingMilliseconds = ops.Length >= 1 ? Math.Max( 0, GetValue( ops[0] ) ) : 0;
+				break;
+
+			case RseOpcode.WAITABS:
+				if ( ops.Length >= 1 )
+				{
+					int targetTime = GetValue( ops[0] );
+					WaitRemainingMilliseconds = Math.Max( 0, targetTime - ElapsedMilliseconds );
+				}
+				break;
+
+			case RseOpcode.GETTIME:
+				if ( ops.Length >= 1 )
+					SetValue( ops[0], (int)ElapsedMilliseconds );
+				break;
+
+			case RseOpcode.SETTIMER:
+				if ( ops.Length >= 2 )
+					_timers[GetValue( ops[0] )] = GetValue( ops[1] );
+				break;
+
+			case RseOpcode.GETTIMER:
+				if ( ops.Length >= 2 )
+				{
+					int timerIndex = GetValue( ops[1] );
+					_timers.TryGetValue( timerIndex, out int timerValue );
+					SetValue( ops[0], timerValue );
+				}
+				break;
+
+			case RseOpcode.RAND:
+				if ( ops.Length >= 2 )
+				{
+					int maxValue = Math.Max( 0, GetValue( ops[1] ) );
+					int result = maxValue > 0 ? Random.Shared.Next( maxValue ) : 0;
+					SetValue( ops[0], result );
+				}
+				break;
+
+			case RseOpcode.FLUSHANIM:
+			case RseOpcode.FLUSHANIM_CH:
+				_host?.FlushAnimation( GetAnimationId( ops, HasChannelOperand( instruction.Opcode ) ), GetChannel( ops, instruction.Opcode ) );
+				break;
+
+			case RseOpcode.TRIGANIM:
+			case RseOpcode.TRIGANIM_CH:
+				TriggerAnimation( ops, instruction.Opcode, waitForAnimation: false );
+				break;
+
+			case RseOpcode.TRIGWAITANIM:
+			case RseOpcode.TRIGWAITANIM_CH:
+				TriggerAnimation( ops, instruction.Opcode, waitForAnimation: true );
+				break;
+
+			case RseOpcode.LOOPANIM:
+			case RseOpcode.LOOPANIM_CH:
+				if ( ops.Length >= 1 )
+				{
+					int section = GetValue( ops[^1] );
+					_host?.LoopAnimation( GetAnimationId( ops, HasChannelOperand( instruction.Opcode ) ), section, GetChannel( ops, instruction.Opcode ) );
+				}
+				break;
+
+			case RseOpcode.WAITANIM:
+			case RseOpcode.WAITANIM_CH:
+			case RseOpcode.WAIT4ANIM:
+				if ( _host?.IsAnimationBusy == true )
+					IsWaitingForAnimation = true;
+				break;
+
+			case RseOpcode.EVENT:
+			case RseOpcode.EVENT_EXT:
+				_host?.EmitEvent(
+					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
+					ops.Length >= 2 ? GetValue( ops[1] ) : 0,
+					ops.Length >= 3 ? GetValue( ops[2] ) : 0,
+					instruction.Opcode == RseOpcode.EVENT_EXT );
+				break;
+
+			default:
+				break;
+		}
+	}
+
+	private bool _flagZero;
+	private bool _flagSign;
+
+	private static bool HasChannelOperand( RseOpcode opcode )
+	{
+		return opcode is RseOpcode.FLUSHANIM_CH
+			or RseOpcode.TRIGANIM_CH
+			or RseOpcode.WAITANIM_CH
+			or RseOpcode.LOOPANIM_CH
+			or RseOpcode.TRIGWAITANIM_CH
+			or RseOpcode.GETANIM_CH;
+	}
+
+	private void TriggerAnimation( RseOperand[] operands, RseOpcode opcode, bool waitForAnimation )
+	{
+		if ( operands.Length < 2 )
+			return;
+
+		int segment = GetValue( operands[^2] );
+		int direction = GetValue( operands[^1] );
+		_host?.TriggerAnimation(
+			GetAnimationId( operands, HasChannelOperand( opcode ) ),
+			segment,
+			direction,
+			GetChannel( operands, opcode ) );
+
+		if ( waitForAnimation && _host?.IsAnimationBusy == true )
+			IsWaitingForAnimation = true;
+	}
+
+	private int GetAnimationId( RseOperand[] operands, bool hasChannel )
+	{
+		int index = hasChannel ? 1 : 0;
+		return operands.Length > index ? GetValue( operands[index] ) : 0;
+	}
+
+	private int GetChannel( RseOperand[] operands, RseOpcode opcode )
+	{
+		return HasChannelOperand( opcode ) && operands.Length > 0
+			? GetValue( operands[0] )
+			: -1;
+	}
+
+	private void ApplyArithmetic( RseOperand[] operands, Func<int, int, int> operation )
+	{
+		if ( operands.Length >= 3 )
+		{
+			SetValue( operands[0], operation( GetValue( operands[1] ), GetValue( operands[2] ) ) );
+			return;
+		}
+
+		if ( operands.Length >= 2 )
+			SetValue( operands[0], operation( GetValue( operands[0] ), GetValue( operands[1] ) ) );
+	}
+
+	private int GetInstructionIndexForBranch( RseOperand operand )
+	{
+		int branchWordOffset = operand.Kind == RseOperandKind.Address ? operand.Value : GetValue( operand );
+		return Program.GetInstructionIndexForWordOffset( branchWordOffset );
+	}
+
+	private int GetValue( RseOperand operand )
+	{
+		if ( operand.Kind == RseOperandKind.Variable )
+			return GetVar( operand.Value );
+
+		return operand.Value;
+	}
+
+	private void SetFlags( int value )
+	{
+		_flagZero = value == 0;
+		_flagSign = value < 0;
+	}
+
+	private void SetValue( RseOperand operand, int value )
+	{
+		if ( operand.Kind == RseOperandKind.Variable )
+			SetVar( operand.Value, value );
+	}
+
+	private static string NormalizeVariableName( string name )
+		=> name.Trim().Replace( " ", "" ).Replace( "-", "_" );
+}

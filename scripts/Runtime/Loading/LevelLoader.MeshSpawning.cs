@@ -35,6 +35,7 @@ public partial class LevelLoader
 		var meshParentIndices = model.Meshes.Select( mesh => mesh.ParentIndex ).ToArray();
 		LogModelTransformComposition( fileName, model.Meshes, sourceMeshNames, localMeshTransforms, inheritParentBasis, meshParentIndices );
 		var worldTransforms = ComposeModelMeshTransforms( localMeshTransforms, meshParentIndices, inheritParentBasis, meshes: model.Meshes );
+		ApplyTerrainBoundaryMeshCorrections( fileName, model, worldTransforms );
 		var sourceMeshTransforms = (System.Numerics.Matrix4x4[])worldTransforms.Clone();
 
 		for ( int meshIndex = 0; meshIndex < model.Meshes.Count; meshIndex++ )
@@ -230,9 +231,6 @@ public partial class LevelLoader
 
 			inheritLinks.Add( $"{meshNames[parentIndex]}->{meshNames[meshIndex]}" );
 		}
-
-		if ( inheritLinks.Count > 0 )
-			GD.Print( $"[LevelLoader] {fileName}: parent-basis links {string.Join( ", ", inheritLinks )}" );
 	}
 
 	private static bool DidBasisChange( System.Numerics.Matrix4x4 original, System.Numerics.Matrix4x4 normalized )
@@ -293,23 +291,77 @@ public partial class LevelLoader
 		};
 	}
 
+	private static bool IsPlacementPreviewLakeSurface( string fileName, string textureName )
+	{
+		return System.IO.Path.GetFileName( fileName ).Equals( "base.MD2", System.StringComparison.OrdinalIgnoreCase )
+			&& textureName.Equals( "jri_lak2", System.StringComparison.OrdinalIgnoreCase );
+	}
+
+	private static void ApplyTerrainBoundaryMeshCorrections(
+		string fileName,
+		OpenTP.ModelFile model,
+		System.Numerics.Matrix4x4[] worldTransforms )
+	{
+		if ( !System.IO.Path.GetFileName( fileName ).Equals( "base.MD2", System.StringComparison.OrdinalIgnoreCase ) )
+			return;
+
+		for ( int meshIndex = 0; meshIndex < model.Meshes.Count && meshIndex < worldTransforms.Length; meshIndex++ )
+		{
+			var mesh = model.Meshes[meshIndex];
+			if ( !IsTerrainBoundaryHoardingMesh( mesh ) )
+				continue;
+
+			// Terrain-authored park-boundary meshes already carry their intended world placement.
+			// Generic static-mesh cleanup and detached micro-root anchoring can pull them off the perimeter.
+			worldTransforms[meshIndex] = mesh.TransformMatrix;
+		}
+	}
+
+	private static bool IsTerrainBoundaryHoardingMesh( OpenTP.ModelFile.Mesh mesh )
+	{
+		string meshName = ( mesh.Name ?? string.Empty ).TrimEnd( '\0' );
+		if ( meshName.StartsWith( "basic hoard", System.StringComparison.OrdinalIgnoreCase ) )
+			return true;
+
+		if ( mesh.Materials == null )
+			return false;
+
+		foreach ( var material in mesh.Materials )
+		{
+			string materialName = ( material.Name ?? string.Empty ).TrimEnd( '\0' );
+			if ( materialName.StartsWith( "jho_", System.StringComparison.OrdinalIgnoreCase ) )
+				return true;
+		}
+
+		return false;
+	}
+
 	private ShaderMaterial CreateSurfaceMaterial(
 		string textureName,
 		string fileName,
 		Dictionary<string, ImageTexture> texCache )
 	{
+		if ( IsPlacementPreviewLakeSurface( fileName, textureName ) )
+		{
+			var previewMaterial = new ShaderMaterial { Shader = WaterSurfaceShader };
+			previewMaterial.SetShaderParameter( "TileBrightness", 1.0f );
+			if ( texCache.TryGetValue( textureName, out var previewTexture ) )
+				previewMaterial.SetShaderParameter( "Color", previewTexture );
+			return previewMaterial;
+		}
+
 		var material = new ShaderMaterial { Shader = TerrainShader };
 		material.SetShaderParameter( "HoverBrightness", 1.0f );
 		material.SetShaderParameter( "TileBrightness", 1.0f );
-		if ( texCache.TryGetValue( textureName, out var texture ) )
+		if ( texCache.TryGetValue( textureName, out var terrainTexture ) )
 		{
-			material.SetShaderParameter( "Color", texture );
+			material.SetShaderParameter( "Color", terrainTexture );
 		}
 		else
 		{
 			if ( textureName.Length > 0 )
 				GD.Print( $"[LevelLoader] MISS '{textureName}' in {fileName}" );
-			material.SetShaderParameter( "Color", MakeSolidColour( 200, 200, 200 ) );
+			material.SetShaderParameter( "Color", TpiLoader.LoadMissingTexture() ?? MakeSolidColour( 200, 200, 200 ) );
 		}
 
 		if ( IsScrollingTexture( textureName ) )

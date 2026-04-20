@@ -1,0 +1,1137 @@
+SOUND FILE;SPEAKER;DESC;CATEGORY
+SP_0001;Advisor;Park is closed;Info
+SP_0002;Advisor;Park is closed;Info
+SP_0003;Advisor;Park is closed;Info
+SP_0004;Advisor;Park is closed;Info
+SP_0005;Advisor;Park is empty;Info
+SP_0006;Advisor;Park is empty;Info
+SP_0007;Advisor;Visitors are thirsty;Info
+SP_0008;Advisor;Visitors are thirsty;Info
+SP_0009;Advisor;Visitors are thirsty;Info
+SP_0010;Advisor;Visitors are hungry;Info
+SP_0011;Advisor;Visitors are hungry;Info
+SP_0012;Advisor;Visitors are hungry;Info
+SP_0013;Advisor;No engineers recruited yet;Info
+SP_0014;Advisor;No engineers recruited yet;Info
+SP_0015;Advisor;No engineers recruited yet;Info
+SP_0016;Advisor;Rides breakdowns no engineers recruited;Info
+SP_0017;Advisor;Rides breakdowns no engineers recruited;Info
+SP_0018;Advisor;Rides breakdowns no engineers recruited;Info
+SP_0019;UNUSED;;UNUSED
+SP_0020;Advisor;Not enough engineer;Info
+SP_0021;Advisor;Not enough engineer;Info
+SP_0022;Advisor;Not enough engineer;Info
+SP_0023;Advisor;No handyman recruited yet;Info
+SP_0024;Advisor;No handyman recruited yet;Info
+SP_0025;Advisor;No handyman recruited yet;Info
+SP_0026;Advisor;Dirty park no handyman recruited yet;Alert
+SP_0027;Advisor;Dirty park no handyman recruited yet;Alert
+SP_0028;Advisor;Dirty park no handyman recruited yet;Alert
+SP_0029;Advisor;Not enough handyman;Info
+SP_0030;Advisor;Not enough handyman;Info
+SP_0031;Advisor;Not enough handyman;Info
+SP_0032;Advisor;No guards recruited yet;Alert
+SP_0033;Advisor;No guards recruited yet;Alert
+SP_0034;Advisor;No guards recruited yet;Alert
+SP_0035;Advisor;Naughty visitors no guards recruited yet;Alert
+SP_0036;Advisor;Naughty visitors no guards recruited yet;Alert
+SP_0037;Advisor;Naughty visitors no guards recruited yet;Alert
+SP_0038;Advisor;Not enough guards;Info
+SP_0039;Advisor;Not enough guards;Info
+SP_0040;Advisor;Not enough guards;Info
+SP_0041;Advisor;No animators recruited yet;Info
+SP_0042;Advisor;No animators recruited yet;Info
+SP_0043;Advisor;No animators recruited yet;Info
+SP_0044;Advisor;Most rides built but no scientists recruited yet;Info
+SP_0045;Advisor;Most rides built but no scientists recruited yet;Info
+SP_0046;Advisor;Most rides built but no scientists recruited yet;Info
+SP_0047;Advisor;All rides built but no scientists recruited yet;Info
+SP_0048;Advisor;All rides built but no scientists recruited yet;Info
+SP_0049;Advisor;Research is too slow, recruit scientist;Info
+SP_0050;Advisor;Research is too slow, recruit scientist;Info
+SP_0051;Advisor;Research is too slow, recruit scientist;Info
+SP_0052;Advisor;No engineers in some area, intervention zone suggestion;Info
+SP_0053;Advisor;No engineers in some area, intervention zone suggestion;Info
+SP_0054;Advisor;No engineers in some area, intervention zone suggestion;Info
+SP_0055;Advisor;No engineers in some area, rides not included in intervention zone;Info
+SP_0056;Advisor;No engineers in some area, rides not included in intervention zone;Info
+SP_0057;Advisor;No engineers in some area, rides not included in intervention zone;Info
+SP_0058;Advisor;No handyman in area, intervention zone suggestion;Info
+SP_0059;Advisor;No handyman in area, intervention zone suggestion;Info
+SP_0060;Advisor;No handyman in area, intervention zone suggestion;Info
+SP_0061;Advisor;No handyman in area, missing area in intervention zone;Info
+SP_0062;Advisor;No handyman in area, missing area in intervention zone;Info
+SP_0063;Advisor;No handyman in area, missing area in intervention zone;Info
+SP_0064;Advisor;Not enough security cameras;Info
+SP_0065;Advisor;Not enough security cameras;Info
+SP_0066;Advisor;Not enough security cameras;Info
+SP_0067;Advisor;No guards in area, intervention zone suggestion;Info
+SP_0068;Advisor;No guards in area, intervention zone suggestion;Info
+SP_0069;Advisor;No guards in area, intervention zone suggestion;Info
+SP_0070;Advisor;No guards in area nor security cameras;Info
+SP_0071;Advisor;No guards in area nor security cameras;Info
+SP_0072;Advisor;No guards in area nor security cameras;Info
+SP_0073;Buzzy;;Others
+SP_0075;Advisor;No animators in area, intervention zone suggestion;Info
+SP_0075;Advisor;No animators in area, intervention zone suggestion;
+SP_0076;Advisor;No animators in area, intervention zone suggestion;
+SP_0077;Advisor;No animators in area, missing area in intervention zone;
+SP_0078;Advisor;No animators in area, missing area in intervention zone;
+SP_0079;Advisor;No animators in area, missing area in intervention zone;
+SP_0080;Buzzy;Unused - Engineers not trained;Unused
+SP_0080;Buzzy;;Unused
+SP_0082;Buzzy;;Unused
+SP_0083;Buzzy;;Unused
+SP_0084;Buzzy;;Unused
+SP_0085;Buzzy;;Unused
+SP_0086;Buzzy;;Unused
+SP_0087;Buzzy;;Unused
+SP_0088;Buzzy;;Unused
+SP_0089;Buzzy;;Unused
+SP_0090;Buzzy;;Unused
+SP_0091;Buzzy;;Unused
+SP_0092;Buzzy;;Unused
+SP_0093;Buzzy;;Unused
+SP_0094;Buzzy;;Unused
+SP_0095;Advisor;Engineers not happy want to strike;Alert
+SP_0096;Advisor;Engineers not happy want to strike;Alert
+SP_0097;Advisor;Engineers not happy want to strike;Alert
+SP_0098;Advisor;Handymen not happy want to strike;Alert
+SP_0099;Advisor;Handymen not happy want to strike;Alert
+SP_0100;Advisor;Handymen not happy want to strike;Alert
+SP_0101;Advisor;Guards not happy want to strike;Alert
+SP_0102;Advisor;Guards not happy want to strike;Alert
+SP_0103;Advisor;Guards not happy want to strike;Alert
+SP_0104;Advisor;Animators not happy want to strike;Alert
+SP_0105;Advisor;Animators not happy want to strike;Alert
+SP_0106;Advisor;Animators not happy want to strike;Alert
+SP_0107;Advisor;Scientists not happy want to strike;Alert
+SP_0108;Advisor;Scientists not happy want to strike;Alert
+SP_0109;Advisor;Scientists not happy want to strike;Alert
+SP_0110;Advisor;Engineers will strike alert;Alert
+SP_0111;Advisor;Engineers will strike alert;Alert
+SP_0112;Advisor;Engineers will strike alert;Alert
+SP_0113;Advisor;Handymen will strike alert;Alert
+SP_0114;Advisor;Handymen will strike alert;Alert
+SP_0115;Advisor;Handymen will strike alert;Alert
+SP_0116;Advisor;Guards will strike alert;Alert
+SP_0117;Advisor;Guards will strike alert;Alert
+SP_0118;Advisor;Guards will strike alert;Alert
+SP_0119;Advisor;Animators will strike alert;Alert
+SP_0120;Advisor;Animators will strike alert;Alert
+SP_0121;Advisor;Animators will strike alert;Alert
+SP_0122;Advisor;Scientists will strike alert;Alert
+SP_0123;Advisor;Scientists will strike alert;Alert
+SP_0124;Advisor;Scientists will strike alert;Alert
+SP_0125;Advisor;Engineers strike begin;Alert
+SP_0126;Advisor;Engineers strike begin;Alert
+SP_0127;Advisor;Engineers strike begin;Alert
+SP_0128;Advisor;Handymen strike begin;Alert
+SP_0129;Advisor;Handymen strike begin;Alert
+SP_0130;Advisor;Handymen strike begin;Alert
+SP_0131;Advisor;Guards strike begin;Alert
+SP_0132;Advisor;Guards strike begin;Alert
+SP_0133;Advisor;Guards strike begin;Alert
+SP_0134;Advisor;Animators strike begin;Alert
+SP_0135;Advisor;Animators strike begin;Alert
+SP_0136;Advisor;Animators strike begin;Alert
+SP_0137;Advisor;Scientists strike begin;Alert
+SP_0138;Advisor;Scientists strike begin;Alert
+SP_0139;Advisor;Scientists strike begin;Alert
+SP_0140;Advisor;Engineer strike avoided;Alert
+SP_0141;Advisor;Engineer strike stopped;Alert
+SP_0142;Advisor;Engineer strike stopped;Alert
+SP_0143;Advisor;Handymen strike avoided;Alert
+SP_0144;Advisor;Handymen strike stopped;Alert
+SP_0145;Advisor;Handymen strike stopped;Alert
+SP_0146;Advisor;Guards strike avoided;Alert
+SP_0147;Advisor;Guards strike stopped;Alert
+SP_0148;Advisor;Guards strike stopped;Alert
+SP_0149;Advisor;Guards strike stopped;Alert
+SP_0150;Advisor;Animators strike canceled;Alert
+SP_0151;Advisor;Animators strike canceled;Alert
+SP_0152;Advisor;Scientists strike avoided;Alert
+SP_0153;Advisor;Scientists strike avoided;Alert
+SP_0154;Advisor;Scientists strike avoided;Alert
+SP_0155;Advisor;Engineers strike stopped not happy;Alert
+SP_0156;Advisor;Engineers strike stopped not happy;Alert
+SP_0157;Advisor;Engineers strike stopped not happy;Alert
+SP_0158;Advisor;Handymen strike stopped not happy;Alert
+SP_0159;Advisor;Handymen strike stopped not happy;Alert
+SP_0160;Advisor;Handymen strike stopped not happy;Alert
+SP_0161;Advisor;Guards strike stopped not happy;Alert
+SP_0162;Advisor;Guards strike stopped not happy;Alert
+SP_0163;Advisor;Guards strike stopped not happy;Alert
+SP_0164;Advisor;Animators strike stopped not happy;Alert
+SP_0165;Advisor;Animators strike stopped not happy;Alert
+SP_0166;Advisor;Animators strike stopped not happy;Alert
+SP_0167;Advisor;Scientists strike stopped not happy;Alert
+SP_0168;Advisor;Scientists strike stopped not happy;Alert
+SP_0169;Advisor;Scientists strike stopped not happy;Alert
+SP_0170;Advisor;Queues for rides waiting time too long, reduces duration;Info
+SP_0171;Advisor;Queues for rides waiting time too long, reduces duration;Info
+SP_0172;Advisor;Queues for rides waiting time too long, reduces duration;Info
+SP_0173;Advisor;Not enough built rides;Info
+SP_0174;Advisor;Not enough built rides;Info
+SP_0175;Advisor;Not enough built rides;Info
+SP_0176;Advisor;Most rides built, do research more;Info
+SP_0177;Advisor;All rides built, do research more;Info
+SP_0178;Advisor;All rides built, do research more;Info
+SP_0179;Advisor;No rides built yet;Info
+SP_0180;Advisor;No rides built yet;Info
+SP_0181;Advisor;No rides built yet;Info
+SP_0182;Advisor;No rides optimization done yet;Info
+SP_0183;Advisor;No rides optimization researched yet;Info
+SP_0184;Advisor;No rides optimization researched yet;Info
+SP_0185;Advisor;Not enough optimization researched yet;Info
+SP_0186;Advisor;Not enough optimization researched yet;Info
+SP_0187;Advisor;Not enough optimization researched yet;Info
+SP_0188;Advisor;Optimization available not yet deployed;Info
+SP_0189;Advisor;Optimization available not yet deployed;Info
+SP_0190;Advisor;Optimization available not yet deployed;Info
+SP_0191;Advisor;Ride will breakdown;Alert
+SP_0192;Advisor;Ride will breakdown;Alert
+SP_0193;Advisor;Ride will breakdown;Alert
+SP_0194;Buzzy;Ride will breakdown;
+SP_0195;UNUSED;;Unused
+SP_0196;Advisor;Ride did breakdown no engineer recruited yet;Alert
+SP_0197;Advisor;Ride did breakdown no engineer recruited yet;Alert
+SP_0198;Advisor;Ride did breakdown no engineer recruited yet;Alert
+SP_0199;Advisor;Ride did breakdown all engineers busy;Alert
+SP_0200;Advisor;Ride did breakdown all engineers busy;Alert
+SP_0201;Advisor;Ride did breakdown all engineers busy;Alert
+SP_0202;Buzzy;;Unused
+SP_0203;Buzzy;;Unused
+SP_0203;Buzzy;;Unused
+SP_0205;Advisor;Not enough shops built;Info
+SP_0206;Advisor;Not enough shops built;Info
+SP_0207;Advisor;All shops built do research more;Info
+SP_0208;Advisor;All shops built do research more;Info
+SP_0209;Advisor;No shops built yet;Info
+SP_0210;Advisor;No shops built yet;Info
+SP_0211;Advisor;Not enough shops built;Info
+SP_0212;Advisor;Not enough shops built;Info
+SP_0213;Advisor;Not enough sideshows built;Info
+SP_0214;Advisor;Not enough sideshows built;Info
+SP_0215;Advisor;All sideshows built do research more;Info
+SP_0216;Advisor;All sideshows built do research more;Info
+SP_0217;Advisor;No sideshows built yet;Info
+SP_0218;Advisor;No sideshows built yet;Info
+SP_0219;Advisor;Not enough sideshows built;Info
+SP_0220;Advisor;Not enough sideshows built;Info
+SP_0221;Advisor;Not enough features;Info
+SP_0222;Advisor;Not enough features;Info
+SP_0223;Advisor;All features built do research more;Info
+SP_0224;Advisor;No features built yet;Info
+SP_0225;Advisor;No toilets built yet;Info
+SP_0226;Advisor;No toilets built yet;Info
+SP_0227;Advisor;No toilets built yet;Info
+SP_0228;UNUSED;UNUSED No toilets built yet;Unused
+SP_0229;Advisor;No toilets in area;Info
+SP_0230;Advisor;No toilets in area;Info
+SP_0231;Advisor;Not enough toilets;Info
+SP_0232;Advisor;Not enough toilets;Info
+SP_0233;Advisor;Toilets are dirty but no handymen;Alert
+SP_0234;Advisor;Toilets are dirty but no handymen;Alert
+SP_0235;Advisor;Toilets are dirty call handymen;Alert
+SP_0236;Advisor;Toilets are dirty recruite more handymen;Alert
+SP_0237;Advisor;Toilets are dirty recruite more handymen;Alert
+SP_0238;Advisor;Toilets are dirty call handymen;Alert
+SP_0239;Advisor;Toilets are dirty call handymen;Alert
+SP_0240;UNUSED;;Unused
+SP_0241;UNUSED;;Unused
+SP_0242;Advisor;Gates prices too high, lower price suggestion;Info
+SP_0243;Advisor;Gates prices too high, lower price suggestion;Info
+SP_0244;Advisor;Gates prices too low, increase price suggestion;Info
+SP_0245;Advisor;Gates prices too low, increase price suggestion;Info
+SP_0246;UNUSED;;Unused
+SP_0247;UNUSED;;Unused
+SP_0248;UNUSED;;Unused
+SP_0249;UNUSED;;Unused
+SP_0250;UNUSED;;Unused
+SP_0251;UNUSED;;Unused
+SP_0252;UNUSED;;Unused
+SP_0253;UNUSED;;Unused
+SP_0254;UNUSED;;Unused
+SP_0255;UNUSED;;Unused
+SP_0256;UNUSED;;Unused
+SP_0257;UNUSED;;Unused
+SP_0258;UNUSED;;Unused
+SP_0259;UNUSED;;Unused
+SP_0260;UNUSED;;Unused
+SP_0261;UNUSED;;Unused
+SP_0262;UNUSED;;Unused
+SP_0263;UNUSED;;Unused
+SP_0264;UNUSED;;Unused
+SP_0265;UNUSED;;Unused
+SP_0266;UNUSED;;Unused
+SP_0267;UNUSED;;Unused
+SP_0268;UNUSED;;Unused
+SP_0269;UNUSED;;Unused
+SP_0270;UNUSED;;Unused
+SP_0271;UNUSED;;Unused
+SP_0272;UNUSED;;Unused
+SP_0273;UNUSED;;Unused
+SP_0274;UNUSED;;Unused
+SP_0275;UNUSED;;Unused
+SP_0276;UNUSED;;Unused
+SP_0277;UNUSED;;Unused
+SP_0278;UNUSED;;Unused
+SP_0279;UNUSED;;Unused
+SP_0280;UNUSED;;Unused
+SP_0281;UNUSED;;Unused
+SP_0282;Advisor;New ride researched;Info
+SP_0283;Advisor;New ride researched;Info
+SP_0284;Advisor;New optimization researched;Info
+SP_0285;Advisor;New shop researched;Info
+SP_0286;Advisor;New shop researched;Info
+SP_0287;Advisor;New sideshow researched;Info
+SP_0288;Advisor;New sideshow researched;Info
+SP_0289;Advisor;New feature researched;Info
+SP_0290;Advisor;New feature researched;Info
+SP_0291;Advisor;Not enough guards and security cameras;Info
+SP_0292;Advisor;Not enough guards and security cameras;Info
+SP_0293;Buzzy;UNUSED - Golden ticket get;Unused
+SP_0294;Buzzy;;Unused
+SP_0295;Buzzy;;Unused
+SP_0296;Advisor;Money loaded;Info
+SP_0297;Advisor;Money loaded;Info
+SP_0298;Advisor;Too many employees;Info
+SP_0299;Advisor;Too many employees;Info
+SP_0300;UNUSED;;Unused
+SP_0301;UNUSED;;Unused
+SP_0302;Advisor;Too many handymen;Info
+SP_0303;Advisor;Too many handymen;Info
+SP_0304;Advisor;Too many animators;Info
+SP_0305;Advisor;Too many animators;Info
+SP_0306;Advisor;Too many engineers;Info
+SP_0307;Advisor;Too many engineers;Info
+SP_0308;Advisor;Too many guards;Info
+SP_0309;Advisor;Too many guards;Info
+SP_0310;Advisor;Too many scientists;Info
+SP_0311;Advisor;Too many scientists;Info
+SP_0312;Advisor;Ride queue not connected to path;Info
+SP_0313;Advisor;Ride queue not connected to path;Info
+SP_0314;UNUSED;;Unused
+SP_0315;UNUSED;;Unused
+SP_0316;UNUSED;;Unused
+SP_0317;UNUSED;;Unused
+SP_0318;UNUSED;;Unused
+SP_0319;UNUSED;;Unused
+SP_0320;UNUSED;;Unused
+SP_0321;UNUSED;;Unused
+SP_0322;UNUSED;;Unused
+SP_0323;UNUSED;;Unused
+SP_0324;Buzzy;;Unused
+SP_0325;Advisor;All handymen recruited but better manage them;Info
+SP_0326;Buzzy;;Unused
+SP_0327;Advisor;All animators recruited but better manage them;Info
+SP_0328;Buzzy;;Unused
+SP_0329;Advisor;All engineers recruited but better manage them;Info
+SP_0330;Buzzy;;Unused
+SP_0331;Advisor;All guards recruited but better manage them;Info
+SP_0332;Buzzy;;Unused
+SP_0333;Advisor;All scientists recruited but better manage them;Info
+SP_0334;Advisor;No new ride built from a while;Info
+SP_0335;Advisor;No new ride built from a while;Info
+SP_0336;Advisor;Stink bomb alert, call guard and handymen;Alert
+SP_0337;Advisor;Stink bomb alert, call guard and handymen;Alert
+SP_0338;Buzzy;;Unused
+SP_0339;Buzzy;;Unused
+SP_0340;Advisor;Prank Balloon burst alert;Alert
+SP_0341;Advisor;Prank Balloon burst alert;Alert
+SP_0342;Advisor;Park is now opened;Info
+SP_0343;Advisor;Park is now opened;Info
+SP_0344;Advisor;Park is now closed;Info
+SP_0345;Advisor;Park is now closed;Info
+SP_0346;Advisor;All employee are happy;Info
+SP_0347;Advisor;All employee are happy;Info
+SP_0348;Advisor;All visitors are happy;Info
+SP_0349;Advisor;All visitors are happy;Info
+SP_0350;Buzzy;;Unused
+SP_0351;Buzzy;;Unused
+SP_0352;Buzzy;;Unused
+SP_0353;Buzzy;;Unused
+SP_0354;Buzzy;;Unused
+SP_0355;Buzzy;;Unused
+SP_0356;Buzzy;;Unused
+SP_0357;Buzzy;;Unused
+SP_0358;Buzzy;;Unused
+SP_0359;Buzzy;;Unused
+SP_0360;Buzzy;;Unused
+SP_0361;Buzzy;;Unused
+SP_0362;Buzzy;;Unused
+SP_0363;Buzzy;;Unused
+SP_0364;Buzzy;;Unused
+SP_0365;Buzzy;;Unused
+SP_0366;Buzzy;;Unused
+SP_0367;UNUSED;;Unused
+SP_0368;Buzzy;;Unused
+SP_0369;Buzzy;;Unused
+SP_0370;Advisor;Postal card suggestion;Info
+SP_0371;Advisor;Postal card suggestion;Info
+SP_0372;Advisor;Many balloons are bought;Info
+SP_0373;Advisor;Many balloons are bought;Info
+SP_0374;UNUSED;;Unused
+SP_0375;Advisor;Many souvenirs bought;Info
+SP_0376;Advisor;Path placing tutorial;UI
+SP_0377;Buzzy;;Unused
+SP_0378;UNUSED;;Unused
+SP_0379;UNUSED;;Unused
+SP_0380;Advisor;Build catalog tutorial;UI
+SP_0381;Advisor;Recruit screen tutorial;UI
+SP_0382;UNUSED;;Unused
+SP_0383;Advisor;Financial tutorial screen ?;UI
+SP_0384;Advisor;Employee screen tutorial;UI
+SP_0385;Advisor;Intervention zone tutorial;UI
+SP_0386;UNUSED;;Unused
+SP_0387;Advisor;Loan screen tutorial;UI
+SP_0388;Advisor;Finance screen tutorial;UI
+SP_0389;Advisor;Employee find screen tutorial;UI
+SP_0390;Advisor;Finance screen time tutorial;UI
+SP_0391;Advisor;Select search project screen tutorial;UI
+SP_0392;Advisor;Kart placing tutorial ;UI
+SP_0393;Advisor;Kart placing tutorial ;UI
+SP_0394;Advisor;Kart placing tutorial ;UI
+SP_0395;Advisor;Ride screen tutorial;UI
+SP_0396;Advisor;Sideshow screen tutorial;UI
+SP_0397;Advisor;Shop screen tutorial;UI
+SP_0398;Advisor;Optimization tutorial;UI
+SP_0399;Advisor;A bus filled with visitors is coming;Info
+SP_0400;Advisor;A bus filled with visitors is coming;Info
+SP_0401;Advisor;A bus filled with visitors is coming;Info
+SP_0402;Advisor;An helicopter filled with visitors is coming;Info
+SP_0403;Advisor;An helicopter filled with visitors is coming;Info
+SP_0404;Advisor;An helicopter filled with visitors is coming;Info
+SP_0405;Advisor;A monorail filled with visitors is coming;Info
+SP_0406;Advisor;A monorail filled with visitors is coming;Info
+SP_0407;Advisor;A monorail filled with visitors is coming;Info
+SP_0408;Advisor;A bus filled with visitors is coming;Info
+SP_0409;Advisor;A bus filled with visitors is coming;Info
+SP_0410;Advisor;A bus filled with visitors is coming;Info
+SP_0411;UNUSED;;Unused
+SP_0412;UNUSED;;Unused
+SP_0413;UNUSED;;Unused
+SP_0414;Advisor;Lot of money but loans should be repayed;Info
+SP_0415;Advisor;Lot of money but loans should be repayed;Info
+SP_0416;Advisor;No money alert, loan suggestion;Alert
+SP_0417;Advisor;No money alert, loan suggestion;Alert
+SP_0418;Advisor;No money alert, loan suggestion;Alert
+SP_0419;Advisor;No money alert, 6 months remaining;Alert
+SP_0420;Advisor;No money alert, 3 months remaining;Alert
+SP_0421;Advisor;No money alert, 3 months remaining;Alert
+SP_0422;Advisor;No money alert, 1 month remaining;Alert
+SP_0423;Advisor;No money alert, 1 month remaining;Alert
+SP_0424;Advisor;Gameover, bankrupt;Alert
+SP_0425;Advisor;Gameover, bankrupt;Alert
+SP_0426;Advisor;Before doing optimization you should recruit engineer;Info
+SP_0427;Advisor;Before doing optimization you should recruit engineer;Info
+SP_0428;Advisor;Can't do optimization until engineer strike end;Info
+SP_0429;Advisor;Can't do optimization until engineer strike end;Info
+SP_0430;Advisor;New optimization found but engineer trained for this;Info
+SP_0431;Advisor;New optimization found but engineer trained for this;Info
+SP_0432;Buzzy;;Unused
+SP_0433;Buzzy;;Unused
+SP_0434;Buzzy;;Unused
+SP_0435;Buzzy;;Unused
+SP_0436;Buzzy;;Unused
+SP_0437;Buzzy;;Unused
+SP_0438;Buzzy;;Unused
+SP_0439;Buzzy;;Unused
+SP_0440;Advisor;One ride is too scary to ride;
+SP_0441;Advisor;One ride is too scary to ride;
+SP_0442;Buzzy;;Unused
+SP_0443;Buzzy;;Unused
+SP_0444;Buzzy;;Unused
+SP_0445;Buzzy;;Unused
+SP_0446;Buzzy;;Unused
+SP_0447;UNUSED;;Unused
+SP_0448;UNUSED;;Unused
+SP_0449;Buzzy;;Unused
+SP_0450;Buzzy;;Unused
+SP_0451;UNUSED;;Unused
+SP_0452;Advisor;Used ? You discovered all installations congratulations;Info
+SP_0453;Buzzy;You searched all installations congratulations;Unused
+SP_0454;UNUSED;;Unused
+SP_0455;UNUSED;;Unused
+SP_0456;UNUSED;;Unused
+SP_0457;Buzzy;;Unused
+SP_0458;UNUSED;;Unused
+SP_0459;UNUSED;;Unused
+SP_0460;Advisor;Employees tired and no rest room;Info
+SP_0461;Advisor;Recruit more employees;Info
+SP_0462;Advisor;Do intervention zone for employee;Info
+SP_0463;Buzzy;;Unused
+SP_0464;UNUSED;;Unused
+SP_0465;UNUSED;;Unused
+SP_0466;Buzzy;Player selection screen;Unused
+SP_0467;UNUSED;;Unused
+SP_0468;Advisor;Unused ? Park map introduction;Info
+SP_0469;Buzzy;;Unused
+SP_0470;Buzzy;;Unused
+SP_0471;UNUSED;;Unused
+SP_0472;UNUSED;;Unused
+SP_0473;Buzzy;Fantasy world introduction;Unused
+SP_0474;UNUSED;;Unused
+SP_0475;UNUSED;;Unused
+SP_0476;Buzzy;Halloween world introduction;Unused
+SP_0477;UNUSED;;Unused
+SP_0478;Buzzy;Space park introduction;Unused
+SP_0479;Buzzy;Lost kingdom park introduction;Unused
+SP_0480;UNUSED;;Unused
+SP_0481;Advisor;Ride has been condamned;Info
+SP_0482;Advisor;Ride has been condamned;Info
+SP_0483;Advisor;Ride has been condamned;Info
+SP_0484;Advisor;Many rides are closed;Info
+SP_0485;Advisor;Many rides are closed;Info
+SP_0486;Advisor;Many rides are closed;Info
+SP_0487;Advisor;Many shops are closed;Info
+SP_0488;Advisor;Many shops are closed;Info
+SP_0489;Advisor;Many shops are closed;Info
+SP_0490;Advisor;Many sideshows are closed;Info
+SP_0491;Advisor;Many sideshows are closed;Info
+SP_0492;Advisor;Many sideshows are closed;Info
+SP_0493;Advisor;Many toilets are closed;Info
+SP_0494;Advisor;Many toilets are closed;Info
+SP_0495;Advisor;Many toilets are closed;Info
+SP_0496;UNUSED;;Unused
+SP_0497;UNUSED;;Unused
+SP_0498;UNUSED;;Unused
+SP_0499;Advisor;Training tutorial;UI
+SP_0500;Advisor;Placement tutorial;UI
+SP_0501;UNUSED;;Unused
+SP_0502;Advisor;Placement tutorial 2;UI
+SP_0503;UNUSED;;Unused
+SP_0504;Buzzy;;Unused
+SP_0505;Advisor;Some visitors do pranks, arrest them;Info
+SP_0506;Advisor;Food quality is too bad;Info
+SP_0507;Advisor;Shop quality is too bad;Info
+SP_0508;Advisor;Restaurants quality is too bad;Info
+SP_0509;Advisor;Drinks quality is too bad;Info
+SP_0510;Advisor;Stands quality is too bad;Info
+SP_0511;Advisor;Food quality is too bad;Info
+SP_0512;Advisor;Shop quality is too bad;Info
+SP_0513;Advisor;Restaurants quality is too bad;Info
+SP_0514;Advisor;Drinks quality is too bad;Info
+SP_0515;Advisor;Stands quality is too bad;Info
+SP_0516;Advisor;Food quality is great;Info
+SP_0517;Advisor;Shops quality is great;Info
+SP_0518;Advisor;Restaurants quality is great;Info
+SP_0519;Advisor;Drinks quality is great;Info
+SP_0520;Advisor;Sideshows are great;Info
+SP_0521;Advisor;Food quality is great;Info
+SP_0522;Advisor;Shops are great;Info
+SP_0523;Advisor;Restaurants are great;Info
+SP_0524;Advisor;Drinks quality is great;Info
+SP_0525;Advisor;Sideshows are great;Info
+SP_0526;Advisor;One ride as a stuck exit;Info
+SP_0527;Unused;;Unused
+SP_0528;Advisor;Most high rollercoaster award;Info
+SP_0529;Advisor;Longest aqua ride award;Info
+SP_0530;Advisor;Kart ride award;Info
+SP_0531;Buzzy;;Unused
+SP_0532;Buzzy;;Unused
+SP_0533;Advisor;Most high rollercoaster award;Award
+SP_0534;Advisor;Kart ride award;Award
+SP_0535;Advisor;Longest aqua ride award;Award
+SP_0536;Buzzy;;Unused
+SP_0537;UNUSED;;Unused
+SP_0538;UNUSED;;Unused
+SP_0539;UNUSED;;Unused
+SP_0540;UNUSED;;Unused
+SP_0541;UNUSED;;Unused
+SP_0542;UNUSED;;Unused
+SP_0543;UNUSED;;Unused
+SP_0544;UNUSED;;Unused
+SP_0545;UNUSED;;Unused
+SP_0546;UNUSED;;Unused
+SP_0547;UNUSED;;Unused
+SP_0548;UNUSED;;Unused
+SP_0549;Buzzy;;Unused
+SP_0550;Buzzy;;Unused
+SP_0551;Buzzy;;Unused
+SP_0552;Buzzy;;Unused
+SP_0553;Buzzy;;Unused
+SP_0554;Buzzy;;Unused
+SP_0555;Buzzy;;Unused
+SP_0556;Buzzy;;Unused
+SP_0557;Buzzy;;Unused
+SP_0558;Buzzy;;Unused
+SP_0559;Unused;;Unused
+SP_0560;Unused;;Unused
+SP_0561;Unused;;Unused
+SP_0562;Advisor;Staff list screen tutorial;UI
+SP_0563;Advisor;Old ? Staff list screen tutorial;UI
+SP_0564;Advisor;Visitors category screen tutorial;UI
+SP_0565;Advisor;Move pylone rollercoaster tutorial;UI
+SP_0566;Advisor;Move pylone rollercoaster tutorial;UI
+SP_0567;UNUSED;;Unused
+SP_0568;UNUSED;;Unused
+SP_0569;Advisor;Remove pylone rollercoaster tutorial;UI
+SP_0570;UNUSED;;Unused
+SP_0571;Advisor;Rollercoaster loop tutorial;UI
+SP_0572;UNUSED;;Unused
+SP_0573;UNUSED;;Unused
+SP_0574;UNUSED;;Unused
+SP_0575;Advisor;Generic object screen tutorial;UI
+SP_0576;Advisor;Toilet screen tutorial;UI
+SP_0577;UNUSED;;Unused
+SP_0578;Advisor;Rest room screen tutorial;UI
+SP_0579;UNUSED;;Unused
+SP_0580;Advisor;Visitors screen tutorial;UI
+SP_0581;UNUSED;;Unused
+SP_0582;UNUSED;;Unused
+SP_0583;UNUSED;;Unused
+SP_0584;Advisor;Camcorder button tutorial;UI
+SP_0585;Unused;;Unused
+SP_0586;Unused;;Unused
+SP_0587;Advisor;Place employee tutorial;UI
+SP_0588;Buzzy;;Unused
+SP_0589;Buzzy;First golden ticket speech;Unused
+SP_0590;Unused;;Unused
+SP_0591;Unused;;Unused
+SP_0592;Unused;;Unused
+SP_0593;Unused;;Unused
+SP_0594;Unused;;Unused
+SP_0595;Unused;;Unused
+SP_0596;Advisor;Lot costumes are bought;Info
+SP_0597;Buzzy;Close to get golden ticket;Unused
+SP_0598;Buzzy;;Unused
+SP_0599;Buzzy;;Unused
+SP_0600;Buzzy;;Unused
+SP_0601;Buzzy;;Unused
+SP_0602;Buzzy;;Unused
+SP_0603;Buzzy;;Unused
+SP_0604;Buzzy;;Unused
+SP_0605;Unused;;Unused
+SP_0606;Buzzy;Prebuilt park;Unused
+SP_0607;Advisor;Edit object name tutorial (one field);UI
+SP_0608;Advisor;Edit object name tutorial (two fields);UI
+SP_0609;Unused;;Unused
+SP_0610;Unused;;Unused
+SP_0611;Buzzy;;Unused
+SP_0612;Buzzy;;Unused
+SP_0613;Buzzy;;Unused
+SP_0614;Buzzy;;Unused
+SP_0615;Buzzy;;Unused
+SP_0616;Unused;;Unused
+SP_0617;Buzzy;;Unused
+SP_0618;Buzzy;;Unused
+SP_0619;Buzzy;;Unused
+SP_0620;Buzzy;;Unused
+SP_0621;Buzzy;;Unused
+SP_0622;Buzzy;;Unused
+SP_0623;Advisor;Ride entrance is not connected to a path;Alert
+SP_0624;Advisor;Adjust rollercoaster pylon height tutorial;UI
+SP_0625;Advisor;Pivot rollercoaster pylon tutorial;UI
+SP_0626;Advisor;Edit rollercoaster tilt tutorial;UI
+SP_0627;Advisor;Move rollercoaster pylon to another above tutorial;UI
+SP_0628;Advisor;Move rollercoaster pylon to another below tutorial;UI
+SP_0629;UNUSED;;UNUSED
+SP_0630;Buzzy;UNUSED - Challenge introduction;Unused
+SP_0631;Advisor;Delete tool tutorial;UI
+SP_0632;Buzzy;Unused - Placing tutorial;Unused
+SP_0633;Advisor;Financial is negative, loan suggesiton;Alert
+SP_0634;Advisor;Financial is negative, loan suggesiton;Alert
+SP_0635;Advisor;Breakdown ride visitors blocked;Alert
+SP_0636;Advisor;Condemned ride visitors blocked;Alert
+SP_0637;Advisor;No gardeners in area, intervention area suggestion;Alert
+SP_0638;Advisor;No gardeners in area, intervention area suggestion;Alert
+SP_0639;Advisor;No gardeners in area, intervention area suggestion;Alert
+SP_0640;Advisor;No gardeners in area;Alert
+SP_0641;Advisor;No gardeners in area;Alert
+SP_0642;Advisor;No gardeners in area;Alert
+SP_0643;Advisor;Gardeners will strike;Alert
+SP_0644;Advisor;Gardeners will strike;Alert
+SP_0645;Advisor;Gardeners will strike;Alert
+SP_0646;Advisor;Gardeners will strike;Alert
+SP_0647;Advisor;Gardeners will strike;Alert
+SP_0648;Advisor;Gardeners will strike;Alert
+SP_0649;Advisor;Gardeners strike begin;Alert
+SP_0650;Advisor;Gardeners strike begin;Alert
+SP_0651;Advisor;Gardeners strike begin;Alert
+SP_0652;Advisor;Gardeners strike avoided ;Alert
+SP_0653;Advisor;Gardeners strike stopped ;Alert
+SP_0654;Advisor;Gardeners strike ended good outcome;Alert
+SP_0655;Advisor;Gardeners strike ended not happy outcome;Alert
+SP_0656;Advisor;Gardeners strike ended not happy outcome;Alert
+SP_0657;Advisor;Gardeners strike ended not happy outcome;Alert
+SP_0658;Advisor;Sick plants but no gardeners;Alert
+SP_0659;Advisor;Sick plants but no gardeners;Alert
+SP_0660;Advisor;Sick plants but no gardeners;Alert
+SP_0661;Advisor;Plant near death Not enough gardeners;Alert
+SP_0662;Advisor;Plant near death Not enough gardeners;Alert
+SP_0663;Advisor;Plant dead Not enough gardeners;Alert
+SP_0664;Advisor;Not enough gardeners;Alert
+SP_0665;Advisor;Not enough gardeners;Alert
+SP_0666;Advisor;Not enough gardeners;Alert
+SP_0667;Advisor;Not enough gardeners;Alert
+SP_0668;Advisor;Not enough gardeners;Alert
+SP_0669;Advisor;Not enough gardeners;Alert
+SP_0670;Advisor;New feature found searched;Alert
+SP_0671;Advisor;New feature found searched;Alert
+SP_0672;Advisor;Too many gardeners;Alert
+SP_0673;Advisor;Too many gardeners;Alert
+SP_0674;Advisor;Toilet prank call guardian and handymen;Alert
+SP_0675;Advisor;Toilet prank call guardian and handymen;Alert
+SP_0676;Advisor;Fire bin, call guardian and handymen;Alert
+SP_0677;Advisor;Fire bin, call guardian and handymen;Alert
+SP_0678;Advisor;Fire bin, call guardian but handymen not trained for this;Alert
+SP_0679;Advisor;Fire bin, call guardian but handymen not trained for this;Alert
+SP_0680;Advisor;Fire plants, call guardian and handymen;Alert
+SP_0681;Advisor;Fire plants, call guardian and handymen;Alert
+SP_0682;Advisor;Fire plants, call guardian but handymen not trained for this;Alert
+SP_0683;Advisor;Fire plants, call guardian and handymen;Alert
+SP_0684;Advisor;ViciousRumours call guardian;Alert
+SP_0685;Advisor;ViciousRumours call guardian;Alert
+SP_0686;Advisor;WhingeToStaff call guardian;Alert
+SP_0687;Advisor;Whinge prank call guardian;Alert
+SP_0688;Advisor;Visitors do pranks but No guardians;Alert
+SP_0689;Advisor;Visitors do pranks but No guardians;Alert
+SP_0690;Advisor;Kids are very happy;Alert
+SP_0691;Advisor;Kids are very happy;Alert
+SP_0692;Advisor;Parents are very happy;Alert
+SP_0693;Advisor;Parents are very happy;Alert
+SP_0694;Advisor;Grandparents are very happy;Alert
+SP_0695;Advisor;Grandparents are very happy;Alert
+SP_0696;Advisor;Visitors overall not happy;Alert
+SP_0697;Advisor;Visitors overall not happy;Alert
+SP_0698;Advisor;Kids not happy;Alert
+SP_0699;Advisor;Kids not happy;Alert
+SP_0700;Advisor;Parents not happy;Alert
+SP_0701;Advisor;Parents not happy;Alert
+SP_0702;Advisor;Grandparents not happy;Alert
+SP_0703;Advisor;Grandparents not happy;Info
+SP_0704;Advisor;Dead plant alert;Alert
+SP_0705;Advisor;Dead plant alert;Alert
+SP_0706;Advisor;Dead plant alert;Alert
+SP_0707;Advisor;All rides are closed;Info
+SP_0708;Advisor;All rides are closed;Info
+SP_0709;Advisor;All shops are closed;Info
+SP_0710;Advisor;All shops are closed;Info
+SP_0711;Advisor;All sideshows are closed;Info
+SP_0712;Advisor;All sideshows are closed;Info
+SP_0713;Advisor;All toilets are closed;Info
+SP_0714;Advisor;All toilets are closed;Info
+SP_0715;Advisor;Male toilets are closed;Info
+SP_0716;Advisor;Male toilets are closed;Info
+SP_0717;Advisor;Female toilets are closed;Info
+SP_0718;Advisor;Female toilets are closed;Info
+SP_0719;Advisor;Info kiosk are closed;Info
+SP_0720;Advisor;Info kiosk are closed;Info
+SP_0721;Advisor;Info kiosk are closed;Info
+SP_0722;Advisor;Info kiosk are closed;Info
+SP_0723;Advisor;Info kiosk are closed;Info
+SP_0724;Advisor;Photo kiosk are closed;Info
+SP_0725;Advisor;Photo kiosk are closed;Info
+SP_0726;Advisor;Photo kiosk are closed;Info
+SP_0727;Advisor;Rest room are all closed;Info
+SP_0728;Advisor;Rest room are all closed;Info
+SP_0729;Advisor;Rest room are all closed;Info
+SP_0730;Advisor;Rest room are all closed;Info
+SP_0731;Advisor;Rest room are all closed;Info
+SP_0732;Advisor;Training room not yet build suggestion;Info
+SP_0733;Advisor;Training room is closed;Info
+SP_0734;Advisor;Training room is closed;Info
+SP_0735;Advisor;AWARD ROLLERCOASTER;Award
+SP_0736;Advisor;AWARD CLEAN PARK;Award
+SP_0737;Advisor;AWARD DECORATION;Award
+SP_0738;Advisor;AWARD SECURITY;Award
+SP_0739;Advisor;AWARD FORMATION;Award
+SP_0740;Advisor;AWARD ROLLERCOASTER 2;Award
+SP_0741;Advisor;AWARD CLEAN PARK 2;Award
+SP_0742;Advisor;AWARD DECORATION 2;Award
+SP_0743;Advisor;AWARD SECURITY 2;Award
+SP_0744;Advisor;AWARD FORMATION 2;Award
+SP_0745;Advisor;Rest room too far away;Info
+SP_0746;Advisor;Rest room too far away;Info
+SP_0747;Advisor;Build more rest room suggestion;Info
+SP_0748;Advisor;Build more rest room suggestion;Info
+SP_0749;Advisor;Recruit scientists to speed up research suggestion;Info
+SP_0750;Advisor;Recruit scientists to speed up research suggestion;Info
+SP_0751;Advisor;No ongoing research;Info
+SP_0752;Advisor;No ongoing research;Info
+SP_0753;Advisor;Info kiosk build suggestion;Info
+SP_0754;Advisor;Info kiosk build suggestion;Info
+SP_0755;Advisor;Info kiosk build suggestion;Info
+SP_0756;Advisor;All rides built but no research lab nor scientists;Info
+SP_0757;Advisor;Recruit scientists suggestion;Info
+SP_0758;Advisor;Recruit scientists suggestion;Info
+SP_0759;Advisor; All gardeners, better manage suggestion;Info
+SP_0760;Advisor;Unused ? visit game website;Others
+SP_0761;Advisor;Heat wave weather alert;Weather
+SP_0762;Advisor;Heat wave weather alert;Weather
+SP_0763;Advisor;Heat wave weather alert;Weather
+SP_0764;Advisor;Rain weather alert;Weather
+SP_0765;Advisor;Rain weather alert;Weather
+SP_0766;Advisor;Rain weather alert;Weather
+SP_0767;Advisor;Snow weather alert;Weather
+SP_0768;Advisor;Snow weather alert;Weather
+SP_0769;Advisor;Snow weather alert;Weather
+SP_0770;Buzzy;UNUSED - Promotion info;Info
+SP_0771;Buzzy;UNUSED - Promotion info;Info
+SP_0772;Advisor;Unread messages notify;Info
+SP_0773;Advisor;Unread messages notify;Info
+SP_0774;Advisor;One ride is too expensive, align price suggestion;Info
+SP_0775;Advisor;One ride is too expensive, align price suggestion;Info
+SP_0776;Advisor;One ride is too cheap, align price suggestion;Info
+SP_0777;Advisor;One ride is too cheap, align price suggestion;Info
+SP_0778;Advisor;One shop is too expensive, align price suggestion;Info
+SP_0779;Advisor;One shop is too expensive, align price suggestion;Info
+SP_0780;Advisor;One shop is too cheap, align price suggestion;Info
+SP_0781;Advisor;One shop is too cheap, align price suggestion;Info
+SP_0782;Advisor;One sideshow is too expensive, align price suggestion;Info
+SP_0783;Advisor;One sideshow is too expensive, align price suggestion;Info
+SP_0784;Advisor;One sideshow is too cheap, align price suggestion;Info
+SP_0785;Advisor;One sideshow is too cheap, align price suggestion;Info
+SP_0786;Advisor;One photo kiosk is too expensive, align price suggestion;Info
+SP_0787;Advisor;One photo kiosk is too expensive, align price suggestion;Info
+SP_0788;Advisor;One photo kiosk is too cheap, align price suggestion;Info
+SP_0789;Advisor;One photo kiosk is too cheap, align price suggestion;Info
+SP_0790;Advisor;One toilet is too expensive, decrease price suggestion;Info
+SP_0791;Advisor;One toilet is too expensive, decrease price suggestion;Info
+SP_0792;Advisor;Rides are too expensive, increase price suggestion;Info
+SP_0793;Advisor;Rides are too expensive, increase price suggestion;Info
+SP_0794;Advisor;Rides are too cheap, increase price suggestion;Info
+SP_0795;Advisor;Rides are too cheap, increase price suggestion;Info
+SP_0796;Advisor;Shops are too expensive, increase price suggestion;Info
+SP_0797;Advisor;Shops are too expensive, increase price suggestion;Info
+SP_0798;Advisor;Shops are too cheap, increase price suggestion;Info
+SP_0799;Advisor;Shops are too cheap, increase price suggestion;Info
+SP_0800;Advisor;Sideshows are too expensive, increase price suggestion;Info
+SP_0801;Advisor;Sideshows are too expensive, increase price suggestion;Info
+SP_0802;Advisor;Sideshows are too cheap, increase price suggestion;Info
+SP_0803;Advisor;Sideshows are too cheap, increase price suggestion;Info
+SP_0804;Advisor;Photo kiosk are too expensive, increase price suggestion;Info
+SP_0805;Advisor;Photo kiosk are too expensive, increase price suggestion;Info
+SP_0806;Advisor;Photo kiosk are too cheap, increase price suggestion;Info
+SP_0807;Advisor;Photo kiosk are too cheap, increase price suggestion;Info
+SP_0808;Advisor;Toilets are too expensive, decrease price suggestion;Info
+SP_0809;Advisor;Toilets are too expensive, decrease price suggestion;Info
+SP_0810;Advisor;Installations are too expensive, increase price suggestion;Info
+SP_0811;Advisor;Installations are too expensive, increase price suggestion;Info
+SP_0812;Advisor;Installations are too cheap, increase price suggestion;Info
+SP_0813;Advisor;Installations are too cheap, increase price suggestion;Info
+SP_0814;Advisor;Scientists searched objective;Mission
+SP_0815;Advisor;Scientists searched objective;Mission
+SP_0816;Advisor;Scientists searched objective;Mission
+SP_0817;Advisor;Used ? Mission objectives completed;Mission
+SP_0818;Advisor;Used ? Mission objectives completed;Mission
+SP_0819;Advisor;Used ? Mission objectives completed;Mission
+SP_0820;Buzzy;UNUSED - Too many challenged failed;Info
+SP_0821;Buzzy;UNUSED - Too many challenged failed;Gameover
+SP_0822;Advisor;Employee training finished;Info
+SP_0823;Advisor;Employee training finished;Info
+SP_0824;Advisor;Optimization found but no engineer with optimization skill;Info
+SP_0825;Advisor;Optimization found but no engineer with optimization skill;Info
+SP_0826;Advisor;Park gates is closed, open them suggestion;Info
+SP_0827;Advisor;Opened park but no engineer;Info
+SP_0828;Advisor;Opened park but no handymen;Info
+SP_0829;Advisor;Opened park but no guardian;Info
+SP_0830;Advisor;All available rides built, research more suggestion;Info
+SP_0831;Advisor;Park no ride, build suggestion;Info
+SP_0832;Advisor;Ride screen optimization available;Info
+SP_0833;Advisor;Gates price decrease suggestion;Info
+SP_0834;Advisor;Gates price increase suggestion;Info
+SP_0835;Advisor;Salaries are more than earned money;Info
+SP_0836;Advisor;Ride queue not connected to path;Alert
+SP_0837;Advisor;Stink bomb, call guardian;Alert
+SP_0838;Advisor;Balloon pooper, call guardian;Alert
+SP_0839;Advisor;Naughty kid soil toilet, call guardian and handymen on toilet;Alert
+SP_0840;Advisor;Naughty kid burn bin, call guardian and handymen;Alert
+SP_0841;Advisor;Naughty kid burn plant, call guardian and handymen;Alert
+SP_0842;Advisor;Naughty grandma, call guardian;Alert
+SP_0843;Advisor;Naughty grandma, call guardian;Alert
+SP_0844;Advisor;Naughty visitor but no guardian;Alert
+SP_0845;Advisor;Postcard suggestion;Info
+SP_0846;Advisor;Negative finance loan suggestion 6months warning;Info
+SP_0847;Advisor;Optimization found but no engineer;Info
+SP_0848;Advisor;Intervention zone suggestion;Info
+SP_0849;Advisor;Ride has an exit not conntected to path;Alert
+SP_0850;Advisor;New challenge available;Info
+SP_0851;Advisor;Negative finance loan suggestion;Info
+SP_0852;Advisor;Visitors stuck in broken ride call engineer suggestion;Alert
+SP_0853;Advisor;Visitors stuck in broken ride;Alert
+SP_0854;Advisor;Plants is dying but no gardeneer, recruit suggestion;Info
+SP_0855;Advisor;Plants is dying but no gardeneer, recruit suggestion;Info
+SP_0856;Advisor;Plant is dead delete it suggestion;Info
+SP_0857;Advisor;Research is slow, recruit scientist suggestion;Info
+SP_0858;Advisor;Info kiosk create suggestion;Info
+SP_0859;Advisor;Many messages unread;Info
+SP_0860;Advisor;Installations price are expensive;Info
+SP_0861;Advisor;Installations price are cheap;Info
+SP_0862;Advisor;Scientists searched mission objective;Mission
+SP_0863;Advisor;Mission conditions meet;Mission
+SP_0864;Advisor;Tips rotate camera;UI
+SP_0865;Advisor;Tips zoom tutorial;UI
+SP_0866;Advisor;Tips rotate installations;UI
+SP_0867;Mr. Maybury;Sub directory promotion;Mission
+SP_0868;Mr. Maybury;WINNING - Congratulations you beat the game speech;Ending
+SP_0869;Mr. Maybury;GAME OVER - BANKRUPT;Gameover
+SP_0870;Mr. Maybury;GAME OVER - Too many challenges failed;Gameover
+SP_0871;Mr. Maybury;Promotion 1;Mission
+SP_0872;Mr. Maybury;Promotion 2;Mission
+SP_0873;Advisor;TIPS goto gates compass;UI
+SP_0874;Advisor;Special ride screen tutorial;UI
+SP_0875;Advisor;Trash can screen tutorial;UI
+SP_0876;Advisor;Info kiosk screen tutorial;UI
+SP_0877;Advisor;??? screen tutorial;UI
+SP_0878;Advisor;Photo kiosk screen tutorial;UI
+SP_0879;Advisor;Installation financial stat tutorial;UI
+SP_0880;Advisor;Installations price recap screen tutorial ;UI
+SP_0881;Advisor;Installation mood stat tutorial;UI
+SP_0882;Advisor;Employee activity screen tutorial;UI
+SP_0883;Advisor;Messages list tutorial;UI
+SP_0884;Advisor;Salary increase prompt screen tutorial;UI
+SP_0885;Advisor;Salary increase response;UI
+SP_0886;Advisor;Salary recap screen tutorial;UI
+SP_0887;Advisor;Visitors screen tutorial;UI
+SP_0888;Advisor;Loans screen tutorial;UI
+SP_0889;Advisor;Prices earned screen tutorial;UI
+SP_0890;Advisor;Mission screen tutorial;UI
+SP_0891;Advisor;Challenge screen tutorial;UI
+SP_0892;Advisor;Shares screen tutorial;UI
+SP_0893;Advisor;Park main map tutorial;UI
+SP_0894;UNUSED;;Unused
+SP_0895;Advisor;Recruit screen tutorial;UI
+SP_0896;Advisor;Scientist screen tutorial ?;UI
+SP_0897;Advisor;Training room tutorial;UI
+SP_0898;UNUSED;UNUSED;Unused
+SP_0899;UNUSED;UNUSED;Unused
+SP_0900;UNUSED;UNUSED;Unused
+SP_0901;UNUSED;UNUSED;Unused
+SP_0902;UNUSED;UNUSED;Unused
+SP_0903;Advisor;First person mode tutorial;UI
+SP_0904;Advisor;First person ride mode tutorial;UI
+SP_0905;UNUSED;UNUSED;Unused
+SP_0906;UNUSED;UNUSED;Unused
+SP_0907;Advisor;Objective conditions meet;Mission
+SP_0908;Advisor;Salary increase asked;Alert
+SP_0909;Advisor;Training stopped midway;Info
+SP_0910;Advisor;Annual report available;Info
+SP_0911;Advisor;Engineers will strike alert -  (too much work);Alert
+SP_0912;Advisor;Handyman will strike alert -  (too much work);Alert
+SP_0913;Advisor;Guardians will strike alert -  (too much work);Alert
+SP_0914;Advisor;Animators will strike alert - (too much work);Alert
+SP_0915;Advisor;Scientists will strike alert - (too much work);Alert
+SP_0916;Advisor;Gardeneer will strike alert (too much work);Alert
+SP_0917;Advisor;Engineers will strike alert -  (too much work) repeated;Alert
+SP_0918;Advisor;Handyman will strike alert -  (too much work) repeated;Alert
+SP_0919;Advisor;Guardians will strike alert -  (too much work) repeated;Alert
+SP_0920;Advisor;Animators will strike alert - (too much work) repeated;Alert
+SP_0921;Advisor;Scientists will strike alert - (too much work) repeated;Alert
+SP_0922;Advisor;Gardeners will strike alert - (too much work) repeated;Alert
+SP_0923;Advisor;Engineers will strike alert - (pay is low);Alert
+SP_0924;Advisor;Handymen will strike alert - (pay is low);Alert
+SP_0925;Advisor;Guardians will strike alert - (pay is low);Alert
+SP_0926;Advisor;Animators will strike alert - (pay is low);Alert
+SP_0927;Advisor;Scientists will strike alert - (pay is low);Alert
+SP_0928;Advisor;Gardeneer will strike alert - (pay is low);Alert
+SP_0929;Advisor;Engineers will strike alert - (pay is low) repeated;Alert
+SP_0930;Advisor;Handymen will strike alert - (pay is low) repeated;Alert
+SP_0931;Advisor;Guardians will strike alert - (pay is low) repeated;Alert
+SP_0932;Advisor;Animators will strike alert - (pay is low) repeated;Alert
+SP_0933;Advisor;Scientists will strike alert - (pay is low) repeated;Alert
+SP_0934;Advisor;Gardeneer will strike alert - (pay is low) repeated;Alert
+SP_0935;Advisor;Current objective conditons completed;Mission
+SP_0936;Advisor;Storm weather alert;Weather
+SP_0937;Advisor;Storm weather alert;Weather
+SP_0938;Advisor;Storm weather alert;Weather
+SP_0939;Advisor;Special ride condition unlocked;SpecialRide
+SP_0940;Advisor;Park gates Screen;UI
+SP_0941;Advisor;Rollercoaster kit presentation;UI
+SP_0942;Advisor;Research screen;UI
+SP_0943;Advisor;Lake special ride research completed;SpecialRide
+SP_0944;Advisor;Diving Bell special ride research completed;SpecialRide
+SP_0945;Advisor;Genie Spinner special ride research completed;SpecialRide
+SP_0946;Advisor;Diving Bell special ride research completed;SpecialRide
+SP_0947;Advisor;Right click tutorial ?;UI
+SP_0948;Advisor;Rollercoaster ride placing explaination;UI
+SP_0949;Advisor;Rollercoaster ride placing explaination;UI
+SP_0950;Advisor;Rollercoaster ride placing explaination;UI
+SP_0951;Advisor;Ride broken - No engineer;Alert
+SP_0952;Advisor;Ride broken - Engineers all busy;Alert
+SP_0953;Advisor;No kiosk photo;Info
+SP_0954;Advisor;No kiosk photo;Info
+SP_0955;Advisor;Rollercoaster ride cant place track;UI
+SP_0956;Advisor;Rollercoaster ride cant place track;UI
+SP_0957;Advisor;Rollercoaster ride cant place track;UI
+SP_0958;Mr. Maybury;UNUSED - MainMenu speech;UI
+SP_0959;Advisor;No snack or drinks;Info
+SP_0960;Advisor;Ride placement guide;UI
+SP_0961;Advisor;Shop no path to entrance;Alert
+SP_0962;Advisor;Park only one ride;Alert
+SP_0963;Advisor;Ride no path to entrance;Alert
+SP_0964;Advisor;Ride no path to exit;Alert
+SP_0965;Advisor;No rollercoaster in park;Info
+SP_0966;Advisor;First rollercoaster built - ride suggestion;Info
+SP_0967;Advisor;No engineer;Info
+SP_0968;Advisor;No cleaning man;Info
+SP_0969;Advisor;No guardian;Info
+SP_0970;Advisor;No animators;Info
+SP_0971;Advisor;No sideshow;Info
+SP_0972;Advisor;Fist installations successful;Info
+SP_0973;Advisor;Park is getting crowded;Info
+SP_0974;Advisor;Lot of unread messages;Info
+SP_0975;Advisor;Zoom and turn tutorial;UI
+SP_0976;Advisor;Build restroom suggestion;Info
+SP_0977;Advisor;No toilets;Alert
+SP_0978;Advisor;No features/plants;Info
+SP_0979;Advisor;No gardeneer;Info
+SP_0980;Advisor;Mission1 condition meet;UI
+SP_0981;Advisor;Mission1 condition meet - repeated;UI
+SP_0982;Advisor;Message opened click binoculars tutorial;UI
+SP_0983;Advisor;After Mission1 camera done research center can be built info;Info
+SP_0984;Advisor;Research lab built but no scientist;Info
+SP_0985;Advisor;Research lab build + Scientists but no projects started;Info
+SP_0986;Advisor;Research lab screen tutorial;Info
+SP_0987;Advisor;New researched ride build suggestion;Info
+SP_0988;Advisor;Water lake research suggestion;Info
+SP_0989;Advisor;Price increase suggestion;Info
+SP_0990;Advisor;Training room research finished build suggestion;Info
+SP_0991;Advisor;Lake project but no gardeener;Info
+SP_0992;Advisor;Lake project gardeneer training suggestion;Info
+SP_0993;Advisor;Lake project conditions meet;Info
+SP_0994;Advisor;Challenge screen presentation suggestion;Info
+SP_0995;Advisor;Security challenge suggestion;Info
+SP_0996;Advisor;First golden ticket earn unlock wheel;SpecialRide
+SP_0997;Advisor;Go to water zone suggestion;Info
+SP_0998;Mr. Maybury;UNUSED - Demo intro;Others
+SP_0999;Mr. Maybury;UNUSED - Demo finished;Others
+SP_1000;Mr. Maybury;;Mission
+SP_1001;Mr. Maybury;;Mission
+SP_1002;Mr. Maybury;;Mission
+SP_1003;Mr. Maybury;;Mission
+SP_1004;Mr. Maybury;;Mission
+SP_1005;Mr. Maybury;;Mission
+SP_1006;Mr. Maybury;;Mission
+SP_1007;Mr. Maybury;;Mission
+SP_1008;Mr. Maybury;;Mission
+SP_1009;Mr. Maybury;;Mission
+SP_1010;Mr. Maybury;;Mission
+SP_1011;Mr. Maybury;;Mission
+SP_1012;Mr. Maybury;;Mission
+SP_1013;Mr. Maybury;;Mission
+SP_1014;Mr. Maybury;;Mission
+SP_1015;Mr. Maybury;;Mission
+SP_1016;Mr. Maybury;;Mission
+SP_1017;Mr. Maybury;;Mission
+SP_1018;Mr. Maybury;Intro speech - Welcome ;UI
+SP_1019;Mr. Maybury;Intro speech -  I had a dream;UI
+SP_1020;Mr. Maybury;Intro speech - Parks presentation;UI
+SP_1021;Unused;;
+SP_1022;Mr. Banks ;;Challenge
+SP_1023;Mr. Banks ;;Challenge
+SP_1024;Mr. Banks ;;Challenge
+SP_1025;Mr. Banks ;;Challenge
+SP_1026;Mr. Banks ;;Challenge
+SP_1027;Mr. Banks ;;Challenge
+SP_1028;Mr. Banks ;;Challenge
+SP_1029;Mr. Banks ;;Challenge
+SP_1030;Mr. Banks ;;Challenge
+SP_1031;Mr. Banks ;;Challenge
+SP_1032;Mr. Banks ;;Challenge
+SP_1033;Mr. Banks ;;Challenge
+SP_1034;Mr. Banks ;;Challenge
+SP_1035;Mr. Banks ;;Challenge
+SP_1036;Mr. Banks ;;Challenge
+SP_1037;Mr. Banks ;;Challenge
+SP_1038;Mr. Banks ;;Challenge
+SP_1039;Mr. Banks ;;Challenge
+SP_1040;Mr. Banks ;;Challenge
+SP_1041;Mr. Banks ;;Challenge
+SP_1042;Mr. Topp;;Challenge
+SP_1043;Mr. Topp;;Challenge
+SP_1044;Mr. Topp;;Challenge
+SP_1045;Mr. Topp;;Challenge
+SP_1046;Mr. Topp;;Challenge
+SP_1047;Mr. Topp;;Challenge
+SP_1048;Mr. Topp;;Challenge
+SP_1049;Mr. Topp;;Challenge
+SP_1050;Mr. Topp;;Challenge
+SP_1051;Mr. Topp;;Challenge
+SP_1052;Mr. Topp;;Challenge
+SP_1053;Mr. Topp;;Challenge
+SP_1054;Mr. Topp;;Challenge
+SP_1055;Mr. Topp;;Challenge
+SP_1056;Mr. Topp;;Challenge
+SP_1057;Mr. Topp;;Challenge
+SP_1058;Mr. Topp;;Challenge
+SP_1059;Mr. Topp;;Challenge
+SP_1060;Mr. Topp;;Challenge
+SP_1061;Mr. Topp;;Challenge
+SP_1062;Mr. Topp;;Challenge
+SP_1063;Mr. Topp;;Challenge
+SP_1064;Mr. Topp;;Challenge
+SP_1065;Mr. Topp;;Challenge
+SP_1066;Professor Newton;;Challenge
+SP_1067;Professor Newton;;Challenge
+SP_1068;Professor Newton;;Challenge
+SP_1069;Professor Newton;;Challenge
+SP_1070;Professor Newton;;Challenge
+SP_1071;Professor Newton;;Challenge
+SP_1072;Professor Newton;;Challenge
+SP_1073;Professor Newton;;Challenge
+SP_1074;Professor Newton;;Challenge
+SP_1075;Professor Newton;;Challenge
+SP_1076;Professor Newton;;Challenge
+SP_1077;Professor Newton;;Challenge
+SP_1078;Professor Newton;;Challenge
+SP_1079;Professor Newton;;Challenge
+SP_1080;Professor Newton;;Challenge
+SP_1081;Miss Buckle;;Challenge
+SP_1082;Miss Buckle;;Challenge
+SP_1083;Miss Buckle;;Challenge
+SP_1084;Miss Buckle;;Challenge
+SP_1085;Miss Buckle;;Challenge
+SP_1086;Miss Buckle;;Challenge
+SP_1087;Miss Buckle;;Challenge
+SP_1088;Miss Buckle;;Challenge
+SP_1089;Miss Buckle;;Challenge
+SP_1090;Miss Buckle;;Challenge
+SP_1091;Miss Buckle;;Challenge
+SP_1092;Miss Buckle;;Challenge
+SP_1093;Miss Buckle;;Challenge
+SP_1094;Miss Buckle;;Challenge
+SP_1095;Miss Buckle;;Challenge
+SP_1096;Miss Buckle;;Challenge
+SP_1097;Miss Buckle;;Challenge
+SP_1098;Miss Moody;;Challenge
+SP_1099;Miss Moody;;Challenge
+SP_1100;Miss Moody;;Challenge
+SP_1101;Miss Moody;;Challenge
+SP_1102;Miss Moody;;Challenge
+SP_1103;Miss Moody;;Challenge
+SP_1104;Miss Moody;;Challenge
+SP_1105;Miss Moody;;Challenge
+SP_1106;Miss Moody;;Challenge
+SP_1107;Miss Moody;;Challenge
+SP_1108;Miss Moody;MainMenu - Speech;UI
+SP_1109;Advisor;Mission1 Gate opened speech;Mission
+SP_1110;Advisor;WATER LAKE OBSTACLE RESEARCH FINISHED ;Mission
+SP_1111;Advisor;Visitors Mood;UI
+SP_1112;Advisor;;
+SP_1113;Advisor;;
+SP_1114;Advisor;;
+SP_1115;Advisor;;
+SP_1116;Advisor;;
+SP_1117;Advisor;;
+SP_1118;Advisor;;
+SP_1119;Advisor;;
+SP_1120;Advisor;;
+SP_1121;Advisor;;
+SP_1122;Advisor;;
+SP_1123;Advisor;;
+SP_1124;Advisor;;
+SP_1125;Advisor;;
+SP_1126;Advisor;;
+SP_1127;Advisor;;
+SP_1128;Advisor;;
+SP_1129;Advisor;;
+SP_1130;Unused;;
+SP_1131;Unused;;
+SP_1132;Advisor;;
+z_error;;;
+z_z_ouch1;;;
+z_z_Ouch2;;;
+z_z_Ouch3;;;

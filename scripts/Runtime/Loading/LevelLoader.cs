@@ -15,15 +15,15 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 {
 	private readonly GameClockModule _clockModule;
 	private readonly AnimationRuntimeModule _animationModule;
-	private readonly TerrainRuntimeModule _terrainModule;
+	private readonly ParkTerrainRuntime _terrainModule;
 	private readonly LevelCategoryInstaller _categoryInstaller;
 	private readonly LevelInteractionBinder _interactionBinder;
+	private Camera3D? _interactionCamera;
+	private Control? _interactionContextMenuParent;
+	private AnimationDebugWindow? _interactionAnimationWindow;
 
 	[Export(PropertyHint.Enum, "science,water,arabian,jungle,hallow,fantasy,space,wIntro,demo")]
 	public string LevelName { get; set; } = "science";
-
-	[Export(PropertyHint.Enum, "16,32,64")]
-	public int PixelsPerTile { get; set; } = 32;
 
 	[Export]
 	public float CompactAnimationDebugDeformationScale { get; set; } = 1.0f;
@@ -59,6 +59,9 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	private static readonly Shader WaterSurfaceShader =
 		GD.Load<Shader>( "res://shaders/terrain_water.gdshader" );
 
+	private static readonly Shader PlacementPreviewSolidShader =
+		GD.Load<Shader>( "res://shaders/placement_preview.gdshader" );
+
 	private OpenTP.BaseFileSystem _fs = null!;
 
 	// Global fonts loaded at startup
@@ -93,11 +96,20 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public ILevelAnimationService AnimationService => _animationModule;
 	public IParkTerrainRuntime TerrainRuntime => _terrainModule;
 
+	private readonly ObjectRegistry _objectCatalog = new();
+
+	/// <summary>
+	/// All game objects (rides, shops, features, …) available in the current level.
+	/// Populated at load time. Mods may call <see cref="ObjectRegistry.Register"/> to
+	/// inject additional objects before the attract UI is opened.
+	/// </summary>
+	public ObjectRegistry ObjectCatalog => _objectCatalog;
+
 	public LevelLoader()
 	{
 		_clockModule = new GameClockModule();
 		_animationModule = new AnimationRuntimeModule( this );
-		_terrainModule = new TerrainRuntimeModule( this );
+		_terrainModule = new ParkTerrainRuntime( this, TerrainShader );
 		var runtimeAttachmentInstaller = new LevelRuntimeAttachmentInstaller( this );
 		_categoryInstaller = new LevelCategoryInstaller( this, new LevelWadInstaller( this, runtimeAttachmentInstaller ) );
 		_interactionBinder = new LevelInteractionBinder();
@@ -110,6 +122,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	{
 		_animationModule.ResetForReload();
 		_compactTerrainAnimations.Clear();
+		_unknownConstructAnimations.Clear();
 		while ( GetChildCount() > 0 )
 			GetChild( 0 ).Free();
 		Load( newLevel );
@@ -118,9 +131,25 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	/// <summary>Sets the camera and context menu parent for all ObjectInteractors in the loaded level.</summary>
 	public void EnableObjectInteraction( Camera3D camera, Control? contextMenuParent = null, AnimationDebugWindow? animationWindow = null )
 	{
+		_interactionCamera = camera;
+		_interactionContextMenuParent = contextMenuParent;
+		_interactionAnimationWindow = animationWindow;
 		GD.Print( "[LevelLoader] Enabling object interactions..." );
 		int count = _interactionBinder.Bind( this, camera, contextMenuParent, animationWindow, AnimationService );
 		GD.Print( $"[LevelLoader] Found and initialized {count} object interactors" );
+	}
+
+	private void BindObjectInteractionRecursive( Node root )
+	{
+		if ( _interactionCamera == null )
+			return;
+
+		_interactionBinder.Bind(
+			root,
+			_interactionCamera,
+			_interactionContextMenuParent,
+			_interactionAnimationWindow,
+			AnimationService );
 	}
 
 	/// <summary>Returns all MeshInstance3D nodes tagged with debug metadata.</summary>
@@ -145,9 +174,11 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public void Load( string levelName )
 	{
 		_compactTerrainAnimations.Clear();
+		_unknownConstructAnimations.Clear();
 		_terrainModels.Clear();
 		_terrainBrightnessByMapCoord.Clear();
 		_terrainGlobalBrightnessFactor = 1.0f;
+		ClearPlacementTemplateCache();
 		
 		_fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		
@@ -202,6 +233,10 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		// Music will be loaded on next _Process call to avoid "parent is busy" errors
 		_animationModule.QueueMusicLoad( levelName );
 
+		// Populate the object catalog after all WADs are loaded so texture caches
+		// are already warm and ResolveCaseInsensitiveCompanionPath works correctly.
+		PopulateCatalog( levelName );
+		WarmPlacementTemplateCache();
 	}
 
 	private void ApplyThemeEngine( string levelName )

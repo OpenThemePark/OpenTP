@@ -96,4 +96,3 @@ The primary render path starts in `Main._Ready()`, initializes the virtual files
 - [Level loading](level-loading.md)
 - [Animation system](animation-system.md)
 - [Sign rendering](sign-rendering.md)
-- [Archived animation notes](../archive/animation_pipeline.md)

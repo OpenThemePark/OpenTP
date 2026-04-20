@@ -8,9 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="OpenTP.Files">
-      <HintPath>../source/OpenTWI.Files/bin/Release/net8.0/OpenTP.Files.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="../source/OpenTP.Files/OpenTP.Files.csproj" />
   </ItemGroup>
 
 </Project>

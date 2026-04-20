@@ -1,0 +1,1109 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+public sealed class ParkTerrainRuntime : IParkTerrainRuntime
+{
+	private const float PathTileLiftY = 0.08f;
+	private const byte ObjectFootprintTileValue = 0x02;
+	private const float LockedHoardingTileBrightness = 0.33f;
+	private const float UnlockedHoardingTileBrightness = 1.0f;
+
+	private readonly Node3D _sceneRoot;
+	private readonly Shader _terrainShader;
+	private readonly Dictionary<Vector2I, MeshInstance3D> _floorTilesByMapCoord = new();
+	private readonly Dictionary<Vector2I, MeshInstance3D> _pathTilesByMapCoord = new();
+	private readonly Dictionary<Vector2I, PlacedObjectInstance> _placedObjectsByAnchor = new();
+	private readonly Dictionary<Vector2I, Vector2I> _placedObjectAnchorByMapCoord = new();
+	private readonly Dictionary<Vector2I, PathTileState> _pathTileStatesByMapCoord = new();
+	private readonly HashSet<Vector2I> _lockedHoardingTiles = new();
+
+	private TileGrid? _tileGrid;
+	private Node3D? _pathTilesNode;
+	private PathTextureTable? _pathTextureTable;
+	private string _currentLevel = "";
+	private int _bbMinTx;
+	private int _bbMaxTx;
+	private int _bbMinTy;
+	private int _bbMaxTy;
+
+	private sealed record PlacedObjectInstance(
+		Node3D Root,
+		TpiObjectInfo Object,
+		Vector2I Anchor,
+		List<Vector2I> Footprint );
+
+	private readonly record struct PathTileState(
+		TerrainPathTileKind Kind,
+		TerrainPathConnectionFlags ExtraConnections );
+
+	public ParkTerrainRuntime( Node3D sceneRoot, Shader terrainShader )
+	{
+		_sceneRoot = sceneRoot;
+		_terrainShader = terrainShader;
+	}
+
+	public Node3D SceneRoot => _sceneRoot;
+
+	public void ClearLoadedTerrain( string currentLevel = "" )
+	{
+		_currentLevel = currentLevel;
+		_tileGrid = null;
+		_floorTilesByMapCoord.Clear();
+		_pathTilesByMapCoord.Clear();
+		_placedObjectsByAnchor.Clear();
+		_placedObjectAnchorByMapCoord.Clear();
+		_pathTileStatesByMapCoord.Clear();
+		_lockedHoardingTiles.Clear();
+		_pathTextureTable = null;
+
+		if ( _pathTilesNode != null && GodotObject.IsInstanceValid( _pathTilesNode ) )
+			_pathTilesNode.QueueFree();
+
+		_pathTilesNode = null;
+		_bbMinTx = 0;
+		_bbMaxTx = 0;
+		_bbMinTy = 0;
+		_bbMaxTy = 0;
+	}
+
+	public void BeginLoad( string currentLevel, TileGrid tileGrid, int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy )
+	{
+		ClearLoadedTerrain( currentLevel );
+		_tileGrid = tileGrid;
+		_bbMinTx = bbMinTx;
+		_bbMaxTx = bbMaxTx;
+		_bbMinTy = bbMinTy;
+		_bbMaxTy = bbMaxTy;
+	}
+
+	public void RegisterFloorTile( int tx, int ty, MeshInstance3D tile )
+	{
+		var coord = new Vector2I( tx, ty );
+		_floorTilesByMapCoord[coord] = tile;
+		ApplyHoardingTileVisual( coord );
+	}
+
+	public void SetLockedHoardingTiles( IEnumerable<Vector2I> coords )
+	{
+		_lockedHoardingTiles.Clear();
+		foreach ( var coord in coords )
+			_lockedHoardingTiles.Add( coord );
+
+		foreach ( var coord in _floorTilesByMapCoord.Keys )
+			ApplyHoardingTileVisual( coord );
+	}
+
+	public void InitializePathTiles( Node3D parent )
+	{
+		_pathTilesByMapCoord.Clear();
+		_pathTextureTable = PathTextureTable.Load( _currentLevel, _terrainShader );
+
+		_pathTilesNode = new Node3D { Name = "paths" };
+		parent.AddChild( _pathTilesNode );
+
+		if ( _tileGrid == null || _pathTextureTable == null )
+			return;
+
+		for ( int ty = _bbMinTy; ty <= _bbMaxTy; ty++ )
+		for ( int tx = _bbMinTx; tx <= _bbMaxTx; tx++ )
+		{
+			if ( _tileGrid.IsPath( tx, ty ) || _tileGrid.IsEntrance( tx, ty ) )
+				RefreshPathTileVisual( tx, ty );
+		}
+	}
+
+	public bool CanPlaceObject( TpiObjectInfo obj, int tileX, int tileY )
+	{
+		if ( _tileGrid == null )
+			return false;
+
+		foreach ( var coord in BuildObjectFootprint( obj, tileX, tileY ) )
+		{
+			if ( !_tileGrid.InBounds( coord.X, coord.Y ) )
+				return false;
+			if ( !IsTileOwnedForConstruction( coord ) )
+				return false;
+
+			byte value = _tileGrid.GetRaw( coord.X, coord.Y );
+			if ( value != 0x00 && value != 0x03 )
+				return false;
+		}
+
+		return true;
+	}
+
+	public bool PlaceObjectFootprint( TpiObjectInfo obj, int tileX, int tileY )
+	{
+		if ( _tileGrid == null || !CanPlaceObject( obj, tileX, tileY ) )
+			return false;
+
+		var footprint = BuildObjectFootprint( obj, tileX, tileY );
+		var dirty = new HashSet<Vector2I>();
+		foreach ( var coord in footprint )
+		{
+			if ( _tileGrid.IsPath( coord.X, coord.Y ) )
+				AddDirtyPathTileSet( dirty, coord );
+
+			_pathTileStatesByMapCoord.Remove( coord );
+			_tileGrid.SetRaw( coord.X, coord.Y, ObjectFootprintTileValue );
+		}
+
+		RefreshPathTiles( dirty );
+		return true;
+	}
+
+	public void RegisterPlacedObject( Node3D root, TpiObjectInfo obj, int tileX, int tileY )
+	{
+		var anchor = new Vector2I( tileX, tileY );
+		var footprint = BuildObjectFootprint( obj, tileX, tileY );
+		var instance = new PlacedObjectInstance( root, obj, anchor, footprint );
+		_placedObjectsByAnchor[anchor] = instance;
+		foreach ( var coord in footprint )
+			_placedObjectAnchorByMapCoord[coord] = anchor;
+	}
+
+	public int PlacePathTiles( IReadOnlyList<Vector2I> coords )
+	{
+		if ( coords.Count == 0 )
+			return 0;
+
+		var placements = new List<TerrainPathPlacement>( coords.Count );
+		foreach ( var coord in coords )
+			placements.Add( new TerrainPathPlacement( coord ) );
+
+		return PlacePathTiles( placements );
+	}
+
+	public bool CanPlacePathTiles( IReadOnlyList<Vector2I> coords )
+	{
+		if ( _tileGrid == null || coords.Count == 0 )
+			return false;
+
+		foreach ( var coord in coords )
+		{
+			if ( !_tileGrid.InBounds( coord.X, coord.Y ) )
+				return false;
+			if ( !IsTileOwnedForConstruction( coord ) )
+				return false;
+
+			byte value = _tileGrid.GetRaw( coord.X, coord.Y );
+			if ( value != 0x00 && value != 0x03 )
+				return false;
+		}
+
+		return true;
+	}
+
+	public int PlacePathTiles( IReadOnlyList<TerrainPathPlacement> placements )
+	{
+		if ( _tileGrid == null || placements.Count == 0 )
+			return 0;
+
+		int placed = 0;
+		var dirty = new HashSet<Vector2I>();
+		foreach ( var placement in placements )
+		{
+			var coord = placement.Coord;
+			if ( !IsTileOwnedForConstruction( coord ) )
+				continue;
+			bool alreadyPath = _tileGrid.IsPath( coord.X, coord.Y );
+			if ( _tileGrid.PlacePath( coord.X, coord.Y ) || alreadyPath )
+			{
+				if ( !alreadyPath )
+					placed++;
+
+				if ( placement.Kind == TerrainPathTileKind.Normal &&
+					 placement.ExtraConnections == TerrainPathConnectionFlags.None )
+				{
+					_pathTileStatesByMapCoord.Remove( coord );
+				}
+				else
+				{
+					_pathTileStatesByMapCoord[coord] = new PathTileState( placement.Kind, placement.ExtraConnections );
+				}
+
+				AddDirtyPathTileSet( dirty, coord );
+			}
+		}
+
+		RefreshPathTiles( dirty );
+		return placed;
+	}
+
+	public DestroyPlacedContentResult DestroyPlacedContentInRect( Vector2I a, Vector2I b )
+	{
+		if ( _tileGrid == null )
+			return default;
+
+		int minX = Mathf.Min( a.X, b.X );
+		int maxX = Mathf.Max( a.X, b.X );
+		int minY = Mathf.Min( a.Y, b.Y );
+		int maxY = Mathf.Max( a.Y, b.Y );
+		int pathsRemoved = 0;
+		int objectsRemoved = 0;
+		int objectTilesCleared = 0;
+		var dirty = new HashSet<Vector2I>();
+		var objectsToRemove = new HashSet<Vector2I>();
+
+		for ( int y = minY; y <= maxY; y++ )
+		for ( int x = minX; x <= maxX; x++ )
+		{
+			var coord = new Vector2I( x, y );
+			if ( _placedObjectAnchorByMapCoord.TryGetValue( coord, out var anchor ) )
+			{
+				objectsToRemove.Add( anchor );
+				continue;
+			}
+
+			if ( !_tileGrid.RemovePath( x, y ) )
+				continue;
+
+			_pathTileStatesByMapCoord.Remove( coord );
+			pathsRemoved++;
+			AddDirtyPathTileSet( dirty, coord );
+		}
+
+		foreach ( var anchor in objectsToRemove )
+		{
+			if ( !TryRemovePlacedObject( anchor, dirty, out int clearedTiles ) )
+				continue;
+
+			objectsRemoved++;
+			objectTilesCleared += clearedTiles;
+		}
+
+		RefreshPathTiles( dirty );
+		return new DestroyPlacedContentResult( pathsRemoved, objectsRemoved, objectTilesCleared );
+	}
+
+	public bool CanPurchaseLandInRect( Vector2I a, Vector2I b )
+	{
+		int minX = Mathf.Min( a.X, b.X );
+		int maxX = Mathf.Max( a.X, b.X );
+		int minY = Mathf.Min( a.Y, b.Y );
+		int maxY = Mathf.Max( a.Y, b.Y );
+
+		for ( int y = minY; y <= maxY; y++ )
+		for ( int x = minX; x <= maxX; x++ )
+		{
+			if ( _lockedHoardingTiles.Contains( new Vector2I( x, y ) ) )
+				return true;
+		}
+
+		return false;
+	}
+
+	public int PurchaseLandInRect( Vector2I a, Vector2I b )
+	{
+		int minX = Mathf.Min( a.X, b.X );
+		int maxX = Mathf.Max( a.X, b.X );
+		int minY = Mathf.Min( a.Y, b.Y );
+		int maxY = Mathf.Max( a.Y, b.Y );
+		int purchased = 0;
+
+		for ( int y = minY; y <= maxY; y++ )
+		for ( int x = minX; x <= maxX; x++ )
+		{
+			var coord = new Vector2I( x, y );
+			if ( !_lockedHoardingTiles.Remove( coord ) )
+				continue;
+
+			ApplyHoardingTileVisual( coord );
+			purchased++;
+		}
+
+		return purchased;
+	}
+
+	public bool TryProjectMouseToTerrainTileWorld( Camera3D? camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 worldCenter )
+	{
+		mapCoord = default;
+		worldCenter = default;
+
+		if ( camera == null || !TryMouseToTerrainTileLocal( camera, mousePosition, out mapCoord, out var localCenter ) )
+			return false;
+
+		if ( _floorTilesByMapCoord.TryGetValue( mapCoord, out var floorTile ) &&
+			 GodotObject.IsInstanceValid( floorTile ) &&
+			 TryGetFloorTileVisualY( floorTile, out float visualY ) )
+		{
+			localCenter.Y = visualY;
+		}
+
+		worldCenter = _sceneRoot.GlobalTransform * localCenter;
+		return true;
+	}
+
+	public bool TryGetTerrainTileWorldCenter( int tx, int ty, out Vector3 worldCenter )
+	{
+		worldCenter = default;
+		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var floorTile ) ||
+			 !GodotObject.IsInstanceValid( floorTile ) )
+		{
+			return false;
+		}
+
+		const float tileSize = TileGrid.TileWorldSize;
+		int relativeTx = tx - _bbMinTx;
+		int relativeTy = ty - _bbMinTy;
+		var localCenter = new Vector3(
+			( relativeTy + 0.5f ) * tileSize,
+			0f,
+			-( relativeTx + 0.5f ) * tileSize );
+		if ( TryGetFloorTileVisualY( floorTile, out float visualY ) )
+			localCenter.Y = visualY;
+
+		worldCenter = _sceneRoot.GlobalTransform * localCenter;
+		return true;
+	}
+
+	private void RefreshPathTiles( IEnumerable<Vector2I> dirtyCoords )
+	{
+		foreach ( var coord in dirtyCoords )
+			RefreshPathTileVisual( coord.X, coord.Y );
+	}
+
+	private bool TryRemovePlacedObject( Vector2I anchor, HashSet<Vector2I> dirty, out int clearedTiles )
+	{
+		clearedTiles = 0;
+		if ( _tileGrid == null || !_placedObjectsByAnchor.TryGetValue( anchor, out var instance ) )
+			return false;
+
+		foreach ( var coord in instance.Footprint )
+		{
+			if ( _tileGrid.InBounds( coord.X, coord.Y ) && _tileGrid.GetRaw( coord.X, coord.Y ) == ObjectFootprintTileValue )
+				_tileGrid.SetRaw( coord.X, coord.Y, 0x00 );
+
+			_placedObjectAnchorByMapCoord.Remove( coord );
+			AddDirtyPathTileSet( dirty, coord );
+			clearedTiles++;
+		}
+
+		_placedObjectsByAnchor.Remove( anchor );
+		if ( GodotObject.IsInstanceValid( instance.Root ) )
+			instance.Root.QueueFree();
+
+		return true;
+	}
+
+	private static List<Vector2I> BuildObjectFootprint( TpiObjectInfo obj, int tileX, int tileY )
+	{
+		var footprint = new List<Vector2I>();
+		foreach ( var cell in PlacementValidator.GetPlacedShapeCells( obj, tileX, tileY ) )
+			footprint.Add( new Vector2I( cell.TileX, cell.TileY ) );
+
+		return footprint;
+	}
+
+	private bool IsTileOwnedForConstruction( Vector2I coord )
+	{
+		return !_lockedHoardingTiles.Contains( coord );
+	}
+
+	private void ApplyHoardingTileVisual( Vector2I coord )
+	{
+		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var tile ) || !GodotObject.IsInstanceValid( tile ) )
+			return;
+
+		float brightness = _lockedHoardingTiles.Contains( coord )
+			? LockedHoardingTileBrightness
+			: UnlockedHoardingTileBrightness;
+		EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", brightness );
+	}
+
+	private static ShaderMaterial EnsureUniqueFloorTileMaterial( MeshInstance3D tile )
+	{
+		if ( tile.GetSurfaceOverrideMaterial( 0 ) is ShaderMaterial existing && existing.ResourceLocalToScene )
+			return existing;
+
+		var source = tile.GetSurfaceOverrideMaterial( 0 ) as ShaderMaterial;
+		var unique = source?.Duplicate() as ShaderMaterial ?? new ShaderMaterial();
+		unique.ResourceLocalToScene = true;
+		tile.SetSurfaceOverrideMaterial( 0, unique );
+		return unique;
+	}
+
+	private void RefreshPathTileVisual( int tx, int ty )
+	{
+		var coord = new Vector2I( tx, ty );
+		if ( _pathTilesNode == null || _tileGrid == null || _pathTextureTable == null )
+			return;
+
+		if ( !_tileGrid.IsPath( tx, ty ) && !_tileGrid.IsEntrance( tx, ty ) )
+		{
+			if ( _pathTilesByMapCoord.TryGetValue( coord, out var oldTile ) && GodotObject.IsInstanceValid( oldTile ) )
+				oldTile.QueueFree();
+			_pathTilesByMapCoord.Remove( coord );
+			return;
+		}
+
+		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var floorTile ) || !GodotObject.IsInstanceValid( floorTile ) )
+			return;
+
+		float visualY = TryGetFloorTileVisualY( floorTile, out float floorY ) ? floorY + PathTileLiftY : PathTileLiftY;
+		int relativeTx = tx - _bbMinTx;
+		int relativeTy = ty - _bbMinTy;
+		const float tileSize = TileGrid.TileWorldSize;
+		float x0 = relativeTy * tileSize;
+		float x1 = x0 + tileSize;
+		float z0 = -( relativeTx * tileSize );
+		float z1 = z0 - tileSize;
+		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, visualY, visualY, visualY, visualY );
+		if ( mesh == null )
+			return;
+
+		var resolvedTexture = _pathTextureTable.ResolveTexture(
+			ResolvePathVisualSelection( tx, ty, GetPathTileState( coord ) ),
+			tx,
+			ty );
+		if ( resolvedTexture.Material == null )
+			return;
+
+		if ( !_pathTilesByMapCoord.TryGetValue( coord, out var pathTile ) || !GodotObject.IsInstanceValid( pathTile ) )
+		{
+			pathTile = new MeshInstance3D
+			{
+				Name = $"path_{tx}_{ty}",
+				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+			};
+			_pathTilesNode.AddChild( pathTile );
+			_pathTilesByMapCoord[coord] = pathTile;
+		}
+
+		pathTile.Name = $"path_{tx}_{ty}_{resolvedTexture.TextureSuffix}_turn{resolvedTexture.RotationTurns}";
+		pathTile.Mesh = mesh;
+		pathTile.SetSurfaceOverrideMaterial( 0, resolvedTexture.Material );
+		pathTile.SetMeta( "dbg_path_map_x", tx );
+		pathTile.SetMeta( "dbg_path_map_y", ty );
+		pathTile.SetMeta( "dbg_path_texture_suffix", resolvedTexture.TextureSuffix );
+		pathTile.SetMeta( "dbg_path_rotation_turns", resolvedTexture.RotationTurns );
+	}
+
+	private PathVisualSelection ResolvePathVisualSelection( int tx, int ty, PathTileState pathState )
+	{
+		bool north = HasPathConnection( tx, ty, TerrainPathConnectionFlags.North, pathState.ExtraConnections );
+		bool west = HasPathConnection( tx, ty, TerrainPathConnectionFlags.West, pathState.ExtraConnections );
+		bool south = HasPathConnection( tx, ty, TerrainPathConnectionFlags.South, pathState.ExtraConnections );
+		bool east = HasPathConnection( tx, ty, TerrainPathConnectionFlags.East, pathState.ExtraConnections );
+
+		if ( pathState.Kind == TerrainPathTileKind.Queue )
+			return ResolveQueueVisualSelection( north, west, south, east, tx, ty, pathState.ExtraConnections );
+
+		bool nWest = IsPathConnectionTile( tx + 1, ty - 1 );
+		bool nEast = IsPathConnectionTile( tx - 1, ty - 1 );
+		bool sEast = IsPathConnectionTile( tx - 1, ty + 1 );
+		bool sWest = IsPathConnectionTile( tx + 1, ty + 1 );
+
+		int countEdges =
+			( north ? 1 : 0 ) +
+			( east ? 1 : 0 ) +
+			( south ? 1 : 0 ) +
+			( west ? 1 : 0 );
+
+		int countCorners =
+			( nWest ? 1 : 0 ) +
+			( nEast ? 1 : 0 ) +
+			( sEast ? 1 : 0 ) +
+			( sWest ? 1 : 0 );
+
+		if ( countEdges == 0 )
+			return new PathVisualSelection( PathTextureFamily.Isolated);
+
+		if ( countEdges == 1 )
+		{
+			if ( east ) return new PathVisualSelection( PathTextureFamily.DeadEnd, 0 );
+			if ( south ) return new PathVisualSelection( PathTextureFamily.DeadEnd, 1 );
+			if ( west ) return new PathVisualSelection( PathTextureFamily.DeadEnd, 2 );
+			return new PathVisualSelection( PathTextureFamily.DeadEnd, 3 );
+		}
+
+		if ( countEdges == 2 )
+		{
+			if ( north && south ) return new PathVisualSelection( PathTextureFamily.Straight, 1 );
+
+			if ( east && west ) return new PathVisualSelection( PathTextureFamily.Straight, 0 );
+
+			if ( east && south ) return new PathVisualSelection( PathTextureFamily.CornerRound, 0 );
+			if ( south && west ) return new PathVisualSelection( PathTextureFamily.CornerRound, 1 );
+			if ( north && east ) return new PathVisualSelection( PathTextureFamily.CornerRound, 3 );
+			return new PathVisualSelection( PathTextureFamily.CornerRound, 2 );
+		}
+
+		if ( countEdges == 3 )
+		{
+			if(countCorners == 1)
+			{
+				// if(nWest) return new PathVisualSelection( PathTextureFamily.TJunctionOneCornerL, 3 );
+				// if(nEast) return new PathVisualSelection( PathTextureFamily.TJunctionOneCornerR, 0 );
+				// if(sWest) return new PathVisualSelection( PathTextureFamily.TJunctionOneCornerL, 1 );
+				// return new PathVisualSelection( PathTextureFamily.TJunctionOneCornerR, 2 );
+			}
+			if(countCorners > 1)
+			{
+				if (!east) return new PathVisualSelection( PathTextureFamily.EdgeFilled, 1 );
+				if (!south) return new PathVisualSelection( PathTextureFamily.EdgeFilled, 2 );
+				if (!west) return new PathVisualSelection( PathTextureFamily.EdgeFilled, 3 );
+				if (!north) return new PathVisualSelection( PathTextureFamily.EdgeFilled, 0 );
+			}
+			
+			if ( !north ) return new PathVisualSelection( PathTextureFamily.TJunctionPlain, 0 );
+			if ( !east ) return new PathVisualSelection( PathTextureFamily.TJunctionPlain, 1 );
+			if ( !west ) return new PathVisualSelection( PathTextureFamily.TJunctionPlain, 3 );
+			return new PathVisualSelection( PathTextureFamily.TJunctionPlain, 2 );
+		}
+
+		if( countEdges == 4)
+		{
+			if(countCorners == 2)
+			{
+				if (nWest && sWest) return new PathVisualSelection( PathTextureFamily.TJunctionFilled, 2 );
+				if (nWest && nEast) return new PathVisualSelection( PathTextureFamily.TJunctionFilled, 3 );
+				if (nEast && sEast) return new PathVisualSelection( PathTextureFamily.TJunctionFilled, 0 );
+				return new PathVisualSelection( PathTextureFamily.TJunctionFilled, 1 );
+			}
+			if(countCorners == 3)
+			{
+				if (!nWest) return new PathVisualSelection( PathTextureFamily.Center3CFilled, 0 );
+				if (!nEast) return new PathVisualSelection( PathTextureFamily.Center3CFilled, 1 );
+				if (!sEast) return new PathVisualSelection( PathTextureFamily.Center3CFilled, 2 );
+				if (!sWest) return new PathVisualSelection( PathTextureFamily.Center3CFilled, 3 );
+			}
+			if (countCorners == 4) return new PathVisualSelection( PathTextureFamily.Center);
+
+			return new PathVisualSelection( PathTextureFamily.CrossPlain);
+		}
+
+		//fallback to dark for highdark it
+		return new PathVisualSelection( PathTextureFamily.Dark, 0 );
+	}
+
+	private PathVisualSelection ResolveQueueVisualSelection(
+		bool north,
+		bool west,
+		bool south,
+		bool east,
+		int tx,
+		int ty,
+		TerrainPathConnectionFlags extraConnections )
+	{
+		int countEdges =
+			( north ? 1 : 0 ) +
+			( east ? 1 : 0 ) +
+			( south ? 1 : 0 ) +
+			( west ? 1 : 0 );
+
+		bool hasRegularConnection =
+			( north && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.North, extraConnections ) ) ||
+			( west && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.West, extraConnections ) ) ||
+			( south && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.South, extraConnections ) ) ||
+			( east && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.East, extraConnections ) );
+
+		if ( countEdges <= 1 )
+		{
+			if ( east ) return new PathVisualSelection( PathTextureFamily.QueueStub, 0 );
+			if ( south ) return new PathVisualSelection( PathTextureFamily.QueueStub, 1 );
+			if ( west ) return new PathVisualSelection( PathTextureFamily.QueueStub, 2 );
+			if ( north ) return new PathVisualSelection( PathTextureFamily.QueueStub, 3 );
+			return new PathVisualSelection( PathTextureFamily.QueueStub, 0 );
+		}
+
+		if ( countEdges == 2 )
+		{
+			if ( north && south ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 1 );
+			if ( east && west ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 0 );
+			if ( east && south ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 0 );
+			if ( south && west ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 1 );
+			if ( north && east ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 3 );
+			return new PathVisualSelection( PathTextureFamily.QueueCorner, 2 );
+		}
+
+		if ( north && south ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 1 );
+		if ( east && west ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 0 );
+		if ( east && south ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 0 );
+		if ( south && west ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 1 );
+		if ( north && east ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 3 );
+		return new PathVisualSelection( PathTextureFamily.QueueCorner, 2 );
+	}
+
+	private bool IsPathConnectionTile( int tx, int ty )
+	{
+		return _tileGrid != null &&
+			   ( _tileGrid.IsPath( tx, ty ) || _tileGrid.IsEntrance( tx, ty ) );
+	}
+
+	private bool HasPathConnection( int tx, int ty, TerrainPathConnectionFlags direction, TerrainPathConnectionFlags extraConnections )
+	{
+		if ( ( extraConnections & direction ) != 0 )
+			return true;
+
+		var neighbor = GetNeighborCoord( tx, ty, direction );
+		return IsPathConnectionTile( neighbor.X, neighbor.Y );
+	}
+
+	private bool IsRegularPathConnection( int tx, int ty, TerrainPathConnectionFlags direction, TerrainPathConnectionFlags extraConnections )
+	{
+		if ( ( extraConnections & direction ) != 0 )
+			return false;
+
+		var neighbor = GetNeighborCoord( tx, ty, direction );
+		if ( _tileGrid == null )
+			return false;
+
+		if ( _tileGrid.IsEntrance( neighbor.X, neighbor.Y ) )
+			return true;
+		if ( !_tileGrid.IsPath( neighbor.X, neighbor.Y ) )
+			return false;
+
+		return GetPathTileState( neighbor ).Kind != TerrainPathTileKind.Queue;
+	}
+
+	private PathTileState GetPathTileState( Vector2I coord )
+	{
+		if ( _pathTileStatesByMapCoord.TryGetValue( coord, out var state ) )
+			return state;
+
+		return new PathTileState( TerrainPathTileKind.Normal, TerrainPathConnectionFlags.None );
+	}
+
+	private static Vector2I GetNeighborCoord( int tx, int ty, TerrainPathConnectionFlags direction )
+	{
+		return direction switch
+		{
+			TerrainPathConnectionFlags.North => new Vector2I( tx, ty - 1 ),
+			TerrainPathConnectionFlags.West => new Vector2I( tx + 1, ty ),
+			TerrainPathConnectionFlags.South => new Vector2I( tx, ty + 1 ),
+			TerrainPathConnectionFlags.East => new Vector2I( tx - 1, ty ),
+			_ => new Vector2I( tx, ty ),
+		};
+	}
+
+	private bool TryMouseToTerrainTileLocal( Camera3D camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 localCenter )
+	{
+		mapCoord = default;
+		localCenter = default;
+		if ( _floorTilesByMapCoord.Count == 0 )
+			return false;
+
+		var rayOrigin = camera.ProjectRayOrigin( mousePosition );
+		var rayDirection = camera.ProjectRayNormal( mousePosition ).Normalized();
+		var inverse = _sceneRoot.GlobalTransform.AffineInverse();
+		var localOrigin = inverse * rayOrigin;
+		var localTarget = inverse * ( rayOrigin + rayDirection * 1000f );
+		var localDirection = ( localTarget - localOrigin ).Normalized();
+
+		if ( Mathf.Abs( localDirection.Y ) < 0.0001f )
+			return false;
+
+		float t = -localOrigin.Y / localDirection.Y;
+		if ( t < 0f )
+			return false;
+
+		var hit = localOrigin + localDirection * t;
+		const float tileSize = TileGrid.TileWorldSize;
+		int relativeTy = Mathf.FloorToInt( hit.X / tileSize );
+		int relativeTx = Mathf.FloorToInt( -hit.Z / tileSize );
+		int tx = _bbMinTx + relativeTx;
+		int ty = _bbMinTy + relativeTy;
+
+		if ( (uint)tx >= TileGrid.Width || (uint)ty >= TileGrid.Height )
+			return false;
+
+		mapCoord = new Vector2I( tx, ty );
+		localCenter = new Vector3(
+			( relativeTy + 0.5f ) * tileSize,
+			0f,
+			-( relativeTx + 0.5f ) * tileSize );
+		return true;
+	}
+
+	private static bool TryGetFloorTileVisualY( MeshInstance3D floorTile, out float visualY )
+	{
+		visualY = 0f;
+		if ( !floorTile.HasMeta( "dbg_floor_center_y" ) )
+			return false;
+
+		var value = floorTile.GetMeta( "dbg_floor_center_y" );
+		if ( value.VariantType != Variant.Type.Float )
+			return false;
+
+		visualY = (float)value;
+		return true;
+	}
+
+	private static void AddDirtyPathTileSet( HashSet<Vector2I> dirty, Vector2I coord )
+	{
+		dirty.Add( coord );
+		dirty.Add( new Vector2I( coord.X, coord.Y - 1 ) );
+		dirty.Add( new Vector2I( coord.X + 1, coord.Y - 1 ) );
+		dirty.Add( new Vector2I( coord.X + 1, coord.Y ) );
+		dirty.Add( new Vector2I( coord.X + 1, coord.Y + 1 ) );
+		dirty.Add( new Vector2I( coord.X, coord.Y + 1 ) );
+		dirty.Add( new Vector2I( coord.X - 1, coord.Y + 1 ) );
+		dirty.Add( new Vector2I( coord.X - 1, coord.Y ) );
+		dirty.Add( new Vector2I( coord.X - 1, coord.Y - 1 ) );
+	}
+
+	private static ArrayMesh BuildFloorTileMesh( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
+	{
+		var vertices = new[]
+		{
+			new Vector3( x0, y00, z0 ),
+			new Vector3( x1, y10, z0 ),
+			new Vector3( x0, y01, z1 ),
+			new Vector3( x1, y11, z1 ),
+		};
+		var uvs = new[]
+		{
+			new Vector2( 0f, 0f ),
+			new Vector2( 1f, 0f ),
+			new Vector2( 0f, 1f ),
+			new Vector2( 1f, 1f ),
+		};
+		var indices = new[] { 0, 1, 3, 0, 3, 2 };
+
+		var arrays = new Godot.Collections.Array();
+		arrays.Resize( (int)Mesh.ArrayType.Max );
+		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+		arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+		arrays[(int)Mesh.ArrayType.Normal] = RecalculateQuadNormals( vertices, indices );
+		arrays[(int)Mesh.ArrayType.Color] = BuildWhiteVertexColors( vertices.Length );
+		arrays[(int)Mesh.ArrayType.Index] = indices;
+
+		var mesh = new ArrayMesh();
+		mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
+		return mesh;
+	}
+
+	private static Vector3[] RecalculateQuadNormals( IReadOnlyList<Vector3> vertices, IReadOnlyList<int> indices )
+	{
+		var normals = new Vector3[vertices.Count];
+		for ( int i = 0; i + 2 < indices.Count; i += 3 )
+		{
+			int ia = indices[i];
+			int ib = indices[i + 1];
+			int ic = indices[i + 2];
+			var normal = ( vertices[ib] - vertices[ia] ).Cross( vertices[ic] - vertices[ia] ).Normalized();
+			normals[ia] += normal;
+			normals[ib] += normal;
+			normals[ic] += normal;
+		}
+
+		for ( int i = 0; i < normals.Length; i++ )
+		{
+			if ( normals[i].LengthSquared() <= 0.000001f )
+				normals[i] = Vector3.Up;
+			else
+				normals[i] = normals[i].Normalized();
+		}
+
+		return normals;
+	}
+
+	private static Color[] BuildWhiteVertexColors( int count )
+	{
+		var colors = new Color[count];
+		for ( int i = 0; i < colors.Length; i++ )
+			colors[i] = Colors.White;
+		return colors;
+	}
+
+	private enum PathTextureFamily
+	{
+		Isolated,
+		DeadEnd,
+		Straight,
+		CornerRound,
+		TJunctionOneCornerL,
+		TJunctionOneCornerR,
+		TJunctionPlain,
+		TJunctionFilled,
+		EdgeFilled,
+		CrossPlain,
+		Center,
+		Center3CFilled,
+		Dark,
+		QueueStub,
+		QueuePathEnd,
+		QueueStraight,
+		QueueCorner,
+	}
+
+	private readonly record struct PathVisualSelection( PathTextureFamily Family, int RotationTurns = 0);
+	private readonly record struct ResolvedPathTexture( ShaderMaterial? Material, string TextureSuffix, int RotationTurns );
+
+	private sealed class PathTextureTable
+	{
+		private readonly string _levelName;
+		private readonly Shader _terrainShader;
+		private readonly ImageTexture?[] _textures = new ImageTexture?[22];
+		private readonly string?[] _textureNames = new string?[22];
+		private readonly ImageTexture?[] _queueTextures = new ImageTexture?[4];
+		private readonly string?[] _queueTextureNames = new string?[4];
+		private readonly Dictionary<long, ShaderMaterial> _materialCache = new();
+
+		private PathTextureTable( string levelName, Shader terrainShader )
+		{
+			_levelName = levelName;
+			_terrainShader = terrainShader;
+		}
+
+		public ResolvedPathTexture ResolveTexture( PathVisualSelection selection, int tx, int ty )
+		{
+			if ( TryResolveQueueTextureIndex( selection.Family, out int queueIndex ) )
+			{
+				if ( queueIndex < 0 || queueIndex >= _queueTextures.Length )
+					return new ResolvedPathTexture( null, "missing_queue", selection.RotationTurns );
+
+				var queueTexture = _queueTextures[queueIndex];
+				if ( queueTexture == null )
+					return new ResolvedPathTexture( null, GetTextureSuffix( _queueTextureNames, queueIndex ), selection.RotationTurns );
+
+				return new ResolvedPathTexture(
+					GetOrCreateMaterial( queueIndex + 100, queueTexture, selection.RotationTurns ),
+					GetTextureSuffix( _queueTextureNames, queueIndex ),
+					selection.RotationTurns );
+			}
+
+			int index = ResolveTextureIndex( selection.Family, tx, ty );
+			if ( index < 0 || index >= _textures.Length )
+				return new ResolvedPathTexture( null, "missing", selection.RotationTurns );
+
+			var texture = _textures[index];
+			if ( texture == null )
+				return new ResolvedPathTexture( null, GetTextureSuffix( _textureNames, index ), selection.RotationTurns );
+
+			return new ResolvedPathTexture(
+				GetOrCreateMaterial( index, texture, selection.RotationTurns ),
+				GetTextureSuffix( _textureNames, index ),
+				selection.RotationTurns );
+		}
+
+		public static PathTextureTable? Load( string levelName, Shader terrainShader )
+		{
+			if ( string.IsNullOrWhiteSpace( levelName ) )
+				return null;
+
+			string? tctPath = ResolveTctPath( levelName );
+			if ( tctPath == null )
+			{
+				GD.PrintErr( $"[LevelLoader] Missing .tct path table for level '{levelName}'" );
+				return null;
+			}
+
+			var bytes = OpenTP.Common.GlobalNamespace.FileSystem.ReadAllBytes( tctPath );
+			var text = Encoding.ASCII.GetString( bytes );
+			var entries = ParseSectionEntries( text, "PathTex" );
+			var queueEntries = ParseSectionEntries( text, "QueueTex" );
+			if ( entries.Count == 0 )
+			{
+				GD.PrintErr( $"[LevelLoader] No PathTex section found in {tctPath}" );
+				return null;
+			}
+
+			var table = new PathTextureTable( levelName, terrainShader );
+			for ( int index = 0; index < table._textures.Length; index++ )
+			{
+				if ( !entries.TryGetValue( index, out var fileName ) )
+					continue;
+
+				var texture = TryLoadPathTexture( levelName, fileName );
+				if ( texture == null )
+					continue;
+
+				table._textures[index] = texture;
+				table._textureNames[index] = fileName;
+			}
+
+			foreach ( var (index, fileName) in queueEntries )
+			{
+				if ( index < 0 || index >= table._queueTextures.Length )
+					continue;
+
+				var texture = TryLoadPathTexture( levelName, fileName );
+				if ( texture == null )
+					continue;
+
+				table._queueTextures[index] = texture;
+				table._queueTextureNames[index] = fileName;
+			}
+
+			return table;
+		}
+
+		private static string? ResolveTctPath( string levelName )
+		{
+			var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+			var capitalized = levelName.Length > 0
+				? char.ToUpperInvariant( levelName[0] ) + levelName[1..]
+				: levelName;
+			foreach ( var candidate in new[]
+			{
+				$"levels/{levelName}/terrain/{levelName}.tct",
+				$"levels/{levelName}/terrain/{capitalized}.tct",
+				$"terrain/{levelName}.tct",
+			} )
+			{
+				if ( fs.FileExists( candidate ) )
+					return candidate;
+			}
+
+			return null;
+		}
+
+		private static Dictionary<int, string> ParseSectionEntries( string text, string sectionName )
+		{
+			var result = new Dictionary<int, string>();
+			string? activeSection = null;
+			foreach ( var rawLine in text.Split( '\n' ) )
+			{
+				var line = rawLine.Trim();
+				if ( line.Length == 0 || line.StartsWith( "#" ) )
+					continue;
+
+				if ( !char.IsDigit( line[0] ) )
+				{
+					activeSection = line;
+					continue;
+				}
+
+				if ( !string.Equals( activeSection, sectionName, StringComparison.OrdinalIgnoreCase ) )
+					continue;
+
+				var parts = line.Split( '\t', StringSplitOptions.RemoveEmptyEntries );
+				if ( parts.Length < 2 )
+					parts = line.Split( ' ', StringSplitOptions.RemoveEmptyEntries );
+
+				if ( parts.Length < 2 || !int.TryParse( parts[0], out int index ) )
+					continue;
+
+				result[index] = parts[1].Trim();
+			}
+
+			return result;
+		}
+
+		private static ImageTexture? TryLoadPathTexture( string levelName, string fileName )
+		{
+			foreach ( var candidate in new[]
+			{
+				$"levels/{levelName}/terrain.wad/pathtex/{fileName}",
+				$"levels/{levelName}/terrain/pathtex/{fileName}",
+			} )
+			{
+				if ( !TpiLoader.TextureExists( candidate ) )
+					continue;
+
+				var texture = TpiLoader.LoadTexture( candidate );
+				if ( texture != null )
+					return texture;
+			}
+
+			return null;
+		}
+
+
+		private ShaderMaterial CreatePathTileMaterial( ImageTexture texture )
+		{
+			var material = new ShaderMaterial { Shader = _terrainShader };
+			material.SetShaderParameter( "Color", texture );
+			material.SetShaderParameter( "RotateTexture180", false );
+			material.SetShaderParameter( "RotateQuarterTurns", 0 );
+			material.SetShaderParameter( "HoverBrightness", 1.0f );
+			material.SetShaderParameter( "TileBrightness", 1.0f );
+			return material;
+		}
+
+		private int ResolveTextureIndex( PathTextureFamily family, int tx, int ty )
+		{
+			return family switch
+			{
+				PathTextureFamily.Isolated => 0,       // jpa_squ1
+				PathTextureFamily.DeadEnd => 1,        // jpa_end1
+				PathTextureFamily.Straight => 2,       // jpa_str1
+				PathTextureFamily.TJunctionPlain => 4, // jpa_tju1
+				PathTextureFamily.CrossPlain => 5,     // jpa_xrd1
+				PathTextureFamily.TJunctionFilled => 6,// jpa_tju2
+				PathTextureFamily.TJunctionOneCornerL => 7, // jpa_tju3
+				PathTextureFamily.CornerRound => 9,    // jpa_cnr1
+				PathTextureFamily.EdgeFilled => 10,	   // jpa_edg1
+				PathTextureFamily.Center3CFilled => 11,	   // jpa_icn1
+				PathTextureFamily.Center => 13,     // jpa_ctr1
+				PathTextureFamily.TJunctionOneCornerR => 15, // jpa_tju4
+				PathTextureFamily.Dark => 21, // dark
+				_ => 0,
+			};
+		}
+
+		private bool TryResolveQueueTextureIndex( PathTextureFamily family, out int index )
+		{
+			string? suffix = family switch
+			{
+				PathTextureFamily.QueueStub => "que4",
+				PathTextureFamily.QueuePathEnd => "que3",
+				PathTextureFamily.QueueStraight => "que1",
+				PathTextureFamily.QueueCorner => "que2",
+				_ => null,
+			};
+
+			if ( suffix == null )
+			{
+				index = -1;
+				return false;
+			}
+
+			index = FindTextureIndexBySuffix( _queueTextureNames, suffix );
+			if ( index >= 0 )
+				return true;
+
+			index = family switch
+			{
+				PathTextureFamily.QueueStub => 0,
+				PathTextureFamily.QueuePathEnd => 1,
+				PathTextureFamily.QueueStraight => 2,
+				PathTextureFamily.QueueCorner => 3,
+				_ => -1,
+			};
+			return index >= 0;
+		}
+
+		private ShaderMaterial GetOrCreateMaterial( int index, ImageTexture texture, int rotationTurns )
+		{
+			long key = ( (long)index << 32 ) | (uint)rotationTurns;
+			if ( _materialCache.TryGetValue( key, out var cached ) )
+				return cached;
+
+			var material = CreatePathTileMaterial( texture );
+			material.SetShaderParameter( "RotateTexture180", false );
+			material.SetShaderParameter( "RotateQuarterTurns", rotationTurns );
+			_materialCache[key] = material;
+			return material;
+		}
+
+		private static int FindTextureIndexBySuffix( IReadOnlyList<string?> names, string suffix )
+		{
+			for ( int index = 0; index < names.Count; index++ )
+			{
+				string? fileName = names[index];
+				if ( string.IsNullOrWhiteSpace( fileName ) )
+					continue;
+
+				string stem = System.IO.Path.GetFileNameWithoutExtension( fileName );
+				if ( stem.EndsWith( suffix, StringComparison.OrdinalIgnoreCase ) )
+					return index;
+			}
+
+			return -1;
+		}
+
+		private static string GetTextureSuffix( IReadOnlyList<string?> names, int index )
+		{
+			string? fileName = index >= 0 && index < names.Count ? names[index] : null;
+			if ( string.IsNullOrWhiteSpace( fileName ) )
+				return $"idx{index}";
+
+			return System.IO.Path.GetFileNameWithoutExtension( fileName );
+		}
+	}
+}

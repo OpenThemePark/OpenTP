@@ -26,6 +26,26 @@ public static class AnimationDebugInfo
 	public static string GetKind( Node node )
 		=> node.HasMeta( "dbg_anim_kind" ) ? node.GetMeta( "dbg_anim_kind" ).AsString() : "?";
 
+	public static string GetKindLabel( Node node )
+	{
+		string kind = GetKind( node );
+		if ( string.Equals( kind, "construct-fallback", System.StringComparison.OrdinalIgnoreCase ) )
+			return "Construct";
+		if ( string.Equals( kind, "texture-swap", System.StringComparison.OrdinalIgnoreCase ) )
+			return "Texture Swap";
+		if ( string.Equals( kind, "compact", System.StringComparison.OrdinalIgnoreCase ) )
+		{
+			string stem = System.IO.Path.GetFileNameWithoutExtension( GetDisplayName( node ) ) ?? string.Empty;
+			if ( stem.EndsWith( "c", System.StringComparison.OrdinalIgnoreCase ) )
+				return "Construct";
+			if ( stem.EndsWith( "m", System.StringComparison.OrdinalIgnoreCase ) )
+				return "Idle";
+			return "Compact";
+		}
+
+		return kind;
+	}
+
 	public static int GetFrames( Node node )
 		=> node.HasMeta( "dbg_anim_frames" ) ? (int)node.GetMeta( "dbg_anim_frames" ) : -1;
 
@@ -66,6 +86,15 @@ public static class AnimationDebugInfo
 	public static bool IsSeekable( Node node )
 		=> !string.Equals( GetKind( node ), "texture-swap", System.StringComparison.OrdinalIgnoreCase )
 			&& string.Equals( GetStatus( node ), "bound", System.StringComparison.OrdinalIgnoreCase );
+
+	public static string BuildListLabel( Node node, bool isPlaying )
+	{
+		string marker = isPlaying ? "> " : "  ";
+		string name = GetDisplayName( node );
+		string kind = GetKindLabel( node );
+		string status = GetStatus( node );
+		return $"{marker}{name}  [{kind}]  [{status}]";
+	}
 
 	private static void CollectAnimationNodes( Node root, List<Node> output )
 	{

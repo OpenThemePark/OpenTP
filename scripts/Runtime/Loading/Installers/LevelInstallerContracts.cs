@@ -19,10 +19,13 @@ internal interface ILevelLoadInstallerHost
 		string label,
 		bool baseOnly = false,
 		bool rseControlled = false,
+		bool autoPlayCompactAnimations = false,
 		bool firstOnly = false,
 		bool texAnimEnabled = false,
 		HashSet<string>? wadTexNames = null,
 		string[]? supplementalMeshNames = null,
+		bool skipRideTemplateMeshes = false,
+		string? runtimeWadStem = null,
 		bool catalogMode = false,
 		string[]? explicitMeshList = null );
 	string ResolveCaseInsensitiveCompanionPath( string vfsDirectory, string fileName );

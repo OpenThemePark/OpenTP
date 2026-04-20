@@ -9,19 +9,16 @@ using System.Text;
 /// Tabs:
 ///   Level    — switch levels without restarting; shows texture-cache priority and level SAM data.
 ///   SAM      — browse all object SAM files for the current level by category, in load order.
-///   Inspector — click any 3-D object to see its model name, textures, and SAM properties.
+///   Advisor  — preview the global advisor asset set and inspect compact companion animations.
 ///
 /// Attach to any Node.  Call Init() from Main after TpiLoader and LevelLoader are ready.
 /// </summary>
 public partial class DebugMenu : CanvasLayer
 {
-	private static readonly Color EntityBoundsColor = new( 0.35f, 0.85f, 1.0f, 0.9f );
-
 	private LevelLoader _loader  = null!;
 	private Camera3D    _camera  = null!;
 	private Control     _panel   = null!;
 	private TabContainer _tabs   = null!;
-	private MeshInstance3D? _entityBoundsMeshInstance;
 	private Label? _cameraPositionLabel;
 
 	// Level tab widgets
@@ -36,9 +33,6 @@ public partial class DebugMenu : CanvasLayer
 	private ItemList?     _samList;
 	private RichTextLabel? _samDetail;
 
-	// Inspector tab
-	private RichTextLabel? _inspectorLabel;
-	private VBoxContainer? _animContainer;
 	private RichTextLabel? _audioStatusLabel;
 	private ItemList? _audioTrackList;
 	private Button? _audioPlayButton;
@@ -69,9 +63,7 @@ public partial class DebugMenu : CanvasLayer
 		_camera = camera;
 		Layer   = 200;
 		BuildUI();
-		EnsureEntityBoundsOverlay();
 		_panel.Visible = false;
-		UpdateEntityBoundsVisibility();
 	}
 
 	// ── Input ─────────────────────────────────────────────────────────────────
@@ -84,7 +76,6 @@ public partial class DebugMenu : CanvasLayer
 			_panel.Visible = !_panel.Visible;
 			if ( _panel.Visible )
 				RefreshAll();
-			UpdateEntityBoundsVisibility();
 			GetViewport().SetInputAsHandled();
 			return;
 		}
@@ -97,6 +88,7 @@ public partial class DebugMenu : CanvasLayer
 		{
 			UpdateCameraPositionLabel();
 			RefreshAudioTab();
+			UpdateAdvisorTabRuntime( delta );
 		}
 	}
 
@@ -158,7 +150,7 @@ public partial class DebugMenu : CanvasLayer
 
 		BuildLevelTab();
 		BuildSamTab();
-		BuildInspectorTab();
+		BuildAdvisorTab();
 		BuildAudioTab();
 	}
 
@@ -424,59 +416,6 @@ public partial class DebugMenu : CanvasLayer
 		_samDetail.Text = FormatSamObject( filtered[listIndex] );
 	}
 
-	// ── Inspector tab ─────────────────────────────────────────────────────────
-
-	private ItemList?      _inspectorList;
-	private Control?       _inspectorListView;
-	private Control?       _inspectorDetailView;
-
-	private void BuildInspectorTab()
-	{
-		var tab = new VBoxContainer { Name = "Inspector" };
-		_tabs.AddChild( tab );
-
-		// ── Top: list (fixed height) ──────────────────────────────────────────
-		_inspectorListView = new VBoxContainer { Name = "ListView" };
-
-		var listHint = new Label { Text = "Select an object:" };
-		listHint.AddThemeColorOverride( "font_color", new Color( 0.6f, 0.6f, 0.6f ) );
-		((VBoxContainer)_inspectorListView).AddChild( listHint );
-
-		_inspectorList = new ItemList();
-		_inspectorList.CustomMinimumSize = new Vector2( 0, 180 );
-		_inspectorList.AddThemeFontSizeOverride( "font_size", 11 );
-		_inspectorList.ItemSelected += idx => OnInspectorListSelect( (int)idx );
-		((VBoxContainer)_inspectorListView).AddChild( _inspectorList );
-
-		tab.AddChild( _inspectorListView );
-
-		tab.AddChild( new HSeparator() );
-
-		// ── Bottom: detail (expands to fill) ─────────────────────────────────
-		_inspectorDetailView = new VBoxContainer { Name = "DetailView" };
-		((VBoxContainer)_inspectorDetailView).SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-
-		var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-		scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
-
-		var inner = new VBoxContainer();
-		inner.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		scroll.AddChild( inner );
-
-		_inspectorLabel = new RichTextLabel { BbcodeEnabled = true, FitContent = true };
-		_inspectorLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		_inspectorLabel.AddThemeFontSizeOverride( "normal_font_size", 11 );
-		_inspectorLabel.Text = "[color=#555555](select an object from the list above)[/color]";
-		inner.AddChild( _inspectorLabel );
-
-		_animContainer = new VBoxContainer { Name = "AnimContainer" };
-		_animContainer.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		inner.AddChild( _animContainer );
-
-		((VBoxContainer)_inspectorDetailView).AddChild( scroll );
-		tab.AddChild( _inspectorDetailView );
-	}
-
 	private void BuildAudioTab()
 	{
 		var tab = new VBoxContainer { Name = "Audio" };
@@ -542,10 +481,6 @@ public partial class DebugMenu : CanvasLayer
 		};
 		controls.AddChild( _audioNextButton );
 
-		var refreshButton = new Button { Text = "Refresh" };
-		refreshButton.Pressed += RefreshAudioTab;
-		controls.AddChild( refreshButton );
-
 		_audioTrackList = new ItemList
 		{
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
@@ -563,219 +498,6 @@ public partial class DebugMenu : CanvasLayer
 		tab.AddChild( _audioTrackList );
 	}
 
-	private void RefreshInspectorList()
-	{
-		if ( _inspectorList == null ) return;
-		_inspectorList.Clear();
-		_inspectorPickables.Clear();
-
-		var instances = _loader.GetAllPickableInstances();
-
-		// Determine group for each instance by walking ancestors for dbg_sam_category
-		static string GetGroup( MeshInstance3D mi )
-		{
-			Node? n = mi.GetParent();
-			while ( n != null )
-			{
-				if ( n.HasMeta( "dbg_sam_category" ) )
-					return (string)n.GetMeta( "dbg_sam_category" );
-				n = n.GetParent();
-			}
-			return "terrain";
-		}
-
-		// Sort: group first (predefined order), then name
-		string[] groupOrder = { "obstacle", "feature", "ride", "shop", "facility", "sideshow", "upgrade", "terrain" };
-		int GroupRank( string g )
-		{
-			int i = System.Array.IndexOf( groupOrder, g );
-			return i < 0 ? groupOrder.Length : i;
-		}
-
-		var sorted = instances
-			.Select( mi => (mi, group: GetGroup( mi ),
-				name: System.IO.Path.GetFileNameWithoutExtension(
-					mi.HasMeta( "dbg_model" ) ? (string)mi.GetMeta( "dbg_model" ) : mi.Name )) )
-			.OrderBy( t => GroupRank( t.group ) )
-			.ThenBy( t => t.group )
-			.ThenBy( t => t.name )
-			.ToList();
-
-		string? lastGroup = null;
-		foreach ( var (mi, group, name) in sorted )
-		{
-			if ( group != lastGroup )
-			{
-				// Group header — non-selectable
-				_inspectorList.AddItem( $"── {group.ToUpperInvariant()} ──" );
-				int headerIdx = _inspectorList.ItemCount - 1;
-				_inspectorList.SetItemDisabled( headerIdx, true );
-				_inspectorList.SetItemCustomFgColor( headerIdx, new Color( 0.55f, 0.85f, 1.0f ) );
-				_inspectorPickables.Add( null );
-				lastGroup = group;
-			}
-
-			_inspectorList.AddItem( $"  {name}" );
-			_inspectorPickables.Add( mi );
-		}
-	}
-
-	// Parallel list: null entries correspond to group-header rows (not selectable)
-	private List<MeshInstance3D?> _inspectorPickables = new();
-
-	private void OnInspectorListSelect( int idx )
-	{
-		if ( idx < 0 || idx >= _inspectorPickables.Count ) return;
-		var mi = _inspectorPickables[idx];
-		if ( mi == null ) return; // header row
-
-		// Move camera to the world-space AABB centre of the mesh
-		if ( _camera is ParkCamera pc )
-			pc.FocusOn( mi.GlobalTransform * mi.GetAabb().GetCenter() );
-
-		if ( _inspectorDetailView != null ) _inspectorDetailView.Visible = true;
-		ShowInspector( mi );
-	}
-
-	private void ShowInspector( Node3D node )
-	{
-		if ( _inspectorLabel == null ) return;
-
-		var sb = new StringBuilder();
-
-		string model    = node.HasMeta( "dbg_model" )    ? (string)node.GetMeta( "dbg_model" )    : node.Name;
-		string textures = node.HasMeta( "dbg_textures" ) ? (string)node.GetMeta( "dbg_textures" ) : "—";
-
-		sb.AppendLine( $"[color=#ffdd88][b]{System.IO.Path.GetFileName( model )}[/b][/color]" );
-		sb.AppendLine( $"[color=#555555]{model}[/color]" );
-		// Use world-space AABB centre — more meaningful than the node pivot (often at origin).
-		var mi3d = node as MeshInstance3D;
-		var worldCenter = mi3d != null
-			? mi3d.GlobalTransform * mi3d.GetAabb().GetCenter()
-			: node.GlobalPosition;
-		sb.AppendLine( $"WorldPos: ({worldCenter.X:F1}, {worldCenter.Y:F1}, {worldCenter.Z:F1})" );
-		sb.AppendLine();
-		sb.AppendLine( "[color=#aaaaff][b]Textures[/b][/color]" );
-		foreach ( var t in textures.Split( ", ", System.StringSplitOptions.RemoveEmptyEntries ) )
-			sb.AppendLine( $"  {t}" );
-
-		// Walk ancestors to find SAM metadata (set on the WAD container node).
-		Node? ancestor = node.GetParent();
-		while ( ancestor != null && !ancestor.HasMeta( "dbg_sam_name" ) )
-			ancestor = ancestor.GetParent();
-
-		if ( ancestor != null && ancestor.HasMeta( "dbg_sam_name" ) )
-		{
-			string samName     = (string)ancestor.GetMeta( "dbg_sam_name" );
-			string samCategory = (string)ancestor.GetMeta( "dbg_sam_category" );
-			int    samId       = (int)   ancestor.GetMeta( "dbg_sam_id" );
-
-			sb.AppendLine();
-			sb.AppendLine( "[color=#aaaaff][b]SAM[/b][/color]" );
-			sb.AppendLine( $"  Id={samId}  Name={samName}  Category={samCategory}" );
-
-			var full = _allSamObjects.FirstOrDefault(
-				o => string.Equals( o.Name, samName, System.StringComparison.OrdinalIgnoreCase )
-				  && string.Equals( o.Category, samCategory, System.StringComparison.OrdinalIgnoreCase ) );
-			if ( full != null )
-				sb.Append( FormatSamObject( full ) );
-		}
-		else
-		{
-			sb.AppendLine();
-			sb.AppendLine( "[color=#555555](no SAM data — terrain / floor mesh)[/color]" );
-		}
-
-		_inspectorLabel.Text = sb.ToString();
-		BuildAnimButtons( node );
-	}
-
-	// ── Animation buttons ─────────────────────────────────────────────────────
-
-	private void BuildAnimButtons( Node node )
-	{
-		if ( _animContainer == null ) return;
-
-		foreach ( var child in _animContainer.GetChildren() )
-			child.QueueFree();
-
-		var animNodes = AnimationDebugInfo.GetAnimationNodes( node );
-
-		if ( animNodes.Count == 0 ) return;
-
-		var header = new RichTextLabel { BbcodeEnabled = true, FitContent = true };
-		header.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		header.AddThemeFontSizeOverride( "normal_font_size", 11 );
-		header.Text = $"\n[color=#ffaa44][b]Animations — {animNodes.Count}[/b][/color]";
-		_animContainer.AddChild( header );
-
-		foreach ( var an in animNodes )
-		{
-			string file    = (string)an.GetMeta( "dbg_anim_file" );
-			string kind    = AnimationDebugInfo.GetKind( an );
-			int    frames  = AnimationDebugInfo.GetFrames( an );
-			int    frameMs = AnimationDebugInfo.GetFrameDurationMs( an );
-			string status  = AnimationDebugInfo.GetStatus( an );
-			string error   = AnimationDebugInfo.GetError( an );
-			string baseRef = AnimationDebugInfo.GetBaseReference( an );
-
-			var row = new HBoxContainer();
-			row.AddThemeConstantOverride( "separation", 6 );
-
-			bool canToggle = _loader.CanControlAnimation( an );
-			bool playing  = canToggle && _loader.IsAnimationPlaying( an );
-			var captured  = an;
-			var captNode  = node;  // for rebuild
-
-			var toggleBtn = new Button
-			{
-				Text              = playing ? "■" : "▶",
-				CustomMinimumSize = new Vector2( 28, 0 ),
-				TooltipText       = canToggle
-					? ( playing ? "Stop" : $"Play {System.IO.Path.GetFileName( file )}" )
-					: string.IsNullOrWhiteSpace( error ) ? $"Animation status: {status}" : error,
-				Disabled          = !canToggle,
-			};
-			toggleBtn.Pressed += () =>
-			{
-				if ( _loader.IsAnimationPlaying( captured ) )
-					_loader.StopAnimation( captured );
-				else
-					_loader.PlayAnimation( captured );
-				BuildAnimButtons( captNode );
-			};
-			row.AddChild( toggleBtn );
-
-			int    cycleMs = frames > 0 && frameMs > 0 ? frames * frameMs : -1;
-			string dur     = cycleMs > 0 ? $"{cycleMs}ms" : "?ms";
-			string lbl     = $"[b]{System.IO.Path.GetFileName( file )}[/b]  " +
-			                 $"[color={GetAnimationStatusColor( status )}]{status}[/color]  " +
-			                 $"[color=#888888]{kind}  {frames}f  {dur}[/color]";
-			if ( !string.IsNullOrWhiteSpace( baseRef ) )
-				lbl += $"  [color=#77aadd]-> {baseRef}[/color]";
-			if ( !string.IsNullOrWhiteSpace( error ) )
-				lbl += $"\n[color=#cc8866]{error}[/color]";
-
-			var rtl = new RichTextLabel { BbcodeEnabled = true, FitContent = true };
-			rtl.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-			rtl.AddThemeFontSizeOverride( "normal_font_size", 11 );
-			rtl.Text = lbl;
-			row.AddChild( rtl );
-
-			_animContainer.AddChild( row );
-		}
-	}
-
-	private static string GetAnimationStatusColor( string status ) => status switch
-	{
-		"bound" => "#88cc66",
-		"disabled" => "#ccaa55",
-		"skipped-existing" => "#ffaa55",
-		"bind-failed" => "#ff7777",
-		"unresolved" => "#ff6666",
-		_ => "#aaaaaa",
-	};
-
 	// ── Shared SAM formatter ──────────────────────────────────────────────────
 
 	private static string FormatSamObject( TpiObjectInfo obj )
@@ -789,8 +511,9 @@ public partial class DebugMenu : CanvasLayer
 		TblR( sb, "EngineMapOffset",   $"({obj.EngineMapOffsetX}, {obj.EngineMapOffsetY})" );
 		TblR( sb, "Footprint",         $"{obj.FootprintWidth} × {obj.FootprintHeight}" );
 		TblR( sb, "OverwritePriority", $"{obj.OverwritePriority}" );
-		TblR( sb, "WhichUIType",       $"{obj.WhichUiType}" );
+		TblR( sb, "WhichUIType",       $"{obj.WhichUiType} ({obj.WhichUiTypeLabel})" );
 		TblR( sb, "RideTypeStringIdx", $"{obj.RideTypeStringIndex}" );
+		TblR( sb, "PreviewAnimType",   obj.PreviewAnimTypeDisplay );
 		TblR( sb, "PreviewAnimNum",    $"{obj.PreviewAnimNum}" );
 		TblR( sb, "DurationUnit",      $"{obj.DurationUnit}" );
 		TblEnd( sb );
@@ -970,6 +693,16 @@ public partial class DebugMenu : CanvasLayer
 	private static string B( bool v )
 		=> v ? "[color=#77dd77]✓[/color]" : "[color=#555555]—[/color]";
 
+	private static string GetAnimationStatusColor( string status ) => status switch
+	{
+		"bound" => "#88cc66",
+		"disabled" => "#ccaa55",
+		"skipped-existing" => "#ffaa55",
+		"bind-failed" => "#ff7777",
+		"unresolved" => "#ff6666",
+		_ => "#aaaaaa",
+	};
+
 	// ── Refresh after level load / switch ─────────────────────────────────────
 
 	private void RefreshAll()
@@ -991,13 +724,8 @@ public partial class DebugMenu : CanvasLayer
 
 		RefreshSamList();
 		RefreshLevelSam();
-		RefreshInspectorList();
+		RefreshAdvisorTab();
 		RefreshAudioTab();
-
-		// Return to list view on level change
-		if ( _inspectorListView != null )   _inspectorListView.Visible   = true;
-		if ( _inspectorDetailView != null ) _inspectorDetailView.Visible = false;
-		RebuildEntityBoundsOverlay();
 	}
 
 	private void RefreshAudioTab()
@@ -1070,40 +798,6 @@ public partial class DebugMenu : CanvasLayer
 		return null;
 	}
 
-	private void EnsureEntityBoundsOverlay()
-	{
-		if ( _entityBoundsMeshInstance != null && GodotObject.IsInstanceValid( _entityBoundsMeshInstance ) )
-			return;
-
-		var immediate = new ImmediateMesh();
-		_entityBoundsMeshInstance = new MeshInstance3D
-		{
-			Name = "DebugEntityBounds",
-			Mesh = immediate,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-			Visible = false,
-		};
-
-		var material = new StandardMaterial3D
-		{
-			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-			AlbedoColor = EntityBoundsColor,
-			Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-			NoDepthTest = true,
-			VertexColorUseAsAlbedo = true,
-		};
-		_entityBoundsMeshInstance.MaterialOverride = material;
-		_loader.AddChild( _entityBoundsMeshInstance );
-	}
-
-	private void UpdateEntityBoundsVisibility()
-	{
-		if ( _entityBoundsMeshInstance == null || !GodotObject.IsInstanceValid( _entityBoundsMeshInstance ) )
-			return;
-
-		_entityBoundsMeshInstance.Visible = _panel.Visible;
-	}
-
 	private void UpdateCameraPositionLabel()
 	{
 		if ( _cameraPositionLabel == null || _camera == null )
@@ -1113,127 +807,4 @@ public partial class DebugMenu : CanvasLayer
 		_cameraPositionLabel.Text = $"Cam: {p.X:F1}, {p.Y:F1}, {p.Z:F1}";
 	}
 
-	private void RebuildEntityBoundsOverlay()
-	{
-		EnsureEntityBoundsOverlay();
-		if ( _entityBoundsMeshInstance?.Mesh is not ImmediateMesh immediate )
-			return;
-
-		immediate.ClearSurfaces();
-		immediate.SurfaceBegin( Mesh.PrimitiveType.Lines );
-
-		foreach ( var entity in EnumerateDebugEntityNodes() )
-		{
-			if ( !TryGetWorldBounds( entity, out var min, out var max ) )
-				continue;
-
-			AddBoundsLines( immediate, min, max );
-		}
-
-		immediate.SurfaceEnd();
-	}
-
-	private IEnumerable<Node3D> EnumerateDebugEntityNodes()
-	{
-		string[] groups = { "obstacles", "features", "rides", "shops", "hoardings" };
-		foreach ( var groupName in groups )
-		{
-			var groupRoot = _loader.GetNodeOrNull<Node3D>( groupName );
-			if ( groupRoot == null )
-				continue;
-
-			foreach ( var child in groupRoot.GetChildren() )
-			{
-				if ( child is Node3D entity )
-					yield return entity;
-			}
-		}
-	}
-
-	private static bool TryGetWorldBounds( Node3D root, out Vector3 min, out Vector3 max )
-	{
-		min = new Vector3( float.MaxValue, float.MaxValue, float.MaxValue );
-		max = new Vector3( float.MinValue, float.MinValue, float.MinValue );
-		bool found = false;
-
-		foreach ( var mesh in EnumerateMeshInstances( root ) )
-		{
-			if ( mesh.Mesh == null )
-				continue;
-
-			var aabb = mesh.GetAabb();
-			var localMin = aabb.Position;
-			var localMax = aabb.Position + aabb.Size;
-			var corners = new Vector3[]
-			{
-				new( localMin.X, localMin.Y, localMin.Z ),
-				new( localMax.X, localMin.Y, localMin.Z ),
-				new( localMin.X, localMax.Y, localMin.Z ),
-				new( localMax.X, localMax.Y, localMin.Z ),
-				new( localMin.X, localMin.Y, localMax.Z ),
-				new( localMax.X, localMin.Y, localMax.Z ),
-				new( localMin.X, localMax.Y, localMax.Z ),
-				new( localMax.X, localMax.Y, localMax.Z ),
-			};
-
-			foreach ( var corner in corners )
-			{
-				var world = mesh.GlobalTransform * corner;
-				min.X = Mathf.Min( min.X, world.X );
-				min.Y = Mathf.Min( min.Y, world.Y );
-				min.Z = Mathf.Min( min.Z, world.Z );
-				max.X = Mathf.Max( max.X, world.X );
-				max.Y = Mathf.Max( max.Y, world.Y );
-				max.Z = Mathf.Max( max.Z, world.Z );
-				found = true;
-			}
-		}
-
-		return found;
-	}
-
-	private static IEnumerable<MeshInstance3D> EnumerateMeshInstances( Node node )
-	{
-		foreach ( var child in node.GetChildren() )
-		{
-			if ( child is MeshInstance3D mesh )
-				yield return mesh;
-
-			foreach ( var nested in EnumerateMeshInstances( child ) )
-				yield return nested;
-		}
-	}
-
-	private static void AddBoundsLines( ImmediateMesh mesh, Vector3 min, Vector3 max )
-	{
-		var c000 = new Vector3( min.X, min.Y, min.Z );
-		var c100 = new Vector3( max.X, min.Y, min.Z );
-		var c010 = new Vector3( min.X, max.Y, min.Z );
-		var c110 = new Vector3( max.X, max.Y, min.Z );
-		var c001 = new Vector3( min.X, min.Y, max.Z );
-		var c101 = new Vector3( max.X, min.Y, max.Z );
-		var c011 = new Vector3( min.X, max.Y, max.Z );
-		var c111 = new Vector3( max.X, max.Y, max.Z );
-
-		AddLine( mesh, c000, c100 );
-		AddLine( mesh, c100, c110 );
-		AddLine( mesh, c110, c010 );
-		AddLine( mesh, c010, c000 );
-		AddLine( mesh, c001, c101 );
-		AddLine( mesh, c101, c111 );
-		AddLine( mesh, c111, c011 );
-		AddLine( mesh, c011, c001 );
-		AddLine( mesh, c000, c001 );
-		AddLine( mesh, c100, c101 );
-		AddLine( mesh, c110, c111 );
-		AddLine( mesh, c010, c011 );
-	}
-
-	private static void AddLine( ImmediateMesh mesh, Vector3 a, Vector3 b )
-	{
-		mesh.SurfaceSetColor( EntityBoundsColor );
-		mesh.SurfaceAddVertex( a );
-		mesh.SurfaceSetColor( EntityBoundsColor );
-		mesh.SurfaceAddVertex( b );
-	}
 }

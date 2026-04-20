@@ -23,7 +23,8 @@ public partial class ParkCamera : Camera3D
 	[Export] public float ArrowZoomStep     { get; set; } = 1.0f;
 	[Export] public float RotateSpeedDeg    { get; set; } = 90f;  // deg/s while Q/E held
 	[Export] public float EdgeZonePx        { get; set; } = 20f;  // pixels from screen edge
-	[Export] public float EdgeScrollSpeed   { get; set; } = 0.25f; // fraction of WASD speed
+	[Export] public float EdgeScrollSpeed   { get; set; } = 0.45f; // base fraction of WASD speed
+	[Export] public float EdgeScrollMaxBoost { get; set; } = 2.4f; // extra multiplier near the border
 
 	// ── Park cam constants ────────────────────────────────────────────────────
 
@@ -286,14 +287,29 @@ public partial class ParkCamera : Camera3D
 		if ( mousePos.X < 0 || mousePos.Y < 0 ||
 			 mousePos.X > viewSize.X || mousePos.Y > viewSize.Y ) return;
 
+		if ( EdgeZonePx <= 0f )
+			return;
+
+		float leftStrength = EdgeStrength( mousePos.X );
+		float rightStrength = EdgeStrength( viewSize.X - mousePos.X );
+		float topStrength = EdgeStrength( mousePos.Y );
+		float bottomStrength = EdgeStrength( viewSize.Y - mousePos.Y );
+
 		if ( mousePos.X < EdgeZonePx )
-			_target -= right * speed;
+			_target -= right * speed * leftStrength;
 		if ( mousePos.X > viewSize.X - EdgeZonePx )
-			_target += right * speed;
+			_target += right * speed * rightStrength;
 		if ( mousePos.Y < EdgeZonePx )
-			_target += fwd * speed;
+			_target += fwd * speed * topStrength;
 		if ( mousePos.Y > viewSize.Y - EdgeZonePx )
-			_target -= fwd * speed;
+			_target -= fwd * speed * bottomStrength;
+	}
+
+	private float EdgeStrength( float distanceToEdge )
+	{
+		float proximity = Mathf.Clamp( 1f - ( distanceToEdge / EdgeZonePx ), 0f, 1f );
+		float eased = proximity * proximity;
+		return 1f + eased * EdgeScrollMaxBoost;
 	}
 
 	private void ApplyParkTransform()

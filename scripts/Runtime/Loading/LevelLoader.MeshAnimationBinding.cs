@@ -11,25 +11,47 @@ public partial class LevelLoader
 
 	private static bool IsScrollingTexture( string name ) => ScrollingTextures.Contains( name );
 
-	private static string? TryGetCompactAnimationBaseStem( string stem )
+	private static bool TryGetCompactAnimationMarker( string stem, out int markerIndex, out char marker )
 	{
+		markerIndex = -1;
+		marker = '\0';
 		if ( stem.Length == 0 )
-			return null;
+			return false;
 
 		int index = stem.Length - 1;
 		while ( index >= 0 && char.IsDigit( stem[index] ) )
 			index--;
 
-		if ( index <= 0 || char.ToLowerInvariant( stem[index] ) != 'm' )
+		if ( index <= 0 )
+			return false;
+
+		char suffix = char.ToLowerInvariant( stem[index] );
+		if ( suffix != 'm' && suffix != 'c' && suffix != 'x' )
+			return false;
+
+		markerIndex = index;
+		marker = suffix;
+		return true;
+	}
+
+	private static string? TryGetCompactAnimationBaseStem( string stem )
+	{
+		if ( !TryGetCompactAnimationMarker( stem, out int markerIndex, out _ ) )
 			return null;
 
-		return stem[..index];
+		return stem[..markerIndex];
 	}
 
 	private static bool IsIdleCompactAnimationFile( string fileName )
 	{
 		var stem = System.IO.Path.GetFileNameWithoutExtension( fileName );
-		return TryGetCompactAnimationBaseStem( stem ) != null;
+		return TryGetCompactAnimationMarker( stem, out _, out char marker ) && marker == 'm';
+	}
+
+	private static bool IsConstructCompactAnimationFile( string fileName )
+	{
+		var stem = System.IO.Path.GetFileNameWithoutExtension( fileName );
+		return TryGetCompactAnimationMarker( stem, out _, out char marker ) && marker == 'c';
 	}
 
 	/// <summary>

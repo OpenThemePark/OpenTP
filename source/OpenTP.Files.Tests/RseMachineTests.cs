@@ -1,0 +1,192 @@
+namespace OpenTP.Files.Tests;
+
+public sealed class RseMachineTests
+{
+	[Fact]
+	public void Machine_honors_endslice_across_ticks()
+	{
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.COPY ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Literal( 5 ),
+					RseTestData.Opcode( RseOpcode.ENDSLICE ),
+					RseTestData.Opcode( RseOpcode.ADD ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				],
+				variableCount: 1,
+				strings: [ "Slice Script", "VAR_COUNTER" ] ) );
+
+		machine.Advance( 0, 64 );
+		Assert.Equal( 5, machine.GetVar( 0 ) );
+		Assert.True( machine.IsRunning );
+		Assert.True( machine.SliceBlocked );
+
+		machine.Advance( 0, 64 );
+		Assert.Equal( 6, machine.GetVar( 0 ) );
+		Assert.False( machine.IsRunning );
+	}
+
+	[Fact]
+	public void Machine_handles_branch_loops()
+	{
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.COPY ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Literal( 0 ),
+					RseTestData.Opcode( RseOpcode.ADD ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Opcode( RseOpcode.CMP ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Literal( 3 ),
+					RseTestData.Opcode( RseOpcode.BRANCH_NZ ),
+					RseTestData.Address( 3 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				],
+				variableCount: 1,
+				strings: [ "Loop Script", "VAR_COUNTER" ] ) );
+
+		machine.Advance( 0, 64 );
+
+		Assert.Equal( 3, machine.GetVar( 0 ) );
+		Assert.False( machine.IsRunning );
+	}
+
+	[Fact]
+	public void Machine_supports_three_operand_arithmetic()
+	{
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.COPY ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Literal( 10 ),
+					RseTestData.Opcode( RseOpcode.COPY ),
+					RseTestData.Variable( 1 ),
+					RseTestData.Literal( 3 ),
+					RseTestData.Opcode( RseOpcode.SUB ),
+					RseTestData.Variable( 2 ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Variable( 1 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				],
+				variableCount: 3,
+				strings: [ "Arithmetic Script", "VAR_A", "VAR_B", "VAR_RESULT" ] ) );
+
+		machine.Advance( 0, 64 );
+
+		Assert.Equal( 7, machine.GetVar( 2 ) );
+	}
+
+	[Fact]
+	public void Machine_tracks_waits_against_elapsed_time()
+	{
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.WAIT ),
+					RseTestData.Literal( 50 ),
+					RseTestData.Opcode( RseOpcode.GETTIME ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Opcode( RseOpcode.WAITABS ),
+					RseTestData.Literal( 120 ),
+					RseTestData.Opcode( RseOpcode.GETTIME ),
+					RseTestData.Variable( 1 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				],
+				variableCount: 2,
+				strings: [ "Timing Script", "VAR_T0", "VAR_T1" ] ) );
+
+		machine.Advance( 0, 64 );
+		Assert.Equal( 0, machine.GetVar( 0 ) );
+		Assert.True( machine.IsRunning );
+
+		machine.Advance( 0.05, 64 );
+		Assert.Equal( 50, machine.GetVar( 0 ) );
+		Assert.True( machine.IsRunning );
+
+		machine.Advance( 0.05, 64 );
+		Assert.Equal( 0, machine.GetVar( 1 ) );
+		Assert.True( machine.IsRunning );
+
+		machine.Advance( 0.02, 64 );
+		Assert.Equal( 120, machine.GetVar( 1 ) );
+		Assert.False( machine.IsRunning );
+	}
+
+	[Fact]
+	public void Machine_dispatches_animation_and_event_ops_to_host()
+	{
+		var host = new FakeRseRuntimeHost { IsAnimationBusy = true };
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.TRIGWAITANIM ),
+					RseTestData.Literal( 5 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Literal( 0 ),
+					RseTestData.Opcode( RseOpcode.EVENT ),
+					RseTestData.Literal( 2 ),
+					RseTestData.Literal( 7 ),
+					RseTestData.Literal( 99 ),
+					RseTestData.Opcode( RseOpcode.FLUSHANIM ),
+					RseTestData.Literal( 5 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				] ),
+			host );
+
+		machine.Advance( 0, 64 );
+
+		Assert.Single( host.TriggerCalls );
+		Assert.True( machine.IsWaitingForAnimation );
+		Assert.Empty( host.EventCalls );
+
+		host.IsAnimationBusy = false;
+		machine.Advance( 0, 64 );
+
+		Assert.Single( host.EventCalls );
+		Assert.Single( host.FlushCalls );
+		Assert.False( machine.IsRunning );
+		Assert.Equal( ( 5, 1, 0, -1 ), host.TriggerCalls[0] );
+		Assert.Equal( ( 2, 7, 99, false ), host.EventCalls[0] );
+	}
+
+	private sealed class FakeRseRuntimeHost : IRseRuntimeHost
+	{
+		public List<(int animationId, int channel)> FlushCalls { get; } = [];
+
+		public bool IsAnimationBusy { get; set; }
+
+		public List<(int animationId, int section, int channel)> LoopCalls { get; } = [];
+
+		public List<(int eventType, int param, int value, bool isExtended)> EventCalls { get; } = [];
+
+		public List<(int animationId, int segment, int direction, int channel)> TriggerCalls { get; } = [];
+
+		public void EmitEvent( int eventType, int param, int value, bool isExtended )
+		{
+			EventCalls.Add( ( eventType, param, value, isExtended ) );
+		}
+
+		public void FlushAnimation( int animationId, int channel )
+		{
+			FlushCalls.Add( ( animationId, channel ) );
+		}
+
+		public void LoopAnimation( int animationId, int section, int channel )
+		{
+			LoopCalls.Add( ( animationId, section, channel ) );
+		}
+
+		public void TriggerAnimation( int animationId, int segment, int direction, int channel )
+		{
+			TriggerCalls.Add( ( animationId, segment, direction, channel ) );
+		}
+	}
+}

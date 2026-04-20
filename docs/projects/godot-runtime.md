@@ -40,7 +40,7 @@ related:
 
 ## Dependencies
 
-- `source/OpenTWI.Files/OpenTP.Files.csproj`
+- `source/OpenTP.Files/OpenTP.Files.csproj`
 - original game data under `OGData/Data` or `OPENTPI_DATA`
 
 ## Build / Test

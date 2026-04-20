@@ -14,6 +14,7 @@ public partial class AnimationDebugWindow : Window
 	private Button? _stopSelectedButton;
 	private Button? _playAllButton;
 	private Button? _stopAllButton;
+	private Button? _triggerObstacleButton;
 	private HSlider? _seekSlider;
 	private Label? _seekLabel;
 	private bool _updatingSeekSlider;
@@ -116,9 +117,23 @@ public partial class AnimationDebugWindow : Window
 		};
 		toolbar.AddChild( _stopAllButton );
 
+		_triggerObstacleButton = new Button { Text = "Trigger Obstacle" };
+		_triggerObstacleButton.Pressed += TriggerObstacleFromWindow;
+		toolbar.AddChild( _triggerObstacleButton );
+
 		var refreshButton = new Button { Text = "Refresh" };
 		refreshButton.Pressed += () => RefreshAnimations( selectFirst: false );
 		toolbar.AddChild( refreshButton );
+
+		var toolbarSpacer = new Control
+		{
+			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+		};
+		toolbar.AddChild( toolbarSpacer );
+
+		var closeButton = new Button { Text = "Close" };
+		closeButton.Pressed += Hide;
+		toolbar.AddChild( closeButton );
 
 		var body = new HBoxContainer();
 		body.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -224,6 +239,7 @@ public partial class AnimationDebugWindow : Window
 
 	private void RefreshAnimations( bool selectFirst )
 	{
+		Node? previouslySelected = GetSelectedAnimationNode();
 		_animationNodes.Clear();
 		_animationList?.Clear();
 
@@ -246,21 +262,35 @@ public partial class AnimationDebugWindow : Window
 		if ( _summaryLabel != null )
 		{
 			bool anyPlaying = _animations.AreAnyAnimationsPlayingUnder( _targetNode );
-			_summaryLabel.Text = $"{_animationNodes.Count} animation node(s) found  |  any playing: {( anyPlaying ? "yes" : "no" )}";
+			int playingCount = _animationNodes.Count( anim => _animations.CanControlAnimation( anim ) && _animations.IsAnimationPlaying( anim ) );
+			_summaryLabel.Text = $"{_animationNodes.Count} animation node(s) found  |  playing: {playingCount}";
 		}
 
 		if ( _animationList != null )
 		{
 			foreach ( var anim in _animationNodes )
 			{
-				var name = AnimationDebugInfo.GetDisplayName( anim );
-				var status = AnimationDebugInfo.GetStatus( anim );
-				_animationList.AddItem( $"{name}  [{status}]" );
+				bool isPlaying = _animations.CanControlAnimation( anim ) && _animations.IsAnimationPlaying( anim );
+				_animationList.AddItem( AnimationDebugInfo.BuildListLabel( anim, isPlaying ) );
 			}
 
 			if ( _animationNodes.Count > 0 )
 			{
-				int selectedIndex = selectFirst ? 0 : _animationList.GetSelectedItems().Length > 0 ? _animationList.GetSelectedItems()[0] : 0;
+				int selectedIndex = 0;
+				if ( !selectFirst && previouslySelected != null )
+				{
+					int preservedIndex = _animationNodes.IndexOf( previouslySelected );
+					if ( preservedIndex >= 0 )
+						selectedIndex = preservedIndex;
+				}
+
+				if ( selectFirst )
+				{
+					int playingIndex = _animationNodes.FindIndex( anim => _animations.CanControlAnimation( anim ) && _animations.IsAnimationPlaying( anim ) );
+					if ( playingIndex >= 0 )
+						selectedIndex = playingIndex;
+				}
+
 				selectedIndex = Mathf.Clamp( selectedIndex, 0, _animationNodes.Count - 1 );
 				_animationList.Select( selectedIndex );
 			}
@@ -287,9 +317,30 @@ public partial class AnimationDebugWindow : Window
 		UpdateSelectionDetails();
 	}
 
+	private void TriggerObstacleFromWindow()
+	{
+		if ( _targetNode == null || !GodotObject.IsInstanceValid( _targetNode ) )
+			return;
+
+		var controller = _targetNode.GetNodeOrNull<ObstacleController>( "ObstacleController" );
+		if ( controller != null )
+		{
+			controller.Reset();
+			controller.ParkOpen = false;
+			controller.ParkOpen = true;
+		}
+		else
+		{
+			_animations.TriggerObstacleAnimation( _targetNode );
+		}
+
+		UpdateSelectionDetails();
+	}
+
 	private void UpdateSelectionDetails()
 	{
 		var selected = GetSelectedAnimationNode();
+		RefreshAnimationListState( selected );
 		UpdateActionState( selected );
 
 		if ( _detailLabel == null )
@@ -304,7 +355,7 @@ public partial class AnimationDebugWindow : Window
 		}
 
 		string file = selected.GetMeta( "dbg_anim_file" ).AsString();
-		string kind = AnimationDebugInfo.GetKind( selected );
+		string kind = AnimationDebugInfo.GetKindLabel( selected );
 		string status = AnimationDebugInfo.GetStatus( selected );
 		int frames = AnimationDebugInfo.GetFrames( selected );
 		int frameMs = AnimationDebugInfo.GetFrameDurationMs( selected );
@@ -346,14 +397,32 @@ public partial class AnimationDebugWindow : Window
 		UpdateSeekState( selected, currentFrame, frames );
 	}
 
+	private void RefreshAnimationListState( Node? selected )
+	{
+		if ( _animationList == null )
+			return;
+
+		for ( int i = 0; i < _animationNodes.Count; i++ )
+		{
+			var anim = _animationNodes[i];
+			bool isPlaying = _animations.CanControlAnimation( anim ) && _animations.IsAnimationPlaying( anim );
+			_animationList.SetItemText( i, AnimationDebugInfo.BuildListLabel( anim, isPlaying ) );
+			if ( anim == selected )
+				_animationList.Select( i );
+		}
+	}
+
 	private void UpdateActionState( Node? selected )
 	{
 		bool hasTarget = _targetNode != null && GodotObject.IsInstanceValid( _targetNode );
 		bool hasAnimations = hasTarget && _animations.HasAnimationsUnder( _targetNode! );
+		bool canTriggerObstacle = IsObstacleTarget( _targetNode );
 		if ( _playAllButton != null )
 			_playAllButton.Disabled = !hasAnimations;
 		if ( _stopAllButton != null )
 			_stopAllButton.Disabled = !hasAnimations;
+		if ( _triggerObstacleButton != null )
+			_triggerObstacleButton.Disabled = !canTriggerObstacle;
 
 		bool canControl = selected != null && _animations.CanControlAnimation( selected );
 		if ( _playSelectedButton != null )
@@ -410,4 +479,9 @@ public partial class AnimationDebugWindow : Window
 		"unresolved" => "#ff6666",
 		_ => "#aaaaaa",
 	};
+
+	private static bool IsObstacleTarget( Node? node )
+		=> node != null
+		&& node.HasMeta( "dbg_is_obstacle" )
+		&& (bool)node.GetMeta( "dbg_is_obstacle" );
 }

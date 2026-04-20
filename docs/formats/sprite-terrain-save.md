@@ -4,10 +4,10 @@ summary: Consolidated status page for sprite, terrain, tile-map, font, and save-
 kind: format
 status: partial
 audience: both
-last_verified: 2026-04-09
+last_verified: 2026-04-19
 source_paths:
-  - source/OpenTWI.Files/Formats/Sprite
-  - source/OpenTWI.Files/Formats/Save/TpwsSaveFile.cs
+  - source/OpenTP.Files/Formats/Sprite
+  - source/OpenTP.Files/Formats/Save/TpwsSaveFile.cs
   - scripts/Runtime/Data/TileGrid.cs
 related:
   - ../reference/supported-formats.md
@@ -29,6 +29,8 @@ This page groups formats that are supported or partially understood, but are not
 ## Encoding / Binary Layout
 
 - `TPC` and `FPC` are palette-based sprite frame containers.
+  Current working interpretation: `TPC` is the third-person body sprite sheet and `FPC` is the first-person / companion costume-accessory sheet used alongside it.
+  Current decode understanding: frame payloads are row-packed and use a Bullfrog run-length variant where literal runs use `count = n` and repeat runs use `count = 256 - n`.
 - `ESP` is partially parsed sprite/animation data.
 - `TPWS`, `TPWI`, and `LAYS` are save-state containers handled by a maintained structured parser.
 - `GMS` is a smaller global/profile save container that appears to track slot/meta state rather than a full park snapshot.
@@ -38,7 +40,8 @@ This page groups formats that are supported or partially understood, but are not
 
 ## Loader / Viewer Support
 
-- `TPC`, `FPC`, and `ESP` have parser coverage but limited or no active FileTools/runtime integration.
+- `TPC` and `FPC` now have working parser coverage plus active runtime decoding/composition and FileTools sprite-sheet preview support.
+- `ESP` still has only partial parser coverage and limited runtime integration.
 - `TPWS` family files have maintained parser support and FileTools preview support.
 - `GMS` is only partially understood but now has a read-only structured `FileTools` inspection preview.
 - `base.map` is an active runtime input and also has FileTools preview support.
@@ -46,7 +49,7 @@ This page groups formats that are supported or partially understood, but are not
 
 ## Current Knowledge
 
-- Save parsing is stronger than sprite/terrain parity.
+- Save parsing is stronger than sprite/terrain parity, but sprite decode fidelity is now materially better than earlier placeholder assumptions.
 - `TPWS` currently looks like a large runtime park snapshot with compressed object/state data, not just a tiny path overlay.
 - `GMS` currently looks like a compact profile/index format with scenario names, known markers, and a large fixed-width record table near the front.
 - `base.map` is actively used by the runtime for floor and bounds logic.
@@ -63,7 +66,7 @@ This page groups formats that are supported or partially understood, but are not
 
 ## Missing
 
-- Dedicated FileTools viewers for `TPC`, `FPC`, and `ESP`.
+- Deeper `ESP` animation semantics and stronger runtime binding for sprite animation playback.
 - Full `LND` terrain decode.
 - `BF4` parser and runtime font integration.
 
@@ -86,4 +89,3 @@ This page groups formats that are supported or partially understood, but are not
 
 - [Supported formats](../reference/supported-formats.md)
 - [Reverse engineering](../concepts/reverse-engineering.md)
-- [Archived mixed format notes](../archive/file_formats_reference.md)

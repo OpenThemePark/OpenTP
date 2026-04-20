@@ -48,6 +48,7 @@ public class TpiLevelInfo
 
 	// ── Advisor costumes ──────────────────────────────────────────────────────
 	public TpiAdvisorCostume[] AdvisorCostumes { get; set; } = System.Array.Empty<TpiAdvisorCostume>();
+	public TpiHoardingClick[] HoardingClicks { get; set; } = System.Array.Empty<TpiHoardingClick>();
 
 	// ── Challenges available in this level ───────────────────────────────────
 	public int[] ChallengeTypes { get; set; } = System.Array.Empty<int>();
@@ -93,6 +94,12 @@ public class TpiAdvisorCostume
 {
 	public int AddOns { get; set; }
 	public int SubOffs { get; set; }
+}
+
+public class TpiHoardingClick
+{
+	public int X { get; set; }
+	public int Y { get; set; }
 }
 
 public class TpiLoanInfo

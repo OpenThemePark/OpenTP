@@ -7,7 +7,14 @@ obj
 *.import
 OGData/
 idata/
-OpenTPI.rep
+project.prp
+user/
+versioned/
+OpenTP.lock*
+OpenTPI.lock*
 *.log
 *.tmp
 *.bak
+docs-site/node_modules/
+docs-site/dist/
+docs-site/.astro/

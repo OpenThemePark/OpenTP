@@ -85,7 +85,36 @@ public partial class LevelLoader
 		public double SeekRebuildElapsedMs { get; set; }
 	}
 
+	private sealed class UnknownConstructAnimationState
+	{
+		public required string AnimationFileName { get; init; }
+		public required MeshInstance3D Instance { get; init; }
+		public required ArrayMesh Mesh { get; init; }
+		public required SurfaceAnimationBuffer[] Surfaces { get; init; }
+		public required OpenTP.ModelFile.Mesh[] SourceMeshes { get; init; }
+		public required System.Numerics.Matrix4x4[] LocalMeshTransforms { get; init; }
+		public required bool[] InheritParentBasis { get; init; }
+		public required int[] MeshParentIndices { get; init; }
+		public required int[] AnimatedMeshIndices { get; init; }
+		public required Dictionary<int, System.Numerics.Vector3[]> RawPositionKeyframesByMeshIndex { get; init; }
+		public required Dictionary<int, int[]> BuildStepTicksByMeshIndex { get; init; }
+		public required Dictionary<int, (int StartTimeMs, int EndTimeMs)> TimingByMeshIndex { get; init; }
+		public required int TotalTimingTicks { get; init; }
+		public required int FrameDurationMs { get; init; }
+		public required int FrameCount { get; init; }
+		public required float RiseDistance { get; init; }
+		public required Node MetadataNode { get; init; }
+		public double ElapsedMs { get; set; }
+		public int CurrentFrame { get; set; }
+		public bool IsPlaying { get; set; }
+		public bool HasCompleted { get; set; }
+		public bool ShouldLoop { get; set; }
+		public float LastSeekFraction { get; set; } = -1f;
+		public int DebugAdvanceLogCount { get; set; }
+	}
+
 	private readonly List<CompactTerrainAnimationState> _compactTerrainAnimations = new();
+	private readonly List<UnknownConstructAnimationState> _unknownConstructAnimations = new();
 	private readonly List<SpawnedModelInfo> _terrainModels = new();
 	private readonly Dictionary<Vector2I, float> _terrainBrightnessByMapCoord = new();
 	private float _terrainGlobalBrightnessFactor = 1.0f;
@@ -124,11 +153,6 @@ public partial class LevelLoader
 			} );
 		}
 
-		if ( droppedTracks > 0 )
-			GD.Print( $"[LevelLoader] {fileName}: dropped {droppedTracks} transform track(s) with no matching base mesh" );
-		if ( remappedTracks > 0 )
-			GD.Print( $"[LevelLoader] {fileName}: remapped {remappedTracks} transform track(s) onto verified fallback meshes" );
-
 		if ( validTracks.Count == 0 )
 			return null;
 
@@ -143,15 +167,14 @@ public partial class LevelLoader
 		int meshCount,
 		int[] meshParentIndices )
 	{
-		// Primary: trackIndex (direct sequential mesh index in the base model).
-		if ( track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount )
-			return track.TargetMeshIndex;
-
-		// Fallback: the raw value from +0x14 in the track header, preserved for older/simpler
-		// companion files where it happens to be a valid in-range mesh index.
 		int fallbackMeshIndex = track.FallbackTargetMeshIndex;
 		if ( fallbackMeshIndex >= 0 && fallbackMeshIndex < meshCount )
 			return fallbackMeshIndex;
+
+		// Some companions only expose a sequential track id; keep using that when the raw
+		// header target is packed/out-of-range (for example multi-part bridge obstacles).
+		if ( track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount )
+			return track.TargetMeshIndex;
 
 		return -1;
 	}

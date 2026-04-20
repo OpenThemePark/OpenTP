@@ -210,6 +210,18 @@ public partial class LevelLoader
 		anim.MetadataNode.SetMeta( "dbg_anim_current_frame", anim.CurrentFrame );
 	}
 
+	private void SeekUnknownConstructAnimation( UnknownConstructAnimationState anim, float fraction )
+	{
+		fraction = System.Math.Clamp( fraction, 0f, 1f );
+		if ( System.Math.Abs( fraction - anim.LastSeekFraction ) < 0.0001f )
+			return;
+
+		anim.LastSeekFraction = fraction;
+		RebuildUnknownConstructAnimatedMesh( anim, fraction );
+		anim.CurrentFrame = System.Math.Min( (int)( fraction * anim.FrameCount ), System.Math.Max( 0, anim.FrameCount - 1 ) );
+		anim.MetadataNode.SetMeta( "dbg_anim_current_frame", anim.CurrentFrame );
+	}
+
 	private void RebuildAnimatedTerrainMesh( CompactTerrainAnimationState anim, float weight )
 	{
 		anim.Mesh.ClearSurfaces();

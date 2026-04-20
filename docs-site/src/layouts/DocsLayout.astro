@@ -1,0 +1,103 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { buildNav, docHref } from '../lib/docs';
+import '../styles/global.css';
+
+type DocEntry = CollectionEntry<'docs'>;
+
+interface Props {
+  current: DocEntry;
+  entries: DocEntry[];
+  headings?: { depth: number; slug: string; text: string }[];
+}
+
+const { current, entries, headings = [] } = Astro.props;
+const nav = buildNav(entries);
+const pageTitle = `${current.data.title} | OpenTP Docs`;
+const lastVerified = current.data.last_verified.toISOString().slice(0, 10);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={current.data.summary} />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="/">OpenTP Docs</a>
+        <p class="sidebar-summary">Generated from the canonical markdown under <code>docs/</code>.</p>
+        {nav.map((group) => (
+          <section class="nav-group">
+            <h2>{group.label}</h2>
+            <ul>
+              {group.entries.map((entry) => (
+                <li>
+                  <a href={docHref(entry)} aria-current={entry.id === current.id ? 'page' : undefined}>
+                    {entry.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </aside>
+
+      <main class="content">
+        <header class="hero">
+          <p class="eyebrow">{current.data.kind} · {current.data.status}</p>
+          <h1>{current.data.title}</h1>
+          <p class="summary">{current.data.summary}</p>
+          <div class="meta-grid">
+            <div>
+              <span class="meta-label">Audience</span>
+              <span>{current.data.audience}</span>
+            </div>
+            <div>
+              <span class="meta-label">Last Verified</span>
+              <span>{lastVerified}</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="doc-body">
+          <article class="article">
+            <slot />
+          </article>
+
+          <aside class="rail">
+            {headings.length > 0 && (
+              <section class="rail-card">
+                <h2>On This Page</h2>
+                <ul>
+                  {headings
+                    .filter((heading) => heading.depth === 2)
+                    .map((heading) => (
+                      <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+                    ))}
+                </ul>
+              </section>
+            )}
+
+            <section class="rail-card">
+              <h2>Source Paths</h2>
+              <ul>
+                {current.data.source_paths.map((item) => <li><code>{item}</code></li>)}
+              </ul>
+            </section>
+
+            <section class="rail-card">
+              <h2>Related</h2>
+              <ul>
+                {current.data.related.map((item) => <li><code>{item}</code></li>)}
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

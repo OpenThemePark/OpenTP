@@ -7,8 +7,8 @@ audience: both
 last_verified: 2026-04-14
 source_paths:
   - scripts/Runtime
-  - source/OpenTWI.Files
-  - source/OpenTWI.FileTools
+  - source/OpenTP.Files
+  - source/OpenTP.FileTools
   - docs
 related:
   - ../index.md
@@ -24,7 +24,7 @@ Use this roster when work is easier to parallelize into narrow, stable responsib
 
 - `Loader Architect` owns level-loading structure, `LevelLoader` decomposition, and the boundary between one-shot level assembly and long-lived runtime systems.
 - `Animation Agent` owns compact animation playback, HMP/RSE integration, animation debug tooling, and any logic that should stay outside `LevelLoader` after load completes.
-- `Parser Agent` owns `source/OpenTWI.Files`, format decoding, and parser-to-runtime contract checks.
+- `Parser Agent` owns `source/OpenTP.Files`, format decoding, and parser-to-runtime contract checks.
 - `Runtime Systems Agent` owns post-load systems such as time, terrain interaction, gameplay modules, and other runtime services that should not live inside the loader.
 - `Docs Steward` keeps canonical docs in sync, especially `docs/concepts/`, `docs/projects/`, `docs/reference/supported-formats.md`, and the summary pages.
 - `Validation Agent` runs focused builds, smoke tests, and regression checks after structural refactors.

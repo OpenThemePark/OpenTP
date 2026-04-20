@@ -1,100 +1,218 @@
 using Godot;
 
 /// <summary>
-/// ESC → pause/resume.  Only Resume and Quit are wired; others are greyed out.
+/// P toggles a lightweight pause overlay; ESC opens the full pause menu.
 /// </summary>
 public partial class PauseMenu : CanvasLayer
 {
-	private Control _root = null!;
+	private Control _quickPauseRoot = null!;
+	private Control _menuRoot = null!;
 
 	public override void _Ready()
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		Layer       = 100;
 
-		// Root control — toggled visible/hidden
-		_root = new Control();
-		_root.SetAnchorsPreset( Control.LayoutPreset.FullRect );
-		_root.Visible = false;
-		AddChild( _root );
+		_quickPauseRoot = BuildQuickPauseOverlay();
+		_menuRoot = BuildPauseMenu();
+		AddChild( _quickPauseRoot );
+		AddChild( _menuRoot );
+	}
 
-		// Semi-transparent dark overlay
+	// Loaded once; null if the font file is not yet extracted.
+	private static FontFile? _biglaFont;
+
+	private static FontFile? LoadBiglaFont()
+	{
+		if ( _biglaFont != null )
+			return _biglaFont;
+		const string path = "res://extracted/fonts/BIGLA___.TTF";
+		_biglaFont = ResourceLoader.Exists( path ) ? ResourceLoader.Load<FontFile>( path ) : null;
+		return _biglaFont;
+	}
+
+	private static Control BuildOverlayRoot( float alpha )
+	{
+		var root = new Control();
+		root.SetAnchorsPreset( Control.LayoutPreset.FullRect );
+		root.Visible = false;
+
 		var overlay = new ColorRect();
-		overlay.Color = new Color( 0f, 0f, 0f, 0.55f );
+		overlay.Color = new Color( 0f, 0f, 0f, alpha );
 		overlay.SetAnchorsPreset( Control.LayoutPreset.FullRect );
-		_root.AddChild( overlay );
+		root.AddChild( overlay );
 
-		// Centred column
+		return root;
+	}
+
+	private Control BuildQuickPauseOverlay()
+	{
+		var root = BuildOverlayRoot( 0.38f );
+
 		var center = new CenterContainer();
 		center.SetAnchorsPreset( Control.LayoutPreset.FullRect );
-		_root.AddChild( center );
+		root.AddChild( center );
+
+		var vbox = new VBoxContainer();
+		vbox.AddThemeConstantOverride( "separation", 10 );
+		vbox.Alignment = BoxContainer.AlignmentMode.Center;
+		center.AddChild( vbox );
+
+		var title = new Label
+		{
+			Text = "- PAUSE -",
+			HorizontalAlignment = HorizontalAlignment.Center,
+		};
+
+		var titleFont = LoadBiglaFont();
+		if ( titleFont != null )
+			title.AddThemeFontOverride( "font", titleFont );
+		title.AddThemeFontSizeOverride( "font_size", 56 );
+		title.AddThemeColorOverride( "font_color", Colors.Yellow );
+		vbox.AddChild( title );
+
+		var hint = new Label
+		{
+			Text = "press \"P\" to continue",
+			HorizontalAlignment = HorizontalAlignment.Center,
+		};
+		hint.AddThemeFontSizeOverride( "font_size", 24 );
+		hint.AddThemeColorOverride( "font_color", new Color( 1f, 0.93f, 0.45f, 0.96f ) );
+		vbox.AddChild( hint );
+
+		return root;
+	}
+
+	private Control BuildPauseMenu()
+	{
+		var root = BuildOverlayRoot( 0.55f );
+
+		var center = new CenterContainer();
+		center.SetAnchorsPreset( Control.LayoutPreset.FullRect );
+		root.AddChild( center );
 
 		var vbox = new VBoxContainer();
 		vbox.AddThemeConstantOverride( "separation", 14 );
 		vbox.Alignment = BoxContainer.AlignmentMode.Center;
 		center.AddChild( vbox );
 
-		AddItem( vbox, "Resume",  () => SetPaused( false ) );
-		AddItem( vbox, "Save",    null );
-		AddItem( vbox, "Load",    null );
-		AddItem( vbox, "Options", null );
-		AddItem( vbox, "Quit",    () => GetTree().Quit() );
+		AddMenuItem( vbox, "Load", null );
+		AddMenuItem( vbox, "Save", null );
+		AddMenuItem( vbox, "Retry", null );
+		AddMenuItem( vbox, "Publish park", null );
+		AddMenuItem( vbox, "Options", null );
+		AddMenuItem( vbox, "Resume", () => SetPaused( false ) );
+		AddMenuItem( vbox, "Back to Menu", null );
+		AddMenuItem( vbox, "Quit", () => GetTree().Quit() );
+
+		return root;
 	}
 
-	private void AddItem( VBoxContainer parent, string label, System.Action? action )
+	private void AddMenuItem( VBoxContainer parent, string label, System.Action? action )
 	{
-		var btn = new Button();
-		btn.Text               = label;
-		btn.CustomMinimumSize  = new Vector2( 280, 54 );
-		btn.Flat               = true;
-		btn.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+		var button = new Button();
+		button.Text = label;
+		button.CustomMinimumSize = new Vector2( 280, 54 );
+		button.Flat = true;
+		button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
 
-		btn.AddThemeFontSizeOverride( "font_size", 30 );
+		var font = LoadBiglaFont();
+		if ( font != null )
+			button.AddThemeFontOverride( "font", font );
+		button.AddThemeFontSizeOverride( "font_size", 72 );
 
-		// Transparent normal / subtle hover highlight
 		var transparent = new StyleBoxFlat { BgColor = new Color( 0, 0, 0, 0 ) };
-		var hover        = new StyleBoxFlat
+		var hover = new StyleBoxFlat
 		{
-			BgColor                   = new Color( 1, 1, 1, 0.07f ),
-			CornerRadiusTopLeft       = 6,
-			CornerRadiusTopRight      = 6,
-			CornerRadiusBottomLeft    = 6,
-			CornerRadiusBottomRight   = 6,
+			BgColor = new Color( 1, 1, 1, 0.07f ),
+			CornerRadiusTopLeft = 6,
+			CornerRadiusTopRight = 6,
+			CornerRadiusBottomLeft = 6,
+			CornerRadiusBottomRight = 6,
 		};
-		btn.AddThemeStyleboxOverride( "normal",  transparent );
-		btn.AddThemeStyleboxOverride( "hover",   hover );
-		btn.AddThemeStyleboxOverride( "pressed", hover );
-		btn.AddThemeStyleboxOverride( "focus",   transparent );
+		button.AddThemeStyleboxOverride( "normal", transparent );
+		button.AddThemeStyleboxOverride( "hover", hover );
+		button.AddThemeStyleboxOverride( "pressed", hover );
+		button.AddThemeStyleboxOverride( "focus", transparent );
 
-		btn.AddThemeColorOverride( "font_color",         new Color( 1,    1,    1    ) );
-		btn.AddThemeColorOverride( "font_hover_color",   new Color( 1,    0.85f, 0.3f ) );
-		btn.AddThemeColorOverride( "font_pressed_color", new Color( 0.9f, 0.7f, 0.2f ) );
+		var brandColor = new Color( "#10bfbb" );
+		button.AddThemeColorOverride( "font_color", brandColor );
+		button.AddThemeColorOverride( "font_hover_color", Colors.White );
+		button.AddThemeColorOverride( "font_pressed_color", Colors.White );
+
 		if ( action != null )
 		{
-			btn.Pressed += action.Invoke;
+			button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.MenuText );
+			button.Pressed += action.Invoke;
 		}
 		else
 		{
-			btn.Disabled = true;
-			btn.MouseDefaultCursorShape = Control.CursorShape.Arrow;
-			btn.AddThemeColorOverride( "font_color", new Color( 1f, 1f, 1f, 0.35f ) );
+			button.Disabled = true;
+			button.MouseDefaultCursorShape = Control.CursorShape.Arrow;
+			button.AddThemeColorOverride( "font_color", brandColor * new Color( 1, 1, 1, 0.35f ) );
 		}
-		parent.AddChild( btn );
+
+		parent.AddChild( button );
 	}
 
 	public override void _UnhandledInput( InputEvent e )
 	{
-		if ( e is InputEventKey key && key.Pressed && !key.Echo
-		     && key.Keycode == Key.Escape )
+		if ( e is not InputEventKey key || !key.Pressed || key.Echo )
+			return;
+
+		if ( key.Keycode == Key.P )
 		{
-			SetPaused( !GetTree().Paused );
+			if ( GetTree().Paused )
+				SetPaused( false );
+			else
+				ShowQuickPause();
+
 			GetViewport().SetInputAsHandled();
+			return;
 		}
+
+		if ( key.Keycode != Key.Escape )
+			return;
+
+		if ( GetTree().Paused )
+		{
+			if ( _quickPauseRoot.Visible )
+				ShowPauseMenu();
+			else
+				SetPaused( false );
+
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if ( UiWindowStack.TryCloseTop() )
+		{
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		ShowPauseMenu();
+		GetViewport().SetInputAsHandled();
+	}
+
+	private void ShowQuickPause()
+	{
+		GetTree().Paused = true;
+		_quickPauseRoot.Visible = true;
+		_menuRoot.Visible = false;
+	}
+
+	private void ShowPauseMenu()
+	{
+		GetTree().Paused = true;
+		_quickPauseRoot.Visible = false;
+		_menuRoot.Visible = true;
 	}
 
 	private void SetPaused( bool paused )
 	{
 		GetTree().Paused = paused;
-		_root.Visible    = paused;
+		_quickPauseRoot.Visible = false;
+		_menuRoot.Visible = false;
 	}
 }

@@ -24,10 +24,11 @@ public static class SamLoader
 	/// </summary>
 	public static TpiObjectInfo? LoadObject( string vfsPath, string category = "" )
 	{
-		var sf      = ReadSettingsFile( vfsPath );
+		var rawText = ReadRawText( vfsPath );
+		if ( rawText == null ) return null;
+		var sf      = ReadObjectSettingsFile( vfsPath, rawText );
 		if ( sf == null ) return null;
-		var rawText = ReadRawText( vfsPath ) ?? "";
-		var obj      = ParseObject( sf, category );
+		var obj     = ParseObject( sf, category );
 		obj.Shape    = ParseShapeBlock( rawText, "Info.Shape" );
 		obj.Hoarding = ParseShapeBlock( rawText, "Info.Hoarding" );
 		if ( obj.Obstacle != null )
@@ -78,9 +79,11 @@ public static class SamLoader
 
 		var globalSam   = ReadSettingsFile( $"{levelVfsPath}/global.sam" );
 		var standardSam = ReadSettingsFile( $"{levelVfsPath}/Standard.sam" );
+		var hoardingsSam = ReadSettingsFile( $"{levelVfsPath}/Hoardings.sam" );
 
 		if ( globalSam != null )   ParseGlobal( globalSam, info );
 		if ( standardSam != null ) ParseStandard( standardSam, info );
+		if ( hoardingsSam != null ) ParseHoardings( hoardingsSam, info );
 
 		return info;
 	}
@@ -120,7 +123,7 @@ public static class SamLoader
 		obj.RideTypeStringIndex = Int( sf, "Info.RideTypeStringIndex" );
 		obj.DurationUnit       = Int( sf, "Info.DurationUnit" );
 		var previewAnimType    = Str( sf, "Info.PreviewAnimType" );
-		obj.PreviewAnimType    = string.IsNullOrEmpty( previewAnimType ) ? "m" : previewAnimType;
+		obj.PreviewAnimType    = TpiObjectInfo.NormalizeSamString( previewAnimType, "m" );
 		obj.PreviewAnimNum     = Int( sf, "Info.PreviewAnimNum" );
 		obj.OverwritePriority  = Int( sf, "Info.OverwritePriority" );
 		obj.MapOffsetX         = Int( sf, "Info.MapOffsetX" );
@@ -427,6 +430,26 @@ public static class SamLoader
 		info.Loans = loans.ToArray();
 	}
 
+	private static void ParseHoardings( OpenTP.SettingsFile sf, TpiLevelInfo info )
+	{
+		var clicks = new List<TpiHoardingClick>();
+		for ( int i = 0; ; i++ )
+		{
+			string xKey = $"HoardingClicks[{i}].Y";
+			string yKey = $"HoardingClicks[{i}].X";
+			if ( !Has( sf, xKey ) || !Has( sf, yKey ) )
+				break;
+
+			clicks.Add( new TpiHoardingClick
+			{
+				X = Int( sf, xKey ),
+				Y = Int( sf, yKey ),
+			} );
+		}
+
+		info.HoardingClicks = clicks.ToArray();
+	}
+
 	// ─────────────────────────────────────────────────────────────────────────
 	// SAM → TpiMissionInfo
 	// ─────────────────────────────────────────────────────────────────────────
@@ -497,6 +520,109 @@ public static class SamLoader
 	// ─────────────────────────────────────────────────────────────────────────
 	// Helpers
 	// ─────────────────────────────────────────────────────────────────────────
+
+	private static OpenTP.SettingsFile? ReadObjectSettingsFile( string vfsPath, string objectRawText )
+	{
+		string mergedText = objectRawText;
+		var categoryDefaultsText = ReadCategoryDefaultsRawText( vfsPath );
+		if ( !string.IsNullOrWhiteSpace( categoryDefaultsText ) )
+			mergedText = $"{objectRawText}\n{categoryDefaultsText}";
+
+		return ParseSettingsText( mergedText );
+	}
+
+	private static string? ReadCategoryDefaultsRawText( string objectVfsPath )
+	{
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		string objectDir = GetParentVfsPath( objectVfsPath );
+		string categoryDir = GetParentVfsPath( objectDir );
+		if ( string.IsNullOrEmpty( categoryDir ) )
+			return null;
+
+		string absCategoryDir = fs.GetAbsolutePath( categoryDir );
+		if ( !Directory.Exists( absCategoryDir ) )
+			return null;
+
+		var categoryDefaultsPath = ResolveCategoryDefaultsPath( absCategoryDir, objectVfsPath );
+		if ( categoryDefaultsPath == null )
+			return null;
+
+		string categoryDefaultsVfsPath = fs.GetRelativePath( categoryDefaultsPath ).TrimStart( '/' );
+		return ReadRawText( categoryDefaultsVfsPath );
+	}
+
+	private static string? ResolveCategoryDefaultsPath( string absCategoryDir, string objectVfsPath )
+	{
+		var files = Directory.GetFiles( absCategoryDir, "*.sam", SearchOption.TopDirectoryOnly );
+		if ( files.Length == 0 )
+			return null;
+		if ( files.Length == 1 )
+			return files[0];
+
+		string categoryName = Path.GetFileName( absCategoryDir );
+		string objectStem = Path.GetFileNameWithoutExtension( objectVfsPath );
+		string objectFolder = Path.GetFileName( GetParentVfsPath( objectVfsPath ) );
+
+		foreach ( string preferredBaseName in GetCategoryDefaultBaseNames( categoryName ) )
+		{
+			var preferred = Array.Find( files, file =>
+				string.Equals( Path.GetFileNameWithoutExtension( file ), preferredBaseName, StringComparison.OrdinalIgnoreCase ) );
+			if ( preferred != null )
+				return preferred;
+		}
+
+		var nonObjectSpecific = Array.FindAll( files, file =>
+		{
+			string stem = Path.GetFileNameWithoutExtension( file );
+			return !string.Equals( stem, objectStem, StringComparison.OrdinalIgnoreCase )
+			    && !string.Equals( stem, objectFolder, StringComparison.OrdinalIgnoreCase );
+		} );
+
+		if ( nonObjectSpecific.Length == 1 )
+			return nonObjectSpecific[0];
+
+		return nonObjectSpecific.Length > 0 ? nonObjectSpecific[0] : files[0];
+	}
+
+	private static string[] GetCategoryDefaultBaseNames( string categoryName )
+	{
+		string normalized = categoryName.Replace( "\\", "/" ).TrimEnd( '/' );
+		normalized = Path.GetFileName( normalized );
+		return normalized.ToLowerInvariant() switch
+		{
+			"rides" => new[] { "Rides", "rides" },
+			"shops" => new[] { "Shops", "shops" },
+			"sideshow" => new[] { "SideShow", "sideshow", "sideshows" },
+			"features" => new[] { "Features", "features" },
+			"facilities" => new[] { "facilities", "Facilities" },
+			"upgrades" => new[] { "Upgrades", "upgrades" },
+			_ => new[] { categoryName },
+		};
+	}
+
+	private static string GetParentVfsPath( string vfsPath )
+	{
+		if ( string.IsNullOrEmpty( vfsPath ) )
+			return "";
+
+		var normalized = vfsPath.Replace( '\\', '/' ).TrimEnd( '/' );
+		int slash = normalized.LastIndexOf( '/' );
+		return slash >= 0 ? normalized[..slash] : "";
+	}
+
+	private static OpenTP.SettingsFile? ParseSettingsText( string rawText )
+	{
+		try
+		{
+			var bytes = Encoding.ASCII.GetBytes( rawText );
+			using var stream = new MemoryStream( bytes );
+			return new OpenTP.SettingsFile( stream );
+		}
+		catch
+		{
+			return null;
+		}
+	}
 
 	private static OpenTP.SettingsFile? ReadSettingsFile( string vfsPath )
 	{

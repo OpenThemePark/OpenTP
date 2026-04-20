@@ -36,10 +36,9 @@ script = ExtResource("3")
 
 [node name="LevelLoader" type="Node3D" parent="." unique_id=1869130959]
 script = ExtResource("2")
-PixelsPerTile = 2
+LevelName = "jungle"
 CompactAnimationShowDebugMarkers = false
-EnableAnimations = false
-AnimatingTextures = false
+GameSpeedMultiplier = 1.0
 
 [node name="SkyBox" type="Node3D" parent="." unique_id=872639005]
 script = ExtResource("6")

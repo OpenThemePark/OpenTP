@@ -15,7 +15,7 @@
       <ExcludeAssets>native</ExcludeAssets>
     </ProjectReference>
     <ProjectReference Include="source/OpenTP.Files/OpenTP.Files.csproj" />
-    <ProjectReference Include="source/OpenTWI.Files/OpenTP.Files.csproj" />
+    <ProjectReference Include="source/OpenTP.Files/OpenTP.Files.csproj" />
   </ItemGroup>
 
 </Project>

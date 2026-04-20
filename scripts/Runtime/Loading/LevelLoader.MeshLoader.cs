@@ -11,10 +11,13 @@ public partial class LevelLoader
 		string label,
 		bool baseOnly = false,
 		bool rseControlled = false,
+		bool autoPlayCompactAnimations = false,
 		bool firstOnly = false,
 		bool texAnimEnabled = false,
 		System.Collections.Generic.HashSet<string>? wadTexNames = null,
 		string[]? supplementalMeshNames = null,
+		bool skipRideTemplateMeshes = false,
+		string? runtimeWadStem = null,
 		bool catalogMode = false,
 		string[]? explicitMeshList = null,
 		List<SpawnedModelInfo>? spawnedModels = null )
@@ -37,10 +40,9 @@ public partial class LevelLoader
 			meshList.Select( file => System.IO.Path.GetFileNameWithoutExtension( file ) ?? string.Empty ),
 			System.StringComparer.OrdinalIgnoreCase );
 
-		GD.Print( $"[LevelLoader] {label}: {meshList.Length} mesh(es)" );
-
 		var meshByStem = new Dictionary<string, SpawnedModelInfo>( System.StringComparer.OrdinalIgnoreCase );
 		var pendingCompact = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>>( System.StringComparer.OrdinalIgnoreCase );
+		var pendingUnknownConstruct = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownConstructAnimationData Anim)>>( System.StringComparer.OrdinalIgnoreCase );
 		var pendingTexSwap = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>>( System.StringComparer.OrdinalIgnoreCase );
 		var animatedInstances = new HashSet<MeshInstance3D>();
 
@@ -51,9 +53,8 @@ public partial class LevelLoader
 		foreach ( var fileName in meshList )
 		{
 			var stem = System.IO.Path.GetFileNameWithoutExtension( fileName );
-			
-			// Skip track meshes in catalog mode (they're just node definitions, not visual)
-			if (stem.Contains("trck") )
+
+			if ( ShouldSkipMeshEntry( stem, catalogMode, skipRideTemplateMeshes, runtimeWadStem ) )
 				continue;
 			
 			var path = $"{wadVfsBase}/{fileName}";
@@ -66,7 +67,13 @@ public partial class LevelLoader
 			try
 			{
 				var model = new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
-				if ( HandleCompactAnimationModel( model, fileName, stem, parent, meshByStem, meshStemHints, pendingCompact, animatedInstances, rseControlled ) )
+				if ( HandleCompactAnimationModel( model, fileName, stem, parent, meshByStem, meshStemHints, pendingCompact, animatedInstances, rseControlled, autoPlayCompactAnimations ) )
+				{
+					animated++;
+					continue;
+				}
+
+				if ( HandleUnknownConstructModel( model, fileName, stem, parent, meshByStem, meshStemHints, pendingUnknownConstruct ) )
 				{
 					animated++;
 					continue;
@@ -83,7 +90,7 @@ public partial class LevelLoader
 					loaded++;
 					meshByStem[stem] = spawned!;
 					spawnedModels?.Add( spawned! );
-					BindDeferredAnimations( stem, spawned!, pendingCompact, pendingTexSwap, animatedInstances, texCache, rseControlled );
+					BindDeferredAnimations( stem, spawned!, pendingCompact, pendingUnknownConstruct, pendingTexSwap, animatedInstances, texCache, rseControlled, autoPlayCompactAnimations );
 				}
 				else
 				{
@@ -98,9 +105,34 @@ public partial class LevelLoader
 		}
 
 		LogUnresolvedCompactAnimations( parent, label, pendingCompact );
+		LogUnresolvedUnknownConstructAnimations( parent, label, pendingUnknownConstruct );
 		LogUnresolvedTextureSwapAnimations( parent, label, pendingTexSwap );
 		ResolveSupplementalMeshAnchors( parent, meshByStem, supplementalMeshNames );
 		GD.Print( $"[LevelLoader] {label}: {loaded} mesh(es), {animated} animation companion file(s), {failed} skipped" );
+	}
+
+	private static bool ShouldSkipMeshEntry(
+		string stem,
+		bool catalogMode,
+		bool skipRideTemplateMeshes,
+		string? runtimeWadStem )
+	{
+		if ( catalogMode && stem.Contains( "trck", System.StringComparison.OrdinalIgnoreCase ) )
+			return true;
+
+		if ( !skipRideTemplateMeshes )
+			return false;
+
+		if ( stem.Contains( "trck", System.StringComparison.OrdinalIgnoreCase ) )
+			return true;
+		if ( stem.Contains( "pylon", System.StringComparison.OrdinalIgnoreCase ) )
+			return true;
+		if ( string.IsNullOrWhiteSpace( runtimeWadStem ) )
+			return false;
+
+		var previewStem = $"P{runtimeWadStem}";
+		return stem.Equals( previewStem, System.StringComparison.OrdinalIgnoreCase ) ||
+		       stem.StartsWith( previewStem, System.StringComparison.OrdinalIgnoreCase );
 	}
 
 	private void ResolveSupplementalMeshAnchors(
@@ -181,7 +213,8 @@ public partial class LevelLoader
 		HashSet<string> meshStemHints,
 		Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>> pendingCompact,
 		HashSet<MeshInstance3D> animatedInstances,
-		bool rseControlled )
+		bool rseControlled,
+		bool autoPlayCompactAnimations )
 	{
 		if ( model.CompactAnimation == null )
 			return false;
@@ -198,7 +231,7 @@ public partial class LevelLoader
 
 		if ( meshByStem.TryGetValue( baseStem, out var baseMesh ) )
 		{
-			BindCompactAnimationToSpawnedMesh( baseMesh, fileName, baseStem, model.CompactAnimation, animatedInstances, rseControlled );
+			BindCompactAnimationToSpawnedMesh( baseMesh, fileName, baseStem, model.CompactAnimation, animatedInstances, rseControlled, autoPlayCompactAnimations );
 			return true;
 		}
 
@@ -223,6 +256,34 @@ public partial class LevelLoader
 
 		var baseStem = TryGetCompactAnimationBaseStem( stem )
 			?? FindCompanionBaseStem( stem, meshByStem, meshStemHints );
+
+		if ( IsConstructCompactAnimationFile( fileName ) )
+		{
+			if ( baseStem != null && meshByStem.TryGetValue( baseStem, out var constructBaseMesh ) )
+			{
+				if ( !TryBindUnknownConstructAnimation( constructBaseMesh, fileName, model.TextureAnimationTiming, model.UnknownConstructAnimation, baseStem ) )
+				{
+					AttachTextureSwapAnimationMetadata(
+						parent,
+						fileName,
+						model.TextureAnimationTiming,
+						status: "decode-unknown",
+						error: "timed construct companion could not bind fallback build animation",
+						baseStem: baseStem );
+				}
+			}
+			else
+			{
+				AttachTextureSwapAnimationMetadata(
+					parent,
+					fileName,
+					model.TextureAnimationTiming,
+					status: "decode-unknown",
+					error: "timed companion decode fell back to unknown timing; construct suffix indicates this is not a texture-swap animation",
+					baseStem: baseStem );
+			}
+			return true;
+		}
 
 		if ( !texAnimEnabled )
 		{
@@ -253,20 +314,92 @@ public partial class LevelLoader
 		return true;
 	}
 
+	private bool HandleUnknownConstructModel(
+		OpenTP.ModelFile model,
+		string fileName,
+		string stem,
+		Node3D parent,
+		Dictionary<string, SpawnedModelInfo> meshByStem,
+		HashSet<string> meshStemHints,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownConstructAnimationData Anim)>> pendingUnknownConstruct )
+	{
+		if ( model.UnknownConstructAnimation == null || !IsConstructCompactAnimationFile( fileName ) )
+			return false;
+
+		var baseStem = TryGetCompactAnimationBaseStem( stem )
+			?? FindCompanionBaseStem( stem, meshByStem, meshStemHints );
+		var timing = new OpenTP.ModelFile.UnknownAnimationTiming
+		{
+			FrameCount = model.UnknownConstructAnimation.FrameCount,
+			FrameDurationMs = model.UnknownConstructAnimation.FrameDurationMs,
+		};
+
+		if ( baseStem == null )
+		{
+			const string error = "construct companion found but no base stem match";
+			GD.PrintErr( $"[LevelLoader] {fileName}: {error} — attached to parent '{parent.Name}'" );
+			AttachTextureSwapAnimationMetadata( parent, fileName, timing, status: "unresolved", error: error );
+			return true;
+		}
+
+		if ( meshByStem.TryGetValue( baseStem, out var baseMesh ) )
+		{
+			if ( !TryBindUnknownConstructAnimation( baseMesh, fileName, timing, model.UnknownConstructAnimation, baseStem ) )
+			{
+				AttachTextureSwapAnimationMetadata(
+					parent,
+					fileName,
+					timing,
+					status: "decode-unknown",
+					error: "construct companion could not bind fallback build animation",
+					baseStem: baseStem );
+			}
+			return true;
+		}
+
+		QueuePendingUnknownConstruct( pendingUnknownConstruct, baseStem, fileName, model.UnknownConstructAnimation );
+		return true;
+	}
+
 	private void BindDeferredAnimations(
 		string stem,
 		SpawnedModelInfo spawned,
 		Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>> pendingCompact,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownConstructAnimationData Anim)>> pendingUnknownConstruct,
 		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownAnimationTiming Timing, System.Collections.Generic.HashSet<string>? WadTexNames)>> pendingTexSwap,
 		HashSet<MeshInstance3D> animatedInstances,
 		Dictionary<string, ImageTexture> texCache,
-		bool rseControlled )
+		bool rseControlled,
+		bool autoPlayCompactAnimations )
 	{
 		if ( pendingCompact.TryGetValue( stem, out var deferredCompact ) )
 		{
 			foreach ( var entry in deferredCompact )
-				BindCompactAnimationToSpawnedMesh( spawned, entry.FileName, stem, entry.Anim, animatedInstances, rseControlled );
+				BindCompactAnimationToSpawnedMesh( spawned, entry.FileName, stem, entry.Anim, animatedInstances, rseControlled, autoPlayCompactAnimations );
 			pendingCompact.Remove( stem );
+		}
+
+		if ( pendingUnknownConstruct.TryGetValue( stem, out var deferredUnknownConstruct ) )
+		{
+			foreach ( var entry in deferredUnknownConstruct )
+			{
+				var timing = new OpenTP.ModelFile.UnknownAnimationTiming
+				{
+					FrameCount = entry.Anim.FrameCount,
+					FrameDurationMs = entry.Anim.FrameDurationMs,
+				};
+				if ( !TryBindUnknownConstructAnimation( spawned, entry.FileName, timing, entry.Anim, stem ) )
+				{
+					AttachTextureSwapAnimationMetadata(
+						spawned.Instance,
+						entry.FileName,
+						timing,
+						status: "decode-unknown",
+						error: "deferred construct companion could not bind fallback build animation",
+						baseStem: stem );
+				}
+			}
+			pendingUnknownConstruct.Remove( stem );
 		}
 
 		if ( pendingTexSwap.TryGetValue( stem, out var deferredTextureSwaps ) )
@@ -286,7 +419,8 @@ public partial class LevelLoader
 		string stem,
 		OpenTP.ModelFile.CompactAnimationData animation,
 		HashSet<MeshInstance3D> animatedInstances,
-		bool rseControlled )
+		bool rseControlled,
+		bool autoPlayCompactAnimations )
 	{
 		bool alreadyBound = animatedInstances.Contains( spawned.Instance );
 		if ( alreadyBound && !rseControlled )
@@ -297,7 +431,7 @@ public partial class LevelLoader
 		}
 
 		var metadataNode = AttachCompactAnimationMetadata( spawned.Instance, fileName, animation );
-		if ( TryBindCompactTerrainAnimation( spawned, fileName, animation, metadataNode, rseControlled ) )
+		if ( TryBindCompactTerrainAnimation( spawned, fileName, animation, metadataNode, rseControlled, autoPlayCompactAnimations ) )
 			animatedInstances.Add( spawned.Instance );
 		else
 		{
@@ -316,6 +450,21 @@ public partial class LevelLoader
 		{
 			pending = new();
 			pendingCompact[baseStem] = pending;
+		}
+
+		pending.Add( (fileName, animation) );
+	}
+
+	private static void QueuePendingUnknownConstruct(
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownConstructAnimationData Anim)>> pendingUnknownConstruct,
+		string baseStem,
+		string fileName,
+		OpenTP.ModelFile.UnknownConstructAnimationData animation )
+	{
+		if ( !pendingUnknownConstruct.TryGetValue( baseStem, out var pending ) )
+		{
+			pending = new();
+			pendingUnknownConstruct[baseStem] = pending;
 		}
 
 		pending.Add( (fileName, animation) );
@@ -370,6 +519,32 @@ public partial class LevelLoader
 			}
 
 			GD.Print( $"[LevelLoader] UNRESOLVED texture-swap stem '{baseStem}': no base mesh found in '{label}' for {deferred.Count} companion file(s) — check qickload.txt for name mismatches" );
+		}
+	}
+
+	private static void LogUnresolvedUnknownConstructAnimations(
+		Node3D parent,
+		string label,
+		Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownConstructAnimationData Anim)>> pendingUnknownConstruct )
+	{
+		foreach ( var (baseStem, deferred) in pendingUnknownConstruct )
+		{
+			foreach ( var entry in deferred )
+			{
+				AttachTextureSwapAnimationMetadata(
+					parent,
+					entry.FileName,
+					new OpenTP.ModelFile.UnknownAnimationTiming
+					{
+						FrameCount = entry.Anim.FrameCount,
+						FrameDurationMs = entry.Anim.FrameDurationMs,
+					},
+					status: "unresolved",
+					error: "no base mesh found in load group",
+					baseStem: baseStem );
+			}
+
+			GD.Print( $"[LevelLoader] UNRESOLVED construct stem '{baseStem}': no base mesh found in '{label}' for {deferred.Count} construct companion file(s)" );
 		}
 	}
 }

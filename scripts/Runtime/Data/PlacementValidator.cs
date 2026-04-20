@@ -17,6 +17,27 @@ using System.Collections.Generic;
 /// </summary>
 public static class PlacementValidator
 {
+	public readonly struct PlacedShapeCell
+	{
+		public readonly int  TileX;
+		public readonly int  TileY;
+		public readonly int  SourceColumn;
+		public readonly int  SourceRow;
+		public readonly char Type;
+
+		public PlacedShapeCell( int tileX, int tileY, int sourceColumn, int sourceRow, char type )
+		{
+			TileX = tileX;
+			TileY = tileY;
+			SourceColumn = sourceColumn;
+			SourceRow = sourceRow;
+			Type = type;
+		}
+
+		public bool IsEntrance => Type == '2';
+		public bool IsExit => Type == 'N' || Type == 'S';
+	}
+
 	// ── Placement check ────────────────────────────────────────────────────────
 
 	/// <summary>
@@ -25,11 +46,9 @@ public static class PlacementValidator
 	/// </summary>
 	public static bool CanPlace( TileGrid grid, TpiObjectInfo obj, int tileX, int tileY )
 	{
-		foreach ( var cell in ParseShape( obj.Shape ) )
+		foreach ( var cell in GetPlacedShapeCells( obj, tileX, tileY ) )
 		{
-			int wx = tileX + cell.Dx + obj.MapOffsetX;
-			int wy = tileY + cell.Dy + obj.MapOffsetY;
-			if ( !grid.IsBuildable( wx, wy ) )
+			if ( !grid.IsBuildable( cell.TileX, cell.TileY ) )
 				return false;
 		}
 		return true;
@@ -43,12 +62,8 @@ public static class PlacementValidator
 	public static void Stamp( TileGrid grid, TpiObjectInfo obj, int tileX, int tileY,
 		byte footprintValue = 0x02 )
 	{
-		foreach ( var cell in ParseShape( obj.Shape ) )
-		{
-			int wx = tileX + cell.Dx + obj.MapOffsetX;
-			int wy = tileY + cell.Dy + obj.MapOffsetY;
-			grid.SetRaw( wx, wy, footprintValue );
-		}
+		foreach ( var cell in GetPlacedShapeCells( obj, tileX, tileY ) )
+			grid.SetRaw( cell.TileX, cell.TileY, footprintValue );
 	}
 
 	/// <summary>
@@ -140,13 +155,46 @@ public static class PlacementValidator
 	public static bool HasAdjacentPath( TileGrid grid, TpiObjectInfo obj,
 		int tileX, int tileY )
 	{
-		var (edx, edy) = GetEntranceOffset( obj.Shape );
-		if ( edx < 0 ) return true; // no entrance defined, skip check
+		foreach ( var cell in GetPlacedShapeCells( obj, tileX, tileY ) )
+		{
+			if ( !cell.IsEntrance )
+				continue;
 
-		int ex = tileX + edx + obj.MapOffsetX;
-		int ey = tileY + edy + obj.MapOffsetY;
+			return grid.IsPath( cell.TileX - 1, cell.TileY ) ||
+			       grid.IsPath( cell.TileX + 1, cell.TileY ) ||
+			       grid.IsPath( cell.TileX, cell.TileY - 1 ) ||
+			       grid.IsPath( cell.TileX, cell.TileY + 1 );
+		}
 
-		return grid.IsPath( ex - 1, ey ) || grid.IsPath( ex + 1, ey ) ||
-		       grid.IsPath( ex, ey - 1 ) || grid.IsPath( ex, ey + 1 );
+		return true;
+	}
+
+	/// <summary>
+	/// Converts a raw SAM shape into absolute terrain-map cells for a placement anchor.
+	///
+	/// The runtime uses the same convention as the terrain footprint mask loader:
+	/// text rows run north-to-south, while MapOffsetY anchors the south edge on the
+	/// map X axis and MapOffsetX anchors the west edge on the map Y axis.
+	/// </summary>
+	public static IReadOnlyList<PlacedShapeCell> GetPlacedShapeCells( TpiObjectInfo obj, int tileX, int tileY )
+	{
+		var cells = ParseShape( obj.Shape );
+		if ( cells.Count == 0 )
+			return new List<PlacedShapeCell> { new( tileX, tileY, 0, 0, '*' ) };
+
+		var (_, height) = GetShapeSize( obj.Shape );
+		height = height <= 0 ? 1 : height;
+
+		var result = new List<PlacedShapeCell>( cells.Count );
+		var seen = new HashSet<(int x, int y)>();
+		foreach ( var cell in cells )
+		{
+			int worldX = tileX + obj.MapOffsetY + (height - 1 - cell.Dy);
+			int worldY = tileY + obj.MapOffsetX + cell.Dx;
+			if ( seen.Add( (worldX, worldY) ) )
+				result.Add( new PlacedShapeCell( worldX, worldY, cell.Dx, cell.Dy, cell.Type ) );
+		}
+
+		return result;
 	}
 }

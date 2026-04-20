@@ -13,13 +13,13 @@ public partial class GameUiRoot : Node
 		Node ui = style switch
 		{
 			ThemeParkGameUiStyle.ThemeParkWorld => new ThemeParkWorldUi(),
-			_ => new ThemeParkIncUi(),
+			_ => new IncUi(),
 		};
 
 		AddChild( ui );
 		switch ( ui )
 		{
-			case ThemeParkIncUi inc:
+			case IncUi inc:
 				inc.Init( _context );
 				break;
 			case ThemeParkWorldUi world:

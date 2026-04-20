@@ -29,7 +29,6 @@ internal sealed class LevelInteractionBinder
 			interactor.Animations = animations;
 			interactor.AnimationWindow = animationWindow;
 			count++;
-			GD.Print( $"[LevelLoader] Set camera on interactor: {node.GetParent()?.Name}" );
 		}
 
 		foreach ( var child in node.GetChildren() )

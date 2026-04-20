@@ -9,7 +9,7 @@ source_paths:
   - scripts/Runtime/Loading/LevelLoader.SignLoader.cs
   - scripts/Runtime/Loading/LevelLoader.FontLoader.cs
   - scripts/Runtime/Rendering/SignTextRenderer.cs
-  - source/OpenTWI.Files/Formats/Sign/SgnFile.cs
+  - source/OpenTP.Files/Formats/Sign/SgnFile.cs
 related:
   - rendering-order.md
   - ../formats/sign-definition.md
@@ -57,11 +57,8 @@ The current sign pipeline discovers `.sgn` files next to ride, feature, shop, fa
 - `scripts/Runtime/Loading/LevelLoader.SignLoader.cs`
 - `scripts/Runtime/Loading/LevelLoader.FontLoader.cs`
 - `scripts/Runtime/Rendering/SignTextRenderer.cs`
-- `source/OpenTWI.FileTools/MainWindow.Previews.cs`
+- `source/OpenTP.FileTools/MainWindow.Previews.cs`
 
 ## References
 
 - [Sign definition (`.sgn`)](../formats/sign-definition.md)
-- [Archived SGN format notes](../archive/sgn_format.md)
-- [Archived SGN implementation notes](../archive/sgn_godot_integration.md)
-- [Archived TTF/sign rollout log](../archive/ttf_font_implementation.md)

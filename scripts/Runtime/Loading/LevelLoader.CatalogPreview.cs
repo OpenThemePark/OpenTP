@@ -22,18 +22,15 @@ public partial class LevelLoader
 		var samPath = ResolveCaseInsensitiveCompanionPath( $"{ResolveCategoryDir( subDir )}/{wadName}", $"{wadName}.sam" );
 		var objectInfo = _fs.FileExists( samPath ) ? SamLoader.LoadObject( samPath, subDir ) : null;
 
-		var previewMeshList = string.Equals( subDir, "rides", System.StringComparison.OrdinalIgnoreCase )
-			? TryGetRidePreviewMeshList( wadVfsPath, wadName )
-			: null;
-
 		// Load all meshes (not just first) for animation data; enable texture animations always
 		LoadWadMeshes( wadVfsPath, localTex, root, $"catalog/{wadName}", 
+			autoPlayCompactAnimations: true,
 			firstOnly: false,
 			texAnimEnabled: true,
 			wadTexNames: wadTexNames,
 			supplementalMeshNames: objectInfo?.SupplementalMeshes,
-			catalogMode: true,
-			explicitMeshList: previewMeshList );
+			catalogMode: true );
+		ApplyCatalogObjectSceneRotation( root, objectInfo, wadVfsPath, $"catalog/{subDir}", wadName );
 
 		var sgnPath = ResolveCaseInsensitiveCompanionPath( $"{ResolveCategoryDir( subDir )}/{wadName}", $"{wadName}.sgn" );
 		var sgn = TryLoadSgnFile( sgnPath, wadName );

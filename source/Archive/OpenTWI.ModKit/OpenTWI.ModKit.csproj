@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OpenTWI.Files\OpenTP.Files.csproj" />
+    <ProjectReference Include="..\OpenTP.Files\OpenTP.Files.csproj" />
   </ItemGroup>
 
 </Project>

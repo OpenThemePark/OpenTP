@@ -97,7 +97,6 @@ public partial class SignTextRenderer : Node
 	private Label BuildLabel()
 	{
 		var textRect = ResolveTextRect();
-		GD.Print( $"[SignTextRenderer] Building label for '{this.Text}' : font={FontPath} size={textRect.Size} pos={textRect.Position} color={TextColor}" );
 		var label = new Label
 		{
 			Text                 = this.Text,
@@ -121,7 +120,6 @@ public partial class SignTextRenderer : Node
 				int fontSize = ComputeFontSize( textRect );
 				label.AddThemeFontOverride( "font", fontFile );
 				label.AddThemeFontSizeOverride( "font_size", fontSize );
-				GD.Print( $"[SignTextRenderer] Font size: {fontSize}" );
 			}
 			else
 			{

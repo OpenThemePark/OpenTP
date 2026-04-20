@@ -4,7 +4,7 @@ summary: Canonical entrypoint for project, format, concept, and tooling document
 kind: index
 status: active
 audience: both
-last_verified: 2026-04-07
+last_verified: 2026-04-19
 source_paths:
   - README.md
   - CLAUDE.md
@@ -18,7 +18,7 @@ related:
 
 # OpenTP Documentation Index
 
-`docs/` is the canonical source of truth for both developers and AI agents. Historical writeups live under [archive](archive/README.md); stable knowledge lives in the pages below.
+`docs/` is the canonical source of truth for both developers and AI agents. Stable knowledge lives in the pages below.
 
 ## Start Here
 
@@ -37,7 +37,11 @@ related:
 
 ## Formats
 
-- [Render assets](formats/render-assets.md)
+- [WAD archives](formats/wad-archives.md)
+- [FSH and FSHPI textures](formats/fsh-fshpi-textures.md)
+- [MD2 models](formats/md2-models.md)
+- [HMP animation state data](formats/hmp-animation.md)
+- [RSE scripts](formats/rse-scripts.md)
 - [Particle assets](formats/particle-assets.md)
 - [SAM settings](formats/sam.md)
 - [Sound assets](formats/sound-assets.md)
@@ -47,13 +51,15 @@ related:
 ## Projects
 
 - [Godot runtime](projects/godot-runtime.md)
-- [OpenTP.Files](projects/open-twi-files.md)
+- [OpenTP.Files](projects/open-tp-files.md)
 - [FileTools](projects/filetools.md)
+- [Runtime roadmap](projects/runtime-roadmap.md)
+- [Docs site](projects/docs-site.md)
 
-## Templates and History
+## Templates and Tools
 
 - [Documentation templates](templates/format-template.md)
-- [Archive guide](archive/README.md)
+- [Docs site project page](projects/docs-site.md)
 - [Legacy asset browser](index.html)
 
 ## Maintenance Rules
@@ -61,4 +67,4 @@ related:
 - Update the touched canonical page when code or reverse-engineering knowledge changes.
 - Update [supported formats](reference/supported-formats.md) when parser/viewer/runtime support changes.
 - Update both summary pages in the same change so lookup stays cheap for humans and AI.
-- Move transient implementation logs into `docs/archive/` instead of mixing them into canonical pages.
+- Remove stale historical references when the backing pages or artifacts no longer exist in this branch.

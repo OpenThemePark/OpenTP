@@ -6,8 +6,8 @@ status: partial
 audience: both
 last_verified: 2026-04-08
 source_paths:
-  - source/OpenTWI.Files/Formats/Sign/SgnFile.cs
-  - source/OpenTWI.FileTools/MainWindow.Previews.cs
+  - source/OpenTP.Files/Formats/Sign/SgnFile.cs
+  - source/OpenTP.FileTools/MainWindow.Previews.cs
   - scripts/Runtime/Loading/LevelLoader.SignLoader.cs
 related:
   - ../concepts/sign-rendering.md
@@ -34,7 +34,7 @@ related:
 
 ## Loader / Viewer Support
 
-- Parser: `source/OpenTWI.Files/Formats/Sign/SgnFile.cs`
+- Parser: `source/OpenTP.Files/Formats/Sign/SgnFile.cs`
 - Runtime consumers: `LevelLoader.SignLoader` and `SignTextRenderer`
 - FileTools: `.sgn` preview now lives in the active FileTools project
 
@@ -72,5 +72,3 @@ related:
 ## References
 
 - [Sign rendering](../concepts/sign-rendering.md)
-- [Archived SGN reference](../archive/sgn_format.md)
-- [Archived SGN implementation notes](../archive/sgn_implementation_guide.md)
