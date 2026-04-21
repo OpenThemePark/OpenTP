@@ -49,6 +49,10 @@ void fragment() {
 
 	vec4 col = texture(Color, uv);
 
+	if (col.a < 0.1) {
+		discard;
+	}
+	
 	ALBEDO = col.rgb * TileBrightness;
 	ALPHA = PreviewOpaque ? 1.0 : col.a * 0.8;
 }

@@ -3,7 +3,9 @@
         "/^/home/linuxbrew/\\.linuxbrew/opt/dotnet@8/bin/dotnet run --project TextureExtractor\\.csproj -c Release 2>&1$/": {
             "approve": true,
             "matchCommandLine": true
-        }
+        },
+        "dotnet clean": true,
+        "dotnet run": true
     },
     "workbench.editorAssociations": {   
         "*.md": "vscode.markdown.preview.editor",

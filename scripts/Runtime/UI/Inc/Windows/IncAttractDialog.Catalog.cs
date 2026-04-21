@@ -165,12 +165,6 @@ public sealed partial class IncAttractDialog
 		// Crop 42x44 from the center of 64x64 textures (offset by 11,10)
 		var offsetX = 11;
 		var offsetY = 10;
-		var cropSize = new Vector2I(42, 44);
-
-		var atlasNormal = normal != null ? new AtlasTexture { Atlas = normal, Region = new Rect2I(offsetX, offsetY, cropSize.X, cropSize.Y) } : null;
-		var atlasHover = hover != null ? new AtlasTexture { Atlas = hover, Region = new Rect2I(offsetX, offsetY, cropSize.X, cropSize.Y) } : atlasNormal;
-		var atlasPressed = pressed != null ? new AtlasTexture { Atlas = pressed, Region = new Rect2I(offsetX, offsetY, cropSize.X, cropSize.Y) } : null;
-		var atlasDisabled = disabled != null ? new AtlasTexture { Atlas = disabled, Region = new Rect2I(offsetX, offsetY, cropSize.X, cropSize.Y) } : atlasNormal;
 
 		var button = new TextureButton
 		{
@@ -180,13 +174,11 @@ public sealed partial class IncAttractDialog
 			IgnoreTextureSize = false,
 			StretchMode = TextureButton.StretchModeEnum.KeepAspect,
 			SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-			TextureNormal = atlasNormal,
-			TextureHover = atlasHover,
-			TexturePressed = atlasPressed,
-			TextureDisabled = atlasDisabled,
+			TextureNormal = normal,
+			TextureHover = hover,
+			TexturePressed = pressed,
+			TextureDisabled = disabled,
 		};
-
-		button.CustomMinimumSize = _scale.V(42, 44);
 
 		// Remove any spacing/margins from button
 		button.AddThemeConstantOverride("margin_left", 0);

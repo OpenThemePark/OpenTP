@@ -59,6 +59,9 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	private static readonly Shader WaterSurfaceShader =
 		GD.Load<Shader>( "res://shaders/terrain_water.gdshader" );
 
+	private static readonly Shader LakeWiggleShader =
+		GD.Load<Shader>( "res://shaders/lake_wiggle.gdshader" );
+
 	private static readonly Shader PlacementPreviewSolidShader =
 		GD.Load<Shader>( "res://shaders/placement_preview.gdshader" );
 

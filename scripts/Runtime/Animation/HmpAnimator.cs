@@ -138,9 +138,13 @@ public partial class HmpAnimator : Node
 
 		_elapsedMs += delta * 1000.0;
 		if ( _elapsedMs < StepRateMs ) return;
-		_elapsedMs -= StepRateMs;
 
-		AdvanceStep();
+		int stepsToAdvance = (int)System.Math.Floor( _elapsedMs / StepRateMs );
+		_elapsedMs -= stepsToAdvance * StepRateMs;
+
+		for ( int i = 0; i < stepsToAdvance; i++ )
+			AdvanceStep();
+
 		ApplyCurrentStep();
 	}
 

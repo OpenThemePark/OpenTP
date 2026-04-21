@@ -38,8 +38,9 @@ public partial class TextureSwapAnimator : Node
 		_elapsed += delta * 1000.0;
 		if ( _elapsed < FrameDurationMs ) return;
 
-		_elapsed -= FrameDurationMs;
-		_current = ( _current + 1 ) % Frames.Length;
+		int stepsToAdvance = (int)System.Math.Floor( _elapsed / FrameDurationMs );
+		_elapsed -= stepsToAdvance * FrameDurationMs;
+		_current = ( _current + stepsToAdvance ) % Frames.Length;
 		ApplyFrame( _current );
 
 		if ( HasMeta( "dbg_anim_current_frame" ) )

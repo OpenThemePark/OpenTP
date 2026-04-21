@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "OpenTP FileTools",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build-filetools",
+            "program": "${workspaceFolder}/source/OpenTP.FileTools/bin/Debug/net8.0/OpenTP.FileTools.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        }
+    ]
+}

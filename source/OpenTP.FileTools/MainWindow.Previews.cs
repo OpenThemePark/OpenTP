@@ -7,8 +7,8 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
-using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using OpenTP.Files;
@@ -563,42 +563,175 @@ public partial class MainWindow
 			var file = new RseFile( stream );
 			var program = RseProgram.Decode( file );
 			SetRseCodexEntries( name, program.Instructions );
-			var sb = new StringBuilder();
+
+			var root = new StackPanel
+			{
+				Spacing = 0,
+				Margin = new Thickness( 12 ),
+			};
 
 			// ─── Header ───────────────────────────────────────────
-			sb.AppendLine( $"═ {name}" );
+			root.Children.Add( new TextBlock
+			{
+				Text = $"═ {name}",
+				FontFamily = "Monospace",
+				FontSize = 14,
+				FontWeight = FontWeight.Bold,
+				Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#61AFEF" ) ),
+				Margin = new Thickness( 0, 0, 0, 8 ),
+			} );
+
 			if ( file.Strings.Length > 0 )
-				sb.AppendLine( $"Script: \"{file.Strings[0]}\"" );
-			sb.AppendLine();
+			{
+				root.Children.Add( new TextBlock
+				{
+					Text = $"Script: \"{file.Strings[0]}\"",
+					FontFamily = "Monospace",
+					FontSize = 12,
+					Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#98C379" ) ),
+					Margin = new Thickness( 0, 0, 0, 8 ),
+				} );
+			}
 
 			// ─── Memory layout ─────────────────────────────────────
-			sb.AppendLine( $"vars={file.VariableCount}  stack={file.StackSize}  limbo={file.LimboSize}  bounce={file.BounceSize}  walk={file.WalkSize}  words={file.Words.Length}" );
-			sb.AppendLine();
+			root.Children.Add( new TextBlock
+			{
+				Text = $"vars={file.VariableCount}  stack={file.StackSize}  limbo={file.LimboSize}  bounce={file.BounceSize}  walk={file.WalkSize}  words={file.Words.Length}",
+				FontFamily = "Monospace",
+				FontSize = 11,
+				Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#888888" ) ),
+				Margin = new Thickness( 0, 0, 0, 12 ),
+			} );
 
 			// ─── Variable Names ────────────────────────────────────
 			if ( file.VariableNames.Length > 0 )
 			{
-				sb.AppendLine( "Variables:" );
+				root.Children.Add( new TextBlock
+				{
+					Text = "Variables:",
+					FontFamily = "Monospace",
+					FontSize = 12,
+					FontWeight = FontWeight.Bold,
+					Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#E5C07B" ) ),
+					Margin = new Thickness( 0, 0, 0, 4 ),
+				} );
+
 				for ( int i = 0; i < file.VariableNames.Length; i++ )
-					sb.AppendLine( $"  [{i}] {file.VariableNames[i]}" );
-				sb.AppendLine();
+				{
+					root.Children.Add( new TextBlock
+					{
+						Text = $"  [{i:D2}] {file.VariableNames[i]}",
+						FontFamily = "Monospace",
+						FontSize = 11,
+						Foreground = Brushes.Gainsboro,
+						Margin = new Thickness( 0, 0, 0, 2 ),
+					} );
+				}
+
+				root.Children.Add( new TextBlock { Height = 12 } );
 			}
 
 			// ─── Disassembly ───────────────────────────────────────
-			sb.AppendLine( "Disassembly:" );
+			root.Children.Add( new TextBlock
+			{
+				Text = "Disassembly:",
+				FontFamily = "Monospace",
+				FontSize = 12,
+				FontWeight = FontWeight.Bold,
+				Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#E5C07B" ) ),
+				Margin = new Thickness( 0, 0, 0, 6 ),
+			} );
+
 			foreach ( var instruction in program.Instructions )
 			{
 				var operands = instruction.Operands.Select( operand => FormatRseOperand( operand, file ) ).ToList();
 				int opcode = (int)instruction.Opcode;
 				string mnemonic = RseOpcodeInfo.GetName( opcode );
-				string ops = operands.Count > 0 ? "  " + string.Join( ", ", operands ) : "";
 				string annotation = RseEventAnnotation( opcode, operands );
-				string annotStr = annotation.Length > 0 ? $"  ; {annotation}" : "";
 
-				sb.AppendLine( $"  [{instruction.WordOffset:D4}] {mnemonic,-20}{ops}{annotStr}" );
+				var instructionPanel = new StackPanel
+				{
+					Orientation = Orientation.Horizontal,
+					Spacing = 4,
+					Margin = new Thickness( 0, 0, 0, 3 ),
+				};
+
+				// Offset
+				instructionPanel.Children.Add( new TextBlock
+				{
+					Text = $"[{instruction.WordOffset:D4}]",
+					FontFamily = "Monospace",
+					FontSize = 11,
+					Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#666666" ) ),
+					MinWidth = 50,
+				} );
+
+				// Opcode/Mnemonic
+				instructionPanel.Children.Add( new TextBlock
+				{
+					Text = mnemonic,
+					FontFamily = "Monospace",
+					FontSize = 11,
+					FontWeight = FontWeight.SemiBold,
+					Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#61AFEF" ) ),
+					MinWidth = 120,
+				} );
+
+				// Operands
+				if ( operands.Count > 0 )
+				{
+					var operandPanel = new StackPanel
+					{
+						Orientation = Orientation.Horizontal,
+						Spacing = 2,
+					};
+
+					for ( int i = 0; i < operands.Count; i++ )
+					{
+						var op = operands[i];
+						var color = op.StartsWith( "VAR[" ) ? "#E5C07B" :
+									 op.StartsWith( "STR[" ) ? "#98C379" :
+									 op.StartsWith( "ADDR[" ) ? "#C678DD" :
+									 "#ABB2BF";
+
+						operandPanel.Children.Add( new TextBlock
+						{
+							Text = op,
+							FontFamily = "Monospace",
+							FontSize = 11,
+							Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( color ) ),
+						} );
+
+						if ( i < operands.Count - 1 )
+							operandPanel.Children.Add( new TextBlock { Text = ",", Foreground = Brushes.Gray } );
+					}
+
+					instructionPanel.Children.Add( operandPanel );
+				}
+
+				root.Children.Add( instructionPanel );
+
+				// Annotation
+				if ( annotation.Length > 0 )
+				{
+					root.Children.Add( new TextBlock
+					{
+						Text = $"    ; {annotation}",
+						FontFamily = "Monospace",
+						FontSize = 10,
+						Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#7F8490" ) ),
+						Margin = new Thickness( 0, 0, 0, 3 ),
+					} );
+				}
 			}
 
-			SetTextPreview( sb.ToString() );
+			PreviewArea.Content = new ScrollViewer
+			{
+				Content = root,
+				HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+				VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+				Background = new SolidColorBrush( Avalonia.Media.Color.Parse( "#1a1a1a" ) ),
+			};
 		}
 		catch ( Exception ex )
 		{
@@ -944,10 +1077,10 @@ public partial class MainWindow
 			using var stream = new MemoryStream( data, writable: false );
 			var archive = new SdtArchive( stream );
 
-			var root = new Grid
+			var root = new DockPanel
 			{
-				RowDefinitions = new RowDefinitions( "Auto,*" ),
 				Margin = new Thickness( 12 ),
+				LastChildFill = true,
 			};
 			bool showSpeechMetadata = IsSpeechArchive( sourcePath );
 
@@ -958,6 +1091,7 @@ public partial class MainWindow
 				Margin = new Thickness( 0, 0, 0, 10 ),
 			};
 			exportAll.Click += async (_, __) => await SdtExportAllTracks( archive );
+			DockPanel.SetDock( exportAll, Dock.Top );
 			root.Children.Add( exportAll );
 
 			var dataGrid = new DataGrid
@@ -1050,22 +1184,16 @@ public partial class MainWindow
 				Header = "",
 				Width = DataGridLength.Auto,
 			};
-			var playCellTemplate = new DataTemplate();
-			playCellTemplate.Content = new Func<IServiceProvider, object>( _ =>
+			playColumn.CellTemplate = new FuncDataTemplate<SdtTrackViewModel>( (vm, _) =>
 			{
-				var button = new Button
+				var playButton = new Button
 				{
 					Content = "Play",
 					Margin = new Thickness( 0, 2, 6, 2 ),
 				};
-				button.Click += async (_, __) =>
-				{
-					if ( button.DataContext is SdtTrackViewModel vm )
-						await SdtPlayTrack( vm.SoundFile );
-				};
-				return button;
-			});
-			playColumn.CellTemplate = playCellTemplate;
+				playButton.Click += async (_, __) => await SdtPlayTrack( vm.SoundFile );
+				return playButton;
+			} );
 			dataGrid.Columns.Add( playColumn );
 
 			var exportColumn = new DataGridTemplateColumn
@@ -1073,33 +1201,20 @@ public partial class MainWindow
 				Header = "",
 				Width = DataGridLength.Auto,
 			};
-			var exportCellTemplate = new DataTemplate();
-			exportCellTemplate.Content = new Func<IServiceProvider, object>( _ =>
+			exportColumn.CellTemplate = new FuncDataTemplate<SdtTrackViewModel>( (vm, _) =>
 			{
-				var button = new Button
+				var exportButton = new Button
 				{
 					Content = "Export…",
 					Margin = new Thickness( 0, 2, 0, 2 ),
 				};
-				button.Click += async (_, __) =>
-				{
-					if ( button.DataContext is SdtTrackViewModel vm )
-						await SdtExportTrack( vm.SoundFile );
-				};
-				return button;
-			});
-			exportColumn.CellTemplate = exportCellTemplate;
+				exportButton.Click += async (_, __) => await SdtExportTrack( vm.SoundFile );
+				return exportButton;
+			} );
 			dataGrid.Columns.Add( exportColumn );
 
-			Grid.SetRow( dataGrid, 1 );
 			root.Children.Add( dataGrid );
-
-			PreviewArea.Content = new ScrollViewer
-			{
-				Content = root,
-				HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-				VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-			};
+			PreviewArea.Content = root;
 		}
 		catch ( Exception ex )
 		{

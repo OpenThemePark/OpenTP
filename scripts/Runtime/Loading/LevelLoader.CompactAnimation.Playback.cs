@@ -15,14 +15,15 @@ public partial class LevelLoader
 		double tickRate = System.Math.Max( 0.1, AnimationTickMs );
 		double clipLen = System.Math.Max( 1, anim.TransformDurationTicks );
 		double rawTicks = anim.ElapsedMs / tickRate;
+		double clipDurationMs = clipLen * tickRate;
 		double clipTicks;
 
 		if ( rawTicks >= clipLen )
 		{
 			if ( anim.ShouldLoop )
 			{
-				anim.ElapsedMs = 0;
-				clipTicks = 0;
+				anim.ElapsedMs %= clipDurationMs;
+				clipTicks = anim.ElapsedMs / tickRate;
 			}
 			else
 			{
@@ -55,15 +56,16 @@ public partial class LevelLoader
 		double frameDuration = System.Math.Max( 1, anim.FrameDurationMs );
 		double framePos = anim.ElapsedMs / frameDuration;
 		int lastFrame = anim.FrameWeights.Length - 1;
+		double cycleDurationMs = System.Math.Max( frameDuration, anim.FrameWeights.Length * frameDuration );
 
 		int frame0 = System.Math.Min( (int)System.Math.Floor( framePos ), lastFrame );
 		if ( frame0 >= lastFrame )
 		{
 			if ( anim.ShouldLoop )
 			{
-				anim.ElapsedMs = 0;
-				framePos = 0;
-				frame0 = 0;
+				anim.ElapsedMs %= cycleDurationMs;
+				framePos = anim.ElapsedMs / frameDuration;
+				frame0 = System.Math.Min( (int)System.Math.Floor( framePos ), lastFrame );
 			}
 			else if ( !anim.HasCompleted )
 			{

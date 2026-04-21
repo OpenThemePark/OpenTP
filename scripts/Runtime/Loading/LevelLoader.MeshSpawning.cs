@@ -291,10 +291,15 @@ public partial class LevelLoader
 		};
 	}
 
-	private static bool IsPlacementPreviewLakeSurface( string fileName, string textureName )
+	private bool IsThemeLakeWiggleSurface( string textureName )
 	{
-		return System.IO.Path.GetFileName( fileName ).Equals( "base.MD2", System.StringComparison.OrdinalIgnoreCase )
-			&& textureName.Equals( "jri_lak2", System.StringComparison.OrdinalIgnoreCase );
+		if ( string.IsNullOrWhiteSpace( textureName ) )
+			return false;
+
+		if ( LevelName is not ("jungle" or "hallow" or "fantasy" or "space") )
+			return false;
+
+		return textureName.StartsWith( "jri_lak", System.StringComparison.OrdinalIgnoreCase );
 	}
 
 	private static void ApplyTerrainBoundaryMeshCorrections(
@@ -341,13 +346,16 @@ public partial class LevelLoader
 		string fileName,
 		Dictionary<string, ImageTexture> texCache )
 	{
-		if ( IsPlacementPreviewLakeSurface( fileName, textureName ) )
+		if ( IsThemeLakeWiggleSurface( textureName ) )
 		{
-			var previewMaterial = new ShaderMaterial { Shader = WaterSurfaceShader };
-			previewMaterial.SetShaderParameter( "TileBrightness", 1.0f );
-			if ( texCache.TryGetValue( textureName, out var previewTexture ) )
-				previewMaterial.SetShaderParameter( "Color", previewTexture );
-			return previewMaterial;
+			var wiggleMaterial = new ShaderMaterial { Shader = LakeWiggleShader };
+			wiggleMaterial.SetShaderParameter( "HoverBrightness", 1.0f );
+			wiggleMaterial.SetShaderParameter( "TileBrightness", 1.0f );
+			if ( texCache.TryGetValue( textureName, out var wiggleTexture ) )
+				wiggleMaterial.SetShaderParameter( "Color", wiggleTexture );
+			else
+				wiggleMaterial.SetShaderParameter( "Color", TpiLoader.LoadMissingTexture() ?? MakeSolidColour( 200, 200, 200 ) );
+			return wiggleMaterial;
 		}
 
 		var material = new ShaderMaterial { Shader = TerrainShader };

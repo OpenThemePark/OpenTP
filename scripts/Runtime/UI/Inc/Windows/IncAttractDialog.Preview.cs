@@ -141,11 +141,11 @@ public sealed partial class IncAttractDialog
 	{
 		bool found = false;
 		merged = default;
-		var rootInverse = root.GlobalTransform.AffineInverse();
+		var rootInverse = root.Transform.AffineInverse();
 
 		foreach (var mesh in EnumerateMeshInstances(root))
 		{
-			var localTransform = rootInverse * mesh.GlobalTransform;
+			var localTransform = rootInverse * mesh.Transform;
 			var aabb = TransformAabb(localTransform, mesh.GetAabb());
 			merged = found ? merged.Merge(aabb) : aabb;
 			found = true;

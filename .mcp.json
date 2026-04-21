@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ghidra": {
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/var/home/bazzite/Téléchargements/ghidra_12.0.4_PUBLIC/bridge_mcp_ghidra.py"
+      ]
+    }
+  }
+}

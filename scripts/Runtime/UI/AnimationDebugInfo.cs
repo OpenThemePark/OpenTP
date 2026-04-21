@@ -6,8 +6,9 @@ public static class AnimationDebugInfo
 {
 	public static List<Node> GetAnimationNodes( Node root )
 	{
-		var result = new List<Node>();
+		var result = new HashSet<Node>();
 		CollectAnimationNodes( root, result );
+		CollectControllerAnimationNodes( root, result );
 		return result
 			.OrderBy( GetSortName, System.StringComparer.OrdinalIgnoreCase )
 			.ThenBy( GetKind, System.StringComparer.OrdinalIgnoreCase )
@@ -96,7 +97,7 @@ public static class AnimationDebugInfo
 		return $"{marker}{name}  [{kind}]  [{status}]";
 	}
 
-	private static void CollectAnimationNodes( Node root, List<Node> output )
+	private static void CollectAnimationNodes( Node root, HashSet<Node> output )
 	{
 		if ( root.HasMeta( "dbg_anim_file" ) )
 			output.Add( root );
@@ -105,6 +106,24 @@ public static class AnimationDebugInfo
 		{
 			if ( child is Node childNode )
 				CollectAnimationNodes( childNode, output );
+		}
+	}
+
+	private static void CollectControllerAnimationNodes( Node root, HashSet<Node> output )
+	{
+		if ( root is HmpAnimator hmpAnimator )
+		{
+			foreach ( var (metadataNode, _) in hmpAnimator.PartBindings )
+			{
+				if ( GodotObject.IsInstanceValid( metadataNode ) && metadataNode.HasMeta( "dbg_anim_file" ) )
+					output.Add( metadataNode );
+			}
+		}
+
+		foreach ( var child in root.GetChildren() )
+		{
+			if ( child is Node childNode )
+				CollectControllerAnimationNodes( childNode, output );
 		}
 	}
 }

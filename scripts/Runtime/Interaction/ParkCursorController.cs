@@ -4,6 +4,12 @@ using System.Collections.Generic;
 
 public partial class ParkCursorController : Node
 {
+	// Cursor file paths from OGData
+	private const string CURSOR_NORMAL = "res://OGData/Data/ui/cursors/c_norm.ani";
+	private const string CURSOR_NO_PLACE = "res://OGData/Data/ui/cursors/c_noplace.cur";
+	private const string CURSOR_ERASE = "res://OGData/Data/ui/cursors/c_erase.ani";
+	private const string CURSOR_CAMERA = "res://OGData/Data/ui/cursors/c_cam.ani";
+
 	private enum PreviewKind
 	{
 		None,
@@ -54,6 +60,12 @@ public partial class ParkCursorController : Node
 	private Vector2I? _landPurchaseAnchor;
 	private IGameObject? _pendingPlacementObject;
 	private IGameObject? _pendingLandPurchaseObject;
+	private Resource? _cursorNormal;
+	private Resource? _cursorNoPlace;
+	private Resource? _cursorErase;
+	private Resource? _cursorCamera;
+	private TerrainCursorTool _lastCursorToolState = TerrainCursorTool.Pointer;
+	private bool _lastPlacementValidState = true;
 
 	public void Init( GameUiContext context, IncBuildLayer buildLayer )
 	{
@@ -66,6 +78,10 @@ public partial class ParkCursorController : Node
 		_context.Terrain.SceneRoot.AddChild( _previewRoot );
 
 		_previewMesh = BuildPreviewMesh();
+
+		// Load cursors from OGData
+		LoadCursors();
+
 		var blueTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/blue.tga" );
 		_pathPreviewMaterial = BuildPreviewMaterial(
 			blueTexture,
@@ -94,6 +110,7 @@ public partial class ParkCursorController : Node
 		_pendingLandPurchaseObject = null;
 		ClearAnchors();
 		HidePreview();
+		UpdateCursor( isPlacementValid: true );
 	}
 
 	public void BeginObjectPlacement( IGameObject definition )
@@ -143,6 +160,7 @@ public partial class ParkCursorController : Node
 			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
 			bool canPlace = _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
 			SyncObjectPreview( previewTiles, canPlace );
+			UpdateCursor( canPlace );
 			return;
 		}
 
@@ -155,6 +173,7 @@ public partial class ParkCursorController : Node
 				? _context.Terrain.CanPurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile )
 				: true;
 			SyncPreview( tiles, PreviewKind.Path, canPurchase );
+			UpdateCursor( canPurchase );
 			return;
 		}
 
@@ -957,5 +976,115 @@ public partial class ParkCursorController : Node
 			PlacementEdge.East => TerrainPathConnectionFlags.North,
 			_ => TerrainPathConnectionFlags.None,
 		};
+	}
+
+	private void LoadCursors()
+	{
+		// Note: .ani and .cur files are legacy formats not supported by Godot's resource loader.
+		// To use custom cursors, these would need to be extracted and converted to PNG or other
+		// formats that Godot supports. For now, we'll use system cursors as a fallback.
+		
+		// Cursor loading is optional - if files don't exist, we continue without custom cursors
+		// and use Godot's built-in cursor shapes instead.
+		
+		// TODO: Extract and convert cursor files to PNG format in OGData processing pipeline:
+		// - c_norm.ani -> c_norm.png
+		// - c_noplace.cur -> c_noplace.png  
+		// - c_erase.ani -> c_erase.png
+		// - c_cam.ani -> c_cam.png
+		
+		try
+		{
+			_cursorNormal = GD.Load( CURSOR_NORMAL );
+			if ( _cursorNormal == null )
+				GD.Print( "Custom cursor c_norm.ani not available, using default" );
+		}
+		catch { }
+
+		try
+		{
+			_cursorNoPlace = GD.Load( CURSOR_NO_PLACE );
+			if ( _cursorNoPlace == null )
+				GD.Print( "Custom cursor c_noplace.cur not available, using default" );
+		}
+		catch { }
+
+		try
+		{
+			_cursorErase = GD.Load( CURSOR_ERASE );
+			if ( _cursorErase == null )
+				GD.Print( "Custom cursor c_erase.ani not available, using default" );
+		}
+		catch { }
+
+		try
+		{
+			_cursorCamera = GD.Load( CURSOR_CAMERA );
+			if ( _cursorCamera == null )
+				GD.Print( "Custom cursor c_cam.ani not available, using default" );
+		}
+		catch { }
+	}
+
+	private void UpdateCursor( bool isPlacementValid = true )
+	{
+		// Only update if tool or placement validity changed
+		if ( _lastCursorToolState == _tool && _lastPlacementValidState == isPlacementValid )
+			return;
+
+		_lastCursorToolState = _tool;
+		_lastPlacementValidState = isPlacementValid;
+
+		Resource? cursorResource = null;
+
+		// Determine cursor based on tool and placement validity
+		if ( !isPlacementValid && _tool != TerrainCursorTool.Pointer )
+		{
+			// Show "can't place" cursor when trying to place something invalid
+			cursorResource = _cursorNoPlace;
+			if ( cursorResource == null )
+			{
+				// Fallback to Godot's forbidden cursor
+				Input.MouseDefaultCursorShape = MouseCursorShape.Forbidden;
+				return;
+			}
+		}
+		else
+		{
+			// Show tool-specific cursor
+			cursorResource = _tool switch
+			{
+				TerrainCursorTool.Delete => _cursorErase,
+				TerrainCursorTool.Camera => _cursorCamera,
+				_ => _cursorNormal,  // Pointer, Path, Postcard
+			};
+
+			// If custom cursor not available, use built-in shapes
+			if ( cursorResource == null )
+			{
+				Input.MouseDefaultCursorShape = _tool switch
+				{
+					TerrainCursorTool.Delete => MouseCursorShape.Crosshair,
+					TerrainCursorTool.Camera => MouseCursorShape.PointingHand,
+					_ => MouseCursorShape.Arrow,
+				};
+				return;
+			}
+		}
+
+		// Apply custom cursor if available
+		if ( cursorResource != null )
+		{
+			try
+			{
+				Input.SetCustomMouseCursor( cursorResource );
+			}
+			catch ( Exception ex )
+			{
+				GD.PrintErr( $"Failed to set cursor: {ex.Message}" );
+				// Fallback to default shape
+				Input.MouseDefaultCursorShape = MouseCursorShape.Arrow;
+			}
+		}
 	}
 }

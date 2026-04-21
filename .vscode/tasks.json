@@ -1,0 +1,24 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build-filetools",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "build",
+                "source/OpenTP.FileTools"
+            ],
+            "options": {
+                "env": {
+                    "PATH": "/var/home/linuxbrew/.linuxbrew/Cellar/dotnet@8/8.0.124/bin:${env:PATH}"
+                }
+            },
+            "problemMatcher": "$msCompile",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

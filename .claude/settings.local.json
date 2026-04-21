@@ -82,7 +82,41 @@
       "Bash(sed -i 's/using System.Numerics;//' Program.cs)",
       "Bash(sed -i 's/var right   = new Vector3/var right   = new System.Numerics.Vector3/; s/var up      = new Vector3/var up      = new System.Numerics.Vector3/; s/var forward = new Vector3/var forward = new System.Numerics.Vector3/; s/var trans   = new Vector3/var trans   = new System.Numerics.Vector3/' Program.cs)",
       "Bash(gh api *)",
-      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet run *)"
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet run *)",
+      "WebFetch(domain:api.anthropic.com)",
+      "WebFetch(domain:mcp-proxy.anthropic.com)",
+      "WebFetch(domain:registry.npmjs.org)",
+      "WebFetch(domain:http-intake.logs.us5.datadoghq.com)",
+      "Bash(UV_CACHE_DIR=/var/home/bazzite/.cache/uv /var/home/bazzite/.local/bin/uv run /var/home/bazzite/Téléchargements/ghidra_12.0.4_PUBLIC/bridge_mcp_ghidra.py --help)",
+      "Bash(UV_CACHE_DIR=/tmp/uv-cache /var/home/bazzite/.local/bin/uv run /var/home/bazzite/Téléchargements/ghidra_12.0.4_PUBLIC/bridge_mcp_ghidra.py --help)",
+      "Bash(pip3 show *)",
+      "Bash(/var/home/bazzite/Téléchargements/ghidra_12.0.4_PUBLIC/ghidraRun *)",
+      "Bash(bash /var/home/bazzite/Téléchargements/ghidra_12.0.4_PUBLIC/ghidraRun)",
+      "Bash(./support/launch.sh fg *)",
+      "Read(//run/user/1000/**)",
+      "mcp__ghidra__list_open_programs",
+      "mcp__ghidra__get_current_program_info",
+      "Bash(objdump --version)",
+      "Bash(gdb --version)",
+      "mcp__ghidra__get_entry_points",
+      "mcp__ghidra__get_metadata",
+      "Bash(readelf -h /var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe)",
+      "Bash(objdump -f /var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe)",
+      "mcp__ghidra__get_function_callees",
+      "mcp__ghidra__rename_function",
+      "mcp__ghidra__set_plate_comment",
+      "mcp__ghidra__batch_decompile",
+      "mcp__ghidra__inspect_memory_content",
+      "mcp__ghidra__search_functions",
+      "mcp__ghidra__get_function_callers",
+      "mcp__ghidra__create_function",
+      "mcp__ghidra__search_strings",
+      "mcp__ghidra__force_decompile",
+      "mcp__ghidra__read_memory",
+      "mcp__ghidra__get_assembly_context",
+      "mcp__ghidra__disassemble_bytes",
+      "mcp__ghidra__rename_function_by_address",
+      "mcp__ghidra__search_byte_patterns"
     ]
   },
   "enableAllProjectMcpServers": true,
@@ -90,7 +124,7 @@
     "ghidra"
   ],
   "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true
+    "enabled": false,
+    "autoAllowBashIfSandboxed": false
   }
 }
