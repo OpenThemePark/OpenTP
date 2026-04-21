@@ -442,7 +442,6 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var floorTile ) || !GodotObject.IsInstanceValid( floorTile ) )
 			return;
 
-		float visualY = TryGetFloorTileVisualY( floorTile, out float floorY ) ? floorY + PathTileLiftY : PathTileLiftY;
 		int relativeTx = tx - _bbMinTx;
 		int relativeTy = ty - _bbMinTy;
 		const float tileSize = TileGrid.TileWorldSize;
@@ -450,7 +449,19 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		float x1 = x0 + tileSize;
 		float z0 = -( relativeTx * tileSize );
 		float z1 = z0 - tileSize;
-		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, visualY, visualY, visualY, visualY );
+		float y00 = PathTileLiftY;
+		float y10 = PathTileLiftY;
+		float y01 = PathTileLiftY;
+		float y11 = PathTileLiftY;
+		if ( TryGetFloorTileVisualHeights( floorTile, out float floorY00, out float floorY10, out float floorY01, out float floorY11 ) )
+		{
+			y00 = floorY00 + PathTileLiftY;
+			y10 = floorY10 + PathTileLiftY;
+			y01 = floorY01 + PathTileLiftY;
+			y11 = floorY11 + PathTileLiftY;
+		}
+
+		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, y00, y10, y01, y11 );
 		if ( mesh == null )
 			return;
 
@@ -732,6 +743,51 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		return true;
 	}
 
+	private static bool TryGetFloorTileVisualHeights(
+		MeshInstance3D floorTile,
+		out float y00,
+		out float y10,
+		out float y01,
+		out float y11 )
+	{
+		if ( TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y00", out y00 ) &&
+			 TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y10", out y10 ) &&
+			 TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y01", out y01 ) &&
+			 TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y11", out y11 ) )
+		{
+			return true;
+		}
+
+		if ( TryGetFloorTileVisualY( floorTile, out float centerY ) )
+		{
+			y00 = centerY;
+			y10 = centerY;
+			y01 = centerY;
+			y11 = centerY;
+			return true;
+		}
+
+		y00 = 0f;
+		y10 = 0f;
+		y01 = 0f;
+		y11 = 0f;
+		return false;
+	}
+
+	private static bool TryGetFloorTileFloatMeta( MeshInstance3D floorTile, string key, out float value )
+	{
+		value = 0f;
+		if ( !floorTile.HasMeta( key ) )
+			return false;
+
+		var meta = floorTile.GetMeta( key );
+		if ( meta.VariantType != Variant.Type.Float )
+			return false;
+
+		value = (float)meta;
+		return true;
+	}
+
 	private static void AddDirtyPathTileSet( HashSet<Vector2I> dirty, Vector2I coord )
 	{
 		dirty.Add( coord );
@@ -747,12 +803,14 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 
 	private static ArrayMesh BuildFloorTileMesh( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
 	{
+		float yc = ( y00 + y10 + y01 + y11 ) * 0.25f;
 		var vertices = new[]
 		{
 			new Vector3( x0, y00, z0 ),
 			new Vector3( x1, y10, z0 ),
 			new Vector3( x0, y01, z1 ),
 			new Vector3( x1, y11, z1 ),
+			new Vector3( ( x0 + x1 ) * 0.5f, yc, ( z0 + z1 ) * 0.5f ),
 		};
 		var uvs = new[]
 		{
@@ -760,8 +818,9 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 			new Vector2( 1f, 0f ),
 			new Vector2( 0f, 1f ),
 			new Vector2( 1f, 1f ),
+			new Vector2( 0.5f, 0.5f ),
 		};
-		var indices = new[] { 0, 1, 3, 0, 3, 2 };
+		var indices = new[] { 0, 1, 4, 1, 3, 4, 3, 2, 4, 2, 0, 4 };
 
 		var arrays = new Godot.Collections.Array();
 		arrays.Resize( (int)Mesh.ArrayType.Max );

@@ -270,9 +270,9 @@ public partial class ParkCursorController : Node
 	private bool ShouldProcessCursor()
 	{
 		return _context.ParkCamera != null &&
-		       GodotObject.IsInstanceValid( _context.ParkCamera ) &&
-		       _context.ParkCamera.Current &&
-		       _context.CamcorderCamera?.Current != true;
+			   GodotObject.IsInstanceValid( _context.ParkCamera ) &&
+			   _context.ParkCamera.Current &&
+			   _context.CamcorderCamera?.Current != true;
 	}
 
 	private bool TryGetHoveredTile( out Vector2I mapCoord, out Vector3 worldCenter )
@@ -723,7 +723,7 @@ public partial class ParkCursorController : Node
 	private static bool IsLandPurchaseDefinition( IGameObject definition )
 	{
 		return definition.SubDir.Equals( "prout", System.StringComparison.OrdinalIgnoreCase ) &&
-		       definition.WadName.Equals( "feature_ground", System.StringComparison.OrdinalIgnoreCase );
+			   definition.WadName.Equals( "feature_ground", System.StringComparison.OrdinalIgnoreCase );
 	}
 
 	private static ArrayMesh BuildPreviewMesh()
@@ -1045,7 +1045,8 @@ public partial class ParkCursorController : Node
 			if ( cursorResource == null )
 			{
 				// Fallback to Godot's forbidden cursor
-				Input.MouseDefaultCursorShape = MouseCursorShape.Forbidden;
+				ClearCustomCursor();
+				Input.SetDefaultCursorShape( Input.CursorShape.Forbidden );
 				return;
 			}
 		}
@@ -1062,12 +1063,13 @@ public partial class ParkCursorController : Node
 			// If custom cursor not available, use built-in shapes
 			if ( cursorResource == null )
 			{
-				Input.MouseDefaultCursorShape = _tool switch
+				ClearCustomCursor();
+				Input.SetDefaultCursorShape( _tool switch
 				{
-					TerrainCursorTool.Delete => MouseCursorShape.Crosshair,
-					TerrainCursorTool.Camera => MouseCursorShape.PointingHand,
-					_ => MouseCursorShape.Arrow,
-				};
+					TerrainCursorTool.Delete => Input.CursorShape.Cross,
+					TerrainCursorTool.Camera => Input.CursorShape.PointingHand,
+					_ => Input.CursorShape.Arrow,
+				} );
 				return;
 			}
 		}
@@ -1083,8 +1085,14 @@ public partial class ParkCursorController : Node
 			{
 				GD.PrintErr( $"Failed to set cursor: {ex.Message}" );
 				// Fallback to default shape
-				Input.MouseDefaultCursorShape = MouseCursorShape.Arrow;
+				ClearCustomCursor();
+				Input.SetDefaultCursorShape( Input.CursorShape.Arrow );
 			}
 		}
+	}
+
+	private static void ClearCustomCursor()
+	{
+		Input.SetCustomMouseCursor( null );
 	}
 }

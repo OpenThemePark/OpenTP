@@ -45,7 +45,7 @@ public partial class LevelLoader
 		try { grid = TileGrid.FromBytes( _fs.ReadAllBytes( mapPath ) ); }
 		catch { return; }
 
-		if ( !TryGetActiveMapRect( grid, out int minTx, out int maxTx, out int minTy, out int maxTy ) )
+		if ( !TryResolveTerrainPlayRect( terrainWadBase, grid, out int minTx, out int maxTx, out int minTy, out int maxTy, out _ ) )
 			return;
 
 		_bbMinTx = minTx; _bbMaxTx = maxTx;
@@ -147,23 +147,23 @@ public partial class LevelLoader
 		const float Y  = 0.02f;
 		const float TS = TileGrid.TileWorldSize;
 
-		if ( !TryGetActiveMapRect( grid, out int bbMinTx, out int bbMaxTx, out int bbMinTy, out int bbMaxTy ) )
+		if ( !TryResolveTerrainPlayRect( terrainWadBase, grid, out int bbMinTx, out int bbMaxTx, out int bbMinTy, out int bbMaxTy, out var heightField ) ||
+			 heightField == null )
 		{
-			GD.Print( "[LevelLoader] No active map rect — skipping floor" );
+			GD.PrintErr( "[LevelLoader] No heightfield-aligned terrain rect — skipping floor" );
 			return;
 		}
 
-		int floorTileWidth = bbMaxTy - bbMinTy + 1;
-		int floorTileHeight = bbMaxTx - bbMinTx + 1;
+		int floorTileWidth = heightField.Width;
+		int floorTileHeight = heightField.Depth;
 		_terrainModule.BeginLoad( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 
 		var groundMaterials = LoadGroundTileMaterials( terrainWadBase, texCache, floorTileWidth, floorTileHeight );
 		var lockedHoardingTiles = BuildLockedHoardingTileMask( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 		_terrainModule.SetLockedHoardingTiles( lockedHoardingTiles );
-		float boundaryTileY = ResolveBoundaryTileElevationY( CurrentLevel );
 
 		// Footprint mask from obstacle + special-ride SAMs
-		var mask = BuildFootprintMask();
+		var mask = BuildFootprintMask( bbMinTx, bbMinTy );
 
 		// ── Debug tile groups (plain colours, all hidden) ─────────────────────
 		var dbgEmpty     = MakeTileGroup( "empty",      MakeSolidColour(  60, 160,  60 ), false );
@@ -190,8 +190,16 @@ public partial class LevelLoader
 			float x0 = rty * TS, x1 = x0 + TS;
 			float z0 = -(rtx * TS), z1 = z0 - TS;
 			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty );
-			float tileY = nearBoundary ? boundaryTileY : 0f;
 			bool lockedByHoarding = lockedHoardingTiles.Contains( new Vector2I( tx, ty ) );
+			bool blockedByObstacleShape = mask.NoBuild.Contains( (tx, ty) );
+			bool isOpTile = mask.Operation.Contains( (tx, ty) );
+			if ( !TryGetTerrainTileHeights( heightField, bbMinTx, bbMinTy, tx, ty, out var tileHeights ) )
+			{
+				GD.PrintErr( $"[LevelLoader] Missing terrain height sample for tile ({tx}, {ty})" );
+				continue;
+			}
+
+			float tileY = tileHeights.CenterY;
 
 			// Boundary: debug quad only.
 			if ( baseAttr == 0x01 )
@@ -208,14 +216,14 @@ public partial class LevelLoader
 			else if ( baseAttr is 0x00 or 0x01 )
 			{
 				// Footprint mask only applies to truly empty tiles, not boundary.
-				bool noRender = baseAttr == 0x00 && mask.NoBuild.Contains( (tx, ty) );
-				bool isOpTile = baseAttr == 0x00 && mask.Operation.Contains( (tx, ty) );
+				bool noRender = baseAttr == 0x00 && blockedByObstacleShape;
+				bool debugOpTile = baseAttr == 0x00 && isOpTile;
 
 				// Debug quad for 0x00 (0x01 already queued above).
 				if ( baseAttr == 0x00 )
 				{
 					if      ( noRender ) AddQuad( dbgNoRender,  x0, x1, z0, z1, tileY );
-					else if ( isOpTile ) AddQuad( dbgOperation, x0, x1, z0, z1, tileY );
+					else if ( debugOpTile ) AddQuad( dbgOperation, x0, x1, z0, z1, tileY );
 					else                 AddQuad( dbgEmpty,     x0, x1, z0, z1, tileY );
 				}
 			}
@@ -223,8 +231,9 @@ public partial class LevelLoader
 			// Render floor for empty terrain, boundary, and entrance tiles.
 			var floorMaterial = groundMaterials?.GetMaterial( rty, rtx );
 			if ( ( baseAttr == 0x00 || baseAttr == 0x01 || baseAttr == 0x08 ) &&
+				 !blockedByObstacleShape &&
 				 floorMaterial != null &&
-				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileY, nearBoundary, lockedByHoarding ) )
+				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding ) )
 				realTileCount++;
 
 			// TODO: H tiles -> attach clickable operation/objective node
@@ -526,7 +535,7 @@ public partial class LevelLoader
 		int ty,
 		int relativeTx,
 		int relativeTy,
-		float elevationY,
+		TerrainTileHeights tileHeights,
 		bool nearBoundary,
 		bool lockedByHoarding )
 	{
@@ -536,8 +545,12 @@ public partial class LevelLoader
 		float z0 = -( relativeTx * ts );
 		float z1 = z0 - ts;
 
-		float visualY = elevationY + FloorTerrainClearanceY;
-		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, visualY, visualY, visualY, visualY );
+		float y00 = tileHeights.Y00 + FloorTerrainClearanceY;
+		float y10 = tileHeights.Y10 + FloorTerrainClearanceY;
+		float y01 = tileHeights.Y01 + FloorTerrainClearanceY;
+		float y11 = tileHeights.Y11 + FloorTerrainClearanceY;
+		float visualY = tileHeights.CenterY + FloorTerrainClearanceY;
+		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, y00, y10, y01, y11 );
 		if ( mesh == null )
 			return false;
 
@@ -551,10 +564,15 @@ public partial class LevelLoader
 		tile.SetMeta( "dbg_floor_tile_y", relativeTy );
 		tile.SetMeta( "dbg_floor_map_x", tx );
 		tile.SetMeta( "dbg_floor_map_y", ty );
-		tile.SetMeta( "dbg_floor_source_y", elevationY );
+		tile.SetMeta( "dbg_floor_source_y", tileHeights.CenterY );
 		tile.SetMeta( "dbg_floor_center_y", visualY );
+		tile.SetMeta( "dbg_floor_corner_y00", y00 );
+		tile.SetMeta( "dbg_floor_corner_y10", y10 );
+		tile.SetMeta( "dbg_floor_corner_y01", y01 );
+		tile.SetMeta( "dbg_floor_corner_y11", y11 );
+		tile.SetMeta( "dbg_floor_cell_flags", (long)tileHeights.CellFlags );
 		tile.SetMeta( "dbg_floor_near_boundary", nearBoundary );
-		tile.SetMeta( "dbg_floor_height_source", nearBoundary ? "hoarding_boundary_step" : "zero_step" );
+		tile.SetMeta( "dbg_floor_height_source", "base.md2_heightfield" );
 		tile.SetMeta( "dbg_floor_locked_hoarding", lockedByHoarding );
 		parent.AddChild( tile );
 
@@ -671,12 +689,14 @@ public partial class LevelLoader
 	}
 	private static ArrayMesh BuildFloorTileMesh( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
 	{
+		float yc = ( y00 + y10 + y01 + y11 ) * 0.25f;
 		var vertices = new[]
 		{
 			new Vector3( x0, y00, z0 ),
 			new Vector3( x1, y10, z0 ),
 			new Vector3( x0, y01, z1 ),
 			new Vector3( x1, y11, z1 ),
+			new Vector3( ( x0 + x1 ) * 0.5f, yc, ( z0 + z1 ) * 0.5f ),
 		};
 		var uvs = new[]
 		{
@@ -684,9 +704,10 @@ public partial class LevelLoader
 			new Vector2( 1f, 0f ),
 			new Vector2( 0f, 1f ),
 			new Vector2( 1f, 1f ),
+			new Vector2( 0.5f, 0.5f ),
 		};
-		var normals = new[] { Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up };
-		var indices = new[] { 0, 1, 3, 0, 3, 2 };
+		var normals = new[] { Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up };
+		var indices = new[] { 0, 1, 4, 1, 3, 4, 3, 2, 4, 2, 0, 4 };
 
 		var arrays = new Godot.Collections.Array();
 		arrays.Resize( (int)Mesh.ArrayType.Max );

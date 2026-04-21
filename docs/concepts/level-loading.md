@@ -4,7 +4,7 @@ summary: Explains how theme directories are structured and how the current Godot
 kind: concept
 status: active
 audience: both
-last_verified: 2026-04-14
+last_verified: 2026-04-21
 source_paths:
   - scripts/Runtime/Loading
   - scripts/Runtime/Data/SamLoader.cs
@@ -23,16 +23,37 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 ## Render / Data Flow
 
 - `terrain.wad` supplies perimeter meshes and terrain-local textures.
-- The primary terrain height silhouette currently comes from authored terrain mesh geometry such as `terrain/base.MD2`; local inspection of `science/terrain/base.MD2` shows wide Y-range variation rather than a flat floor.
+- `terrain/base.MD2` now supplies the authoritative runtime terrain heightfield as well as the authored perimeter mesh geometry.
 - `sharetex.wad`, `ssharete.wad`, and `miscmesh.wad` contribute shared textures.
-- Release-`Game.exe` decompilation currently supports `base.map` as park tile/state data plus active-rectangle origin/size rather than confirmed terrain-height data.
+- Release-`Game.exe` decompilation confirms `base.map` as park tile/state data rather than terrain-height data.
 - Release-`Game.exe` decompilation currently supports `base.lnd` as procedural terrain colour/blend input rather than a finished runtime height source.
 - Release-`Game.exe` decompilation also confirms `Terrain/<theme>.tct` path-texture config (`PathTex` / `SPathTex`), which means the current fixed per-theme floor texture mapping is only a placeholder and path autotiling is still missing.
-- Release-`Game.exe` decompilation now also supports the original engine copying terrain heights into a runtime grid/flag structure derived from the loaded terrain object; the current Godot runtime now mirrors that direction more closely by building a sampled runtime heightfield from the loaded terrain mesh before placing floor tiles.
-- The real ground layer is now emitted as one runtime tile instance per `base.map` cell instead of one merged terrain mesh, but the current loader still derives its visible park rectangle heuristically from boundary tiles rather than from the executable's active-map origin/size globals.
+- Release-`Game.exe` decompilation now also confirms that the original engine loads a terrain sub-object from `base.MD2`, with a file-relative pointer at `file[0x6c]`, a corner-height grid pointer at `terrain+0x28`, and a per-cell flag pointer at `terrain+0x2c`.
+- The Godot runtime now mirrors that structure directly: it parses the raw `base.MD2` blob, validates the terrain pointer/array layout, then uses the baked `(width+1) x (depth+1)` corner grid as the source of truth for floor height, path height, tile-center Y, and placed-object Y.
+- The real ground layer is emitted as one runtime tile instance per `base.map` cell, but each rendered tile now reads its 4 corner heights from the parsed `base.MD2` heightfield instead of staying flat at `Y=0`.
 - Path and entrance cells keep the base terrain tile underneath; only obstacle-marked cells punch holes in the floor layer.
+- Obstacle SAM `ShapeOffsetX/Y` are now interpreted in playable-park coordinates and translated through the resolved `base.map` play-rect origin before masking floor tiles. This matters because shipped maps reserve a sentinel entrance tile at raw `(0,0)`, while the actual playable rect for the main parks starts at `minTx=4`, `minTy=0`.
 - `Standard.sam` and related SAM files supply level lighting, object rules, and fixed-layout data.
 - Object category folders under `rides`, `shops`, `features`, `facilities`, and related directories are scanned by `LevelLoader` partials.
+
+## Terrain Height Integration
+
+The current runtime terrain-height path is intentionally split between `base.map` and `base.MD2`:
+
+- `base.map` remains the build/path/entrance/obstacle tile classifier.
+- `base.MD2` now owns terrain height and terrain cell flags.
+
+At load time:
+
+1. `LevelLoader` parses `terrain/base.MD2` through `OpenTP.TerrainHeightField`.
+2. The parser validates the custom magic `0x1cd15d46`, terrain pointer at `0x6c`, dimensions at `terrain+0x18/+0x1c`, and the two baked arrays at `terrain+0x28` and `terrain+0x2c`.
+3. The loader aligns the playable park rectangle to the parsed heightfield dimensions rather than trusting a loose `base.map` fallback rectangle.
+4. Each floor tile maps game coords to heightfield coords using the runtime's rotated convention:
+   `col = ty - bbMinTy`, `row = tx - bbMinTx`.
+5. The tile mesh is built from the 4 baked corner heights for that cell.
+6. `ParkTerrainRuntime` reuses those stored floor heights for path overlays, cursor projection, tile-center queries, and placed-object Y.
+
+The runtime deliberately does **not** guess the original triangle split flags yet. To avoid baking in unverified diagonal semantics, each tile is rendered as a small center-fan patch derived from the 4 corner heights. This preserves the authored slope and keeps every post-load terrain query on the same authoritative height source without claiming full original-engine `Terrain_GetHeight` parity.
 
 ## Current State
 
@@ -47,7 +68,8 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 - Terrain/floor/object/sign loading against the original game data layout.
 - Placeholder theme-keyed default tile-floor texture selection for the supported runtime themes.
 - Per-tile ground rendering with per-instance brightness control hooks for future locked/unlocked park shading.
-- Terrain-snapped floor tiles backed by a runtime heightfield sampled from the authored terrain mesh instead of staying flat at Y=0.
+- Terrain-snapped floor tiles backed by the parsed `base.MD2` corner-height grid instead of staying flat at Y=0.
+- Sloped path overlays and tile-center/object placement Y now re-use the same parsed `base.MD2` height source as the floor tiles.
 - Heuristic bounding-box and entrance extraction from tile data.
 - SAM-backed theme lighting and object metadata loading.
 - Explicit runtime module contracts (`IGameClock`, `ILevelAnimationService`, `IParkTerrainRuntime`) so UI, interaction, and animation code no longer need the full loader type for post-load work.
@@ -57,9 +79,9 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 
 - A fully documented manifest of every optional level-side file.
 - Full parity for all category folders and theme-specific exceptions.
-- Executable-derived active map origin/size instead of boundary-count heuristics.
+- Executable-derived active map origin/size instead of the current best-fit heightfield/boundary rect alignment.
 - `.tct` path autotiling parity (`PathTex` / `SPathTex` selection and neighbour-mask lookup).
-- Full original-engine terrain heightfield parity, including the same cell flags and bounds/origin inputs.
+- Full original-engine terrain heightfield parity, including the same arbitrary-point diagonal sampling and a fully verified cell-flag bit layout.
 - A preprocessing/cache layer for faster large-scale analysis.
 
 ## Runtime Module Boundary

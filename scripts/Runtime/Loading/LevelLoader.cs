@@ -182,6 +182,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		_terrainBrightnessByMapCoord.Clear();
 		_terrainGlobalBrightnessFactor = 1.0f;
 		ClearPlacementTemplateCache();
+		_terrainHeightField = null;
 		
 		_fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		

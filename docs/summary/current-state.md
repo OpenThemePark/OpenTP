@@ -4,7 +4,7 @@ summary: Cross-project snapshot of what is implemented, what is partial, and whi
 kind: summary
 status: active
 audience: both
-last_verified: 2026-04-19
+last_verified: 2026-04-21
 source_paths:
   - scripts/App/Main.cs
   - scripts/Runtime/Loading/LevelLoader.cs
@@ -31,10 +31,11 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Runtime-facing clock, animation, and terrain interactions now sit behind explicit module contracts so UI and interaction systems no longer need the full loader type for post-load work.
 - Level category scans, per-WAD installation, runtime attachment wiring, and interactor binding now live in dedicated helper classes, with `LevelLoader` acting as the stable load-time façade.
 - Terrain perimeter loading from `terrain.wad` plus `base.map` tile classification.
-- Terrain height currently follows authored terrain mesh geometry from `terrain/base.MD2`, while `base.lnd` remains only partially decoded on the runtime side.
+- Terrain height now comes from the baked corner grid embedded in `terrain/base.MD2` via the shared `OpenTP.TerrainHeightField` parser, while `base.lnd` remains only partially decoded on the runtime side.
 - Tile-floor rendering now uses fixed theme-to-default-texture bindings for the supported park themes instead of a single shared fallback probe.
 - The real ground layer now emits one runtime tile instance per `base.map` cell instead of one merged floor mesh, which enables per-tile brightness control.
-- Floor tiles now sample the loaded terrain mesh at their corners, so the ownership/ground underlay follows authored cliffs and slopes instead of staying perfectly flat.
+- Floor tiles now read their 4 corner heights directly from the parsed `base.MD2` heightfield, so the ownership/ground underlay follows authored cliffs and slopes instead of staying perfectly flat.
+- Path overlays, tile-center queries, cursor projection, and placed-object Y now reuse those same stored floor heights instead of a separate flat or mesh-sampled terrain path.
 - Path and entrance tiles now keep their terrain underlay so the park entrance no longer leaves a floor gap beneath overlaid path surfaces.
 - Shared texture caching with override precedence.
 - Obstacle, feature, ride, shop, and fixed-layout loading paths in `LevelLoader` partials.
@@ -77,6 +78,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 ## Partial
 
 - Ground/floor texturing now has theme-specific default tile bindings, but it is still not a full procedural terrain recreation.
+- Runtime terrain height uses the confirmed `base.MD2` corner grid, but the exact original diagonal split semantics and full cell-flag naming are still not completely documented.
 - SGN sign support is parsed and attached in both park and preview views, but full in-game sign text parity is not complete and the current runtime still uses a temporary debug text string.
 - ESP, LND, OMP, and some save/state-related formats are only partially understood or partially integrated.
 - Sprite frame decoding and basic composition are now working, but full `.esp` animation semantics and the exact original TPC/FPC naming intent are still being refined.

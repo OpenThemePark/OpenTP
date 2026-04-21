@@ -9,10 +9,11 @@ public partial class LevelLoader
 	// should suppress ground-quad rendering.
 	//
 	// Obstacle shape char meanings:
-	//   X  — cannot build, do NOT render ground tile
-	//   H  — obstacle operation tile (render ground + tag for objective window)
-	//   %  — ignore / transparent (render ground tile normally)
-	//   .  — buildable after obstacle cleared (render ground tile normally)
+	//   %  — obstacle does not interfere with the terrain tile; render ground normally
+	//   .  — same as %, typically seen in AfterShape blocks after the obstacle is opened/cleared
+	//   H  — obstacle operation tile; obstacle owns the tile so the ground should not render
+	//   X  — non-buildable obstacle-owned tile; do not render ground tile
+	//   other authored chars (e.g. ',' '@') also mean the obstacle owns that tile
 	//
 	// Special-ride shape (IsSpecial=1): any non-space / non-dot = ride footprint
 	//   → suppress ground tile (ride mesh sits there instead)
@@ -33,7 +34,7 @@ public partial class LevelLoader
 	/// Scans obstacle and special-ride SAMs for the current level and returns
 	/// two tile-position sets used to mask ground rendering in BuildTileFloor.
 	/// </summary>
-	private FootprintMask BuildFootprintMask()
+	private FootprintMask BuildFootprintMask( int parkMinTx, int parkMinTy )
 	{
 		var noBuild   = new HashSet<(int, int)>();
 		var operation = new HashSet<(int, int)>();
@@ -55,6 +56,7 @@ public partial class LevelLoader
 				// ShapeOffsetX → ty (east-west / column axis)
 				// ShapeOffsetY → tx (north-south / row axis)
 				ApplyObstacleShape( obj.Shape,
+					parkMinTx, parkMinTy,
 					obj.Obstacle.ShapeOffsetX, obj.Obstacle.ShapeOffsetY,
 					noBuild, operation );
 			}
@@ -86,7 +88,7 @@ public partial class LevelLoader
 	}
 
 	/// <summary>
-	/// Parses an obstacle shape block and stamps X/H tile positions into the output sets.
+	/// Parses an obstacle shape block and stamps obstacle-owned tile positions into the output sets.
 	///
 	/// Coordinate conventions (game origin = bottom-left, Y increases northward):
 	///   offX (ShapeOffsetX) = west/left edge  → ty axis
@@ -96,7 +98,9 @@ public partial class LevelLoader
 	/// We collect all inner lines first to know totalRows, then stamp with flipped row index.
 	/// </summary>
 	private static void ApplyObstacleShape(
-		string shape, int offX, int offY,
+		string shape,
+		int parkMinTx, int parkMinTy,
+		int offX, int offY,
 		HashSet<(int tx, int ty)> noBuild,
 		HashSet<(int tx, int ty)> operation )
 	{
@@ -116,22 +120,41 @@ public partial class LevelLoader
 			if ( inside ) lines.Add( line );
 		}
 
-		// Second pass: stamp with Y-flipped row index
-		// row 0 (text top) = northernmost → tx = offY + (totalRows - 1)
-		// row N (text bottom) = southernmost → tx = offY + 0
+		// Second pass: stamp with Y-flipped row index.
+		//
+		// ShapeOffsetX/Y are authored in playable-park coordinates, not the raw
+		// 128x128 base.map storage space. The released maps reserve a sentinel
+		// entrance tile at (0,0), while the resolved terrain play rect for the
+		// shipped parks starts at minTx=4, minTy=0. Translate the shape through the
+		// same play-rect origin used by the floor and heightfield so obstacle-owned
+		// cells line up with the rendered park without any empirical bias.
+		//
+		// row 0 (text top) = northernmost → tx = parkMinTx + offY + (totalRows - 1)
+		// row N (text bottom) = southernmost → tx = parkMinTx + offY + 0
 		int totalRows = lines.Count;
 		for ( int row = 0; row < totalRows; row++ )
 		{
-			int tx = offY + (totalRows - 1 - row);   // flip: south edge = offY
+			int tx = parkMinTx + offY + (totalRows - 1 - row);
 			var line = lines[row];
 			for ( int col = 0; col < line.Length; col++ )
 			{
-				int ty = offX + col;
-				switch ( line[col] )
+				int ty = parkMinTy + offX + col;
+				char tileType = line[col];
+				switch ( tileType )
 				{
-					case 'X': noBuild.Add( (tx, ty) );   break;
-					case 'H': operation.Add( (tx, ty) ); break;
-					// '%', '.', ' ' → render ground tile normally
+					case '%':
+					case '.':
+					case ' ':
+						// Obstacle does not consume the terrain tile; keep the floor visible.
+						break;
+					case 'H':
+						operation.Add( (tx, ty) );
+						noBuild.Add( (tx, ty) );
+						break;
+					default:
+						// X and every other authored obstacle marker mean the obstacle owns the tile.
+						noBuild.Add( (tx, ty) );
+						break;
 				}
 			}
 		}
