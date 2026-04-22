@@ -180,6 +180,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		_unknownConstructAnimations.Clear();
 		_terrainModels.Clear();
 		_terrainBrightnessByMapCoord.Clear();
+		_parkLockManagedBrightnessTiles.Clear();
 		_terrainGlobalBrightnessFactor = 1.0f;
 		ClearPlacementTemplateCache();
 		_terrainHeightField = null;

@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class LevelLoader
 {
@@ -18,27 +19,27 @@ public partial class LevelLoader
 	// Special-ride shape (IsSpecial=1): any non-space / non-dot = ride footprint
 	//   → suppress ground tile (ride mesh sits there instead)
 
-	private readonly struct FootprintMask
+	private sealed class ObstacleFootprintData
 	{
-		/// <summary>Absolute (tx,ty) positions where no ground quad should render.</summary>
-		public readonly HashSet<(int tx, int ty)> NoBuild;
+		public readonly HashSet<Vector2I> AllOwnedTiles = new();
+		public readonly HashSet<Vector2I> OperationTiles = new();
+		public readonly Dictionary<string, HashSet<Vector2I>> OwnedTilesByWadName =
+			new( System.StringComparer.OrdinalIgnoreCase );
 
-		/// <summary>Absolute (tx,ty) positions that are H (obstacle operation) tiles.</summary>
-		public readonly HashSet<(int tx, int ty)> Operation;
-
-		public FootprintMask( HashSet<(int tx, int ty)> noBuild, HashSet<(int tx, int ty)> op )
-		{ NoBuild = noBuild; Operation = op; }
+		public HashSet<Vector2I> GetOwnedTiles( string wadName )
+			=> OwnedTilesByWadName.TryGetValue( wadName, out var tiles )
+				? tiles
+				: new HashSet<Vector2I>();
 	}
 
 	/// <summary>
-	/// Scans obstacle and special-ride SAMs for the current level and returns
-	/// two tile-position sets used to mask ground rendering in BuildTileFloor.
+	/// Scans obstacle SAMs for the current level and returns the authored obstacle-owned
+	/// tile coverage used both by floor masking and obstacle brightness.
 	/// </summary>
-	private FootprintMask BuildFootprintMask( int parkMinTx, int parkMinTy )
+	private ObstacleFootprintData BuildObstacleFootprints( int parkMinTx, int parkMinTy )
 	{
-		var noBuild   = new HashSet<(int, int)>();
-		var operation = new HashSet<(int, int)>();
-		var level     = CurrentLevel;
+		var footprints = new ObstacleFootprintData();
+		var level = CurrentLevel;
 
 		// ── Obstacles ────────────────────────────────────────────────────────
 		var obsAbs = _fs.GetAbsolutePath( $"levels/{level}/obstacles" );
@@ -55,15 +56,20 @@ public partial class LevelLoader
 
 				// ShapeOffsetX → ty (east-west / column axis)
 				// ShapeOffsetY → tx (north-south / row axis)
-				ApplyObstacleShape( obj.Shape,
+				CollectObstacleShape( name, obj.Shape,
 					parkMinTx, parkMinTy,
 					obj.Obstacle.ShapeOffsetX, obj.Obstacle.ShapeOffsetY,
-					noBuild, operation );
+					footprints );
 			}
 		}
-		GD.Print( $"[LevelLoader] Footprint mask: {noBuild.Count} blocked, {operation.Count} operation tiles" );
-		return new FootprintMask( noBuild, operation );
+		GD.Print(
+			$"[LevelLoader] Obstacle footprints: {footprints.AllOwnedTiles.Count} owned, " +
+			$"{footprints.OperationTiles.Count} operation tiles across {footprints.OwnedTilesByWadName.Count} obstacle(s)" );
+		return footprints;
 	}
+
+	private static HashSet<Vector2I> BuildFootprintMask( ObstacleFootprintData footprints )
+		=> new( footprints.AllOwnedTiles );
 
 	/// <summary>
 	/// Counts the number of text rows inside the --- delimiters of a shape block.
@@ -97,12 +103,12 @@ public partial class LevelLoader
 	/// Text rows run top-to-bottom (row 0 = northernmost = offY + totalRows - 1).
 	/// We collect all inner lines first to know totalRows, then stamp with flipped row index.
 	/// </summary>
-	private static void ApplyObstacleShape(
+	private static void CollectObstacleShape(
+		string wadName,
 		string shape,
 		int parkMinTx, int parkMinTy,
 		int offX, int offY,
-		HashSet<(int tx, int ty)> noBuild,
-		HashSet<(int tx, int ty)> operation )
+		ObstacleFootprintData footprints )
 	{
 		if ( string.IsNullOrEmpty( shape ) ) return;
 
@@ -132,6 +138,12 @@ public partial class LevelLoader
 		// row 0 (text top) = northernmost → tx = parkMinTx + offY + (totalRows - 1)
 		// row N (text bottom) = southernmost → tx = parkMinTx + offY + 0
 		int totalRows = lines.Count;
+		if ( !footprints.OwnedTilesByWadName.TryGetValue( wadName, out var tilesForWad ) )
+		{
+			tilesForWad = new HashSet<Vector2I>();
+			footprints.OwnedTilesByWadName[wadName] = tilesForWad;
+		}
+
 		for ( int row = 0; row < totalRows; row++ )
 		{
 			int tx = parkMinTx + offY + (totalRows - 1 - row);
@@ -148,15 +160,50 @@ public partial class LevelLoader
 						// Obstacle does not consume the terrain tile; keep the floor visible.
 						break;
 					case 'H':
-						operation.Add( (tx, ty) );
-						noBuild.Add( (tx, ty) );
+					{
+						var coord = new Vector2I( tx, ty );
+						footprints.OperationTiles.Add( coord );
+						footprints.AllOwnedTiles.Add( coord );
+						tilesForWad.Add( coord );
 						break;
+					}
 					default:
+					{
 						// X and every other authored obstacle marker mean the obstacle owns the tile.
-						noBuild.Add( (tx, ty) );
+						var coord = new Vector2I( tx, ty );
+						footprints.AllOwnedTiles.Add( coord );
+						tilesForWad.Add( coord );
 						break;
+					}
 				}
 			}
+		}
+	}
+
+	private void AttachObstacleFootprintMetadata( ObstacleFootprintData footprints )
+	{
+		var obstaclesRoot = GetNodeOrNull<Node3D>( "obstacles" );
+		if ( obstaclesRoot == null )
+			return;
+
+		foreach ( Node child in obstaclesRoot.GetChildren() )
+		{
+			if ( child is not Node3D obstacleNode )
+				continue;
+
+			string wadKey = obstacleNode.HasMeta( "dbg_obstacle_wad" )
+				? obstacleNode.GetMeta( "dbg_obstacle_wad" ).AsString()
+				: obstacleNode.Name;
+			if ( string.IsNullOrWhiteSpace( wadKey ) )
+				wadKey = obstacleNode.Name;
+
+			if ( !footprints.OwnedTilesByWadName.TryGetValue( wadKey, out var tiles ) )
+				continue;
+
+			obstacleNode.SetMeta( "dbg_obstacle_footprint_key", wadKey );
+			obstacleNode.SetMeta( "dbg_obstacle_owned_tile_count", tiles.Count );
+			obstacleNode.SetMeta( "dbg_obstacle_operation_tile_count",
+				tiles.Count( tile => footprints.OperationTiles.Contains( tile ) ) );
 		}
 	}
 }

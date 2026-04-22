@@ -117,6 +117,7 @@ public partial class LevelLoader
 	private readonly List<UnknownConstructAnimationState> _unknownConstructAnimations = new();
 	private readonly List<SpawnedModelInfo> _terrainModels = new();
 	private readonly Dictionary<Vector2I, float> _terrainBrightnessByMapCoord = new();
+	private readonly HashSet<Vector2I> _parkLockManagedBrightnessTiles = new();
 	private float _terrainGlobalBrightnessFactor = 1.0f;
 
 	private static OpenTP.ModelFile.CompactTransformPlaybackData? SanitizeTransformPlayback(

@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class LevelLoader
 {
@@ -159,11 +160,32 @@ public partial class LevelLoader
 		_terrainModule.BeginLoad( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 
 		var groundMaterials = LoadGroundTileMaterials( terrainWadBase, texCache, floorTileWidth, floorTileHeight );
-		var lockedHoardingTiles = BuildLockedHoardingTileMask( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
-		_terrainModule.SetLockedHoardingTiles( lockedHoardingTiles );
 
-		// Footprint mask from obstacle + special-ride SAMs
-		var mask = BuildFootprintMask( bbMinTx, bbMinTy );
+		// Footprint data from obstacle SAMs drives both floor suppression and obstacle lighting.
+		var obstacleFootprints = BuildObstacleFootprints( bbMinTx, bbMinTy );
+		var mask = BuildFootprintMask( obstacleFootprints );
+		AttachObstacleFootprintMetadata( obstacleFootprints );
+
+		var floorLockedHoardingTiles = BuildLockedTileMask(
+			CurrentLevel,
+			grid,
+			bbMinTx,
+			bbMaxTx,
+			bbMinTy,
+			bbMaxTy,
+			EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ),
+			requireFloorRenderableBaseAttr: true );
+		var obstacleLockedTiles = BuildLockedTileMask(
+			CurrentLevel,
+			grid,
+			bbMinTx,
+			bbMaxTx,
+			bbMinTy,
+			bbMaxTy,
+			obstacleFootprints.AllOwnedTiles,
+			requireFloorRenderableBaseAttr: false );
+		_terrainModule.SetLockedHoardingTiles( floorLockedHoardingTiles );
+		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, obstacleLockedTiles );
 
 		// ── Debug tile groups (plain colours, all hidden) ─────────────────────
 		var dbgEmpty     = MakeTileGroup( "empty",      MakeSolidColour(  60, 160,  60 ), false );
@@ -190,9 +212,9 @@ public partial class LevelLoader
 			float x0 = rty * TS, x1 = x0 + TS;
 			float z0 = -(rtx * TS), z1 = z0 - TS;
 			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty );
-			bool lockedByHoarding = lockedHoardingTiles.Contains( new Vector2I( tx, ty ) );
-			bool blockedByObstacleShape = mask.NoBuild.Contains( (tx, ty) );
-			bool isOpTile = mask.Operation.Contains( (tx, ty) );
+			bool lockedByHoarding = floorLockedHoardingTiles.Contains( new Vector2I( tx, ty ) );
+			bool blockedByObstacleShape = mask.Contains( new Vector2I( tx, ty ) );
+			bool isOpTile = obstacleFootprints.OperationTiles.Contains( new Vector2I( tx, ty ) );
 			if ( !TryGetTerrainTileHeights( heightField, bbMinTx, bbMinTy, tx, ty, out var tileHeights ) )
 			{
 				GD.PrintErr( $"[LevelLoader] Missing terrain height sample for tile ({tx}, {ty})" );
@@ -249,7 +271,7 @@ public partial class LevelLoader
 		}
 
 		_terrainModule.InitializePathTiles( parent );
-		if ( lockedHoardingTiles.Count > 0 )
+		if ( floorLockedHoardingTiles.Count > 0 || obstacleLockedTiles.Count > 0 )
 			ApplyTerrainBrightnessMask();
 
 		// ── Emit debug node (hidden by default) ───────────────────────────────
@@ -587,16 +609,33 @@ public partial class LevelLoader
 		return true;
 	}
 
-	private HashSet<Vector2I> BuildLockedHoardingTileMask(
-		string levelName,
-		TileGrid grid,
+	private IEnumerable<Vector2I> EnumerateFloorCandidateCoords(
 		int bbMinTx,
 		int bbMaxTx,
 		int bbMinTy,
 		int bbMaxTy )
 	{
+		for ( int ty = bbMinTy; ty <= bbMaxTy; ty++ )
+		for ( int tx = bbMinTx; tx <= bbMaxTx; tx++ )
+			yield return new Vector2I( tx, ty );
+	}
+
+	private HashSet<Vector2I> BuildLockedTileMask(
+		string levelName,
+		TileGrid grid,
+		int bbMinTx,
+		int bbMaxTx,
+		int bbMinTy,
+		int bbMaxTy,
+		IEnumerable<Vector2I> candidates,
+		bool requireFloorRenderableBaseAttr )
+	{
 		var locked = new HashSet<Vector2I>();
 		if ( string.IsNullOrWhiteSpace( levelName ) )
+			return locked;
+
+		var candidateSet = candidates as IReadOnlyCollection<Vector2I> ?? candidates.Distinct().ToArray();
+		if ( candidateSet.Count == 0 )
 			return locked;
 
 		var levelInfo = SamLoader.LoadLevel( $"levels/{levelName}" );
@@ -613,17 +652,19 @@ public partial class LevelLoader
 				.Select( point => ConvertHoardingMapPointToDisplaySpace( point.X, point.Y, bbMinTx, bbMinTy ) )
 				.ToArray();
 
-			for ( int ty = bbMinTy; ty <= bbMaxTy; ty++ )
-			for ( int tx = bbMinTx; tx <= bbMaxTx; tx++ )
+			foreach ( var coord in candidateSet )
 			{
-				byte attr = grid.GetRaw( tx, ty );
-				byte baseAttr = (byte)( attr & 0x7f );
-				if ( baseAttr is not (0x00 or 0x01 or 0x08) )
+				if ( coord.X < bbMinTx || coord.X > bbMaxTx || coord.Y < bbMinTy || coord.Y > bbMaxTy )
 					continue;
 
-				var sample = ConvertHoardingMapPointToDisplaySpace( tx + 0.5f, ty + 0.5f, bbMinTx, bbMinTy );
+				byte attr = grid.GetRaw( coord.X, coord.Y );
+				byte baseAttr = (byte)( attr & 0x7f );
+				if ( requireFloorRenderableBaseAttr && baseAttr is not (0x00 or 0x01 or 0x08) )
+					continue;
+
+				var sample = ConvertHoardingMapPointToDisplaySpace( coord.X + 0.5f, coord.Y + 0.5f, bbMinTx, bbMinTy );
 				if ( !IsPointInsidePolygon( polygon, sample.X, sample.Y ) )
-					locked.Add( new Vector2I( tx, ty ) );
+					locked.Add( coord );
 			}
 
 			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from Hoardings.sam polygon" );
@@ -640,26 +681,24 @@ public partial class LevelLoader
 			if ( data.Length < TileGrid.Width * TileGrid.Height )
 				return locked;
 
-			for ( int sourceTy = 0; sourceTy < TileGrid.Height; sourceTy++ )
-			for ( int sourceTx = 0; sourceTx < TileGrid.Width; sourceTx++ )
+			foreach ( var coord in candidateSet )
 			{
-				int index = sourceTy * TileGrid.Width + sourceTx;
+				if ( !grid.InBounds( coord.X, coord.Y ) )
+					continue;
+
+				int index = coord.Y * TileGrid.Width + coord.X;
 				if ( index < 0 || index >= data.Length )
 					continue;
 
 				if ( data[index] == 0 )
 					continue;
 
-				var parkTile = ConvertHoardingMapTileToParkTile( sourceTx, sourceTy, bbMinTx, bbMinTy );
-				if ( parkTile.X < bbMinTx || parkTile.X > bbMaxTx || parkTile.Y < bbMinTy || parkTile.Y > bbMaxTy )
-					continue;
-
-				byte attr = grid.GetRaw( parkTile.X, parkTile.Y );
+				byte attr = grid.GetRaw( coord.X, coord.Y );
 				byte baseAttr = (byte)( attr & 0x7f );
-				if ( baseAttr is not (0x00 or 0x01 or 0x08) )
+				if ( requireFloorRenderableBaseAttr && baseAttr is not (0x00 or 0x01 or 0x08) )
 					continue;
 
-				locked.Add( parkTile );
+				locked.Add( coord );
 			}
 
 			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from hoardings.map" );
@@ -670,6 +709,21 @@ public partial class LevelLoader
 		}
 
 		return locked;
+	}
+
+	private void ApplyParkLockBrightnessMask(
+		IEnumerable<Vector2I> floorLockedTiles,
+		IEnumerable<Vector2I> obstacleLockedTiles )
+	{
+		foreach ( var coord in _parkLockManagedBrightnessTiles )
+			_terrainBrightnessByMapCoord.Remove( coord );
+		_parkLockManagedBrightnessTiles.Clear();
+
+		foreach ( var coord in floorLockedTiles.Concat( obstacleLockedTiles ) )
+		{
+			if ( _parkLockManagedBrightnessTiles.Add( coord ) )
+				_terrainBrightnessByMapCoord[coord] = NormalizeFloorBrightnessFactor( LockedHoardingTileBrightness );
+		}
 	}
 
 	private static bool IsPointInsidePolygon( IReadOnlyList<Vector2> polygon, float x, float y )
