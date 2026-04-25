@@ -10,6 +10,7 @@ public partial class CamcorderCamera : Camera3D
 {
 	[Export] public float EyeHeight { get; set; } = 6.0f;
 	[Export] public float MoveSpeed { get; set; } = 18.0f;
+	[Export] public float RunSpeedMultiplier { get; set; } = 2.0f;
 	[Export] public float PitchDegrees { get; set; } = -6.0f;
 	[Export] public float MouseSensitivity { get; set; } = 0.12f;
 	[Export] public float MinPitchDegrees { get; set; } = -85.0f;
@@ -19,6 +20,10 @@ public partial class CamcorderCamera : Camera3D
 	private float _yaw;
 	private bool _lastFogCurrentState;
 	private bool _isActive = false;
+	private LevelLoader? _terrainHeightSource;
+	private bool _hasBounds;
+	private Vector2 _boundsMin;
+	private Vector2 _boundsMax;
 
 	/// <summary>Fired when the camcorder exits (Escape pressed or deactivated).</summary>
 	[Signal]
@@ -47,6 +52,8 @@ public partial class CamcorderCamera : Camera3D
 		set
 		{
 			_groundPosition = value;
+			ClampGroundPosition();
+			UpdateGroundHeightFromTerrain();
 			ApplyGroundTransform();
 		}
 	}
@@ -65,9 +72,28 @@ public partial class CamcorderCamera : Camera3D
 	public override void _Ready()
 	{
 		_groundPosition = new Vector3( GlobalPosition.X, GlobalPosition.Y - EyeHeight, GlobalPosition.Z );
+		ClampGroundPosition();
+		UpdateGroundHeightFromTerrain();
 		_yaw = Rotation.Y;
 		ApplyGroundTransform();
 		ApplyFogState();
+	}
+
+	public void SetParkBounds( Rect2 bounds )
+	{
+		_hasBounds = true;
+		_boundsMin = bounds.Position;
+		_boundsMax = bounds.End;
+		ClampGroundPosition();
+		UpdateGroundHeightFromTerrain();
+		ApplyGroundTransform();
+	}
+
+	public void SetTerrainHeightSource( LevelLoader loader )
+	{
+		_terrainHeightSource = loader;
+		UpdateGroundHeightFromTerrain();
+		ApplyGroundTransform();
 	}
 
 	public override void _Process( double delta )
@@ -104,7 +130,8 @@ public partial class CamcorderCamera : Camera3D
 		if ( motion.LengthSquared() > 0 )
 		{
 			motion = motion.Normalized();
-				MoveGround( motion, (float)delta );
+			bool isRunning = Input.IsKeyPressed( Key.Shift );
+			MoveGround( motion, (float)delta, isRunning ? RunSpeedMultiplier : 1f );
 		}
 	}
 
@@ -134,7 +161,9 @@ public partial class CamcorderCamera : Camera3D
 			return;
 
 		var sourcePos = source.GlobalPosition;
-		_groundPosition = new Vector3( sourcePos.X, 0f, sourcePos.Z );
+		_groundPosition = new Vector3( sourcePos.X, sourcePos.Y - EyeHeight, sourcePos.Z );
+		ClampGroundPosition();
+		UpdateGroundHeightFromTerrain();
 		_yaw = source.GlobalRotation.Y;
 		ApplyGroundTransform();
 	}
@@ -143,7 +172,7 @@ public partial class CamcorderCamera : Camera3D
 	/// Move the camera across the ground plane in local forward/right space.
 	/// X = strafe, Y = forward.
 	/// </summary>
-	public void MoveGround( Vector2 localMotion, float delta )
+	public void MoveGround( Vector2 localMotion, float delta, float speedMultiplier = 1f )
 	{
 		var forward = -GlobalTransform.Basis.Z;
 		var right = GlobalTransform.Basis.X;
@@ -153,7 +182,9 @@ public partial class CamcorderCamera : Camera3D
 			forward = forward.Normalized();
 		if ( right.LengthSquared() > 0.000001f )
 			right = right.Normalized();
-		_groundPosition += ( right * localMotion.X + forward * localMotion.Y ) * MoveSpeed * delta;
+		_groundPosition += ( right * localMotion.X + forward * localMotion.Y ) * MoveSpeed * speedMultiplier * delta;
+		ClampGroundPosition();
+		UpdateGroundHeightFromTerrain();
 		ApplyGroundTransform();
 	}
 
@@ -176,6 +207,28 @@ public partial class CamcorderCamera : Camera3D
 		var origin = new Vector3( _groundPosition.X, _groundPosition.Y + EyeHeight, _groundPosition.Z );
 		GlobalPosition = origin;
 		GlobalRotation = new Vector3( Mathf.DegToRad( PitchDegrees ), _yaw, 0f );
+	}
+
+	private void ClampGroundPosition()
+	{
+		if ( !_hasBounds )
+			return;
+
+		_groundPosition.X = Mathf.Clamp( _groundPosition.X, _boundsMin.X, _boundsMax.X );
+		_groundPosition.Z = Mathf.Clamp( _groundPosition.Z, _boundsMin.Y, _boundsMax.Y );
+	}
+
+	private void UpdateGroundHeightFromTerrain()
+	{
+		if ( _terrainHeightSource != null &&
+			 GodotObject.IsInstanceValid( _terrainHeightSource ) &&
+			 _terrainHeightSource.TryGetTerrainHeightAtWorldXZ( _groundPosition.X, _groundPosition.Z, out float terrainY ) )
+		{
+			_groundPosition.Y = terrainY;
+			return;
+		}
+
+		_groundPosition.Y = 0f;
 	}
 
 	private void ApplyFogState()

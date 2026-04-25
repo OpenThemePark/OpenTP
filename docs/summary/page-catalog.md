@@ -4,7 +4,7 @@ summary: One-line index of maintained canonical docs.
 kind: summary
 status: active
 audience: both
-last_verified: 2026-04-19
+last_verified: 2026-04-24
 source_paths:
   - docs
 related:
@@ -19,7 +19,7 @@ related:
 | Page | Kind | Status | Freshness | Summary |
 |---|---|---|---|---|
 | [index.md](../index.md) | index | active | 2026-04-07 | Canonical docs entrypoint. |
-| [summary/current-state.md](current-state.md) | summary | active | 2026-04-19 | Cross-project implementation snapshot, including the now-verified TPC/FPC sprite decode and composite path. |
+| [summary/current-state.md](current-state.md) | summary | active | 2026-04-24 | Cross-project implementation snapshot. Flying ride island sim struct (0x122c) fully mapped; 12 new named functions; staff/GameLoop additions. |
 | [summary/sub-agent-roster.md](sub-agent-roster.md) | summary | active | 2026-04-14 | Reusable delegation roles for recurring OpenTP work. |
 | [summary/page-catalog.md](page-catalog.md) | summary | active | 2026-04-19 | This catalog of maintained and archived pages. |
 | [reference/supported-formats.md](../reference/supported-formats.md) | reference | active | 2026-04-19 | Parser/viewer/runtime support matrix with current sprite runtime/FileTools status. |
@@ -28,6 +28,13 @@ related:
 | [concepts/animation-system.md](../concepts/animation-system.md) | concept | active | 2026-04-17 | M-file, HMP, RSE, texture-swap, bind diagnostics, and runtime animation inspection tools. |
 | [concepts/sign-rendering.md](../concepts/sign-rendering.md) | concept | partial | 2026-04-08 | SGN loading, layout hints, and park/Park HUD sign application status. |
 | [concepts/reverse-engineering.md](../concepts/reverse-engineering.md) | concept | active | 2026-04-07 | How decompilation findings are used and where they remain uncertain. |
+| [decompile/subsystem-peep.md](../decompile/subsystem-peep.md) | reference | active | 2026-04-24 | Peep struct (0xAC stride), PeepGroup AI (9-state machine), entity table, staff slot layout, and tick functions. |
+| [decompile/subsystem-research.md](../decompile/subsystem-research.md) | reference | active | 2026-04-24 | Research tick state machine, struct layout, progress/fatigue/salary model, and 9 named sub-functions. |
+| [decompile/subsystem-ride.md](../decompile/subsystem-ride.md) | reference | active | 2026-04-22 | Ride struct (linked list), seat array, effect nodes, and simulation/render tick functions. |
+| [decompile/subsystem-kart.md](../decompile/subsystem-kart.md) | reference | active | 2026-04-23 | Kart track struct (stride 0xd0), race state machine, bumper car logic, save/load chunk types, and named functions. |
+| [decompile/subsystem-sign.md](../decompile/subsystem-sign.md) | reference | active | 2026-04-25 | Ride sign rendering: GDI text → sign1.tga/sign2.tga texture slots, .sgn pre-rendered image cache, Data\Fonts directory, and ride asset table. |
+| [decompile/subsystem-flyingride.md](../decompile/subsystem-flyingride.md) | reference | active | 2026-04-24 | Flying ride: island simulation struct (0x122c B, 20 peep sub-slots), visual entity (0x74 B), flying mesh (0x5c B), script keywords, and named functions. |
+| [decompile/subsystem-coaster.md](../decompile/subsystem-coaster.md) | reference | active | 2026-04-24 | Roller coaster layout, sim tick, car advancement, pylon/cross-section hierarchy, and save/load notes. |
 | [formats/wad-archives.md](../formats/wad-archives.md) | format | active | 2026-04-19 | WAD archive container structure, loader usage, and FileTools browsing support. |
 | [formats/fsh-fshpi-textures.md](../formats/fsh-fshpi-textures.md) | format | active | 2026-04-19 | SHPI texture-family coverage for FSH assets and related runtime/FileTools usage. |
 | [formats/md2-models.md](../formats/md2-models.md) | format | active | 2026-04-19 | Bullfrog MD2 mesh and compact animation companion coverage. |

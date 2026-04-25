@@ -25,8 +25,8 @@ public partial class AnimationDebugWindow : Window
 		_animations = animations;
 		Name = "AnimationDebugWindow";
 		Title = "Animation Debug";
-		MinSize = new Vector2I( 860, 560 );
-		Size = new Vector2I( 980, 680 );
+		MinSize = new Vector2I( 760, 500 );
+		Size = new Vector2I( 900, 620 );
 		Visible = false;
 		Unresizable = false;
 		WrapControls = true;
@@ -142,7 +142,8 @@ public partial class AnimationDebugWindow : Window
 
 		var listPanel = new VBoxContainer
 		{
-			CustomMinimumSize = new Vector2( 280, 0 ),
+			CustomMinimumSize = new Vector2( 300, 0 ),
+			SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 		};
 		body.AddChild( listPanel );
@@ -153,6 +154,7 @@ public partial class AnimationDebugWindow : Window
 
 		var listScroll = new ScrollContainer
 		{
+			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
 		};
@@ -161,8 +163,15 @@ public partial class AnimationDebugWindow : Window
 		_animationList = new ItemList
 		{
 			SelectMode = ItemList.SelectModeEnum.Single,
+			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 		};
+		_animationList.AddThemeColorOverride( "font_color", new Color( 0.92f, 0.94f, 0.98f ) );
+		_animationList.AddThemeColorOverride( "font_hovered_color", new Color( 1.0f, 0.98f, 0.88f ) );
+		_animationList.AddThemeColorOverride( "font_selected_color", new Color( 0.14f, 0.16f, 0.20f ) );
+		_animationList.AddThemeColorOverride( "font_hovered_selected_color", new Color( 0.08f, 0.1f, 0.14f ) );
+		_animationList.AddThemeColorOverride( "guide_color", new Color( 0.34f, 0.38f, 0.45f ) );
+		_animationList.AutoHeight = false;
 		_animationList.ItemSelected += OnAnimationSelected;
 		listScroll.AddChild( _animationList );
 
@@ -356,6 +365,7 @@ public partial class AnimationDebugWindow : Window
 
 		string file = selected.GetMeta( "dbg_anim_file" ).AsString();
 		string kind = AnimationDebugInfo.GetKindLabel( selected );
+		string family = AnimationDebugInfo.GetFamilyDisplay( selected );
 		string status = AnimationDebugInfo.GetStatus( selected );
 		int frames = AnimationDebugInfo.GetFrames( selected );
 		int frameMs = AnimationDebugInfo.GetFrameDurationMs( selected );
@@ -371,6 +381,8 @@ public partial class AnimationDebugWindow : Window
 		var sb = new StringBuilder();
 		sb.AppendLine( $"[color=#ffd777][b]{AnimationDebugInfo.GetDisplayName( selected )}[/b][/color]" );
 		sb.AppendLine( $"Kind: [color=#88ccff]{kind}[/color]" );
+		if ( !string.IsNullOrWhiteSpace( family ) )
+			sb.AppendLine( $"Family: [color=#b9d98d]{family}[/color]" );
 		sb.AppendLine( $"Status: [color={GetStatusColor( status )}]{status}[/color]" );
 		sb.AppendLine( $"Playing: {( isPlaying ? "yes" : "no" )}" );
 		sb.AppendLine( $"Controllable: {( canControl ? "yes" : "no" )}" );

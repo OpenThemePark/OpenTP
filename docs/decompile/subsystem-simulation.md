@@ -1,10 +1,10 @@
 ---
 title: Simulation Subsystem
-summary: Fixed-step simulation tick hierarchy — peeps, rides, entities, SFX animation. Park bounds, peep struct layout, PeepGroup state machine.
+summary: Fixed-step simulation tick hierarchy — peeps, rides, entities, SFX animation. Park bounds, peep struct layout, PeepGroup state machine. Entity animation slot layout. Per-frame visual interpolation pipeline.
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-21
+last_verified: 2026-04-25
 source_paths:
   - OGData/Game.exe
 related:
@@ -29,6 +29,7 @@ The simulation runs on a fixed 31 ms step driven by `GameLoop_Update`. Each fram
 | tick | `Peep_CollisionTick` | `00696770` | Per-peep collision resolution |
 | tick | `Ride_SimulationTick` | `006a6cf0` | Ride car advancement + sound emission |
 | 2 ticks | `PeepGroup_MovementTick` | `006b25f0` | PeepGroup pathfinding state machine |
+| 2 ticks | `AnimScheduler_Tick` | `004e3a70` | Timed animation/sequence scheduler (slot array `DAT_00a48684`) |
 | 8 ticks | `Scene_EntityTick` | `00649450` | Scene entity updates (trees, scenery, etc.) |
 
 Counter globals that gate each tier are in the fixed-step loop body.
@@ -157,6 +158,83 @@ Runs every 8 simulation ticks. Updates all active scene entities (decorative obj
 
 ---
 
+## Entity Animation Slot Layout
+
+Confirmed from `Entity_AnimIsComplete` (`004df880`) and `Entity_AnimSlotQuery` (`004e09a0`).
+
+Each entity has an animation slot array at `entity+0x10` (count at `entity+0xe` as ushort). Stride is **0x38 bytes** per slot.
+
+| Byte offset | Type | Role |
+|-------------|------|------|
+| `+0x00` | byte | Flags (bit 0x40 = high-precision timing mode) |
+| `+0x04` | int | State: `0xc` = done/idle; other = playing |
+| `+0x0c` | float | Playback speed scale |
+| `+0x10` | DWORD | Tick timestamp at animation start |
+| `+0x14` | DWORD | Current tick timestamp |
+| `+0x18` | DWORD | End tick timestamp |
+| `+0x1c` | float | Duration (total frames / sections) |
+| `+0x20` | float | Current progress fraction (updated each tick) |
+
+`Entity_AnimIsComplete` returns true when all slots have state `0xc`.
+
+`Entity_AnimSlotQuery` (`004e09a0`): takes `(entity_ptr, &out_state2, &out_state3, slot_index)` — returns `slot[0]` (flags+state DWORD), writes `slot[1]` and `slot[2]` to the output pointers.
+
+**GETANIM** opcode check: reads slot 0 via `Entity_AnimSlotQuery`; if bit 2 of return is set → write -1 (idle). Maps to state `0xc & 4 != 0` → idle.
+
+The entity animation tick `FUN_004e0450` (`Entity_AnimTick`):
+- Polls completion with `Entity_AnimIsComplete`; if still running, advances with `thunk_FUN_004df610` (up to 3 steps per call)
+- Then calls `thunk_FUN_004dfa30(entity, slot_ptr, param)` per slot to advance frame state
+- Bit 0x40000000 on entity flags triggers a pylon "dirty" flag propagation (`DAT_00be2328 |= 0x80000000`)
+
+---
+
+## Per-Frame Visual Interpolation Pipeline
+
+After each render frame (outside the fixed step loop), three interpolation passes smooth visual positions between physics ticks. All three use a fractional time `(current_time - last_tick_time) * scale`:
+
+| Address | Name | frac source | Entities covered |
+|---------|------|-------------|-----------------|
+| `0064e380` | `Ride_PosInterp` | `(cur − last_31ms) × scale1` | Type 3 (ride entity) with position handler at `+0x30` |
+| `006b50f0` | `FlyingRide_PeepGroupInterp` | `(cur − last_2tick) × scale2` | Flying-ride peep group slots (100 × 20 sub-slots) |
+| `0064e270` | `Entity_PosInterp` | `(cur − last_8tick) × scale3` | Types 1/4/5/6/7/8/0x12/0x14 → peep interp; type 3 → ride-rider interp |
+
+Entity type codes (confirmed from `Entity_PosInterp`):
+
+| Type byte | Role |
+|-----------|------|
+| 1 | Standard peep |
+| 3 | Ride entity / peep-on-ride |
+| 4 | Staff: mechanic |
+| 5 | Staff: handyman |
+| 6 | Staff: guard |
+| 7 | Staff: entertainer |
+| 8 | Staff: researcher |
+| 0x12 (18) | Staff: gardener |
+| 0x14 (20) | Special/ride-vehicle |
+
+---
+
+## AnimScheduler_Tick (`004e3a70`)
+
+Every-2-tick animation sequence scheduler.
+
+| Global | Role |
+|--------|------|
+| `DAT_00a48684` | Slot pointer array base |
+| `DAT_00a48688` | Slot count |
+| `DAT_00a486a8` | Active flag (0 = skip) |
+| `DAT_00a48690` | Current tick timestamp |
+| `DAT_00a4869c` | Accumulated processed count (output) |
+
+Each slot is a heap object with:
+- `+0x18` = state: `4` = expired (freed via `FUN_007cbb90`)
+- `+0x7c` = next-run deadline timestamp
+- `+0x80` = tick interval (period between runs)
+
+`thunk_FUN_004e3580(slot)` advances one running slot; returns count.
+
+---
+
 ## Simulation Functions
 
 | Address | Name | Confidence | Role |
@@ -165,4 +243,11 @@ Runs every 8 simulation ticks. Updates all active scene entities (decorative obj
 | `00696770` | `Peep_CollisionTick` | likely | Per-peep collision each tick |
 | `006a6cf0` | `Ride_SimulationTick` | likely | Ride car advancement + sound each tick |
 | `006b25f0` | `PeepGroup_MovementTick` | likely | PeepGroup pathfinding every 2 ticks |
+| `004e3a70` | `AnimScheduler_Tick` | likely | Timed animation/sequence scheduler every 2 ticks |
 | `00649450` | `Scene_EntityTick` | likely | Scene entity update every 8 ticks |
+| `004df880` | `Entity_AnimIsComplete` | confirmed | Poll entity animation slot completion |
+| `004e09a0` | `Entity_AnimSlotQuery` | confirmed | Read entity animation slot state record |
+| `004e0450` | `Entity_AnimTick` | likely | Per-entity animation frame advance + pylon dirty propagation |
+| `0064e380` | `Ride_PosInterp` | likely | Per-frame ride visual position interpolation |
+| `006b50f0` | `FlyingRide_PeepGroupInterp` | confirmed | Per-frame flying-ride peep group position lerp |
+| `0064e270` | `Entity_PosInterp` | likely | Per-frame peep/staff visual position interpolation |

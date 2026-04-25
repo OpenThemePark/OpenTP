@@ -24,6 +24,34 @@ public static class AnimationDebugInfo
 
 	public static string GetDisplayName( Node node ) => GetSortName( node );
 
+	public static string GetFamilyMarker( Node node )
+	{
+		if ( !TryGetAnimationFamilyMarker( node, out char marker ) )
+			return "";
+
+		return marker.ToString();
+	}
+
+	public static string GetFamilyDescription( Node node )
+	{
+		if ( !TryGetAnimationFamilyMarker( node, out char marker ) )
+			return "";
+
+		return TpiObjectInfo.DescribeAnimationFamilyMarker( marker.ToString() );
+	}
+
+	public static string GetFamilyDisplay( Node node )
+	{
+		string marker = GetFamilyMarker( node );
+		if ( string.IsNullOrEmpty( marker ) )
+			return "";
+
+		string description = GetFamilyDescription( node );
+		return string.IsNullOrWhiteSpace( description )
+			? marker
+			: $"{marker} ({description})";
+	}
+
 	public static string GetKind( Node node )
 		=> node.HasMeta( "dbg_anim_kind" ) ? node.GetMeta( "dbg_anim_kind" ).AsString() : "?";
 
@@ -48,13 +76,27 @@ public static class AnimationDebugInfo
 	}
 
 	public static int GetFrames( Node node )
-		=> node.HasMeta( "dbg_anim_frames" ) ? (int)node.GetMeta( "dbg_anim_frames" ) : -1;
+	{
+		if ( node.HasMeta( "dbg_anim_display_frames" ) )
+			return (int)node.GetMeta( "dbg_anim_display_frames" );
+		return node.HasMeta( "dbg_anim_frames" ) ? (int)node.GetMeta( "dbg_anim_frames" ) : -1;
+	}
 
 	public static int GetFrameDurationMs( Node node )
 		=> node.HasMeta( "dbg_anim_frame_ms" ) ? (int)node.GetMeta( "dbg_anim_frame_ms" ) : -1;
 
 	public static int GetCurrentFrame( Node node )
-		=> node.HasMeta( "dbg_anim_current_frame" ) ? (int)node.GetMeta( "dbg_anim_current_frame" ) : -1;
+	{
+		if ( !node.HasMeta( "dbg_anim_current_frame" ) )
+			return -1;
+
+		int currentFrame = (int)node.GetMeta( "dbg_anim_current_frame" );
+		int frames = GetFrames( node );
+		if ( frames <= 0 )
+			return currentFrame;
+
+		return System.Math.Clamp( currentFrame, 0, frames - 1 );
+	}
 
 	public static string GetStatus( Node node )
 		=> node.HasMeta( "dbg_anim_status" ) ? node.GetMeta( "dbg_anim_status" ).AsString() : "bound";
@@ -93,8 +135,40 @@ public static class AnimationDebugInfo
 		string marker = isPlaying ? "> " : "  ";
 		string name = GetDisplayName( node );
 		string kind = GetKindLabel( node );
+		string family = GetFamilyDisplay( node );
 		string status = GetStatus( node );
-		return $"{marker}{name}  [{kind}]  [{status}]";
+		return string.IsNullOrWhiteSpace( family )
+			? $"{marker}{name}  [{kind}]  [{status}]"
+			: $"{marker}{name}  [{kind}]  [{family}]  [{status}]";
+	}
+
+	private static bool TryGetAnimationFamilyMarker( Node node, out char marker )
+	{
+		marker = '\0';
+		if ( !node.HasMeta( "dbg_anim_file" ) )
+			return false;
+
+		string fileName = node.GetMeta( "dbg_anim_file" ).AsString();
+		if ( string.IsNullOrWhiteSpace( fileName ) )
+			return false;
+
+		string stem = System.IO.Path.GetFileNameWithoutExtension( fileName );
+		if ( string.IsNullOrWhiteSpace( stem ) )
+			return false;
+
+		int index = stem.Length - 1;
+		while ( index >= 0 && char.IsDigit( stem[index] ) )
+			index--;
+
+		if ( index <= 0 )
+			return false;
+
+		char suffix = char.ToLowerInvariant( stem[index] );
+		if ( suffix is not ( 'm' or 'c' or 'i' or 'x' ) )
+			return false;
+
+		marker = suffix;
+		return true;
 	}
 
 	private static void CollectAnimationNodes( Node root, HashSet<Node> output )

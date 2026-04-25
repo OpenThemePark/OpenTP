@@ -7,7 +7,10 @@
             "request": "launch",
             "preLaunchTask": "build-filetools",
             "program": "${workspaceFolder}/source/OpenTP.FileTools/bin/Debug/net8.0/OpenTP.FileTools.dll",
-            "args": [],
+            "args": [
+                "--scale",
+                "1.5"
+            ],
             "cwd": "${workspaceFolder}",
             "stopAtEntry": false,
             "console": "internalConsole"

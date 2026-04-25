@@ -11,4 +11,33 @@ public interface IRseRuntimeHost
 	void TriggerAnimation( int animationId, int segment, int direction, int channel );
 
 	void EmitEvent( int eventType, int param, int value, bool isExtended );
+
+	// GETANIM (20) / GETANIM_CH (27): current animation frame state; -1 = idle.
+	int GetAnimationState( int animationId, int channel ) => -1;
+
+	// TURBO (51): bypass every-8-tick stagger while enabled.
+	void SetTurboMode( bool enabled ) { }
+
+	// LIMBO family (58–62): timed peep-group queue.
+	void LimboGroup( int groupId, int durationMs ) { }
+	void UnlimboGroup( int groupId ) { }
+	void ForceUnlimboGroup( int groupId ) { }
+	bool IsInLimbo( int groupId ) => false;
+	int GetLimboSpace() => 0;
+
+	// BOUNCE family (70–74): trampoline state for peep groups.
+	void BounceSetNode( int nodeIndex ) { }
+	void BounceSetBase( int baseValue ) { }
+	void BounceGroup( int groupId, int param, int durationMs ) { }
+	void UnbounceGroup( int groupId ) { }
+	void ForceUnbounceGroup( int groupId ) { }
+	bool IsBouncing( int groupId ) => false;
+
+	// WALKON family (76–81): path-waypoint segment control.
+	void WalkOnSegment( int p0, int p1, int p2, int p3, int p4, int p5, int p6 ) { }
+	void WalkOffSegment( int groupId ) { }
+	int GetWalkSegmentState( int segmentId ) => 0;
+	float GetWalkFloat( int segmentId ) => 0f;
+	int GetWalkFloatStatus( int segmentId ) => 0;
+	void WalkFloatStop( int segmentId ) { }
 }

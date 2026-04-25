@@ -25,6 +25,7 @@ public partial class MusicPlayer : Node
 
 	private Tween? _crossfadeTween;
 	private SceneTreeTimer? _crossfadeTimer;
+	private float _volumeScale = 0.85f;
 
 	private AudioStream? _preparedNextStream;
 	private int _preparedNextIndex = -1;
@@ -46,17 +47,23 @@ public partial class MusicPlayer : Node
 	public float PlaybackPositionSeconds => _activePlayer?.GetPlaybackPosition() ?? 0f;
 	public bool FfmpegAvailable => _ffmpegAvailable;
 
+	public void SetVolumeScale( float scale )
+	{
+		_volumeScale = Mathf.Clamp( scale, 0f, 1f );
+		ApplyVolumeScale();
+	}
+
 	public override void _Ready()
 	{
 		_playerA = new AudioStreamPlayer
 		{
 			Bus = "Master",
-			VolumeDb = NormalDb
+			VolumeDb = ResolveScaledDb( NormalDb )
 		};
 		_playerB = new AudioStreamPlayer
 		{
 			Bus = "Master",
-			VolumeDb = SilentDb
+			VolumeDb = ResolveScaledDb( SilentDb )
 		};
 
 		AddChild(_playerA);
@@ -183,7 +190,7 @@ public partial class MusicPlayer : Node
 		{
 			_activePlayer.Stop();
 			_activePlayer.Stream = streamToPlay;
-			_activePlayer.VolumeDb = NormalDb;
+			_activePlayer.VolumeDb = ResolveScaledDb( NormalDb );
 			_activePlayer.Play();
 		}
 		else if ( CrossfadeDurationSeconds <= 0.0f )
@@ -191,11 +198,11 @@ public partial class MusicPlayer : Node
 			// Instant transition: stop current track exactly when the next one starts.
 			_activePlayer.Stop();
 			_activePlayer.Stream = null;
-			_activePlayer.VolumeDb = SilentDb;
+			_activePlayer.VolumeDb = ResolveScaledDb( SilentDb );
 
 			_idlePlayer.Stop();
 			_idlePlayer.Stream = streamToPlay;
-			_idlePlayer.VolumeDb = NormalDb;
+			_idlePlayer.VolumeDb = ResolveScaledDb( NormalDb );
 			_idlePlayer.Play();
 
 			var previousActive = _activePlayer;
@@ -206,14 +213,14 @@ public partial class MusicPlayer : Node
 		{
 			_idlePlayer.Stop();
 			_idlePlayer.Stream = streamToPlay;
-			_idlePlayer.VolumeDb = SilentDb;
+			_idlePlayer.VolumeDb = ResolveScaledDb( SilentDb );
 			_idlePlayer.Play();
 
 			_crossfadeTween?.Kill();
 			_crossfadeTween = CreateTween();
 			_crossfadeTween.SetParallel(true);
-			_crossfadeTween.TweenProperty(_activePlayer, "volume_db", SilentDb, CrossfadeDurationSeconds);
-			_crossfadeTween.TweenProperty(_idlePlayer, "volume_db", NormalDb, CrossfadeDurationSeconds);
+			_crossfadeTween.TweenProperty(_activePlayer, "volume_db", ResolveScaledDb( SilentDb ), CrossfadeDurationSeconds);
+			_crossfadeTween.TweenProperty(_idlePlayer, "volume_db", ResolveScaledDb( NormalDb ), CrossfadeDurationSeconds);
 			_crossfadeTween.Finished += OnCrossfadeFinished;
 		}
 
@@ -226,11 +233,25 @@ public partial class MusicPlayer : Node
 	{
 		_activePlayer.Stop();
 		_activePlayer.Stream = null;
-		_activePlayer.VolumeDb = SilentDb;
+		_activePlayer.VolumeDb = ResolveScaledDb( SilentDb );
 
 		var previousActive = _activePlayer;
 		_activePlayer = _idlePlayer;
 		_idlePlayer = previousActive;
+	}
+
+	private void ApplyVolumeScale()
+	{
+		if ( _playerA == null || _playerB == null )
+			return;
+
+		_playerA.VolumeDb = ResolveScaledDb( _activePlayer == _playerA ? NormalDb : SilentDb );
+		_playerB.VolumeDb = ResolveScaledDb( _activePlayer == _playerB ? NormalDb : SilentDb );
+	}
+
+	private float ResolveScaledDb( float baseDb )
+	{
+		return _volumeScale <= 0.0001f ? -80f : baseDb + Mathf.LinearToDb( _volumeScale );
 	}
 
 	private void ScheduleUpcomingCrossfade()

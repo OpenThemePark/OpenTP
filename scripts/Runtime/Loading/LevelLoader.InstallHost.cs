@@ -7,6 +7,7 @@ public partial class LevelLoader
 	OpenTP.BaseFileSystem ILevelLoadInstallerHost.FileSystem => _fs;
 	ILevelAnimationService ILevelLoadInstallerHost.AnimationService => AnimationService;
 	float ILevelLoadInstallerHost.AnimationTickMs => AnimationTickMs;
+	float ILevelLoadInstallerHost.AnimationSpeedMultiplier => AnimationSpeedMultiplier;
 	bool ILevelLoadInstallerHost.AnimationsEnabled => EnableAnimations;
 	int ILevelLoadInstallerHost.CompactAnimationCount => _compactTerrainAnimations.Count;
 
@@ -75,4 +76,7 @@ public partial class LevelLoader
 			nodes.Add( _compactTerrainAnimations[i].MetadataNode );
 		return nodes;
 	}
+
+	bool ILevelLoadInstallerHost.TryGetTerrainHeightAtWorldXZ( float worldX, float worldZ, out float worldY )
+		=> TryGetTerrainHeightAtWorldXZ( worldX, worldZ, out worldY );
 }

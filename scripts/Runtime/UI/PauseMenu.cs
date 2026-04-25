@@ -7,6 +7,7 @@ public partial class PauseMenu : CanvasLayer
 {
 	private Control _quickPauseRoot = null!;
 	private Control _menuRoot = null!;
+	private OptionsMenuDialog _optionsDialog = null!;
 
 	public override void _Ready()
 	{
@@ -15,8 +16,11 @@ public partial class PauseMenu : CanvasLayer
 
 		_quickPauseRoot = BuildQuickPauseOverlay();
 		_menuRoot = BuildPauseMenu();
+		_optionsDialog = new OptionsMenuDialog();
+		_optionsDialog.Init( GetTree().Root );
 		AddChild( _quickPauseRoot );
 		AddChild( _menuRoot );
+		AddChild( _optionsDialog );
 	}
 
 	// Loaded once; null if the font file is not yet extracted.
@@ -100,7 +104,7 @@ public partial class PauseMenu : CanvasLayer
 		AddMenuItem( vbox, "Save", null );
 		AddMenuItem( vbox, "Retry", null );
 		AddMenuItem( vbox, "Publish park", null );
-		AddMenuItem( vbox, "Options", null );
+		AddMenuItem( vbox, "Options", OpenOptions );
 		AddMenuItem( vbox, "Resume", () => SetPaused( false ) );
 		AddMenuItem( vbox, "Back to Menu", null );
 		AddMenuItem( vbox, "Quit", () => GetTree().Quit() );
@@ -176,6 +180,12 @@ public partial class PauseMenu : CanvasLayer
 
 		if ( GetTree().Paused )
 		{
+			if ( UiWindowStack.TryCloseTop() )
+			{
+				GetViewport().SetInputAsHandled();
+				return;
+			}
+
 			if ( _quickPauseRoot.Visible )
 				ShowPauseMenu();
 			else
@@ -214,5 +224,12 @@ public partial class PauseMenu : CanvasLayer
 		GetTree().Paused = paused;
 		_quickPauseRoot.Visible = false;
 		_menuRoot.Visible = false;
+		if ( !paused )
+			_optionsDialog.CloseDialog();
+	}
+
+	private void OpenOptions()
+	{
+		_optionsDialog.Open();
 	}
 }

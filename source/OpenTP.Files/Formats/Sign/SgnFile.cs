@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT
 // SGN (Sign Definition) File Format Parser
 // Used for interactive signs/name boards on rides and features
 // Each SGN file contains font configuration and cached rendering data for dynamic text display

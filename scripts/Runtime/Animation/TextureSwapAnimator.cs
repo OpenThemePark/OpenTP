@@ -23,6 +23,9 @@ public partial class TextureSwapAnimator : Node
 	/// <summary>Whether the animation is currently advancing.</summary>
 	public bool IsPlaying { get; set; } = true;
 
+	/// <summary>Global playback multiplier. Values above 1 run faster.</summary>
+	public float PlaybackSpeedMultiplier { get; set; } = 1.0f;
+
 	private double _elapsed;
 	private int    _current;
 
@@ -35,11 +38,13 @@ public partial class TextureSwapAnimator : Node
 	{
 		if ( !IsPlaying || Target == null || Frames.Length == 0 ) return;
 
-		_elapsed += delta * 1000.0;
-		if ( _elapsed < FrameDurationMs ) return;
+		double speed = System.Math.Max( 0.01, PlaybackSpeedMultiplier );
+		_elapsed += delta * 1000.0 * speed;
+		double frameDurationMs = System.Math.Max( 1, FrameDurationMs );
+		if ( _elapsed < frameDurationMs ) return;
 
-		int stepsToAdvance = (int)System.Math.Floor( _elapsed / FrameDurationMs );
-		_elapsed -= stepsToAdvance * FrameDurationMs;
+		int stepsToAdvance = (int)System.Math.Floor( _elapsed / frameDurationMs );
+		_elapsed -= stepsToAdvance * frameDurationMs;
 		_current = ( _current + stepsToAdvance ) % Frames.Length;
 		ApplyFrame( _current );
 

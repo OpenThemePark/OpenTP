@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 public partial class LevelLoader
 {
@@ -18,6 +19,7 @@ public partial class LevelLoader
 			return null;
 
 		var parent = EnsurePlacedObjectParent( definition.SubDir );
+		var spawnTimer = Stopwatch.StartNew();
 		var root = InstantiatePlacementTemplate( definition );
 		if ( root == null )
 			return null;
@@ -34,6 +36,8 @@ public partial class LevelLoader
 			tileCenter.Z + placementAnchor.LocalOffset.Y );
 		BindObjectInteractionRecursive( root );
 		TriggerConstructAnimationsUnder( root );
+		spawnTimer.Stop();
+		GD.Print( $"[LevelLoader] placement/{definition.Id}: instanced in {spawnTimer.ElapsedMilliseconds} ms" );
 
 		return root;
 	}
@@ -71,8 +75,7 @@ public partial class LevelLoader
 			return;
 
 		EnsurePlacementTemplateRoot();
-		var terrainBase = $"levels/{CurrentLevel}/terrain.wad";
-		var terrainTextures = BuildTerrainTextureCache( CurrentLevel, terrainBase );
+		var terrainTextures = GetOrBuildTerrainTextureCache();
 
 		int warmed = 0;
 		foreach ( var definition in _objectCatalog.GetAll() )
@@ -115,24 +118,12 @@ public partial class LevelLoader
 		if ( !_placementTemplateByObjectId.TryGetValue( definition.Id, out var template ) ||
 		     !GodotObject.IsInstanceValid( template ) )
 		{
-			var terrainBase = $"levels/{CurrentLevel}/terrain.wad";
-			template = BuildPlacementTemplate( definition, BuildTerrainTextureCache( CurrentLevel, terrainBase ) );
+			template = BuildPlacementTemplate( definition, GetOrBuildTerrainTextureCache() );
 			if ( template == null )
 				return null;
 		}
 
-		if ( ContainsAnimationMetadata( template ) )
-		{
-			var terrainBase = $"levels/{CurrentLevel}/terrain.wad";
-			return CreatePlacementRoot( definition, BuildTerrainTextureCache( CurrentLevel, terrainBase ), ProcessModeEnum.Inherit );
-		}
-
-		var duplicate = template.Duplicate() as Node3D;
-		if ( duplicate == null )
-			return null;
-
-		duplicate.ProcessMode = ProcessModeEnum.Inherit;
-		return duplicate;
+		return InstantiateTemplateClone( template, cloneAnimations: true );
 	}
 
 	private Node3D? BuildPlacementTemplate( IGameObject definition, Dictionary<string, ImageTexture> terrainTextures )
@@ -161,7 +152,7 @@ public partial class LevelLoader
 		root.SetMeta( "dbg_catalog_subdir", definition.SubDir );
 		root.SetMeta( "dbg_catalog_wad", definition.WadName );
 
-		var wadOwnTex = LoadAllTexturesFromWad( definition.WadPath );
+		var wadOwnTex = GetOrLoadWadTextureCache( definition.WadPath );
 		var wadTexNames = new HashSet<string>( wadOwnTex.Keys, System.StringComparer.OrdinalIgnoreCase );
 		var localTex = new Dictionary<string, ImageTexture>( terrainTextures, System.StringComparer.OrdinalIgnoreCase );
 		foreach ( var kv in wadOwnTex )

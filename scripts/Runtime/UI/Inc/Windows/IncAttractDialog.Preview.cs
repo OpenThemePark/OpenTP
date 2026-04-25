@@ -117,7 +117,8 @@ public sealed partial class IncAttractDialog
 
 	private bool TryFramePreview(Node3D previewNode)
 	{
-		if (!TryGetMergedMeshBounds(previewNode, out var merged))
+		if (!LevelLoader.TryGetCachedPreviewBounds(previewNode, out var merged) &&
+			!TryGetMergedMeshBounds(previewNode, out merged))
 		{
 			_emptyPreviewLabel.Visible = true;
 			return false;

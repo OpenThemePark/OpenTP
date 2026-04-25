@@ -165,4 +165,34 @@ public partial class LevelLoader
 			heightField.GetCellFlags( col, row ) );
 		return true;
 	}
+
+	public bool TryGetTerrainHeightAtWorldXZ( float worldX, float worldZ, out float worldY )
+	{
+		worldY = 0f;
+		if ( _terrainHeightField == null )
+			return false;
+
+		const float tileSize = TileGrid.TileWorldSize;
+		var inverse = GlobalTransform.AffineInverse();
+		var local = inverse * new Vector3( worldX, 0f, worldZ );
+		float sampleTy = local.X / tileSize;
+		float sampleTx = -local.Z / tileSize;
+		if ( float.IsNaN( sampleTy ) || float.IsNaN( sampleTx ) )
+			return false;
+
+		int relativeTy = Mathf.Clamp( Mathf.FloorToInt( sampleTy ), 0, _terrainHeightField.Width - 1 );
+		int relativeTx = Mathf.Clamp( Mathf.FloorToInt( sampleTx ), 0, _terrainHeightField.Depth - 1 );
+		int ty = _bbMinTy + relativeTy;
+		int tx = _bbMinTx + relativeTx;
+		if ( !TryGetTerrainTileHeights( _terrainHeightField, _bbMinTx, _bbMinTy, tx, ty, out var heights ) )
+			return false;
+
+		float fx = Mathf.Clamp( sampleTy - relativeTy, 0f, 1f );
+		float fz = Mathf.Clamp( sampleTx - relativeTx, 0f, 1f );
+		float yTop = Mathf.Lerp( heights.Y00, heights.Y10, fx );
+		float yBottom = Mathf.Lerp( heights.Y01, heights.Y11, fx );
+		float localY = Mathf.Lerp( yTop, yBottom, fz );
+		worldY = ( GlobalTransform * new Vector3( local.X, localY, local.Z ) ).Y;
+		return true;
+	}
 }

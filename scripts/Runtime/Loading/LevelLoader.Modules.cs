@@ -8,6 +8,7 @@ public partial class LevelLoader
 	{
 		private const float SecondsPerGameDay = 5.0f;
 		private float _currentGameTime;
+		public int? RawSaveClockValue { get; private set; }
 
 		public float GameSpeedMultiplier { get; set; } = 1.0f;
 		public int CurrentGameDay => (int)_currentGameTime;
@@ -30,6 +31,7 @@ public partial class LevelLoader
 			_currentGameTime += gameDaysDelta;
 		}
 
+		public void SetRawSaveClockValue( int? rawValue ) => RawSaveClockValue = rawValue;
 		public void SetGameDay( int day ) => _currentGameTime = day;
 		public void ResetGameTime() => _currentGameTime = 0.0f;
 	}
@@ -73,6 +75,7 @@ public partial class LevelLoader
 				GD.Print( $"[LevelLoader] Music initialized for {levelName}" );
 			}
 
+			SyncAnimationSpeedMultiplier();
 			SyncTextureAnimationToggle();
 			AdvanceCompactTerrainAnimations( delta );
 		}
@@ -384,11 +387,24 @@ public partial class LevelLoader
 				textureAnimator.IsPlaying = _owner.AnimatingTextures;
 		}
 
+		private void SyncAnimationSpeedMultiplier()
+		{
+			float speed = System.Math.Max( 0.01f, _owner.AnimationSpeedMultiplier );
+
+			foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( _owner ) )
+				textureAnimator.PlaybackSpeedMultiplier = speed;
+
+			foreach ( var hmpAnimator in EnumerateDescendants<HmpAnimator>( _owner ) )
+				hmpAnimator.PlaybackSpeedMultiplier = speed;
+		}
+
 		private void AdvanceCompactTerrainAnimations( double delta )
 		{
 			if ( !_owner.EnableAnimations ||
 			     ( _owner._compactTerrainAnimations.Count == 0 && _owner._unknownConstructAnimations.Count == 0 ) )
 				return;
+
+			double scaledDeltaMs = delta * 1000.0 * System.Math.Max( 0.01f, _owner.AnimationSpeedMultiplier );
 
 			_owner._compactTerrainAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
 			_owner._unknownConstructAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
@@ -398,8 +414,8 @@ public partial class LevelLoader
 				if ( anim.HasCompleted || !anim.IsPlaying )
 					continue;
 
-				anim.ElapsedMs += delta * 1000.0;
-				anim.RebuildElapsedMs += delta * 1000.0;
+				anim.ElapsedMs += scaledDeltaMs;
+				anim.RebuildElapsedMs += scaledDeltaMs;
 				bool shouldRebuild = anim.RebuildElapsedMs >= RebuildIntervalMs;
 
 				int frame0 = anim.TransformPlayback != null
@@ -418,7 +434,7 @@ public partial class LevelLoader
 				if ( anim.HasCompleted || !anim.IsPlaying )
 					continue;
 
-				anim.ElapsedMs += delta * 1000.0;
+				anim.ElapsedMs += scaledDeltaMs;
 				double totalMs = System.Math.Max( 1, anim.FrameCount * anim.FrameDurationMs );
 				double clampedMs = System.Math.Min( anim.ElapsedMs, totalMs );
 				float fraction = (float)( clampedMs / totalMs );

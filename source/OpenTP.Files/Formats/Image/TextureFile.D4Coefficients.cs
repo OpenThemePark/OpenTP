@@ -4,25 +4,10 @@ public partial class TextureFile
 {
 	struct D4Coefficients
 	{
-		public float H0;
-		public float H1;
-		public float H2;
-		public float H3;
-
-		public float G0;
-		public float G1;
-		public float G2;
-		public float G3;
-
-		public float IH0;
-		public float IH1;
-		public float IH2;
-		public float IH3;
-
-		public float IG0;
-		public float IG1;
-		public float IG2;
-		public float IG3;
+		public float H0, H1, H2, H3;
+		public float G0, G1, G2, G3;
+		public float IH0, IH1, IH2, IH3;
+		public float IG0, IG1, IG2, IG3;
 
 		public D4Coefficients( float scale = 1.0f )
 		{

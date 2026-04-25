@@ -4,7 +4,7 @@ summary: Canonical documentation for RSE ride-script bytecode, the shared parser
 kind: format
 status: active
 audience: both
-last_verified: 2026-04-19
+last_verified: 2026-04-25
 source_paths:
   - source/OpenTP.Files/Formats/VM/RseFile.cs
   - source/OpenTP.Files/Formats/VM/RseProgram.cs
@@ -44,8 +44,41 @@ related:
 ## Current Knowledge
 
 - RSE is understood well enough for active runtime usage, but full parity still needs care.
-- The `wIntro` `camera.RSE` intro sequence has verified event semantics: `EVENT 5, 1, X` triggers TPDialog speech and `EVENT 2, N, dur` advances named camera path nodes.
-- Many game/system opcodes still depend on ongoing reverse engineering and some remain stubbed.
+- The `EVENT` opcode (13) exclusively triggers **positioned 3D sounds** via `RSE_EVENT_Dispatch` (`006ad3c0`). The three arguments are `(eventType, node, soundIndex)` where `eventType` selects the audio category bank (1=one-shot pool, 2=looping pool, 3–4=cat_rides/ambient secondary, 5=cat_rides primary, 6–10=cat_kids/staff/ambient/ui/entity), `node` is the spline node index for 3D positioning, and `soundIndex` is the asset ID within that bank. Previous notes that `EVENT 5` triggers dialog speech or `EVENT 2` advances camera path nodes were incorrect — both are sound cues whose timing happens to coincide with camera movement or speech in `Camera.RSE`. See `docs/decompile/subsystem-rse.md` for the full confirmed dispatch table.
+- The jump table at `DAT_006ab5f0` (110 entries) has been fully mapped. All 106 opcode handler addresses (opcodes 0–105) are confirmed. Key decoded semantics (session 2026-04-25):
+  - **TURBO** (51): sets context+0xb8 "always-update" flag — bypasses every-8-tick optimization in `Ride_SimulationTick`.
+  - **TOUR** (53): 16-sub-command multiplexer for flying/island rides (`IslandSim`). `TOUR 1` creates the island, `TOUR 2` destroys it; handle stored at context+0x9c.
+  - **BUMP** (54): 17-sub-command multiplexer for kart/bumper cars; wraps `Kart_OpenRide`, `Kart_CloseRide`, `Kart_StartBumpRide`, `Kart_GetPeepCount`, etc.
+  - **COAST** (55): 8-sub-command multiplexer for roller coasters. `COAST 8` binds the coaster via `Coaster_GetSplineByTag`; handle stored at context+0xe0.
+  - **LIMBO** (58) / **UNLIMBO** (59): queue/release a peep group for a timed duration. Slots in context+0x24 array (stride 8: group_id + abs_deadline_ms).
+  - **BOUNCE** (72) / **UNBOUNCE** (73): put/release a peep group in bounce (trampoline) state. Slots at context+0x28 (stride 16B).
+  - **WALKON** (76): 7-operand — spawn a peep-walking waypoint segment using two RSE_LookupNodePosition calls to resolve world positions.
+  - **HUSH** (42) / **HOP** (43): push/pop a FIFO value buffer at context+0x20 — inter-opcode communication mechanism.
+  - **GETANIM** (20): reads current animation frame state from entity; returns -1 when idle.
+- See `docs/decompile/subsystem-rse.md` §Opcode Semantics for the full per-opcode breakdown and §RSE Script Context Layout for the complete context struct field map.
+
+## AnimId Suffix System
+
+The first operand of animation opcodes (`TRIGANIM`, `LOOPANIM`, `WAITANIM`, etc.) is an `animId` (0–11) that selects a companion MD2 file by appending a suffix letter to the base asset name. The suffix table lives at `0x0093b20c` in Game.exe (12 × 8-byte entries):
+
+| animId | Suffix | Constant | Meaning |
+|--------|--------|----------|---------|
+| 0 | `c` | `ANIM_Create` | Construction scaffolding |
+| 1 | `d` | — | Unknown |
+| 2 | `i` | — | Unknown |
+| 3 | `l` | — | Unknown |
+| 4 | `s` | — | Unknown |
+| 5 | `m` | `ANIM_Main` | Main operational animation |
+| 6 | `e` | — | Unknown |
+| 7 | `u` | — | Unknown |
+| 8 | `w` | — | Unknown |
+| 9 | `b` | `ANIM_Break` | Broken/fault state |
+| 10 | `r` | `ANIM_Repair` | Repair sequence |
+| 11 | `o` | — | Opening/unlock state (special locked rides) |
+
+The second operand of animation opcodes is an HMP section selector: `0` = idle/close, `1` = open/transition, `2` = held.
+
+Example: `TRIGANIM 5, 1, 0` = trigger companion `<asset>m.MD2` into its open/transition section.
 
 ## Implemented
 

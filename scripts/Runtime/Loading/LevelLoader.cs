@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 /// <summary>
 /// Loads and spawns all geometry for a TPI level.
@@ -26,15 +27,6 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public string LevelName { get; set; } = "science";
 
 	[Export]
-	public float CompactAnimationDebugDeformationScale { get; set; } = 1.0f;
-
-	[Export]
-	public bool CompactAnimationShowDebugMarkers { get; set; } = true;
-
-	[Export]
-	public float CompactAnimationDebugMarkerSize { get; set; } = 3.0f;
-
-	[Export]
 	public bool EnableAnimations { get; set; } = true;
 
 	[Export]
@@ -52,6 +44,14 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	/// </summary>
 	[Export]
 	public float AnimationTickMs { get; set; } = 33.3f;
+
+	/// <summary>
+	/// Global animation playback multiplier applied across compact, construct,
+	/// texture-swap, and HMP-driven animations.
+	/// 1.0 = authored speed, 2.0 = twice as fast, 0.5 = half speed.
+	/// </summary>
+	[Export]
+	public float AnimationSpeedMultiplier { get; set; } = 1.0f;
 
 	private static readonly Shader TerrainShader =
 		GD.Load<Shader>( "res://shaders/terrain.gdshader" );
@@ -100,6 +100,12 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public IParkTerrainRuntime TerrainRuntime => _terrainModule;
 
 	private readonly ObjectRegistry _objectCatalog = new();
+	private Dictionary<string, ImageTexture>? _terrainTextureCache;
+	private readonly Dictionary<string, Dictionary<string, ImageTexture>> _wadTextureCache =
+		new( System.StringComparer.OrdinalIgnoreCase );
+	private readonly Dictionary<string, Node3D> _catalogPreviewTemplateByObjectId =
+		new( System.StringComparer.OrdinalIgnoreCase );
+	private Node3D? _catalogPreviewTemplateRoot;
 
 	/// <summary>
 	/// All game objects (rides, shops, features, …) available in the current level.
@@ -182,6 +188,9 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		_terrainBrightnessByMapCoord.Clear();
 		_parkLockManagedBrightnessTiles.Clear();
 		_terrainGlobalBrightnessFactor = 1.0f;
+		_terrainTextureCache = null;
+		_wadTextureCache.Clear();
+		ClearCatalogPreviewCache();
 		ClearPlacementTemplateCache();
 		_terrainHeightField = null;
 		
@@ -201,6 +210,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 
 		// Texture cache: sharetex → miscmesh → terrain (last-write-wins)
 		var texCache = BuildTerrainTextureCache( levelName, terrainBase );
+		_terrainTextureCache = texCache;
 		GD.Print( $"[LevelLoader] {texCache.Count} terrain textures cached" );
 
 		// Obstacles
@@ -228,6 +238,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		// Floor tile grid
 		var floorNode = AddNamedChild( "floor" );
 		BuildTileFloor( terrainBase, texCache, floorNode );
+		TryApplyDiscoveredSaveState();
 
 		// Hoardings — not used by science / water / arabian / wIntro
 		bool loadHoardings = levelName is not ("science" or "water" or "arabian" or "wIntro");
@@ -241,7 +252,14 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		// Populate the object catalog after all WADs are loaded so texture caches
 		// are already warm and ResolveCaseInsensitiveCompanionPath works correctly.
 		PopulateCatalog( levelName );
+		var previewWarmTimer = Stopwatch.StartNew();
+		WarmCatalogPreviewCache();
+		previewWarmTimer.Stop();
+		GD.Print( $"[LevelLoader] Warmed catalog preview cache in {previewWarmTimer.ElapsedMilliseconds} ms" );
+		var placementWarmTimer = Stopwatch.StartNew();
 		WarmPlacementTemplateCache();
+		placementWarmTimer.Stop();
+		GD.Print( $"[LevelLoader] Warmed placement template cache in {placementWarmTimer.ElapsedMilliseconds} ms" );
 	}
 
 	private void ApplyThemeEngine( string levelName )

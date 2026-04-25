@@ -9,6 +9,12 @@ public partial class LevelLoader
 	private readonly record struct HoardingStepAnchor( int MapX, int MapY );
 	private readonly record struct HoardingDirection( int Dx, int Dy );
 	private readonly record struct HoardingArchetypeInfo( string FileName, string MeshName, Vector2 Footprint, float Height );
+	private readonly record struct HoardingPlacementInfo(
+		HoardingStepAnchor Anchor,
+		HoardingDirection Direction,
+		string Kind,
+		int SequenceIndex,
+		string FileName );
 
 	private void LoadHoardings( string wadVfsPath, Dictionary<string, ImageTexture> terrainTex, Node3D parent )
 	{
@@ -53,15 +59,15 @@ public partial class LevelLoader
 			return false;
 
 		var archetypes = LoadHoardingArchetypes( wadVfsPath, meshList );
-		var endArchetype = SelectBestHoardingArchetype(
+		var endArchetypes = SelectHoardingArchetypes(
 			archetypes.Where( item => item.FileName.Contains( "end", StringComparison.OrdinalIgnoreCase ) ) );
-		var bendArchetype = SelectBestHoardingArchetype(
+		var bendArchetypes = SelectHoardingArchetypes(
 			archetypes.Where( item => item.FileName.Contains( "fob", StringComparison.OrdinalIgnoreCase ) ),
 			preferBend: true );
-		var straightArchetype = SelectBestHoardingArchetype(
+		var straightArchetypes = SelectHoardingArchetypes(
 			archetypes.Where( item => item.FileName.Contains( "fos", StringComparison.OrdinalIgnoreCase ) ),
 			preferStraight: true );
-		if ( endArchetype == null || bendArchetype == null || straightArchetype == null )
+		if ( endArchetypes.Length == 0 || bendArchetypes.Length == 0 || straightArchetypes.Length == 0 )
 			return false;
 
 		var mapPath = $"levels/{CurrentLevel}/terrain.wad/base.map";
@@ -81,45 +87,41 @@ public partial class LevelLoader
 		if ( !TryGetActiveMapRect( grid, out int bbMinTx, out _, out int bbMinTy, out _ ) )
 			return false;
 
-		int spawnedCount = 0;
-		for ( int anchorIndex = 0; anchorIndex < anchors.Count; anchorIndex++ )
-		{
-			bool isFirst = anchorIndex == 0;
-			bool isLast = anchorIndex == anchors.Count - 1;
-			var incoming = anchorIndex > 0 ? GetDirectionBetween( anchors[anchorIndex - 1], anchors[anchorIndex] ) : default;
-			var outgoing = anchorIndex < anchors.Count - 1 ? GetDirectionBetween( anchors[anchorIndex], anchors[anchorIndex + 1] ) : default;
-			bool isCorner = !isFirst && !isLast && !SameDirection( incoming, outgoing );
-			var direction = isLast && !isCorner ? incoming : outgoing;
+		var placements = BuildHoardingPlacements( anchors, endArchetypes, bendArchetypes, straightArchetypes );
+		if ( placements.Count == 0 )
+			return false;
 
-			string fileName = isFirst || isLast
-				? endArchetype.Value.FileName
-				: isCorner
-					? bendArchetype.Value.FileName
-					: straightArchetype.Value.FileName;
-			string path = $"{wadVfsPath}/{fileName}";
+		int spawnedCount = 0;
+		foreach ( var placement in placements )
+		{
+			string path = $"{wadVfsPath}/{placement.FileName}";
 			if ( !_fs.FileExists( path ) )
 				continue;
 
 			try
 			{
 				var model = new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
-				if ( !SpawnModel( model, fileName, texCache, parent, out var spawned ) || spawned == null )
+				if ( !SpawnModel( model, placement.FileName, texCache, parent, out var spawned ) || spawned == null )
 					continue;
 
-				var rotation = ResolveHoardingHeading( direction, bbMinTx, bbMinTy );
+				var rotation = ResolveHoardingHeading( placement.Direction, bbMinTx, bbMinTy );
 				var boundsOffset = ResolveHoardingBoundsOffset( model, rotation );
-				var worldOrigin = ConvertHoardingMapTileToWorldOrigin( anchors[anchorIndex].MapX, anchors[anchorIndex].MapY, bbMinTx, bbMinTy );
+				var worldOrigin = ConvertHoardingMapTileToWorldOrigin( placement.Anchor.MapX, placement.Anchor.MapY, bbMinTx, bbMinTy );
+				var finalPosition = worldOrigin + boundsOffset;
+				finalPosition = SnapHoardingPositionToTerrain( finalPosition );
 
 				spawned.Instance.Rotation = rotation;
-				spawned.Instance.Position = worldOrigin + boundsOffset;
-				spawned.Instance.SetMeta( "dbg_hoarding_anchor", $"{anchors[anchorIndex].MapX},{anchors[anchorIndex].MapY}" );
-				spawned.Instance.SetMeta( "dbg_hoarding_kind", isFirst || isLast ? "end" : isCorner ? "corner" : "straight" );
+				spawned.Instance.Position = finalPosition;
+				spawned.Instance.SetMeta( "dbg_hoarding_anchor", $"{placement.Anchor.MapX},{placement.Anchor.MapY}" );
+				spawned.Instance.SetMeta( "dbg_hoarding_kind", placement.Kind );
+				spawned.Instance.SetMeta( "dbg_hoarding_sequence", placement.SequenceIndex );
+				spawned.Instance.SetMeta( "dbg_hoarding_variant", placement.FileName );
 				_terrainModels.Add( spawned );
 				spawnedCount++;
 			}
 			catch ( Exception ex )
 			{
-				GD.Print( $"[LevelLoader] hoardings/{Path.GetFileNameWithoutExtension( fileName )}: layout spawn skipped: {ex.Message}" );
+				GD.Print( $"[LevelLoader] hoardings/{Path.GetFileNameWithoutExtension( placement.FileName )}: layout spawn skipped: {ex.Message}" );
 			}
 		}
 
@@ -143,9 +145,9 @@ public partial class LevelLoader
 			int dx = Math.Sign( next.X - current.X );
 			int dy = Math.Sign( next.Y - current.Y );
 			int length = Math.Abs( next.X - current.X ) + Math.Abs( next.Y - current.Y );
-			for ( int step = 0; step < length; step += 2 )
+			for ( int step = 0; step <= length; step++ )
 			{
-				anchors.Add( new HoardingStepAnchor(
+				AddHoardingAnchorIfUnique( anchors, new HoardingStepAnchor(
 					current.X + dx * step,
 					current.Y + dy * step ) );
 			}
@@ -154,13 +156,12 @@ public partial class LevelLoader
 		return anchors;
 	}
 
-	private static HoardingDirection GetHoardingDirectionAt( IReadOnlyList<HoardingStepAnchor> anchors, int index )
+	private static void AddHoardingAnchorIfUnique( List<HoardingStepAnchor> anchors, HoardingStepAnchor anchor )
 	{
-		if ( index < anchors.Count - 1 )
-			return GetDirectionBetween( anchors[index], anchors[index + 1] );
-		if ( index > 0 )
-			return GetDirectionBetween( anchors[index - 1], anchors[index] );
-		return new HoardingDirection( 1, 0 );
+		if ( anchors.Count != 0 && anchors[^1].Equals( anchor ) )
+			return;
+
+		anchors.Add( anchor );
 	}
 
 	private static HoardingDirection GetDirectionBetween( HoardingStepAnchor from, HoardingStepAnchor to )
@@ -168,6 +169,64 @@ public partial class LevelLoader
 
 	private static bool SameDirection( HoardingDirection a, HoardingDirection b )
 		=> a.Dx == b.Dx && a.Dy == b.Dy;
+
+	private static List<HoardingPlacementInfo> BuildHoardingPlacements(
+		IReadOnlyList<HoardingStepAnchor> anchors,
+		IReadOnlyList<HoardingArchetypeInfo> endArchetypes,
+		IReadOnlyList<HoardingArchetypeInfo> bendArchetypes,
+		IReadOnlyList<HoardingArchetypeInfo> straightArchetypes )
+	{
+		var placements = new List<HoardingPlacementInfo>( anchors.Count );
+		if ( anchors.Count == 0 )
+			return placements;
+
+		for ( int anchorIndex = 0; anchorIndex < anchors.Count; anchorIndex++ )
+		{
+			bool isFirst = anchorIndex == 0;
+			bool isLast = anchorIndex == anchors.Count - 1;
+			var incoming = anchorIndex > 0 ? GetDirectionBetween( anchors[anchorIndex - 1], anchors[anchorIndex] ) : default;
+			var outgoing = anchorIndex < anchors.Count - 1 ? GetDirectionBetween( anchors[anchorIndex], anchors[anchorIndex + 1] ) : default;
+			bool isCorner = !isFirst && !isLast && !SameDirection( incoming, outgoing );
+			var direction = isLast && !isCorner ? incoming : outgoing;
+			if ( direction.Dx == 0 && direction.Dy == 0 )
+				direction = anchorIndex > 0 ? incoming : new HoardingDirection( 1, 0 );
+
+			string kind;
+			string fileName;
+			if ( isFirst || isLast )
+			{
+				kind = "end";
+				fileName = SelectOrderedHoardingVariant( endArchetypes, anchorIndex );
+			}
+			else if ( isCorner )
+			{
+				kind = "corner";
+				fileName = SelectOrderedHoardingVariant( bendArchetypes, anchorIndex );
+			}
+			else
+			{
+				kind = "straight";
+				fileName = SelectOrderedHoardingVariant( straightArchetypes, anchorIndex );
+			}
+
+			placements.Add( new HoardingPlacementInfo(
+				anchors[anchorIndex],
+				direction,
+				kind,
+				anchorIndex,
+				fileName ) );
+		}
+
+		return placements;
+	}
+
+	private static string SelectOrderedHoardingVariant( IReadOnlyList<HoardingArchetypeInfo> archetypes, int sequenceIndex )
+	{
+		if ( archetypes.Count == 0 )
+			return string.Empty;
+
+		return archetypes[Math.Abs( sequenceIndex ) % archetypes.Count].FileName;
+	}
 
 	private static Vector3 ResolveHoardingHeading( HoardingDirection direction, int bbMinTx, int bbMinTy )
 	{
@@ -178,17 +237,25 @@ public partial class LevelLoader
 		if ( MathF.Abs( delta.X ) >= MathF.Abs( delta.Z ) )
 		{
 			if ( delta.X > 0f )
-				return Vector3.Zero;
+				return new Vector3( 0f, -Mathf.Pi * 0.5f, 0f );
 			if ( delta.X < 0f )
-				return new Vector3( 0f, Mathf.Pi, 0f );
+				return new Vector3( 0f, Mathf.Pi * 0.5f, 0f );
 		}
 
 		if ( delta.Z < 0f )
-			return new Vector3( 0f, Mathf.Pi * 0.5f, 0f );
+			return Vector3.Zero;
 		if ( delta.Z > 0f )
-			return new Vector3( 0f, -Mathf.Pi * 0.5f, 0f );
+			return new Vector3( 0f, Mathf.Pi, 0f );
 
 		return Vector3.Zero;
+	}
+
+	private Vector3 SnapHoardingPositionToTerrain( Vector3 position )
+	{
+		if ( !TryGetTerrainHeightAtWorldXZ( position.X, position.Z, out float terrainY ) )
+			return position;
+
+		return new Vector3( position.X, terrainY, position.Z );
 	}
 
 	private List<HoardingArchetypeInfo> LoadHoardingArchetypes( string wadVfsPath, IEnumerable<string> meshList )
@@ -216,49 +283,55 @@ public partial class LevelLoader
 		return result;
 	}
 
-	private static HoardingArchetypeInfo? SelectBestHoardingArchetype(
+	private static HoardingArchetypeInfo[] SelectHoardingArchetypes(
 		IEnumerable<HoardingArchetypeInfo> candidates,
 		bool preferStraight = false,
 		bool preferBend = false )
 	{
-		HoardingArchetypeInfo? best = null;
-		int bestScore = int.MinValue;
-		foreach ( var candidate in candidates )
+		return candidates
+			.Select( candidate => new
+			{
+				Candidate = candidate,
+				Score = ScoreHoardingArchetype( candidate, preferStraight, preferBend ),
+			} )
+			.OrderByDescending( item => item.Score )
+			.ThenBy( item => item.Candidate.FileName, StringComparer.OrdinalIgnoreCase )
+			.Select( item => item.Candidate )
+			.ToArray();
+	}
+
+	private static int ScoreHoardingArchetype(
+		HoardingArchetypeInfo candidate,
+		bool preferStraight,
+		bool preferBend )
+	{
+		int score = 0;
+		string meshName = candidate.MeshName ?? string.Empty;
+		float minFootprint = Mathf.Min( candidate.Footprint.X, candidate.Footprint.Y );
+		float maxFootprint = Mathf.Max( candidate.Footprint.X, candidate.Footprint.Y );
+
+		if ( preferStraight )
 		{
-			int score = 0;
-			string meshName = candidate.MeshName ?? string.Empty;
-			float minFootprint = Mathf.Min( candidate.Footprint.X, candidate.Footprint.Y );
-			float maxFootprint = Mathf.Max( candidate.Footprint.X, candidate.Footprint.Y );
-
-			if ( preferStraight )
-			{
-				if ( meshName.Contains( "straight", StringComparison.OrdinalIgnoreCase ) )
-					score += 500;
-				if ( meshName.Contains( "line", StringComparison.OrdinalIgnoreCase ) )
-					score += 300;
-				if ( minFootprint < 3f )
-					score -= 600;
-				score += (int)( maxFootprint * 10f );
-			}
-			else if ( preferBend )
-			{
-				if ( meshName.Contains( "bend", StringComparison.OrdinalIgnoreCase ) )
-					score += 500;
-				score += (int)( ( candidate.Footprint.X + candidate.Footprint.Y ) * 10f );
-			}
-			else
-			{
-				score += (int)( ( candidate.Footprint.X + candidate.Footprint.Y ) * 10f );
-			}
-
-			if ( score > bestScore )
-			{
-				best = candidate;
-				bestScore = score;
-			}
+			if ( meshName.Contains( "straight", StringComparison.OrdinalIgnoreCase ) )
+				score += 500;
+			if ( meshName.Contains( "line", StringComparison.OrdinalIgnoreCase ) )
+				score += 300;
+			if ( minFootprint < 3f )
+				score -= 600;
+			score += (int)( maxFootprint * 10f );
+		}
+		else if ( preferBend )
+		{
+			if ( meshName.Contains( "bend", StringComparison.OrdinalIgnoreCase ) )
+				score += 500;
+			score += (int)( ( candidate.Footprint.X + candidate.Footprint.Y ) * 10f );
+		}
+		else
+		{
+			score += (int)( ( candidate.Footprint.X + candidate.Footprint.Y ) * 10f );
 		}
 
-		return best;
+		return score;
 	}
 
 	private static bool TryMeasureHoardingArchetype(

@@ -25,19 +25,6 @@ public partial class LevelLoader
 			using var stream = new System.IO.MemoryStream( _fs.ReadAllBytes( sgnVfsPath ) );
 			var sgn = SgnFile.Parse( stream );
 			
-			GD.Print( $"[LevelLoader] SGN {wadName}: font={sgn.Header.FontName} ({sgn.Header.Width}x{sgn.Header.Height}) | filename={sgn.Header.FontFilename}" );
-			if ( sgn.Records.Count > 0 )
-			{
-				var rec = sgn.Records[0];
-				GD.Print( $"[LevelLoader] SGN {wadName} Record[0]: width={rec.Width} offset=({rec.OffsetX},{rec.OffsetY},{rec.OffsetZ})" );
-				
-				int fontSize = GuessFontSizeHint( rec.FontMetrics, System.Math.Max( rec.Width, 64 ), (int)sgn.Header.Height );
-				GD.Print( $"[LevelLoader] SGN {wadName} font size hint: {fontSize}" );
-			}
-			else
-			{
-				GD.PrintErr( $"[LevelLoader] SGN {wadName}: no valid records found" );
-			}
 			return sgn;
 		}
 		catch ( System.Exception ex )

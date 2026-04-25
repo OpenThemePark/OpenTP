@@ -6,15 +6,37 @@ namespace OpenTP;
 public sealed class TpwsSaveFile : BaseFormat
 {
 	private const string HeaderMagic = "F4010000";
-	private const string BilzMagic   = "BILZ";
-	private const int    FileInfoOffset = 0x0604;
-	private const int    PathGraphStart = 0x0380;
-	private const byte   CmdOut = 0x0F;
-	private const byte   CmdIn  = 0x14;
-	private const byte   CmdSep0 = 0x3A;
-	private const byte   CmdSep1 = 0x00;
+	private const string BilzMagic = "BILZ";
+	private const int FileInfoOffset = 0x0604;
+	private const int PathGraphStart = 0x0380;
+	private const byte CmdOut = 0x0F;
+	private const byte CmdIn = 0x14;
+	private const byte CmdSep0 = 0x3A;
+	private const byte CmdSep1 = 0x00;
 
-	private static readonly Encoding SaveTextEncoding = Encoding.GetEncoding( 1252 );
+	private static readonly Encoding SaveTextEncoding = Encoding.Latin1;
+
+	private static readonly TpwsChunkDescriptor[] ChunkDescriptors =
+	{
+		new( "World", "DLRW", IncludesLeadingUnmarkedData: true ),
+		new( "ParkScriptVM", "CSPS" ),
+		new( "ParStatus", "TRAP" ),
+		new( "MessageCentre", "SSEM" ),
+		new( "Clock", "KOLC" ),
+		new( "VanillaTime", "TNAV" ),
+		new( "GameSystem", "SYSG" ),
+		new( "RidePhysics", "SYSR" ),
+		new( "KartRides", "KART" ),
+		new( "FlyingRides", "RYLF" ),
+		new( "Rsse", "ESSR" ),
+		new( "Camera", "EMAK" ),
+		new( "Coasters", "SAOC" ),
+		new( "Advisor", "SVDA" ),
+		new( "Sound", "NUOS" ),
+		new( "Cheat", "STHC" ),
+		new( "AdvisorScoring", "CSDA" ),
+		new( "Ui", null ),
+	};
 
 	public byte[] RawData { get; private set; } = Array.Empty<byte>();
 	public byte[] DecompressedData { get; private set; } = Array.Empty<byte>();
@@ -30,57 +52,21 @@ public sealed class TpwsSaveFile : BaseFormat
 	public uint TotalObjectCount { get; private set; }
 	public uint SecondaryObjectCount { get; private set; }
 	public IReadOnlyList<(int x, int y)> PathTiles { get; private set; } = Array.Empty<(int x, int y)>();
-	public TpwsGameState GameState { get; private set; } = new();
+	public IReadOnlyList<TpwsChunk> Chunks { get; private set; } = Array.Empty<TpwsChunk>();
+	public IReadOnlyList<TpwsMarker> Markers { get; private set; } = Array.Empty<TpwsMarker>();
+	public TpwsWorldChunk World { get; private set; } = new();
+	public TpwsParkScriptVmChunk ParkScriptVm { get; private set; } = new();
+	public TpwsParStatusChunk ParStatus { get; private set; } = new();
+	public TpwsMessageCentreChunk MessageCentre { get; private set; } = new();
+	public TpwsClockChunk Clock { get; private set; } = new();
+	public TpwsGameSystemChunk GameSystem { get; private set; } = new();
+	public TpwsCameraChunk Camera { get; private set; } = new();
+	public TpwsSoundChunk Sound { get; private set; } = new();
+	public string? InferredLevelKey { get; private set; }
 
 	public TpwsSaveFile( string path ) => ReadFromFile( path );
 
 	public TpwsSaveFile( Stream stream ) => ReadFromStream( stream );
-
-	public byte[] BuildFileBytes()
-	{
-		if ( RawData.Length == 0 )
-			throw new InvalidOperationException( "No save data loaded." );
-
-		var compressed = CompressPayload( DecompressedData );
-		var prefixLength = BilzOffset + 28;
-		var output = new byte[prefixLength + compressed.Length];
-		Array.Copy( RawData, 0, output, 0, Math.Min( prefixLength, RawData.Length ) );
-		WriteUInt32( output, BilzOffset + 8, (uint)compressed.Length );
-		Array.Copy( compressed, 0, output, prefixLength, compressed.Length );
-		return output;
-	}
-
-	public void Save( string path )
-	{
-		File.WriteAllBytes( path, BuildFileBytes() );
-	}
-
-	public void SetCurrentOperationCandidate( int value )
-	{
-		EnsurePrimaryStateOffset();
-		WriteUInt32( DecompressedData, GameState.PrimaryStateOffset + 0x08, (uint)value );
-		RefreshDerivedState();
-	}
-
-	public void SetSharePercentageCandidate( int value )
-	{
-		EnsurePrimaryStateOffset();
-		value = Math.Clamp( value, 0, 100 );
-		uint packed = ReadUInt32( DecompressedData, GameState.PrimaryStateOffset + 0x0C );
-		uint updated = (packed & 0xFFFF0000u) | (ushort)value;
-		WriteUInt32( DecompressedData, GameState.PrimaryStateOffset + 0x0C, updated );
-		RefreshDerivedState();
-	}
-
-	public void SetScenarioPhaseCandidate( int value )
-	{
-		EnsurePrimaryStateOffset();
-		value = Math.Clamp( value, 0, ushort.MaxValue );
-		uint packed = ReadUInt32( DecompressedData, GameState.PrimaryStateOffset + 0x0C );
-		uint updated = (packed & 0x0000FFFFu) | ((uint)(ushort)value << 16);
-		WriteUInt32( DecompressedData, GameState.PrimaryStateOffset + 0x0C, updated );
-		RefreshDerivedState();
-	}
 
 	protected override void ReadFromStream( Stream stream )
 	{
@@ -107,28 +93,269 @@ public sealed class TpwsSaveFile : BaseFormat
 		BilzMetadata = RawData.Skip( BilzOffset + 12 ).Take( 16 ).ToArray();
 		DecompressedData = DecompressPayload( RawData, BilzOffset + 28 );
 
-		TotalObjectCount = DecompressedData.Length >= 8 ? ReadUInt32( DecompressedData, 4 ) : 0;
-		SecondaryObjectCount = DecompressedData.Length >= 12 ? ReadUInt32( DecompressedData, 8 ) : 0;
-		ObjectPoolOffset = LocateObjectPoolOffset( DecompressedData );
-		PathTiles = ExtractPathTiles( DecompressedData, ObjectPoolOffset ).ToArray();
-		RefreshDerivedState();
+		ParseChunks();
 	}
 
-	private void RefreshDerivedState()
+	private void ParseChunks()
 	{
-		GameState = TpwsGameState.FromSave( this );
+		var chunks = new List<TpwsChunk>( ChunkDescriptors.Length );
+		var markers = new List<TpwsMarker>( ChunkDescriptors.Length - 1 );
+		int cursor = 0;
+
+		foreach ( var descriptor in ChunkDescriptors )
+		{
+			if ( descriptor.Marker == null )
+			{
+					int tailLength = Math.Max( 0, DecompressedData.Length - cursor );
+					chunks.Add( CreateChunk( descriptor, cursor, tailLength, markerOffset: -1 ) );
+				cursor = DecompressedData.Length;
+				continue;
+			}
+
+			int markerOffset = IndexOfAscii( DecompressedData, descriptor.Marker, cursor );
+			if ( markerOffset < 0 )
+				throw new InvalidDataException( $"Missing TPWS sync marker '{descriptor.Marker}' for chunk '{descriptor.Name}'." );
+			if ( markerOffset < cursor )
+				throw new InvalidDataException( $"TPWS marker '{descriptor.Marker}' appears out of order." );
+
+			int dataLength = markerOffset - cursor;
+			chunks.Add( CreateChunk( descriptor, cursor, dataLength, markerOffset ) );
+			markers.Add( new TpwsMarker( descriptor.Marker, markerOffset ) );
+			cursor = markerOffset + descriptor.Marker.Length;
+		}
+
+		Chunks = chunks;
+		Markers = markers;
+
+		var worldChunk = GetChunkOrDefault( "World" );
+		var parkScriptVmChunk = GetChunkOrDefault( "ParkScriptVM" );
+		var parStatusChunk = GetChunkOrDefault( "ParStatus" );
+		var messageCentreChunk = GetChunkOrDefault( "MessageCentre" );
+		var clockChunk = GetChunkOrDefault( "Clock" );
+		var gameSystemChunk = GetChunkOrDefault( "GameSystem" );
+		var cameraChunk = GetChunkOrDefault( "Camera" );
+		var soundChunk = GetChunkOrDefault( "Sound" );
+
+		World = worldChunk != null ? ParseWorldChunk( worldChunk ) : new TpwsWorldChunk();
+		ParkScriptVm = parkScriptVmChunk != null ? ParseParkScriptVmChunk( parkScriptVmChunk ) : new TpwsParkScriptVmChunk();
+		ParStatus = parStatusChunk != null ? ParseParStatusChunk( parStatusChunk ) : new TpwsParStatusChunk();
+		MessageCentre = messageCentreChunk != null ? ParseMessageCentreChunk( messageCentreChunk ) : new TpwsMessageCentreChunk();
+		Clock = clockChunk != null ? ParseClockChunk( clockChunk ) : new TpwsClockChunk();
+		GameSystem = gameSystemChunk != null ? ParseGameSystemChunk( gameSystemChunk ) : new TpwsGameSystemChunk();
+		Camera = cameraChunk != null ? ParseCameraChunk( cameraChunk ) : new TpwsCameraChunk();
+		Sound = soundChunk != null ? ParseSoundChunk( soundChunk ) : new TpwsSoundChunk();
+
+		TotalObjectCount = worldChunk != null && worldChunk.Data.Length >= 8 ? ReadUInt32( worldChunk.Data, 4 ) : 0;
+		SecondaryObjectCount = worldChunk != null && worldChunk.Data.Length >= 12 ? ReadUInt32( worldChunk.Data, 8 ) : 0;
+		ObjectPoolOffset = worldChunk != null ? LocateObjectPoolOffset( worldChunk.Data ) : -1;
+		PathTiles = worldChunk != null
+			? ExtractPathTiles( worldChunk.Data, ObjectPoolOffset ).ToArray()
+			: Array.Empty<(int x, int y)>();
+		InferredLevelKey = FirstNonEmpty(
+			Sound.InferredLevelKey,
+			ExtractLevelKeyFromStrings( ExtractAsciiStrings( GetChunkOrDefault( "Rsse" )?.Data ) ),
+			ExtractLevelKeyFromStrings( ExtractAsciiStrings( GetChunkOrDefault( "World" )?.Data ) ) );
 	}
 
-	private void EnsurePrimaryStateOffset()
+	private TpwsChunk? GetChunkOrDefault( string name )
 	{
-		if ( GameState.PrimaryStateOffset < 0 || GameState.PrimaryStateOffset + 0x10 >= DecompressedData.Length )
-			throw new InvalidOperationException( "This save does not expose an editable primary state block yet." );
+		return Chunks.FirstOrDefault( chunk => string.Equals( chunk.Name, name, StringComparison.Ordinal ) );
+	}
+
+	private TpwsChunk CreateChunk( TpwsChunkDescriptor descriptor, int dataOffset, int dataLength, int markerOffset )
+	{
+		var data = new byte[dataLength];
+		Array.Copy( DecompressedData, dataOffset, data, 0, dataLength );
+		return new TpwsChunk(
+			descriptor.Name,
+			descriptor.Marker,
+			dataOffset,
+			dataLength,
+			markerOffset,
+			descriptor.IncludesLeadingUnmarkedData,
+			data );
+	}
+
+	private TpwsWorldChunk ParseWorldChunk( TpwsChunk chunk )
+	{
+		return new TpwsWorldChunk
+		{
+			DataLength = chunk.DataLength,
+			IncludesLeadingGActionRecData = chunk.IncludesLeadingUnmarkedData,
+			TotalObjectCount = chunk.Data.Length >= 8 ? ReadUInt32( chunk.Data, 4 ) : 0,
+			SecondaryObjectCount = chunk.Data.Length >= 12 ? ReadUInt32( chunk.Data, 8 ) : 0,
+			ObjectPoolOffset = LocateObjectPoolOffset( chunk.Data ),
+			PathTiles = ExtractPathTiles( chunk.Data, LocateObjectPoolOffset( chunk.Data ) ).ToArray(),
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsClockChunk ParseClockChunk( TpwsChunk chunk )
+	{
+		int? rawValue = chunk.Data.Length >= 4 ? unchecked( (int)ReadUInt32( chunk.Data, 0 ) ) : null;
+		return new TpwsClockChunk
+		{
+			RawValue = rawValue,
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsParkScriptVmChunk ParseParkScriptVmChunk( TpwsChunk chunk )
+	{
+		var dwords = ReadLeadingDwords( chunk.Data, 8 );
+		return new TpwsParkScriptVmChunk
+		{
+			DataLength = chunk.DataLength,
+			InnerMagic = ReadPrintableMagic( chunk.Data ),
+			HeaderDwords = dwords,
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsParStatusChunk ParseParStatusChunk( TpwsChunk chunk )
+	{
+		return new TpwsParStatusChunk
+		{
+			DataLength = chunk.DataLength,
+			InnerMagic = ReadPrintableMagic( chunk.Data ),
+			ProbeDwords = ReadLeadingDwords( chunk.Data, 16 ),
+			LeadingBytes = chunk.Data.Take( Math.Min( 64, chunk.Data.Length ) ).ToArray(),
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsMessageCentreChunk ParseMessageCentreChunk( TpwsChunk chunk )
+	{
+		return new TpwsMessageCentreChunk
+		{
+			DataLength = chunk.DataLength,
+			HeaderDwords = ReadLeadingDwords( chunk.Data, 16 ),
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsGameSystemChunk ParseGameSystemChunk( TpwsChunk chunk )
+	{
+		return new TpwsGameSystemChunk
+		{
+			DataLength = chunk.DataLength,
+			Dwords = ReadLeadingDwords( chunk.Data, 16 ),
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsCameraChunk ParseCameraChunk( TpwsChunk chunk )
+	{
+		var ints = new List<int>();
+		var floats = new List<float>();
+		int probeWords = Math.Min( 8, chunk.Data.Length / 4 );
+		for ( int i = 0; i < probeWords; i++ )
+		{
+			int offset = i * 4;
+			ints.Add( unchecked( (int)ReadUInt32( chunk.Data, offset ) ) );
+			floats.Add( BitConverter.ToSingle( chunk.Data, offset ) );
+		}
+
+		return new TpwsCameraChunk
+		{
+			DataLength = chunk.DataLength,
+			ProbeInts = ints,
+			ProbeFloats = floats,
+			RawData = chunk.Data,
+		};
+	}
+
+	private static TpwsSoundChunk ParseSoundChunk( TpwsChunk chunk )
+	{
+		var asciiPaths = ExtractAsciiStrings( chunk.Data )
+			.Where( value => value.Contains( "\\data\\", StringComparison.OrdinalIgnoreCase ) || value.Contains( "data\\", StringComparison.OrdinalIgnoreCase ) )
+			.Distinct( StringComparer.OrdinalIgnoreCase )
+			.ToArray();
+
+		return new TpwsSoundChunk
+		{
+			DataLength = chunk.DataLength,
+			AsciiPaths = asciiPaths,
+			InferredLevelKey = ExtractLevelKeyFromStrings( asciiPaths ),
+			RawData = chunk.Data,
+		};
 	}
 
 	private static string DecodeNotice( ReadOnlySpan<byte> noticeBytes )
 	{
 		var text = SaveTextEncoding.GetString( noticeBytes.ToArray() );
 		return text.Replace( "\0", string.Empty ).Trim();
+	}
+
+	private static IReadOnlyList<uint> ReadLeadingDwords( byte[] data, int maxDwords )
+	{
+		var dwords = new List<uint>();
+		int count = Math.Min( maxDwords, data.Length / sizeof( uint ) );
+		for ( int i = 0; i < count; i++ )
+			dwords.Add( ReadUInt32( data, i * sizeof( uint ) ) );
+		return dwords;
+	}
+
+	private static string? ReadPrintableMagic( byte[] data )
+	{
+		if ( data.Length < 4 )
+			return null;
+
+		var magicBytes = data.Take( 4 ).ToArray();
+		if ( !magicBytes.All( value => value is >= 32 and <= 126 ) )
+			return null;
+
+		return SaveTextEncoding.GetString( magicBytes );
+	}
+
+	private static IReadOnlyList<string> ExtractAsciiStrings( byte[]? data )
+	{
+		if ( data == null || data.Length == 0 )
+			return Array.Empty<string>();
+
+		var result = new List<string>();
+		int offset = 0;
+		while ( offset < data.Length )
+		{
+			if ( data[offset] is < 32 or > 126 )
+			{
+				offset++;
+				continue;
+			}
+
+			int start = offset;
+			while ( offset < data.Length && data[offset] is >= 32 and <= 126 )
+				offset++;
+
+			if ( offset - start >= 4 )
+				result.Add( SaveTextEncoding.GetString( data, start, offset - start ) );
+		}
+
+		return result;
+	}
+
+	private static string? ExtractLevelKeyFromStrings( IReadOnlyList<string> values )
+	{
+		foreach ( var value in values )
+		{
+			int marker = value.IndexOf( "data\\levels\\", StringComparison.OrdinalIgnoreCase );
+			if ( marker < 0 )
+				continue;
+
+			int start = marker + "data\\levels\\".Length;
+			int end = value.IndexOf( '\\', start );
+			if ( end <= start )
+				continue;
+
+			return value[start..end];
+		}
+
+		return null;
+	}
+
+	private static string? FirstNonEmpty( params string?[] values )
+	{
+		return values.FirstOrDefault( value => !string.IsNullOrWhiteSpace( value ) );
 	}
 
 	private static int FindBilzOffset( byte[] rawData )
@@ -154,14 +381,6 @@ public sealed class TpwsSaveFile : BaseFormat
 		using var zlib = new ZLibStream( input, CompressionMode.Decompress, leaveOpen: false );
 		using var output = new MemoryStream();
 		zlib.CopyTo( output );
-		return output.ToArray();
-	}
-
-	private static byte[] CompressPayload( byte[] decompressedData )
-	{
-		using var output = new MemoryStream();
-		using ( var zlib = new ZLibStream( output, CompressionLevel.SmallestSize, leaveOpen: true ) )
-			zlib.Write( decompressedData, 0, decompressedData.Length );
 		return output.ToArray();
 	}
 
@@ -205,7 +424,7 @@ public sealed class TpwsSaveFile : BaseFormat
 			byte b = data[i];
 			if ( b == CmdOut || b == CmdIn )
 			{
-				result.Add( (data[i + 1], data[i + 2]) );
+				result.Add( ( data[i + 1], data[i + 2] ) );
 				i += 3;
 				continue;
 			}
@@ -220,6 +439,28 @@ public sealed class TpwsSaveFile : BaseFormat
 		}
 
 		return result.OrderBy( x => x.y ).ThenBy( x => x.x ).ToList();
+	}
+
+	private static int IndexOfAscii( byte[] data, string needle, int startOffset )
+	{
+		var pattern = Encoding.ASCII.GetBytes( needle );
+		for ( int offset = startOffset; offset <= data.Length - pattern.Length; offset++ )
+		{
+			bool match = true;
+			for ( int i = 0; i < pattern.Length; i++ )
+			{
+				if ( data[offset + i] == pattern[i] )
+					continue;
+
+				match = false;
+				break;
+			}
+
+			if ( match )
+				return offset;
+		}
+
+		return -1;
 	}
 
 	internal static uint ReadUInt32( byte[] data, int offset )
@@ -237,49 +478,81 @@ public sealed class TpwsSaveFile : BaseFormat
 		var bytes = BitConverter.GetBytes( value );
 		Array.Copy( bytes, 0, data, offset, 4 );
 	}
+
+	private sealed record TpwsChunkDescriptor( string Name, string? Marker, bool IncludesLeadingUnmarkedData = false );
 }
 
-public sealed class TpwsGameState
+public sealed record TpwsChunk(
+	string Name,
+	string? Marker,
+	int DataOffset,
+	int DataLength,
+	int MarkerOffset,
+	bool IncludesLeadingUnmarkedData,
+	byte[] Data );
+
+public sealed record TpwsMarker( string Name, int Offset );
+
+public sealed class TpwsWorldChunk
 {
-	public int PrimaryStateOffset { get; init; } = -1;
+	public int DataLength { get; init; }
+	public bool IncludesLeadingGActionRecData { get; init; }
 	public uint TotalObjectCount { get; init; }
 	public uint SecondaryObjectCount { get; init; }
-	public int PathTileCount { get; init; }
-	public int? CurrentOperationCandidate { get; init; }
-	public int? SharePercentageCandidate { get; init; }
-	public int? ScenarioPhaseCandidate { get; init; }
-	public uint? PrimaryPackedState { get; init; }
-	public uint? SecondaryPackedState { get; init; }
+	public int ObjectPoolOffset { get; init; } = -1;
+	public IReadOnlyList<(int x, int y)> PathTiles { get; init; } = Array.Empty<(int x, int y)>();
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
 
-	internal static TpwsGameState FromSave( TpwsSaveFile save )
-	{
-		int primaryStateOffset = save.ObjectPoolOffset;
-		uint? packedA = null;
-		uint? packedB = null;
-		int? currentOperation = null;
-		int? sharePercentage = null;
-		int? scenarioPhase = null;
+public sealed class TpwsParkScriptVmChunk
+{
+	public int DataLength { get; init; }
+	public string? InnerMagic { get; init; }
+	public IReadOnlyList<uint> HeaderDwords { get; init; } = Array.Empty<uint>();
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
 
-		if ( primaryStateOffset >= 0 && primaryStateOffset + 0x10 < save.DecompressedData.Length )
-		{
-			currentOperation = unchecked( (int)TpwsSaveFile.ReadUInt32( save.DecompressedData, primaryStateOffset + 0x08 ) );
-			packedA = TpwsSaveFile.ReadUInt32( save.DecompressedData, primaryStateOffset + 0x0C );
-			packedB = TpwsSaveFile.ReadUInt32( save.DecompressedData, primaryStateOffset + 0x10 );
-			sharePercentage = (int)(packedA.Value & 0xFFFF);
-			scenarioPhase = (int)(packedA.Value >> 16);
-		}
+public sealed class TpwsParStatusChunk
+{
+	public int DataLength { get; init; }
+	public string? InnerMagic { get; init; }
+	public IReadOnlyList<uint> ProbeDwords { get; init; } = Array.Empty<uint>();
+	public byte[] LeadingBytes { get; init; } = Array.Empty<byte>();
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
 
-		return new TpwsGameState
-		{
-			PrimaryStateOffset = primaryStateOffset,
-			TotalObjectCount = save.TotalObjectCount,
-			SecondaryObjectCount = save.SecondaryObjectCount,
-			PathTileCount = save.PathTiles.Count,
-			CurrentOperationCandidate = currentOperation,
-			SharePercentageCandidate = sharePercentage,
-			ScenarioPhaseCandidate = scenarioPhase,
-			PrimaryPackedState = packedA,
-			SecondaryPackedState = packedB,
-		};
-	}
+public sealed class TpwsMessageCentreChunk
+{
+	public int DataLength { get; init; }
+	public IReadOnlyList<uint> HeaderDwords { get; init; } = Array.Empty<uint>();
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
+
+public sealed class TpwsClockChunk
+{
+	public int? RawValue { get; init; }
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
+
+public sealed class TpwsGameSystemChunk
+{
+	public int DataLength { get; init; }
+	public IReadOnlyList<uint> Dwords { get; init; } = Array.Empty<uint>();
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
+
+public sealed class TpwsCameraChunk
+{
+	public int DataLength { get; init; }
+	public IReadOnlyList<int> ProbeInts { get; init; } = Array.Empty<int>();
+	public IReadOnlyList<float> ProbeFloats { get; init; } = Array.Empty<float>();
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
+}
+
+public sealed class TpwsSoundChunk
+{
+	public int DataLength { get; init; }
+	public IReadOnlyList<string> AsciiPaths { get; init; } = Array.Empty<string>();
+	public string? InferredLevelKey { get; init; }
+	public byte[] RawData { get; init; } = Array.Empty<byte>();
 }

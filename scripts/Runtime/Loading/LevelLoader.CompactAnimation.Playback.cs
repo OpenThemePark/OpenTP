@@ -12,7 +12,7 @@ public partial class LevelLoader
 
 	private int AdvanceTransformAnimationFrame( CompactTerrainAnimationState anim, bool shouldRebuild )
 	{
-		double tickRate = System.Math.Max( 0.1, AnimationTickMs );
+		double tickRate = System.Math.Max( 0.1, anim.FrameDurationMs );
 		double clipLen = System.Math.Max( 1, anim.TransformDurationTicks );
 		double rawTicks = anim.ElapsedMs / tickRate;
 		double clipDurationMs = clipLen * tickRate;
@@ -37,10 +37,12 @@ public partial class LevelLoader
 			clipTicks = rawTicks;
 		}
 
+		bool poseChanged = System.Math.Abs( clipTicks - anim.CurrentTimeTicks ) > 0.0001;
 		int frame0 = (int)clipTicks;
-		if ( shouldRebuild || frame0 != anim.CurrentFrame )
+		if ( shouldRebuild || poseChanged )
 		{
 			RebuildTransformAnimatedMesh( anim, (float)clipTicks );
+			anim.CurrentTimeTicks = clipTicks;
 			if ( shouldRebuild )
 				anim.RebuildElapsedMs = 0;
 		}
@@ -82,7 +84,6 @@ public partial class LevelLoader
 		{
 			if ( anim.Instance.GetBlendShapeCount() > 0 )
 				anim.Instance.SetBlendShapeValue( 0, weight );
-			UpdateCompactAnimationDebugMarkers( anim, weight );
 		}
 		else
 		{
@@ -138,7 +139,7 @@ public partial class LevelLoader
 			{
 				int meshIndex = track.TargetMeshIndex;
 				if ( meshIndex >= 0 && meshIndex < mergedLocalTransforms.Length
-				     && meshIndex < state.PlaybackLocalMeshTransforms.Length )
+					 && meshIndex < state.PlaybackLocalMeshTransforms.Length )
 					mergedLocalTransforms[meshIndex] = state.PlaybackLocalMeshTransforms[meshIndex];
 			}
 		}
@@ -176,7 +177,10 @@ public partial class LevelLoader
 		}
 
 		foreach ( var (state, timeTicks) in parts )
+		{
+			state.CurrentTimeTicks = timeTicks;
 			state.CurrentFrame = (int)timeTicks;
+		}
 	}
 
 	private void SeekAnimationInternal( CompactTerrainAnimationState anim, float fraction )
@@ -190,6 +194,7 @@ public partial class LevelLoader
 		{
 			float timeTicks = fraction * anim.TransformDurationTicks;
 			RebuildTransformAnimatedMesh( anim, timeTicks );
+			anim.CurrentTimeTicks = timeTicks;
 			anim.CurrentFrame = (int)timeTicks;
 		}
 		else if ( anim.FrameWeights.Length > 0 )
@@ -240,7 +245,7 @@ public partial class LevelLoader
 				System.Array.Copy( surface.BaseVertices, animatedSurface.WorkingVertices, surface.BaseVertices.Length );
 				foreach ( var target in animatedSurface.Targets )
 				{
-					var scaledTarget = target.BasePosition + ( ( target.TargetPosition - target.BasePosition ) * CompactAnimationDebugDeformationScale );
+					var scaledTarget = target.BasePosition + ( ( target.TargetPosition - target.BasePosition ));
 					animatedSurface.WorkingVertices[target.VertexIndex] = target.BasePosition.Lerp( scaledTarget, weight );
 				}
 
@@ -262,8 +267,6 @@ public partial class LevelLoader
 					BuildTerrainVertexBrightnessColors( anim.Instance, vertices ) ) );
 			anim.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
 		}
-
-		UpdateCompactAnimationDebugMarkers( anim, weight );
 	}
 
 	private void RebuildTransformAnimatedMesh( CompactTerrainAnimationState anim, float timeMs )
@@ -324,25 +327,5 @@ public partial class LevelLoader
 		}
 
 		return merged;
-	}
-
-	private void UpdateCompactAnimationDebugMarkers( CompactTerrainAnimationState anim, float weight )
-	{
-		if ( anim.DebugMarkers?.Multimesh == null )
-			return;
-
-		int markerIndex = 0;
-		foreach ( var animatedSurface in anim.AnimatedSurfaces )
-		{
-			foreach ( var target in animatedSurface.Targets )
-			{
-				var scaledTarget = target.BasePosition + ( ( target.TargetPosition - target.BasePosition ) * CompactAnimationDebugDeformationScale );
-				var currentPosition = target.BasePosition.Lerp( scaledTarget, weight );
-				anim.DebugMarkers.Multimesh.SetInstanceTransform(
-					markerIndex,
-					new Transform3D( Basis.Identity, currentPosition + Vector3.Up * CompactAnimationDebugMarkerSize ) );
-				markerIndex++;
-			}
-		}
 	}
 }

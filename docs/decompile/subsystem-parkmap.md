@@ -4,8 +4,7 @@ summary: Layout and accessor functions for the 1.9 MB park map block (DAT_00aa14
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-21
-source_paths:
+last_verified: 2026-04-23source_paths:
   - OGData/Game.exe
 related:
   - index.md
@@ -40,9 +39,9 @@ finalised by `ParkMap_PostInit` (`00647680`).
 | `+0x120438` | 0x28 | 1 (sentinel) | 0x28 | Path-node index-0 sentinel |
 | `+0x120460` | 0xA0000 | 0x4000 | 0x28 | **Section B — Path nodes** (indices 1–0x4000) |
 | `+0x1C0460` | 0x1104 | — | — | Gap / fixed structure (not yet identified) |
-| `+0x1C1564` | 0x28000 | 0x4000 | 10 | **Section C** — purpose TBD (stride 10) |
+| `+0x1C1564` | 0x28000 | 0x4000 | 10 | **Section C — MapEffect array** (5 shorts per entry) |
 | `+0x1E9564` | 0xB4 | — | — | Gap / fixed structure |
-| `+0x1E9618` | 0x1548 | 0x96 | 0x24 | **Section D** — 0x96 entries × 0x24 bytes |
+| `+0x1E9618` | 0x1548 | 0x96 | 0x24 | **Section D — Ride Rating Summary Cache** (150 entries × 0x24 bytes; built by `RideRating_BuildCache`) |
 | `+0x1EAB60` | 0x30 | — | — | **Footer / flags** |
 
 Total: `0x1EAB90` bytes.
@@ -254,24 +253,33 @@ Path resolution goes through `Config_ResolvePath` before opening.
 
 ### 13 subsystem blocks
 
-`ParkMap_LoadSAM` loads 13 fixed-size blocks in order, writing a status ushort to the footer
-for each:
+`ParkMap_LoadSAM` loads 13 fixed-size blocks in order (`local_4` = 0–0xc), writing a status
+ushort to the footer for each.
 
-| # | Footer offset | Block size | Subsystem |
-|---|--------------|-----------|-----------|
-| 1 | `+0x1EAB4C` | `0x1AC` | — |
-| 2 | `+0x1EAB4E` | `0x18` | — |
-| 3 | `+0x1EAB50` | `0x118` | — |
-| 4 | `+0x1EAB52` | `0x830` | — |
-| 5 | `+0x1EAB54` | `0x22878` | — (large — tile/terrain data?) |
-| 6 | `+0x1EAB56` | `0x2508` | — |
-| 7 | `+0x1EAB74` | `0x18` | — |
-| 8 | `+0x1EAB58` | `0x80` | — |
-| 9 | `+0x1EAB5A` | `0x130` | — |
-| 10 | `+0x1EAB5C` | `0x14` | — |
-| 11 | `+0x1EAB6A` | `0x5D8` | — |
-| 12 | `+0x1EAB72` | `0x30` | — |
-| 13 | `+0x1EAB6C` | `0x1C` | — |
+| `local_4` | Footer | Block | Handler | Role |
+|-----------|--------|-------|---------|------|
+| 0 | `+0x1EAB4C` | `0x1AC` | `SAMBlock1_Init` (`00632270`) | ch 9: 7 event queues (0xc/0xe/0x2a/0x2b/0x21/0x23/0x24); zeros +0x15c–0x1a8 |
+| 1 | `+0x1EAB4E` | `0x18` | `SAMBlock1b_Init` (`005da920`) | ch 10: single event queue ch.7; sets +0x14=0 |
+| 2 | `+0x1EAB50` | `0x118` | `MusicSystem_Init` (`00717650`) | ch 0xb: 8 track slots (stride 0x18); zeros +0xe0/0xe8/0x100 |
+| 3 | `+0x1EAB52` | `0x830` | `RideTypeTable_Init` (`00635180`) | ch 0xc: 900-byte ride-type objects at `DAT_00a09728` (indices 0x18/0x19/0x1b) |
+| 4 | `+0x1EAB54` | `0x22878` | `PlacedEntities_Init` (`005ac390`) | ch 0xd: 0x400 entity slots + 4 special + 22 table; −1M.0f unplaced sentinels |
+| 5 | `+0x1EAB56` | `0x2508` | `Research_Init` (`0061bb30`) | ch 0xe: **Research** system — 2×20-WORD sub-arrays at +0x24/0x4c; 7-slot research-category pool at +0x2480; manages scientists/researchers, research rooms, ride/shop unlock |
+| 6 | `+0x1EAB74` | `0x18` | `SAMBlock6b_Init` (`006399b0`) | ch 0x17: sets state field to 3 |
+| 7 | `+0x1EAB58` | `0x80` | `RidePhysics_Init` (`00641420`) | per-ride physics config (0x80 bytes): 90.0f max_angle, 0.5f scale, event queue ch.c |
+| 8 | `+0x1EAB5A` | `0x130` | `AdmissionFee_Init` (`005bfb70`) | ch 0x10: entrance fee tiers (log: "Admission fee set to %d"); 3 event queues |
+| 9 | `+0x1EAB5C` | `0x14` | `EventSystem_Init` (`0063a060`) | ch 0x11: 13-channel event dispatch hub (0x7/0x8/0xf/0x12/0x13/0x21–0x24/0x27/0x2a/0x2b) |
+| 10 | `+0x1EAB6A` | `0x5D8` | `SAMBlock10_Init` (`005c7400`) | ch 0x13: **Challenges** — 10 challenge slots × 0x90 bytes at +0x18 (stride 0x24 DWORDs); 4 event queues ch 0x20/0xb/0x11/0x7; populated from `data/challenges.sam` by `Challenges_LoadFromSAM`; prerequisites validated by `Challenges_ValidatePrerequisites` |
+| 11 | `+0x1EAB72` | `0x30` | `ShowcaseAnim_Init` (`005d0090`) | ch 0x16: **Park Showcase Animation** — clears playing flag `DAT_00a9d230`; race-mode flag `DAT_00a9d255`; park-opening featured-ride cinematic |
+| 12 | `+0x1EAB6C` | `0x1C` | `SAMBlock12_Init` (`005eedd0`) | ch 0x15: **Park Entry/Gate** — 5 event queues ch 0x23–0x26/0x29; sets +0x1a=1; mode-gated `ParkEntrance_PostInit` (`005eef60`) sets up 5 entrance configurations, creates World object `DAT_00bfc484` (0x4740B), fires event 0x1e3 |
+
+**Post-block sequence** (after all 13 blocks):
+
+1. `SAMPostBlock_Init` (`0061bbd0`) — **Park attraction tracker/rating**: ch 0x11/0x27/0x21; checks available entity count via `PlacedEntities_CountByType(8)`; calls `ParkRating_BuildRideList` (`0061c9e0`) to iterate ride-type table and compute 7-slot weighted percentages at +0x2478; calls `ParkRating_ScoreByCategory` (`0061cd80`) to find best-rated ride per category (6 categories × 0x10 bytes at +0x2484)
+2. `SharesGame_Init` (`00620930`) — **"Shares Game Init"**: stock market for online mode; sets share price from `DAT_00a0216c/68/70`
+3. Vehicle-type registration loop (`thunk_FUN_0043c6b0`/`thunk_FUN_0043c6d0` iterator): creates 0x148-byte vehicle-type objects; matches runtime name strings at `DAT_00ad40a0`, `DAT_00aa15f8`, `DAT_00aa1118`, `DAT_00aa14f0` (4 vehicle movement subtypes: `"coaster"`, `"bumper"`, and 2 others — runtime-populated from TCF config). Known subtypes: `"coaster"` (`009a7b4c`), `"bumper"` (`009a7b58`)
+4. `thunk_FUN_00693270` — peep AI init (sine table + GlobalAlloc collision buffers)
+5. `thunk_FUN_0063eaa0` — steering behavior registry ("avoid_walls", "follow_path", "separation")
+6. Sets sub-mode `+0x1eab78 = 0` (loading complete)
 
 On entry, `+0x1EAB78` is set to `1` (sub-mode = loading). On successful completion it is set to `0`.
 
@@ -295,23 +303,37 @@ tile_field = DAT_00aa1484 + 0x418 + N + tile_index * 0x48;
 
 ### Tile entry layout (stride 0x48 = 72 bytes)
 
-| Offset | Type | Initial | Role |
-|--------|------|---------|------|
-| `+0x00` | ushort | `0x423F` | Tile ID — `0x423F` = null sentinel |
-| `+0x02` | byte | `1` | Init type code (1 = empty) |
-| `+0x03` | byte | `0` | — |
-| `+0x04` | int | `0` | Purpose unknown (always zeroed at init) |
-| `+0x08` | int | `0` | **Tile type enum** (see codes below) |
-| `+0x0C` | ? | `0` | — |
-| `+0x0E` | ushort | `0` | **Flags word** — bit-tested/cleared by `Tile_FlagsTest`/`Tile_FlagsClear` |
-| `+0x10` | ushort | `0` | **Associated entity/ride slot index** — indexes `DAT_00aa18b0` entity table |
-| `+0x12`–`+0x1F` | — | `0` | — |
-| `+0x20` | short | `0` | **Occupancy counter** — decremented when tiles are removed; `0xFFFF`=full, `0`=empty |
-| `+0x22`–`+0x23` | — | `0` | — |
-| `+0x24` | int | `0` | Occupant presence flag (checked before entity ID lookup in `Tile_GetRideCoord`) |
-| `+0x26`–`+0x27` | — | `0` | — |
-| `+0x28` | ushort | `0` | Entity chain head — walked by `Tile_FindRideEntity` to find ride object |
-| `+0x2A`–`+0x47` | — | `0` | Remaining fields (not yet mapped) |
+Field names confirmed from `Tile_SaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad` (`005d8580`).
+
+| Offset | Size | SAM field name | Role |
+|--------|------|---------------|------|
+| `+0x00` | ushort | — | Tile ID — `0x423F` = null sentinel |
+| `+0x02` | byte | — | Init type code (`1` = empty) |
+| `+0x03` | byte | — | — |
+| `+0x04` | 4 | `mMeshInstance` | Mesh instance handle for rendered tile object |
+| `+0x08` | 4 | `mType` | **Tile type enum** (see codes below) |
+| `+0x0C` | 1 | `mNeighbours` | Neighbour connection bits (path routing) |
+| `+0x0D` | 1 | `mDirection` | Tile rotation / orientation |
+| `+0x0E` | 2 | `mFlags` | **Flags word** — bit-tested/cleared by `Tile_FlagsTest`/`Tile_FlagsClear` |
+| `+0x10` | 2 | `mParentID` | **Associated entity/ride slot index** — indexes `DAT_00aa18b0` entity table |
+| `+0x12`–`+0x13` | 2 | — | Padding |
+| `+0x14` | 12 | `mTileData` | 12-byte tile-type-specific data block |
+| `+0x20` | 2 | `mOverlapCounter` | **Occupancy counter** — decremented when tiles removed; `0xFFFF`=full |
+| `+0x22` | 1 | `mHoardingNeighbours` | Hoarding / fence connectivity bits |
+| `+0x23` | 1 | — | Padding |
+| `+0x24` | 4 | `mIsObstacle` | Obstacle flag / occupant presence flag |
+| `+0x28` | 2 | `mWho` | Entity/peep index currently occupying this tile |
+| `+0x2A` | 1 | `mStatusFlags` | Status flags byte |
+| `+0x2B` | 1 | — | Padding |
+| `+0x2C` | 4 | `mLitterScript` | Litter script handle |
+| `+0x30` | 4 | `mLitter` | Litter object handle |
+| `+0x34` | 2 | `mLitterCollector` | Litter collector entity index |
+| `+0x36`–`+0x37` | 2 | — | Padding |
+| `+0x38` | 4 | `mTimeMarkedForLitterCollection` | Timestamp when tile was flagged for litter collection |
+| `+0x3C` | 4 | `mLitterScript` (2) | Secondary litter / burn script handle |
+| `+0x40`–`+0x43` | 4 | — | Unused / gap |
+| `+0x44` | 2 | `mPylonIndex` | Pylon / post index for fencing |
+| `+0x46`–`+0x47` | 2 | — | Padding |
 
 ### Tile type codes at `+0x08`
 
@@ -354,15 +376,27 @@ Index formula: `base_ptr = DAT_00aa1484 + 0x120438; node_ptr = base_ptr + idx * 
 
 ### Path node layout (stride 0x28 = 40 bytes)
 
-| Offset | Type | Initial | Role |
-|--------|------|---------|------|
-| `+0x00` | ushort | `0` | Node ID / index |
-| `+0x02` | byte | `2` | Type code (2 = unused/empty) |
-| `+0x03`–`+0x07` | — | `0` | — |
-| `+0x08` | int | `0` | Subtype / connection type |
-| `+0x0E` | ushort | `0` | — (cleared during state transitions) |
-| `+0x10` | ushort | `0` | Linked tile index |
-| `+0x14`–`+0x27` | — | `0` | Remaining fields |
+Tiles and path nodes share a common header (+0x00–+0x23). `Tile_CoreSaveLoad` (`005c18b0`) handles
+both. `PathNode_SaveLoad` (`00638fb0`) calls `Tile_CoreSaveLoad` then adds the path-node-only field.
+
+| Offset | Size | SAM field name | Role |
+|--------|------|---------------|------|
+| `+0x00` | ushort | — | Node ID / index |
+| `+0x02` | byte | — | Type code (`2` = unused/empty) |
+| `+0x03`–`+0x03` | 1 | — | — |
+| `+0x04` | 4 | `mMeshInstance` | Mesh instance handle |
+| `+0x08` | 4 | `mType` | Subtype / connection type |
+| `+0x0C` | 1 | `mNeighbours` | Neighbour connection bits |
+| `+0x0D` | 1 | `mDirection` | Orientation |
+| `+0x0E` | 2 | `mFlags` | Flags (cleared during state transitions) |
+| `+0x10` | 2 | `mParentID` | Linked tile index |
+| `+0x12`–`+0x13` | 2 | — | Padding |
+| `+0x14` | 12 | `mTileData` | 12-byte data block (shared with Tile) |
+| `+0x20` | 2 | `mOverlapCounter` | Occupancy counter |
+| `+0x22` | 1 | `mHoardingNeighbours` | Fence connectivity bits |
+| `+0x23` | 1 | — | Padding |
+| `+0x24` | 2 | `mSegmentNumber` | Path-node-only: segment/track number |
+| `+0x26`–`+0x27` | 2 | — | Padding |
 
 Observed **path-node type codes** at `+0x08` (from `FUN_00685de0`):
 - `0xb`, `0xd`, `0x10`, `0x12`, `0x19` — ride/path junction types (bidirectional)
@@ -379,15 +413,119 @@ Observed **path-node type codes** at `+0x08` (from `FUN_00685de0`):
 
 ---
 
-## Section C
+## Section C — MapEffect Array
 
-Stride 10 bytes, 0x4000 entries. Init: zero 2 DWORDs + 1 ushort (= 10 bytes). Purpose TBD.
+Base: `DAT_00aa1484 + 0x1C1564`. Stride 10 bytes, 0x4000 entries (one per tile).
+Init: `MapEffect_EntryInit` (`0061ace0`) zeroes all 10 bytes.
+
+### Layout (stride 10 = 5 shorts)
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x00` | short | effect field 0 |
+| `+0x02` | short | effect field 1 |
+| `+0x04` | short | effect field 2 |
+| `+0x06` | short | effect field 3 |
+| `+0x08` | short | effect field 4 |
+
+**Name evidence:** the save/load function (`FUN_0061ad30`) uses the string `"mpEffect_i"` when logging
+each entry's read/write. The save code writes 5 shorts per entry using `FUN_007cc960`/`FUN_007cc930`.
+
+The section participates in the 0x4000-entry save loop (`FUN_005d6d40`), which iterates all three
+sections simultaneously (tiles at +0x48 stride, path nodes at +0x28 stride, effects at +10 stride).
+The save loop base for Section C is `param_1 + 0x1c1104` (= `+0x1c1564 - 0x460`, i.e. offset from
+tile entry 0 rather than tile entry 1).
+
+Individual field meanings within each 5-short entry are not yet determined — a deeper trace of the
+callers that read/write specific shorts is needed.
+
+### Accessor functions
+
+| Address | Name | Role |
+|---------|------|------|
+| `0061ace0` | `MapEffect_EntryInit` | Zero all 5 shorts in one entry |
+| `0061ad00` | `MapEffect_Compare` | Compare two entries (returns 1 if all 5 shorts equal) |
+| `0061ad30` | `MapEffect_SaveLoad` | Save/load one entry (5 × 2-byte serialisation chunks; label `"mpEffect_i"`) |
 
 ---
 
-## Section D
+## PlacedEntities Catalog (SAM block 4)
 
-Stride 0x24 bytes, 0x96 (150) entries. Purpose TBD.
+The 0x22878-byte placed-entity catalog is the largest SAM block. It is not stored inside the ParkMap block — it is a separate allocation initialised by `PlacedEntities_Init` (`005ac390`).
+
+### Slot types
+
+| Init fn | Count | Entry size | Role |
+|---------|-------|-----------|------|
+| `PlacedEntity_EntryInit` (`005ac9b0`) | 0x400 (1024) | ≥ 0x79 bytes | Main entity catalog slots |
+| `PlacedEntity_SpecialInit` (`005bab50`) | 4 | ~0x12 bytes | Special/reserved slots |
+| `PlacedEntity_TableInit` (`005bbcb0`) | 22 | ≥ 0x3d bytes | Secondary table (capacity 50 each) |
+
+### Main entity entry layout (1024 slots, `PlacedEntity_EntryInit`)
+
+| Offset | Type | Value | Role |
+|--------|------|-------|------|
+| `+0x10` | DWORD | 0 | Type/ID flag |
+| `+0x14` | float | −1,000,000.0f | World X position (sentinel = not placed) |
+| `+0x18` | byte | 0 | — |
+| `+0x1c` | DWORD | 0 | — |
+| `+0x20` | float | −1,000,000.0f | World Z position (sentinel = not placed) |
+| `+0x24` | byte | 0 | — |
+| `+0x28..+0x78` | 7 × {DWORD, DWORD, byte} | {0, −999, 0} | Sub-slots (stride 0xc; −999 sentinel = vacant) |
+
+### Config fields at start of PlacedEntities block
+
+| Offset | Value | Role |
+|--------|-------|------|
+| `+0x24` | 4 | capacity tier |
+| `+0x28` | 0x20 (32) | some limit A |
+| `+0x2c` | 0x20 (32) | some limit B |
+| `+0x30` | 0x80 (128) | some limit C |
+| `+0x34` | 0x80 (128) | some limit D |
+
+---
+
+## Section D — Ride Rating Summary Cache
+
+Base: `DAT_00aa1484 + 0x1E9618`. Stride **0x24 bytes**, 0x96 (150) entries. Total: 0x1548 bytes.
+Per-entry init: `LAB_0040414c` (callback passed to `thunk_FUN_00418f20` in `ParkMap_Init`).
+
+**Purpose:** Compact ride rating lookup table. Built by `RideRating_BuildCache` (`005cfeb0`),
+called from `RideRating_CacheInit` (`005cfde0`) during `ParkMap_LoadSAM`.
+
+`RideRating_BuildCache` iterates all SAM ride objects via `thunk_FUN_0043c6b0`/`thunk_FUN_0043c6d0`
+(max 330 items; count at `+0x528`, cursor at `+0x934`) and writes one compact record per ride.
+
+### Entry layout (stride 0x24 = 9 DWORDs)
+
+| DWORD | Role |
+|-------|------|
+| `[0]` | Ride ID |
+| `[1]` | Excitement rating |
+| `[2]` | Intensity rating |
+| `[3]` | Nausea rating |
+| `[4]` | Has-track bool (1 = tracked ride) |
+| `[5]–[8]` | Sentinel −1 values (unused / padding) |
+
+### RidePhysics config (SAM block 7) — separate from Section D
+
+SAM block 7 (`0x80` bytes) calls `RidePhysics_Init` (`00641420`) — this operates on a **separate
+0x80-byte config struct** (not a Section D entry). It initialises a per-ride physics/behavior
+config read from the `.SAM` file:
+
+| Offset | Value | Role |
+|--------|-------|------|
+| `+0x14` | 0 | — |
+| `+0x20` | 0 | — |
+| `+0x24` | 0 | — |
+| `+0x28` | event queue (channel 0xc) | event queue head |
+| `+0x2c` | 0 | — |
+| `+0x30` | 0x50 (80) | capacity / limit |
+| `+0x34` | 0 | — |
+| `+0x38` | 1 | enabled flag |
+| `+0x74` | **90.0f** | max angle (degrees) |
+| `+0x78` | **0.5f** | scale / probability factor |
+| `+0x7c` | 0 | — |
 
 ---
 
@@ -430,7 +568,9 @@ Stride 0x24 bytes, 0x96 (150) entries. Purpose TBD.
 | `00638f60` | `PathNode_Init` | confirmed | Per-node init: zero 40 bytes, set type=2 |
 | `005c1730` | `TileArray_SetupAccessors` | confirmed | Sets DAT_00a9b854/58/64 (tile base, end, stride) |
 | `005c1770` | `PathNodeArray_SetupAccessors` | confirmed | Sets DAT_00a9b85c/60/68 (path-node base, end, stride) |
-| `0061ace0` | `SecC_EntryInit` | confirmed | Section C per-entry init: zero 10 bytes |
+| `0061ace0` | `MapEffect_EntryInit` | confirmed | Section C (MapEffect) per-entry init: zero 5 shorts (10 bytes) |
+| `0061ad00` | `MapEffect_Compare` | confirmed | Compare two MapEffect entries: returns 1 if all 5 shorts equal |
+| `0061ad30` | `MapEffect_SaveLoad` | confirmed | Serialise/deserialise one MapEffect entry (5 × 2-byte I/O chunks, string "mpEffect_i") |
 | `00648070` | `ParkMap_LoadSAM` | confirmed | Opens Standard.sam, loads 13 subsystem blocks, writes footer status ushorts |
 | `00607e90` | `GameTime_Init` | confirmed | Init 8-DWORD game-time sub-object; default date Jan 1 2000, balance=15000 |
 | `00630830` | `ParkMap_VtableInit` | confirmed | MSVC multi-inheritance vtable setup + zero sentinel slot at +0x418 |

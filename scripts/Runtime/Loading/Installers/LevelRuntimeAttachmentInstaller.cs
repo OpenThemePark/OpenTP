@@ -72,6 +72,7 @@ internal sealed class LevelRuntimeAttachmentInstaller
 			AnimationService = _host.AnimationService,
 			HmpData = hmp,
 			StepRateMs = _host.AnimationTickMs,
+			PlaybackSpeedMultiplier = _host.AnimationSpeedMultiplier,
 			AnimationsEnabled = _host.AnimationsEnabled,
 		};
 		foreach ( var binding in bindings )

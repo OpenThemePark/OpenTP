@@ -72,8 +72,10 @@ public partial class LevelLoader
 		public required int FrameDurationMs { get; init; }
 		public required float TransformDurationTicks { get; init; }
 		public required Node MetadataNode { get; init; }
-		public MultiMeshInstance3D? DebugMarkers { get; init; }
+		public required bool DefaultIsPlaying { get; init; }
+		public required bool DefaultShouldLoop { get; init; }
 		public double ElapsedMs { get; set; }
+		public double CurrentTimeTicks { get; set; }
 		public double RebuildElapsedMs { get; set; }
 		public int CurrentFrame { get; set; }
 		public bool UseBlendShape { get; init; }

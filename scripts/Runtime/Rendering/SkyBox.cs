@@ -61,10 +61,6 @@ public partial class SkyBox : Node3D
 
 	private ImageTexture? TryLoadSkyTexture()
 	{
-		// sky/ and ssky/ folders hold loose TGA files, not inside a WAD —
-		// resolve them via the OS path alongside the level folder.
-		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
-
 		// The VFS root maps to OGData/Data/, so try those virtual paths.
 		string[] candidates = {
 			$"levels/{LevelName}/sky/sky.tga",
@@ -73,16 +69,14 @@ public partial class SkyBox : Node3D
 
 		foreach ( var path in candidates )
 		{
-			if ( !fs.FileExists( path ) ) continue;
+			if ( !TpiLoader.TextureExists( path ) ) continue;
 			try
 			{
-				var bytes = fs.ReadAllBytes( path );
-				var img   = new Image();
-				var err   = img.LoadTgaFromBuffer( bytes );
-				if ( err == Error.Ok )
+				var texture = TpiLoader.LoadTexture( path );
+				if ( texture != null )
 				{
 					GD.Print( $"[SkyBox] Loaded {path}" );
-					return ImageTexture.CreateFromImage( img );
+					return texture;
 				}
 			}
 			catch ( System.Exception ex )

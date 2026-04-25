@@ -26,7 +26,7 @@ public partial class LevelLoader
 			return false;
 
 		char suffix = char.ToLowerInvariant( stem[index] );
-		if ( suffix != 'm' && suffix != 'c' && suffix != 'x' )
+		if ( suffix != 'm' && suffix != 'c' && suffix != 'i' && suffix != 'x' )
 			return false;
 
 		markerIndex = index;
@@ -268,6 +268,7 @@ public partial class LevelLoader
 			SurfaceIndices = surfaces.Select( surface => surface.SurfaceIdx ).ToArray(),
 			Frames = frames.ToArray(),
 			FrameDurationMs = frameDurationMs,
+			PlaybackSpeedMultiplier = AnimationSpeedMultiplier,
 			IsPlaying = AnimatingTextures,
 		};
 		animator.SetMeta( "dbg_anim_file", mFileName );

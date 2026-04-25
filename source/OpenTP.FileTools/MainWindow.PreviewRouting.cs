@@ -91,7 +91,7 @@ public partial class MainWindow
 					break;
 				case ".rss":
 				case ".sam":
-					ShowSamPreview( data, node.Name );
+					ShowSamPreview( data, node.Name, node.Kind == NodeKind.File ? node.FullPath : null );
 					break;
 				case ".rse":
 					ShowRsePreview( data, node.Name );
@@ -115,7 +115,7 @@ public partial class MainWindow
 				case ".tpws":
 				case ".tpwi":
 				case ".lays":
-					ShowTpwsPreview( data, node.Name );
+					ShowTpwsPreview( data, node.Name, node.Kind == NodeKind.File ? node.FullPath : null );
 					break;
 				case ".gms":
 					ShowGmsPreview( data, node.Name );

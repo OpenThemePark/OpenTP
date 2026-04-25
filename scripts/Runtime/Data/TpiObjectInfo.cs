@@ -43,7 +43,8 @@ public class TpiObjectInfo
 	public int  DurationUnit       { get; set; }  // 0=default, 1=ticks, 2=seconds, 3=minutes
 	/// <summary>
 	/// Controls which animation family the attraction-menu 3D preview uses.
-	/// Verified asset comments/companions: "m" = main loop, "c" = construct.
+	/// Verified asset comments/companions: "m" = main loop / moving, "c" = construct.
+	/// Runtime companion families also commonly use "i" for installation.
 	/// "x" is still not fully decoded.
 	/// </summary>
 	public string PreviewAnimType  { get; set; } = "m";
@@ -68,10 +69,17 @@ public class TpiObjectInfo
 	public static string DescribePreviewAnimType( string? value )
 	{
 		string normalized = NormalizeSamString( value, "m" );
+		return DescribeAnimationFamilyMarker( normalized );
+	}
+
+	public static string DescribeAnimationFamilyMarker( string? value )
+	{
+		string normalized = NormalizeSamString( value ).ToLowerInvariant();
 		return normalized switch
 		{
-			"m" => "main loop",
+			"m" => "main loop / moving",
 			"c" => "construct animation",
+			"i" => "installation",
 			"x" => "observed in assets, meaning not yet confirmed",
 			_ => "meaning not yet confirmed",
 		};

@@ -44,6 +44,7 @@ public partial class ParkCamera : Camera3D
 	private float   _smoothYaw   = 0f;
 	private Vector3 _target      = Vector3.Zero;
 	private Vector3 _smoothTarget;
+	private LevelLoader? _terrainHeightSource;
 	private bool    _panning;
 
 	// Park XZ bounds
@@ -72,14 +73,25 @@ public partial class ParkCamera : Camera3D
 			: new Vector3( ( _boundsMin.X + _boundsMax.X ) * 0.5f, 0f,
 						   ( _boundsMin.Y + _boundsMax.Y ) * 0.5f );
 
+		UpdateTargetHeightFromTerrain();
 		_smoothTarget = _target;
 		ApplyParkTransform();
+	}
+
+	public void SetTerrainHeightSource( LevelLoader loader )
+	{
+		_terrainHeightSource = loader;
+		UpdateTargetHeightFromTerrain();
+		_smoothTarget.Y = _target.Y;
+		if ( IsInsideTree() )
+			ApplyParkTransform();
 	}
 
 	/// <summary>Smoothly pan the camera to look at <paramref name="worldPos"/>.</summary>
 	public void FocusOn( Vector3 worldPos )
 	{
 		_target = new Vector3( worldPos.X, 0f, worldPos.Z );
+		UpdateTargetHeightFromTerrain();
 		// Also zoom in a bit if currently very far out
 		if ( _zoom > PitchFarZoomThreshold ) _zoom = PitchFarZoomThreshold;
 	}
@@ -101,6 +113,29 @@ public partial class ParkCamera : Camera3D
 	public void ResetNorth()
 		=> _orbitYaw = 0f;
 
+	public ParkCameraViewState CaptureViewState()
+	{
+		return new ParkCameraViewState( _target, _orbitYaw, _zoom );
+	}
+
+	public void RestoreViewState( ParkCameraViewState viewState )
+	{
+		_orbitYaw = viewState.OrbitYaw;
+		_zoom = Mathf.Clamp( viewState.Zoom, ZoomMin, ZoomMax );
+		_target = new Vector3( viewState.Target.X, 0f, viewState.Target.Z );
+		UpdateTargetHeightFromTerrain();
+		ClampTarget();
+	}
+
+	public void SetShowcaseView( Vector3 worldPos, float yawRadians, float zoom, Vector2 planarOffset )
+	{
+		_orbitYaw = yawRadians;
+		_zoom = Mathf.Clamp( zoom, ZoomMin, ZoomMax );
+		_target = new Vector3( worldPos.X + planarOffset.X, 0f, worldPos.Z + planarOffset.Y );
+		UpdateTargetHeightFromTerrain();
+		ClampTarget();
+	}
+
 	private void ClampTarget()
 	{
 		if ( !_hasBounds ) return;
@@ -110,6 +145,7 @@ public partial class ParkCamera : Camera3D
 
 	public override void _Ready()
 	{
+		GameOptions.EnsureLoaded();
 		_smoothTarget = _target;
 		_smoothZoom   = _zoom;
 		ApplyParkTransform();
@@ -139,6 +175,20 @@ public partial class ParkCamera : Camera3D
 
 			if ( !_freeCam )
 			{
+				if ( GameOptions.RotationMode == CameraRotationMode.Step90Degrees )
+				{
+					if ( key.Keycode == Key.A )
+					{
+						RotateLeft90();
+						return;
+					}
+					if ( key.Keycode == Key.E )
+					{
+						RotateRight90();
+						return;
+					}
+				}
+
 				// Arrow Left / Right: snap-rotate 90°
 				if ( key.Keycode == Key.Left )
 				{
@@ -186,11 +236,15 @@ public partial class ParkCamera : Camera3D
 		// ── Park cam mouse input ──────────────────────────────────────────────
 		if ( ev is InputEventMouseButton mb )
 		{
-			if ( mb.ButtonIndex == MouseButton.Right )
+			if ( mb.ButtonIndex == MouseButton.Right && GameOptions.UsesRightMouseScrolling() )
 			{
 				_panning = mb.Pressed;
 				if ( !_freeCam )
 					Input.MouseMode = Input.MouseModeEnum.Visible;
+			}
+			else if ( mb.ButtonIndex == MouseButton.Right && !GameOptions.UsesRightMouseScrolling() )
+			{
+				_panning = false;
 			}
 			if ( mb.ButtonIndex == MouseButton.WheelUp )
 				_zoom = Mathf.Clamp( _zoom - ZoomSensitivity, ZoomMin, ZoomMax );
@@ -244,16 +298,20 @@ public partial class ParkCamera : Camera3D
 		if ( Input.IsKeyPressed( Key.D ) ) _target += rightMove * speed;
 
 		// Q / E continuous orbit
-		if ( Input.IsKeyPressed( Key.A ) )
-			_orbitYaw -= Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
-		if ( Input.IsKeyPressed( Key.E ) )
-			_orbitYaw += Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
+		if ( GameOptions.RotationMode == CameraRotationMode.Smooth )
+		{
+			if ( Input.IsKeyPressed( Key.A ) )
+				_orbitYaw -= Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
+			if ( Input.IsKeyPressed( Key.E ) )
+				_orbitYaw += Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
+		}
 
 		// Edge scroll: pan when cursor is within EdgeZonePx of the screen border
-		EdgeScroll( speed * EdgeScrollSpeed, fwdMove, rightMove );
+		if ( GameOptions.UsesBorderScrolling() )
+			EdgeScroll( speed * EdgeScrollSpeed, fwdMove, rightMove );
 
-		_target.Y = 0f;
 		ClampTarget();
+		UpdateTargetHeightFromTerrain();
 
 		// Smooth all values
 		_smoothZoom   = Mathf.Lerp( _smoothZoom,  _zoom,      (float)delta * 8f );
@@ -310,6 +368,19 @@ public partial class ParkCamera : Camera3D
 		float proximity = Mathf.Clamp( 1f - ( distanceToEdge / EdgeZonePx ), 0f, 1f );
 		float eased = proximity * proximity;
 		return 1f + eased * EdgeScrollMaxBoost;
+	}
+
+	private void UpdateTargetHeightFromTerrain()
+	{
+		if ( _terrainHeightSource != null &&
+			 GodotObject.IsInstanceValid( _terrainHeightSource ) &&
+			 _terrainHeightSource.TryGetTerrainHeightAtWorldXZ( _target.X, _target.Z, out float terrainY ) )
+		{
+			_target.Y = terrainY;
+			return;
+		}
+
+		_target.Y = 0f;
 	}
 
 	private void ApplyParkTransform()
@@ -382,3 +453,5 @@ public partial class ParkCamera : Camera3D
 	private static Vector3 RightDir( float yaw )
 		=> new( Mathf.Cos( yaw ), 0f, Mathf.Sin( yaw ) );
 }
+
+public readonly record struct ParkCameraViewState( Vector3 Target, float OrbitYaw, float Zoom );

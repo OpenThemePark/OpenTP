@@ -98,7 +98,7 @@ public partial class MainWindow
 				tiles,
 				BaseMapWidth,
 				BaseMapHeight,
-				MapTileColor )
+				(x, y, value) => MapTileColor( value, x, y, boundary ) )
 			{
 				Crop = displayRect,
 				Orientation = ByteGridPreviewOrientation.GameRotateLeft,
@@ -114,7 +114,7 @@ public partial class MainWindow
 			grid.TileHoverChanged += info =>
 			{
 				cursorInfo.Text = info is { } tile
-					? $"Tile: x={tile.X}, y={tile.Y}, raw=0x{tile.Value:X2} ({MapTileLabel( tile.Value )})"
+					? $"Tile: x={tile.X}, y={tile.Y}, raw=0x{tile.Value:X2} ({MapTileLabel( tile.Value, tile.X, tile.Y, boundary )})"
 					: "Tile: outside map";
 			};
 			var mapPanel = new StackPanel();
@@ -446,8 +446,11 @@ public partial class MainWindow
 			.ToArray();
 	}
 
-	private static AColor MapTileColor( byte value )
+	private static AColor MapTileColor( byte value, int x = -1, int y = -1, ParkRect? boundary = null )
 	{
+		if ( value == 0x01 && boundary is { } rect && !IsBoundaryEdgeTile( x, y, rect ) )
+			return AColor.Parse( "#B05E2B" );
+
 		return value switch
 		{
 			0x00 => AColor.Parse( "#47683D" ),
@@ -461,8 +464,11 @@ public partial class MainWindow
 		};
 	}
 
-	private static string MapTileLabel( byte value )
+	private static string MapTileLabel( byte value, int x = -1, int y = -1, ParkRect? boundary = null )
 	{
+		if ( value == 0x01 && boundary is { } rect && !IsBoundaryEdgeTile( x, y, rect ) )
+			return "internal 0x01 (not outer boundary)";
+
 		return value switch
 		{
 			0x00 => "empty/buildable",
@@ -475,6 +481,9 @@ public partial class MainWindow
 			_ => "unknown",
 		};
 	}
+
+	private static bool IsBoundaryEdgeTile( int x, int y, ParkRect rect )
+		=> x == rect.X0 || x == rect.X1 || y == rect.Y0 || y == rect.Y1;
 
 	private sealed record LndOffsetOption( string Label, int Offset )
 	{
@@ -499,13 +508,13 @@ internal enum ByteGridPreviewOrientation
 internal sealed class ByteGridPreviewControl : Control
 {
 	private readonly byte[] _values;
-	private readonly Func<byte, AColor> _colorForValue;
+	private readonly Func<int, int, byte, AColor> _colorForValue;
 	private int _cellSize = 8;
 	private ParkRect _crop;
 	private ByteGridPreviewOrientation _orientation = ByteGridPreviewOrientation.BottomLeft;
 	private (int X, int Y)? _hoveredTile;
 
-	public ByteGridPreviewControl( byte[] values, int gridWidth, int gridHeight, Func<byte, AColor> colorForValue )
+	public ByteGridPreviewControl( byte[] values, int gridWidth, int gridHeight, Func<int, int, byte, AColor> colorForValue )
 	{
 		_values = values;
 		GridWidth = gridWidth;
@@ -551,6 +560,10 @@ internal sealed class ByteGridPreviewControl : Control
 		}
 	}
 
+	public IReadOnlyList<Point>? OverlayPolyline { get; init; }
+	public bool OverlayPolylineClosed { get; init; }
+	public IReadOnlyList<Point>? OverlayPoints { get; init; }
+
 	public override void Render( DrawingContext context )
 	{
 		base.Render( context );
@@ -564,7 +577,7 @@ internal sealed class ByteGridPreviewControl : Control
 			if ( index >= _values.Length )
 				continue;
 
-			var brush = new SolidColorBrush( _colorForValue( _values[index] ) );
+			var brush = new SolidColorBrush( _colorForValue( x, y, _values[index] ) );
 			context.FillRectangle( brush, new Rect( screenX * CellSize, screenY * CellSize, CellSize, CellSize ) );
 		}
 		var border = new Pen( new SolidColorBrush( AColor.Parse( "#333333" ) ), 1 );
@@ -575,6 +588,28 @@ internal sealed class ByteGridPreviewControl : Control
 			context.DrawLine( gridLine, new Point( x * CellSize, 0 ), new Point( x * CellSize, displayHeight * CellSize ) );
 		for ( int y = 1; y < displayHeight; y++ )
 			context.DrawLine( gridLine, new Point( 0, y * CellSize ), new Point( displayWidth * CellSize, y * CellSize ) );
+
+		if ( OverlayPolyline is { Count: > 1 } polyline )
+		{
+			var pen = new Pen( new SolidColorBrush( AColor.Parse( "#F6D365" ) ), 2 );
+			for ( int i = 1; i < polyline.Count; i++ )
+				context.DrawLine( pen, TileCenterToScreen( polyline[i - 1] ), TileCenterToScreen( polyline[i] ) );
+
+			if ( OverlayPolylineClosed )
+				context.DrawLine( pen, TileCenterToScreen( polyline[^1] ), TileCenterToScreen( polyline[0] ) );
+		}
+
+		if ( OverlayPoints is { Count: > 0 } overlayPoints )
+		{
+			var fill = new SolidColorBrush( AColor.Parse( "#FF6B6B" ) );
+			var borderPen = new Pen( new SolidColorBrush( AColor.Parse( "#FFF1A8" ) ), 1.5 );
+			double radius = Math.Max( 2, CellSize * 0.28 );
+			foreach ( var point in overlayPoints )
+			{
+				var center = TileCenterToScreen( point );
+				context.DrawEllipse( fill, borderPen, center, radius, radius );
+			}
+		}
 
 		if ( _hoveredTile is { } tile )
 		{
@@ -640,6 +675,24 @@ internal sealed class ByteGridPreviewControl : Control
 	{
 		Width = DisplayWidth * _cellSize;
 		Height = DisplayHeight * _cellSize;
+	}
+
+	private Point TileCenterToScreen( Point tilePoint )
+	{
+		double screenX;
+		double screenY;
+		if ( _orientation == ByteGridPreviewOrientation.GameRotateLeft )
+		{
+			screenX = tilePoint.Y - _crop.Y0 + 0.5;
+			screenY = _crop.X1 - tilePoint.X + 0.5;
+		}
+		else
+		{
+			screenX = tilePoint.X - _crop.X0 + 0.5;
+			screenY = _crop.Y1 - tilePoint.Y + 0.5;
+		}
+
+		return new Point( screenX * CellSize, screenY * CellSize );
 	}
 
 	private void ClearHover()

@@ -1,0 +1,321 @@
+---
+title: RSE VM — Opcode Dispatch
+subsystem: rse
+status: confirmed
+session: 2026-04-25
+---
+
+# RSE VM — Opcode Dispatch
+
+## VM Execute Function
+
+**`RSE_VM_Step` @ `006a73a0`** (confirmed)
+
+Single-step executor for the Ride Script Engine (RSSE) VM. Called once per tick per active RSE context from `Ride_SimulationTick` (`006a6cf0`).
+
+- `param_1` = RSE context pointer (0xf4-byte struct, same layout as ride structs)
+- Reads the opcode word at `context[0x3c]` (program counter), advances PC
+- Opcodes are encoded as `0x80000000 | opcode_index`; valid range 0–0x69 (105 opcodes)
+- Dispatches via jump table at `DAT_006ab5f0` (110 entries × 4 bytes)
+- Opcode 13 label (EVENT) is at `006a7bbe` within the table-dispatched code
+
+Plate comment set in Ghidra.
+
+## EVENT Opcode Handler (opcode 13)
+
+**Label `006a7bbe`** (within `RSE_VM_Step` body; not a standalone function)
+
+Assembly at `006a7bbe` reads 3 inline operands from the bytecode stream:
+1. `ecx` ← eventType (1–10)
+2. `esi` ← param (node index)
+3. `eax` ← value (sound asset index or duration)
+
+Then calls:
+```
+push 0x3E8        ; sentinel = 1000 (means "no duration override")
+push eax          ; value
+push esi          ; param
+push ecx          ; eventType
+push ebp          ; RSE context ptr
+call RSE_EVENT_Dispatch   ; 006ad3c0
+```
+
+## EVENT Dispatch Function
+
+**`RSE_EVENT_Dispatch` @ `006ad3c0`** (confirmed)
+
+Handles all 10 eventType values. All paths:
+1. Call `RSE_LookupNodePosition` (`006acbd0`) to resolve 3D world position (and optionally direction) from `ride_asset[node=param]`
+2. Play a positioned sound from a specific sound category bank using `value` as the sound asset index
+
+`RSE_LookupNodePosition` uses the context's ride asset handle at `context[0xc8]` to look up spline node geometry. The `0x100` flag returns position+direction; `0x200` returns position only.
+
+## EVENT Type Dispatch Table
+
+| eventType | Sound category | Bank global | Func | Node flag | Confidence | Notes |
+|-----------|---------------|-------------|------|-----------|------------|-------|
+| 1 | General pool | (pool allocation) | `Sound_PlayPositional` (`0065bd10`) | `0x100` | confirmed | One-shot; `param=node_idx`, `value=sound_idx`. Optional duration via `1000` sentinel. |
+| 2 | General pool | (pool allocation) | `Sound_PlayPositionalLoop` (`0065b6e0`) | `0x100` | confirmed | Looping with velocity/direction; `param=node_idx`, `value=sound_idx`. |
+| 3 | `cat_rides` | `DAT_00ae0134` (secondary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Plays from rides bank; `param=node_idx`, `value=sound_idx`. |
+| 4 | `cat_ambient` | `DAT_00ae0130` (secondary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Plays from ambient bank. |
+| 5 | `cat_rides` | `DAT_00ae0120` (primary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Primary rides bank. `EVENT 5, 1, 224` = play rides sound #224 at position of node 1. |
+| 6 | `cat_kids` | `DAT_00ae011c` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Crowd/kid sounds. |
+| 7 | `cat_staff` | `DAT_00ae0128` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Staff sounds. |
+| 8 | `cat_ambient` | `DAT_00ae0118` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Primary ambient bank. |
+| 9 | `cat_ui` | `DAT_00ae0124` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | UI sounds. |
+| 10 | Entity own bank | via peep entity table `DAT_00aa18b0` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Uses entity's personal sound bank. If `value & 0x8000`, translate index through entity+0x644. |
+
+### Re-interpretation of Camera.RSE observations
+
+The original observation was:
+- `EVENT 5, 1, 224` — fires before speech audio plays
+- `EVENT 2, 11, 60` — fires during camera sweep
+
+**Both are sound triggers, not camera commands.** The EVENT opcode controls audio cues only. Camera movement is driven by separate RSE opcodes (e.g., path-follow or GOTO opcodes) in the same script. The timing correlation with speech/camera sweep is because the script emits sounds at the same script tick as a movement command, not because EVENT itself controls the camera or triggers speech.
+
+- `EVENT 5, 1, 224` = play sound #224 from cat_rides bank at 3D position of ride-path node 1.
+- `EVENT 2, 11, 60` = start looping sound #60 at position+direction of ride-path node 11.
+
+## Sound Category Globals
+
+Set by `FUN_00657550` (called from game init) and `Sound_Update` (`006576c0`):
+
+| Global | Category | Primary/Secondary |
+|--------|----------|-------------------|
+| `DAT_00ae0118` | `cat_ambient` | Primary |
+| `DAT_00ae011c` | `cat_kids` | Primary |
+| `DAT_00ae0120` | `cat_rides` | **Primary** |
+| `DAT_00ae0124` | `cat_ui` | Primary |
+| `DAT_00ae0128` | `cat_staff` | Primary |
+| `DAT_00ae012c` | `cat_speech` | Primary |
+| `DAT_00ae0130` | `cat_ambient` | Secondary |
+| `DAT_00ae0134` | `cat_rides` | Secondary |
+| `DAT_00ae0138` | `cat_speech` | Secondary |
+| `DAT_00ae013c` | `cat_music` | Secondary (if `DAT_00a10234==1`) |
+
+## RSE Script Context Layout (confirmed fields)
+
+The 0xf4-byte RSE context struct (shared with ride structs, linked via `DAT_00b8c5c8`).
+All offsets are byte offsets into the struct; `[N]` notation means DWORD at byte offset N.
+
+| Offset | Type | Description |
+|--------|------|-------------|
+| `+0x00` | ptr | Next in linked list |
+| `+0x08` | DWORD | Ride/script ID |
+| `+0x18` | ptr | Bytecode buffer ptr (word-indexed; word 0 is at +4 from base) |
+| `+0x1c` | ptr | Variable array ptr (DWORD per variable) |
+| `+0x20` | ptr | HOP/HUSH value buffer ptr (DWORD array) |
+| `+0x24` | ptr | LIMBO slot array ptr (stride 8: group_id + abs_deadline_ms) |
+| `+0x28` | ptr | BOUNCE slot array ptr (stride 16: id, base+slot, end_ms, timestamp) |
+| `+0x2c` | ptr | WALKON segment array ptr (stride 0x1c) |
+| `+0x30` | ptr | ADDHEAD head slot array ptr |
+| `+0x3c` | int | **Program counter** (word index into bytecode; `0xffffd8f0`=error) |
+| `+0x40` | int | HOP counter (checked vs +0x54) |
+| `+0x44` | int | HOP/HUSH fill index (write → push at [+0x44], read → pop from [+0x44-1]) |
+| `+0x48` | DWORD | **Result register** — written by GETANIM, BUMP, COAST, LIMBO, BOUNCE, HUSH, HOP, etc. |
+| `+0x4c` | int | ADDHEAD slot count |
+| `+0x50` | int | **Bytecode length** (word count) |
+| `+0x54` | int | HOP/HUSH capacity |
+| `+0x58` | int | LIMBO slot count |
+| `+0x60` | int | Active LIMBO count |
+| `+0x6c` | short | Active BOUNCE count |
+| `+0x70` | int | BOUNCE base value (slot index offset) |
+| `+0x7c` | int | WALKON segment slot count |
+| `+0x9c` | ptr | TOUR IslandSim handle (set by `TOUR 1`, cleared by `TOUR 2`) |
+| `+0xac` | ushort | **Entity / kart slot index** into `DAT_00aa18b0` entity table |
+| `+0xb8` | byte | **TURBO always-update flag** — when nonzero, skips every-8-tick optimization |
+| `+0xc8` | DWORD | **Ride asset handle** (into `DAT_00a327a4`; used for node position lookups) |
+| `+0xe0` | ptr | **COAST coaster spline handle** (set by `COAST 8`) |
+| `+0xe6` | short | BUMP cached zone state (last-written zone param; avoids redundant calls) |
+
+## AnimId Suffix Table
+
+**Source: memory read at `0x0093b20c`** (confirmed session 8)
+
+`FUN_004c2080` (MD2 filename generator) walks this 12-entry × 8-byte table to map an RSE `animId` (the first operand of `TRIGANIM`, `WAITANIM`, `LOOPANIM`, etc.) to a single ASCII character suffix appended to the base asset name when loading the companion MD2 file.
+
+The asset lookup is: `<assetName><suffix>.MD2`, e.g. `fount` + `m` → `fountm.MD2`.
+
+| animId | Suffix | ANIM_ constant (rsse_scriptdefs.h) | Meaning |
+|--------|--------|-----------------------------------|---------|
+| 0 | `C` | `ANIM_Create` | Construction/build scaffolding |
+| 1 | `D` | — | Unknown |
+| 2 | `I` | — | Unknown |
+| 3 | `L` | — | Unknown (e.g. `carpetl.MD2`) |
+| 4 | `S` | — | Unknown (e.g. `carpets.MD2`) |
+| 5 | `M` | `ANIM_Main` | Main operational animation (e.g. `fountm.MD2`) |
+| 6 | `E` | — | Unknown (e.g. `carpete.MD2`) |
+| 7 | `U` | — | Unknown |
+| 8 | `W` | — | Unknown |
+| 9 | `B` | `ANIM_Break` | Broken/fault state (e.g. `carpetb.MD2`) |
+| 10 | `R` | `ANIM_Repair` | Repair sequence (e.g. `carpetr.MD2`) |
+| 11 | `O` | — | Opening / unlock state for special locked rides |
+
+`ANIM_Create`, `ANIM_Main`, `ANIM_Break`, `ANIM_Repair` are confirmed from `TestScript.wad/test.rss` which `#include`s `rsse_scriptdefs.h`. animId 11 (`-o`) is the animation that plays when a special ride (e.g. a premium attraction) is unlocked/opened for the first time; no matching constant name has been located in the available sources but the user-side behaviour is confirmed.
+
+### Second Argument: HMP Section Selector
+
+The second operand of `TRIGANIM` / `LOOPANIM` / `WAITANIM` selects which HMP section to drive:
+
+| Value | HMP section | Meaning |
+|-------|-------------|---------|
+| 0 | idle/close | Default loop; e.g. fountain not running |
+| 1 | open/transition | Triggered open; e.g. fountain starting |
+| 2 | held | Held-open state; e.g. fountain running at full |
+
+This is the same mapping used in `GodotRideVM.cs`: `segment 0 → TriggerClose`, `1 → TriggerOpen`, `2 → TriggerHeld`.
+
+## Opcode Semantics (decoded from jump table at `DAT_006ab5f0`)
+
+The RSE opcode enum and all 106 names (0–105) are confirmed from `RseOpcode.cs` in the OpenTP
+source. The jump table is confirmed at `DAT_006ab5f0` (110 × 4-byte pointers; entries 106–108
+are out-of-range handlers). Below are the non-trivial semantics for opcodes not implemented
+in `RseMachine.cs`.
+
+### Ride-type Control Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `TURBO` | 51 | `006a942d` | `TURBO n` — sets context+0xb8 (always-update byte) to `n`. When nonzero, `Ride_SimulationTick` skips the every-8-tick stagger optimization. Use to force per-tick updates on fast/critical rides. |
+| `TOUR` | 53 | `006a9464` | Sub-command multiplexer for flying/island rides (`IslandSim`). First operand selects sub-command: 1=create island (`IslandSim_Create`, stores handle at context+0x9c), 2=destroy, 3=set-var-from-island, 4=get-var-to-var, 5=set-speed, 8=set-position (×1000 scale), 9=set-param, 10/0xb=get-param, 0xc/0xe/0x11/0x12=set, 0xf/0x10=get. |
+| `BUMP` | 54 | `006a97f0` | Sub-command multiplexer for kart/bumper car rides. Looks up kart via `context+0xac` entity slot. Sub-commands: 1=set/get-var, 2=get-var, 3=`Kart_StartBumpRide`, 4=get-count, 5=get field, 6=`Kart_CloseRide`, 7=`Kart_OpenRide`, 8/9=toggle-state, 10=reset, 0xb=`Kart_GetPeepCount`, 0xc=get-status, 0xd=set-friction(×30), 0xe=set-friction(neg), 0x10=query, 0x11=update-zone-shading. |
+| `COAST` | 55 | `006a9b1e` | Sub-command multiplexer for roller coasters. Context+0xe0 holds the coaster spline handle. Sub-commands: 1=set-param1, 2/3=get-to-var, 4=set-param4, 5=set-param5, 6=set-param6, 7=NOP, 8=`Coaster_GetSplineByTag(context+0xc8)`→stores in context+0xe0 (must be called first to bind the coaster). |
+| `ADDHEAD` | 56 | `006a9c7b` | `ADDHEAD n` — assigns head-slot value `n` to the ride asset's head array. Used for multi-head rides (carousels, roundabouts). Picks a random currently-null slot from `context+0x30` array, fills it, then calls `thunk_FUN_0049a700` to update the entity. |
+| `DELHEAD` | 57 | `006a9d59` | Removes a head slot value from the head array (reverse of ADDHEAD). |
+
+### Peep-queue Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `LIMBO` | 58 | `006a9e0a` | `LIMBO group_id, duration_sec` — places a peep group into a timed limbo (queue) state. Finds a free slot in `context+0x24` array (count at `context+0x58`). Writes group_id and absolute deadline (`now + duration*1000ms`) to slot. Increments `context+0x60` (active count). Returns 1 in result register if queued, 0 if no free slots. |
+| `UNLIMBO` | 59 | `006a9ee6` | Releases a peep group from limbo by group_id. Decrements active count. |
+| `FORCEUNLIMBO` | 60 | `006a9f6a` | Force-releases all active limbo slots immediately. |
+| `INLIMBO` | 61 | `006a9fe1` | Queries whether a group is currently in limbo; writes bool to result register. |
+| `LIMBOSPACE` | 62 | `006aa006` | Writes the number of free limbo slots into the result register. |
+| `BOUNCE` | 72 | `006aa555` | `BOUNCE group_id, duration_sec` — puts a peep group into bouncing (trampoline/pad) animation state. Finds a free slot in `context+0x28` (stride 16B; count at `context+0x64`). Slot fields: id, base+slot_idx, end_ms, timestamp. Increments `context+0x6c` (short). Returns 1/0. |
+| `UNBOUNCE` | 73 | `006aa654` | Releases a peep group from bounce state. |
+| `FORCEUNBOUNCE` | 74 | `006aa6ea` | Force-releases all bounce slots. |
+| `BOUNCING` | 75 | `006aa790` | Queries whether any/specific group is in bounce state. |
+
+### Path / Walkway Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `WALKON` | 76 | `006aa7b7` | `WALKON speed, from_node, to_node, x, y, z, rot` (7 operands) — spawns a peep-walking waypoint segment. Uses `RSE_LookupNodePosition` twice to resolve 3D world positions for from/to nodes, computes heading angle, then fills a free slot in `context+0x2c` (count at `context+0x7c`). Slot: position XYZ + rotation, speed, heading, timestamps (start, end=start+speed). |
+| `WALKOFF` | 77 | `006aaa9a` | Removes a WALKON segment / releases peep from the ride walk path. |
+| `WALKGET` | 78 | `006aaacd` | Gets the current position of a walking peep segment into variables. |
+| `WALKST_FLOAT` | 79 | `006aaae3` | Sets float-precision walk position. |
+| `WALKFLOATSTAT` | 80 | `006aab37` | Gets float walk status/progress. |
+| `WALKFLOATSTOP` | 81 | `006aab70` | Stops float-precision walk. |
+
+### Child Object Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `SPAWNCHILD` | 63 | `006aa034` | Spawns a child ride/entity linked to this context. |
+| `SPAWNSOUND` | 64 | `006aa141` | Spawns a positioned sound object as a child of the ride entity. |
+| `REMOVECHILD` | 65 | `006aa1eb` | Removes a previously spawned child. |
+| `SETVARINCHILD` | 66 | `006aa20a` | Set a variable in a spawned child's variable array. |
+| `GETVARINCHILD` | 67 | `006aa2cd` | Get a variable from a spawned child. |
+| `SETVARINPARENT` | 68 | `006aa38b` | Set a variable in the parent context's variable array. |
+| `GETVARINPARENT` | 69 | `006aa435` | Get a variable from the parent context. |
+
+### Animation Query
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `GETANIM` | 20 | `006a82b4` | `GETANIM [dest]` — calls `thunk_FUN_004e09a0(entity_table[context+0xc8], &result)` to read current animation frame state. If bit 2 of return is set, writes `-1` (no animation / idle). Otherwise writes the frame/state value to the optional dest variable. |
+| `TRIGANIMSPEED` | 21 | `006a832a` | Triggers an animation at a specified playback speed multiplier. |
+| `GETANIM_CH` | 27 | `006a8a0d` | Channel variant of GETANIM. |
+
+### Stack / Parameter Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `HUSH` | 42 | `006a8f92` | `HUSH val` — pushes `val` onto the per-context HUSH/HOP FIFO buffer (`context+0x20` array, write at index `context+0x44`). Increments `context+0x44`. Bounds-checked against `context+0x54`. Also writes to result register. Think of it as a "put" into a local inter-opcode queue. |
+| `HOP` | 43 | `006a9009` | `HOP [dest]` — pops from the HUSH buffer. Decrements `context+0x44`, reads `context+0x20[context+0x44-1]`, writes to result register and optionally to `dest` variable. Checked against `context+0x40` and `context+0x44 > 0`. |
+
+### Bounce-path Setup
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `BOUNCESETNODE` | 70 | `006aa4d4` | Sets the bounce path's node reference in the context. |
+| `BOUNCESETBASE` | 71 | `006aa505` | Sets the bounce path's base index (`context+0x70`). |
+
+### Lighting Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `ENABLELIGHT` | 82 | `006aabd9` | Enables a named light on the ride entity. |
+| `DISABLELIGHT` | 83 | `006aac20` | Disables a named light. |
+| `SETLIGHT` | 84 | `006aac67` | Sets light intensity/state. |
+| `COLOURLIGHT` | 85 | `006aacd1` | Sets light colour (RGBA or index). |
+
+### Scream / Crowd Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `STARTSCREAM` | 86 | `006aad7a` | Starts the crowd-scream sound loop for this ride. |
+| `STOPSCREAM` | 87 | `006aae04` | Stops the scream loop. |
+| `SINGLESCREAM` | 88 | `006aae28` | Plays a single scream sample. |
+| `SCREAMLEVEL` | 89 | `006aaedb` | Sets the scream volume/level. |
+
+### Remote Variable / Misc
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `FINDSCRIPTRAND` | 90 | `006aaf15` | Finds a random script from the park and stores an ID. |
+| `GETREMOTEVAR` | 91 | `006ab07d` | Gets a variable from another RSE context by ID. |
+| `SETREMOTEVAR` | 92 | `006ab0fcL` | Sets a variable in another RSE context. |
+| `REPAIREFFECT` | 93 | `006ab168` | Triggers a repair-state visual effect on the entity. |
+| `GETCUSTPTCLCODE` | 94 | `006ab288` | Gets a custom particle-system code for scripted effects. |
+
+### Date/Time Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `YEAR` | 97 | `006ab41a` | Writes current in-game year to result register. |
+| `MONTH` | 98 | `006ab467` | Writes current in-game month (1–12). |
+| `DAY` | 99 | `006ab4b5` | Writes current in-game day. |
+| `HOUR` | 100 | `006ab502` | Writes current in-game hour. |
+| `MIN` | 101 | `006ab54f` | Writes current in-game minute. |
+| `SEC` | 102 | `006ab598` | Writes current in-game second. |
+
+### Audio Effect Opcodes
+
+| Opcode | ID | Handler | Semantics |
+|--------|----|---------|-----------|
+| `SETREVERB` | 103 | `006ab346` | Sets reverb / audio-space effect for the ride's sound output. |
+| `DIPMUSIC` | 104 | `006ab367` | Temporarily dips (ducks) the background music volume. |
+| `SPARK` | 105 | `006ab38e` | Triggers a spark particle effect at the ride entity's position. |
+
+---
+
+## Function Table
+
+| Address | Name | Confidence | Role |
+|---------|------|------------|------|
+| `006a6c20` | `RSE_InitOpcodes` | confirmed | One-shot opcode table checksum init; guard at `DAT_00b8c5b8` |
+| `006a6cf0` | `Ride_SimulationTick` | confirmed | Per-tick: walks `DAT_00b8c5c8` list, calls `RSE_VM_Step` per context |
+| `006a73a0` | `RSE_VM_Step` | confirmed | Fetch-decode-dispatch loop; jump table at `DAT_006ab5f0` |
+| `006a7bbe` | *(EVENT label inside RSE_VM_Step)* | confirmed | Reads 3 operands, calls `RSE_EVENT_Dispatch` |
+| `006ad3c0` | `RSE_EVENT_Dispatch` | confirmed | eventType 1–10 → positioned sound playback |
+| `006acbd0` | `RSE_LookupNodePosition` | confirmed | Resolves 3D pos (and optionally dir) from ride asset spline node |
+| `006aec50` | `RSE_Script_Load` | confirmed | Loads .rse file, allocates 0xf4 context, links into ride list |
+| `006afd90` | `Ride_LoadSave` | confirmed | Save/restore RSE state from savegame stream |
+| `00657550` | `Sound_CategoryInit` | confirmed | Loads cat_rides/ambient/ui/kids/staff/speech handles |
+| `006576c0` | `Sound_Update` | confirmed | Per-frame sound update; loads secondary category handles |
+| `0065bd10` | `Sound_PlayPositional` | confirmed | One-shot 3D sound spawn (eventType 1) |
+| `0065b6e0` | `Sound_PlayPositionalLoop` | confirmed | Looping 3D sound spawn with velocity (eventType 2) |
+| `00652860` | `Sound_PlayAtPos` | confirmed | Positioned sound from category bank (eventTypes 3–10) |
+| `006a942d` | `RSE_op_TURBO` | confirmed | TURBO handler: sets context+0xb8 always-update byte |
+| `006a9464` | `RSE_op_TOUR` | confirmed | TOUR handler: IslandSim flying-ride control (16 sub-commands) |
+| `006a97f0` | `RSE_op_BUMP` | confirmed | BUMP handler: kart/bumper-car control (17 sub-commands) |
+| `006a9b1e` | `RSE_op_COAST` | confirmed | COAST handler: coaster control (8 sub-commands incl. bind via case 8) |
+| `006a9c7b` | `RSE_op_ADDHEAD` | confirmed | ADDHEAD handler: assign ride-head slot to random null slot in entity |
+| `006a9e0a` | `RSE_op_LIMBO` | confirmed | LIMBO handler: queue peep group for duration in context+0x24 slot array |
+| `006a8f92` | `RSE_op_HUSH` | confirmed | HUSH handler: push value into per-context FIFO buffer (context+0x20) |
+| `006a9009` | `RSE_op_HOP` | confirmed | HOP handler: pop value from HUSH FIFO buffer |
+| `006aa7b7` | `RSE_op_WALKON` | confirmed | WALKON handler: spawn 7-param peep-walking waypoint segment |
+| `006aa555` | `RSE_op_BOUNCE` | confirmed | BOUNCE handler: put peep group into bounce state for duration |
+| `006a82b4` | `RSE_op_GETANIM` | confirmed | GETANIM handler: read current animation frame state from entity |

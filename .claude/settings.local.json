@@ -116,7 +116,18 @@
       "mcp__ghidra__get_assembly_context",
       "mcp__ghidra__disassemble_bytes",
       "mcp__ghidra__rename_function_by_address",
-      "mcp__ghidra__search_byte_patterns"
+      "mcp__ghidra__search_byte_patterns",
+      "mcp__ghidra__run_script_inline",
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet script *)",
+      "Bash(awk -F' ' '{if \\($1 > 6488000 && $1 < 6488200\\) print $0}')",
+      "Bash(awk 'BEGIN{OFS=\" \"} {printf \"%08x %s\\\\n\", $1, substr\\($0, index\\($0,$2\\)\\)}')",
+      "Bash(awk '$1 >= \"009ce630\" && $1 <= \"009ce660\"')",
+      "Bash(objdump -d --start-address=0x6458a0 --stop-address=0x645940 /var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe)",
+      "Bash(objdump -d --start-address=0x6458f0 --stop-address=0x645950 /var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe)",
+      "mcp__ghidra__list_instances",
+      "mcp__ghidra__switch_program",
+      "mcp__ghidra__open_program",
+      "Bash(awk -F'.' '{print $1}')"
     ]
   },
   "enableAllProjectMcpServers": true,

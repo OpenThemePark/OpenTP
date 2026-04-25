@@ -4,7 +4,7 @@ partial class TextureFile
 {
 	private uint GetAlignedSize( uint size )
 	{
-		uint value = (size - 1);
+		uint value = size - 1;
 		uint n = 1;
 
 		for ( ; (value >>= 1) != 0; )

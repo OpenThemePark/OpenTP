@@ -61,6 +61,7 @@ public partial class UiSoundPlayer : Node
 	private int _poolNext;
 	private readonly string _tempDir = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "opentpi_ui_sfx" );
 	private bool _ffmpegAvailable;
+	private float _volumeScale = 0.85f;
 
 	public override void _Ready()
 	{
@@ -70,7 +71,7 @@ public partial class UiSoundPlayer : Node
 
 		for ( int i = 0; i < _pool.Length; i++ )
 		{
-			_pool[i] = new AudioStreamPlayer { Bus = "Master", VolumeDb = -8f };
+			_pool[i] = new AudioStreamPlayer { Bus = "Master", VolumeDb = ResolveVolumeDb() };
 			AddChild( _pool[i] );
 		}
 
@@ -175,7 +176,16 @@ public partial class UiSoundPlayer : Node
 		var player = _pool[_poolNext % _pool.Length];
 		_poolNext++;
 		player.Stream = stream;
+		player.VolumeDb = ResolveVolumeDb();
 		player.Play();
+	}
+
+	public void SetVolumeScale( float scale )
+	{
+		_volumeScale = Mathf.Clamp( scale, 0f, 1f );
+		float volumeDb = ResolveVolumeDb();
+		foreach ( var player in _pool )
+			player.VolumeDb = volumeDb;
 	}
 
 	public override void _Notification( int what )
@@ -208,5 +218,10 @@ public partial class UiSoundPlayer : Node
 	private static void TryDelete( string path )
 	{
 		try { if ( System.IO.File.Exists( path ) ) System.IO.File.Delete( path ); } catch { }
+	}
+
+	private float ResolveVolumeDb()
+	{
+		return _volumeScale <= 0.0001f ? -80f : -8f + Mathf.LinearToDb( _volumeScale );
 	}
 }

@@ -134,42 +134,4 @@ public partial class LevelLoader
 			worldNormal = System.Numerics.Vector3.Normalize( worldNormal );
 		return GameToGodot( worldNormal );
 	}
-
-	private MultiMeshInstance3D CreateCompactAnimationDebugMarkers( MeshInstance3D parent, string fileName, int surfaceCount, int markerCount )
-	{
-		var markerMesh = new SphereMesh
-		{
-			Radius = CompactAnimationDebugMarkerSize,
-			Height = CompactAnimationDebugMarkerSize * 2.0f,
-			RadialSegments = 6,
-			Rings = 4,
-		};
-
-		var material = new StandardMaterial3D
-		{
-			AlbedoColor = new Color( 1.0f, 0.1f, 0.1f, 1.0f ),
-			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-			NoDepthTest = false,
-		};
-		markerMesh.Material = material;
-
-		var multimesh = new MultiMesh
-		{
-			TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-			InstanceCount = markerCount,
-			VisibleInstanceCount = markerCount,
-			Mesh = markerMesh,
-		};
-
-		var instance = new MultiMeshInstance3D
-		{
-			Name = $"{System.IO.Path.GetFileNameWithoutExtension( fileName )}_debug_markers",
-			Multimesh = multimesh,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-		};
-		instance.SetMeta( "dbg_anim_marker_count", markerCount );
-		instance.SetMeta( "dbg_anim_marker_surfaces", surfaceCount );
-		parent.AddChild( instance );
-		return instance;
-	}
 }

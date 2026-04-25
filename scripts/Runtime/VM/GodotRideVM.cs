@@ -84,6 +84,22 @@ public partial class GodotRideVM : Node
 			}
 		}
 
+		// GETANIM: -1 when idle (game checks bit 2 of slot state; 0xc=idle has bit 2 set).
+		public int GetAnimationState( int animationId, int channel )
+		{
+			var anim = _owner.HmpAnim;
+			if ( anim == null || anim.CurrentState == HmpAnimator.HmpState.Idle )
+				return -1;
+
+			return anim.CurrentState switch
+			{
+				HmpAnimator.HmpState.Opening => 1,
+				HmpAnimator.HmpState.Closing => 0,
+				HmpAnimator.HmpState.Held    => 2,
+				_                            => -1,
+			};
+		}
+
 		public void EmitEvent( int eventType, int param, int value, bool isExtended )
 		{
 			_owner.EmitSignal( SignalName.ScriptEvent, eventType, param, value );

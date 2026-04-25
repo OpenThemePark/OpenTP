@@ -127,9 +127,11 @@ public partial class MainWindow
 	private Button BuildFileTile( TreeNodeVM node )
 	{
 		bool thumbnailable = IsTextureFile( node.Name );
+		var badgeSub = thumbnailable ? null : GetTileBadgeSubtitle( node );
 		var badge = BuildBadgeSurfaceOrPlaceholder(
 			thumbnailable ? null : GetTileBadgeLabel( node ),
-			new SolidColorBrush( Avalonia.Media.Color.Parse( "#1d1d1d" ) ) );
+			new SolidColorBrush( Avalonia.Media.Color.Parse( "#1d1d1d" ) ),
+			badgeSub );
 		var button = BuildBaseTile( GetTileTitle( node ), null, badge );
 		button.Name = GetThumbnailKey( node );
 		button.Tag = node;
@@ -232,10 +234,10 @@ public partial class MainWindow
 		};
 	}
 
-	private Control BuildBadgeSurfaceOrPlaceholder( string? badgeText, IBrush badgeBackground )
+	private Control BuildBadgeSurfaceOrPlaceholder( string? badgeText, IBrush badgeBackground, string? badgeSubtitle = null )
 	{
 		if ( !string.IsNullOrWhiteSpace( badgeText ) )
-			return BuildBadgeSurface( badgeText, badgeBackground );
+			return BuildBadgeSurface( badgeText, badgeBackground, badgeSubtitle );
 
 		return new Border
 		{
@@ -460,6 +462,31 @@ public partial class MainWindow
 		};
 	}
 
+	private static string? GetTileBadgeSubtitle( TreeNodeVM node )
+	{
+		if ( node.Kind is not (NodeKind.File or NodeKind.WadFile) )
+			return null;
+		if ( !string.Equals( Path.GetExtension( node.Name ), ".md2", StringComparison.OrdinalIgnoreCase ) )
+			return null;
+
+		var stem = Path.GetFileNameWithoutExtension( node.Name );
+		if ( stem.Length < 2 )
+			return null;
+
+		return stem[^1] switch
+		{
+			'c' or 'C' => "Construct",
+			'm' or 'M' => "Main",
+			'b' or 'B' => "Broken",
+			'r' or 'R' => "Repair",
+			'o' or 'O' => "Opening",
+			'l' or 'L' => "L",
+			's' or 'S' => "S",
+			'e' or 'E' => "E",
+			_ => null,
+		};
+	}
+
 	private IBrush ThemeFolderStyle( TreeNodeVM node )
 	{
 		if ( node.Kind == NodeKind.WadArchive )
@@ -522,7 +549,7 @@ public partial class MainWindow
 		}
 	}
 
-	private Control BuildBadgeSurface( string badgeKey, IBrush badgeBackground )
+	private Control BuildBadgeSurface( string badgeKey, IBrush badgeBackground, string? badgeSubtitle = null )
 	{
 		if ( TryLoadBadgeBitmap( badgeKey, out var bitmap ) )
 		{
@@ -556,6 +583,29 @@ public partial class MainWindow
 			TextWrapping = TextWrapping.NoWrap,
 		};
 
+		Control badgeContent = badgeLabel;
+		if ( !string.IsNullOrWhiteSpace( badgeSubtitle ) )
+		{
+			var stack = new StackPanel
+			{
+				Spacing = 2,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center,
+			};
+			stack.Children.Add( badgeLabel );
+			stack.Children.Add( new TextBlock
+			{
+				Text = badgeSubtitle,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				FontFamily = "Monospace",
+				FontSize = 11,
+				Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#8a9bb0" ) ),
+				TextAlignment = TextAlignment.Center,
+				TextWrapping = TextWrapping.NoWrap,
+			} );
+			badgeContent = stack;
+		}
+
 		return new Border
 		{
 			Width = 96,
@@ -563,7 +613,7 @@ public partial class MainWindow
 			Background = badgeBackground,
 			CornerRadius = new CornerRadius( 6 ),
 			HorizontalAlignment = HorizontalAlignment.Center,
-			Child = badgeLabel,
+			Child = badgeContent,
 		};
 	}
 

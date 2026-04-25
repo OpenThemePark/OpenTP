@@ -8,6 +8,7 @@ internal interface ILevelLoadInstallerHost
 	OpenTP.BaseFileSystem FileSystem { get; }
 	ILevelAnimationService AnimationService { get; }
 	float AnimationTickMs { get; }
+	float AnimationSpeedMultiplier { get; }
 	bool AnimationsEnabled { get; }
 	int CompactAnimationCount { get; }
 
@@ -34,6 +35,7 @@ internal interface ILevelLoadInstallerHost
 	OpenTP.RseFile? TryLoadRseFile( string rsePath, string wadName );
 	OpenTP.HmpFile? TryLoadHmpFile( string hmpPath, string wadName );
 	IReadOnlyList<Node> GetCompactAnimationMetadataNodes( int startIndex, int count );
+	bool TryGetTerrainHeightAtWorldXZ( float worldX, float worldZ, out float worldY );
 }
 
 internal sealed record LevelCategoryInstallRequest(

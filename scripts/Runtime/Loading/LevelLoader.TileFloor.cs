@@ -166,6 +166,8 @@ public partial class LevelLoader
 		var mask = BuildFootprintMask( obstacleFootprints );
 		AttachObstacleFootprintMetadata( obstacleFootprints );
 
+		var wideWaterOpenings = BuildWideWaterOpeningEdgeMask( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
+		var exteriorEmptyTiles = BuildExteriorEmptyTileMask( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, wideWaterOpenings );
 		var floorLockedHoardingTiles = BuildLockedTileMask(
 			CurrentLevel,
 			grid,
@@ -175,6 +177,15 @@ public partial class LevelLoader
 			bbMaxTy,
 			EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ),
 			requireFloorRenderableBaseAttr: true );
+		var pathLockedHoardingTiles = BuildLockedTileMask(
+			CurrentLevel,
+			grid,
+			bbMinTx,
+			bbMaxTx,
+			bbMinTy,
+			bbMaxTy,
+			EnumerateBaseAttrCandidateCoords( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, 0x03 ),
+			requireFloorRenderableBaseAttr: false );
 		var obstacleLockedTiles = BuildLockedTileMask(
 			CurrentLevel,
 			grid,
@@ -184,8 +195,14 @@ public partial class LevelLoader
 			bbMaxTy,
 			obstacleFootprints.AllOwnedTiles,
 			requireFloorRenderableBaseAttr: false );
+		floorLockedHoardingTiles.RemoveWhere( coord =>
+		{
+			byte baseAttr = (byte)( grid.GetRaw( coord.X, coord.Y ) & 0x7f );
+			return ( baseAttr == 0x01 && wideWaterOpenings.Contains( coord ) ) ||
+				   ( baseAttr == 0x00 && exteriorEmptyTiles.Contains( coord ) );
+		} );
 		_terrainModule.SetLockedHoardingTiles( floorLockedHoardingTiles );
-		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, obstacleLockedTiles );
+		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, pathLockedHoardingTiles, obstacleLockedTiles );
 
 		// ── Debug tile groups (plain colours, all hidden) ─────────────────────
 		var dbgEmpty     = MakeTileGroup( "empty",      MakeSolidColour(  60, 160,  60 ), false );
@@ -211,7 +228,10 @@ public partial class LevelLoader
 			int rtx  = tx - bbMinTx, rty = ty - bbMinTy;
 			float x0 = rty * TS, x1 = x0 + TS;
 			float z0 = -(rtx * TS), z1 = z0 - TS;
-			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty );
+			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
+			bool isOuterBoundaryTile = baseAttr == 0x01 && IsOuterBoundaryTile( tx, ty, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
+			bool isBoundaryRiverTile = isOuterBoundaryTile && wideWaterOpenings.Contains( new Vector2I( tx, ty ) );
+			bool isExteriorEmptyTile = baseAttr == 0x00 && exteriorEmptyTiles.Contains( new Vector2I( tx, ty ) );
 			bool lockedByHoarding = floorLockedHoardingTiles.Contains( new Vector2I( tx, ty ) );
 			bool blockedByObstacleShape = mask.Contains( new Vector2I( tx, ty ) );
 			bool isOpTile = obstacleFootprints.OperationTiles.Contains( new Vector2I( tx, ty ) );
@@ -250,9 +270,9 @@ public partial class LevelLoader
 				}
 			}
 
-			// Render floor for empty terrain, boundary, and entrance tiles.
+			// Render floor for empty terrain, entrance tiles, and only the outer park boundary.
 			var floorMaterial = groundMaterials?.GetMaterial( rty, rtx );
-			if ( ( baseAttr == 0x00 || baseAttr == 0x01 || baseAttr == 0x08 ) &&
+			if ( ( ( baseAttr == 0x00 && !isExteriorEmptyTile ) || ( isOuterBoundaryTile && !isBoundaryRiverTile ) || baseAttr == 0x08 ) &&
 				 !blockedByObstacleShape &&
 				 floorMaterial != null &&
 				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding ) )
@@ -271,7 +291,7 @@ public partial class LevelLoader
 		}
 
 		_terrainModule.InitializePathTiles( parent );
-		if ( floorLockedHoardingTiles.Count > 0 || obstacleLockedTiles.Count > 0 )
+		if ( floorLockedHoardingTiles.Count > 0 || pathLockedHoardingTiles.Count > 0 || obstacleLockedTiles.Count > 0 )
 			ApplyTerrainBrightnessMask();
 
 		// ── Emit debug node (hidden by default) ───────────────────────────────
@@ -365,7 +385,7 @@ public partial class LevelLoader
 
 		foreach ( var candidate in candidates )
 		{
-			if ( !_fs.FileExists( candidate ) )
+			if ( !TpiLoader.TextureExists( candidate ) )
 				continue;
 
 			var texture = TpiLoader.LoadTexture( candidate );
@@ -413,7 +433,7 @@ public partial class LevelLoader
 		}
 
 		var fullPath = $"levels/{CurrentLevel}/{relativePath}";
-		if ( !_fs.FileExists( fullPath ) )
+		if ( !TpiLoader.TextureExists( fullPath ) )
 		{
 			GD.PrintErr( $"[LevelLoader] Ground texture lookup failed: mapped texture '{fullPath}' does not exist" );
 			return null;
@@ -620,6 +640,35 @@ public partial class LevelLoader
 			yield return new Vector2I( tx, ty );
 	}
 
+	private IEnumerable<Vector2I> EnumerateBaseAttrCandidateCoords(
+		TileGrid grid,
+		int bbMinTx,
+		int bbMaxTx,
+		int bbMinTy,
+		int bbMaxTy,
+		byte baseAttr )
+	{
+		for ( int ty = bbMinTy; ty <= bbMaxTy; ty++ )
+		for ( int tx = bbMinTx; tx <= bbMaxTx; tx++ )
+		{
+			if ( ( grid.GetRaw( tx, ty ) & 0x7f ) == baseAttr )
+				yield return new Vector2I( tx, ty );
+		}
+	}
+
+	private static bool UsesHoardingsMapBuildMask( string levelName )
+		=> levelName.Equals( "science", StringComparison.OrdinalIgnoreCase )
+		|| levelName.Equals( "water", StringComparison.OrdinalIgnoreCase )
+		|| levelName.Equals( "arabian", StringComparison.OrdinalIgnoreCase );
+
+	private static Vector2I GetHoardingsMapSampleOffset( string levelName )
+	{
+		if ( UsesHoardingsMapBuildMask( levelName ) )
+			return new Vector2I( -3, 0 );
+
+		return Vector2I.Zero;
+	}
+
 	private HashSet<Vector2I> BuildLockedTileMask(
 		string levelName,
 		TileGrid grid,
@@ -638,36 +687,8 @@ public partial class LevelLoader
 		if ( candidateSet.Count == 0 )
 			return locked;
 
-		var levelInfo = SamLoader.LoadLevel( $"levels/{levelName}" );
-		var clicks = levelInfo.HoardingClicks
-			.Where( click => click.X != 512 || click.Y != 512 )
-			.ToArray();
-
-		if ( clicks.Length >= 3 )
+		if ( !UsesHoardingsMapBuildMask( levelName ) )
 		{
-			var polygon = clicks
-				.Select( click => new Vector2(
-					levelInfo.FixedItemOriginX + click.X,
-					levelInfo.FixedItemOriginY + click.Y ) )
-				.Select( point => ConvertHoardingMapPointToDisplaySpace( point.X, point.Y, bbMinTx, bbMinTy ) )
-				.ToArray();
-
-			foreach ( var coord in candidateSet )
-			{
-				if ( coord.X < bbMinTx || coord.X > bbMaxTx || coord.Y < bbMinTy || coord.Y > bbMaxTy )
-					continue;
-
-				byte attr = grid.GetRaw( coord.X, coord.Y );
-				byte baseAttr = (byte)( attr & 0x7f );
-				if ( requireFloorRenderableBaseAttr && baseAttr is not (0x00 or 0x01 or 0x08) )
-					continue;
-
-				var sample = ConvertHoardingMapPointToDisplaySpace( coord.X + 0.5f, coord.Y + 0.5f, bbMinTx, bbMinTy );
-				if ( !IsPointInsidePolygon( polygon, sample.X, sample.Y ) )
-					locked.Add( coord );
-			}
-
-			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from Hoardings.sam polygon" );
 			return locked;
 		}
 
@@ -680,13 +701,19 @@ public partial class LevelLoader
 			var data = _fs.ReadAllBytes( hoardingMapPath );
 			if ( data.Length < TileGrid.Width * TileGrid.Height )
 				return locked;
+			var sampleOffset = GetHoardingsMapSampleOffset( levelName );
 
 			foreach ( var coord in candidateSet )
 			{
 				if ( !grid.InBounds( coord.X, coord.Y ) )
 					continue;
 
-				int index = coord.Y * TileGrid.Width + coord.X;
+				int sampleX = coord.X + sampleOffset.X;
+				int sampleY = coord.Y + sampleOffset.Y;
+				if ( sampleX < 0 || sampleX >= TileGrid.Width || sampleY < 0 || sampleY >= TileGrid.Height )
+					continue;
+
+				int index = sampleY * TileGrid.Width + sampleX;
 				if ( index < 0 || index >= data.Length )
 					continue;
 
@@ -701,7 +728,7 @@ public partial class LevelLoader
 				locked.Add( coord );
 			}
 
-			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from hoardings.map" );
+			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from hoardings.map (sample offset {sampleOffset.X},{sampleOffset.Y})" );
 		}
 		catch ( Exception ex )
 		{
@@ -713,34 +740,20 @@ public partial class LevelLoader
 
 	private void ApplyParkLockBrightnessMask(
 		IEnumerable<Vector2I> floorLockedTiles,
+		IEnumerable<Vector2I> pathLockedTiles,
 		IEnumerable<Vector2I> obstacleLockedTiles )
 	{
 		foreach ( var coord in _parkLockManagedBrightnessTiles )
 			_terrainBrightnessByMapCoord.Remove( coord );
 		_parkLockManagedBrightnessTiles.Clear();
 
-		foreach ( var coord in floorLockedTiles.Concat( obstacleLockedTiles ) )
+		foreach ( var coord in floorLockedTiles.Concat( pathLockedTiles ).Concat( obstacleLockedTiles ) )
 		{
 			if ( _parkLockManagedBrightnessTiles.Add( coord ) )
 				_terrainBrightnessByMapCoord[coord] = NormalizeFloorBrightnessFactor( LockedHoardingTileBrightness );
 		}
 	}
 
-	private static bool IsPointInsidePolygon( IReadOnlyList<Vector2> polygon, float x, float y )
-	{
-		bool inside = false;
-		for ( int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++ )
-		{
-			var a = polygon[i];
-			var b = polygon[j];
-			bool intersects = ( ( a.Y > y ) != ( b.Y > y ) ) &&
-				( x < ( b.X - a.X ) * ( y - a.Y ) / ( ( b.Y - a.Y ) == 0f ? 0.00001f : ( b.Y - a.Y ) ) + a.X );
-			if ( intersects )
-				inside = !inside;
-		}
-
-		return inside;
-	}
 	private static ArrayMesh BuildFloorTileMesh( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
 	{
 		float yc = ( y00 + y10 + y01 + y11 ) * 0.25f;
@@ -883,7 +896,7 @@ public partial class LevelLoader
 
 			if ( anim.TransformPlayback != null )
 			{
-				RebuildTransformAnimatedMesh( anim, anim.CurrentFrame );
+				RebuildTransformAnimatedMesh( anim, (float)anim.CurrentTimeTicks );
 				return true;
 			}
 
@@ -976,12 +989,119 @@ public partial class LevelLoader
 		return normals;
 	}
 
-	private static bool IsNearBoundaryTile( TileGrid grid, int tx, int ty )
+	private static bool IsOuterBoundaryTile( int tx, int ty, int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy )
+		=> tx == bbMinTx || tx == bbMaxTx || ty == bbMinTy || ty == bbMaxTy;
+
+	private static HashSet<Vector2I> BuildWideWaterOpeningEdgeMask( TileGrid grid, int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy )
+	{
+		var result = new HashSet<Vector2I>();
+
+		void AddRunIfWide( List<Vector2I> run )
+		{
+			if ( run.Count < 3 )
+				return;
+
+			foreach ( var coord in run )
+				result.Add( coord );
+		}
+
+		void ScanVerticalEdge( int tx )
+		{
+			var run = new List<Vector2I>();
+			for ( int ty = bbMinTy; ty <= bbMaxTy; ty++ )
+			{
+				if ( IsWaterOpeningEdgeTile( grid, tx, ty ) )
+				{
+					run.Add( new Vector2I( tx, ty ) );
+					continue;
+				}
+
+				AddRunIfWide( run );
+				run.Clear();
+			}
+
+			AddRunIfWide( run );
+		}
+
+		ScanVerticalEdge( bbMinTx );
+		ScanVerticalEdge( bbMaxTx );
+		return result;
+	}
+
+	private static bool IsWaterOpeningEdgeTile( TileGrid grid, int tx, int ty )
+	{
+		byte baseAttr = (byte)( grid.GetRaw( tx, ty ) & 0x7f );
+		return baseAttr == 0x00 || ( baseAttr == 0x01 && IsBoundaryWaterTile( grid, tx, ty ) );
+	}
+
+	private static HashSet<Vector2I> BuildExteriorEmptyTileMask(
+		TileGrid grid,
+		int bbMinTx,
+		int bbMaxTx,
+		int bbMinTy,
+		int bbMaxTy,
+		HashSet<Vector2I> wideWaterOpenings )
+	{
+		var exterior = new HashSet<Vector2I>();
+		var queue = new Queue<Vector2I>();
+
+		void EnqueueIfEmpty( int tx, int ty )
+		{
+			if ( tx < bbMinTx || tx > bbMaxTx || ty < bbMinTy || ty > bbMaxTy )
+				return;
+			if ( grid.GetRaw( tx, ty ) != 0x00 )
+				return;
+
+			var coord = new Vector2I( tx, ty );
+			if ( exterior.Add( coord ) )
+				queue.Enqueue( coord );
+		}
+
+		foreach ( var coord in wideWaterOpenings )
+			EnqueueIfEmpty( coord.X, coord.Y );
+
+		var neighborOffsets = new[]
+		{
+			new Vector2I( 1, 0 ),
+			new Vector2I( -1, 0 ),
+			new Vector2I( 0, 1 ),
+			new Vector2I( 0, -1 ),
+		};
+
+		while ( queue.Count > 0 )
+		{
+			var coord = queue.Dequeue();
+			foreach ( var offset in neighborOffsets )
+				EnqueueIfEmpty( coord.X + offset.X, coord.Y + offset.Y );
+		}
+
+		return exterior;
+	}
+
+	private static bool IsBoundaryWaterTile( TileGrid grid, int tx, int ty )
 	{
 		for ( int dy = -1; dy <= 1; dy++ )
 		for ( int dx = -1; dx <= 1; dx++ )
 		{
-			if ( ( grid.GetRaw( tx + dx, ty + dy ) & 0x7f ) == 0x01 )
+			if ( dx == 0 && dy == 0 )
+				continue;
+
+			if ( grid.IsWater( tx + dx, ty + dy ) )
+				return true;
+		}
+
+		return false;
+	}
+
+	private static bool IsNearBoundaryTile( TileGrid grid, int tx, int ty, int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy )
+	{
+		for ( int dy = -1; dy <= 1; dy++ )
+		for ( int dx = -1; dx <= 1; dx++ )
+		{
+			int nx = tx + dx;
+			int ny = ty + dy;
+			if ( ( grid.GetRaw( nx, ny ) & 0x7f ) == 0x01 &&
+				 IsOuterBoundaryTile( nx, ny, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ) )
 				return true;
 		}
 

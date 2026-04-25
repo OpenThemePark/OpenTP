@@ -4,11 +4,15 @@ using System.Collections.Generic;
 
 public partial class ParkCursorController : Node
 {
-	// Cursor file paths from OGData
-	private const string CURSOR_NORMAL = "res://OGData/Data/ui/cursors/c_norm.ani";
-	private const string CURSOR_NO_PLACE = "res://OGData/Data/ui/cursors/c_noplace.cur";
-	private const string CURSOR_ERASE = "res://OGData/Data/ui/cursors/c_erase.ani";
-	private const string CURSOR_CAMERA = "res://OGData/Data/ui/cursors/c_cam.ani";
+	// Godot cannot load legacy .ani/.cur cursor files directly, so use the matching
+	// imported .tga cursor atlases shipped in the same OGData folder.
+	private const string CURSOR_NORMAL = "res://OGData/Data/ui/cursors/Cnor.tga";
+	private const string CURSOR_NO_PLACE = "res://OGData/Data/ui/cursors/Cnog.tga";
+	private const string CURSOR_ERASE = "res://OGData/Data/ui/cursors/Cera.tga";
+	private const string CURSOR_CAMERA = "res://OGData/Data/ui/cursors/Ccam.tga";
+	private const int CursorFrameCount = 4;
+	private const double CursorFrameDurationSeconds = 0.2d;
+	private const int CursorScale = 2;
 
 	private enum PreviewKind
 	{
@@ -36,6 +40,12 @@ public partial class ParkCursorController : Node
 
 	private readonly record struct ObjectPreviewTile( Vector2I Coord, ObjectPreviewVisual Visual, int RotationTurns );
 	private readonly record struct ObjectAttachmentMarker( Vector2I Coord, PlacementEdge Edge, bool HasEntrance, bool HasExit );
+	private sealed class CursorAnimation
+	{
+		public CursorAnimation( Texture2D[] frames ) => Frames = frames;
+
+		public Texture2D[] Frames { get; }
+	}
 
 	private const float PreviewLiftY = 1.6f;
 
@@ -43,7 +53,6 @@ public partial class ParkCursorController : Node
 	private IncBuildLayer _buildLayer = null!;
 	private TerrainCursorTool _tool = TerrainCursorTool.Pointer;
 	private Node3D _previewRoot = null!;
-	private Mesh _previewMesh = null!;
 	private ShaderMaterial _pathPreviewMaterial = null!;
 	private ShaderMaterial _pathPreviewInvalidMaterial = null!;
 	private ShaderMaterial _deletePreviewMaterial = null!;
@@ -55,17 +64,21 @@ public partial class ParkCursorController : Node
 	private Texture2D? _objectPreviewInOutTexture;
 	private readonly Dictionary<(ObjectPreviewVisual Visual, int RotationTurns), ShaderMaterial> _objectPreviewVariantMaterials = new();
 	private readonly Dictionary<Vector2I, MeshInstance3D> _previewTiles = new();
+	private readonly Dictionary<Vector2I, Mesh> _previewMeshes = new();
 	private Vector2I? _pathAnchor;
 	private Vector2I? _deleteAnchor;
 	private Vector2I? _landPurchaseAnchor;
 	private IGameObject? _pendingPlacementObject;
 	private IGameObject? _pendingLandPurchaseObject;
-	private Resource? _cursorNormal;
-	private Resource? _cursorNoPlace;
-	private Resource? _cursorErase;
-	private Resource? _cursorCamera;
+	private CursorAnimation? _cursorNormal;
+	private CursorAnimation? _cursorNoPlace;
+	private CursorAnimation? _cursorErase;
+	private CursorAnimation? _cursorCamera;
 	private TerrainCursorTool _lastCursorToolState = TerrainCursorTool.Pointer;
 	private bool _lastPlacementValidState = true;
+	private CursorAnimation? _activeCursorAnimation;
+	private int _activeCursorFrame;
+	private double _cursorFrameTimer;
 
 	public void Init( GameUiContext context, IncBuildLayer buildLayer )
 	{
@@ -76,8 +89,6 @@ public partial class ParkCursorController : Node
 
 		_previewRoot = new Node3D { Name = "cursor_preview" };
 		_context.Terrain.SceneRoot.AddChild( _previewRoot );
-
-		_previewMesh = BuildPreviewMesh();
 
 		// Load cursors from OGData
 		LoadCursors();
@@ -137,6 +148,8 @@ public partial class ParkCursorController : Node
 
 	public override void _Process( double delta )
 	{
+		AdvanceCursorAnimation( delta );
+
 		if ( !ShouldProcessCursor() )
 		{
 			HidePreview();
@@ -386,7 +399,17 @@ public partial class ParkCursorController : Node
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
 		PlaceObjectAttachmentPaths( _pendingPlacementObject.Metadata, hoveredTile );
-		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayRide );
+		var (shapeWidth, shapeHeight) = PlacementValidator.GetShapeSize( _pendingPlacementObject.Metadata.Shape );
+		if ( shapeWidth <= 0 )
+			shapeWidth = 1;
+		if ( shapeHeight <= 0 )
+			shapeHeight = 1;
+
+		if ( (shapeWidth == 1 && shapeHeight <= 2) || (shapeHeight == 1 && shapeWidth <= 2) )
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LaySmall );
+		else
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayRide );
+
 		_pendingPlacementObject = null;
 		HidePreview();
 	}
@@ -457,7 +480,6 @@ public partial class ParkCursorController : Node
 				tile = new MeshInstance3D
 				{
 					Name = $"preview_{coord.X}_{coord.Y}",
-					Mesh = _previewMesh,
 					CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 				};
 				tile.SetMeta( "dbg_ignore_interactor", true );
@@ -466,7 +488,8 @@ public partial class ParkCursorController : Node
 			}
 
 			tile.Visible = true;
-			tile.GlobalPosition = worldCenter + Vector3.Up * PreviewLiftY;
+			tile.Mesh = GetOrCreatePreviewMesh( coord, worldCenter );
+			tile.GlobalPosition = worldCenter;
 			tile.SetSurfaceOverrideMaterial( 0, ResolvePreviewMaterial( kind, isValid ) );
 		}
 
@@ -491,7 +514,6 @@ public partial class ParkCursorController : Node
 				tile = new MeshInstance3D
 				{
 					Name = $"preview_{preview.Coord.X}_{preview.Coord.Y}",
-					Mesh = _previewMesh,
 					CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 				};
 				tile.SetMeta( "dbg_ignore_interactor", true );
@@ -500,7 +522,8 @@ public partial class ParkCursorController : Node
 			}
 
 			tile.Visible = true;
-			tile.GlobalPosition = worldCenter + Vector3.Up * PreviewLiftY;
+			tile.Mesh = GetOrCreatePreviewMesh( preview.Coord, worldCenter );
+			tile.GlobalPosition = worldCenter;
 			tile.SetSurfaceOverrideMaterial( 0, ResolveObjectPreviewMaterial( preview.Visual, preview.RotationTurns, canPlace ) );
 		}
 
@@ -726,15 +749,29 @@ public partial class ParkCursorController : Node
 			   definition.WadName.Equals( "feature_ground", System.StringComparison.OrdinalIgnoreCase );
 	}
 
-	private static ArrayMesh BuildPreviewMesh()
+	private Mesh GetOrCreatePreviewMesh( Vector2I coord, Vector3 worldCenter )
+	{
+		if ( _previewMeshes.TryGetValue( coord, out var cached ) )
+			return cached;
+
+		var mesh = BuildPreviewMesh( worldCenter );
+		_previewMeshes[coord] = mesh;
+		return mesh;
+	}
+
+	private ArrayMesh BuildPreviewMesh( Vector3 worldCenter )
 	{
 		const float half = TileGrid.TileWorldSize * 0.5f;
+		float y00 = GetPreviewVertexYOffset( worldCenter, -half, half );
+		float y10 = GetPreviewVertexYOffset( worldCenter, half, half );
+		float y01 = GetPreviewVertexYOffset( worldCenter, -half, -half );
+		float y11 = GetPreviewVertexYOffset( worldCenter, half, -half );
 		var vertices = new[]
 		{
-			new Vector3( -half, 0f,  half ),
-			new Vector3(  half, 0f,  half ),
-			new Vector3( -half, 0f, -half ),
-			new Vector3(  half, 0f, -half ),
+			new Vector3( -half, y00,  half ),
+			new Vector3(  half, y10,  half ),
+			new Vector3( -half, y01, -half ),
+			new Vector3(  half, y11, -half ),
 		};
 		var uvs = new[]
 		{
@@ -756,6 +793,16 @@ public partial class ParkCursorController : Node
 		var mesh = new ArrayMesh();
 		mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
 		return mesh;
+	}
+
+	private float GetPreviewVertexYOffset( Vector3 worldCenter, float localX, float localZ )
+	{
+		float worldX = worldCenter.X + localX;
+		float worldZ = worldCenter.Z + localZ;
+		if ( _context.Loader.TryGetTerrainHeightAtWorldXZ( worldX, worldZ, out float terrainY ) )
+			return ( terrainY - worldCenter.Y ) + PreviewLiftY;
+
+		return PreviewLiftY;
 	}
 
 	private static bool TryResolveMarkerEdge(
@@ -980,50 +1027,91 @@ public partial class ParkCursorController : Node
 
 	private void LoadCursors()
 	{
-		// Note: .ani and .cur files are legacy formats not supported by Godot's resource loader.
-		// To use custom cursors, these would need to be extracted and converted to PNG or other
-		// formats that Godot supports. For now, we'll use system cursors as a fallback.
-		
-		// Cursor loading is optional - if files don't exist, we continue without custom cursors
-		// and use Godot's built-in cursor shapes instead.
-		
-		// TODO: Extract and convert cursor files to PNG format in OGData processing pipeline:
-		// - c_norm.ani -> c_norm.png
-		// - c_noplace.cur -> c_noplace.png  
-		// - c_erase.ani -> c_erase.png
-		// - c_cam.ani -> c_cam.png
-		
-		try
-		{
-			_cursorNormal = GD.Load( CURSOR_NORMAL );
-			if ( _cursorNormal == null )
-				GD.Print( "Custom cursor c_norm.ani not available, using default" );
-		}
-		catch { }
+		_cursorNormal = LoadCursorTexture( CURSOR_NORMAL, "normal" );
+		_cursorNoPlace = LoadCursorTexture( CURSOR_NO_PLACE, "no-place" );
+		_cursorErase = LoadCursorTexture( CURSOR_ERASE, "erase" );
+		_cursorCamera = LoadCursorTexture( CURSOR_CAMERA, "camera" );
+	}
 
-		try
+	private static CursorAnimation? LoadCursorTexture( string path, string label )
+	{
+		if ( !ResourceLoader.Exists( path ) )
 		{
-			_cursorNoPlace = GD.Load( CURSOR_NO_PLACE );
-			if ( _cursorNoPlace == null )
-				GD.Print( "Custom cursor c_noplace.cur not available, using default" );
+			GD.Print( $"Custom cursor '{label}' not available at {path}, using fallback cursor shape" );
+			return null;
 		}
-		catch { }
 
-		try
+		var atlas = ResourceLoader.Load<Texture2D>( path );
+		if ( atlas == null )
 		{
-			_cursorErase = GD.Load( CURSOR_ERASE );
-			if ( _cursorErase == null )
-				GD.Print( "Custom cursor c_erase.ani not available, using default" );
+			GD.Print( $"Custom cursor '{label}' could not be loaded from {path}, using fallback cursor shape" );
+			return null;
 		}
-		catch { }
 
-		try
+		var source = atlas.GetImage();
+		if ( source == null )
 		{
-			_cursorCamera = GD.Load( CURSOR_CAMERA );
-			if ( _cursorCamera == null )
-				GD.Print( "Custom cursor c_cam.ani not available, using default" );
+			GD.Print( $"Custom cursor '{label}' image data is not readable at {path}, using fallback cursor shape" );
+			return null;
 		}
-		catch { }
+
+		if ( source.GetWidth() < CursorFrameCount || source.GetWidth() % CursorFrameCount != 0 )
+		{
+			GD.Print( $"Custom cursor '{label}' atlas at {path} has unexpected size {source.GetWidth()}x{source.GetHeight()}, using fallback cursor shape" );
+			return null;
+		}
+
+		if ( source.GetFormat() != Image.Format.Rgba8 )
+			source.Convert( Image.Format.Rgba8 );
+
+		int frameWidth = source.GetWidth() / CursorFrameCount;
+		var frames = new Texture2D[CursorFrameCount];
+		for ( int frameIndex = 0; frameIndex < CursorFrameCount; frameIndex++ )
+		{
+			var frameImage = source.GetRegion( new Rect2I( frameIndex * frameWidth, 0, frameWidth, source.GetHeight() ) );
+			ApplyCursorTransparencyKey( frameImage );
+			if ( CursorScale > 1 )
+				frameImage.Resize( frameImage.GetWidth() * CursorScale, frameImage.GetHeight() * CursorScale, Image.Interpolation.Nearest );
+			frames[frameIndex] = ImageTexture.CreateFromImage( frameImage );
+		}
+
+		return new CursorAnimation( frames );
+	}
+
+	private static void ApplyCursorTransparencyKey( Image image )
+	{
+		for ( int y = 0; y < image.GetHeight(); y++ )
+		{
+			for ( int x = 0; x < image.GetWidth(); x++ )
+			{
+				var color = image.GetPixel( x, y );
+				if ( IsCursorTransparencyKey( color ) )
+					image.SetPixel( x, y, new Color( color.R, color.G, color.B, 0f ) );
+			}
+		}
+	}
+
+	private static bool IsCursorTransparencyKey( Color color )
+	{
+		int r = Mathf.RoundToInt( color.R * 255f );
+		int g = Mathf.RoundToInt( color.G * 255f );
+		int b = Mathf.RoundToInt( color.B * 255f );
+		return r >= 248 && g <= 8 && b >= 248;
+	}
+
+	private void AdvanceCursorAnimation( double delta )
+	{
+		if ( _activeCursorAnimation == null || _activeCursorAnimation.Frames.Length <= 1 )
+			return;
+
+		_cursorFrameTimer += delta;
+		if ( _cursorFrameTimer < CursorFrameDurationSeconds )
+			return;
+
+		int framesToAdvance = (int)( _cursorFrameTimer / CursorFrameDurationSeconds );
+		_cursorFrameTimer -= framesToAdvance * CursorFrameDurationSeconds;
+		_activeCursorFrame = ( _activeCursorFrame + framesToAdvance ) % _activeCursorAnimation.Frames.Length;
+		ApplyActiveCursorFrame();
 	}
 
 	private void UpdateCursor( bool isPlacementValid = true )
@@ -1035,14 +1123,14 @@ public partial class ParkCursorController : Node
 		_lastCursorToolState = _tool;
 		_lastPlacementValidState = isPlacementValid;
 
-		Resource? cursorResource = null;
+		CursorAnimation? cursorAnimation = null;
 
 		// Determine cursor based on tool and placement validity
 		if ( !isPlacementValid && _tool != TerrainCursorTool.Pointer )
 		{
 			// Show "can't place" cursor when trying to place something invalid
-			cursorResource = _cursorNoPlace;
-			if ( cursorResource == null )
+			cursorAnimation = _cursorNoPlace;
+			if ( cursorAnimation == null )
 			{
 				// Fallback to Godot's forbidden cursor
 				ClearCustomCursor();
@@ -1053,7 +1141,7 @@ public partial class ParkCursorController : Node
 		else
 		{
 			// Show tool-specific cursor
-			cursorResource = _tool switch
+			cursorAnimation = _tool switch
 			{
 				TerrainCursorTool.Delete => _cursorErase,
 				TerrainCursorTool.Camera => _cursorCamera,
@@ -1061,7 +1149,7 @@ public partial class ParkCursorController : Node
 			};
 
 			// If custom cursor not available, use built-in shapes
-			if ( cursorResource == null )
+			if ( cursorAnimation == null )
 			{
 				ClearCustomCursor();
 				Input.SetDefaultCursorShape( _tool switch
@@ -1074,20 +1162,27 @@ public partial class ParkCursorController : Node
 			}
 		}
 
-		// Apply custom cursor if available
-		if ( cursorResource != null )
+		_activeCursorAnimation = cursorAnimation;
+		_activeCursorFrame = 0;
+		_cursorFrameTimer = 0d;
+		ApplyActiveCursorFrame();
+	}
+
+	private void ApplyActiveCursorFrame()
+	{
+		if ( _activeCursorAnimation == null || _activeCursorAnimation.Frames.Length == 0 )
+			return;
+
+		try
 		{
-			try
-			{
-				Input.SetCustomMouseCursor( cursorResource );
-			}
-			catch ( Exception ex )
-			{
-				GD.PrintErr( $"Failed to set cursor: {ex.Message}" );
-				// Fallback to default shape
-				ClearCustomCursor();
-				Input.SetDefaultCursorShape( Input.CursorShape.Arrow );
-			}
+			Input.SetDefaultCursorShape( Input.CursorShape.Arrow );
+			Input.SetCustomMouseCursor( _activeCursorAnimation.Frames[_activeCursorFrame] );
+		}
+		catch ( Exception ex )
+		{
+			GD.PrintErr( $"Failed to set cursor: {ex.Message}" );
+			ClearCustomCursor();
+			Input.SetDefaultCursorShape( Input.CursorShape.Arrow );
 		}
 	}
 

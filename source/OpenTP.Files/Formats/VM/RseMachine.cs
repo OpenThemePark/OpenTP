@@ -8,6 +8,7 @@ public sealed class RseMachine
 	private readonly Stack<int> _valueStack = new();
 	private readonly Stack<int> _callStack = new();
 	private readonly Dictionary<int, int> _timers = new();
+	private readonly Stack<int> _hopBuffer = new();
 
 	public RseMachine( RseFile file, IRseRuntimeHost? host = null )
 		: this( RseProgram.Decode( file ), host )
@@ -319,6 +320,130 @@ public sealed class RseMachine
 					ops.Length >= 2 ? GetValue( ops[1] ) : 0,
 					ops.Length >= 3 ? GetValue( ops[2] ) : 0,
 					instruction.Opcode == RseOpcode.EVENT_EXT );
+				break;
+
+			// HUSH/HOP: LIFO inter-opcode value buffer (HUSH=push, HOP=pop).
+			case RseOpcode.HUSH:
+				if ( ops.Length >= 1 )
+					_hopBuffer.Push( GetValue( ops[0] ) );
+				break;
+
+			case RseOpcode.HOP:
+				if ( ops.Length >= 1 )
+					SetValue( ops[0], _hopBuffer.Count > 0 ? _hopBuffer.Pop() : 0 );
+				break;
+
+			// GETANIM (20): GETANIM [dest] — reads animation frame state; -1 = idle.
+			case RseOpcode.GETANIM:
+			{
+				int state = _host?.GetAnimationState( 0, -1 ) ?? -1;
+				if ( ops.Length >= 1 )
+					SetValue( ops[0], state );
+				break;
+			}
+
+			// GETANIM_CH (27): channel operand first, then optional dest.
+			case RseOpcode.GETANIM_CH:
+			{
+				int channel = ops.Length >= 1 ? GetValue( ops[0] ) : -1;
+				int state = _host?.GetAnimationState( 0, channel ) ?? -1;
+				if ( ops.Length >= 2 )
+					SetValue( ops[1], state );
+				break;
+			}
+
+			// TURBO: bypass every-8-tick stagger.
+			case RseOpcode.TURBO:
+				_host?.SetTurboMode( ops.Length == 0 || GetValue( ops[0] ) != 0 );
+				break;
+
+			// LIMBO family: timed peep-group queuing.
+			case RseOpcode.LIMBO:
+				_host?.LimboGroup(
+					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
+					ops.Length >= 2 ? GetValue( ops[1] ) : 0 );
+				break;
+
+			case RseOpcode.UNLIMBO:
+				_host?.UnlimboGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.FORCEUNLIMBO:
+				_host?.ForceUnlimboGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.INLIMBO:
+				if ( ops.Length >= 2 )
+					SetValue( ops[0], (_host?.IsInLimbo( GetValue( ops[1] ) ) ?? false) ? 1 : 0 );
+				break;
+
+			case RseOpcode.LIMBOSPACE:
+				if ( ops.Length >= 1 )
+					SetValue( ops[0], _host?.GetLimboSpace() ?? 0 );
+				break;
+
+			// BOUNCE family: trampoline state for peep groups.
+			case RseOpcode.BOUNCESETNODE:
+				_host?.BounceSetNode( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.BOUNCESETBASE:
+				_host?.BounceSetBase( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.BOUNCE:
+				_host?.BounceGroup(
+					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
+					ops.Length >= 2 ? GetValue( ops[1] ) : 0,
+					ops.Length >= 3 ? GetValue( ops[2] ) : 0 );
+				break;
+
+			case RseOpcode.UNBOUNCE:
+				_host?.UnbounceGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.FORCEUNBOUNCE:
+				_host?.ForceUnbounceGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.BOUNCING:
+				if ( ops.Length >= 2 )
+					SetValue( ops[0], (_host?.IsBouncing( GetValue( ops[1] ) ) ?? false) ? 1 : 0 );
+				break;
+
+			// WALKON family: path-waypoint segment control.
+			case RseOpcode.WALKON:
+				_host?.WalkOnSegment(
+					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
+					ops.Length >= 2 ? GetValue( ops[1] ) : 0,
+					ops.Length >= 3 ? GetValue( ops[2] ) : 0,
+					ops.Length >= 4 ? GetValue( ops[3] ) : 0,
+					ops.Length >= 5 ? GetValue( ops[4] ) : 0,
+					ops.Length >= 6 ? GetValue( ops[5] ) : 0,
+					ops.Length >= 7 ? GetValue( ops[6] ) : 0 );
+				break;
+
+			case RseOpcode.WALKOFF:
+				_host?.WalkOffSegment( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				break;
+
+			case RseOpcode.WALKGET:
+				if ( ops.Length >= 2 )
+					SetValue( ops[0], _host?.GetWalkSegmentState( GetValue( ops[1] ) ) ?? 0 );
+				break;
+
+			case RseOpcode.WALKST_FLOAT:
+				if ( ops.Length >= 2 )
+					SetValue( ops[0], (int)(_host?.GetWalkFloat( GetValue( ops[1] ) ) ?? 0f) );
+				break;
+
+			case RseOpcode.WALKFLOATSTAT:
+				if ( ops.Length >= 2 )
+					SetValue( ops[0], _host?.GetWalkFloatStatus( GetValue( ops[1] ) ) ?? 0 );
+				break;
+
+			case RseOpcode.WALKFLOATSTOP:
+				_host?.WalkFloatStop( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
 				break;
 
 			default:

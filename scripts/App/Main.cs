@@ -10,6 +10,8 @@ public partial class Main : Node3D
 
 	public override void _Ready()
 	{
+		GameOptions.EnsureLoaded();
+
 		var envPath  = System.Environment.GetEnvironmentVariable( "OPENTPI_DATA" );
 		var dataPath = !string.IsNullOrEmpty( envPath )
 			? envPath
@@ -52,9 +54,14 @@ public partial class Main : Node3D
 
 		var parkCamera = parkCamNode as ParkCamera;
 		if ( parkCamera != null )
+		{
+			parkCamera.SetTerrainHeightSource( loader );
 			parkCamera.SetParkBounds( loader.ParkWorldBounds, loader.ParkEntranceWorld );
+		}
 
 		var camcorderCamera = FindFirstNodeOfType<CamcorderCamera>( this ) ?? CreateCamcorderCamera();
+		camcorderCamera.SetTerrainHeightSource( loader );
+		camcorderCamera.SetParkBounds( loader.ParkWorldBounds );
 
 		GetNode<SkyBox>( "SkyBox" ).Spawn();
 
@@ -98,6 +105,8 @@ public partial class Main : Node3D
 		AddChild( debugMenu );
 		debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ) );
 
+		GameOptions.Apply( GetTree().Root );
+
 		// wIntro has a camera flyover intro sequence
 		if ( loader.LevelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
 		{
@@ -105,7 +114,11 @@ public partial class Main : Node3D
 			var intro  = new CameraIntro();
 			AddChild( intro );
 			intro.Play( camera );
+			return;
 		}
+
+		if ( parkCamera != null && loader.TryGetShowcaseGameMode( out int gameMode ) )
+			loader.PlayShowcaseAnim( gameMode, parkCamera );
 	}
 
 	private T? FindFirstNodeOfType<T>( Node root ) where T : Node

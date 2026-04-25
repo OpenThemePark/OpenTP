@@ -18,12 +18,10 @@ public partial class WaterPlane : Node3D
 
 	public void Spawn()
 	{
-		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
-
 		// Try terrain WAD water texture; fall back to a solid blue colour swatch
 		ImageTexture? tex = null;
 		var texPath = $"levels/{LevelName}/terrain.wad/textures/river2.fsh";
-		if ( fs.FileExists( texPath ) )
+		if ( TpiLoader.TextureExists( texPath ) )
 			tex = TpiLoader.LoadTexture( texPath );
 
 		if ( tex == null )

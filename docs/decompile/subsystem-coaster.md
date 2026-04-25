@@ -1,0 +1,219 @@
+---
+title: Roller Coaster System
+summary: Coaster struct layout, track/pylon/cross-section hierarchy, car list, and save/load structure.
+kind: reference
+status: active
+audience: both
+last_verified: 2026-04-24
+source_paths:
+  - OGData/Game.exe
+related:
+  - index.md
+  - subsystem-ride.md
+  - subsystem-peep.md
+  - subsystem-parkmap.md
+---
+
+# Roller Coaster System
+
+## Overview
+
+Roller coasters are the most structurally complex objects in the game. Each coaster instance is a
+node in the linked list at `DAT_00a14c28`. A coaster has three nested sub-structures:
+
+1. **Cars/trains** — the ride vehicles, linked through the coaster's `[0x15]` car list.
+2. **Pylons** — flat array at `coaster[0x4a]`, each defining one support structure with geometry.
+3. **Cross-sections** — per-pylon geometry records that hold the spline float arrays for rail shape.
+
+Track segments are defined per-car via a short array at `car + 0xb4`. The pylon/cross-section
+geometry feeds `thunk_FUN_004cbd10` (spline creation).
+
+---
+
+## Globals
+
+| Global | Role |
+|--------|------|
+| `DAT_00a14c28` | Coaster linked-list head (next = `[0x06]`) |
+| `DAT_00a14c2c` | Current coaster's segment array ptr (`coaster + 0x0f`; set during load) |
+| `DAT_00a14c34` | Current coaster ptr (temporary; cleared after load loop) |
+| `DAT_00a183e0` | Coaster being simulated this frame (set/cleared by `Coaster_SimTick`) |
+| `DAT_00a14744` | Coaster edit mode active flag (1 = editing, 0 = normal) |
+| `DAT_00a14748` | Coaster count total |
+| `DAT_00a1474c` | Coaster ID counter / next-id |
+| `DAT_00a17ea8` | Coaster global state flag |
+| `DAT_00a14818` | Arg passed to spline-creation call (route table?) |
+
+---
+
+## Coaster Object Layout
+
+Accessed via `DAT_00a14c28` linked list; next at `[0x06]`.
+
+| DWORD index | Byte offset | Type | Role |
+|-------------|-------------|------|------|
+| `[0x00]` | +0x00 | DWORD | **Flags** (see bit table below) |
+| `[0x01]` | +0x04 | DWORD* | Metadata ptr (at `+0x2e8` = total pylon count; `+0x4` = cross-sect count) |
+| `[0x02]` | +0x08 | DWORD | Active car/segment count (decremented by `Coaster_AdvanceCarSegment`) |
+| `[0x03]` | +0x0c | USHORT | ? |
+| `[0x04]` | +0x10 | DWORD | **Ride asset ID** (index into `DAT_00a327a4` asset table) |
+| `[0x05]` | +0x14 | DWORD | Spline handle (returned by `thunk_FUN_004cbd10`) |
+| `[0x06]` | +0x18 | DWORD* | **Next coaster ptr** |
+| `[0x07]` | +0x1c | DWORD* | First active segment ptr (updated by `Coaster_AdvanceCarSegment`) |
+| `[0x08]` | +0x20 | DWORD | ? |
+| `[0x09]` | +0x24 | DWORD* | Current/tail segment ptr (advanced each sim tick) |
+| `[0x0b]` | +0x2c | DWORD | Composite field (CONCAT of two USHORTs) |
+| `[0x0f]` | +0x3c | USHORT | State flags: bit 0 = has-leader-car, bit 1 = is-animated |
+| `[0x13]` | +0x4c | DWORD* | Track segment list head (next at segment `+0x28`) |
+| `[0x15]` | +0x54 | DWORD* | **Car/train list head** (next at car `[0x19]`) |
+| `[0x16]` | +0x58 | DWORD* | ? |
+| `[0x18]` | +0x60 | DWORD* | Front car ptr (set when `flag[0x9c] & 2`) |
+| `[0x19]` | +0x64 | DWORD* | Rear car ptr |
+| `[0x1a]` | +0x68 | DWORD* | Dispatch queue slot ptr (sub-obj: `[1]` byte flags, `[0xb]` = next ptr; managed by sim tick) |
+| `[0x1b]` | +0x6c | DWORD* | Active car ptr (car currently being simulated; passed to `Coaster_AdvanceCarSegment`) |
+| `[0x3c]` | +0xf0 | USHORT | ? |
+| `[0x3d]` | +0xf4 | USHORT | ? |
+| `[0x49]` | +0x124 | DWORD* | End/rear pylon ptr (used by `Coaster_GetLeadCarFrame` when non-zero) |
+| `[0x4a]` | +0x128 | DWORD* | **Pylon array base** (flat array; count from `[0x01]+0x2e8`) |
+| `[0x50]` | +0x140 | DWORD | Composite field (CONCAT of two USHORTs) |
+
+### Coaster flags at `[0x00]`
+
+| Bit | Meaning |
+|-----|---------|
+| `0x001` | Active/exists |
+| `0x002` | Track built (set after load) |
+| `0x020` | State flag A (from save `local_9c & 4`) |
+| `0x040` | State flag B (from save `local_9c & 8`) |
+| `0x080` | State flag C |
+| `0x100` | State flag D |
+| `0x200` | State flag E |
+| `0x400` | State flag F |
+| `0x800` | State flag G |
+| `0x1000` | ? |
+| `0x1001` | Activated + some sub-flag |
+| `0x4000` | Set after load to mark coaster found |
+
+---
+
+## Car / Train Subobject
+
+Accessed via `coaster[0x15]` linked list; next = `[0x19]`.
+
+Segment array starts at byte offset `+0xb4` (`[0x2d]`) within the car struct.
+
+| DWORD index | Byte offset | Type | Role |
+|-------------|-------------|------|------|
+| `[0x00]` | +0x00 | INT | **Type**: 2 = segment car (has segment short array) |
+| `[0x01]` | +0x04 | BYTE | Car type index (used to look up asset frame from `DAT_00a327a4`) |
+| `[0x02]` | +0x08 | DWORD | **Car flags** (see bit table below) |
+| `[0x19]` | +0x64 | DWORD* | Next car ptr |
+| `[0x1c]` | +0x70 | DWORD | ? |
+| `[0x2c]` | +0xb0 | DWORD | Segment count (max 0xff) |
+| `[0x2d+N]` | +0xb4… | USHORT[N] | Segment short array (one entry per segment) |
+| `[0x36]` | +0xd8 | DWORD | ? |
+| `[0x37]` | +0xdc | DWORD | ? |
+| `[0x38]` | +0xe0 | DWORD | ? |
+| `[0x3a]` | +0xe8 | DWORD | ? |
+| `[0x3e]` | +0xf8 | DWORD | ? |
+| `[0x40]` | +0x100 | DWORD* | Asset descriptor ptr (`+4` bit 4 = invisible; `+0x0c` and `+0x10` = USHORTs) |
+
+### Car flags at `[0x02]`
+
+| Bit | Meaning |
+|-----|---------|
+| `0x001` | ? |
+| `0x002` | ? |
+| `0x004` | ? |
+| `0x040` | ? |
+| `0x080` | ? |
+| `0x100` | Non-rear status (cleared on rear car) |
+| `0x8000` | Ready-to-advance (car has completed current segment; triggers `Coaster_AdvanceCarSegment`) |
+| `0x10000` | Front car of train |
+| `0x20000` | Rear car of train |
+| `0x40000` | Advance-in-progress (cleared during advance) |
+| `0x50000` | Front-car-advancing (set on front car during advance) |
+| `0x80000` | ? |
+| `0xa0000` | Rear-car-state (set on rear car during advance) |
+| `0x200000` | Segment-updated (set on car and linked car at `+0x68`) |
+| `0x400000` | ? |
+
+---
+
+## Pylon Subobject
+
+Flat array at `coaster[0x4a]`; stride 0x20 DWORDs (0x80 bytes).
+Count from `coaster[0x01] + 0x2e8`.
+
+| DWORD index | Byte offset | Type | Role |
+|-------------|-------------|------|------|
+| `[0x00]` | +0x00 | DWORD | Pylon ID / flags |
+| `[0x01]` | +0x04 | DWORD* | Metadata ptr (`+0x4` = cross-sect count, `+0x2e8` = total pylon count) |
+| `[0x03]` | +0x0c | BYTE | ? |
+| `[0x04]` | +0x10 | USHORT | ? |
+| `[0x0a]` | +0x28 | DWORD* | Cross-section array ptr (stride 0x18 DWORDs = 0x60 bytes) |
+| `[0x0e]` | +0x38 | DWORD | ? |
+| `[0x19]` | +0x64 | DWORD | ? |
+| `[0x1a]` | +0x68 | DWORD | ? |
+| `[0x1d]` | +0x74 | DWORD | ? |
+| `[0x1e]` | +0x78 | DWORD | ? |
+
+---
+
+## Cross-Section Subobject
+
+Per-pylon array at `pylon[0x0a]`; stride 0x18 DWORDs (0x60 bytes).
+Count from `pylon[0x01] + 0x04`.
+
+| DWORD index | Byte offset | Type | Role |
+|-------------|-------------|------|------|
+| `[0x00]` | +0x00 | DWORD | Flags (bit 0 = inactive) |
+| `[0x01]` | +0x04 | DWORD* | Material/asset ptr (`+0x18` byte flags; `+0x0c/0x30/0x44` = frame ptrs) |
+| `[0x03]` | +0x0c | DWORD | Animation/asset handle (`thunk_FUN_004c44a0` loads sprite) |
+| `[0x0a]` | +0x28 | DWORD* | Float array A ptr (count = `[0x0c]`; geometry spline points) |
+| `[0x0b]` | +0x2c | DWORD* | Float array B ptr (count = `[0x0d]`; geometry spline points) |
+| `[0x0c]` | +0x30 | DWORD | Float array A count |
+| `[0x0d]` | +0x34 | DWORD | Float array B count |
+| `[0x11]` | +0x44 | BYTE | ? |
+
+Cross-sections with `flags & 1 == 0` are visible/active; they participate in sub-segment visibility
+determination based on the cross-section's position within the train's segment array.
+
+---
+
+## Named Functions
+
+| Address | Name | Confidence | Role |
+|---------|------|------------|------|
+| `00477870` | `Coasters_LoadSave` (write) | confirmed | Write coaster state to save stream |
+| `004782e0` | `Coasters_LoadSave` (load) | confirmed | Read coaster state; rebuild pylons, cars, spline |
+| `004765e0` | `Coaster_SimTick` | confirmed | Per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events. Called from `GameLoop_Update` + `Screen_ATMLoop` |
+| `004769e0` | `Coaster_AdvanceCarSegment` | confirmed | Advance active car to next segment; update front/tail ptrs; decrement active count; call `thunk_FUN_00489dd0` on new segment |
+| `004a0a70` | `CoasterEditor_EntityUpdate` | confirmed | Per-frame coaster editor entity update (render loop, arg 2) |
+| `004cbd10` | `Coaster_BuildSpline` | suspected | Creates spline from pylon/section data; returns handle stored at `coaster[0x05]` |
+| `00477120` | `Coaster_InitCar` | suspected | Init car/train for a coaster instance |
+| `00476e10` | `Coaster_SetupTrack` | suspected | Setup track from asset data |
+| `00475090` | `Coaster_ApplyOpen` | suspected | Apply "is open" state to coaster |
+| `00481b10` | `Coaster_Activate` | suspected | Activate coaster; set flags 0x1001 |
+| `00471a40` | `Coaster_StartRide` | suspected | Start a specific segment's ride animation |
+| `0047d500` | `Coaster_PostLoad` | suspected | Post-load fixup: rebuild geometry, update segment pointers |
+| `00486cd0` | `Coaster_RebuildTrack` | suspected | Rebuild track after load |
+| `00485690` | `Coaster_SetRunning` | suspected | Set coaster running state (param = run mode) |
+| `004733a0` | `Coaster_FindSegmentAtPos` | likely | Find segment matching a terrain-grid position (world X + row×terrain_width); walk all coasters |
+| `004761d0` | `Coaster_FindSegmentByTile` | likely | Find segment matching tile position; return segment ptr (variant of above) |
+| `0047c330` | `Coaster_GetSplineByTag` | likely | Walk list; find coaster by tag at `[0x09]` (+0x24); return spline handle `[0x05]` |
+| `00476ae0` | `Coaster_FindByAssetID` | likely | Walk list; find coaster by asset ID at `[0x04]` (+0x10); return coaster ptr |
+| `00476b10` | `Coaster_GetLeadCarFrame` | likely | Find coaster by asset ID; if flag `0x800`, return frame from end/first pylon sub-obj |
+
+---
+
+## Save/Load Notes
+
+- `Coasters_LoadSave` (write) iterates `DAT_00a14c28` linked list and writes nested chunks.
+- `Coasters_LoadSave` (load) reads the same chunks and calls placement/spline APIs to reconstruct
+  the coaster geometry from scratch rather than restoring raw pointers.
+- The load path calls `FUN_00477120` + `FUN_00476e10` + `thunk_FUN_004cbd10` to rebuild each
+  coaster's car, track, and spline from the saved asset ID + pylon data.
+- Segment short arrays are saved individually per car; restored by calling
+  `thunk_FUN_00481120` (segment node lookup by ID) on each entry.
+- Coasters with `flag & 1` are running on load; coasters with `flag & 2` are running-animated.

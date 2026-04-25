@@ -1,0 +1,234 @@
+---
+title: Flying Rides System
+summary: Flying ride island simulation struct (0x122c bytes, 20 peep sub-slots), visual entity (0x74 bytes), flying mesh, script keywords, globals, and named functions.
+kind: reference
+status: active
+audience: both
+last_verified: 2026-04-24
+source_paths:
+  - OGData/Game.exe
+related:
+  - index.md
+  - subsystem-peep.md
+  - subsystem-parkmap.md
+  - subsystem-ride.md
+---
+
+# Flying Rides System
+
+## Overview
+
+Flying rides (sky islands with attached vehicles) are a self-contained sub-system initiated per
+level via `FlyingRides_LevelInit`. The system has **two distinct object types**:
+
+1. **Island simulation struct** (0x122c bytes) — runtime peep-movement data; allocated by
+   `IslandSim_Create` and stored as a pointer in a 99-slot array at `DAT_00b8ec28`. Contains
+   a header (navigation/state) and 20 peep sub-slots (0xe4 bytes each, stride from island+0x60),
+   each holding target/current/velocity position + heading + animation state for one peep-group slot.
+
+2. **Island visual entity** (0x74 bytes) — RSE-script-driven visual parameters; allocated via
+   `operator_new(0x74)` per `ISLAND` keyword and constructed by `Island_Construct`. Holds sky
+   color, lightning/rain effect handles, and ride-mesh position.
+
+**Flying mesh** objects (0x5c bytes) represent the ride vehicles and are registered in a global
+mesh manager at `DAT_00c07da0`.
+
+Configuration comes from a per-island script file parsed by `FlyingRide_ParseScript`, which
+dispatches on five keyword commands: `ISLAND`, `FLYINGMESH`, `LIGHTNING`, `RAINY`, and
+`SKYCOLOUR`.
+
+---
+
+## Globals
+
+| Global | Role |
+|--------|------|
+| `DAT_00b8ec18` | Active island simulation slot count |
+| `DAT_00b8ec24` | Array header DWORD (index 0; unused slot) |
+| `DAT_00b8ec28` | Island sim struct pointer array base (indices 1–99; each → 0x122c-byte simulation struct) |
+| `DAT_00b8ebf4` | Sine table (lazy-init; 0x4000 bytes = 4096 int entries; also shared with kart system) |
+| `DAT_00b8ec04/0c/14/20` | Per-frame velocity X/Z, heading, velocity Z output globals from `FlyingRide_PeepGroupInterp` |
+| `DAT_00b8ebec/ebf0` | Per-frame interpolated heading Z/Y output globals |
+| `DAT_00c064ec` | Island instance registry (inner ptr at `+0x10`; position arrays at `+0x1c+i*4` / `+0x44+i*4`) |
+| `DAT_00c07a20` | Sky configuration object (`+0x28/0x2c/0x30` = sky params set by `FlyingRides_LevelInit`) |
+| `DAT_00c07da0` | Flying mesh manager (vtable dispatch at `+0x18` used to register meshes) |
+| `DAT_00c07a1c` | Flying rides system object (vtable dispatch at `+0x18` used to register island entities) |
+
+---
+
+## Island Simulation Struct (0x122c bytes)
+
+Allocated by `IslandSim_Create` (`006b1f40`) via `FUN_007cbb70(0x122c)`. Stored as a pointer in
+`DAT_00b8ec28` (index 1…99). This struct drives all peep-group movement on the island.
+
+### Header (island+0x00 to +0x5f)
+
+| DWORD | Byte offset | Type | Role |
+|-------|-------------|------|------|
+| `[0x00]` | +0x00 | DWORD | Active flag (1 = slot in use) |
+| `[0x01]` | +0x04 | DWORD | Flag (1) |
+| `[0x04]` | +0x10 | DWORD | Walk speed (300 milli-units/tick) |
+| `[0x05]` | +0x14 | DWORD | Initial destination X |
+| `[0x06]` | +0x18 | DWORD | Initial destination Z |
+| `[0x07]` | +0x1c | DWORD | Initial destination Y |
+| `[0x08]` | +0x20 | DWORD | Bounding radius (0x400 = 1024) |
+| `[0x09]` | +0x24 | DWORD | Bounding radius 2 (0x400) |
+| `[0x0a]` | +0x28 | DWORD | Walk speed 2 (300) |
+| `[0x0b]` | +0x2c | DWORD | Flag (1) |
+| `[0x0c]` | +0x30 | DWORD | Max speed (5000 if type=0, else 0x9c4) |
+| `[0x0d]` | +0x34 | DWORD | Flag (1) |
+| `[0x0e]` | +0x38 | DWORD | Flag (1) |
+| `[0x10]` | +0x40 | DWORD | Initial heading angle (0x400 − param6) |
+| `[0x13]` | +0x4c | DWORD | Type/group flag (0 → 5000 max speed) |
+| `[0x14]` | +0x50 | DWORD | Step timer (5) |
+| `[0x15]` | +0x54 | DWORD | Init param |
+| `[0x16]` | +0x58 | USHORT | Entity slot index (used in entity table lookup) |
+
+### Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x60)
+
+Each sub-slot holds position interpolation state and sprite/sound handles for one peep-group slot.
+The "anchor" (used as `piVar8` in `FlyingRide_PeepGroupInterp`) is at sub-slot+0xc4.
+
+| Sub-slot offset | Byte in island (slot 0) | Type | Role |
+|----------------|------------------------|------|------|
+| +0x00 | +0x60 | DWORD | Target world X (lerp destination) |
+| +0x04 | +0x64 | DWORD | Target world Z |
+| +0x08 | +0x68 | DWORD | Target world Y |
+| +0x0c | +0x6c | DWORD | Target heading angle (0–0xfff) |
+| +0x10 | +0x70 | DWORD | Target heading Z |
+| +0x14 | +0x74 | DWORD | Target heading Y |
+| +0x18 | +0x78 | DWORD | From world X (lerp start; previous frame) |
+| +0x1c | +0x7c | DWORD | From world Z |
+| +0x20 | +0x80 | DWORD | From world Y |
+| +0x24 | +0x84 | DWORD | From heading angle |
+| +0x28 | +0x88 | DWORD | From heading Z |
+| +0x2c | +0x8c | DWORD | From heading Y |
+| +0x30 | +0x90 | DWORD | Velocity X (computed by interp system) |
+| +0x34 | +0x94 | DWORD | Velocity Z |
+| +0x38 | +0x98 | DWORD | Velocity Y |
+| +0x3c | +0x9c | DWORD | Interpolated heading Y (written this frame) |
+| +0x40 | +0xa0 | DWORD | Interpolated heading Z |
+| +0x44 | +0xa4 | DWORD | Interpolated heading X |
+| +0x7c | +0xdc | DWORD | Active flag (non-zero = slot occupied) |
+| +0x88 | +0xe8 | DWORD | Animation frame count |
+| +0xbc | +0x11c | DWORD | Asset table slot index (sprite; via `DAT_00a327a4`) |
+| +0xc0 | +0x120 | DWORD | Sound asset handle |
+| +0xc4 | +0x124 | DWORD | Transition flag (0 = lerp, 1 = snap to target) |
+| +0xd4 | +0x134 | DWORD | Current animation frame offset |
+| +0xd8 | +0x138 | DWORD | Total animation frames |
+
+Sub-slot 1 starts at island+0x60+0xe4=island+0x144; sub-slot 19 ends at island+0x122c.
+
+---
+
+## Island Visual Entity Struct (0x74 bytes)
+
+Allocated via `operator_new(0x74)` for each `ISLAND` keyword encounter; constructed by
+`Island_Construct` (`007a3e10`). The **parent context** passed to `FlyingRide_ParseScript` holds a
+pointer to the visual entity at context+0x10.
+
+| DWORD index | Byte offset | Type | Role |
+|-------------|-------------|------|------|
+| `[0x00]` | +0x00 | vtable* | vtable `&PTR_LAB_00940e3c` |
+| `[0x01]` | +0x04 | handle | entity handle (from `thunk_FUN_00797be0`; 0x34-byte entity descriptor) |
+| `[0x02]` | +0x08 | DWORD | ? |
+| `[0x03]` | +0x0c | DWORD* | engine object ptr |
+| `[0x04]` | +0x10 | DWORD | init flag (0 = not yet post-inited; set to 1 by `Island_PostInitCheck`) |
+| `[0x05]` | +0x14 | float | speed/scale factor (`param_6 × DAT_00940e00 × DAT_0093fe1c`) |
+| `[0x06]` | +0x18 | handle | render/sprite handle (from `thunk_FUN_006572e0`) |
+| `[0x07]` | +0x1c | DWORD | 0 |
+| `[0x08]` | +0x20 | DWORD | 0 |
+| `[0x09]` | +0x24 | DWORD | island ID / type param |
+| `[0x0a]` | +0x28 | DWORD* | virtual method called (from vtable `+0x14`) |
+| `[0x0b]` | +0x2c | DWORD | ? |
+| `[0x0c]` | +0x30 | DWORD | arg to sprite handle lookup via `thunk_FUN_006572e0` |
+| `[0x0d]` | +0x34 | DWORD | ? |
+| `[0x0e]` | +0x38 | DWORD | ? |
+| `[0x0f]` | +0x3c | DWORD | position param A (X; stored from island registry `+0x1c+i*4`) |
+| `[0x10]` | +0x40 | float | position param B (Y) |
+| `[0x11]` | +0x44 | DWORD | position param C (Z; stored from island registry `+0x44+i*4`) |
+| `[0x12]` | +0x48 | DWORD* | vtable method called at `+0x14` |
+| `[0x13]` | +0x4c | DWORD | ? |
+| `[0x14]` | +0x50 | DWORD | ? |
+| `[0x15]` | +0x54 | DWORD | ? |
+| `[0x16]` | +0x58 | DWORD | ? |
+| `[0x17]` | +0x5c | DWORD | lightning effect handle (init: 0; set by `LIGHTNING` keyword) |
+| `[0x18]` | +0x60 | DWORD | rain effect handle (init: 0; set by `RAINY` keyword) |
+| `[0x19]` | +0x64 | DWORD | sky color R (init: `(rand() & 0xff) << 16`; overwritten by `SKYCOLOUR`) |
+| `[0x1a]` | +0x68 | DWORD | sky color G |
+| `[0x1b]` | +0x6c | DWORD | sky color B |
+| `[0x1c]` | +0x70 | DWORD | ride handle param |
+
+Sky colors are stored as 16.16 fixed-point: `value = channel_byte << 16`.
+
+---
+
+## Flying Mesh Object (0x5c bytes)
+
+Allocated via `operator_new(0x5c)` for each `FLYINGMESH` keyword; constructed by
+`FlyingMesh_Construct` (`007999a0`). Registered in `DAT_00c07da0` (mesh manager) on construction.
+
+| DWORD index | Byte offset | Type | Role |
+|-------------|-------------|------|------|
+| `[0x00]` | +0x00 | vtable* | vtable `&PTR_LAB_00940d08` |
+| `[0x01]` | +0x04 | DWORD | 0 |
+| `[0x02]` | +0x08 | INT | speed level: `clamp((DAT_00a03aec × param_2) / 100, 1, param_2)` |
+| `[0x03]` | +0x0c | DWORD | 0 |
+| `[0x04]` | +0x10 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
+| `[0x09]` | +0x24 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
+| `[0x0e]` | +0x38 | float | position X (from parent island entity `+0x3c`) |
+| `[0x0f]` | +0x3c | float | position Y (from island `+0x40 + DAT_00940ee8`) |
+| `[0x10]` | +0x40 | float | position Z (from island `+0x44`) |
+| `[0x11]` | +0x44 | DWORD | direction/velocity X |
+| `[0x12]` | +0x48 | DWORD | direction/velocity Y |
+| `[0x13]` | +0x4c | DWORD | direction/velocity Z |
+| `[0x14]` | +0x50 | DWORD | param_5 |
+| `[0x15]` | +0x54 | DWORD | param_6 |
+| `[0x16]` | +0x58 | DWORD* | ptr to 0x10-byte animation sub-object (vtable `&PTR_LAB_00940d04`) |
+
+---
+
+## Script Keyword Summary
+
+`FlyingRide_ParseScript` reads a script file line by line; lines starting with a recognised
+keyword trigger the corresponding handler.
+
+| Keyword | Arguments | Action |
+|---------|-----------|--------|
+| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; look up position from `DAT_00c064ec` registry by `id` |
+| `FLYINGMESH(…)` | `"name", "anim", speed, posX, posY, posZ, velX, velY, velZ, float` | Allocate flying mesh; derive position from island entity `+0x3c/0x40/0x44` |
+| `LIGHTNING(int)` | integer handle | Write to `island_entity[0x17]` (+0x5c) |
+| `RAINY(int)` | integer handle | Write to `island_entity[0x18]` (+0x60) |
+| `SKYCOLOUR(R, G, B)` | three integer channels | Write 16.16 values to `island_entity[0x19/0x1a/0x1b]` (+0x64/+0x68/+0x6c) |
+
+---
+
+## Named Functions
+
+| Address | Name | Confidence | Role |
+|---------|------|------------|------|
+| `007a8700` | `FlyingRide_ParseScript` | confirmed | Parse island script file; dispatch on ISLAND/FLYINGMESH/LIGHTNING/RAINY/SKYCOLOUR |
+| `007a73c0` | `FlyingRides_LevelInit` | confirmed | Sky/cloud setup; register `FlyingRide_ParseScript` as engine load callback |
+| `007a78e0` | `FUN_007a78e0` | likely | Walk island list; call `FlyingRide_ParseScript` per entry |
+| `007a3e10` | `Island_Construct` | confirmed | Island visual entity constructor (`__thiscall`; 0x74-byte object) |
+| `007999a0` | `FlyingMesh_Construct` | confirmed | Flying mesh constructor (`__thiscall`; 0x5c-byte object) |
+| `007a40a0` | `Island_PostInitCheck` | confirmed | If `island+0x10 == 0`: call `thunk_FUN_00797040`, set `island+0x10 = 1` |
+| `006b1f40` | `IslandSim_Create` | confirmed | Allocate 0x122c-byte island simulation struct; init header + 20 sub-slot active flags; store in DAT_00b8ec28 |
+| `006b50f0` | `FlyingRide_PeepGroupInterp` | confirmed | Per-frame lerp for all island peep sub-slots; writes interpolated pos/heading to sprite via DAT_00a327a4 |
+| `006b58f0` | `IslandSim_FreeAll` | confirmed | Free all island simulation structs; advance sprite animation per sub-slot; zero pointer array |
+| `006b6b60` | `IslandSim_UpdateAssets` | confirmed | Walk all island sub-slots; refresh asset table slot index at sub+0xbc via entity table lookup |
+| `006b4df0` | `IslandSim_GetDistanceCost` | likely | Path cost to/near island: out-of-bounds → 100000; near island → 30000; else terrain height × 300 |
+| `004082f1` | `FlyingRides_LoadSave` (write) | confirmed | Write "FLY_" magic + island data + per-slot 0x122c-byte save blocks |
+| `0040cb35` | `FlyingRides_LoadSave` (read) | confirmed | Read same layout; lazy-init sine table + slot array; restore island simulation structs |
+
+---
+
+## Save/Load Notes
+
+- Save magic: `0x5f594c46` ("FLY_"). Count from `DAT_00b8ec18`.
+- Load path lazy-inits `DAT_00b8ebf4` (0x4000-byte sine table) and zeros the 99-slot pointer
+  array at `DAT_00b8ec28` before reading saved island data.
+- Each island save block is 0x122c bytes — matching the in-memory simulation struct exactly.
+- In-memory simulation struct = 0x122c bytes; island visual entity = 0x74 bytes; flying mesh = 0x5c bytes.
+- Island visual entity position `[0x0f/0x10/0x11]` comes from `DAT_00c064ec` registry arrays,
+  not from the save file.

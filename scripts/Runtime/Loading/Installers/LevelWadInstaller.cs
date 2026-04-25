@@ -38,6 +38,7 @@ internal sealed class LevelWadInstaller
 		request.Parent.AddChild( itemNode );
 
 		ApplySamPosition( objectInfo, itemNode, request.Label, wadName );
+		SnapNodeToTerrainHeight( itemNode );
 		ApplyModelSceneRotation( fs, wadVfsPath, objectInfo, itemNode, request.Label, wadName );
 
 		bool hasRse = fs.FileExists( _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.RSE" ) );
@@ -159,6 +160,15 @@ internal sealed class LevelWadInstaller
 		node.Position = new Godot.Vector3( worldX, 0, worldZ );
 		GD.Print( $"[LevelLoader] {label}/{wadName}: tile ({tileX},{tileY}) → world ({worldX:F0},{worldZ:F0})"
 			+ ( hasOverride ? " [override]" : " [mapoffset]" ) );
+	}
+
+	private void SnapNodeToTerrainHeight( Node3D node )
+	{
+		var position = node.Position;
+		if ( !_host.TryGetTerrainHeightAtWorldXZ( position.X, position.Z, out float terrainY ) )
+			return;
+
+		node.Position = new Godot.Vector3( position.X, terrainY, position.Z );
 	}
 
 	private static bool TryResolveWorldSpaceSceneRotation(

@@ -4,7 +4,7 @@ summary: Master function registry for Game.exe reverse engineering. Address, rec
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-21
+last_verified: 2026-04-25
 source_paths:
   - OGData/Game.exe
 related:
@@ -73,8 +73,8 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
 | `006a1e10` | `GameLoop_Tick` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
-| `00755c70` | `Sound_Create` | suspected | todo |
-| `00756e10` | `Sound_Update` | suspected | todo |
+| `00755c70` | `OnlineManager_Reset` (**not sound** — resets online manager sub-objects; strings: "ONLINE_NEWS__Releasing", "ONLINE_FTPDOWNLOAD__Reseting"; allocates `News`, `Upload`, FTP download handler) | confirmed | — |
+| `00756e10` | `OnlineManager_UploadTick` (**not sound** — per-frame upload/download state machine; handles `Upload::GetCurrentMessage`, FTP download completion callbacks) | confirmed | — |
 
 ---
 
@@ -110,7 +110,12 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 |---------|------|------------|-----|
 | `004b63d0` | `Config_Init` | suspected | todo |
 | `007ccce0` | `Config_ResolvePath` | confirmed | [entry-winmain.md](entry-winmain.md) |
-| `0045b310` | `Config_Load` | suspected | todo |
+| `0045b310` | `Config_LoadGraphicsBlock` (defaults + file open + `Options_LoadGraphicsSettings`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0045b1d0` | `Config_SaveGraphicsBlock` (file open + `Options_LoadGraphicsSettings` in save mode) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00459520` | `Config_InitDefaults` (seed graphics/gameplay defaults, copy baseline block, honor safemode) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `004596e0` | `Config_ClassifyPendingChanges` (compare current vs baseline, raise apply/restart severity) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `004597c0` | `Config_ApplyGraphicsSettings` (evaluate pending changes, rebind renderer/device paths, persist graphics block) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00459d80` | `Config_ProbeGraphicsDeviceChange` (probe selected device/mode and upgrade apply severity) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `007cce10` | `Config_Apply` | suspected | todo |
 | `007cdad0` | `Engine_PostBind` | suspected | todo |
 | `007cdb10` | `Engine_PostBind2` | suspected | todo |
@@ -155,6 +160,9 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `006a3150` | `Game_InitGameMode` | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `00409f43` | `Screen_GameUpdate` (thunk → `Game_InitGameMode`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a4fd0` | `GameLoop_Update` (slot 0: fixed 31ms steps, camera, render, screenshot) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `004df810` | `GameLoop_UpdateDeltaTime` (compute frame delta: `(cur−prev_tick) × scale → DAT_00a485f0; also writes DAT_00a485e8`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006f2a00` | `ATM_FocusTick` (per-frame ATM input focus: GetFocus vs window handle; incr DAT_00be1880; vtable call if focused) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006b0d50` | `Music_SelectFromRide` (iter ride list; call thunk_FUN_006534c0 with ride theme or default DAT_00a02888) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a43a0` | `Screen_ParkRelease` (slot 1, park release modes 0-3) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a47b0` | `Screen_GameLoad` (slot 2, loading/transition) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a4cd0` | `Screen_Quit` (slot 3, full teardown + quit flag) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
@@ -178,10 +186,13 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `0042a360` | `GameMode_Set` (walks linked list, selects mode at index, vtable call) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `0050bf40` | `Renderer_EnsureExists` (lazy-inits DAT_00c0449c if null) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `0044e550` | `Screen_Construct` | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
-| `0044f2b0` | `Screen9_Ctor` (vtable `0093a7b8`, normal game) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
-| `0044e690` | `Screen4_Ctor` (vtable `0093a730`, dialog mode) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0044f2b0` | `Screen9_Ctor` (allocates/initializes 0x40-byte gameplay screen object, helper at slot 0x0b, vtable `0093a7b8`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0044e690` | `Screen4_Ctor` (allocates/initializes 0x40-byte dialog screen object, helper at slot 0x0b, vtable `0093a730`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `00428d70` | `GameScreens_Register` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
-| `00428a30` | `GameScreens_RegisterDynamic` (creates dialog ScreenList objects, NOT dispatch entries) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00428a30` | `GameScreens_RegisterDynamic` (walks mode list, allocates 0x40-byte screen/dialog objects via `Screen4_Ctor`, wires them into dynamic registries) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00508d40` | `UI_PrimitivePreloadFromHere2000` (walks `data\\ui\\here2000.txt`, loads generic/slider/delete primitive assets, returns failure count) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0045a130` | `Options_LoadGameplaySettings` (serialize gameplay/UI settings: AdvisorOn, TutorialOn, TooltipsOn, ConfirmDeleteOn, RMBScrollOn, AnimateMenus, GameSpeed, zoom, FPS clip, MusicEnabled, volumes) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0045aa10` | `Options_LoadGraphicsSettings` (serialize graphics/audio settings: resolution, VideoCard, MovieVolume, SoundQuality) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a2f70` | `Screen_Stub0` (screen 0 — initial state, returns 0) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a2f90` | `Screen_Stub1` (screen 1 — stub) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a2fb0` | `Screen_Stub2` (screen 2 — stub, transition_flag=1) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
@@ -212,10 +223,19 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
 | `006598b0` | `SFX_AnimationTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |
-| `00696770` | `Peep_CollisionTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |
-| `006a6cf0` | `Ride_SimulationTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |
-| `006b25f0` | `PeepGroup_MovementTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |
+| `00696770` | `Peep_CollisionTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006a6cf0` | `Ride_SimulationTick` | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `006b25f0` | `PeepGroup_MovementTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |
 | `00649450` | `Scene_EntityTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |
+| `004e3a70` | `AnimScheduler_Tick` (every-2-tick: walks slot array at `DAT_00a48684`, advances timed animation/sequence objects, frees expired slots via state==4) | likely | — |
+| `004ddae0` | `Anim_InterpolateTrack` (per-track keyframe interpolation: lerps vertex XYZ between frames at `*(*(param5+0x28)+8)`, SOA output at `param4[0x18]` in 0x30-byte groups of 4; updates AABB at param4[0x1e–0x23]; track flags 0x8=sound, 0x200/0x400=texswap, 0x10000=bone/morph, 0x4000=additive blend) | confirmed | — |
+| `004e1fa0` | `Anim_InterpolateBones` (per-bone keyframe lerp; bone timestamps at puVar6[3]; data at puVar6[4] stride 8; SOA output at entity+0x3c+0x68, stride 0x20 per 4-bone group; param3=0 overwrite/1 additive) | confirmed | — |
+| `004db400` | `Anim_WriteTransform` (write 3 float-triple direction vectors into stride-4 SOA bone transform: dst[0..2]/[4..6]/[8..10]) | confirmed | — |
+| `004dae20` | `Anim_NormalizeTransform` (normalize 3 column vectors of stride-4 SOA bone transform to prescribed lengths) | confirmed | — |
+| `004dceb0` | `Math_Transform3x3_SOA` (3×3 col-major matrix × 3 stride-4 SOA vectors in-place; param1=float[9] matrix, param2=float[12] SOA block) | confirmed | — |
+| `00715cf0` | `Music_SyncSceneryAnim` (sync scenery anims to music cue: 0x31–0x38 ride-type via tables DAT_009dd1e4/009dd2a4; 0/2=stop 0x13/14; 3–7/9/10/0xb/0xd/0x18=play 0x13/14; 0xe=play 0x15; -1=walk DAT_00bef1d0 table) | confirmed | — |
+| `004653a0` | `Entity_AnimStop` (clear bit 0x10 on anim section: looks up section in DAT_00a13ab4[param2×0xb0] entity's WAD model; param1=section ID, param2=entity index) | confirmed | — |
+| `00465440` | `Entity_AnimPlay` (set bit 0x10 on anim section: same lookup as Entity_AnimStop; param1=section ID, param2=entity index) | confirmed | — |
 
 ---
 
@@ -224,10 +244,104 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
 | `00716ed0` | `Music_Update` (per-frame ambient music; playlist, random track, timed cue via thunk_FUN_00652860) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
-| `00488230` | `Camera_PathFollow` (camera tracking along ride/path splines; sine table DAT_00a4390c) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00716e30` | `Music_AnimSyncTick` (checks animation entity at DAT_00bef07c via Entity_AnimSlotQuery; on slot state=0xc calls Music_TrackAdvance + clears DAT_00bef094/98; always calls thunk_FUN_007baac0 QSOUND update) | confirmed | — |
+| `00715ed0` | `Music_TrackAdvance` (QSOUND dispatch on DAT_00bef068 mode flags 0x3e0000: 0x20000=stop, 0x40000=fade-in, 0x80000=hard-cut, 0x100000=fade-out, 0x200000=silence; clears/sets 0x10 on ride material; walks DAT_00bef0a8 material table) | confirmed | — |
+| `0050aa30` | `UI_CursorUpdate` (drain keyboard/mouse events, dispatch UI, render software cursor) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0064e380` | `Ride_PosInterp` (per-frame ride visual position interpolation between physics ticks; type-3 entity handler at `entity+0x30`) | likely | — |
+| `006b50f0` | `FlyingRide_PeepGroupInterp` (per-frame flying-ride peep group lerp; frac=(cur−last_2tick)×scale) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `0064e270` | `Entity_PosInterp` (per-frame peep/staff visual interpolation; dispatch by entity type: 1/4–8/0x12/0x14 → peep interp, 3 → ride-rider interp) | likely | — |
+| `004df880` | `Entity_AnimIsComplete` (poll per-entity animation slots at `entity+0x10`; returns true when all slot states==0xc) | confirmed | — |
+| `004e09a0` | `Entity_AnimSlotQuery` (read animation slot record at `entity+0x10 + slot×0x38`; returns state flags, writes slot[1]/slot[2] to out-ptrs) | confirmed | — |
+| `005082d0` | `UI_LoadPrimitiveBundle` (loads generic UI primitive asset set: `!frame`, `!window`, `!tooltip`, lists, optionbox, etc.; builds 0x88-byte runtime object) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00508a70` | `UI_LoadToolbarDeletePrimitives` (loads/registers delete / bomb-delete toolbar primitive set plus small-shadow widget path) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00508860` | `UI_CreateSliderWidget` (loads `!slider`, builds 0x88-byte slider runtime object) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00503090` | `UI_CreateCButtonWidget` (allocates 0x1a8 widget, resolves `!cbut`, applies themed button visual, stores callback at `+0x90`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00501e70` | `UI_CreateLoLightPanel` (allocates 0x1bc widget, sets text/content fields, resolves `lolight` primitive) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00518ed0` | `UI_CreateRandomLoLightRoot` (allocates base 0x144 widget, attaches `lolight`, stores owner/context slot) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0053ee30` | `UI_ShowLocalizedModalDialog` (destroy previous modal, size/center content, create 0x1a8 dialog skin, present localized popup content) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0050afc0` | `UI_ShowPromptDialogA` (localized modal prompt wrapper using string IDs `0x399/0x39a`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0050b330` | `UI_ShowPromptDialogB` (localized modal prompt wrapper using string ID `0x39b`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0050b520` | `UI_CreateCenteredDialogShell` (measure content block, center dialog, apply themed shell/title resources) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00550bd0` | `UI_ToggleOverlayWidget` (toggle transient overlay widget `DAT_00a60118`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00550cc0` | `UI_IsOverlayWidgetVisible` (returns `DAT_00a6015c`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055e4d0` | `Options_TabsHandleSelection` (switch active tab content root for IDs `0x17363/64/65`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055e890` | `Options_PageAUpdateDiscreteControls` (update page-A slider/discrete labels for IDs `0x1733b/3f`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055ea10` | `Options_PageBUpdateSliders` (update four percentage-style sliders for IDs `0x17328..2b`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055ed00` | `OptionsDialog_HandleEvent` (top-level options dialog callback; control `0x17367` applies graphics settings) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055ef70` | `Options_PageAHandleEvent` (page-A event handler for radio/slider-backed display controls) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055f0e0` | `Options_PageCHandleEvent` (gameplay-page event handler; checkbox/radio controls plus bounded `10..400` slider) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055f2c0` | `Options_PageABuild` (build page-A controls around IDs `0x1732d..1742`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0055fdd0` | `Options_PageBBuild` (build page-B audio/volume-style controls around IDs `0x1731c..2b`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00560720` | `Options_PageCBuild` (build gameplay-page controls around IDs `0x17344..61`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `005615b0` | `OptionsDialog_Build` (create tab host, build three option pages, wire tab buttons `0x17363/64/65`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `004f7f60` | `UI_RunBootstrapCluster` (thin wrapper: `0050a210` + reset of `DAT_00a595f8/5fc/600`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `004f8d80` | `UI_ShowPromptDialogA_Wrapper` (thin wrapper around `0050afc0`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `004f8db0` | `UI_ShowPromptDialogB_Wrapper` (thin wrapper around `0050b330`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0050f5a0` | `UI_ResetTransientGlobals` (zero `DAT_00a595f8/5fc/600`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00517400` | `UI_SetupTooltipWidget` (sizes/positions tooltip, resolves `!tooltip`, installs runtime callback state) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0084fbdf` | `UIInput_Init` (create 0x144-byte root UI element, event queues, ShowCursor(0)) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0084be91` | `UIWidget_CreateChild` (generic widget factory / child-linker; creates typed widget objects 1..0xd and appends to parent child list) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00849c8d` | `UIWidget_BaseCtor` (constructs base 0x144 UI element; sets bounds, links, flags, and posts event `0x15`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0084b186` | `UIWidget_SetPrimaryVisual` (attach primitive visual at widget `+0x98`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `0084b2de` | `UIWidget_SetSecondaryVisual` (attach primitive visual at widget `+0x9c`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `00858808` | `UIWidget_SetLoLightVisual` (attach `lolight`-style visual object at widget `+0x16c`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006beae0` | `DisplayManager_EnsureInit` (allocates `DAT_00b8f6a4` 0x790-byte DirectDraw/display manager and calls DirectDraw init) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006bee10` | `DisplayManager_InitDirectDraw` (enumerates DirectDraw devices, creates primary/backbuffer/clipper surfaces, fullscreen/windowed setup) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006bfcc0` | `DisplayManager_ReleaseSurfaces` (releases DirectDraw interfaces/surfaces owned by `DAT_00b8f6a4`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006bec10` | `DisplayManager_Shutdown` (releases and frees `DAT_00b8f6a4`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006c9920` | `DisplayManager_PushError` (appends `(severity, code)` entries into display-manager error list at `+0x200`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+| `006adbd0` | `Ride_RenderSprites` (queue ride car sprites for render, per-frame) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `00488230` | `Camera_PathFollow` (per-frame X/Z tile-space constraint + ride-follow node advance; sine-table yaw rotation) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00488f80` | `Camera_ComputeAudioDelta` (audio timing delta for ride proximity) | likely | [subsystem-camera.md](subsystem-camera.md) |
+| `004890b0` | `Camera_FinalizeRideMount` (post-mount finalization: sound, entity links) | likely | [subsystem-camera.md](subsystem-camera.md) |
+| `004894f0` | `Camera_PathNode_ClearHighlight` (clears 0x1000000 on path segment nodes) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00489560` | `Camera_PathNode_SetHighlight` (sets 0x1000000 on segment, marks camera dirty) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `004732d0` | `PathNode_FindAtTile` (finds path node at tile col/row via entity slot list) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00473c20` | `Entity_SetDirtyFlag` (sets bit 0x1/0x1000 on entity flags word) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00473d60` | `Camera_TryMoveTo` (validates camera movement to tile; range + capacity check) | likely | [subsystem-camera.md](subsystem-camera.md) |
+| `004857d0` | `Camera_FindRideEntityForType` (finds ride entity matching scene object type) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00487c60` | `Camera_MoveToTile` (moves camera to new tile, unlinks/relinks path node) | likely | [subsystem-camera.md](subsystem-camera.md) |
+| `0048d2f0` | `Camera_CalcSoundDist` (weighted euclidean+angular sound distance camera↔ride) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `004da4b0` | `Math_Atan2_XZ` (fpatan of X/Z components) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `006748d0` | `Audio_AddTime` (DAT_00b1a2e4 += param; global audio time accumulator) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00485d00` | `CamMode1_RideFollow_Init` (initialises mode-1 Z-constrain targets/ranges/scale) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00486280` | `CamMode2_ConstrainX_Init` (initialises mode-2 X-constrain) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00486480` | `CamMode4_ConstrainXZ_Init` (initialises mode-4 XZ-constrain or heading-follow) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `00489940` | `Camera_SetConstrainMode` (dispatcher: flags&0x3f → mode Init fn, clears dirty bits) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `0048ab40` | `Camera_SetMode` (top-level mode setter: bitmask → mode word + SetConstrainMode) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `0048c0a0` | `Camera_RSE_ModeHandler` (RSE script camera event handler, resolves ride entity) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `0048c640` | `Camera_StartRideFollow` (begins ride-follow: DAT_00a256a8, flags 0x100, highlight chain) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
+| `004748c0` | `Camera_UpdateViewBounds` (recomputes camera tile view min/max bounds) | confirmed | [subsystem-camera.md](subsystem-camera.md) |
 | `00475900` | `Entity_AnimationRenderTick` (walk entity list DAT_00a14c28, advance UV anim, call thunk_FUN_00481b30 per entity) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `004a0a70` | `CoasterEditor_EntityUpdate` (param=2: coaster editor entity sync; else walks entity table DAT_00a327a4) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `00467930` | `Camera_Update` (camera input + movement, 4 arrow keys, yaw, bounds, ATM/coaster-editor modes) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
+
+---
+
+## Peep & Ride Simulation
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `00696770` | `Peep_CollisionTick` (31ms: O(n²) peep vs peep collision; path-follow; floor bounce) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006b25f0` | `PeepGroup_MovementTick` (every-2-tick: 9-state AI for 100 groups × 20 peeps) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006a6cf0` | `Ride_SimulationTick` (31ms: advance cars on spline, sound, slave-sync, effects) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `006adbd0` | `Ride_RenderSprites` (per-frame: queue car sprites from seat array) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `006adf70` | `Ride_UpdateTriggers` (per-frame: trigger/waypoint segment state machine; types 1/2/4, states 0–4) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `004c9ed0` | `Ride_SetWorldPosition` (tile col/row → world X/Z via terrain origin) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `006af510` | `Ride_DeactivateById` (find by ID, play departure sound, Ride_Remove; removes slaves) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `006ae8b0` | `Ride_Remove` (doubly-linked list removal; frees 9 heap ptrs + effect list + sound handles) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `006b0740` | `Ride_FindById` (walk DAT_00b8c5c8 list, match [0x02]==id) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `00697170` | `FUN_00697170` (peep path-follow state machine, anim frame advance) | likely | [subsystem-peep.md](subsystem-peep.md) |
+| `00699c60` | `FUN_00699c60` (peep floor/wall collision + velocity reflection) | likely | [subsystem-peep.md](subsystem-peep.md) |
+| `00693270` | `FUN_00693270` (peep AI init: sine table + GlobalAlloc collision buffers) | likely | [subsystem-peep.md](subsystem-peep.md) |
+| `0061ace0` | `MapEffect_EntryInit` (Section C init: zero 5-short MapEffect entry) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061ad00` | `MapEffect_Compare` (compare two MapEffect entries) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061ad30` | `MapEffect_SaveLoad` (serialise/deserialise one MapEffect entry) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `004cac10` | `RideSign_Render` (GDI text → sign1.tga/sign2.tga texture slots; GetDC + thunk_FUN_007b9b00; .sgn cache lookup; sets 0x8000 on material flags) | confirmed | [subsystem-sign.md](subsystem-sign.md) |
+| `004cb5c0` | `RideSign_BuildFontPath` (build `<exedir>Data\Fonts` path; separator-aware) | confirmed | [subsystem-sign.md](subsystem-sign.md) |
+| `004cb640` | `RideSign_LoadBySlot` (load sign for ride at index in DAT_00a327a4; guards on DAT_00a101e0) | confirmed | [subsystem-sign.md](subsystem-sign.md) |
+| `004cb760` | `RideSign_LoadBySlotNamed` (like RideSign_LoadBySlot but accepts explicit name line 1/2 params) | confirmed | [subsystem-sign.md](subsystem-sign.md) |
+| `004cb870` | `RideSign_LoadAll` (walk entity list at ParkMap+0x1eab88; load sign for each ride entity missing 0x8000000) | confirmed | [subsystem-sign.md](subsystem-sign.md) |
 
 ---
 
@@ -236,16 +350,51 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
 | `00428440` | `ParkMap_Create` (alloc 0x1EAB90, init, PostInit → DAT_00aa1484) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00632270` | `SecurityGuard_Init` (**Security Guard** system, block 0: 7 event queues ch 0xc/0xe/0x2a/0x2b/0x21/0x23/0x24; dispatches guards to prankster peeps; incident counters at +0x104; 7 guard dispatch slots at +0x15c) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `006323c0` | `SecurityGuard_EventDispatch` (0xc=UpdateLevel; 0xe=find guard+sic on pranker ("Siccing a guard on this pranker"); 0x21=AssignToZone if staff type 4/5/6/7/8/0x14; 0x23/0x24=Recall; 0x2a=AssignToZone; 0x2b=increment incident counter +0x104+idx×4) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `006343c0` | `SecurityGuard_FindAvailable` (walk 7 guard slots; return first available guard entity) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005d3960` | `SecurityGuard_DispatchToPerp` (set guard destination to prankster peep coords) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00634730` | `SecurityGuard_AssignToZone` (assign guard patrol zone for entity slot) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00634d20` | `SecurityGuard_Recall` (recall guard to idle; clear assignment) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00632c20` | `SecurityGuard_UpdateLevel` (update guard security level; called on event 0xc) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005da920` | `SAMBlock1b_Init` (SecurityGuard sub-block: registers event queue ch.7; zeros +0x14; object 0x18 bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00717650` | `MusicSystem_Init` (block 2: 8-track music slots stride 0x18; zeros +0xe0/0xe8/0x100) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00635180` | `RideTypeTable_Init` (block 3: 900-byte ride-type objects at DAT_00a09728; indices 0x18/0x19/0x1b) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005ac390` | `PlacedEntities_Init` (block 4: 0x400+4+22 entity slots; −1M.0f unplaced sentinel; config +0x24–+0x34) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005ac9b0` | `PlacedEntity_EntryInit` (per-entry: −1M.0f X/Z sentinels, 7 sub-slots {0,−999,0}) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005bab50` | `PlacedEntity_SpecialInit` (4 special slots: ushort=0, DWORD=-1, DWORD=3, byte=0) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005bbcb0` | `PlacedEntity_TableInit` (22 table entries: byte=0, DWORD=-1 sentinel, DWORD=50 cap) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061bb30` | `Research_Init` (**Research** system, block 5: 2×20-WORD sub-arrays at +0x24/+0x4c; 7-slot research-category pool at +0x2480; manages scientists/researchers, research rooms, ride/shop unlock) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `006399b0` | `SAMBlock6b_Init` (Research sub-block: calls thunk_FUN_00637100(1,0x17); sets +0x14=3 (initial state); object 0x18 bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00641420` | `RidePhysics_Init` (block 7: 0x80-byte config; 90.0f=max_angle, 0.5f=scale; event queue ch.c) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005bfb70` | `AdmissionFee_Init` (block 8: entrance fee tiers; log "Admission fee set to %d"; 3 event queues) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0063a060` | `EventSystem_Init` (block 9: 13-channel event dispatch hub) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005c7400` | `SAMBlock10_Init` (**Challenges** system: 10 challenge slots × 0x90 bytes at +0x18; 4 event queues ch 0x20/0xb/0x11/0x7; calls `Challenges_LoadFromSAM` to populate from `data/challenges.sam`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005c7630` | `Challenges_LoadFromSAM` (loads `data/challenges.sam`; slots keyed by `DAT_00a02914`; copies 0x90 bytes per slot; guard string `"Loading challenges.sam went horribly wrong! Shout at Bjarne!"`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005c75c0` | `Challenges_ValidatePrerequisites` (walk 10 slots; clear any slot whose prereq ID has no matching peer) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005d0090` | `ShowcaseAnim_Init` (**Park Showcase Animation** controller, block 11: ch 0x16; `DAT_00a9d230` = playing flag; 0x30 bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005d0400` | `ShowcaseAnim_Play` (play featured-ride animation for park opening; mode 1=slow/0.7× speed, mode 2=race/1.0×; `DAT_00a9d255`=race-mode flag; called from `Screen_ParkRelease` for game modes 0–3 with tile IDs 0xed6/0x706/0xaee/0x12be) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005d0770` | `ShowcaseAnim_IsPlaying` (returns `DAT_00a9d230 != 0`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005eedd0` | `SAMBlock12_Init` (**Park Entry/Gate** system: ch 0x15; 5 event queues ch 0x23–0x26/0x29; sets +0x1a=1; mode-gated `ParkEntrance_PostInit` at `005eef60`; 0x1c bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005eef60` | `ParkEntrance_PostInit` (mode-gated: sets up 5 entrance configs from table via `thunk_FUN_0074c580(0–4)`; creates World object `DAT_00bfc484` 0x4740B; allocates `DAT_00a09728` ride-type table; fires event 0x1e3) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061bbd0` | `SAMPostBlock_Init` (after blocks: ch 0x11/0x27/0x21; checks entity count type-8 via `PlacedEntities_CountByType(8)`; calls `ParkRating_BuildRideList` + `ParkRating_ScoreByCategory`; park attraction tracker) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061c9e0` | `ParkRating_BuildRideList` (iterates ride-type table; scores rides by excitement/intensity; computes 7-slot weighted percentage breakdown at `+0x2478`) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061cd80` | `ParkRating_ScoreByCategory` (for 6 categories: cap at 100; find best-rated ride per category; write result to 0x10-byte per-category slots at `+0x2484`) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00620930` | `SharesGame_Init` (after blocks: **"Shares Game Init"**; stock market for online mode) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00429ff0` | `ParkMap_Destroy` (sub-mode=2, walk entity list, free, reset subsystems) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `006474c0` | `ParkMap_Init` (ctor: 4 sections, accessor globals, footer zero) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00647680` | `ParkMap_PostInit` (accessor ptrs, "World_Struture" debug name) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `004a8a80` | `Tile_GetByCoord` (clamp col/row, compute tile ptr, call callbacks) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005d8520` | `Tile_Init` (zero 72B, ID=0x423F, type=1) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005c18b0` | `Tile_CoreSaveLoad` (save/load core tile fields: mDirection/+0xd, mFlags/+0xe, mMeshInstance/+0x04, mNeighbours/+0x0c, mOverlapCounter/+0x20, mParentID/+0x10, mTileData/+0x14 12B, mType/+0x08, mHoardingNeighbours/+0x22) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005d8580` | `Tile_LitterSaveLoad` (save/load litter/obstacle fields: mIsObstacle/+0x24, mWho/+0x28, mStatusFlags/+0x2a, mLitterScript×2/+0x2c+0x3c, mLitter/+0x30, mLitterCollector/+0x34, mTimeMarkedForLitterCollection/+0x38, mPylonIndex/+0x44) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005d6d40` | `TileGrid_SaveLoad` (iterate 0x4000 tile/path-node/MapEffect entries; status-byte-compressed skip for unchanged entries; logs "Saved %d map/track/RE cells as default") | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00638f60` | `PathNode_Init` (zero 40B, type=2) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00638fb0` | `PathNode_SaveLoad` (calls Tile_CoreSaveLoad for shared header; then mSegmentNumber/+0x24 2B) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005c1730` | `TileArray_SetupAccessors` (DAT_00a9b854/58/64) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005c1770` | `PathNodeArray_SetupAccessors` (DAT_00a9b85c/60/68) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `0061ace0` | `SecC_EntryInit` (zero 10B) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `00648070` | `ParkMap_LoadSAM` (opens Standard.sam, 13 subsystem blocks, footer status ushorts) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `0061ace0` | `MapEffect_EntryInit` (zero 10B / 5 shorts; Section C "mpEffect") | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00648360` | `ParkMap_LoadSAM` (opens Standard.sam; 13 blocks in order: SecurityGuard, SAMBlock1b, MusicSystem, RideTypeTable, PlacedEntities, Research, SAMBlock6b, RidePhysics, AdmissionFee, EventSystem, Challenges, ShowcaseAnim, ParkEntry; then SAMPostBlock + SharesGame; writes status ushorts to footer +0x1eab4c–+0x1eab74) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00607e90` | `GameTime_Init` (8-DWORD sub-obj, Jan 1 2000 default, balance=15000) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00630830` | `ParkMap_VtableInit` (multi-inheritance vtable + zero sentinel at +0x418) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `004284e0` | `ParkMap_LoadSave` (save-game load path in ParkMap_Create) | suspected | [subsystem-parkmap.md](subsystem-parkmap.md) |
@@ -270,6 +419,183 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `004a4dd0` | `Terrain_Load` (main: resolves base.md2, calls MD2_Load, caches scenario config + path-flags, computes normals, loads base.lnd) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `004d6f20` | `MD2_Load` (reads base.md2 blob, magic `0x1cd15d46`, patches self-relative pointers; terrain sub-obj at model+0x6c) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `004a52c0` | `Base_MapLoad` (opens `<level>\Terrain\Base.map` chunk "MAP "; writes per-tile byte flags — NOT heightmap) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005b2db0` | `PlacedEntities_CountByType` (walk entity slot list; count active slots of matching type byte; types 4/5/6/7/8/20 checked) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005c21e0` | `ChallengeEntry_Create` (24-param factory; packs challenge fields into 0x90-byte slot) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005cfde0` | `RideRating_CacheInit` (zero 0x549 DWORDs then call RideRating_BuildCache) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `005cfeb0` | `RideRating_BuildCache` (iterate all SAM ride objects; write compact record per ride into Section D: ride ID, excitement, intensity, nausea, has-track, sentinel −1s; 0x24-byte stride × 150 entries) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+
+---
+
+## Staff System
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `00631f30` | `Staff_GenerateOpeningPool` (spawn opening staff pool for 6 types; per-type count from SAM BeginningNumberOf* globals; calls `Staff_InitSlot` for each free slot; types 0–5: Mechanic, Handyman, Gardener, Guard, Entertainer, Researcher) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006302c0` | `Staff_InitSlot` (init one staff slot for type 0–5; sprite variant via `Staff_PickSpriteVariant`; random salary tier from grade table `DAT_00a02424`; salary capped at `DAT_00a02260`; sets slot[0]=type, [4]=variant, [7]=salary, [2]=cost; default prints "Trying to generate a non-existent staff type!!!") | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006902f0` | `Staff_PickSpriteVariant` (lookup sprite variant count from `DAT_009d7008[type*3]`; return `(random>>2) % count`) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `00609f70` | `Peep_SetRandomDest` (find valid adjacent tile; for staff type byte 4/5/6/7/8/0x14 uses patrol-zone check; else random adjacent; writes dest to param+0x28/+0x2a; "Peep can't SetRandomDest anywhere") | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `005d0f90` | `Staff_SetNavMode` (set staff navigation/animation mode; called by all per-type state setters) | likely | [subsystem-research.md](subsystem-research.md) |
+| `0060b3f0` | `Staff_SetMoving` (0=stop, 1=start movement for staff entity) | likely | [subsystem-research.md](subsystem-research.md) |
+| `005da150` | `Mechanic_SetState` (states 0x15=fix-ride approach, 0x16=pay-based work; param+0x5d4=pay value; else generic setter) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d5630` | `Handyman_SetState` (states 0xf/0x11/0x13=move+anim, 0x10/0x12/0x14=timer from ParkMap tick; else generic) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d3e70` | `Guard_SetState` (0=reset target slot; 0x1a/0x1e=set navigation dest; 0x1c/0x1d=stop; case 10=patrol-zone bounce) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d1d30` | `Entertainer_SetState` (state setter for entertainer AI) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d2dc0` | `Gardener_FindPlant` (find nearest entity with flag 0x10 at +0x43 dry-plant bit; salary-scaled search radius) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0062c610` | `Staff_IsInPatrolZone` (check tile against patrol rect at param+0x24c/0x250/0x254/0x258; returns 1 if inside) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0062c720` | `Staff_FindPatrolTile` (pick random reachable tile in patrol zone rect; up to 30 tries; "Could not find or reach a destination in patrol area") | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005b19c0` | `Staff_CountInRect` (count/find staff by action type byte in tile rect; param4=0 for count, ≠0 for first-match; reads entity chains via DAT_00aa18b0) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `006bc430` | `Obj_SetName` (copy string into obj+0xc inline buf; write back-ptr at obj+0x8c) | likely | — |
+
+---
+
+## Research System
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `0061bb30` | `Research_Init` (block 5 in ParkMap_LoadSAM; alloc struct; 2×20-WORD item arrays at +0x24/+0x4c; 7-slot category pool at +0x2480) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0061b620` | `Research_Tick` (per-tick 8-state machine: idle→active research→rest→advance progress; fires events 0xa8/0xa9; manages fatigue, salary, strike) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0062a1c0` | `Research_AdvanceProgress` (state 3: advance +0x230/+0x234/+0x238 with salary+tier bonuses; at 100.0 calls `Staff_DispatchWork`) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0062bba0` | `Research_UpdateFatigue` (shared for all staff: tiredness check; triggers strike; routes to rest area or research room) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `00629ef0` | `Research_TryRest` (state 2: navigate to rest area; join if capacity available; penalise progress on blocked path) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0062d810` | `Staff_DispatchWork` (dispatch to per-type work tick: byte +0x02 = 4/5/6/7/8/0x14 = Mechanic/Handyman/Entertainer/Guard/Researcher/Gardener) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005da3d0` | `Mechanic_FindWork` (find broken ride; "Mechanic: found a ride that needs..."; Advisor msg 0x43) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d52a0` | `Handyman_FindWork` (find dirty loo or burning bin; "Handyman found dirty loo: walkin...") | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d1a30` | `Entertainer_FindWork` (find attraction; "Too tired to entertain"; park mode branch) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d3c10` | `Guard_FindWork` (park mode flag check; state via `FUN_005d3e70`) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0061b820` | `Researcher_FindWork` (find research room; "Too tired to research"; decrement progress; state 0x19) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005d28c0` | `Gardener_FindWork` (find dry plant; "Gardener found dry plant: walkin..."; state 0x1f) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `0062ca10` | `Research_CheckCompletion` (state 0: check +0x23c vs ParkMap threshold; call `Staff_DispatchWork`) | likely | [subsystem-research.md](subsystem-research.md) |
+| `0062b3e0` | `Research_ProgressNoStaff` (update +0x230 and +0x238 from `(1 − salary/max)` factor when no staff) | likely | [subsystem-research.md](subsystem-research.md) |
+| `0062e0e0` | `Research_FindRoom` (walk entity list from ParkMap +0x1eab88; find first entity flag 0x200 research-room marker) | likely | [subsystem-research.md](subsystem-research.md) |
+
+---
+
+## Advisor System
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `0071b6b0` | `Advisor_LoadSAM` (loads `data/advisor/advisor.sam`; lazy init via `DAT_00c64dc7 & 1` singleton guard; vtable at `PTR_LAB_0093a590`) | confirmed | — |
+| `00719470` | `CAdvisor_ReceiveMessage` (dispatch: msg 5=wait, 8=action anim, 0xe=ride-unlock speech×8 game modes, 0x11=research-category advice×6, 0x13/0x17=other) | confirmed | — |
+| `0071a930` | `Advisor_BuildMessage` (build 0x16-byte message: entity ID, response ID, speech handle via `Advisor_LoadSAM` or explicit; sets queue slot fields) | confirmed | — |
+| `00718820` | `Advisor_QueueMessage` (8-slot priority queue at obj+0x1c stride 0x18; replaces lowest-priority slot when full; active flag at obj+0x10c) | confirmed | — |
+| `00465330` | `Advisor_InitialCall` (logs "Initial advisor call"; plays speech from `DAT_00a13ab4[param_2 * 0xb0]` response table) | confirmed | — |
+
+---
+
+## Kart Rides & Bumper Cars
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `0065cfa0` | `KartRides_LoadAssets` (load go-kart mesh assets from `rides/gokarts/`; pointer table at `009d60ac`) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `006931c0` | `Math_InitSineTable` (fills 0x180-entry sine table at `DAT_00b89a78`) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `006933a0` | `KartRides_Destroy` (full teardown; sets all state=4; frees all allocs; zeros all kart globals) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `00693550` | `KartRides_ClearAll` (clear all active tracks and peeps; reset collider pool) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `00693810` | `Kart_OpenRide` (open a track: find start node, set state 1 or 2 by type) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `00693a20` | `Kart_CloseRide` (close a track: merge segment lists; release peeps for non-racing types) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `006940b0` | `Kart_StartBumpRide` (transition state 1→2; kick peeps out of collider; start bump audio) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `006944b0` | `Kart_GetPeepCount` (return `track[0x17]`) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `006946b0` | `Kart_ResetRace` (end race: remove all peeps, compact animation list, free segment lists) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `006948d0` | `Kart_Remove` (full track removal: remove peeps, free all sub-lists, zero slot) | confirmed | [subsystem-kart.md](subsystem-kart.md) |
+| `00694be0` | `Kart_SetTrackPosition` (write position data to track; update count) | suspected | [subsystem-kart.md](subsystem-kart.md) |
+
+---
+
+## Roller Coasters
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `00477870` | `Coasters_LoadSave` (write) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004782e0` | `Coasters_LoadSave` (load) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004765e0` | `Coaster_SimTick` (per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events; called from `GameLoop_Update`) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004769e0` | `Coaster_AdvanceCarSegment` (advance active car to next segment; update segment ptrs; decrement active count) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004a0a70` | `CoasterEditor_EntityUpdate` (render-loop per-frame update, called with arg 2) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004cbd10` | `Coaster_BuildSpline` (builds spline from pylon/section data; result stored at `coaster[0x05]`) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |
+| `00477120` | `Coaster_InitCar` (init car/train from asset data) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |
+| `00476e10` | `Coaster_SetupTrack` (setup track geometry) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |
+| `00481b10` | `Coaster_Activate` (set flags 0x1001) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |
+| `0047d500` | `Coaster_PostLoad` (post-load fixup: rebuild geometry, update segment ptrs) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004733a0` | `Coaster_FindSegmentAtPos` (find segment at terrain-grid position; walk all coasters + segment lists) | likely | [subsystem-coaster.md](subsystem-coaster.md) |
+| `004761d0` | `Coaster_FindSegmentByTile` (find segment by tile position; return segment ptr) | likely | [subsystem-coaster.md](subsystem-coaster.md) |
+| `0047c330` | `Coaster_GetSplineByTag` (find coaster by tag at `[0x09]`; return spline handle) | likely | [subsystem-coaster.md](subsystem-coaster.md) |
+| `00476ae0` | `Coaster_FindByAssetID` (find coaster by asset ID at `[0x04]`; return coaster ptr) | likely | [subsystem-coaster.md](subsystem-coaster.md) |
+| `00476b10` | `Coaster_GetLeadCarFrame` (find coaster by asset ID; return lead car animation frame when flag `0x800` set) | likely | [subsystem-coaster.md](subsystem-coaster.md) |
+
+---
+
+## Flying Rides
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `007a8700` | `FlyingRide_ParseScript` (parse island script: ISLAND/FLYINGMESH/LIGHTNING/RAINY/SKYCOLOUR cmds) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `007a73c0` | `FlyingRides_LevelInit` (sky/cloud setup; registers `FlyingRide_ParseScript` as load callback; called once per level) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `007a78e0` | `FUN_007a78e0` (walk island list; call `FlyingRide_ParseScript` per entry) | likely | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `007a3e10` | `Island_Construct` (island entity ctor; 0x74-byte object; vtable `PTR_LAB_00940e3c`; sets entity handle, speed scale, sky colors, position params) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `007999a0` | `FlyingMesh_Construct` (flying mesh ctor; 0x5c-byte object; speed = `(DAT_00a03aec × speed) / 100`; registers in `DAT_00c07da0` mesh manager) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `007a40a0` | `Island_PostInitCheck` (if `island+0x10 == 0`: call `thunk_FUN_00797040`, set init flag = 1) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `004082f1` | `FlyingRides_LoadSave` (write: magic "FLY_"; island data, park bounds, per-entry 0x122c-byte save blocks) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `0040cb35` | `FlyingRides_LoadSave` (read: same layout; lazy-init sine table + 100-slot pointer array; restore island sim structs) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `006b1f40` | `IslandSim_Create` (alloc 0x122c-byte simulation struct; init header nav fields; zero 20 sub-slot active flags at stride 0xe4; store ptr in DAT_00b8ec28) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `006b50f0` | `FlyingRide_PeepGroupInterp` (per-frame lerp for island peep sub-slots; lerps pos/heading from from→target; writes to DAT_00b8ec14/ebf0/ebec; applies to sprite via DAT_00a327a4) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `006b58f0` | `IslandSim_FreeAll` (free all island simulation structs; advance sprite anim per sub-slot; zero DAT_00b8ec28 entries; free sine table) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `006b6b60` | `IslandSim_UpdateAssets` (walk all island sub-slots; refresh asset slot index at sub+0xbc via entity table + DAT_00ae0144 asset lookup) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `006b4df0` | `IslandSim_GetDistanceCost` (path cost: out-of-bounds → 100000; near active island → 30000; else terrain height × 300) | likely | [subsystem-flyingride.md](subsystem-flyingride.md) |
+
+---
+
+## Save / Load
+
+Two file formats: **TPWS** (per-park, BILZ-compressed, chunked) and **GMS** (global player profile, plain binary sections).
+
+### TPWS — Per-park save
+
+`SaveGame_Write` (`00441060`) writes chunks in order; `SaveGame_Load` (`0043fad0`) reads them. Chunks are delimited by 4-byte sync markers written **after** each subsystem's data (markers serve as end-of-chunk integrity points, not headers). The load side calls subsystems in the same fixed order and validates each marker.
+
+| Address | Name | Write marker | Confidence |
+|---------|------|-------------|------------|
+| `0043f370` | `SaveGame_ReadFile` (open TPWS, BILZ-decompress, call `SaveGame_Load`) | — | confirmed |
+| `0043ee20` | `SaveGame_WriteFile` (run `SaveGame_Write` into mem stream, BILZ-compress, write file) | — | confirmed |
+| `0043fad0` | `SaveGame_Load` (fixed-order dispatch, validates sync markers) | — | confirmed |
+| `00441060` | `SaveGame_Write` (fixed-order write, emits subsystem data + sync marker per chunk) | — | confirmed |
+| `007cff80` | `BILZ_Compress` | — | confirmed |
+| `007451e0` | `Park_LoadFromFile` (create World obj, call `GMS_ReadFile` then `SaveGame_ReadFile`) | — | confirmed |
+| `00745720` | `Park_SaveGame` (backup copy logic, then `SaveGame_WriteFile`) | — | confirmed |
+| `006a2ad0` | `Park_AutoSaveIfNew` (create initial save if file absent) | — | confirmed |
+| `0041c6d0` | `GActionRec_LoadSave` (global action record; written first, no preceding marker) | — | confirmed |
+| `0064a230` | `World_LoadSave` | `DLRW` (=WRLD) | confirmed |
+| `004e4300` | `ParkScriptVM_SaveState` (secondary park scripting VM; inner magic `TPCS`=`0x53435054`; 100 slots × 0x118 bytes; `[0x08]`=PC, `[0x14]`=opcode table, state 1/3/4) | `CSPS` | confirmed |
+| `006586b0` | `PAR_SaveStatus` (park status / placed-object scripts) | `TRAP` | confirmed |
+| `00437020` | `MessageCentre_LoadSave` | `SSEM` (=MESS) | confirmed |
+| `0041b850` | `Clock_LoadSave` | `KOLC` (=CLOK) | confirmed |
+| `0041be70` | `VanillaTime_LoadSave` | `TNAV` (=VANT) | confirmed |
+| `006a2160` | `GameSystem_LoadSave` | `SYSG` (=GSYS) | confirmed |
+| `004c4f80` | `RidePhysics_LoadSave` | `SYSR` (=RSYS) | confirmed |
+| `006912e0` | `KartRides_LoadSave` ("TrackRides") | `KART` | confirmed |
+| `006b6510` | `FlyingRides_LoadSave` | `RYLF` (=FLYR) | confirmed |
+| `006af820` | `RSSE_LoadSave` | `ESSR` (=RSSE) | confirmed |
+| `00469fa0` | `Camera_LoadSave` | `EMAK` (=KAME) | confirmed |
+| `00477870` | `Coasters_LoadSave` | `SAOC` (=COAS) | confirmed |
+| `00717370` | `Advisor_SaveState` (inner magic `ADV_`=`0x5f564441`; writes 0x17c bytes of advisor state from `DAT_00bef068`; "SVDA" marker is reversed `ADVS`) | `SVDA` | confirmed |
+| `00652d70` | `Sound_LoadSave` | `NUOS` (=NUOS) | confirmed |
+| `00423cc0` | `Cheat_LoadSave` | `STHC` (=CHTS) | confirmed |
+| `0071c340` | `AdvisorScoring_LoadSave` | `CSDA` (=ADSC) | confirmed |
+| `004f8630` | `UI_LoadSave` (last TPWS UI slot; currently a no-op stub) | — | confirmed |
+
+> Marker bytes are the literal 4-byte string written to file (e.g. `KART` = bytes `4B 41 52 54`). The "= NAME" column shows the human-readable name when the bytes are read as a 4-char ASCII tag.
+
+### GMS — Global player profile
+
+Flat binary; no BILZ compression. Sections appear in fixed order:
+
+| Address | Name | Confidence |
+|---------|------|------------|
+| `0074d110` | `GMS_ReadFile` (open GMS, read GameMode + body size, call `GMS_SerializeBody`) | confirmed |
+| `0074c8f0` | `GMS_WriteFile` (open GMS, write GameMode + 0x0C, call `GMS_SerializeBody`) | confirmed |
+| `0074d840` | `GMS_SerializeBody` (read/write: STAT sections, AMTA, MEHT, DTOT, RAHS, MAPS) | confirmed |
+| `0074f4b0` | `GMS_GetThemeInfo` (get or create per-theme 0xf8-byte slot by theme index) | confirmed |
+
+GMS section order: header fields → 8-byte name block × loop → `STAT`/`0x53544154` (15 × DWORD stats) → `AMTA`/`0x41544d41` (theme name count + per-theme strings + per-theme data) → `MEHT`/`0x5448454d` (admission fee data) → `DTOT`/`0x544f5444` (player/company share state; see `00620a30` / `00620e30` "Shares Game Save/Load") → `RAHS`/`0x53484152` (separate raw share-related structure; semantics still being mapped) → `MAPS`/`0x5350414d` (saved maps).
+
+> The magic DWORD stored in the file (e.g. `0x53544154`) equals the ASCII tag read as little-endian; the human readable reversed form is `TATS`, `AMTA`, `THEM`, etc.
 
 ---
 
@@ -285,7 +611,7 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `00497790` | `World_Teardown` | suspected | todo |
 | `00650c90` | `Renderer_Shutdown` | suspected | todo |
 | `00777120` | `Display_Shutdown` | suspected | todo |
-| `00448730` | `UI_Shutdown` | suspected | todo |
+| `00448730` | `UI_Shutdown` (destroys large UI manager pointer table / owned dialog objects) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 
 ---
 
@@ -341,6 +667,37 @@ Key renderer globals:
 
 ---
 
+## RSE VM — Ride Script Engine
+
+See `subsystem-rse.md` for full detail on the EVENT dispatch table and sound category globals.
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `006a73a0` | `RSE_VM_Step` (fetch-decode-dispatch; jump table at `DAT_006ab5f0`, 110 entries; all 106 opcode handlers confirmed) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a6cf0` | `Ride_SimulationTick` (walks `DAT_00b8c5c8` list, calls `RSE_VM_Step` per context) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a6c20` | `RSE_InitOpcodes` (one-shot checksum init, guard at `DAT_00b8c5b8`) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006ad3c0` | `RSE_EVENT_Dispatch` (eventType 1–10 → positioned sound; see table in subsystem-rse.md) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006acbd0` | `RSE_LookupNodePosition` (resolves 3D pos+dir from ride asset spline node) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a942d` | `RSE_op_TURBO` (TURBO 51: set context+0xb8 always-update byte) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a9464` | `RSE_op_TOUR` (TOUR 53: IslandSim flying-ride control, 16 sub-cmds) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a97f0` | `RSE_op_BUMP` (BUMP 54: kart/bumper-car control, 17 sub-cmds) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a9b1e` | `RSE_op_COAST` (COAST 55: coaster control, 8 sub-cmds incl bind via case 8) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a9e0a` | `RSE_op_LIMBO` (LIMBO 58: queue peep group for N seconds, context+0x24 slot array) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006aa555` | `RSE_op_BOUNCE` (BOUNCE 72: peep bounce/trampoline state, context+0x28 slot array) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006aa7b7` | `RSE_op_WALKON` (WALKON 76: 7-param peep-walk waypoint using RSE_LookupNodePosition×2) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a8f92` | `RSE_op_HUSH` (HUSH 42: push value into context FIFO buffer context+0x20) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a9009` | `RSE_op_HOP` (HOP 43: pop value from HUSH FIFO buffer) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006a82b4` | `RSE_op_GETANIM` (GETANIM 20: read animation state from entity; -1=idle) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006aec50` | `RSE_Script_Load` (loads .rse file, allocs 0xf4 context, links into ride list) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006afd90` | `Ride_LoadSave` (save/restore RSE state from savegame stream) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `00657550` | `Sound_CategoryInit` (loads cat_rides/ambient/ui/kids/staff/speech handles) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `006576c0` | `Sound_Update` (per-frame; loads secondary category handles) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `0065bd10` | `Sound_PlayPositional` (one-shot 3D sound; used by EVENT type 1) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `0065b6e0` | `Sound_PlayPositionalLoop` (looping directional 3D sound; used by EVENT type 2) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+| `00652860` | `Sound_PlayAtPos` (positioned sound from category bank; EVENT types 3–10) | confirmed | [subsystem-rse.md](subsystem-rse.md) |
+
+---
+
 ## Sound Asset Loading (`008a****` cluster)
 
 Engine: QSOUND / QMIXER.DLL (dynamically loaded). See `subsystem-sound.md` for full detail.
@@ -392,6 +749,7 @@ Engine: QSOUND / QMIXER.DLL (dynamically loaded). See `subsystem-sound.md` for f
 | `00b8ec18` | int | Math_InitSineTable done flag |
 | `00b8ebf4` | ptr | Sine table (16384 bytes = 4096 int entries) |
 | `00b8c5b8` | int | RSE_InitOpcodes done flag |
+| `00b8c5c4` | DWORD | Ride list count (decremented by `Ride_Remove`) |
 | `00b8c5a8` | int | RSE opcode name checksum |
 | `00a2d088` | int | GameSystems init flag (set to 1 by GameSystems_SetFlag) |
 | `00b8b49c` | DWORD | Current tick time (thunk_FUN_0041bde0) |
@@ -401,7 +759,7 @@ Engine: QSOUND / QMIXER.DLL (dynamically loaded). See `subsystem-sound.md` for f
 | `00b8c040` | int | Load state enum: 3=screen0xc, 4/5=load+gameplay |
 | `00b8ba64` | int | Target game mode (3=park) |
 | `00b8c000` | ptr | Active renderer display object handle |
-| `00b8f6a4` | ptr | Active UI/dialog object pointer |
+| `00b8f6a4` | ptr | DirectDraw / display manager singleton (`0x790` bytes) |
 | `00a14550` | float | Camera position X (current) |
 | `00a14554` | float | Camera position Y (current) |
 | `00a14558` | float | Camera position Z (current) |
@@ -428,9 +786,12 @@ Engine: QSOUND / QMIXER.DLL (dynamically loaded). See `subsystem-sound.md` for f
 
 ## Next Priority Queue
 
-1. **`Game_InitGameMode` callees** — `thunk_FUN_004c5e70`, `thunk_FUN_00429310`, `thunk_FUN_006a6c20`, `thunk_FUN_006b1ea0` — game world / park sim inits
-2. **`GameSystems_Init`** (`004b6e60`) — what game systems are created?
-3. **`Config_Init`** (`004b63d0`) — understand .tcf/.sam config loading chain
-4. **QSOUND / Real sound system** — search xrefs to `QSWaveMixGetDirectSoundBuffer` string to locate sound init
-5. **`Game_SetMode(3)`** (`0042a360`) — what does mode 3 (park?) do?
-6. **Screen dispatch table entries 1–6** (`LAB_00401514`, `LAB_004042d2`, `LAB_0040cdab`, `LAB_0040ca18`, `LAB_00405c63`, `LAB_00404453`) — identify remaining screen modes
+1. **Vehicle type strings** at `DAT_00ad40a0`, `DAT_00aa15f8`, `DAT_00aa1118`, `DAT_00aa14f0` — read by `ParkMap_LoadSAM` to classify ride subsystem types 0xd–0x10; write side not found via static xrefs or byte-pattern search; populated through ride-type-registration mechanism before `ParkMap_LoadSAM` runs, likely via C++ static ctors or vtable-call registration — not a direct global MOV.
+2. **IslandSim sub-slot gaps** — sub-slot fields at +0x48..+0x7b, +0x7d..+0x87, +0x89..+0xbb, and +0xc5..+0xd3 within each 0xe4-byte slot are not yet mapped.
+3. **Coaster ride-state sub-object** at `car[0x40]` (+0x100): fields `+0x18` (ride ID), `+0x30` (active queue count ≤ 2), `+0x34` (inline 2-slot queue); accessed by `Coaster_SimTick` and `Coaster_StartRide`; full layout not yet mapped.
+4. **Staff struct full stride** — confirmed fields from +0x02 to +0x5dc (action type, state, salary, patrol zone +0x24c–+0x258, nav targets +0x5d8/0x5dc); bytes +0x00–+0x01 and gaps between known fields not yet mapped; struct size not confirmed.
+5. **FlyingRides SAM init path** — `FlyingRides_LevelInit` (`007a73c0`) is triggered per level; the top-level system init (type registration in SAM/TCF) is not yet traced. Not yet found as a function in Ghidra — may require `create_function` at that address first.
+6. **Music system globals** — `DAT_00bef07c` (main ride entity index), `DAT_00bef068` (playback mode flags), `DAT_00bef0a8` (material index table ×5), `DAT_00bef0d0` (volume lookup table), `DAT_00bef18c` (active material count), `DAT_00bf7240/41` (transition flags) — all named in `Music_TrackAdvance`; the system object owner not yet traced.
+7. **`thunk_FUN_004dceb0`** — second sound-trigger variant in `Anim_InterpolateTrack` flag 0x8 path (flag 0x4 on entity+0x30); not yet decompiled.
+8. **`thunk_FUN_007ba870`/`007ba960`/`007baa30`** — QSOUND API wrappers called by `Music_TrackAdvance`; parameter semantics partially inferred (channel, mode, volume/pan) but not yet confirmed against QMIXER docs.
+8. **animId suffix table entries 1/2/3/4/6/7/8** — suffixes D/I/L/S/E/U/W still listed as Unknown in WAD loader; write path not found.

@@ -40,6 +40,9 @@ public partial class HmpAnimator : Node
 	/// <summary>Global runtime toggle from LevelLoader; when false the animator stays inert.</summary>
 	public bool AnimationsEnabled { get; set; } = true;
 
+	/// <summary>Global playback multiplier. Values above 1 run faster.</summary>
+	public double PlaybackSpeedMultiplier { get; set; } = 1.0;
+
 	// ── Runtime state ─────────────────────────────────────────────────────────
 
 	public HmpState CurrentState { get; private set; } = HmpState.Idle;
@@ -136,11 +139,13 @@ public partial class HmpAnimator : Node
 	{
 		if ( !AnimationsEnabled || HmpData == null || AnimationService == null || PartBindings.Count == 0 ) return;
 
-		_elapsedMs += delta * 1000.0;
-		if ( _elapsedMs < StepRateMs ) return;
+		double speed = System.Math.Max( 0.01, PlaybackSpeedMultiplier );
+		double stepRateMs = System.Math.Max( 0.1, StepRateMs );
+		_elapsedMs += delta * 1000.0 * speed;
+		if ( _elapsedMs < stepRateMs ) return;
 
-		int stepsToAdvance = (int)System.Math.Floor( _elapsedMs / StepRateMs );
-		_elapsedMs -= stepsToAdvance * StepRateMs;
+		int stepsToAdvance = (int)System.Math.Floor( _elapsedMs / stepRateMs );
+		_elapsedMs -= stepsToAdvance * stepRateMs;
 
 		for ( int i = 0; i < stepsToAdvance; i++ )
 			AdvanceStep();

@@ -174,8 +174,10 @@ public partial class CameraIntro : Node
 
 	private void OnCameraScriptEvent( int eventType, int param, int value )
 	{
-		// The original Camera.rse uses EVENT messages to pace the scripted intro.
-		// We currently use them as lightweight timing hints for picture changes.
+		// RSE EVENT is a positioned-sound trigger (RSE_EVENT_Dispatch @ 006ad3c0), not a control signal.
+		// eventType 5 = cat_rides primary bank; param = spline node; value = sound asset index.
+		// We piggyback on the timing of these cues to advance pictures, since no explicit picture-change
+		// opcode exists in the script and the sound cues happen to align with the intended transitions.
 		if ( eventType == 5 && param == 1 )
 		{
 			if ( value is 224 or 242 )

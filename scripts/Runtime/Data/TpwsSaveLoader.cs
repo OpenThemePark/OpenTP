@@ -35,11 +35,6 @@ public static class TpwsSaveLoader
 		catch { return null; }
 	}
 
-	public static TpwsGameState? LoadGameState( string tpwsPath )
-	{
-		return LoadSave( tpwsPath )?.GameState;
-	}
-
 	/// <summary>
 	/// Load a TPWS save and return all unique path tile positions as a set of
 	/// (tileX, tileY) tuples. Returns null if the file cannot be read.

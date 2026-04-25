@@ -12,6 +12,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using OpenTP.Files;
+using AColor = Avalonia.Media.Color;
 
 namespace OpenTP.FileTools;
 
@@ -46,17 +47,28 @@ public class SamTreeNode
 	public List<SamTreeNode> Children { get; } = new();
 }
 
+public sealed class HoardingClickPreview
+{
+	public required int Index { get; init; }
+	public required int RawX { get; init; }
+	public required int RawY { get; init; }
+	public required int MapX { get; init; }
+	public required int MapY { get; init; }
+}
+
 public partial class MainWindow
 {
 	private static readonly Lazy<IReadOnlyDictionary<byte, char>> LocaleMultibyteTable = new( BuildLocaleMultibyteTable );
+	private static readonly Regex SamIntegerRegex = new( @"^\s*(?<key>[A-Za-z0-9_\.\[\]]+)\s+(?<value>-?\d+)\b", RegexOptions.Compiled | RegexOptions.Multiline );
 
-	private void ShowSamPreview( byte[] data, string name )
+	private void ShowSamPreview( byte[] data, string name, string? sourcePath = null )
 	{
 		try
 		{
 			var text = Encoding.UTF8.GetString( data );
 			var treeNodes = ParseSamTree( text );
 			var rawText = CreateMonospaceBlock( text );
+			bool hasVisual = TryBuildSamVisualPreview( text, name, sourcePath, out var visualPreview );
 
 			var rootNode = new Grid
 			{
@@ -66,7 +78,7 @@ public partial class MainWindow
 
 			var header = new Grid
 			{
-				ColumnDefinitions = new ColumnDefinitions( "*,Auto,Auto" ),
+				ColumnDefinitions = new ColumnDefinitions( hasVisual ? "*,Auto,Auto,Auto" : "*,Auto,Auto" ),
 				Margin = new Thickness( 0, 0, 0, 10 ),
 			};
 
@@ -84,7 +96,7 @@ public partial class MainWindow
 				Margin = new Thickness( 8, 0, 6, 0 ),
 				MinWidth = 64,
 			};
-			Grid.SetColumn( treeButton, 1 );
+			Grid.SetColumn( treeButton, hasVisual ? 2 : 1 );
 			header.Children.Add( treeButton );
 
 			var textButton = new Button
@@ -92,8 +104,21 @@ public partial class MainWindow
 				Content = "Text",
 				MinWidth = 64,
 			};
-			Grid.SetColumn( textButton, 2 );
+			Grid.SetColumn( textButton, hasVisual ? 3 : 2 );
 			header.Children.Add( textButton );
+
+			Button? visualButton = null;
+			if ( hasVisual )
+			{
+				visualButton = new Button
+				{
+					Content = "Visual",
+					Margin = new Thickness( 8, 0, 6, 0 ),
+					MinWidth = 72,
+				};
+				Grid.SetColumn( visualButton, 1 );
+				header.Children.Add( visualButton );
+			}
 
 			Grid.SetRow( header, 0 );
 			rootNode.Children.Add( header );
@@ -151,16 +176,25 @@ public partial class MainWindow
 				return layout;
 			}
 
-			void SetMode( bool treeMode )
+			void SetMode( string mode )
 			{
-				contentHost.Content = treeMode ? BuildTreeView() : rawText;
-				treeButton.IsEnabled = !treeMode;
-				textButton.IsEnabled = treeMode;
+				contentHost.Content = mode switch
+				{
+					"visual" when visualPreview != null => visualPreview,
+					"tree" => BuildTreeView(),
+					_ => rawText,
+				};
+				if ( visualButton != null )
+					visualButton.IsEnabled = mode != "visual";
+				treeButton.IsEnabled = mode != "tree";
+				textButton.IsEnabled = mode != "text";
 			}
 
-			treeButton.Click += (_, __) => SetMode( true );
-			textButton.Click += (_, __) => SetMode( false );
-			SetMode( true );
+			if ( visualButton != null )
+				visualButton.Click += (_, __) => SetMode( "visual" );
+			treeButton.Click += (_, __) => SetMode( "tree" );
+			textButton.Click += (_, __) => SetMode( "text" );
+			SetMode( hasVisual ? "visual" : "tree" );
 
 			PreviewArea.Content = rootNode;
 		}
@@ -168,6 +202,789 @@ public partial class MainWindow
 		{
 			SetTextPreview( $"[SAM preview error: {ex.Message}]\n\n{BuildHexDump( data )}" );
 		}
+	}
+
+	private bool TryBuildSamVisualPreview( string text, string name, string? sourcePath, out Control? visualPreview )
+	{
+		visualPreview = null;
+		if ( string.Equals( name, "Hoardings.sam", StringComparison.OrdinalIgnoreCase ) ||
+		     string.Equals( name, "EndHoardings.sam", StringComparison.OrdinalIgnoreCase ) )
+		{
+			visualPreview = BuildHoardingsSamVisualPreview( text, name, sourcePath );
+			return visualPreview != null;
+		}
+
+		if ( IsMissionSam( name ) )
+		{
+			visualPreview = BuildMissionBoundarySamVisualPreview( text, name, sourcePath );
+			return visualPreview != null;
+		}
+
+		return visualPreview != null;
+	}
+
+	private Control? BuildHoardingsSamVisualPreview( string text, string name, string? sourcePath )
+	{
+		var values = ParseSamIntegerValues( text );
+		var clicks = ParseHoardingClicks( values );
+		if ( clicks.Count == 0 )
+			return null;
+
+		int originX = 0;
+		int originY = 0;
+		byte[]? baseMapTiles = null;
+		byte[]? hoardingsMapData = null;
+		ParkRect? boundary = null;
+		string sourceSummary = "polygon only";
+
+		if ( TryResolveSiblingLevelData( sourcePath, out var standardText, out var baseMapData, out var siblingHoardingsMapData ) )
+		{
+			if ( !string.IsNullOrWhiteSpace( standardText ) )
+			{
+				var standardValues = ParseSamIntegerValues( standardText );
+				originX = GetSamInteger( standardValues, "MapInfo.FixedItemOriginX" );
+				originY = GetSamInteger( standardValues, "MapInfo.FixedItemOriginY" );
+			}
+
+			if ( baseMapData != null && TryGetBaseMapTiles( baseMapData, out var tiles, out var description ) )
+			{
+				baseMapTiles = tiles;
+				boundary = FindBoundaryRect( tiles );
+				sourceSummary = $"overlay on {description} base.map";
+			}
+
+			if ( siblingHoardingsMapData is { Length: >= BaseMapWidth * BaseMapHeight } )
+			{
+				hoardingsMapData = siblingHoardingsMapData;
+				sourceSummary += "; hoardings.map comparison available";
+			}
+		}
+
+		var mappedClicks = clicks
+			.Select( entry => new HoardingClickPreview
+			{
+				Index = entry.Index,
+				RawX = entry.RawX,
+				RawY = entry.RawY,
+				MapX = originX + entry.RawX,
+				MapY = originY + entry.RawY,
+			} )
+			.ToArray();
+
+		var polygonPoints = mappedClicks
+			.Select( click => new Point( click.MapX + 0.5, click.MapY + 0.5 ) )
+			.ToArray();
+
+		var displayRect = boundary ?? BuildPointBoundingRect( mappedClicks.Select( click => new Point( click.MapX, click.MapY ) ) );
+		if ( hoardingsMapData != null && TryBuildHoardingsMapBoundingRect( hoardingsMapData, out var mapMaskRect ) )
+			displayRect = UnionParkRect( displayRect, mapMaskRect );
+		var hoverSource = baseMapTiles ?? new byte[BaseMapWidth * BaseMapHeight];
+		var counts = baseMapTiles != null ? CountBytes( baseMapTiles ) : new Dictionary<byte, int>();
+
+		var root = new DockPanel
+		{
+			Background = new SolidColorBrush( AColor.Parse( "#101010" ) ),
+		};
+
+		var header = new StackPanel
+		{
+			Margin = new Thickness( 12, 10, 12, 8 ),
+			Spacing = 4,
+		};
+		header.Children.Add( new TextBlock
+		{
+			Text = $"{name} - level hoarding polygon",
+			Foreground = Brushes.Gainsboro,
+			FontFamily = "Monospace",
+			FontSize = 14,
+		} );
+		header.Children.Add( new TextBlock
+		{
+			Text = $"Clicks: {mappedClicks.Length}; origin=({originX}, {originY}); source={sourceSummary}",
+			Foreground = Brushes.Gray,
+			FontFamily = "Monospace",
+		} );
+		header.Children.Add( new TextBlock
+		{
+			Text = "Level hoarding polygon preview. This is separate from Theme Park Inc mission BoundaryClicks, which define park expansion on mission completion.",
+			Foreground = Brushes.Gray,
+			TextWrapping = TextWrapping.Wrap,
+		} );
+		if ( hoardingsMapData != null )
+		{
+			header.Children.Add( new TextBlock
+			{
+				Text = "Comparison view: left = SAM polygon over base.map. Right = hoardings.map byte mask with the same SAM outline overlaid. Orange tiles mark SAM/map disagreement.",
+				Foreground = Brushes.Gray,
+				TextWrapping = TextWrapping.Wrap,
+			} );
+		}
+		DockPanel.SetDock( header, Dock.Top );
+		root.Children.Add( header );
+
+		var legendEntries = new List<(string Label, AColor Color)>
+		{
+			( "inside hoarding polygon", AColor.Parse( "#385F38" ) ),
+			( "outside / locked by hoarding", AColor.Parse( "#6B2E2E" ) ),
+			( "hoarding boundary path", AColor.Parse( "#F6D365" ) ),
+			( "authored click anchor", AColor.Parse( "#FF6B6B" ) ),
+			( "base.map boundary (if loaded)", MapTileColor( 0x01 ) ),
+		};
+		if ( hoardingsMapData != null )
+		{
+			legendEntries.Add( ( "hoardings.map byte = 0", AColor.Parse( "#315B31" ) ) );
+			legendEntries.Add( ( "hoardings.map byte != 0", AColor.Parse( "#6B2E2E" ) ) );
+			legendEntries.Add( ( "SAM / map disagree", AColor.Parse( "#C78D2A" ) ) );
+		}
+
+		var legend = BuildLegendPanel( legendEntries.ToArray(), counts );
+		DockPanel.SetDock( legend, Dock.Right );
+		root.Children.Add( legend );
+
+		var polygonGrid = new ByteGridPreviewControl(
+			hoverSource,
+			BaseMapWidth,
+			BaseMapHeight,
+			(x, y, value) => HoardingPreviewTileColor( x, y, value, baseMapTiles, boundary, polygonPoints ) )
+		{
+			Crop = displayRect,
+			Orientation = ByteGridPreviewOrientation.GameRotateLeft,
+			CellSize = 8,
+			OverlayPolyline = polygonPoints,
+			OverlayPolylineClosed = polygonPoints.Length >= 3,
+			OverlayPoints = polygonPoints,
+		};
+
+		byte[]? hoardingsMapForComparison = null;
+		ByteGridPreviewControl? comparisonGrid = null;
+		if ( hoardingsMapData != null )
+		{
+			hoardingsMapForComparison = hoardingsMapData;
+			comparisonGrid = new ByteGridPreviewControl(
+				hoverSource,
+				BaseMapWidth,
+				BaseMapHeight,
+				(x, y, value) => HoardingsMapComparisonTileColor( x, y, value, baseMapTiles, boundary, polygonPoints, hoardingsMapForComparison ) )
+			{
+				Crop = displayRect,
+				Orientation = ByteGridPreviewOrientation.GameRotateLeft,
+				CellSize = 8,
+				OverlayPolyline = polygonPoints,
+				OverlayPolylineClosed = polygonPoints.Length >= 3,
+				OverlayPoints = polygonPoints,
+			};
+		}
+
+		var clickGrid = BuildHoardingClickGrid( mappedClicks );
+		DockPanel.SetDock( clickGrid, Dock.Bottom );
+		root.Children.Add( clickGrid );
+
+		var polygonCursorInfo = new TextBlock
+		{
+			Text = "SAM polygon: move cursor over map",
+			Foreground = Brushes.Gainsboro,
+			FontFamily = "Monospace",
+			Margin = new Thickness( 12, 6, 12, 0 ),
+		};
+		polygonGrid.TileHoverChanged += info =>
+		{
+			if ( info == null )
+			{
+				polygonCursorInfo.Text = "SAM polygon: outside map";
+				return;
+			}
+
+			bool inside = IsPointInsidePolygon( polygonPoints, info.Value.X + 0.5, info.Value.Y + 0.5 );
+			string baseLabel = baseMapTiles != null
+				? MapTileLabel( info.Value.Value, info.Value.X, info.Value.Y, boundary )
+				: "no base.map loaded";
+			polygonCursorInfo.Text =
+				$"SAM polygon: x={info.Value.X}, y={info.Value.Y}, inside={inside}, base={(baseMapTiles != null ? $"0x{info.Value.Value:X2} ({baseLabel})" : baseLabel)}";
+		};
+
+		var previewsPanel = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 12,
+			Margin = new Thickness( 12, 0, 12, 12 ),
+		};
+
+		var polygonPanel = new StackPanel
+		{
+			Spacing = 6,
+		};
+		polygonPanel.Children.Add( new TextBlock
+		{
+			Text = "SAM polygon overlay",
+			Foreground = Brushes.Gainsboro,
+			FontFamily = "Monospace",
+		} );
+		polygonPanel.Children.Add( polygonCursorInfo );
+		polygonPanel.Children.Add( polygonGrid );
+		previewsPanel.Children.Add( polygonPanel );
+
+		if ( comparisonGrid != null )
+		{
+			var hoardingsMap = hoardingsMapForComparison!;
+			var comparisonCursorInfo = new TextBlock
+			{
+				Text = "hoardings.map: move cursor over map",
+				Foreground = Brushes.Gainsboro,
+				FontFamily = "Monospace",
+				Margin = new Thickness( 12, 6, 12, 0 ),
+			};
+			comparisonGrid.TileHoverChanged += info =>
+			{
+				if ( info == null )
+				{
+					comparisonCursorInfo.Text = "hoardings.map: outside map";
+					return;
+				}
+
+				bool inside = IsPointInsidePolygon( polygonPoints, info.Value.X + 0.5, info.Value.Y + 0.5 );
+				byte mapValue = hoardingsMap[info.Value.Y * BaseMapWidth + info.Value.X];
+				bool disagreement = (mapValue == 0) != inside;
+				string baseLabel = baseMapTiles != null
+					? MapTileLabel( info.Value.Value, info.Value.X, info.Value.Y, boundary )
+					: "no base.map loaded";
+				comparisonCursorInfo.Text =
+					$"hoardings.map: x={info.Value.X}, y={info.Value.Y}, byte=0x{mapValue:X2}, samInside={inside}, disagree={disagreement}, base={(baseMapTiles != null ? $"0x{info.Value.Value:X2} ({baseLabel})" : baseLabel)}";
+			};
+
+			var comparisonPanel = new StackPanel
+			{
+				Spacing = 6,
+			};
+			comparisonPanel.Children.Add( new TextBlock
+			{
+				Text = "hoardings.map comparison",
+				Foreground = Brushes.Gainsboro,
+				FontFamily = "Monospace",
+			} );
+			comparisonPanel.Children.Add( comparisonCursorInfo );
+			comparisonPanel.Children.Add( comparisonGrid );
+			previewsPanel.Children.Add( comparisonPanel );
+		}
+
+		root.Children.Add( new ScrollViewer
+		{
+			HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+			Content = previewsPanel,
+		} );
+
+		return root;
+	}
+
+	private Control? BuildMissionBoundarySamVisualPreview( string text, string name, string? sourcePath )
+	{
+		var values = ParseSamIntegerValues( text );
+		var clicks = ParseBoundaryClicks( values );
+		if ( clicks.Count == 0 )
+			return null;
+
+		int themeId = GetSamInteger( values, "TechLevel.Theme" );
+		if ( !values.ContainsKey( "TechLevel.Theme" ) )
+			themeId = GetSamInteger( values, "Completion.EndingTheme" );
+
+		string? levelName = themeId switch
+		{
+			0 => "arabian",
+			1 => "science",
+			2 => "water",
+			_ => null,
+		};
+
+		byte[]? baseMapTiles = null;
+		ParkRect? boundary = null;
+		string sourceSummary = levelName != null
+			? $"Theme Park Inc mission boundary for level '{levelName}'"
+			: "Theme Park Inc mission boundary";
+
+		if ( levelName != null && TryResolveMissionLevelData( sourcePath, levelName, out var baseMapData ) )
+		{
+			if ( baseMapData != null && TryGetBaseMapTiles( baseMapData, out var tiles, out var description ) )
+			{
+				baseMapTiles = tiles;
+				boundary = FindBoundaryRect( tiles );
+				sourceSummary += $"; overlay on {description} base.map";
+			}
+		}
+
+		var polygonPoints = clicks
+			.Select( click => new Point( click.MapX + 0.5, click.MapY + 0.5 ) )
+			.ToArray();
+
+		var displayRect = boundary ?? BuildPointBoundingRect( clicks.Select( click => new Point( click.MapX, click.MapY ) ) );
+		var hoverSource = baseMapTiles ?? new byte[BaseMapWidth * BaseMapHeight];
+		var counts = baseMapTiles != null ? CountBytes( baseMapTiles ) : new Dictionary<byte, int>();
+
+		var root = new DockPanel
+		{
+			Background = new SolidColorBrush( AColor.Parse( "#101010" ) ),
+		};
+
+		var header = new StackPanel
+		{
+			Margin = new Thickness( 12, 10, 12, 8 ),
+			Spacing = 4,
+		};
+		header.Children.Add( new TextBlock
+		{
+			Text = $"{name} - mission boundary polygon",
+			Foreground = Brushes.Gainsboro,
+			FontFamily = "Monospace",
+			FontSize = 14,
+		} );
+		header.Children.Add( new TextBlock
+		{
+			Text = $"Clicks: {clicks.Count}; source={sourceSummary}",
+			Foreground = Brushes.Gray,
+			FontFamily = "Monospace",
+		} );
+		header.Children.Add( new TextBlock
+		{
+			Text = "Theme Park Inc only: this polygon comes from mission BoundaryClicks and represents the park boundary after that mission unlocks new land.",
+			Foreground = Brushes.Gray,
+			TextWrapping = TextWrapping.Wrap,
+		} );
+		DockPanel.SetDock( header, Dock.Top );
+		root.Children.Add( header );
+
+		var legend = BuildLegendPanel( new[]
+		{
+			( "inside mission boundary", AColor.Parse( "#385F38" ) ),
+			( "outside mission boundary", AColor.Parse( "#6B2E2E" ) ),
+			( "mission boundary path", AColor.Parse( "#F6D365" ) ),
+			( "authored mission click", AColor.Parse( "#FF6B6B" ) ),
+			( "base.map boundary (if loaded)", MapTileColor( 0x01 ) ),
+		}, counts );
+		DockPanel.SetDock( legend, Dock.Right );
+		root.Children.Add( legend );
+
+		var grid = new ByteGridPreviewControl(
+			hoverSource,
+			BaseMapWidth,
+			BaseMapHeight,
+			(x, y, value) => HoardingPreviewTileColor( x, y, value, baseMapTiles, boundary, polygonPoints ) )
+		{
+			Crop = displayRect,
+			Orientation = ByteGridPreviewOrientation.GameRotateLeft,
+			CellSize = 8,
+			OverlayPolyline = polygonPoints,
+			OverlayPolylineClosed = polygonPoints.Length >= 3,
+			OverlayPoints = polygonPoints,
+		};
+
+		var clickGrid = BuildHoardingClickGrid( clicks );
+		DockPanel.SetDock( clickGrid, Dock.Bottom );
+		root.Children.Add( clickGrid );
+
+		var cursorInfo = new TextBlock
+		{
+			Text = "Mission boundary: move cursor over map",
+			Foreground = Brushes.Gainsboro,
+			FontFamily = "Monospace",
+			Margin = new Thickness( 12, 6, 12, 0 ),
+		};
+		grid.TileHoverChanged += info =>
+		{
+			if ( info == null )
+			{
+				cursorInfo.Text = "Mission boundary: outside map";
+				return;
+			}
+
+			bool inside = IsPointInsidePolygon( polygonPoints, info.Value.X + 0.5, info.Value.Y + 0.5 );
+			string baseLabel = baseMapTiles != null
+				? MapTileLabel( info.Value.Value, info.Value.X, info.Value.Y, boundary )
+				: "no base.map loaded";
+			cursorInfo.Text =
+				$"Mission boundary: x={info.Value.X}, y={info.Value.Y}, inside={inside}, base={(baseMapTiles != null ? $"0x{info.Value.Value:X2} ({baseLabel})" : baseLabel)}";
+		};
+
+		var mapPanel = new StackPanel();
+		mapPanel.Children.Add( cursorInfo );
+		mapPanel.Children.Add( grid );
+		root.Children.Add( new ScrollViewer
+		{
+			HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+			Content = mapPanel,
+		} );
+
+		return root;
+	}
+
+	private static Dictionary<string, int> ParseSamIntegerValues( string text )
+	{
+		var result = new Dictionary<string, int>( StringComparer.OrdinalIgnoreCase );
+		foreach ( Match match in SamIntegerRegex.Matches( text ) )
+		{
+			string key = match.Groups["key"].Value;
+			if ( int.TryParse( match.Groups["value"].Value, out int value ) )
+				result[key] = value;
+		}
+
+		return result;
+	}
+
+	private static int GetSamInteger( IReadOnlyDictionary<string, int> values, string key )
+		=> values.TryGetValue( key, out int value ) ? value : 0;
+
+	private static List<HoardingClickPreview> ParseHoardingClicks( IReadOnlyDictionary<string, int> values )
+	{
+		var result = new List<HoardingClickPreview>();
+		for ( int i = 0; ; i++ )
+		{
+			string xKey = $"HoardingClicks[{i}].Y";
+			string yKey = $"HoardingClicks[{i}].X";
+			if ( !values.TryGetValue( xKey, out int rawX ) || !values.TryGetValue( yKey, out int rawY ) )
+				break;
+			if ( rawX == 512 && rawY == 512 )
+				continue;
+
+			result.Add( new HoardingClickPreview
+			{
+				Index = i,
+				RawX = rawX,
+				RawY = rawY,
+				MapX = rawX,
+				MapY = rawY,
+			} );
+		}
+
+		return result;
+	}
+
+	private static List<HoardingClickPreview> ParseBoundaryClicks( IReadOnlyDictionary<string, int> values )
+	{
+		var result = new List<HoardingClickPreview>();
+		for ( int i = 0; ; i++ )
+		{
+			string xKey = $"BoundaryClicks[{i}].X";
+			string yKey = $"BoundaryClicks[{i}].Y";
+			if ( !values.TryGetValue( xKey, out int rawX ) || !values.TryGetValue( yKey, out int rawY ) )
+				break;
+			if ( rawX == 512 && rawY == 512 )
+				continue;
+
+			result.Add( new HoardingClickPreview
+			{
+				Index = i,
+				RawX = rawX,
+				RawY = rawY,
+				MapX = rawX,
+				MapY = rawY,
+			} );
+		}
+
+		return result;
+	}
+
+	private static bool IsMissionSam( string name )
+		=> Regex.IsMatch( name, @"^miss\d{2}\.sam$", RegexOptions.IgnoreCase );
+
+	private static bool TryResolveSiblingLevelData( string? sourcePath, out string? standardText, out byte[]? baseMapData, out byte[]? hoardingsMapData )
+	{
+		standardText = null;
+		baseMapData = null;
+		hoardingsMapData = null;
+		if ( string.IsNullOrWhiteSpace( sourcePath ) || !File.Exists( sourcePath ) )
+			return false;
+
+		string levelDir = Path.GetDirectoryName( sourcePath ) ?? string.Empty;
+		if ( levelDir.Length == 0 || !Directory.Exists( levelDir ) )
+			return false;
+
+		string? standardPath = FindSiblingPath( levelDir, "Standard.sam" );
+		if ( standardPath != null )
+			standardText = File.ReadAllText( standardPath );
+
+		string? hoardingsMapPath = FindSiblingPath( levelDir, "hoardings.map" );
+		if ( hoardingsMapPath != null && File.Exists( hoardingsMapPath ) )
+			hoardingsMapData = File.ReadAllBytes( hoardingsMapPath );
+
+		string? terrainDir = FindSiblingPath( levelDir, "terrain.wad" );
+		if ( terrainDir != null )
+		{
+			if ( Directory.Exists( terrainDir ) )
+			{
+				string? baseMapPath = FindSiblingPath( terrainDir, "base.map" );
+				if ( baseMapPath != null && File.Exists( baseMapPath ) )
+					baseMapData = File.ReadAllBytes( baseMapPath );
+			}
+			else if ( File.Exists( terrainDir ) )
+			{
+				try
+				{
+					using var wad = new WadArchive( terrainDir );
+					var baseMapFile = TreeNodeVM.FindWadFile( wad.Root, "base.map" );
+					if ( baseMapFile != null )
+						baseMapData = baseMapFile.GetData();
+				}
+				catch
+				{
+				}
+			}
+		}
+
+		return standardText != null || baseMapData != null || hoardingsMapData != null;
+	}
+
+	private static bool TryResolveMissionLevelData( string? sourcePath, string levelName, out byte[]? baseMapData )
+	{
+		baseMapData = null;
+		if ( string.IsNullOrWhiteSpace( sourcePath ) || !File.Exists( sourcePath ) )
+			return false;
+
+		var missionsDir = Path.GetDirectoryName( sourcePath );
+		var dataDir = missionsDir != null ? Directory.GetParent( missionsDir )?.FullName : null;
+		if ( string.IsNullOrWhiteSpace( dataDir ) )
+			return false;
+
+		var levelDir = Path.Combine( dataDir, "levels", levelName );
+		if ( !Directory.Exists( levelDir ) )
+			return false;
+
+		string? terrainDir = FindSiblingPath( levelDir, "terrain.wad" ) ?? FindSiblingPath( levelDir, "terrain" );
+		if ( terrainDir == null )
+			return false;
+
+		if ( Directory.Exists( terrainDir ) )
+		{
+			string? baseMapPath = FindSiblingPath( terrainDir, "base.map" );
+			if ( baseMapPath != null && File.Exists( baseMapPath ) )
+			{
+				baseMapData = File.ReadAllBytes( baseMapPath );
+				return true;
+			}
+		}
+		else if ( File.Exists( terrainDir ) )
+		{
+			try
+			{
+				using var wad = new WadArchive( terrainDir );
+				var baseMapFile = TreeNodeVM.FindWadFile( wad.Root, "base.map" );
+				if ( baseMapFile != null )
+				{
+					baseMapData = baseMapFile.GetData();
+					return true;
+				}
+			}
+			catch
+			{
+			}
+		}
+
+		return false;
+	}
+
+	private static string? FindSiblingPath( string directory, string targetName )
+	{
+		if ( !Directory.Exists( directory ) )
+			return null;
+
+		return Directory.EnumerateFileSystemEntries( directory )
+			.FirstOrDefault( entry => string.Equals( Path.GetFileName( entry ), targetName, StringComparison.OrdinalIgnoreCase ) );
+	}
+
+	private static ParkRect BuildPointBoundingRect( IEnumerable<Point> points )
+	{
+		int minX = BaseMapWidth - 1;
+		int minY = BaseMapHeight - 1;
+		int maxX = 0;
+		int maxY = 0;
+		bool any = false;
+		foreach ( var point in points )
+		{
+			any = true;
+			minX = Math.Min( minX, Math.Clamp( (int)Math.Floor( point.X ), 0, BaseMapWidth - 1 ) );
+			minY = Math.Min( minY, Math.Clamp( (int)Math.Floor( point.Y ), 0, BaseMapHeight - 1 ) );
+			maxX = Math.Max( maxX, Math.Clamp( (int)Math.Ceiling( point.X ), 0, BaseMapWidth - 1 ) );
+			maxY = Math.Max( maxY, Math.Clamp( (int)Math.Ceiling( point.Y ), 0, BaseMapHeight - 1 ) );
+		}
+
+		if ( !any )
+			return new ParkRect( 0, 0, BaseMapWidth - 1, BaseMapHeight - 1 );
+
+		const int margin = 4;
+		return new ParkRect(
+			Math.Max( 0, minX - margin ),
+			Math.Max( 0, minY - margin ),
+			Math.Min( BaseMapWidth - 1, maxX + margin ),
+			Math.Min( BaseMapHeight - 1, maxY + margin ) );
+	}
+
+	private static ParkRect UnionParkRect( ParkRect a, ParkRect b )
+		=> new(
+			Math.Min( a.X0, b.X0 ),
+			Math.Min( a.Y0, b.Y0 ),
+			Math.Max( a.X1, b.X1 ),
+			Math.Max( a.Y1, b.Y1 ) );
+
+	private static bool TryBuildHoardingsMapBoundingRect( byte[] data, out ParkRect rect )
+	{
+		rect = new ParkRect( 0, 0, BaseMapWidth - 1, BaseMapHeight - 1 );
+		if ( data.Length < BaseMapWidth * BaseMapHeight )
+			return false;
+
+		var counts = CountBytes( data );
+		if ( counts.Count == 0 )
+			return false;
+
+		byte minorityValue = counts.OrderBy( pair => pair.Value ).First().Key;
+		int minX = BaseMapWidth - 1;
+		int minY = BaseMapHeight - 1;
+		int maxX = 0;
+		int maxY = 0;
+		bool any = false;
+		for ( int y = 0; y < BaseMapHeight; y++ )
+		for ( int x = 0; x < BaseMapWidth; x++ )
+		{
+			if ( data[y * BaseMapWidth + x] != minorityValue )
+				continue;
+
+			any = true;
+			minX = Math.Min( minX, x );
+			minY = Math.Min( minY, y );
+			maxX = Math.Max( maxX, x );
+			maxY = Math.Max( maxY, y );
+		}
+
+		if ( !any )
+			return false;
+
+		const int margin = 4;
+		rect = new ParkRect(
+			Math.Max( 0, minX - margin ),
+			Math.Max( 0, minY - margin ),
+			Math.Min( BaseMapWidth - 1, maxX + margin ),
+			Math.Min( BaseMapHeight - 1, maxY + margin ) );
+		return true;
+	}
+
+	private static AColor HoardingPreviewTileColor( int x, int y, byte value, byte[]? baseMapTiles, ParkRect? boundary, IReadOnlyList<Point> polygonPoints )
+	{
+		bool hasPolygon = polygonPoints.Count >= 3;
+		bool inside = hasPolygon && IsPointInsidePolygon( polygonPoints, x + 0.5, y + 0.5 );
+		AColor baseColor = baseMapTiles != null
+			? MapTileColor( value, x, y, boundary )
+			: AColor.Parse( "#1A1A1A" );
+
+		if ( !hasPolygon )
+			return baseColor;
+
+		return inside
+			? BlendColor( baseColor, AColor.Parse( "#4C8C4A" ), 0.28 )
+			: BlendColor( baseColor, AColor.Parse( "#8C3B3B" ), 0.58 );
+	}
+
+	private static AColor HoardingsMapComparisonTileColor(
+		int x,
+		int y,
+		byte value,
+		byte[]? baseMapTiles,
+		ParkRect? boundary,
+		IReadOnlyList<Point> polygonPoints,
+		byte[] hoardingsMapData )
+	{
+		AColor baseColor = baseMapTiles != null
+			? MapTileColor( value, x, y, boundary )
+			: AColor.Parse( "#1A1A1A" );
+
+		if ( hoardingsMapData.Length < BaseMapWidth * BaseMapHeight )
+			return baseColor;
+
+		bool hasPolygon = polygonPoints.Count >= 3;
+		bool samInside = hasPolygon && IsPointInsidePolygon( polygonPoints, x + 0.5, y + 0.5 );
+		byte mapValue = hoardingsMapData[y * BaseMapWidth + x];
+		bool mapZero = mapValue == 0;
+		bool disagreement = hasPolygon && (mapZero != samInside);
+
+		if ( disagreement )
+			return BlendColor( baseColor, AColor.Parse( "#C78D2A" ), 0.72 );
+
+		return mapZero
+			? BlendColor( baseColor, AColor.Parse( "#4C8C4A" ), 0.28 )
+			: BlendColor( baseColor, AColor.Parse( "#8C3B3B" ), 0.58 );
+	}
+
+	private static AColor BlendColor( AColor baseColor, AColor overlay, double overlayAmount )
+	{
+		double t = Math.Clamp( overlayAmount, 0.0, 1.0 );
+		byte Mix( byte a, byte b ) => (byte)Math.Clamp( (int)Math.Round( a * (1.0 - t) + b * t ), 0, 255 );
+		return AColor.FromRgb(
+			Mix( baseColor.R, overlay.R ),
+			Mix( baseColor.G, overlay.G ),
+			Mix( baseColor.B, overlay.B ) );
+	}
+
+	private static bool IsPointInsidePolygon( IReadOnlyList<Point> polygon, double x, double y )
+	{
+		bool inside = false;
+		for ( int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++ )
+		{
+			double xi = polygon[i].X;
+			double yi = polygon[i].Y;
+			double xj = polygon[j].X;
+			double yj = polygon[j].Y;
+			bool intersects = (yi > y) != (yj > y) &&
+			                  x < (xj - xi) * (y - yi) / Math.Max( 0.000001, yj - yi ) + xi;
+			if ( intersects )
+				inside = !inside;
+		}
+
+		return inside;
+	}
+
+	private static Control BuildHoardingClickGrid( IReadOnlyList<HoardingClickPreview> clicks )
+	{
+		var grid = new DataGrid
+		{
+			AutoGenerateColumns = false,
+			IsReadOnly = true,
+			GridLinesVisibility = DataGridGridLinesVisibility.All,
+			HorizontalAlignment = HorizontalAlignment.Stretch,
+			VerticalAlignment = VerticalAlignment.Stretch,
+			MinHeight = 150,
+			MaxHeight = 220,
+			Margin = new Thickness( 12, 8, 12, 12 ),
+			ItemsSource = clicks,
+		};
+
+		grid.Columns.Add( new DataGridTextColumn
+		{
+			Header = "#",
+			Binding = new Avalonia.Data.Binding( "Index" ),
+			Width = DataGridLength.Auto,
+		} );
+		grid.Columns.Add( new DataGridTextColumn
+		{
+			Header = "Raw X",
+			Binding = new Avalonia.Data.Binding( "RawX" ),
+			Width = DataGridLength.Auto,
+		} );
+		grid.Columns.Add( new DataGridTextColumn
+		{
+			Header = "Raw Y",
+			Binding = new Avalonia.Data.Binding( "RawY" ),
+			Width = DataGridLength.Auto,
+		} );
+		grid.Columns.Add( new DataGridTextColumn
+		{
+			Header = "Map X",
+			Binding = new Avalonia.Data.Binding( "MapX" ),
+			Width = DataGridLength.Auto,
+		} );
+		grid.Columns.Add( new DataGridTextColumn
+		{
+			Header = "Map Y",
+			Binding = new Avalonia.Data.Binding( "MapY" ),
+			Width = DataGridLength.Auto,
+		} );
+
+		return grid;
 	}
 
 	private static readonly Regex SamKeyValueSplitter = new( "\\s+", RegexOptions.Compiled );
@@ -563,15 +1380,15 @@ public partial class MainWindow
 			var file = new RseFile( stream );
 			var program = RseProgram.Decode( file );
 			SetRseCodexEntries( name, program.Instructions );
+			string disassemblyText = BuildRsePreviewText( file, program, name );
 
-			var root = new StackPanel
+			var content = new StackPanel
 			{
 				Spacing = 0,
-				Margin = new Thickness( 12 ),
 			};
 
 			// ─── Header ───────────────────────────────────────────
-			root.Children.Add( new TextBlock
+			content.Children.Add( new TextBlock
 			{
 				Text = $"═ {name}",
 				FontFamily = "Monospace",
@@ -583,7 +1400,7 @@ public partial class MainWindow
 
 			if ( file.Strings.Length > 0 )
 			{
-				root.Children.Add( new TextBlock
+				content.Children.Add( new TextBlock
 				{
 					Text = $"Script: \"{file.Strings[0]}\"",
 					FontFamily = "Monospace",
@@ -594,7 +1411,7 @@ public partial class MainWindow
 			}
 
 			// ─── Memory layout ─────────────────────────────────────
-			root.Children.Add( new TextBlock
+			content.Children.Add( new TextBlock
 			{
 				Text = $"vars={file.VariableCount}  stack={file.StackSize}  limbo={file.LimboSize}  bounce={file.BounceSize}  walk={file.WalkSize}  words={file.Words.Length}",
 				FontFamily = "Monospace",
@@ -606,7 +1423,7 @@ public partial class MainWindow
 			// ─── Variable Names ────────────────────────────────────
 			if ( file.VariableNames.Length > 0 )
 			{
-				root.Children.Add( new TextBlock
+				content.Children.Add( new TextBlock
 				{
 					Text = "Variables:",
 					FontFamily = "Monospace",
@@ -618,7 +1435,7 @@ public partial class MainWindow
 
 				for ( int i = 0; i < file.VariableNames.Length; i++ )
 				{
-					root.Children.Add( new TextBlock
+					content.Children.Add( new TextBlock
 					{
 						Text = $"  [{i:D2}] {file.VariableNames[i]}",
 						FontFamily = "Monospace",
@@ -628,11 +1445,11 @@ public partial class MainWindow
 					} );
 				}
 
-				root.Children.Add( new TextBlock { Height = 12 } );
+				content.Children.Add( new TextBlock { Height = 12 } );
 			}
 
 			// ─── Disassembly ───────────────────────────────────────
-			root.Children.Add( new TextBlock
+			content.Children.Add( new TextBlock
 			{
 				Text = "Disassembly:",
 				FontFamily = "Monospace",
@@ -709,12 +1526,12 @@ public partial class MainWindow
 					instructionPanel.Children.Add( operandPanel );
 				}
 
-				root.Children.Add( instructionPanel );
+				content.Children.Add( instructionPanel );
 
 				// Annotation
 				if ( annotation.Length > 0 )
 				{
-					root.Children.Add( new TextBlock
+					content.Children.Add( new TextBlock
 					{
 						Text = $"    ; {annotation}",
 						FontFamily = "Monospace",
@@ -725,18 +1542,84 @@ public partial class MainWindow
 				}
 			}
 
-			PreviewArea.Content = new ScrollViewer
+			var copyButton = new Button
 			{
-				Content = root,
+				Content = "Copy",
+				HorizontalAlignment = HorizontalAlignment.Right,
+				Margin = new Thickness( 0, 0, 0, 8 ),
+				Padding = new Thickness( 10, 4 ),
+			};
+			copyButton.Click += async (_, __) =>
+			{
+				var topLevel = TopLevel.GetTopLevel( this );
+				if ( topLevel?.Clipboard == null )
+				{
+					StatusBar.Text = "Clipboard unavailable.";
+					return;
+				}
+
+				await topLevel.Clipboard.SetTextAsync( disassemblyText );
+				StatusBar.Text = $"Copied RSE disassembly: {name}";
+			};
+
+			var root = new DockPanel
+			{
+				Margin = new Thickness( 12 ),
+				LastChildFill = true,
+			};
+			DockPanel.SetDock( copyButton, Dock.Top );
+			root.Children.Add( copyButton );
+			root.Children.Add( new ScrollViewer
+			{
+				Content = content,
 				HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
 				VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
 				Background = new SolidColorBrush( Avalonia.Media.Color.Parse( "#1a1a1a" ) ),
-			};
+			} );
+
+			PreviewArea.Content = root;
 		}
 		catch ( Exception ex )
 		{
 			SetTextPreview( $"[RSE preview error: {ex.Message}]\n\n{BuildHexDump( data )}" );
 		}
+	}
+
+	private static string BuildRsePreviewText( RseFile file, RseProgram program, string name )
+	{
+		var sb = new StringBuilder();
+		sb.AppendLine( $"═ {name}" );
+
+		if ( file.Strings.Length > 0 )
+			sb.AppendLine( $"Script: \"{file.Strings[0]}\"" );
+
+		sb.AppendLine( $"vars={file.VariableCount}  stack={file.StackSize}  limbo={file.LimboSize}  bounce={file.BounceSize}  walk={file.WalkSize}  words={file.Words.Length}" );
+		sb.AppendLine();
+
+		if ( file.VariableNames.Length > 0 )
+		{
+			sb.AppendLine( "Variables:" );
+			for ( int i = 0; i < file.VariableNames.Length; i++ )
+				sb.AppendLine( $"  [{i:D2}] {file.VariableNames[i]}" );
+			sb.AppendLine();
+		}
+
+		sb.AppendLine( "Disassembly:" );
+		foreach ( var instruction in program.Instructions )
+		{
+			var operands = instruction.Operands.Select( operand => FormatRseOperand( operand, file ) ).ToList();
+			int opcode = (int)instruction.Opcode;
+			string mnemonic = RseOpcodeInfo.GetName( opcode );
+			string annotation = RseEventAnnotation( opcode, operands );
+			sb.Append( $"[{instruction.WordOffset:D4}] {mnemonic}" );
+			if ( operands.Count > 0 )
+				sb.Append( $" {string.Join( ", ", operands )}" );
+			sb.AppendLine();
+			if ( annotation.Length > 0 )
+				sb.AppendLine( $"    ; {annotation}" );
+		}
+
+		return sb.ToString();
 	}
 
 	private static string FormatRseOperand( RseOperand operand, RseFile file )
@@ -758,21 +1641,28 @@ public partial class MainWindow
 
 	private static string RseEventAnnotation( int opcode, System.Collections.Generic.List<string> operands )
 	{
-		// Annotate EVENT and ADDOBJ with known semantic meanings
+		// Annotate EVENT and ADDOBJ with known semantic meanings.
+		// EVENT exclusively triggers positioned sounds via RSE_EVENT_Dispatch (006ad3c0).
+		// eventType selects the sound category bank; param=spline node index; value=sound asset index.
 		if ( opcode == 13 || opcode == 14 ) // EVENT / EVENT_EXT
 		{
 			if ( operands.Count < 3 ) return "";
 			if ( !int.TryParse( operands[0], out int type ) ) return "";
+			if ( !int.TryParse( operands[1], out int node ) ) return "";
 			if ( !int.TryParse( operands[2], out int value ) ) return "";
-			// For EVENT 5 resolve the 0-based dialog_id to the SP_XXXX.mp2 filename.
-			// id=N (0-based) → SP_{N+1:D4}.mp2 in global/Speech/speechHD.SDT.
-			static string SpeechFile( int id ) => $"SP_{id + 1:D4}.mp2";
 			return type switch
 			{
-				2  => $"camera-path node={operands[1]} dur={value}",
-				4  => $"gate phase={value}",
-				5  => $"dialog id={value} → {SpeechFile( value )}",
-				_  => ""
+				1  => $"one-shot sound #{value} at node {node} (pool)",
+				2  => $"looping sound #{value} at node {node} (pool, directional)",
+				3  => $"sound #{value} at node {node} (cat_rides secondary)",
+				4  => $"sound #{value} at node {node} (cat_ambient secondary)",
+				5  => $"sound #{value} at node {node} (cat_rides primary)",
+				6  => $"sound #{value} at node {node} (cat_kids)",
+				7  => $"sound #{value} at node {node} (cat_staff)",
+				8  => $"sound #{value} at node {node} (cat_ambient primary)",
+				9  => $"sound #{value} at node {node} (cat_ui)",
+				10 => $"sound #{value} at node {node} (entity bank)",
+				_  => $"sound type={type} node={node} value={value}"
 			};
 		}
 		if ( opcode == 8 ) // ADDOBJ
@@ -819,12 +1709,15 @@ public partial class MainWindow
 		}
 	}
 
-	private void ShowTpwsPreview( byte[] data, string name )
+	private void ShowTpwsPreview( byte[] data, string name, string? sourcePath = null )
 	{
 		try
 		{
 			using var stream = new MemoryStream( data, writable: false );
 			var file = new TpwsSaveFile( stream );
+			string? parkKey = !string.IsNullOrWhiteSpace( file.InferredLevelKey )
+				? file.InferredLevelKey
+				: TryInferTpwsLevelKeyFromPath( sourcePath );
 
 			var root = new StackPanel
 			{
@@ -837,64 +1730,97 @@ public partial class MainWindow
 			AddInfoRow( summary, ref row, "File type", $"0x{file.FileType:X8}" );
 			AddInfoRow( summary, ref row, "Version", file.FileVersion.ToString() );
 			AddInfoRow( summary, ref row, "Online save", file.IsOnlineSave.ToString() );
+			AddInfoRow( summary, ref row, "Park key", !string.IsNullOrWhiteSpace( parkKey ) ? parkKey! : "(unknown)" );
+			AddInfoRow( summary, ref row, "Park label", !string.IsNullOrWhiteSpace( parkKey ) ? FormatTpwsLevelKey( parkKey! ) : "(unknown)" );
 			AddInfoRow( summary, ref row, "Path tiles", file.PathTiles.Count.ToString() );
 			AddInfoRow( summary, ref row, "Object pool offset", file.ObjectPoolOffset.ToString( "X" ) );
 			AddInfoRow( summary, ref row, "Total object count", file.TotalObjectCount.ToString() );
 			AddInfoRow( summary, ref row, "Secondary object count", file.SecondaryObjectCount.ToString() );
+			AddInfoRow( summary, ref row, "Chunks", file.Chunks.Count.ToString() );
+			AddInfoRow( summary, ref row, "Sync markers", file.Markers.Count.ToString() );
+			AddInfoRow( summary, ref row, "ParkScriptVM magic", string.IsNullOrWhiteSpace( file.ParkScriptVm.InnerMagic ) ? "(none)" : file.ParkScriptVm.InnerMagic! );
+			AddInfoRow( summary, ref row, "MessageCentre size", file.MessageCentre.DataLength > 0 ? $"0x{file.MessageCentre.DataLength:X}" : "(missing)" );
+			AddInfoRow( summary, ref row, "GameSystem size", file.GameSystem.DataLength > 0 ? $"0x{file.GameSystem.DataLength:X}" : "(missing)" );
+			AddInfoRow( summary, ref row, "ParStatus magic", string.IsNullOrWhiteSpace( file.ParStatus.InnerMagic ) ? "(none)" : file.ParStatus.InnerMagic! );
+			AddInfoRow( summary, ref row, "ParStatus size", file.ParStatus.DataLength > 0 ? $"0x{file.ParStatus.DataLength:X}" : "(missing)" );
+			AddInfoRow( summary, ref row, "Clock raw", file.Clock.RawValue.HasValue ? $"0x{file.Clock.RawValue.Value:X8} ({file.Clock.RawValue.Value})" : "(unparsed)" );
 			root.Children.Add( summary );
 
 			root.Children.Add( new TextBlock
 			{
-				Text = "Editable candidate fields",
+				Text = "Chunk summary",
 				FontFamily = "Monospace",
 				Foreground = Brushes.Gainsboro,
 				FontSize = 14,
 			} );
 
-			var editor = new Grid
+			var chunkSb = new StringBuilder();
+			chunkSb.AppendLine( "name            data offset   data len   marker" );
+			foreach ( var chunk in file.Chunks )
 			{
-				ColumnDefinitions = new ColumnDefinitions( "220,180,Auto" ),
-				RowDefinitions = new RowDefinitions( "Auto,Auto,Auto" ),
-			};
-			var operationBox = AddEditableIntRow( editor, 0, "Current operation", file.GameState.CurrentOperationCandidate );
-			var shareBox = AddEditableIntRow( editor, 1, "Share percentage", file.GameState.SharePercentageCandidate );
-			var scenarioBox = AddEditableIntRow( editor, 2, "Scenario phase", file.GameState.ScenarioPhaseCandidate );
-			root.Children.Add( editor );
+				var markerText = chunk.MarkerOffset >= 0
+					? $"{chunk.Marker}@0x{chunk.MarkerOffset:X}"
+					: "(none)";
+				var suffix = chunk.IncludesLeadingUnmarkedData ? " +leading-unmarked" : "";
+				chunkSb.AppendLine(
+					$"{chunk.Name,-14}  0x{chunk.DataOffset:X8}  0x{chunk.DataLength:X6}  {markerText}{suffix}" );
+			}
+			root.Children.Add( CreateMonospaceBlock( chunkSb.ToString() ) );
 
-			var saveButton = new Button
+			root.Children.Add( new TextBlock
 			{
-				Content = "Save Copy…",
-				HorizontalAlignment = HorizontalAlignment.Left,
-			};
-			saveButton.Click += async (_, __) =>
+				Text = "Decoded chunk probes",
+				FontFamily = "Monospace",
+				Foreground = Brushes.Gainsboro,
+				FontSize = 14,
+			} );
+
+			var probeSb = new StringBuilder();
+			probeSb.AppendLine( $"World path tiles: {file.World.PathTiles.Count}" );
+			probeSb.AppendLine( $"World object pool offset: 0x{file.World.ObjectPoolOffset:X}" );
+			probeSb.AppendLine( $"World includes leading unmarked data: {file.World.IncludesLeadingGActionRecData}" );
+			probeSb.AppendLine( $"ParkScriptVM inner magic: {( string.IsNullOrWhiteSpace( file.ParkScriptVm.InnerMagic ) ? "(none)" : file.ParkScriptVm.InnerMagic )}" );
+			if ( file.ParkScriptVm.HeaderDwords.Count > 0 )
 			{
-				try
-				{
-					if ( TryParseOptionalInt( operationBox.Text, out var operation ) )
-						file.SetCurrentOperationCandidate( operation ?? 0 );
-					if ( TryParseOptionalInt( shareBox.Text, out var share ) )
-						file.SetSharePercentageCandidate( share ?? 0 );
-					if ( TryParseOptionalInt( scenarioBox.Text, out var scenario ) )
-						file.SetScenarioPhaseCandidate( scenario ?? 0 );
-
-					var storageFile = await StorageProvider.SaveFilePickerAsync( new FilePickerSaveOptions
-					{
-						Title = "Save TPWS copy",
-						SuggestedFileName = name,
-					} );
-					var outputPath = storageFile?.TryGetLocalPath();
-					if ( string.IsNullOrEmpty( outputPath ) )
-						return;
-
-					file.Save( outputPath );
-					SetStatus( $"Saved copy to {outputPath}" );
-				}
-				catch ( Exception ex )
-				{
-					SetStatus( $"Save failed: {ex.Message}" );
-				}
-			};
-			root.Children.Add( saveButton );
+				probeSb.AppendLine( "ParkScriptVM header dwords:" );
+				probeSb.AppendLine( string.Join( ", ", file.ParkScriptVm.HeaderDwords.Select( value => $"0x{value:X8}" ) ) );
+			}
+			probeSb.AppendLine( $"ParStatus inner magic: {( string.IsNullOrWhiteSpace( file.ParStatus.InnerMagic ) ? "(none)" : file.ParStatus.InnerMagic )}" );
+			probeSb.AppendLine( $"ParStatus length: 0x{file.ParStatus.DataLength:X}" );
+			if ( file.ParStatus.ProbeDwords.Count > 0 )
+			{
+				probeSb.AppendLine( "ParStatus probe dwords:" );
+				probeSb.AppendLine( string.Join( ", ", file.ParStatus.ProbeDwords.Select( value => $"0x{value:X8}" ) ) );
+				probeSb.AppendLine( "ParStatus first bytes:" );
+				probeSb.AppendLine( BitConverter.ToString( file.ParStatus.LeadingBytes ) );
+				probeSb.AppendLine( "ParStatus remains raw until objective/challenge fields are confirmed." );
+			}
+			if ( file.MessageCentre.HeaderDwords.Count > 0 )
+			{
+				probeSb.AppendLine( "MessageCentre header dwords:" );
+				probeSb.AppendLine( string.Join( ", ", file.MessageCentre.HeaderDwords.Select( value => $"0x{value:X8}" ) ) );
+			}
+			probeSb.AppendLine( $"Clock raw value: {( file.Clock.RawValue.HasValue ? $"0x{file.Clock.RawValue.Value:X8}" : "(none)" )}" );
+			if ( file.GameSystem.Dwords.Count > 0 )
+			{
+				probeSb.AppendLine( "GameSystem dwords:" );
+				probeSb.AppendLine( string.Join( ", ", file.GameSystem.Dwords.Select( value => $"0x{value:X8}" ) ) );
+			}
+			if ( file.Camera.ProbeInts.Count > 0 )
+			{
+				probeSb.AppendLine( "Camera probe ints:" );
+				probeSb.AppendLine( string.Join( ", ", file.Camera.ProbeInts.Select( value => $"0x{value:X8}" ) ) );
+				probeSb.AppendLine( "Camera probe floats:" );
+				probeSb.AppendLine( string.Join( ", ", file.Camera.ProbeFloats.Select( value => value.ToString( "F3" ) ) ) );
+			}
+			if ( file.Sound.AsciiPaths.Count > 0 )
+			{
+				probeSb.AppendLine( $"Sound inferred level: {( string.IsNullOrWhiteSpace( file.Sound.InferredLevelKey ) ? "(none)" : file.Sound.InferredLevelKey )}" );
+				probeSb.AppendLine( "Sound paths:" );
+				foreach ( var path in file.Sound.AsciiPaths.Take( 6 ) )
+					probeSb.AppendLine( path );
+			}
+			root.Children.Add( CreateMonospaceBlock( probeSb.ToString() ) );
 
 			if ( file.PathTiles.Count > 0 )
 			{
@@ -928,22 +1854,39 @@ public partial class MainWindow
 		}
 	}
 
-	private TextBox AddEditableIntRow( Grid grid, int row, string label, int? value )
+	private static string? TryInferTpwsLevelKeyFromPath( string? sourcePath )
 	{
-		var labelBlock = new TextBlock
-		{
-			Text = label,
-			VerticalAlignment = VerticalAlignment.Center,
-			Foreground = Brushes.Gainsboro,
-		};
-		Grid.SetRow( labelBlock, row );
-		grid.Children.Add( labelBlock );
+		if ( string.IsNullOrWhiteSpace( sourcePath ) )
+			return null;
 
-		var box = new TextBox { Text = value?.ToString() ?? string.Empty };
-		Grid.SetRow( box, row );
-		Grid.SetColumn( box, 1 );
-		grid.Children.Add( box );
-		return box;
+		var parts = sourcePath.Replace( '\\', '/' ).Split( '/', StringSplitOptions.RemoveEmptyEntries );
+		for ( int i = 0; i < parts.Length; i++ )
+		{
+			if ( !string.Equals( parts[i], "levels", StringComparison.OrdinalIgnoreCase ) &&
+			     !string.Equals( parts[i], "save", StringComparison.OrdinalIgnoreCase ) )
+				continue;
+
+			if ( i + 1 >= parts.Length )
+				continue;
+
+			if ( string.Equals( parts[i], "save", StringComparison.OrdinalIgnoreCase ) && i + 3 < parts.Length && string.Equals( parts[i + 1], "users", StringComparison.OrdinalIgnoreCase ) )
+				return parts[i + 3];
+
+			return parts[i + 1];
+		}
+
+		return null;
+	}
+
+	private static string FormatTpwsLevelKey( string value )
+	{
+		if ( string.Equals( value, "wIntro", StringComparison.OrdinalIgnoreCase ) )
+			return "W Intro";
+
+		var chars = value
+			.Select( (ch, index) => index > 0 && char.IsUpper( ch ) ? " " + ch : ch.ToString() );
+		var spaced = string.Concat( chars );
+		return char.ToUpperInvariant( spaced[0] ) + spaced[1..];
 	}
 
 	private void ShowGmsPreview( byte[] data, string name )
@@ -967,8 +1910,55 @@ public partial class MainWindow
 			AddInfoRow( summary, ref row, "First marker offset", file.FirstMarkerOffset >= 0 ? $"0x{file.FirstMarkerOffset:X}" : "(none)" );
 			AddInfoRow( summary, ref row, "Header records", file.HeaderRecords.Count.ToString() );
 			AddInfoRow( summary, ref row, "Known markers", file.Markers.Count.ToString() );
+			AddInfoRow( summary, ref row, "Fixed sections", file.Sections.Count.ToString() );
+			AddInfoRow( summary, ref row, "Shares held", file.CompanyShares.NumberOwned?.ToString() ?? "(unknown)" );
+			AddInfoRow( summary, ref row, "Share percentage", file.CompanyShares.SharePercentage.HasValue ? $"{file.CompanyShares.SharePercentage}%" : "(unknown)" );
+			AddInfoRow( summary, ref row, "Company", string.IsNullOrWhiteSpace( file.CompanyShares.CompanyName ) ? "(unknown)" : file.CompanyShares.CompanyName! );
+			AddInfoRow( summary, ref row, "Share value", file.CompanyShares.CurrentValue.HasValue ? $"${file.CompanyShares.CurrentValue.Value:0.##}" : "(unknown)" );
+			AddInfoRow( summary, ref row, "Portfolio value", file.CompanyShares.PortfolioValue.HasValue ? $"${file.CompanyShares.PortfolioValue.Value:0.##}" : "(unknown)" );
 			AddInfoRow( summary, ref row, "ASCII strings", file.AsciiStrings.Count.ToString() );
 			root.Children.Add( summary );
+
+			root.Children.Add( new TextBlock
+			{
+				Text = "Confirmed DTOT share data",
+				FontFamily = "Monospace",
+				Foreground = Brushes.Gainsboro,
+				FontSize = 14,
+			} );
+
+			var sharesSb = new StringBuilder();
+			sharesSb.AppendLine( $"DTOT offset: 0x{file.CompanyShares.SectionOffset:X}" );
+			sharesSb.AppendLine( $"DTOT length: 0x{file.CompanyShares.SectionLength:X}" );
+			sharesSb.AppendLine( $"Shares held: {file.CompanyShares.NumberOwned?.ToString() ?? "(unknown)"}" );
+			sharesSb.AppendLine( $"Share percentage: {( file.CompanyShares.SharePercentage.HasValue ? $"{file.CompanyShares.SharePercentage}%" : "(unknown)" )}" );
+			sharesSb.AppendLine( $"Company: {( string.IsNullOrWhiteSpace( file.CompanyShares.CompanyName ) ? "(unknown)" : file.CompanyShares.CompanyName )}" );
+			sharesSb.AppendLine( $"Share value: {( file.CompanyShares.CurrentValue.HasValue ? $"${file.CompanyShares.CurrentValue.Value:0.##}" : "(unknown)" )}" );
+			sharesSb.AppendLine( $"Portfolio value: {( file.CompanyShares.PortfolioValue.HasValue ? $"${file.CompanyShares.PortfolioValue.Value:0.##}" : "(unknown)" )}" );
+			sharesSb.AppendLine( "DTOT raw DWORDs:" );
+			if ( file.CompanyShares.RawDwords.Count > 0 )
+				sharesSb.AppendLine( string.Join( ", ", file.CompanyShares.RawDwords.Select( value => $"0x{value:X8}" ) ) );
+			root.Children.Add( CreateMonospaceBlock( sharesSb.ToString() ) );
+
+			root.Children.Add( new TextBlock
+			{
+				Text = "RAHS raw data",
+				FontFamily = "Monospace",
+				Foreground = Brushes.Gainsboro,
+				FontSize = 14,
+			} );
+
+			var rahsSb = new StringBuilder();
+			rahsSb.AppendLine( $"RAHS offset: 0x{file.Rahs.SectionOffset:X}" );
+			rahsSb.AppendLine( $"RAHS length: 0x{file.Rahs.SectionLength:X}" );
+			rahsSb.AppendLine( $"Entry count: {( file.Rahs.EntryCount.HasValue ? file.Rahs.EntryCount.Value.ToString() : "(unknown)" )}" );
+			rahsSb.AppendLine( "RAHS fields remain raw until their semantics are confirmed." );
+			if ( file.Rahs.RawWords.Count > 0 )
+			{
+				rahsSb.AppendLine( "Words:" );
+				rahsSb.AppendLine( string.Join( ", ", file.Rahs.RawWords.Select( value => value.ToString() ) ) );
+			}
+			root.Children.Add( CreateMonospaceBlock( rahsSb.ToString() ) );
 
 			if ( file.Markers.Count > 0 )
 			{
@@ -984,6 +1974,22 @@ public partial class MainWindow
 					Environment.NewLine,
 					file.Markers.Select( marker => $"0x{marker.Offset:X4}  {marker.Name}" ) );
 				root.Children.Add( CreateMonospaceBlock( markerText ) );
+			}
+
+			if ( file.Sections.Count > 0 )
+			{
+				root.Children.Add( new TextBlock
+				{
+					Text = "Fixed sections",
+					FontFamily = "Monospace",
+					Foreground = Brushes.Gainsboro,
+					FontSize = 14,
+				} );
+
+				var sectionText = string.Join(
+					Environment.NewLine,
+					file.Sections.Select( section => $"0x{section.Offset:X4}  0x{section.Length:X4}  {section.Name}" ) );
+				root.Children.Add( CreateMonospaceBlock( sectionText ) );
 			}
 
 			var displayStrings = file.AsciiStrings

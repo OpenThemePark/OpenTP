@@ -12,7 +12,7 @@ public partial class MainWindow
 	private readonly List<RseCodexEntry> _currentRseCodexEntries = [];
 	private string _currentRseCodexTitle = "RSE CODEX";
 
-	private sealed record RseCodexEntry( RseOpcode Opcode, int Count, string Description );
+	private sealed record RseCodexEntry( RseOpcode Opcode, int Count, string Description, string Subtitle );
 
 	private void ClearRseCodex()
 	{
@@ -28,13 +28,14 @@ public partial class MainWindow
 		_currentRseCodexTitle = title;
 
 		foreach ( var group in instructions
-			.GroupBy( instruction => instruction.Opcode )
+			.GroupBy( instruction => (instruction.Opcode, Subtitle: InstructionSubtitle( instruction )) )
 			.OrderBy( group => group.First().WordOffset ) )
 		{
 			_currentRseCodexEntries.Add( new RseCodexEntry(
-				group.Key,
+				group.Key.Opcode,
 				group.Count(),
-				DescribeOpcode( group.Key ) ) );
+				DescribeOpcode( group.Key.Opcode ),
+				group.Key.Subtitle ) );
 		}
 
 		RseCodexButton.IsVisible = _currentRseCodexEntries.Count > 0;
@@ -53,10 +54,37 @@ public partial class MainWindow
 
 		foreach ( var entry in _currentRseCodexEntries )
 		{
-				var card = new Border
+			var headerChildren = new StackPanel
+			{
+				Spacing = 2,
+				Children =
 				{
-					Background = new SolidColorBrush( Avalonia.Media.Color.Parse( "#1a1a1a" ) ),
-					BorderBrush = new SolidColorBrush( Avalonia.Media.Color.Parse( "#303030" ) ),
+					new TextBlock
+					{
+						Text = $"{entry.Opcode}  ({entry.Count}x)",
+						FontFamily = "Monospace",
+						FontSize = 15,
+						FontWeight = FontWeight.SemiBold,
+						Foreground = Brushes.Gainsboro,
+					},
+				}
+			};
+
+			if ( !string.IsNullOrEmpty( entry.Subtitle ) )
+			{
+				headerChildren.Children.Add( new TextBlock
+				{
+					Text = entry.Subtitle,
+					FontFamily = "Monospace",
+					FontSize = 12,
+					Foreground = new SolidColorBrush( Avalonia.Media.Color.Parse( "#8a9bb0" ) ),
+				} );
+			}
+
+			var card = new Border
+			{
+				Background = new SolidColorBrush( Avalonia.Media.Color.Parse( "#1a1a1a" ) ),
+				BorderBrush = new SolidColorBrush( Avalonia.Media.Color.Parse( "#303030" ) ),
 				BorderThickness = new Thickness( 1 ),
 				CornerRadius = new CornerRadius( 6 ),
 				Padding = new Thickness( 12 ),
@@ -65,14 +93,7 @@ public partial class MainWindow
 					Spacing = 6,
 					Children =
 					{
-						new TextBlock
-						{
-							Text = $"{entry.Opcode}  ({entry.Count}x)",
-							FontFamily = "Monospace",
-							FontSize = 15,
-							FontWeight = FontWeight.SemiBold,
-							Foreground = Brushes.Gainsboro,
-						},
+						headerChildren,
 						new TextBlock
 						{
 							Text = entry.Description,
@@ -115,6 +136,61 @@ public partial class MainWindow
 		await popup.ShowDialog( this );
 	}
 
+	// ── Subtitle helpers ─────────────────────────────────────────────────────
+
+	private static string InstructionSubtitle( RseInstruction instr )
+	{
+		int firstArg = instr.Operands.Length > 0 && instr.Operands[0].Kind == RseOperandKind.Literal
+			? instr.Operands[0].Value : -1;
+
+		return instr.Opcode switch
+		{
+			RseOpcode.TRIGANIM or RseOpcode.WAITANIM or RseOpcode.LOOPANIM or
+			RseOpcode.TRIGWAITANIM or RseOpcode.FLUSHANIM or RseOpcode.GETANIM or
+			RseOpcode.TRIGANIMSPEED or
+			RseOpcode.TRIGANIM_CH or RseOpcode.WAITANIM_CH or RseOpcode.LOOPANIM_CH or
+			RseOpcode.TRIGWAITANIM_CH or RseOpcode.FLUSHANIM_CH or RseOpcode.GETANIM_CH
+				=> firstArg >= 0 ? AnimIdLabel( firstArg ) : string.Empty,
+			RseOpcode.EVENT or RseOpcode.EVENT_EXT
+				=> firstArg >= 0 ? EventTypeLabel( firstArg ) : string.Empty,
+			_ => string.Empty,
+		};
+	}
+
+	private static string AnimIdLabel( int animId ) => animId switch
+	{
+		0  => "Construct (–c)",
+		1  => "D (–d)",
+		2  => "I (–i)",
+		3  => "L (–l)",
+		4  => "S (–s)",
+		5  => "Main (–m)",
+		6  => "E (–e)",
+		7  => "U (–u)",
+		8  => "W (–w)",
+		9  => "Broken (–b)",
+		10 => "Repair (–r)",
+		11 => "Opening (–o)",
+		_  => $"animId {animId}",
+	};
+
+	private static string EventTypeLabel( int eventType ) => eventType switch
+	{
+		1  => "3D one-shot",
+		2  => "3D looping",
+		3  => "cat_rides (secondary)",
+		4  => "cat_ambient (secondary)",
+		5  => "cat_rides (primary)",
+		6  => "cat_kids",
+		7  => "cat_staff",
+		8  => "cat_ambient (primary)",
+		9  => "cat_ui",
+		10 => "entity bank",
+		_  => $"type {eventType}",
+	};
+
+	// ── Opcode descriptions ───────────────────────────────────────────────────
+
 	private static string DescribeOpcode( RseOpcode opcode ) => opcode switch
 	{
 		RseOpcode.NOP => "Does nothing. A placeholder instruction with no runtime effect.",
@@ -130,20 +206,20 @@ public partial class MainWindow
 		RseOpcode.KILLOBJ => "Requests removal of a previously created external object/effect handle.",
 		RseOpcode.FADEOBJ => "Requests a fade transition for an external object/effect handle.",
 		RseOpcode.SETOBJPARAM => "Updates parameters on an external object/effect handle.",
-		RseOpcode.EVENT => "Emits an RSE event to outside systems such as dialog or camera logic.",
-		RseOpcode.EVENT_EXT => "Extended event emission with the same external-system role as EVENT.",
+		RseOpcode.EVENT => "Plays a positioned 3D sound. Args: (eventType=sound-category 1–10, node=spline-node-index, sound=asset-index). Confirmed by RSE_EVENT_Dispatch @ 006ad3c0 — does not control camera or dialog.",
+		RseOpcode.EVENT_EXT => "Extended form of EVENT; same sound-category dispatch with additional operand.",
 		RseOpcode.FLUSHANIM => "Stops or resets the targeted animation state back to its idle/default loop.",
-		RseOpcode.TRIGANIM => "Triggers an animation transition, typically open/close/held depending on segment value.",
-		RseOpcode.WAITANIM => "Waits until the current animation transition finishes before continuing.",
-		RseOpcode.LOOPANIM => "Switches the animation to a named loop section, usually idle/closed or held/open.",
-		RseOpcode.TRIGWAITANIM => "Triggers an animation transition and then waits for it to finish.",
+		RseOpcode.TRIGANIM => "Triggers an animation transition. Args: (animId, section, direction). animId maps to a companion MD2 suffix (see subtitle). section: 0=idle/close, 1=open/transition, 2=held. Suffix table confirmed at 0x0093b20c.",
+		RseOpcode.WAITANIM => "Waits until the current animation transition finishes. Args: (animId, section). animId selects the companion MD2 (see subtitle). section: 0=idle/close, 1=open, 2=held.",
+		RseOpcode.LOOPANIM => "Switches the animation to a loop section. Args: (animId, section). animId selects the companion MD2 (see subtitle). section: 0=idle/close, 1=open, 2=held.",
+		RseOpcode.TRIGWAITANIM => "Triggers an animation transition and then waits for it to finish. animId selects the companion MD2 (see subtitle). section: 0=idle/close, 1=open, 2=held.",
 		RseOpcode.GETANIM => "Reads animation state. Exact return semantics are not fully documented yet.",
 		RseOpcode.TRIGANIMSPEED => "Triggers animation playback with an explicit speed parameter. Detailed behavior is still being verified.",
 		RseOpcode.FLUSHANIM_CH => "Channel-specific variant of FLUSHANIM.",
-		RseOpcode.TRIGANIM_CH => "Channel-specific variant of TRIGANIM.",
-		RseOpcode.WAITANIM_CH => "Channel-specific variant of WAITANIM.",
-		RseOpcode.LOOPANIM_CH => "Channel-specific variant of LOOPANIM.",
-		RseOpcode.TRIGWAITANIM_CH => "Channel-specific variant of TRIGWAITANIM.",
+		RseOpcode.TRIGANIM_CH => "Channel-specific variant of TRIGANIM. animId selects the companion MD2 (see subtitle).",
+		RseOpcode.WAITANIM_CH => "Channel-specific variant of WAITANIM. animId selects the companion MD2 (see subtitle).",
+		RseOpcode.LOOPANIM_CH => "Channel-specific variant of LOOPANIM. animId selects the companion MD2 (see subtitle).",
+		RseOpcode.TRIGWAITANIM_CH => "Channel-specific variant of TRIGWAITANIM. animId selects the companion MD2 (see subtitle).",
 		RseOpcode.GETANIM_CH => "Channel-specific variant of GETANIM.",
 		RseOpcode.RAND => "Generates a random value from a bounded range and stores it in a variable.",
 		RseOpcode.JSR => "Calls a subroutine by branching to another instruction address and pushing a return point.",

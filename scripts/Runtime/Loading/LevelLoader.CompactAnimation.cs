@@ -84,8 +84,8 @@ public partial class LevelLoader
 		if ( transformPlayback != null )
 		{
 			int meshCount = spawned.SourceMeshTransforms.Length;
-			float totalMs = anim.FrameDurationMs * animationTickMs;
-			// UNUSED GD.Print( $"[LevelLoader] {fileName}: transform-track  duration={anim.FrameDurationMs} ticks × {animationTickMs}ms = {totalMs:F0}ms  tracks={transformPlayback.Tracks.Length}  base-meshes={meshCount}" );
+			float totalMs = anim.FrameDurationMs * GetTransformPlaybackDurationTicks( transformPlayback );
+			// UNUSED GD.Print( $"[LevelLoader] {fileName}: transform-track  duration={GetTransformPlaybackDurationTicks( transformPlayback ):F0} units × {anim.FrameDurationMs}ms = {totalMs:F0}ms  tracks={transformPlayback.Tracks.Length}  base-meshes={meshCount}" );
 			foreach ( var track in transformPlayback.Tracks )
 			{
 				bool primary = track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount;
@@ -285,6 +285,8 @@ public partial class LevelLoader
 	{
 		bool idleCompactLoop = IsIdleCompactAnimationFile( fileName );
 		bool constructCompact = IsConstructCompactAnimationFile( fileName );
+		bool defaultIsPlaying = autoPlayCompactAnimations && !rseControlled && !constructCompact;
+		bool defaultShouldLoop = autoPlayCompactAnimations && !constructCompact && ( !rseControlled || idleCompactLoop );
 		float transformDurationTicks = transformPlayback != null
 			? GetTransformPlaybackDurationTicks( transformPlayback )
 			: 0f;
@@ -306,14 +308,13 @@ public partial class LevelLoader
 			FrameDurationMs = System.Math.Max( 1, anim.FrameDurationMs ),
 			TransformDurationTicks = transformDurationTicks,
 			MetadataNode = metadataNode,
-			DebugMarkers = CompactAnimationShowDebugMarkers
-				? CreateCompactAnimationDebugMarkers( spawned.Instance, fileName, groupedTargets.Count, anim.Playback?.TargetPositions.Length ?? 0 )
-				: null,
+			DefaultIsPlaying = defaultIsPlaying,
+			DefaultShouldLoop = defaultShouldLoop,
 			UseBlendShape = useBlendShape,
 			IsRseControlled = rseControlled,
-			IsPlaying = EnableAnimations && autoPlayCompactAnimations && !rseControlled && !constructCompact,
+			IsPlaying = EnableAnimations && defaultIsPlaying,
 			HasCompleted = constructCompact,
-			ShouldLoop = autoPlayCompactAnimations && !constructCompact && ( !rseControlled || idleCompactLoop ),
+			ShouldLoop = defaultShouldLoop,
 			ElapsedMs = 0,
 			CurrentFrame = 0,
 		};
@@ -332,6 +333,11 @@ public partial class LevelLoader
 		metadataNode.SetMeta( "dbg_anim_file", fileName );
 		metadataNode.SetMeta( "dbg_anim_kind", animKind );
 		metadataNode.SetMeta( "dbg_anim_frames", anim.FrameCount );
+		metadataNode.SetMeta(
+			"dbg_anim_display_frames",
+			transformPlayback != null
+				? System.Math.Max( 1, (int)System.Math.Ceiling( System.Math.Max( 1f, GetTransformPlaybackDurationTicks( transformPlayback ) ) ) )
+				: System.Math.Max( 1, anim.FrameCount ) );
 		metadataNode.SetMeta( "dbg_anim_frame_ms", anim.FrameDurationMs );
 		metadataNode.SetMeta( "dbg_anim_current_frame", 0 );
 		metadataNode.SetMeta( "dbg_anim_status", "bound" );
@@ -340,7 +346,6 @@ public partial class LevelLoader
 		metadataNode.SetMeta( "dbg_anim_scale16_16", anim.PlaybackScale16_16 );
 		metadataNode.SetMeta( "dbg_anim_tick_ms", AnimationTickMs );
 		metadataNode.SetMeta( "dbg_anim_blend_shape", useBlendShape );
-		metadataNode.SetMeta( "dbg_anim_debug_scale", CompactAnimationDebugDeformationScale );
 		metadataNode.SetMeta( "dbg_anim_surface_count", bindingSummary?.SurfaceEntries.Length ?? 0 );
 		metadataNode.SetMeta( "dbg_anim_surface_summary", bindingSummary != null ? FormatCompactBindingSummary( bindingSummary.SurfaceEntries ) : "" );
 		metadataNode.SetMeta( "dbg_anim_mesh_summary", bindingSummary != null ? FormatCompactBindingSummary( bindingSummary.SourceMeshEntries ) : "" );
@@ -357,18 +362,15 @@ public partial class LevelLoader
 		if ( transformPlayback != null )
 		{
 			RebuildTransformAnimatedMesh( state, 0 );
-			float clipMs = state.TransformDurationTicks * AnimationTickMs;
-			GD.Print( $"[LevelLoader] BIND transform {state.AnimationFileName} → {spawned.Instance.Name}  clip={clipMs:F0}ms ({state.TransformDurationTicks:F0} ticks)  tracks={transformPlayback.Tracks.Length}  tick={AnimationTickMs}ms" );
+			float clipMs = state.TransformDurationTicks * state.FrameDurationMs;
 		}
 		else if ( state.UseBlendShape )
 		{
 			spawned.Instance.SetBlendShapeValue( 0, playback!.FrameWeights[0] );
-			GD.Print( $"[LevelLoader] BIND morph(blend) {state.AnimationFileName} → {spawned.Instance.Name}  {playback.TargetPositions.Length} verts / {state.AnimatedSurfaces.Length} surfaces" );
 		}
 		else
 		{
 			RebuildAnimatedTerrainMesh( state, playback!.FrameWeights[0] );
-			GD.Print( $"[LevelLoader] BIND morph(cpu) {state.AnimationFileName} → {spawned.Instance.Name}  {playback.TargetPositions.Length} verts / {state.AnimatedSurfaces.Length} surfaces" );
 		}
 
 		if ( bindingSummary != null )
@@ -417,7 +419,7 @@ public partial class LevelLoader
 				{
 					foreach ( var target in animatedSurface.Targets )
 					{
-						var scaled = target.BasePosition + ( ( target.TargetPosition - target.BasePosition ) * CompactAnimationDebugDeformationScale );
+						var scaled = target.BasePosition + ( ( target.TargetPosition - target.BasePosition ));
 						delta[target.VertexIndex] = scaled - target.BasePosition;
 					}
 				}

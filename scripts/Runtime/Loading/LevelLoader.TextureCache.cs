@@ -6,6 +6,31 @@ public partial class LevelLoader
 	private static readonly string[] TextureSubdirs =
 		{ "", "textures", "pathtex", "spathtex" };
 
+	private Dictionary<string, ImageTexture> GetOrBuildTerrainTextureCache()
+	{
+		if ( _terrainTextureCache != null )
+			return _terrainTextureCache;
+
+		if ( string.IsNullOrWhiteSpace( CurrentLevel ) )
+			return new Dictionary<string, ImageTexture>( System.StringComparer.OrdinalIgnoreCase );
+
+		_terrainTextureCache = BuildTerrainTextureCache( CurrentLevel, $"levels/{CurrentLevel}/terrain.wad" );
+		return _terrainTextureCache;
+	}
+
+	private Dictionary<string, ImageTexture> GetOrLoadWadTextureCache( string wadBase )
+	{
+		if ( string.IsNullOrWhiteSpace( wadBase ) )
+			return new Dictionary<string, ImageTexture>( System.StringComparer.OrdinalIgnoreCase );
+
+		if ( _wadTextureCache.TryGetValue( wadBase, out var cached ) )
+			return cached;
+
+		cached = LoadAllTexturesFromWad( wadBase );
+		_wadTextureCache[wadBase] = cached;
+		return cached;
+	}
+
 	/// <summary>
 	/// Loads all textures from a WAD — root and all known texture subdirs.
 	/// </summary>
@@ -34,8 +59,9 @@ public partial class LevelLoader
 			var ext = System.IO.Path.GetExtension( f );
 			bool isFsh = ext.Equals( ".fsh", System.StringComparison.OrdinalIgnoreCase )
 					  || ext.Equals( ".wct", System.StringComparison.OrdinalIgnoreCase );
-			bool isTga = ext.Equals( ".tga", System.StringComparison.OrdinalIgnoreCase );
-			if ( !isFsh && !isTga ) continue;
+			bool isRaster = ext.Equals( ".tga", System.StringComparison.OrdinalIgnoreCase )
+						 || ext.Equals( ".png", System.StringComparison.OrdinalIgnoreCase );
+			if ( !isFsh && !isRaster ) continue;
 
 			var name = System.IO.Path.GetFileNameWithoutExtension( f );
 			var tex  = isFsh ? TpiLoader.LoadTexture( f ) : TpiLoader.LoadTgaTexture( f );

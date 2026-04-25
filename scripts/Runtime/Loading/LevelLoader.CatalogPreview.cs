@@ -1,43 +1,239 @@
 using Godot;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 public partial class LevelLoader
 {
+	private const string PreviewBoundsPosMeta = "catalog_preview_bounds_pos";
+	private const string PreviewBoundsSizeMeta = "catalog_preview_bounds_size";
+
 	public Node3D BuildCatalogPreviewNode( string subDir, string wadName )
 	{
-		var root = new Node3D { Name = $"{wadName}_preview" };
+		var timer = Stopwatch.StartNew();
+		var definition = ResolveCatalogDefinition( subDir, wadName );
+		var previewNode = definition != null
+			? InstantiateCatalogPreviewTemplate( definition ) ?? new Node3D { Name = $"{wadName}_preview_missing" }
+			: new Node3D { Name = $"{wadName}_preview_missing" };
+		timer.Stop();
+		GD.Print( $"[LevelLoader] catalog/{subDir}/{wadName}: preview instanced in {timer.ElapsedMilliseconds} ms" );
+		return previewNode;
+	}
+
+	private void WarmCatalogPreviewCache()
+	{
 		if ( _fs == null || string.IsNullOrWhiteSpace( CurrentLevel ) )
+			return;
+
+		EnsureCatalogPreviewTemplateRoot();
+		int warmed = 0;
+		foreach ( var definition in _objectCatalog.GetAll() )
+		{
+			if ( definition.Metadata == null || _catalogPreviewTemplateByObjectId.ContainsKey( definition.Id ) )
+				continue;
+
+			if ( BuildCatalogPreviewTemplate( definition ) != null )
+				warmed++;
+		}
+
+		GD.Print( $"[LevelLoader] Warmed {warmed} catalog preview template(s) for '{CurrentLevel}'" );
+	}
+
+	private void ClearCatalogPreviewCache()
+	{
+		_catalogPreviewTemplateByObjectId.Clear();
+		if ( _catalogPreviewTemplateRoot != null && GodotObject.IsInstanceValid( _catalogPreviewTemplateRoot ) )
+			_catalogPreviewTemplateRoot.QueueFree();
+		_catalogPreviewTemplateRoot = null;
+	}
+
+	private Node3D EnsureCatalogPreviewTemplateRoot()
+	{
+		if ( _catalogPreviewTemplateRoot != null && GodotObject.IsInstanceValid( _catalogPreviewTemplateRoot ) )
+			return _catalogPreviewTemplateRoot;
+
+		_catalogPreviewTemplateRoot = new Node3D
+		{
+			Name = "_catalog_preview_templates",
+			Visible = false,
+			ProcessMode = ProcessModeEnum.Disabled,
+		};
+		AddChild( _catalogPreviewTemplateRoot );
+		return _catalogPreviewTemplateRoot;
+	}
+
+	private Node3D? InstantiateCatalogPreviewTemplate( IGameObject definition )
+	{
+		if ( !_catalogPreviewTemplateByObjectId.TryGetValue( definition.Id, out var template ) ||
+		     !GodotObject.IsInstanceValid( template ) )
+		{
+			template = BuildCatalogPreviewTemplate( definition );
+			if ( template == null )
+				return null;
+		}
+
+		return InstantiateTemplateClone( template, cloneAnimations: true );
+	}
+
+	private Node3D? BuildCatalogPreviewTemplate( IGameObject definition )
+	{
+		var root = CreateCatalogPreviewRoot( definition );
+		if ( root == null )
+			return null;
+
+		PauseCompactAnimationsUnder( root );
+		CachePreviewBounds( root );
+		EnsureCatalogPreviewTemplateRoot().AddChild( root );
+		_catalogPreviewTemplateByObjectId[definition.Id] = root;
+		return root;
+	}
+
+	private Node3D? CreateCatalogPreviewRoot( IGameObject definition )
+	{
+		var root = new Node3D
+		{
+			Name = $"{definition.WadName}_preview_template",
+			ProcessMode = ProcessModeEnum.Disabled,
+		};
+		root.SetMeta( "dbg_catalog_id", definition.Id );
+		root.SetMeta( "dbg_catalog_subdir", definition.SubDir );
+		root.SetMeta( "dbg_catalog_wad", definition.WadName );
+
+		if ( _fs == null || string.IsNullOrWhiteSpace( CurrentLevel ) || string.IsNullOrWhiteSpace( definition.WadPath ) )
 			return root;
 
-		var terrainBase = $"levels/{CurrentLevel}/terrain.wad";
-		var texCache = BuildTerrainTextureCache( CurrentLevel, terrainBase );
-		var wadVfsPath = $"{ResolveCategoryDir( subDir )}/{wadName}.wad";
-
-		var wadOwnTex = LoadAllTexturesFromWad( wadVfsPath );
-		var wadTexNames = new System.Collections.Generic.HashSet<string>( wadOwnTex.Keys, System.StringComparer.OrdinalIgnoreCase );
-		var localTex = new Dictionary<string, ImageTexture>( texCache, System.StringComparer.OrdinalIgnoreCase );
+		var wadOwnTex = GetOrLoadWadTextureCache( definition.WadPath );
+		var wadTexNames = new HashSet<string>( wadOwnTex.Keys, System.StringComparer.OrdinalIgnoreCase );
+		var localTex = new Dictionary<string, ImageTexture>( GetOrBuildTerrainTextureCache(), System.StringComparer.OrdinalIgnoreCase );
 		foreach ( var kv in wadOwnTex )
 			localTex[kv.Key] = kv.Value;
-		var samPath = ResolveCaseInsensitiveCompanionPath( $"{ResolveCategoryDir( subDir )}/{wadName}", $"{wadName}.sam" );
-		var objectInfo = _fs.FileExists( samPath ) ? SamLoader.LoadObject( samPath, subDir ) : null;
 
-		// Load all meshes (not just first) for animation data; enable texture animations always
-		LoadWadMeshes( wadVfsPath, localTex, root, $"catalog/{wadName}", 
+		string[]? explicitMeshList = null;
+		if ( string.Equals( definition.SubDir, "rides", System.StringComparison.OrdinalIgnoreCase ) )
+			explicitMeshList = TryGetRidePreviewMeshList( definition.WadPath, definition.WadName );
+
+		LoadWadMeshes(
+			definition.WadPath,
+			localTex,
+			root,
+			$"catalog/{definition.Id}",
 			autoPlayCompactAnimations: true,
 			firstOnly: false,
 			texAnimEnabled: true,
 			wadTexNames: wadTexNames,
-			supplementalMeshNames: objectInfo?.SupplementalMeshes,
-			catalogMode: true );
-		ApplyCatalogObjectSceneRotation( root, objectInfo, wadVfsPath, $"catalog/{subDir}", wadName );
+			supplementalMeshNames: definition.Metadata?.SupplementalMeshes,
+			catalogMode: true,
+			explicitMeshList: explicitMeshList );
+		ApplyCatalogObjectSceneRotation( root, definition.Metadata, definition.WadPath, $"catalog/{definition.SubDir}", definition.WadName );
 
-		var sgnPath = ResolveCaseInsensitiveCompanionPath( $"{ResolveCategoryDir( subDir )}/{wadName}", $"{wadName}.sgn" );
-		var sgn = TryLoadSgnFile( sgnPath, wadName );
+		var companionDir = $"{ResolveCategoryDir( definition.SubDir )}/{definition.WadName}";
+		var sgnPath = ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.sgn" );
+		var sgn = TryLoadSgnFile( sgnPath, definition.WadName );
 		if ( sgn != null )
-			ApplySignsToChildren( root, wadName, sgn, objectInfo?.Name );
+			ApplySignsToChildren( root, definition.WadName, sgn, definition.Metadata?.Name );
 
 		return root;
+	}
+
+	private IGameObject? ResolveCatalogDefinition( string subDir, string wadName )
+	{
+		var id = $"{subDir}/{wadName}";
+		var definition = _objectCatalog.Get( id );
+		if ( definition != null )
+			return definition;
+
+		return _objectCatalog
+			.GetBySubDir( subDir )
+			.FirstOrDefault( obj => string.Equals( obj.WadName, wadName, System.StringComparison.OrdinalIgnoreCase ) );
+	}
+
+	private void PauseCompactAnimationsUnder( Node root )
+	{
+		foreach ( var anim in _compactTerrainAnimations )
+		{
+			if ( anim.MetadataNode != root && !IsDescendantOf( anim.MetadataNode, root ) && !IsDescendantOf( anim.Instance, root ) )
+				continue;
+
+			anim.IsPlaying = false;
+			anim.ElapsedMs = 0;
+		}
+	}
+
+	private static void CachePreviewBounds( Node3D root )
+	{
+		if ( !TryGetMergedMeshBounds( root, out var merged ) )
+			return;
+
+		root.SetMeta( PreviewBoundsPosMeta, merged.Position );
+		root.SetMeta( PreviewBoundsSizeMeta, merged.Size );
+	}
+
+	internal static bool TryGetCachedPreviewBounds( Node3D root, out Aabb bounds )
+	{
+		bounds = default;
+		if ( !root.HasMeta( PreviewBoundsPosMeta ) || !root.HasMeta( PreviewBoundsSizeMeta ) )
+			return false;
+
+		var position = (Vector3)root.GetMeta( PreviewBoundsPosMeta );
+		var size = (Vector3)root.GetMeta( PreviewBoundsSizeMeta );
+		bounds = new Aabb( position, size );
+		return true;
+	}
+
+	private static bool TryGetMergedMeshBounds( Node3D root, out Aabb merged )
+	{
+		bool found = false;
+		merged = default;
+		var rootInverse = root.Transform.AffineInverse();
+
+		foreach ( var mesh in EnumerateMeshInstances( root ) )
+		{
+			var localTransform = rootInverse * mesh.Transform;
+			var aabb = TransformAabb( localTransform, mesh.GetAabb() );
+			merged = found ? merged.Merge( aabb ) : aabb;
+			found = true;
+		}
+
+		return found;
+	}
+
+	private static Aabb TransformAabb( Transform3D transform, Aabb local )
+	{
+		Vector3 min = local.Position;
+		Vector3 max = local.End;
+		var corners = new[]
+		{
+			transform * new Vector3( min.X, min.Y, min.Z ),
+			transform * new Vector3( max.X, min.Y, min.Z ),
+			transform * new Vector3( min.X, max.Y, min.Z ),
+			transform * new Vector3( max.X, max.Y, min.Z ),
+			transform * new Vector3( min.X, min.Y, max.Z ),
+			transform * new Vector3( max.X, min.Y, max.Z ),
+			transform * new Vector3( min.X, max.Y, max.Z ),
+			transform * new Vector3( max.X, max.Y, max.Z ),
+		};
+
+		var worldMin = corners[0];
+		var worldMax = corners[0];
+		for ( int i = 1; i < corners.Length; i++ )
+		{
+			worldMin = worldMin.Min( corners[i] );
+			worldMax = worldMax.Max( corners[i] );
+		}
+
+		return new Aabb( worldMin, worldMax - worldMin );
+	}
+
+	private static IEnumerable<MeshInstance3D> EnumerateMeshInstances( Node node )
+	{
+		foreach ( var child in node.GetChildren() )
+		{
+			if ( child is MeshInstance3D mesh )
+				yield return mesh;
+
+			foreach ( var nested in EnumerateMeshInstances( child ) )
+				yield return nested;
+		}
 	}
 
 	private string[]? TryGetRidePreviewMeshList( string wadVfsPath, string wadName )

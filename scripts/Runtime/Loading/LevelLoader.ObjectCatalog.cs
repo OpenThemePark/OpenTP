@@ -56,33 +56,6 @@ public partial class LevelLoader
 			}
 		}
 
-		RegisterSyntheticCatalogObjects();
-
 		GD.Print( $"[ObjectRegistry] {_objectCatalog.Count} objects catalogued for '{levelName}'" );
-	}
-
-	private void RegisterSyntheticCatalogObjects()
-	{
-		var featureGroundInfo = new TpiObjectInfo
-		{
-			Name = "Feature Ground",
-			Category = "feature",
-			IsChoosable = true,
-			WhichUiType = 3,
-			Shape = "2",
-			Upgrades = new[]
-			{
-				new TpiUpgradeLevel
-				{
-					CostOfUpgrade = 0,
-				},
-			},
-		};
-
-		_objectCatalog.Register( new TpiGameObject(
-			"prout",
-			"feature_ground",
-			string.Empty,
-			featureGroundInfo ) );
 	}
 }

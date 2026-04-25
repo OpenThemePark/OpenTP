@@ -144,21 +144,19 @@ public partial class TextureFile : BaseFormat
 		return DecompressLZSS( data );
 	}
 
+	/*
+		* Original game uses ZLIB 1.1.3
+		* We can therefore deduce that the custom ZLIB header is as follows:
+		* - 4 bytes: "BILZ" magic number
+		* - 4 bytes: decompressed size
+		* - 4 bytes: stream size
+		* - 4 bytes: Constant - MAX_WBITS (15) - from zlib
+		* - 4 bytes: Constant - DEF_MEM_LEVEL (9) - from zlib
+		* - 4 bytes: Unused
+		* - 4 bytes: Unused 
+		*/
 	private static byte[] DecompressZLIB( byte[] data )
 	{
-		/*
-		 * Theme Park World uses ZLIB 1.1.3
-		 * We can therefore deduce that the custom ZLIB header is as follows:
-		 * - 4 bytes: "BILZ" magic number
-		 * - 4 bytes: decompressed size
-		 * - 4 bytes: stream size
-		 * - 4 bytes: Constant - MAX_WBITS (15) - from zlib
-		 * - 4 bytes: Constant - DEF_MEM_LEVEL (9) - from zlib
-		 * - 4 bytes: Unused
-		 * - 4 bytes: Unused 
-		 */
-
-		// We don't need to use any of this data - so we'll just skip it entirely
 		data = data[0x1C..]; // Unused data
 
 		const int maxSize = 256 * 256 * 3 + 128 * 128 * 3 + 128 * 128 * 3 + 256 * 256 * 3;
