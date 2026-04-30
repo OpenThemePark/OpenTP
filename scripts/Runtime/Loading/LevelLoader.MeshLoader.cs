@@ -108,7 +108,6 @@ public partial class LevelLoader
 		LogUnresolvedUnknownConstructAnimations( parent, label, pendingUnknownConstruct );
 		LogUnresolvedTextureSwapAnimations( parent, label, pendingTexSwap );
 		ResolveSupplementalMeshAnchors( parent, meshByStem, supplementalMeshNames );
-		GD.Print( $"[LevelLoader] {label}: {loaded} mesh(es), {animated} animation companion file(s), {failed} skipped" );
 	}
 
 	private static bool ShouldSkipMeshEntry(

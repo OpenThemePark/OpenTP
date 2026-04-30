@@ -12,7 +12,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 
 	private readonly Node3D _sceneRoot;
 	private readonly Shader _terrainShader;
-	private readonly Dictionary<Vector2I, MeshInstance3D> _floorTilesByMapCoord = new();
+	private readonly Dictionary<Vector2I, TerrainFloorTileInfo> _floorTilesByMapCoord = new();
 	private readonly Dictionary<Vector2I, MeshInstance3D> _pathTilesByMapCoord = new();
 	private readonly Dictionary<Vector2I, PlacedObjectInstance> _placedObjectsByAnchor = new();
 	private readonly Dictionary<Vector2I, Vector2I> _placedObjectAnchorByMapCoord = new();
@@ -37,6 +37,18 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 	private readonly record struct PathTileState(
 		TerrainPathTileKind Kind,
 		TerrainPathConnectionFlags ExtraConnections );
+
+	public readonly record struct TerrainFloorTileInfo(
+		int RelativeTx,
+		int RelativeTy,
+		float CenterY,
+		float Y00,
+		float Y10,
+		float Y01,
+		float Y11,
+		long CellFlags,
+		bool NearBoundary,
+		bool LockedHoarding );
 
 	public ParkTerrainRuntime( Node3D sceneRoot, Shader terrainShader )
 	{
@@ -78,7 +90,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		_bbMaxTy = bbMaxTy;
 	}
 
-	public void RegisterFloorTile( int tx, int ty, MeshInstance3D tile )
+	public void RegisterFloorTile( int tx, int ty, TerrainFloorTileInfo tile )
 	{
 		var coord = new Vector2I( tx, ty );
 		_floorTilesByMapCoord[coord] = tile;
@@ -325,12 +337,8 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		if ( camera == null || !TryMouseToTerrainTileLocal( camera, mousePosition, out mapCoord, out var localCenter ) )
 			return false;
 
-		if ( _floorTilesByMapCoord.TryGetValue( mapCoord, out var floorTile ) &&
-			 GodotObject.IsInstanceValid( floorTile ) &&
-			 TryGetFloorTileVisualY( floorTile, out float visualY ) )
-		{
-			localCenter.Y = visualY;
-		}
+		if ( _floorTilesByMapCoord.TryGetValue( mapCoord, out var floorTile ) )
+			localCenter.Y = floorTile.CenterY;
 
 		worldCenter = _sceneRoot.GlobalTransform * localCenter;
 		return true;
@@ -339,21 +347,16 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 	public bool TryGetTerrainTileWorldCenter( int tx, int ty, out Vector3 worldCenter )
 	{
 		worldCenter = default;
-		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var floorTile ) ||
-			 !GodotObject.IsInstanceValid( floorTile ) )
-		{
+		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var floorTile ) )
 			return false;
-		}
 
 		const float tileSize = TileGrid.TileWorldSize;
 		int relativeTx = tx - _bbMinTx;
 		int relativeTy = ty - _bbMinTy;
 		var localCenter = new Vector3(
 			( relativeTy + 0.5f ) * tileSize,
-			0f,
+			floorTile.CenterY,
 			-( relativeTx + 0.5f ) * tileSize );
-		if ( TryGetFloorTileVisualY( floorTile, out float visualY ) )
-			localCenter.Y = visualY;
 
 		worldCenter = _sceneRoot.GlobalTransform * localCenter;
 		return true;
@@ -404,25 +407,12 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 
 	private void ApplyHoardingTileVisual( Vector2I coord )
 	{
-		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var tile ) || !GodotObject.IsInstanceValid( tile ) )
+		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var tile ) )
 			return;
 
-		float brightness = _lockedHoardingTiles.Contains( coord )
-			? LockedHoardingTileBrightness
-			: UnlockedHoardingTileBrightness;
-		EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", brightness );
-	}
-
-	private static ShaderMaterial EnsureUniqueFloorTileMaterial( MeshInstance3D tile )
-	{
-		if ( tile.GetSurfaceOverrideMaterial( 0 ) is ShaderMaterial existing && existing.ResourceLocalToScene )
-			return existing;
-
-		var source = tile.GetSurfaceOverrideMaterial( 0 ) as ShaderMaterial;
-		var unique = source?.Duplicate() as ShaderMaterial ?? new ShaderMaterial();
-		unique.ResourceLocalToScene = true;
-		tile.SetSurfaceOverrideMaterial( 0, unique );
-		return unique;
+		bool lockedHoarding = _lockedHoardingTiles.Contains( coord );
+		if ( tile.LockedHoarding != lockedHoarding )
+			_floorTilesByMapCoord[coord] = tile with { LockedHoarding = lockedHoarding };
 	}
 
 	private void RefreshPathTileVisual( int tx, int ty )
@@ -439,7 +429,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 			return;
 		}
 
-		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var floorTile ) || !GodotObject.IsInstanceValid( floorTile ) )
+		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var floorTile ) )
 			return;
 
 		int relativeTx = tx - _bbMinTx;
@@ -449,17 +439,10 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		float x1 = x0 + tileSize;
 		float z0 = -( relativeTx * tileSize );
 		float z1 = z0 - tileSize;
-		float y00 = PathTileLiftY;
-		float y10 = PathTileLiftY;
-		float y01 = PathTileLiftY;
-		float y11 = PathTileLiftY;
-		if ( TryGetFloorTileVisualHeights( floorTile, out float floorY00, out float floorY10, out float floorY01, out float floorY11 ) )
-		{
-			y00 = floorY00 + PathTileLiftY;
-			y10 = floorY10 + PathTileLiftY;
-			y01 = floorY01 + PathTileLiftY;
-			y11 = floorY11 + PathTileLiftY;
-		}
+		float y00 = floorTile.Y00 + PathTileLiftY;
+		float y10 = floorTile.Y10 + PathTileLiftY;
+		float y01 = floorTile.Y01 + PathTileLiftY;
+		float y11 = floorTile.Y11 + PathTileLiftY;
 
 		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, y00, y10, y01, y11 );
 		if ( mesh == null )
@@ -729,64 +712,6 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		return true;
 	}
 
-	private static bool TryGetFloorTileVisualY( MeshInstance3D floorTile, out float visualY )
-	{
-		visualY = 0f;
-		if ( !floorTile.HasMeta( "dbg_floor_center_y" ) )
-			return false;
-
-		var value = floorTile.GetMeta( "dbg_floor_center_y" );
-		if ( value.VariantType != Variant.Type.Float )
-			return false;
-
-		visualY = (float)value;
-		return true;
-	}
-
-	private static bool TryGetFloorTileVisualHeights(
-		MeshInstance3D floorTile,
-		out float y00,
-		out float y10,
-		out float y01,
-		out float y11 )
-	{
-		if ( TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y00", out y00 ) &&
-			 TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y10", out y10 ) &&
-			 TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y01", out y01 ) &&
-			 TryGetFloorTileFloatMeta( floorTile, "dbg_floor_corner_y11", out y11 ) )
-		{
-			return true;
-		}
-
-		if ( TryGetFloorTileVisualY( floorTile, out float centerY ) )
-		{
-			y00 = centerY;
-			y10 = centerY;
-			y01 = centerY;
-			y11 = centerY;
-			return true;
-		}
-
-		y00 = 0f;
-		y10 = 0f;
-		y01 = 0f;
-		y11 = 0f;
-		return false;
-	}
-
-	private static bool TryGetFloorTileFloatMeta( MeshInstance3D floorTile, string key, out float value )
-	{
-		value = 0f;
-		if ( !floorTile.HasMeta( key ) )
-			return false;
-
-		var meta = floorTile.GetMeta( key );
-		if ( meta.VariantType != Variant.Type.Float )
-			return false;
-
-		value = (float)meta;
-		return true;
-	}
 
 	private static void AddDirtyPathTileSet( HashSet<Vector2I> dirty, Vector2I coord )
 	{

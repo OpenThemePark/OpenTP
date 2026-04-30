@@ -36,7 +36,9 @@ script = ExtResource("3")
 
 [node name="LevelLoader" type="Node3D" parent="." unique_id=1869130959]
 script = ExtResource("2")
+LevelName = "arabian"
 EnableAnimations = false
+AnimatingTextures = false
 AnimationSpeedMultiplier = 2.0
 GameSpeedMultiplier = 1.0
 

@@ -55,7 +55,7 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
-| `004468e0` | `Language_Init` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
+| `004468e0` | `Language_LoadAllTables` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00428d70` | `GameScreens_Register` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `004aaf90` | `NullFunc_004aaf90` (NOP) | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00497380` | `Memory_PreAlloc` | likely | [subsystem-startup.md](subsystem-startup.md) |
@@ -86,9 +86,12 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `00893990` | `TextRes_SetLanguage` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00893bc0` | `TextRes_LoadMBtoUnicode` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00893c10` | `TextRes_LoadUnicodeToMB` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
-| `00893c70` | `TextRes_LoadStringTable` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
+| `00893c70` | `Language_BindTable` (was `TextRes_LoadStringTable`) | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00893cd0` | `TextRes_LoadFontTable` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00893fe0` | `TextRes_Finalize` | confirmed | [subsystem-startup.md](subsystem-startup.md) |
+| `00500f60` | `UIText_GetString` (`(uint index, char unicode_flag) -> wchar_t*`; ECX=`[DAT_00a0d5fc]` UITEXT table; calls `StringTable_GetEntry`; converts MB→Unicode via `[DAT_00a0d5e4]`; primary static buf at `DAT_00a4e56c`) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `008935a0` | `StringTable_GetEntry` (`__thiscall (ccStringTable*, uint index) -> char*`; bounds-check vs `this+0x8`; array at `*(this+0xC)`; entry format: `byte[0]=0x01` marker, `byte[1]=length`, then string data) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `00894590` | `StringTable_ConvertMBtoUnicode` (`__thiscall`; MB→Unicode conversion using converter object) | confirmed | [subsystem-research.md](subsystem-research.md) |
 
 ---
 
@@ -467,6 +470,9 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `0062ca10` | `Research_CheckCompletion` (state 0: check +0x23c vs ParkMap threshold; call `Staff_DispatchWork`) | likely | [subsystem-research.md](subsystem-research.md) |
 | `0062b3e0` | `Research_ProgressNoStaff` (update +0x230 and +0x238 from `(1 − salary/max)` factor when no staff) | likely | [subsystem-research.md](subsystem-research.md) |
 | `0062e0e0` | `Research_FindRoom` (walk entity list from ParkMap +0x1eab88; find first entity flag 0x200 research-room marker) | likely | [subsystem-research.md](subsystem-research.md) |
+| `00575570` | `ResearchScreen_Open` (open Research Lab UI window; loads layout blob `DAT_009c2c24`; sets title via `UIText_GetString(0x11D)`; populates 6 category buttons with indices 0x11D–0x122/0x126) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `00503630` | `Entity_OnClick` (entity click dispatch: type 3 → SAM mode branch → `entity.flags&0x200` → `ResearchScreen_Open`; type 1 → `Peep_OnClick`; type 3+SAM mode 3/5 multi-branch) | confirmed | [subsystem-research.md](subsystem-research.md) |
+| `005725a0` | `ResearchScreen_EventHandler` (window event handler for research screen: event 0x100 with param 0xdbc05 → `ResearchScreen_Open`; param 0xdbc06 → check staff count then `ResearchScreen_Open` or open staff-needed dialog) | confirmed | [subsystem-research.md](subsystem-research.md) |
 
 ---
 

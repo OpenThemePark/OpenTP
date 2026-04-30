@@ -17,63 +17,67 @@ public sealed partial class IncAttractDialog
 		_tabIndexBySubDir.Clear();
 		_catalogTabButtons.Clear();
 
-		bool hideUiType4 = _hideUiType4Check.ButtonPressed;
 		int tabIndex = 0;
 
 		foreach (var category in Categories)
 		{
-			var entries = LoadCategoryEntries(category, hideUiType4);
+			var entries = LoadCategoryEntries(category);
 			if (entries.Count == 0)
 				continue;
 
 			int currentTab = tabIndex;
 
-			var itemList = new ItemList
+			var tree = new Tree
 			{
-				Name = category.Label,
+				Name                = category.Label,
+				HideRoot            = true,
+				SelectMode          = Tree.SelectModeEnum.Row,
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
-				SizeFlagsVertical = SizeFlags.ExpandFill,
-				SelectMode = ItemList.SelectModeEnum.Single,
+				SizeFlagsVertical   = SizeFlags.ExpandFill,
+				Columns             = 3,
 			};
+			tree.SetColumnTitle(0, "Object");
+			tree.SetColumnTitle(1, "Price");
+			tree.SetColumnTitle(2, "#");
+			tree.SetColumnTitlesVisible(true);
+			tree.SetColumnExpand(0, true);
+			tree.SetColumnExpand(1, false);
+			tree.SetColumnExpand(2, false);
+			tree.SetColumnCustomMinimumWidth(1, _scale.I(60));
+			tree.SetColumnCustomMinimumWidth(2, _scale.I(28));
 
-			itemList.ItemSelected += index =>
+			var treeRoot = tree.CreateItem();
+			for (int i = 0; i < entries.Count; i++)
 			{
-				if (_suppressSelectionChange)
-					return;
+				var entry = entries[i];
+				var metadata = entry.Definition.Metadata!;
+				var name = string.IsNullOrWhiteSpace(metadata.Name) ? entry.Definition.WadName : metadata.Name;
+				var price = metadata.Upgrades.Length > 0 ? metadata.Upgrades[0].CostOfUpgrade.ToString("N0") : "N/A";
 
-				if (_tabEntries.TryGetValue(currentTab, out var list) && index >= 0 && index < list.Count)
+				var item = tree.CreateItem(treeRoot);
+				item.SetText(0, name);
+				item.SetText(1, price);
+				item.SetText(2, "0");
+				item.SetMetadata(0, i);
+			}
+
+			tree.ItemSelected += () =>
+			{
+				if (_suppressSelectionChange) return;
+
+				var selected = tree.GetSelected();
+				if (selected == null) return;
+
+				int idx = (int)selected.GetMetadata(0);
+				if (_tabEntries.TryGetValue(currentTab, out var list) && idx >= 0 && idx < list.Count)
 				{
-					_currentSelection = list[(int)index];
+					_currentSelection = list[idx];
 					TryShowEntryPreview(_currentSelection);
 				}
 			};
 
-			foreach (var entry in entries)
-			{
-				var metadata = entry.Definition.Metadata!;
-				var name = string.IsNullOrWhiteSpace(metadata.Name) ? entry.Definition.WadName : metadata.Name;
-				var price = metadata.Upgrades.Length > 0 ? metadata.Upgrades[0].CostOfUpgrade.ToString("N0") : "N/A";
-				itemList.AddItem($"{name}  {price}");
-			}
-
-			var pageMargin = new MarginContainer
-			{
-				Name = category.Label,
-			};
-			pageMargin.AddThemeConstantOverride("margin_top", _scale.I(10));
-			pageMargin.AddThemeConstantOverride("margin_right", _scale.I(12));
-			pageMargin.AddThemeConstantOverride("margin_bottom", _scale.I(12));
-
-			var page = new VBoxContainer
-			{
-				SizeFlagsHorizontal = SizeFlags.ExpandFill,
-				SizeFlagsVertical = SizeFlags.ExpandFill,
-			};
-			page.AddThemeConstantOverride("separation", _scale.I(6));
-			page.AddChild(CreateHeaderRow());
-			page.AddChild(itemList);
-
-			pageMargin.AddChild(page);
+			var pageMargin = new MarginContainer { Name = category.Label };
+			pageMargin.AddChild(tree);
 			_tabContainer.AddChild(pageMargin);
 
 			_tabEntries[currentTab] = entries;
@@ -86,7 +90,6 @@ public sealed partial class IncAttractDialog
 		if (tabIndex == 0)
 		{
 			_catalogLevel = _loader.CurrentLevel;
-			_catalogHideUiType4 = hideUiType4;
 			_catalogBuilt = true;
 			var empty = new RichTextLabel
 			{
@@ -101,7 +104,6 @@ public sealed partial class IncAttractDialog
 		}
 
 		_catalogLevel = _loader.CurrentLevel;
-		_catalogHideUiType4 = hideUiType4;
 		_catalogBuilt = true;
 		SelectTab(initialSubDir, preview: true);
 	}
@@ -124,20 +126,14 @@ public sealed partial class IncAttractDialog
 
 	private bool NeedsCatalogRefresh()
 	{
-		if (!_catalogBuilt)
-			return true;
-
-		if (!string.Equals(_catalogLevel, _loader.CurrentLevel, StringComparison.OrdinalIgnoreCase))
-			return true;
-
-		return _catalogHideUiType4 != _hideUiType4Check.ButtonPressed;
+		if (!_catalogBuilt) return true;
+		if (!string.Equals(_catalogLevel, _loader.CurrentLevel, StringComparison.OrdinalIgnoreCase)) return true;
+		return false;
 	}
 
 	private void RefreshOpenDialog()
 	{
-		if (!_panel.Visible)
-			return;
-
+		if (!_panel.Visible) return;
 		PopulateTabs(GetCurrentTabSubDir());
 	}
 
@@ -151,40 +147,20 @@ public sealed partial class IncAttractDialog
 		_tabContainer.CurrentTab = idx;
 		_suppressTabChange = false;
 		UpdateCatalogTabButtons(idx);
-
 		ShowFirstEntryForTab(idx, preview);
 	}
 
-	private TextureButton CreateCatalogTabButton(CategoryDef category, int tabIndex)
+	private IncMd2Button CreateCatalogTabButton(CategoryDef category, int tabIndex)
 	{
-		var normal = GameUiTextures.LoadOptional($"{category.TabTexture}") ?? GameUiTextures.Load(category.TabTexture);
-		var hover = GameUiTextures.LoadOptional($"{category.TabTexture}h") ?? normal;
-		var pressed = GameUiTextures.Load($"{category.TabTexture}d");
-		var disabled = GameUiTextures.LoadOptional($"{category.TabTexture}g") ?? normal;
-
-		// Crop 42x44 from the center of 64x64 textures (offset by 11,10)
-		var offsetX = 11;
-		var offsetY = 10;
-
-		var button = new TextureButton
-		{
-			Name = category.Label,
-			TooltipText = category.Label,
-			ToggleMode = true,
-			IgnoreTextureSize = false,
-			StretchMode = TextureButton.StretchModeEnum.KeepAspect,
-			SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-			TextureNormal = normal,
-			TextureHover = hover,
-			TexturePressed = pressed,
-			TextureDisabled = disabled,
-		};
-
-		// Remove any spacing/margins from button
-		button.AddThemeConstantOverride("margin_left", 0);
-		button.AddThemeConstantOverride("margin_right", 0);
-		button.AddThemeConstantOverride("margin_top", 0);
-		button.AddThemeConstantOverride("margin_bottom", 0);
+		// Tab MD2 files use a 6-state filmstrip; state 0=normal, 2=hover, 4=active, 5=active+hover.
+		var tabSize = _scale.V( 60, 60 );
+		var button  = IncMd2Button.CreateFromMd2(
+			_loader,
+			md2File:  $"{category.TabTexture}.MD2",
+			size:     tabSize,
+			tooltip:  category.Label,
+			sound:    UiSoundPlayer.UiSound.Select );
+		button.Name = category.Label;
 
 		button.Pressed += () =>
 		{
@@ -194,7 +170,6 @@ public sealed partial class IncAttractDialog
 				return;
 			}
 
-			UiSoundPlayer.Play(UiSoundPlayer.UiSound.Select);
 			_suppressTabChange = true;
 			_tabContainer.CurrentTab = tabIndex;
 			_suppressTabChange = false;
@@ -209,14 +184,13 @@ public sealed partial class IncAttractDialog
 	private void UpdateCatalogTabButtons(int activeTab)
 	{
 		foreach (var pair in _catalogTabButtons)
-			pair.Value.ButtonPressed = pair.Key == activeTab;
+			pair.Value.SetActive( pair.Key == activeTab );
 	}
 
 	private string? GetCurrentTabSubDir()
 	{
 		if (_tabEntries.TryGetValue(_tabContainer.CurrentTab, out var entries) && entries.Count > 0)
 			return entries[0].Definition.SubDir;
-
 		return null;
 	}
 
@@ -227,8 +201,12 @@ public sealed partial class IncAttractDialog
 			try
 			{
 				_suppressSelectionChange = true;
-				if (GetItemListForTab(tabIndex) is ItemList list && list.ItemCount > 0)
-					list.Select(0);
+				if (GetTreeForTab(tabIndex) is Tree tree)
+				{
+					var first = tree.GetRoot()?.GetFirstChild();
+					if (first != null)
+						tree.SetSelected(first, 0);
+				}
 			}
 			finally
 			{
@@ -244,35 +222,30 @@ public sealed partial class IncAttractDialog
 		ClearPreview();
 	}
 
-	private ItemList? GetItemListForTab(int tabIndex)
+	private Tree? GetTreeForTab(int tabIndex)
 	{
 		if (_tabContainer.GetChildOrNull<Control>(tabIndex) is not Control pageRoot)
 			return null;
-
-		return FindItemListRecursive(pageRoot);
+		return FindTreeRecursive(pageRoot);
 	}
 
-	private ItemList? FindItemListRecursive(Node node)
+	private static Tree? FindTreeRecursive(Node node)
 	{
 		foreach (var child in node.GetChildren())
 		{
-			if (child is ItemList itemList)
-				return itemList;
-
-			var nested = FindItemListRecursive(child);
-			if (nested != null)
-				return nested;
+			if (child is Tree t) return t;
+			var nested = FindTreeRecursive(child);
+			if (nested != null) return nested;
 		}
-
 		return null;
 	}
 
-	private List<CatalogEntry> LoadCategoryEntries(CategoryDef category, bool hideUiType4)
+	private List<CatalogEntry> LoadCategoryEntries(CategoryDef category)
 	{
 		return _loader.ObjectCatalog
 			.GetBySubDir(category.SubDir)
 			.Where(o => o.Metadata != null)
-			.Where(o => !hideUiType4 || o.Metadata!.WhichUiType != 4)
+			.Where(o => o.Metadata!.WhichUiType != 4)
 			.OrderBy(
 				o => string.IsNullOrWhiteSpace(o.Metadata!.Name) ? o.WadName : o.Metadata.Name,
 				StringComparer.OrdinalIgnoreCase)

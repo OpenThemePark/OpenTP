@@ -4,7 +4,7 @@ summary: Ride struct layout, linked list management, and simulation/render tick 
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-22
+last_verified: 2026-04-26
 source_paths:
   - OGData/Game.exe
 related:
@@ -235,6 +235,109 @@ Encoded kart ID: `(slot_index) | (kart[0x00] << 8)`.
 
 ---
 
+## Stall / Attraction Entity (entity type 3)
+
+Park stalls and attractions are **entity type 3** in the entity dispatch table. They are separate from
+the RSE spline-car system — they are stationary structures that accept visitor queues and run shows.
+
+Each stall entity is a struct; the relevant fields confirmed from `StallEntity_MaintenanceTick`
+(`005e4790`) and `RideEntity_SimTick` (`005e4cb0`):
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x05` | byte | **Current tile row** (Y/Z in tile grid) |
+| `+0x07` | byte | **Current tile col** (X in tile grid) — tile index = col×128+row+1 |
+| `+0x16` | ushort | **Ride type ID** — indexes SAM config via `Entity_GetSAMConfig` (`005df6d0`) |
+| `+0x28` | int | **Asset index** — indexes `DAT_00a327a4` for sprite/sound asset handle |
+| `+0x2c` | int | **Ride ID** — passed to `Ride_FindById` (`006b0740`) to get ride node |
+| `+0x3c` | int | Occupant / queue-slot reference (0 = empty; toilet stall checks this) |
+| `+0x42` | byte | Flags byte — bit 0x1 = is-toilet, bit 0x4 = exempted from capacity check |
+| `+0x4c` | int | Entity slot index (in entity table `DAT_00aa18b0`) |
+| `+0x50` | int | Queue count |
+| `+0x54` | float | Capacity-progress metric — set to `(3 − queue_state) × 33` |
+| `+0x58` | float | Maintenance factor |
+| `+0x7c` | int | State flag |
+| `+0x9c` | int | **Quality/freshness delta** — added to peep illness, happiness, and food-sat for category-1 food/drink stalls |
+| `+0xa0` | int | **Operational state** — dispatched by both tick functions |
+| `+0x12e` | byte | Breakdown flag |
+| `+0x130` | int* | **Park statistics object** — aggregate outcome counters; `+0x2a8`=best quality, `+0x330`=high quality, `+0x3b8`=medium, `+0x440`=poor, `+0x4c8`=game wins, `+0x550`=nausea incidents |
+
+### Operational state values (`+0xa0`)
+
+Both `StallEntity_MaintenanceTick` and `RideEntity_SimTick` switch on `+0xa0`:
+
+| State | Role in SimTick | Role in MaintenanceTick |
+|-------|-----------------|------------------------|
+| 0 | `RideEntity_IdleCheck` (breakdown/condemnation detection) | maintenance checks |
+| 1,2,4 | Queue/admission check (SAM config `+0xcc` capacity gate) | — |
+| 3 | Queue slot management — sets 4 tile slots (IDs 10–13) around stall | — |
+
+### Queue slot management (state 3 in SimTick)
+
+Queue positions are placed on up to 4 tiles around the stall (slot IDs 10–13):
+- `MapTile_SetSlot(slot_id, tile_index)` (`005d74d0`) — mark a tile as a queue position
+- `MapTile_ClearSlot(slot_id, tile_index)` (`005d74a0`) — unmark
+
+The game speed tier (1–4, at `game_settings_obj+0x70`) controls elapsed time comparison:
+speed floats stored at `DAT_00a029a4/a8/ac/b0`.
+
+### SAM config object offsets (from `Entity_GetSAMConfig`)
+
+`Entity_GetSAMConfig` (`005df6d0`) reads entity `+0x16` (ride type ushort) and returns the SAM
+config object for that ride/stall type. Confirmed field offsets:
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x78` | int | Gate flag — if non-zero, ride is online/weather gated (checked vs result of `FUN_0068e7b0`) |
+| `+0xcc` | int | Capacity gate — 0 = admission blocked (checked in stall tick before opening) |
+| `+0xf0` | int | Rain weather score multiplier (×uVar14/100) |
+| `+0xf4` | int | Cloudy weather score multiplier |
+| `+0xf8` | int | Storm weather score multiplier |
+| `+0xfc` | int | Sunny weather score multiplier |
+| `+0x110` | int | COS scoring-mode 0 multiplier |
+| `+0x114` | int | COS scoring-mode 1 multiplier |
+| `+0x118` | int | COS scoring-mode 2 multiplier |
+| `+0x174` | int | "GT only" flag — ≥1 means giant/premium ride (score bonus path) |
+| `+0x198` | float | Nausea factor — applied to peep nausea stat on ride exit |
+| `+0x200` | byte | `ThirstEffect` — stall thirst satisfaction level (÷10 for bucket lookup) |
+| `+0x204` | byte | `HungerEffect` — stall hunger satisfaction level |
+| `+0x208` | int | Illness delta — added to peep `+0x1d4` (illness) on exit |
+| `+0x20c` | int | Happiness multiplier — scaled by quality score `uVar6`, added to peep `+0x1bc` |
+| `+0x210` | int | Food/drink delta — added to peep `+0x1d8` (food/drink satisfaction) for category-1 stalls |
+| `+0x214` | int | Toilet need delta — added to peep `+0x1d0` (eating/drinking increases toilet need) |
+| `+0x218` | int | **Prize tier** (0=none, 1=comfort prize, 2=small prize, 3=big prize, 4=cash) |
+| `+0x21c` | int | Usage category — 1=arcade/game, 3=toilet/weather-gated ride |
+| `+0x228` | int | Prize value tier 2 — added to peep `+0x1c8` |
+| `+0x22c` | int | Prize value tier 1 — added to peep `+0x1d0` |
+| `+0x230` | int | Prize value tier 3 — combined with `+0x200`, added to peep `+0x1c8` |
+| `+0x234` | int | Prize value tier 4 (cash) — scaled by quality score, added to peep `+0xd8` (short) |
+| `+0x244` | int | Capacity check flag — triggers adjacent-slot search when set |
+| `+0x2ac` | int | Ride price (used for expensive-ride score bonus path) |
+| `+0x4e4` | char* | Ride name string (logged in COS debug output) |
+| `+0x600` | int | Ride category (0/1/2) — selects branch in `Person_ApplyStallResult` |
+
+Score lookup table for thirst/hunger: `DAT_0093e5e8[(stall_effect_bucket * 11) + peep_stat_bucket]`.
+Toilet/illness lookup: `DAT_0093e664[(peep_stat + 4) / 5]`.
+Entity is-toilet flag: `entity[+0x42] & 1`.
+
+---
+
+### RideDB parameter slots
+
+`Ride_FindById` (`006b0740`) can be called with an optional second parameter to navigate to a
+sub-handle for a specific parameter group. `RideDB_GetParam` (`006b0c90`) reads a value from that
+handle. Known slot IDs:
+
+| Slot | Type | Role |
+|------|------|------|
+| 0 | ? | — |
+| 1 | int | **Queue count** (visitors waiting) |
+| 7 | int | Breakdown / condemned flag |
+| 10 | int | Queue state counter |
+| 0xe | int | Elapsed time (ms) — divide by 1000 for seconds |
+
+---
+
 ## Named Functions
 
 | Address | Name | Confidence | Role |
@@ -245,8 +348,16 @@ Encoded kart ID: `(slot_index) | (kart[0x00] << 8)`.
 | `004c9ed0` | `Ride_SetWorldPosition` | confirmed | Tile (col,row) → world (X,Z) → writes to ride object |
 | `006af510` | `Ride_DeactivateById` | confirmed | Find by ID, play departure sound, call Ride_Remove; removes slaves |
 | `006ae8b0` | `Ride_Remove` | confirmed | Doubly-linked list removal; frees all heap sub-allocations |
-| `006b0740` | `Ride_FindById` | confirmed | Walk DAT_00b8c5c8 list, return node with [0x02]==id |
+| `006b0740` | `Ride_FindById` | confirmed | Walk DAT_00b8c5c8 list; optional 2nd arg selects sub-handle |
+| `006b0c90` | `RideDB_GetParam` | likely | Read integer param from ride handle at given slot ID |
+| `006b0780` | `RideDB_SetParam` | likely | Write integer param to ride handle at given slot ID |
 | `006a73a0` | `RSE_VM_Step` | confirmed | RSE VM fetch-decode-dispatch; also advances car on spline |
 | `006ae860` | `FUN_006ae860` | suspected | Ride list head init/clear |
 | `006afd90` | `Ride_LoadSave` | confirmed | Save/restore RSE state from savegame stream |
 | `006b0cd0` | `FUN_006b0cd0` | suspected | Ride list count or speed accessor |
+| `005e4790` | `StallEntity_MaintenanceTick` | likely | Type-3 entity tick: breakdown/maintenance, state machine on +0xa0 |
+| `005e4cb0` | `RideEntity_SimTick` | likely | Type-3 entity tick: queue slots, speed tier, capacity metric |
+| `005e5960` | `RideEntity_IdleCheck` | likely | Called in state 0 — detects breakdown/condemnation transitions |
+| `005df6d0` | `Entity_GetSAMConfig` | likely | Reads entity +0x16 (ride type) → FUN_0043c700 → SAM config object |
+| `005d74d0` | `MapTile_SetSlot` | suspected | Mark tile slot as occupied (queue position) |
+| `005d74a0` | `MapTile_ClearSlot` | suspected | Unmark tile slot |

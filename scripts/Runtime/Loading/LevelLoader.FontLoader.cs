@@ -91,6 +91,14 @@ public partial class LevelLoader
 	}
 
 	/// <summary>
+	/// Returns the names of all TTF fonts loaded from extracted/fonts.
+	/// </summary>
+	public string[] GetLoadedFontNames()
+		=> _fontCache.Keys
+			.OrderBy( name => name, System.StringComparer.OrdinalIgnoreCase )
+			.ToArray();
+
+	/// <summary>
 	/// Check if a font is loaded.
 	/// </summary>
 	public bool HasFont(string fontName)

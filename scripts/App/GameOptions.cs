@@ -188,7 +188,9 @@ public static class GameOptions
 		=> config.HasSectionKey( section, key ) ? (bool)config.GetValue( section, key, fallback ) : fallback;
 
 	private static int GetInt( ConfigFile config, string section, string key, int fallback, int min, int max )
-		=> Mathf.Clamp( Convert.ToInt32( config.GetValue( section, key, fallback ) ), min, max );
+		=> config.HasSectionKey( section, key )
+			? Mathf.Clamp( config.GetValue( section, key, fallback ).AsInt32(), min, max )
+			: fallback;
 
 	private static T GetEnum<T>( ConfigFile config, string section, string key, T fallback ) where T : struct, Enum
 	{

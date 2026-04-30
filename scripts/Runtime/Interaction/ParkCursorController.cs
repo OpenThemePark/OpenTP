@@ -328,7 +328,7 @@ public partial class ParkCursorController : Node
 			var initialPath = BuildOrthogonalPath( hoveredTile, hoveredTile );
 			if ( !_context.Terrain.CanPlacePathTiles( initialPath ) )
 			{
-				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 				SyncPreview( initialPath, PreviewKind.Path, false );
 				return;
 			}
@@ -379,21 +379,21 @@ public partial class ParkCursorController : Node
 
 		if ( !_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) )
 		{
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return;
 		}
 
 		var placedNode = _context.Loader.SpawnPlacedCatalogObject( _pendingPlacementObject, hoveredTile );
 		if ( placedNode == null )
 		{
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return;
 		}
 
 		if ( !_context.Terrain.PlaceObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) )
 		{
 			placedNode.QueueFree();
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return;
 		}
 
@@ -434,7 +434,7 @@ public partial class ParkCursorController : Node
 		if ( purchased > 0 )
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
 		else
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 
 		_landPurchaseAnchor = null;
 		HidePreview();

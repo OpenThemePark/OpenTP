@@ -225,10 +225,175 @@ table (`DAT_00b8ebf4`) for heading → (sin, cos) conversion. Park bounds checke
 
 ---
 
+## Person AI Object
+
+Visitors have a **three-tier structure**:
+
+| Layer | Stride | Role |
+|-------|--------|------|
+| **Peep** | 0xAC | Physical particle: position, velocity, sprite, collision (in `DAT_00b8a288` array) |
+| **PeepGroup** | 0xE4 | Group movement/pathfinding AI (in `DAT_00b8ec24` array) |
+| **Person** | ≥ 0x2E5 | Behavioral AI: stats, decisions, current ride, state machine (in entity linked list) |
+
+The Person object is what `FUN_006375e0` (type dispatch), `FUN_00619b50` (cell-effect tick), and
+`FUN_006118d0` (ride-use result) all operate on. Person objects are stored as a linked list accessible
+via the entity table at `DAT_00aa18b0`; the linked list head is `DAT_00aa116c`.
+
+### Person struct layout (confirmed fields)
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x02` | byte | **Type code** — dispatched by `FUN_006375e0` (1=adult visitor, 3–8=other sub-types) |
+| `+0x03` | byte | **Active flag** — must be 0 to be ticked; set non-zero to skip |
+| `+0x05` | byte | **Current tile row** (Y/Z coordinate) |
+| `+0x07` | byte | **Current tile col** (X coordinate) — tile index = col×128+row+1 |
+| `+0x14` | int | Pathing mode flag (0 → use walk-to-object path; else use alternative nav) |
+| `+0x28` | ushort | Movement param A (passed to movement function in state 7) |
+| `+0x2a` | ushort | Movement param B |
+| `+0x2c` | int | Destination object ID (from SAM stall/attraction table; set in state 4) |
+| `+0x30` | int | Tile/world coord A (passed to path functions) |
+| `+0x34` | int | Tile/world coord B |
+| `+0x38` | int | Flag A (cleared in state 0x13, set in state 0x14) |
+| `+0x3c` | int | Flag B (cleared in state 0x13, set in state 0x14) |
+| `+0xe0` | int | Countdown timer (state 0x1a: decrements from 10 each tick; see `FUN_00619ff0` case 0x1a) |
+| `+0xe8` | int* | Movement ptr (non-null triggers movement call in state 7) |
+| `+0xd8` | short | **Financial stat / prize money** (case 4 of prize-tier switch in `Person_ApplyStallResult`) |
+| `+0x1bc` | float | **Happiness** (0.0–100.0) — confirmed via `"Person %d: Happiness changed by %d since using object %d"` (`FUN_006118d0`) and MapEffect accumulator |
+| `+0x1c0` | float | TBD stat (written by `Person_ApplyStallResult`; role TBD) |
+| `+0x1c8` | float | **Thirst** (0.0–100.0) — confirmed by assembly: loaded for `ThirstEffect` COS lookup (SAM+0x200); builds up at `_DAT_0093ad1c` per 16 frames |
+| `+0x1cc` | float | **Hunger** (0.0–100.0) — confirmed by assembly: loaded for `HungerEffect` COS lookup (SAM+0x204); builds up at `_DAT_0093ad1c` per 16 frames; also receives MapEffect short[2] |
+| `+0x1d0` | float | **Toilet need** (0.0–100.0) — cleared to 0.0 after toilet use; SAM+0x214 delta from food/drink stalls (eating increases need); builds up at `_DAT_0093a034` per 16 frames; COS lookup uses `DAT_0093e664[(val+4)/5]` |
+| `+0x1d4` | float | **Illness / nausea** (0.0–100.0) — loaded for illness COS score (only scored for toilet stalls); set to 95.0f after toilet use (post-treatment value); receives MapEffect short[1]; receives SAM+0x208 from stalls |
+| `+0x1d8` | float | **Food/drink satisfaction** — receives SAM+0x210 from food/drink stalls; role TBD (not thirst/hunger — those are `+0x1c8`/`+0x1cc`; prize-tier cases 2 and 3 write to `+0x1c8`) |
+| `+0x1e0` | int | Counter (decremented once per cell-effect tick) |
+| `+0x1ec` | int | Ride-type-0 visit count (incremented on ride exit: `FUN_006118d0`) |
+| `+0x1f0` | int | Ride-type-1 visit count |
+| `+0x1f4` | int | Ride-type-2 visit count |
+| `+0x1f8` | int | **Arcade/sideshow visit count** — incremented by `Person_ApplyStallResult` for SAM category-2 stalls |
+| `+0x204` | ushort | **Current ride/object entity slot index** (indexes `DAT_00aa18b0`) |
+| `+0x208` | ushort | TBD (written by `Person_ApplyStallResult`; role TBD) |
+| `+0x20a` | short | **Recent-ride history [0]** — most-recent ride slot; penalizes score ÷5 in COS |
+| `+0x20c` | short | **Recent-ride history [1]** — second most recent; penalizes score ÷4 |
+| `+0x20e` | short | **Recent-ride history [2]** — penalizes score ÷3 |
+| `+0x210` | short | **Recent-ride history [3]** — penalizes score ÷2 |
+| `+0x212`–`+0x218` | 4×short | **Temp-ride history [0–3]** — additional ride penalty slots (same divisor pattern) |
+| `+0x21b` | byte | Sideshow result flag (set by `FUN_005e7a00` in state 0x11; used as admission bool) |
+| `+0x21c` | int | Ride type preference / category (set from ride data in state 0xe; compared in states 0x13/0x14) |
+| `+0x224` | int | Tick timestamp — state 0xe entry time |
+| `+0x228` | int | Timer (state 3: random 200–350) |
+| `+0x22c` | int | Handle (checked non-zero in state 0x1e before dispatching) |
+| `+0x230` | int | Tick timestamp — state 8 (arrival) |
+| `+0x238` | int | Handle (checked non-zero in states 0x14/0x15) |
+| `+0x294` | int | Task/animation handle A (released on state transitions) |
+| `+0x298` | int | Task/animation handle B |
+| `+0x2a4` | int | Ride scoring mode (0/1/2 → different ride score modifiers from global config) |
+| `+0x2a8` | byte | **Excitement preference** (0–100; compared against ride excitement in COS scoring) |
+| `+0x2a0` | int | Callback ptr (passed to async task in state 0x13) |
+| `+0x2b4` | int | Value set to 100 in state 0x1b |
+| `+0x2c0` | int | **Current AI state** (0–0x1e; see table below) |
+| `+0x2c4` | int | **Saved return state** (restored after state 0x1a wait) |
+| `+0x2c8` | int | State param (set to 4 in state 0xc transition) |
+| `+0x2cc` | ushort | Cleared for states 0xe–0x11 |
+| `+0x2ce` | ushort | Cleared for states 0xe–0x11 |
+| `+0x2d0` | int | TBD (written by `Person_ApplyStallResult`; role TBD) |
+| `+0x2d4` | int | TBD (written by `Person_ApplyStallResult`; role TBD) |
+| `+0x2d8` | int | TBD (written by `Person_ApplyStallResult`; role TBD) |
+| `+0x2dc` | float | Secondary float stat (decreased on sideshow loss in `FUN_006118d0`) |
+| `+0x2e4` | byte | ? |
+
+### AI state table (`+0x2c0`)
+
+| State | Meaning |
+|-------|---------|
+| 0 | Idle / init |
+| 1 | Walking to destination |
+| 2 | Choosing destination |
+| 3 | Wait state (timer 200–350 ticks) |
+| 4 | At stall entrance — match tile position to object |
+| 5 | ? |
+| 6 | Walk to target |
+| 7 | Arrive / place in object queue |
+| 8 | Waiting in queue (timestamps arrival) |
+| 9 | ? |
+| 0xa | Using ride |
+| 0xb | ? |
+| 0xc | Leaving ride |
+| 0xd | ? |
+| 0xe | Post-ride recovery (captures ride type + timestamp) |
+| 0xf | ? |
+| 0x10 | ? |
+| 0x11 | Sideshow — resolve admission |
+| 0x12 | ? |
+| 0x13 | Entering ride/stall (fires async admission task) |
+| 0x14 | Admitted to ride/stall (starts show) |
+| 0x15 | Exit ride/stall |
+| 0x16 | ? |
+| 0x1a | Suspend/wait loop (counts down `+0xe0` from 10) |
+| 0x1b | ? (sets +0x2b4 = 100) |
+| 0x1e | End of show (dispatch based on +0x22c) |
+
+### Key functions (Person AI)
+
+| Address | Name | Confidence | Role |
+|---------|------|------------|------|
+| `006375e0` | `Person_TypeDispatch` | confirmed | Switch on person type (+2), calls per-type tick pair |
+| `0061a540` | `Person_SetState` | confirmed | Writes new state to +0x2c0; per-state entry actions |
+| `00619b50` | `Person_CellEffectTick` | confirmed | Type-1 (adult) cell-effect + crime check tick |
+| `00619ff0` | `Person_StateMachineTick` | confirmed | Type-1 (adult) AI state machine (≥30 states) |
+| `006118d0` | `Person_RideExitResult` | confirmed | Apply happiness delta from using an object; log ride-use counts |
+| `00649450` | `Person_SimulationTick` | confirmed | Per-frame loop: walks entity list, dispatches Person_TypeDispatch |
+| `006101e0` | `Person_COS_Score` | confirmed | Cost-of-Selection: weighted score for ride/stall candidate selection |
+| `00612740` | `Person_ApplyStallResult` | confirmed | Apply stall exit effects to peep stats: happiness, toilet need, food/drink, prize tiers |
+
+### COS scoring factors and weights
+
+`Person_COS_Score` computes a weighted average of 7 factors, each with a global weight:
+
+| Factor | Weight global | Score component |
+|--------|--------------|-----------------|
+| Excitement match (`+0x2a8` vs stall excitement) | `DAT_00a01ac4` | 0–100, penalty if |diff| > 50 |
+| Distance (modified by MapEffect short[4]) | `DAT_00a01ad4` | 0–100 (100=at door) |
+| Queue closeness (`StallEntity_GetQueueCount` vs capacity×4) | `DAT_00a01ac8` | 0–100 (100=empty) |
+| Illness match (peep illness vs stall remedy flag) | `DAT_00a01ad8` | 0 or from table |
+| Toilet match (peep toilet need vs stall toilet flag) | `DAT_00a01adc` | 0 or from table |
+| Hunger match (peep hunger vs stall `HungerEffect`) | `DAT_00a01ad0` | lookup table score |
+| Thirst match (peep thirst vs stall `ThirstEffect`) | `DAT_00a01ad8` | lookup table score |
+
+Weather multipliers (`WeatherSystem` entity `+0x70` weather type → `SAM_config` field):
+- Type 1 (sunny): `+0xfc`, type 2 (cloudy): `+0xf4`, type 3 (storm): `+0xf8`, type 4 (rain): `+0xf0`
+
+Scoring-mode multipliers from person `+0x2a4` (0/1/2) → `SAM_config + 0x110/114/118`.
+
+---
+
+## Entity Type Codes (byte at `+0x02`)
+
+All entity types (visitors, staff, rides, advisor) share the same entity base structure and are dispatched by `Person_TypeDispatch` (`006375e0`) on the type byte at `+0x02`.
+
+| Type | Name | Tick functions |
+|------|------|----------------|
+| `1` | Adult visitor (Person) | `Person_CellEffectTick` + `Person_StateMachineTick` |
+| `3` | Ride / stall object | `StallEntity_MaintenanceTick` + `RideEntity_SimTick` |
+| `4` | Mechanic | `FUN_00628050` + `FUN_005da280` |
+| `5` | Handyman | `FUN_005d5000` + `FUN_005d5710` |
+| `6` | Entertainer | `FUN_005d1960` + `FUN_005d1e20` |
+| `7` | Security Guard | `FUN_005d3b40` + `FUN_005d3c60` |
+| `8` | Researcher | `FUN_00628050` + `FUN_0061b620` |
+| `0xb` | Advisor | `FUN_00718190` |
+| `0xc` | **TagSystem entity** — timed park messages/notifications | `TagSystem_Tick` |
+| `0xe` | **Research Lab entity** — 2-zone building; researchers (state 0x18) contribute productivity → ride unlock | `ResearchLab_Tick` — runs every 6 ticks; aggregates researcher efficiency; calls `ResearchProject_ApplyProgress` |
+| `0xf` | **Weather System entity** | `WeatherSystem_Tick` |
+| `0x12` | Online player A | (online-gated) |
+| `0x13` | Online player B | (online-gated) |
+| `0x14` | Gardener | `FUN_005d2820` + `FUN_005d2a60` |
+| `0x15` | Online player C | (online-gated) |
+| `0x16` | Special ride auto-trigger (global tick, no entity ptr) | `SpecialRide_AutoTrigger` |
+
+---
+
 ## Entity Table (`DAT_00aa18b0`)
 
-5 DWORDs per slot. This is an **index table** mapping tile-occupancy slots to peep pointers,
-not the Peep struct itself.
+5 DWORDs per slot. This is an **index table** mapping tile-occupancy slots to entity (Person/staff/ride) pointers.
 
 Initialised by `FUN_00648df0` (`ParkMap_PostInit` sub):
 - Slots start at `DAT_00aa18d4` (first real slot; `DAT_00aa18b0`–`c0` = header globals)

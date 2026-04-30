@@ -134,6 +134,84 @@ Anchored at the block returned by `Research_Init`.
 | `0062af70` | `Research_GetCurrentStaff` | likely | Return current active staff slot |
 | `0062b010` | `Research_GetPathState` | likely | Return path/navigation state (2=resting, 7=arrived) |
 
+| `00575570` | `ResearchScreen_Open` | confirmed | Opens the Research Lab UI window; loads layout blob at `DAT_009c2c24`; sets title and category buttons via `UIText_GetString` |
+| `005725a0` | `ResearchScreen_EventHandler` | confirmed | Window event handler: routes 0x100/0xdbc05 → re-open screen, 0xdbc06 → staff-count check then open or show dialog |
+| `00503630` | `Entity_OnClick` | confirmed | Entity click dispatcher: routes Research Lab entity (`flags&0x200`) → `ResearchScreen_Open` |
+| `00500f60` | `UIText_GetString` | confirmed | Fetch UITEXT string by integer index; see Language section below |
+| `005cfcf0` | `RideUnlock_FindByType` | confirmed | Cached linear search of ride unlock table (stride 36 B, count at +0xa8c); returns entry ptr or null |
+| `0061e980` | `ResearchLab_Tick` | confirmed | Entity type 0xe tick (every 6 frames): aggregate researcher productivity per zone → ResearchProject_ApplyProgress |
+| `0061ff80` | `ResearchProject_ApplyProgress` | confirmed | Accumulate productivity into project progress; on completion unlock ride + notify advisor + clear zone |
+| `0061f590` | `ResearchLab_ClearZoneSlots` | confirmed | Clear zone researcher slots (entity+0x24 or +0x4c) and reset each researcher's +0x274 lab-assignment flag |
+
+---
+
+## Research Lab Entity (type `0xe`)
+
+The Research Lab **building entity** is distinct from the researcher staff entities. It is the
+in-park object that researchers walk to, sit inside, and contribute productivity toward ride
+unlocking.
+
+### Research Lab entity struct
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x14` | DWORD | Zone 0 project index (-1 = no project assigned) |
+| `+0x18` | DWORD | Zone 1 project index |
+| `+0x1c` | short | Zone 0 active flag |
+| `+0x1e` | short | Zone 1 active flag |
+| `+0x24` | ushort[20] | Zone 0 researcher slot array (entity table indices; 0 = empty) |
+| `+0x4c` | ushort[20] | Zone 1 researcher slot array |
+| `+0x78 + idx×0x24` | — | Research project slot array (indexed by zone project index, stride 0x24) |
+| `+0x24ec` | DWORD | Research rate multiplier (multiplied by efficiency each tick) |
+
+### Research Project sub-struct
+
+Each occupied project slot in the `+0x78` array holds a project object with:
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x08` | DWORD | Advisor handle (passed to advisor notification on completion) |
+| `+0x10` | ushort | Ride type ID being researched (indexed into ride unlock table) |
+| `+0x13` | byte | Ride tier/grade (written to unlock entry on completion) |
+| `+0x14` | float | Research goal (target progress value) |
+| `+0x1c` | float | Current progress (0.0 → goal; clamped at goal on tick) |
+
+### Ride Unlock Table (`DAT_00a09728`)
+
+Singleton, 900 bytes, 25 entries × 36 bytes. Allocated on first research completion.
+
+| Entry offset | Type | Role |
+|--------------|------|------|
+| `+0x00` | short | Ride type ID (search key) |
+| `+0x10` | byte | Unlock flag (0=locked, 1=unlocked; set by `ResearchProject_ApplyProgress`) |
+| `+0x14` | byte | Ride tier (written from project+0x13) |
+
+Count at `table+0xa8c`; LRU cache at `table+0xa8e` (last searched type) / `table+0xa90` (last result ptr).
+
+### Researcher link
+
+Researcher entities (type 8) write `+0x274 = 1` (lab-assignment flag) when assigned to a lab zone.
+`ResearchLab_ClearZoneSlots` sets this to 0 when research completes and slots are freed.
+Researcher state `+0x1b4 == 0x18` = "working in lab" — the only state that contributes productivity
+to the zone tick.
+
+### Tick flow
+
+```
+ResearchLab_Tick (every 6 frames):
+  for zone in [0, 1]:
+    if zone project index >= 0 AND zone active:
+      productivity = 0
+      for slot in zone researcher slots[0..19]:
+        if slot != 0 AND researcher[+0x1b4] == 0x18:
+          productivity += Staff_GetEfficiency() × entity[+0x24ec] × DAT_00a02594
+      ResearchProject_ApplyProgress(productivity, zone)
+        → progress += productivity (clamped to goal)
+        → if complete: RideUnlock_FindByType → unlock ride
+                       advisor notification
+                       ResearchLab_ClearZoneSlots(zone)
+```
+
 ---
 
 ## Progress Model
@@ -164,3 +242,105 @@ Progress and morale are both clamped to `[0.0, 100.0]`.
 Note: the byte at `+0x02` is a staff action type distinct from the `Staff_InitSlot` type enum
 (0=Mechanic, 1=Handyman, 2=Guard, 3=Entertainer, 4=Researcher, 5=Gardener). The mapping is
 confirmed by string literals in each target function.
+
+---
+
+## Research Lab UI Screen
+
+### Overview
+
+The Research Lab screen opens when the player clicks a Research Lab entity in-world.
+The click path is: `Entity_OnClick` (`00503630`) → checks `entity.flags & 0x200` → calls
+`ResearchScreen_Open` (`00575570`). It can also reopen from its own window event handler
+`ResearchScreen_EventHandler` (`005725a0`).
+
+### String Index Usage — UITEXT table
+
+All visible text in the Research Lab screen is looked up from the UITEXT string table by integer
+index via `UIText_GetString` (`00500f60`). Index 285 (0x11D) is the window title.
+
+| UITEXT index (hex) | UITEXT index (dec) | Widget ID | Role |
+|--------------------|--------------------|-----------|------|
+| `0x11D` | 285 | `0x4658` | Window title ("Research Lab") |
+| `0x11E` | 286 | button 1 | Category button label |
+| `0x11F` | 287 | button 2 | Category button label |
+| `0x120` | 288 | button 3 | Category button label |
+| `0x121` | 289 | button 4 | Category button label |
+| `0x122` | 290 | button 0 | First category button label |
+| `0x126` | 294 | `0x4660` | Optional button (only added if widget exists) |
+| `0x14D` | 333 | dialog | "Too few staff" dialog message (event 0xdbc06 path) |
+| `0x14E` | 334 | dialog | Secondary dialog text (unicode variant) |
+
+### How `UIText_GetString` works
+
+```
+UIText_GetString(uint index, char unicode_flag):
+  ECX = DAT_00a0d5fc          // global UITEXT ccStringTable* (loaded at startup)
+  entry = StringTable_GetEntry(ECX, index)
+  // StringTable_GetEntry:
+  //   if index >= this+0x8 (count) → return NULL
+  //   ptr = *(*(this+0xC) + index*4)   // array of entry pointers
+  //   if ptr[0] != 0x01 → return NULL  // validity marker
+  //   return &ptr[1]                    // points to length byte + string data
+  if entry == NULL: return NULL
+  if unicode_flag == 0:
+    buf = DAT_00a4e56c, maxlen = 0x3FFF   // primary static wchar buffer
+  else:
+    buf = DAT_00a4e048, maxlen = 0x200    // secondary wchar buffer
+  if DAT_00a0d5e8 != 0:  // Unicode converter object live?
+    ECX = DAT_00a0d5e4   // global MB->Unicode converter object
+    StringTable_ConvertMBtoUnicode(ECX, buf, entry, maxlen)
+  return buf    // pointer to static wchar_t[] buffer
+```
+
+The string data in the .str files is multibyte (MBCS). The function always converts to Unicode
+before returning — callers receive a `wchar_t*` pointing into a process-wide static buffer.
+The buffer is overwritten on the next call so callers must use the string immediately.
+
+### Language initialisation — table ID for UITEXT
+
+`Language_LoadAllTables` (`004468e0`) calls `Language_BindTable` (`00893c70`) with:
+- `param_1 + 0x1C5*4` — slot in the `ccLanguageInfo` object for the UITEXT table handle
+- table ID `0x3EF` (1007) — the resource table ID for `UITEXT.str`
+
+The loaded handle is stored at that slot. `UIText_GetString` reads the live handle from
+`DAT_00a0d5fc` (the UITEXT slot) directly at call time.
+
+### Complete string table inventory (from `Language_LoadAllTables`)
+
+| Slot offset (×4) | Table ID (hex) | Internal name | .str file |
+|------------------|----------------|---------------|-----------|
+| `+0x1C5` | `0x3EF` | `mUIText` | UITEXT.str |
+| `+0x1C6` | `0x3FB` | `mUIHelpText` | UIHELPTEXT.str |
+| `+0x1C7` | `0x3EC` | `mUIThoughts` | THOUGHTS.str |
+| `+0x1C8` | `0x3ED` | `mUIKidStates` | KIDSTATES.str |
+| `+0x1C9` | `0x3EE` | `mUIStaffStates` | STAFFSTATES.str |
+| `+0x1CA` | `0x401` | `mHandymanNames` | HANDYMAN_NAMES.str |
+| `+0x1CB` | `0x402` | `mGardenerNames` | GARDENER_NAMES.str |
+| `+0x1CC` | `0x403` | `mMechanicNames` | MECHANIC_NAMES.str |
+| `+0x1CD` | `0x404` | `mEntertainerNames` | ENTERTAINER_NAMES.str |
+| `+0x1CE` | `0x405` | `mGuardNames` | GUARD_NAMES.str |
+| `+0x1CF` | `0x406` | `mResearcherNames` | RESEARCHER_NAMES.str |
+| `+0x1D0` | `0x407` | `mFemaleNames` | FEMALE_NAMES.str |
+| `+0x1D1` | `0x40A` | `mStaffTypes` | STAFF_TYPES.str |
+| `+0x1D2` | `0x409` | `mLenderNames` | LOANNAMES.str |
+| `+0x1D3` | `0x3FC` | `mChatCommands` | CHAT_COMMANDS.str |
+| `+0x1D4` | `0x3FE` | `mObjectNames` | OBJECT_NAMES.str |
+| `+0x1D5` | `0x3FF` | `mObjectDescriptions` | OBJECT_DESC.str |
+| `+0x1D6` | `0x408` | `mObjectTypeNames` | ITEMTYPES.str |
+| `+0x1D7` | `0x3FD` | `mThemeNames` | THEMENAMES.str |
+| `+0x1D8` | `0x3F1` | `mAbilities` | ABILITIES.str |
+| `+0x1D9` | `0x3F2` | `mObjectiveDesc` | MISSION_DESC.str |
+| `+0x1DA` | `0x3F3` | `mGotPromoObjectiveDesc` | MISSION_DESC_GOTPROMO.str |
+| `+0x1DB` | `0x3F4` | `mOperation` | OPERATION.str |
+| `+0x1DC` | `0x3F0` | `mPromotions` | PROMOTIONLEVELS.str |
+| `+0x1DD` | `0x3F7` | `mChallengeTitles` | CHALLENGE_TITLES.str |
+| `+0x1DE` | `0x3FA` | `mStatTitles` | STAT_TITLES.str |
+| `+0x1DF` | `0x3F9` | `mChallengeSpecific` | CHALLENGE_SPECIFIC.str |
+| `+0x1E0` | `0x3F8` | `mChallengeGeneric` | CHALLENGE_GENERIC.str |
+| `+0x1E1` | `0x3F5` | `mObjectiveComplete` | OBJECTIVE_COMPLETE.str |
+| `+0x1E2` | `0x40C` | `mTOTD` | TOTD.str |
+| `+0x1E3` | `0x3E8` | `mMonths` | MONTHS.str |
+
+Font tables are loaded separately via `TextRes_LoadFontTable` (`00893cd0`) — they are not
+string tables but glyph-mapping tables (different call path, different table ID range 0x40d+).

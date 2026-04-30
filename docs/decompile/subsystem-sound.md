@@ -1,10 +1,10 @@
 ---
 title: Sound Asset Loading
-summary: How SFX, music, and speech assets are loaded from WAD/SDT/BANK/map files. Engine is QSOUND (QMIXER.DLL, dynamically loaded) — not documented here.
+summary: SFX/speech/music asset loading (WAD/SDT/BANK.map), sound category handles, and the advisor music system — cue table, animation sequencing, track node muting, and 10 named functions.
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-21
+last_verified: 2026-04-26
 source_paths:
   - OGData/Game.exe
 related:
@@ -172,3 +172,109 @@ Bank object layout (0x34 bytes):
 Call flow: `Sound_Update` → `Sound_LoadCategory` (per category) → `SFX_LoadCategory` → `SFX_LoadFull`
 
 `DAT_00adf080` = shared D3D/QSOUND device object. `Sound_LoadCategory` calls vtable+4 on it to route to QSOUND.
+
+---
+
+## Advisor Response System
+
+> **Scope:** This is **not** general park background music. It is the in-game advisor's speech/music pipeline — triggered when the advisor has a response to deliver. General ambient/ride/UI SFX are handled by the category system above.
+
+The advisor response system lives in a contiguous global block at `DAT_00bef068` (zeroed on init). It drives the in-game advisor character: plays a speech sample from `cat_speech` or the scenario music WAD, syncs an animation pose sequence on the advisor model, and lights up a track slot node on the in-world mixer.
+
+Callers: `FUN_0071ad10` and `FUN_0071a9f0` (advisor response trigger — check `cue_id != 0x3f6` sentinel before firing); `FUN_0054d480` (re-trigger last response on UI click, `param_2 == 0x10004`). `AdvisorMusic_Update` runs every frame from `GameLoop_Update` and the ATM screen loop. The three ambient fill tracks (`0x46e`/`0x46f`/`0x470`) played in `AdvisorMusic_Stop` are inter-response filler, not general park BGM.
+
+### Sound Category Handles
+
+| Address | Category string | Role |
+|---------|-----------------|------|
+| `DAT_00ae012c` | `cat_speech` | Global speech WAD (advisor voice lines) |
+| `DAT_00ae0138` | local music | Scenario-specific music |
+| `DAT_00ae0118` | `cat_ambient` | Ambient SFX |
+| `DAT_00ae0120` | `cat_rides` | Ride SFX |
+| `DAT_00ae0124` | `cat_ui` | UI SFX |
+| `DAT_00ae011c` | `cat_kids` | Kids area SFX |
+| `DAT_00ae0128` | `cat_staff` | Staff SFX |
+
+Populated by `Sound_LoadCategories` (`00657550`) from two WAD handles at `DAT_00adf620` and `DAT_00adfba8`. Released by `Sound_UnloadCategories` (`006577f0`).
+
+### Music Cue Table — `DAT_00bef1f0`
+
+Stride **0x20** (8 dwords), terminated by sentinel entry with `cue_id = 9999`. Filled at startup by `AdvisorMusic_InitCueTable` (`00708bf0`).
+
+```c
+struct AdvisorMusicCue {
+    int  cue_id;         // +0x00 — advisor response ID matched by AdvisorMusic_Play
+    int  sound_id;       // +0x04 — QSOUND sample ID (e.g., 0x46d, 0x46e…)
+    int  speech_ref;     // +0x08 — speech sample index for lip file lookup
+    int  anim_type;      // +0x0c — -1 = procedurally generated; ≥0 = canned sequence slot
+    int  channel_packed; // +0x10 — high 16: music source (0=global/speech, 1=scenario); low 16: channel slot
+    int  special_check;  // +0x14 — 0x29a triggers special path; -1 = normal
+    int  extra;          // +0x18 — extended param
+    int  sound_group;    // +0x1c — advisor sound group ID (default 0x97)
+};
+```
+
+`AdvisorMusic_GetSoundGroup` (`00716d10`) looks up `cue_id` and returns the `sound_group` field (default `0x97`).
+
+The `anim_type` field drives which animation path fires in `AdvisorMusic_Play`:
+- `-1` → `AdvisorAnim_GenerateSequence(sample_len_ms + 500)` — random pose sequence fitted to sample length
+- `≥ 0` → `AdvisorAnim_SetCannedSequence(anim_type - 0x10, ...)` — fixed motion clip
+
+### Advisor Animation Sequence Table — `DAT_00bef134`
+
+Array of up to 19 entries, each a packed int:
+- Bits `0x00ff80ffff` — animation slot index (1–10) or `0xf` = end sentinel
+- Bits `0x007f0000` — flag for current slot (stored in `DAT_00bef068`)
+
+Written by `AdvisorAnim_GenerateSequence` (`00715ab0`): picks a random slot (1–10) per chunk, fitted to the total sample duration using duration weights at `DAT_00bef0cc` and probability weights at `DAT_00bef0d0` (10 entries). The first entry is always slot `0xe` (intro pose). `AdvisorMusic_Update` (`00716ed0`) walks this array via `DAT_00bef184` cursor.
+
+### Track Node Table — `DAT_00bef0a0`
+
+Maps `(channel, slot)` → in-world sound node index. Used by `AdvisorMusic_Update` to set/clear mute flag `0x10` on the node (lights up the in-world mixer widget).
+
+Layout (2 channels × 5 slots + 2 master entries):
+- `bef0a0` — channel 0 master node (slot = `0xffffffff`)
+- `bef0a4` — channel 1 master node
+- `bef0a8..bef0b8` — channel 0 slots 1–5
+- `bef0bc..bef0cc` — channel 1 slots 1–5
+
+Access formula: `table[channel_slot_packed] = (slot + channel * 5) * 4 + &bef0a4`.
+
+Populated at init by `AdvisorMusic_Init` (`00715850`) via `thunk_FUN_0049a510(channel_obj, 0, slot)`.
+
+### Key Globals
+
+| Address | Role |
+|---------|------|
+| `DAT_00bef06c` | Current music time reference (ms) |
+| `DAT_00bef070` | Sample end timestamp |
+| `DAT_00bef074` | Music playing flag |
+| `DAT_00bef07c` | Active channel index (0 or 1) |
+| `DAT_00bef080` | Music source: 0 = global (speech WAD), 1 = scenario music |
+| `DAT_00bef084` | Active sound ID |
+| `DAT_00bef088` | Active QSOUND stream handle |
+| `DAT_00bef09c` | Fade-in start timestamp |
+| `DAT_00bef184` | Animation sequence read cursor |
+| `DAT_00bef18c` | Track slots per channel (= 5) |
+| `DAT_00bef1a4` | Target track slot (next) |
+| `DAT_00bef1a8` | Current track slot |
+| `DAT_00bef1bc` | Lip-sync script data ptr (malloc'd or static buffer at `DAT_00bf6e50`) |
+| `DAT_00bef198` | Pause flag (music timer frozen) |
+| `DAT_009ddbe8` | Last played cue ID (guards re-trigger) |
+
+### Advisor Music Functions
+
+| Address | Name | Confidence | Role |
+|---------|------|------------|------|
+| `00715850` | `AdvisorMusic_Init` | confirmed | Zeros state block, fills track node table, loads anim weight table |
+| `00708bf0` | `AdvisorMusic_InitCueTable` | confirmed | Fills `DAT_00bef1f0` cue table (stride 0x20, sentinel 9999) |
+| `00716230` | `AdvisorMusic_Play` | confirmed | Looks up `cue_id`, plays sample, queues lip-sync + anim |
+| `00716950` | `AdvisorMusic_Stop` | confirmed | Stops current sample, releases stream, clears state |
+| `00716ed0` | `AdvisorMusic_Update` | confirmed | Per-frame: advances anim cursor, manages track-slot mute flags, cross-fades |
+| `00716d10` | `AdvisorMusic_GetSoundGroup` | confirmed | Returns `sound_group` field for a `cue_id` (default `0x97`) |
+| `00715ab0` | `AdvisorAnim_GenerateSequence` | confirmed | Random pose sequence generator — fills `DAT_00bef134` from duration |
+| `00715bc0` | `AdvisorAnim_SetCannedSequence` | confirmed | Loads fixed animation sequence from cue table data |
+| `00657550` | `Sound_LoadCategories` | confirmed | Opens two WADs, resolves 6 category handles into `DAT_00ae011c..0x012c` |
+| `006577f0` | `Sound_UnloadCategories` | confirmed | Releases all 6 category handles |
+
+Random ambient music (menu/lobby): `AdvisorMusic_Stop` picks one of three tracks `0x46e`/`0x46f`/`0x470` when `DAT_00bf7240` and `DAT_00bf7241` are both clear (non-speech, non-special mode).

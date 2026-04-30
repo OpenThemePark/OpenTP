@@ -13,7 +13,8 @@ public partial class UiSoundPlayer : Node
 {
 	public enum UiSound
 	{
-		Error,       // blnl_error1 — no money / invalid action
+		Error,       // blnl_error1 — no money
+		Error3,       // error3 — invalid action
 		Bomb,        // bomb1 — destroy with delete tool
 		Button,      // BUTTON01 — click button (not tabs)
 		Camera,      // camera1 — screenshot / camcorder activation
@@ -34,6 +35,7 @@ public partial class UiSoundPlayer : Node
 	private static readonly Dictionary<UiSound, string> SoundStems = new()
 	{
 		[UiSound.Error]       = "blnl_error1",
+		[UiSound.Error3]       = "error3",
 		[UiSound.Bomb]        = "bomb1",
 		[UiSound.Button]      = "BUTTON01",
 		[UiSound.Camera]      = "camera1",

@@ -20,11 +20,14 @@ public partial class DebugMenu : CanvasLayer
 	private Control     _panel   = null!;
 	private TabContainer _tabs   = null!;
 	private Label? _cameraPositionLabel;
+	private double _cameraPositionRefreshTimer;
+	private double _audioRefreshTimer;
 
 	// Level tab widgets
 	private Label?         _currentLevelLabel;
 	private RichTextLabel? _levelSamLabel;
 	private CheckBox?      _parkOpenCheck;
+	private CheckBox?      _tileGridDebugCheck;
 
 	// SAM tab state
 	private readonly List<TpiObjectInfo> _allSamObjects = new();
@@ -63,6 +66,7 @@ public partial class DebugMenu : CanvasLayer
 		_camera = camera;
 		Layer   = 200;
 		BuildUI();
+		PopulateUiBuilderPalette();
 		_panel.Visible = false;
 	}
 
@@ -70,24 +74,60 @@ public partial class DebugMenu : CanvasLayer
 
 	public override void _UnhandledInput( InputEvent ev )
 	{
-		// F1 toggles the panel regardless of what's focused.
-		if ( ev is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.F1 )
+		if ( ev is not InputEventKey key || !key.Pressed || key.Echo )
+			return;
+
+		if ( key.Keycode == Key.F1 )
 		{
 			_panel.Visible = !_panel.Visible;
 			if ( _panel.Visible )
+			{
 				RefreshAll();
+				SyncDebugTileGridVisibility();
+			}
+			else
+			{
+				HideDebugTileGrid();
+			}
 			GetViewport().SetInputAsHandled();
 			return;
 		}
 
+		if ( key.Keycode == Key.F2 && _panel.Visible )
+		{
+			ToggleUiBuilderFullscreen();
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if ( key.Keycode == Key.Delete && _panel.Visible && IsUiBuilderTabActive() )
+		{
+			DeleteSelectedUiBuilderItem();
+			GetViewport().SetInputAsHandled();
+		}
 	}
 
 	public override void _Process( double delta )
 	{
 		if ( _panel.Visible )
 		{
-			UpdateCameraPositionLabel();
-			RefreshAudioTab();
+			_cameraPositionRefreshTimer -= delta;
+			if ( _cameraPositionRefreshTimer <= 0.0 )
+			{
+				_cameraPositionRefreshTimer = 0.1;
+				UpdateCameraPositionLabel();
+			}
+
+			if ( IsDebugTabActive( "Audio" ) )
+			{
+				_audioRefreshTimer -= delta;
+				if ( _audioRefreshTimer <= 0.0 )
+				{
+					_audioRefreshTimer = 0.25;
+					RefreshAudioTab();
+				}
+			}
+
 			UpdateAdvisorTabRuntime( delta );
 		}
 	}
@@ -102,14 +142,18 @@ public partial class DebugMenu : CanvasLayer
 		_panel.AnchorTop    = 0.0f;  _panel.AnchorBottom = 1.0f;
 		_panel.OffsetLeft   = -840;  _panel.OffsetRight  = 0;
 		_panel.OffsetTop    = 0;     _panel.OffsetBottom = 0;
+		_panel.AddToGroup( "debug_menu_panels" );
 
 		var style = new StyleBoxFlat
 		{
-			BgColor         = new Color( 0.04f, 0.04f, 0.07f, 0.90f ),
-			BorderColor     = new Color( 0.3f, 0.55f, 1.0f, 0.6f ),
+			BgColor         = new Color( 0.025f, 0.03f, 0.045f, 0.68f ),
+			BorderColor     = new Color( 0.58f, 0.82f, 1.0f, 0.45f ),
 			BorderWidthLeft = 2,
+			CornerRadiusTopLeft = 8,
+			CornerRadiusBottomLeft = 8,
 		};
 		_panel.AddThemeStyleboxOverride( "panel", style );
+		_panel.Theme = BuildDebugMenuTheme();
 		AddChild( _panel );
 
 		// Margin + vbox inside the panel
@@ -138,7 +182,7 @@ public partial class DebugMenu : CanvasLayer
 
 		_cameraPositionLabel = new Label
 		{
-			Text = "Cam: (0.0, 0.0, 0.0)",
+			Text = "Cam: 0.0, 0.0, 0.0  FPS: 0",
 			HorizontalAlignment = HorizontalAlignment.Right,
 		};
 		_cameraPositionLabel.AddThemeColorOverride( "font_color", new Color( 0.85f, 0.9f, 1.0f ) );
@@ -152,6 +196,83 @@ public partial class DebugMenu : CanvasLayer
 		BuildSamTab();
 		BuildAdvisorTab();
 		BuildAudioTab();
+		BuildUiBuilderTab();
+	}
+
+	private static Theme BuildDebugMenuTheme()
+	{
+		var theme = new Theme();
+
+		theme.SetStylebox( "normal", "Button", MakePillStyle( new Color( 0.12f, 0.23f, 0.34f, 0.72f ), new Color( 0.48f, 0.76f, 1f, 0.50f ) ) );
+		theme.SetStylebox( "hover", "Button", MakePillStyle( new Color( 0.17f, 0.34f, 0.50f, 0.86f ), new Color( 0.66f, 0.88f, 1f, 0.75f ) ) );
+		theme.SetStylebox( "pressed", "Button", MakePillStyle( new Color( 0.08f, 0.18f, 0.27f, 0.92f ), new Color( 0.92f, 0.78f, 0.30f, 0.82f ) ) );
+		theme.SetStylebox( "disabled", "Button", MakePillStyle( new Color( 0.08f, 0.10f, 0.13f, 0.42f ), new Color( 0.35f, 0.42f, 0.50f, 0.28f ) ) );
+		theme.SetColor( "font_color", "Button", new Color( 0.90f, 0.96f, 1f ) );
+		theme.SetColor( "font_hover_color", "Button", Colors.White );
+		theme.SetColor( "font_pressed_color", "Button", new Color( 1f, 0.90f, 0.48f ) );
+		theme.SetColor( "font_disabled_color", "Button", new Color( 0.58f, 0.66f, 0.74f, 0.70f ) );
+		theme.SetConstant( "h_separation", "Button", 7 );
+
+		theme.SetStylebox( "tab_selected", "TabContainer", MakePillStyle( new Color( 0.14f, 0.30f, 0.44f, 0.88f ), new Color( 0.68f, 0.88f, 1f, 0.72f ) ) );
+		theme.SetStylebox( "tab_unselected", "TabContainer", MakePillStyle( new Color( 0.07f, 0.10f, 0.15f, 0.52f ), new Color( 0.36f, 0.52f, 0.68f, 0.34f ) ) );
+		theme.SetStylebox( "tab_hovered", "TabContainer", MakePillStyle( new Color( 0.11f, 0.22f, 0.32f, 0.72f ), new Color( 0.55f, 0.78f, 1f, 0.58f ) ) );
+		theme.SetStylebox( "panel", "TabContainer", MakeRoundedPanel( new Color( 0.025f, 0.03f, 0.045f, 0.28f ), new Color( 0.35f, 0.55f, 0.75f, 0.18f ), 8 ) );
+		theme.SetColor( "font_selected_color", "TabContainer", Colors.White );
+		theme.SetColor( "font_unselected_color", "TabContainer", new Color( 0.74f, 0.84f, 0.94f ) );
+		theme.SetConstant( "side_margin", "TabContainer", 4 );
+
+		var listNormal = MakeRoundedPanel( new Color( 0.02f, 0.025f, 0.035f, 0.48f ), new Color( 0.42f, 0.62f, 0.82f, 0.28f ), 8 );
+		theme.SetStylebox( "panel", "ItemList", listNormal );
+		theme.SetStylebox( "selected", "ItemList", MakeRoundedPanel( new Color( 0.12f, 0.32f, 0.48f, 0.86f ), new Color( 0.70f, 0.90f, 1f, 0.60f ), 8 ) );
+		theme.SetStylebox( "selected_focus", "ItemList", MakeRoundedPanel( new Color( 0.14f, 0.38f, 0.56f, 0.94f ), new Color( 1f, 0.82f, 0.25f, 0.80f ), 8 ) );
+		theme.SetColor( "font_color", "ItemList", new Color( 0.88f, 0.94f, 1f ) );
+		theme.SetColor( "font_selected_color", "ItemList", Colors.White );
+
+		theme.SetStylebox( "normal", "LineEdit", MakeRoundedPanel( new Color( 0.02f, 0.025f, 0.035f, 0.55f ), new Color( 0.42f, 0.62f, 0.82f, 0.30f ), 8 ) );
+		theme.SetStylebox( "focus", "LineEdit", MakeRoundedPanel( new Color( 0.04f, 0.08f, 0.12f, 0.78f ), new Color( 0.78f, 0.92f, 1f, 0.70f ), 8 ) );
+		theme.SetColor( "font_color", "LineEdit", new Color( 0.90f, 0.96f, 1f ) );
+
+		theme.SetStylebox( "normal", "TextEdit", MakeRoundedPanel( new Color( 0.02f, 0.025f, 0.035f, 0.50f ), new Color( 0.42f, 0.62f, 0.82f, 0.28f ), 8 ) );
+		theme.SetStylebox( "focus", "TextEdit", MakeRoundedPanel( new Color( 0.04f, 0.08f, 0.12f, 0.72f ), new Color( 0.78f, 0.92f, 1f, 0.58f ), 8 ) );
+		theme.SetColor( "font_color", "TextEdit", new Color( 0.90f, 0.96f, 1f ) );
+
+		theme.SetStylebox( "normal", "OptionButton", MakePillStyle( new Color( 0.10f, 0.20f, 0.30f, 0.72f ), new Color( 0.48f, 0.76f, 1f, 0.48f ) ) );
+		theme.SetStylebox( "hover", "OptionButton", MakePillStyle( new Color( 0.15f, 0.30f, 0.44f, 0.86f ), new Color( 0.66f, 0.88f, 1f, 0.70f ) ) );
+		theme.SetStylebox( "pressed", "OptionButton", MakePillStyle( new Color( 0.08f, 0.18f, 0.27f, 0.92f ), new Color( 0.92f, 0.78f, 0.30f, 0.82f ) ) );
+		theme.SetColor( "font_color", "OptionButton", new Color( 0.90f, 0.96f, 1f ) );
+
+		return theme;
+	}
+
+	private static StyleBoxFlat MakePillStyle( Color bg, Color border )
+	{
+		var style = MakeRoundedPanel( bg, border, 16 );
+		style.ContentMarginLeft = 12;
+		style.ContentMarginRight = 12;
+		style.ContentMarginTop = 5;
+		style.ContentMarginBottom = 5;
+		return style;
+	}
+
+	private static StyleBoxFlat MakeRoundedPanel( Color bg, Color border, int radius )
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = bg,
+			BorderColor = border,
+			BorderWidthLeft = 1,
+			BorderWidthTop = 1,
+			BorderWidthRight = 1,
+			BorderWidthBottom = 1,
+			CornerRadiusTopLeft = radius,
+			CornerRadiusTopRight = radius,
+			CornerRadiusBottomLeft = radius,
+			CornerRadiusBottomRight = radius,
+			ContentMarginLeft = 8,
+			ContentMarginRight = 8,
+			ContentMarginTop = 4,
+			ContentMarginBottom = 4,
+		};
 	}
 
 	// ── Level tab ─────────────────────────────────────────────────────────────
@@ -202,6 +323,10 @@ public partial class DebugMenu : CanvasLayer
 			}
 		};
 		tab.AddChild( _parkOpenCheck );
+
+		_tileGridDebugCheck = new CheckBox { Text = "Show tile grid", ButtonPressed = true };
+		_tileGridDebugCheck.Toggled += _ => SyncDebugTileGridVisibility();
+		tab.AddChild( _tileGridDebugCheck );
 
 		tab.AddChild( new HSeparator() );
 
@@ -804,7 +929,16 @@ public partial class DebugMenu : CanvasLayer
 			return;
 
 		Vector3 p = _camera.GlobalPosition;
-		_cameraPositionLabel.Text = $"Cam: {p.X:F1}, {p.Y:F1}, {p.Z:F1}";
+		_cameraPositionLabel.Text = $"Cam: {p.X:F1}, {p.Y:F1}, {p.Z:F1}  FPS: {Engine.GetFramesPerSecond():F0}";
+	}
+
+	private bool IsDebugTabActive( string tabName )
+	{
+		if ( _tabs == null )
+			return false;
+
+		var current = _tabs.GetCurrentTabControl();
+		return current != null && string.Equals( current.Name, tabName, System.StringComparison.OrdinalIgnoreCase );
 	}
 
 }

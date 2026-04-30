@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, unshaded;
+render_mode cull_disabled, unshaded, blend_mix, depth_prepass_alpha;
 
 uniform sampler2D Color : source_color, filter_linear_mipmap, repeat_enable;
 
@@ -37,4 +37,5 @@ void fragment() {
 	}
 
 	ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness;
+	ALPHA = col.a * COLOR.a;
 }

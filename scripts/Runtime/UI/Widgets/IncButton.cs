@@ -1,17 +1,32 @@
 using Godot;
 
 /// <summary>
-/// Factory for standard TPI UI buttons using the b_ texture naming convention.
-/// Textures resolved: b_{stem}.fsh (normal), b_{stem}h.fsh (hover + pressed), b_{stem}d.fsh (disabled).
-/// All buttons play <see cref="UiSoundPlayer.UiSound.Button"/> on press by default.
+/// Factory for standard TPI UI buttons.
+/// Preferred: <see cref="Create"/> renders via the original MD2 mesh + 6-state material system.
+/// Legacy: <see cref="CreateFsh"/> uses flat 2D FSH textures (faster, no SubViewport).
 /// </summary>
 public static class IncButton
 {
 	/// <summary>
-	/// Creates a TextureButton from the b_ button texture set.
-	/// Pass a bare stem such as "okay", "minus", "close", "cancel", "options", "delete", "fire".
+	/// Creates an <see cref="IncMd2Button"/> from the b_{stem}.MD2 file.
+	/// This renders the button using the original TPI 3-D quad mesh with correct state switching
+	/// (normal / hover / pressed / disabled) without moving the display position.
+	/// Pass a bare stem such as "okay", "close", "cancel", "help", "options".
 	/// </summary>
-	public static TextureButton Create(
+	public static IncMd2Button Create(
+		LevelLoader loader,
+		string stem,
+		Vector2 size,
+		string tooltip = "",
+		bool toggle = false,
+		UiSoundPlayer.UiSound sound = UiSoundPlayer.UiSound.Button )
+		=> IncMd2Button.Create( loader, stem, size, tooltip, toggle, sound );
+
+	/// <summary>
+	/// Creates a flat 2-D TextureButton using FSH textures (b_{stem}.fsh family).
+	/// Use this when no <see cref="LevelLoader"/> is available or SubViewport overhead is undesirable.
+	/// </summary>
+	public static TextureButton CreateFsh(
 		string stem,
 		Vector2 size,
 		string tooltip = "",

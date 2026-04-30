@@ -71,18 +71,18 @@ public partial class PauseMenu : CanvasLayer
 		var titleFont = LoadBiglaFont();
 		if ( titleFont != null )
 			title.AddThemeFontOverride( "font", titleFont );
-		title.AddThemeFontSizeOverride( "font_size", 56 );
+		title.AddThemeFontSizeOverride( "font_size", 120 );
 		title.AddThemeColorOverride( "font_color", Colors.Yellow );
 		vbox.AddChild( title );
 
-		var hint = new Label
-		{
-			Text = "press \"P\" to continue",
-			HorizontalAlignment = HorizontalAlignment.Center,
-		};
-		hint.AddThemeFontSizeOverride( "font_size", 24 );
-		hint.AddThemeColorOverride( "font_color", new Color( 1f, 0.93f, 0.45f, 0.96f ) );
-		vbox.AddChild( hint );
+		// var hint = new Label
+		// {
+		// 	Text = UiText.Get( UiString.SystemGamePaused ).Replace( '\n', ' ' ),
+		// 	HorizontalAlignment = HorizontalAlignment.Center,
+		// };
+		// hint.AddThemeFontSizeOverride( "font_size", 24 );
+		// hint.AddThemeColorOverride( "font_color", new Color( 1f, 0.93f, 0.45f, 0.96f ) );
+		// vbox.AddChild( hint );
 
 		return root;
 	}
@@ -100,14 +100,14 @@ public partial class PauseMenu : CanvasLayer
 		vbox.Alignment = BoxContainer.AlignmentMode.Center;
 		center.AddChild( vbox );
 
-		AddMenuItem( vbox, "Load", null );
-		AddMenuItem( vbox, "Save", null );
-		AddMenuItem( vbox, "Retry", null );
-		AddMenuItem( vbox, "Publish park", null );
-		AddMenuItem( vbox, "Options", OpenOptions );
-		AddMenuItem( vbox, "Resume", () => SetPaused( false ) );
-		AddMenuItem( vbox, "Back to Menu", null );
-		AddMenuItem( vbox, "Quit", () => GetTree().Quit() );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuLoad ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuSave ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.SelectNewPlayer ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuConnect ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuOptions ).Replace( '\n', ' ' ), OpenOptions );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuCoasterKit ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuResume ).Replace( '\n', ' ' ), () => SetPaused( false ) );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuQuit ).Replace( '\n', ' ' ), () => GetTree().Quit() );
 
 		return root;
 	}
@@ -217,6 +217,11 @@ public partial class PauseMenu : CanvasLayer
 		GetTree().Paused = true;
 		_quickPauseRoot.Visible = false;
 		_menuRoot.Visible = true;
+	}
+
+	public void OpenGameMenu()
+	{
+		ShowPauseMenu();
 	}
 
 	private void SetPaused( bool paused )

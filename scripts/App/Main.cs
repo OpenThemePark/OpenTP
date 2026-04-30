@@ -8,9 +8,18 @@ public partial class Main : Node3D
 	[Export( PropertyHint.Range, "100,300,1" )]
 	public int UiScalePercent { get; set; } = 200;
 
+	private bool _musicPausedForWindowFocus;
+
 	public override void _Ready()
 	{
 		GameOptions.EnsureLoaded();
+
+		var window = GetWindow();
+		if ( window != null )
+		{
+			window.FocusExited += OnWindowFocusExited;
+			window.FocusEntered += OnWindowFocusEntered;
+		}
 
 		var envPath  = System.Environment.GetEnvironmentVariable( "OPENTPI_DATA" );
 		var dataPath = !string.IsNullOrEmpty( envPath )
@@ -29,6 +38,8 @@ public partial class Main : Node3D
 		}
 
 		TpiLoader.Init( dataPath );
+		UiText.Load( GameOptions.Language );
+		GameOptions.Changed += () => UiText.Load( GameOptions.Language );
 
 		// All child nodes with VFS access must be driven from here,
 		// because Godot fires children's _Ready() before the parent's.
@@ -145,5 +156,27 @@ public partial class Main : Node3D
 		};
 		AddChild( camcorder );
 		return camcorder;
+	}
+
+	private void OnWindowFocusExited()
+	{
+		var musicPlayer = FindFirstNodeOfType<MusicPlayer>( this );
+		if ( musicPlayer != null && musicPlayer.IsPlaying && !musicPlayer.IsPaused )
+		{
+			musicPlayer.Pause();
+			_musicPausedForWindowFocus = true;
+		}
+	}
+
+	private void OnWindowFocusEntered()
+	{
+		if ( !_musicPausedForWindowFocus )
+			return;
+
+		var musicPlayer = FindFirstNodeOfType<MusicPlayer>( this );
+		if ( musicPlayer != null )
+			musicPlayer.Resume();
+
+		_musicPausedForWindowFocus = false;
 	}
 }

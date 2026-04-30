@@ -49,6 +49,37 @@ related:
 dotnet build OpenTP.csproj
 ```
 
+## UI SubViewport / MD2 Rendering Rules
+
+All UI dialogs that embed 3D MD2 assets use `UiViewportHelper` (in `scripts/Runtime/UI/General/`). These rules apply everywhere, not just in the debug builder.
+
+### FrameToMeshBounds — must always reset position first
+
+`FrameToMeshBounds` resets `backdropNode.Position = Vector3.Zero` before computing bounds. Removing this breaks repeated calls: `TryGetMergedMeshBounds` applies `root.Transform.AffineInverse()` which includes the position set by the previous call, doubling the offset each time and pushing the mesh off-screen.
+
+### SyncViewportToControl — must be called deferred
+
+Call via `Callable.From(Sync).CallDeferred()` in `_Ready()`. Godot does not propagate layout synchronously; calling `SyncViewportToControl` before layout runs gives `control.Size = (0,0)` and a 1×1 viewport with a broken camera.
+
+### Aspect ratio lock for MD2 items
+
+`FrameToMeshBounds` returns the natural W/H aspect ratio of the mesh. Store it and enforce it during item resize (dominant-axis-drives-other). Free resize distorts 3D meshes.
+
+### b_ button MD2s — 6-state filmstrip
+
+`b_okay.MD2` (and all `b_*.MD2`) store 6 state meshes as a parent chain, offset ~166–170 game units apart in X:
+
+| Index | Mesh name | Texture suffix | State |
+|-------|-----------|----------------|-------|
+| 0 | `b_okay` | (none) | normal |
+| 1 | `disabled` | `g` | disabled |
+| 2 | `hilite` | `h` | hover |
+| 3 | `hidown` | `d` | pressed while hovering |
+| 4 | `helddown` | `d` | held |
+| 5 | `down` | `d` | toggled down |
+
+The game's fixed UI camera shows only the state currently in frame. The runtime loader bakes all 6 into one combined `MeshInstance3D` with 6 surfaces. Use `LevelLoader.BuildUiButtonPreviewNode(stem)` to show only the normal state (surface named `b_{stem}`). Do not use `BuildUiMd2PreviewNode` for `b_` buttons.
+
 ## Current State
 
 - Folder layout is subsystem-first under `scripts/App` and `scripts/Runtime`.

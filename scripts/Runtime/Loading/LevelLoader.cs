@@ -89,6 +89,12 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		}
 	}
 
+	public Rect2I TerrainTileBounds => new(
+		_bbMinTx,
+		_bbMinTy,
+		Mathf.Max( 0, _bbMaxTx - _bbMinTx + 1 ),
+		Mathf.Max( 0, _bbMaxTy - _bbMinTy + 1 ) );
+
 	/// <summary>World-space XZ position of the park entrance gate centroid.</summary>
 	public Vector2 ParkEntranceWorld => _entranceWorld;
 

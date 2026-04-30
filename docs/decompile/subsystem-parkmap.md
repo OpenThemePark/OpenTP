@@ -4,7 +4,8 @@ summary: Layout and accessor functions for the 1.9 MB park map block (DAT_00aa14
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-23source_paths:
+last_verified: 2026-04-26
+source_paths:
   - OGData/Game.exe
 related:
   - index.md
@@ -420,15 +421,15 @@ Init: `MapEffect_EntryInit` (`0061ace0`) zeroes all 10 bytes.
 
 ### Layout (stride 10 = 5 shorts)
 
-| Offset | Type | Role |
-|--------|------|------|
-| `+0x00` | short | effect field 0 |
-| `+0x02` | short | effect field 1 |
-| `+0x04` | short | effect field 2 |
-| `+0x06` | short | effect field 3 |
-| `+0x08` | short | effect field 4 |
+| Offset | Type | Confidence | Role |
+|--------|------|------------|------|
+| `+0x00` | short | confirmed | **HappinessEffectOnCell** — per-frame happiness bonus; accumulated into peep float at `+0x1bc` (clamped 0–100). SAM field name `"HappinessEffectOnCell"` confirmed at `0x0099a6fc` in the entertainer (`PerTypeStaffConsts`) SAM class. |
+| `+0x02` | short | confirmed | **IllnessEffectOnCell** — accumulated into peep `+0x1d4` (illness/nausea, clamped 0–100); confirmed from `Person_CellEffectTick` (`00619b50`) assembly: MapEffect short[1] is the illness delta, accumulated with natural per-frame illness buildup |
+| `+0x04` | short | confirmed | **HungerEffectOnCell** — accumulated into peep `+0x1cc` (hunger, clamped 0–100); confirmed from `Person_CellEffectTick` assembly: MapEffect short[2] is the hunger delta; COS assembly `FLD [EBX+0x1cc]` = HungerEffect lookup (SAM `+0x204`); natural per-16-frame hunger buildup also applies to `+0x1cc` |
+| `+0x06` | short | confirmed | **SecurityLevel** — read by crime/security system; checked when peep commits misbehaviour (`FUN_006323c0`, `FUN_005b8d10`, `FUN_007c9b80`). Higher = more security in the cell. |
+| `+0x08` | short | confirmed | **NearbyAttractionBonus** — subtracts from effective ride distance in peep ride-selection scoring (COS); controlled by SAM field `"fireworks"` / nearby-attraction flag (`FUN_006101e0`). Debug string: `"\t- dist (inc. nearby fireworks): %d\n"` at `0x009d113c`. |
 
-**Name evidence:** the save/load function (`FUN_0061ad30`) uses the string `"mpEffect_i"` when logging
+**Name evidence:** `MapEffect_SaveLoad` (`0061ad30`) uses the string `"mpEffect_i"` when logging
 each entry's read/write. The save code writes 5 shorts per entry using `FUN_007cc960`/`FUN_007cc930`.
 
 The section participates in the 0x4000-entry save loop (`FUN_005d6d40`), which iterates all three
@@ -436,16 +437,116 @@ sections simultaneously (tiles at +0x48 stride, path nodes at +0x28 stride, effe
 The save loop base for Section C is `param_1 + 0x1c1104` (= `+0x1c1564 - 0x460`, i.e. offset from
 tile entry 0 rather than tile entry 1).
 
-Individual field meanings within each 5-short entry are not yet determined — a deeper trace of the
-callers that read/write specific shorts is needed.
+**Runtime write status:** short[0] and short[3] are actively written by staff entities.
+**short[1] and short[2] are vestigial** — `Person_CellEffectTick` reads and accumulates them, but
+no entity ever calls `MapEffect_AddSource(1, ...)` or `MapEffect_AddSource(2, ...)` at runtime.
+All callers use only effect_type 0 (entertainer) or 3 (guard).
 
-### Accessor functions
+### Effect template table
+
+`MapEffect_Spread` reads a 5-short template from `world+0x1e9104 + effect_type*0xc` and adds/subtracts
+scaled values into all cells within a radius. The template defines which of the 5 shorts are non-zero
+for each effect type. Known types:
+
+| effect_type | Entity | Active cell slot written |
+|-------------|--------|--------------------------|
+| 0 | Entertainer | short[0] HappinessEffectOnCell |
+| 1 | (none) | short[1] IllnessEffectOnCell — vestigial, no caller |
+| 2 | (none) | short[2] HungerEffectOnCell — vestigial, no caller |
+| 3 | Guard | short[3] SecurityLevel |
+
+Template table stride: 0xc bytes per type. The table at `world+0x1e9104` begins immediately after
+the end of the MapEffect array (`world+0x1c1104 + 0x4000*10 = world+0x1e9104`).
+
+### Cell effect accumulation (peep tick)
+
+`Person_CellEffectTick` (`00619b50`) reads all five shorts via `MapEffect_GetPtr` and accumulates
+shorts[0..2] into three peep float stats per frame:
+
+```c
+// Each stat bounded [0.0, 100.0]:
+peep[+0x1bc] += (float)cell[+0x00];   // happiness
+peep[+0x1d4] += (float)cell[+0x02];   // illness/nausea (always 0 in practice)
+peep[+0x1cc] += (float)cell[+0x04];   // hunger (always 0 in practice)
+
+// Every 16 frames, natural buildup regardless of cell:
+peep[+0x1d0] += rate_A;   // toilet need
+peep[+0x1cc] += rate_B;   // hunger (natural)
+peep[+0x1c8] += rate_B;   // thirst (natural)
+```
+
+Peep `+0x1bc` = happiness confirmed via `FUN_006118d0` (object-use result handler: prints
+`"Person %d: Happiness changed by %d since using object %d"`) and security penalty path in
+`FUN_006323c0`.
+
+### Effect spread system
+
+Cell values are not written directly — they are accumulated by `MapEffect_Spread` (`005d7770`), which
+reads a 5-short **effect template** from `DAT_00aa1484 + 0x1e9104 + effect_type*12` and distributes
+it across all tiles within the staff member's radius, weighted by distance.
+
+```
+MapEffect_AddSource(effect_type, tile_index, radius)
+  → MapEffect_Spread(add=1, effect_type, tile_index, radius)
+    → for each tile in radius:
+         cell[0..4] += template[0..4] / (max_dist + 1)
+
+MapEffect_RemoveSource(effect_type, tile_index, radius)
+  → MapEffect_Spread(add=0, ...)
+```
+
+Staff members call these when they move between tiles:
+
+| Effect type | Staff type | SAM param | Shorts written |
+|-------------|------------|-----------|----------------|
+| 0 | Entertainer (type 6) | `HappinessEffectOnCell` | short[0] only |
+| 3 | Security Guard (type 7) | hardcoded (`DAT_00a02314/18`) | short[3] only |
+| 1, 2 | **unknown** — no callers found at runtime | — | short[1], short[2] |
+
+Short[1] and short[2] have no confirmed runtime writers. They may be set during object **placement**
+(not staff movement) or may be vestigial. Short[4] (NearbyAttractionBonus) is likewise not written
+by the spread system — it must be set by a separate placement path.
+
+`Staff_CalcRadius` (`0062c900`) computes the spread radius from salary level. Radius params per type:
+- Entertainer: `DAT_00a022ec/f0`
+- Security Guard: `DAT_00a02314/18`
+- Handyman: `DAT_00a02300/04` (used for litter search, not MapEffect)
+
+### Accessor / spread functions
 
 | Address | Name | Role |
 |---------|------|------|
+| `005d7420` | `MapEffect_GetPtr` | Compute section C entry address from tile index (`base + 0x1C1564 + index * 10`) |
+| `005d7770` | `MapEffect_Spread` | Core spread writer: reads 5-short template at `world+0x1e9104+type*0xc`; adds/subtracts into all cells within radius (thiscall, this=DAT_00aa1484) |
+| `005d7500` | `MapEffect_AddSource` | Call Spread with add=1 |
+| `005d7530` | `MapEffect_RemoveSource` | Call Spread with add=0 |
+| `0062c900` | `Staff_CalcRadius` | Compute spread radius from salary (min/max params) |
 | `0061ace0` | `MapEffect_EntryInit` | Zero all 5 shorts in one entry |
 | `0061ad00` | `MapEffect_Compare` | Compare two entries (returns 1 if all 5 shorts equal) |
 | `0061ad30` | `MapEffect_SaveLoad` | Save/load one entry (5 × 2-byte serialisation chunks; label `"mpEffect_i"`) |
+
+### Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)
+
+| Address | Name | Effect type | Role |
+|---------|------|-------------|------|
+| `005d11f0` | `Entertainer_StartWork` | 0 (happiness) | Place entertainer; register happiness effect; call `Entertainer_FindWork` |
+| `005d1380` | `Entertainer_StartWork_Path` | 0 (happiness) | Variant with path params; also sets `entity+0x1c0` name string |
+| `005d1500` | `Entertainer_Assign` | 0 (happiness) | Simpler StartWork variant (no path, no rotation) |
+| `005d1960` | `Entertainer_UpdateTile` | 0 (happiness) | Remove from old tile, add to new tile on move |
+| `005d1850` | `Entertainer_RemoveEffect` | 0 (happiness) | Entertainer leaving: remove happiness effect from tile |
+| `005d3230` | `Guard_StartWork` | 3 (security) | Place guard; register security effect; entity+0x34=0xb; call `Guard_FindWork` |
+| `005d3b40` | `Guard_UpdateTile` | 3 (security) | Remove from old tile, add to new tile on move |
+| `005d3390` | `Guard_RemoveEffect` | 3 (security) | Guard leaving: remove security effect from tile |
+
+### Reader functions (callers of `MapEffect_GetPtr`)
+
+| Address | Role |
+|---------|------|
+| `FUN_006323c0` | Crime: reads short[3] (security level); adjusts happiness penalty |
+| `FUN_005b8d10` | Security: reads short[3] (security level); misbehaviour check |
+| `FUN_007c9b80` | Security: reads short[3] (security level); updates patrol path |
+| `Person_COS_Score` | Ride selection: reads short[4] (nearby-attraction bonus); subtracts from distance |
+| `Person_CellEffectTick` | Peep tick (type 1): reads shorts[0..2]; accumulates into three peep stat floats |
 
 ---
 
@@ -571,6 +672,18 @@ config read from the `.SAM` file:
 | `0061ace0` | `MapEffect_EntryInit` | confirmed | Section C (MapEffect) per-entry init: zero 5 shorts (10 bytes) |
 | `0061ad00` | `MapEffect_Compare` | confirmed | Compare two MapEffect entries: returns 1 if all 5 shorts equal |
 | `0061ad30` | `MapEffect_SaveLoad` | confirmed | Serialise/deserialise one MapEffect entry (5 × 2-byte I/O chunks, string "mpEffect_i") |
+| `005d7420` | `MapEffect_GetPtr` | confirmed | Compute section C cell address from tile index |
+| `005d7770` | `MapEffect_Spread` | confirmed | Spread effect template into radius of cells; reads template at `world+0x1e9104+type*0xc` |
+| `005d7500` | `MapEffect_AddSource` | confirmed | Call MapEffect_Spread with add=1 |
+| `005d7530` | `MapEffect_RemoveSource` | confirmed | Call MapEffect_Spread with add=0 |
+| `005d11f0` | `Entertainer_StartWork` | confirmed | Place entertainer + add happiness MapEffect (type 0) + call Entertainer_FindWork |
+| `005d1380` | `Entertainer_StartWork_Path` | confirmed | Variant with path init + name string at entity+0x1c0 |
+| `005d1500` | `Entertainer_Assign` | confirmed | Minimal StartWork variant — no path, no costume rotation |
+| `005d1960` | `Entertainer_UpdateTile` | confirmed | Entertainer tile move: remove old happiness effect, add new |
+| `005d1850` | `Entertainer_RemoveEffect` | confirmed | Entertainer departure: remove happiness MapEffect from tile |
+| `005d3230` | `Guard_StartWork` | confirmed | Place guard + add security MapEffect (type 3) + call Guard_FindWork |
+| `005d3b40` | `Guard_UpdateTile` | confirmed | Guard tile move: remove old security effect, add new |
+| `005d3390` | `Guard_RemoveEffect` | confirmed | Guard departure: remove security MapEffect from tile; clears patrol dest at entity+0x5d2 if arrived |
 | `00648070` | `ParkMap_LoadSAM` | confirmed | Opens Standard.sam, loads 13 subsystem blocks, writes footer status ushorts |
 | `00607e90` | `GameTime_Init` | confirmed | Init 8-DWORD game-time sub-object; default date Jan 1 2000, balance=15000 |
 | `00630830` | `ParkMap_VtableInit` | confirmed | MSVC multi-inheritance vtable setup + zero sentinel slot at +0x418 |

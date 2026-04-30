@@ -154,6 +154,9 @@ public partial class ParkCamera : Camera3D
 
 	public override void _Input( InputEvent ev )
 	{
+		if ( IsMouseWheelOverDebugMenu( ev ) )
+			return;
+
 		// ── C: toggle mode ────────────────────────────────────────────────────
 		if ( ev is InputEventKey key && key.Pressed && !key.Echo )
 		{
@@ -248,7 +251,7 @@ public partial class ParkCamera : Camera3D
 			}
 			if ( mb.ButtonIndex == MouseButton.WheelUp )
 				_zoom = Mathf.Clamp( _zoom - ZoomSensitivity, ZoomMin, ZoomMax );
-			if ( mb.ButtonIndex == MouseButton.WheelDown )
+		if ( mb.ButtonIndex == MouseButton.WheelDown )
 				_zoom = Mathf.Clamp( _zoom + ZoomSensitivity, ZoomMin, ZoomMax );
 		}
 
@@ -263,6 +266,28 @@ public partial class ParkCamera : Camera3D
 			_target.Y = 0f;
 			ClampTarget();
 		}
+	}
+
+	private bool IsMouseWheelOverDebugMenu( InputEvent ev )
+	{
+		if ( ev is not InputEventMouseButton mb )
+			return false;
+
+		if ( mb.ButtonIndex != MouseButton.WheelUp && mb.ButtonIndex != MouseButton.WheelDown )
+			return false;
+
+		var viewport = GetViewport();
+		if ( viewport == null )
+			return false;
+
+		var mousePosition = viewport.GetMousePosition();
+		foreach ( var node in GetTree().GetNodesInGroup( "debug_menu_panels" ) )
+		{
+			if ( node is Control panel && panel.IsVisibleInTree() && panel.GetGlobalRect().HasPoint( mousePosition ) )
+				return true;
+		}
+
+		return false;
 	}
 
 	public override void _Process( double delta )

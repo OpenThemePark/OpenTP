@@ -216,6 +216,10 @@ public partial class LevelLoader
 
 		public bool HasAnimationsUnder( Node root )
 		{
+			if ( !IsNodeUsable( root ) )
+				return false;
+			PruneDisposedAnimationState();
+
 			foreach ( var anim in _owner._compactTerrainAnimations )
 			{
 				if ( anim.MetadataNode == root || IsDescendantOf( anim.MetadataNode, root ) || IsDescendantOf( anim.Instance, root ) )
@@ -236,6 +240,10 @@ public partial class LevelLoader
 
 		public bool AreAnyAnimationsPlayingUnder( Node root )
 		{
+			if ( !IsNodeUsable( root ) )
+				return false;
+			PruneDisposedAnimationState();
+
 			if ( _owner.EnableAnimations )
 			{
 				foreach ( var anim in _owner._compactTerrainAnimations )
@@ -269,6 +277,10 @@ public partial class LevelLoader
 
 		public void SetAnimationsPlayingUnder( Node root, bool isPlaying )
 		{
+			if ( !IsNodeUsable( root ) )
+				return;
+			PruneDisposedAnimationState();
+
 			bool compactIsPlaying = _owner.EnableAnimations && isPlaying;
 			bool textureIsPlaying = _owner.AnimatingTextures && isPlaying;
 
@@ -406,8 +418,7 @@ public partial class LevelLoader
 
 			double scaledDeltaMs = delta * 1000.0 * System.Math.Max( 0.01f, _owner.AnimationSpeedMultiplier );
 
-			_owner._compactTerrainAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
-			_owner._unknownConstructAnimations.RemoveAll( anim => !GodotObject.IsInstanceValid( anim.Instance ) );
+			PruneDisposedAnimationState();
 
 			foreach ( var anim in _owner._compactTerrainAnimations )
 			{
@@ -461,14 +472,37 @@ public partial class LevelLoader
 
 		private static bool IsDescendantOf( Node node, Node ancestor )
 		{
-			var cur = node.GetParent();
-			while ( cur != null )
+			if ( !IsNodeUsable( node ) || !IsNodeUsable( ancestor ) )
+				return false;
+
+			try
 			{
-				if ( cur == ancestor )
-					return true;
-				cur = cur.GetParent();
+				var cur = node.GetParent();
+				while ( cur != null )
+				{
+					if ( cur == ancestor )
+						return true;
+					if ( !IsNodeUsable( cur ) )
+						return false;
+					cur = cur.GetParent();
+				}
+				return false;
 			}
-			return false;
+			catch ( System.ObjectDisposedException )
+			{
+				return false;
+			}
+		}
+
+		private static bool IsNodeUsable( Node? node )
+			=> node != null && GodotObject.IsInstanceValid( node );
+
+		private void PruneDisposedAnimationState()
+		{
+			_owner._compactTerrainAnimations.RemoveAll( anim =>
+				!IsNodeUsable( anim.Instance ) || !IsNodeUsable( anim.MetadataNode ) );
+			_owner._unknownConstructAnimations.RemoveAll( anim =>
+				!IsNodeUsable( anim.Instance ) || !IsNodeUsable( anim.MetadataNode ) );
 		}
 	}
 }

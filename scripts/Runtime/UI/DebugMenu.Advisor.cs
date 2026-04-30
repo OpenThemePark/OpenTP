@@ -21,6 +21,7 @@ public partial class DebugMenu
 	private HSlider? _advisorSeekSlider;
 	private Label? _advisorSeekLabel;
 	private bool _advisorUpdatingSeekSlider;
+	private double _advisorRuntimeRefreshTimer;
 	private readonly List<Node> _advisorAnimationNodes = new();
 
 	private void BuildAdvisorTab()
@@ -105,7 +106,7 @@ public partial class DebugMenu
 			Disable3D = false,
 			TransparentBg = false,
 			HandleInputLocally = false,
-			RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+			RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
 			OwnWorld3D = true,
 			Size = new Vector2I( 720, 480 ),
 			Msaa3D = Viewport.Msaa.Msaa4X,
@@ -331,8 +332,8 @@ public partial class DebugMenu
 		if ( !TryGetCombinedBounds( _advisorPreviewNode, out var bounds ) )
 		{
 			_advisorPreviewNode.Position = Vector3.Zero;
-			_advisorPreviewCamera.Position = new Vector3( 0f, 2.5f, 8f );
-			_advisorPreviewCamera.LookAt( Vector3.Zero, Vector3.Up );
+			_advisorPreviewCamera.LookAtFromPosition( new Vector3( 0f, 2.5f, 8f ), Vector3.Zero, Vector3.Up );
+			UiViewportHelper.QueueViewportRender( _advisorViewport );
 			return;
 		}
 
@@ -343,8 +344,11 @@ public partial class DebugMenu
 		if ( size < 1.0f )
 			size = 1.0f;
 
-		_advisorPreviewCamera.Position = new Vector3( size * 0.55f, size * 0.4f, size * 1.9f );
-		_advisorPreviewCamera.LookAt( new Vector3( 0f, bounds.Size.Y * 0.1f, 0f ), Vector3.Up );
+		_advisorPreviewCamera.LookAtFromPosition(
+			new Vector3( size * 0.55f, size * 0.4f, size * 1.9f ),
+			new Vector3( 0f, bounds.Size.Y * 0.1f, 0f ),
+			Vector3.Up );
+		UiViewportHelper.QueueViewportRender( _advisorViewport );
 	}
 
 	private void RefreshAdvisorAnimationList( bool selectFirst, string? preferredSelection = null )
@@ -402,7 +406,9 @@ public partial class DebugMenu
 		bool anyPlaying = _advisorPreviewNode != null &&
 			GodotObject.IsInstanceValid( _advisorPreviewNode ) &&
 			_loader.AreAnyAnimationsPlayingUnder( _advisorPreviewNode );
-		string source = _advisorPreviewNode != null && _advisorPreviewNode.HasMeta( "dbg_preview_source" )
+		string source = _advisorPreviewNode != null &&
+			GodotObject.IsInstanceValid( _advisorPreviewNode ) &&
+			_advisorPreviewNode.HasMeta( "dbg_preview_source" )
 			? _advisorPreviewNode.GetMeta( "dbg_preview_source" ).AsString()
 			: "global/Advisor";
 
@@ -415,9 +421,11 @@ public partial class DebugMenu
 
 	private void UpdateAdvisorTabRuntime( double delta )
 	{
+		if ( !IsAdvisorTabActive() )
+			return;
+
 		if ( _advisorPreviewPivot != null &&
-		     GodotObject.IsInstanceValid( _advisorPreviewPivot ) &&
-		     IsAdvisorTabActive() )
+		     GodotObject.IsInstanceValid( _advisorPreviewPivot ) )
 		{
 			_advisorPreviewPivot.Rotation = new Vector3(
 				_advisorPreviewPivot.Rotation.X,
@@ -425,6 +433,11 @@ public partial class DebugMenu
 				_advisorPreviewPivot.Rotation.Z );
 		}
 
+		_advisorRuntimeRefreshTimer -= delta;
+		if ( _advisorRuntimeRefreshTimer > 0.0 )
+			return;
+
+		_advisorRuntimeRefreshTimer = 0.25;
 		UpdateAdvisorSelectionDetails();
 		UpdateAdvisorStatus();
 	}
@@ -521,7 +534,7 @@ public partial class DebugMenu
 		if ( _advisorStopAllButton != null )
 			_advisorStopAllButton.Disabled = !hasAnimations;
 
-		bool canControl = selected != null && _loader.CanControlAnimation( selected );
+		bool canControl = selected != null && GodotObject.IsInstanceValid( selected ) && _loader.CanControlAnimation( selected );
 		if ( _advisorPlaySelectedButton != null )
 			_advisorPlaySelectedButton.Disabled = !canControl;
 		if ( _advisorStopSelectedButton != null )
@@ -559,11 +572,15 @@ public partial class DebugMenu
 		if ( index < 0 || index >= _advisorAnimationNodes.Count )
 			return null;
 
-		return _advisorAnimationNodes[index];
+		var node = _advisorAnimationNodes[index];
+		return GodotObject.IsInstanceValid( node ) ? node : null;
 	}
 
 	private static int CountDescendants<T>( Node root ) where T : Node
 	{
+		if ( !GodotObject.IsInstanceValid( root ) )
+			return 0;
+
 		int count = 0;
 		foreach ( var child in root.GetChildren() )
 		{

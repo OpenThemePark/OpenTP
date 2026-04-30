@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Attract / Build dialog: tabbed object catalog with 3-D preview and animation toggle.
+/// Attract / Build dialog: tabbed object catalog with 3-D preview and stats panel.
 /// Registers with UiWindowStack while open so ESC closes it first.
 /// </summary>
 public sealed partial class IncAttractDialog : Control
@@ -28,38 +28,42 @@ public sealed partial class IncAttractDialog : Control
 	private LevelLoader _loader = null!;
 	private GameUiScale _scale;
 
-	private PanelContainer _panel = null!;
+	private Control _panel = null!;
 	private SubViewport _windowViewport = null!;
-	private CheckBox _hideUiType4Check = null!;
 	private HBoxContainer _catalogTabStrip = null!;
 	private TabContainer _tabContainer = null!;
 	private Label _selectedNameLabel = null!;
-	private Label _selectedMetaLabel = null!;
 	private Label _emptyPreviewLabel = null!;
 	private SubViewport _previewViewport = null!;
 	private ShapeFootprintControl _shapePreview = null!;
 	private Node3D _windowBackdropNode = null!;
-	private Node3D _windowBackdropPivot = null!;
 	private Camera3D _windowBackdropCamera = null!;
 	private Node3D _previewPivot = null!;
 	private Camera3D _previewCamera = null!;
 	private HSplitContainer _split = null!;
 
+	// Stats widgets
+	private RatingBarControl _excitementBar = null!;
+	private RatingBarControl _reliabilityBar = null!;
+	private RatingBarControl _lifespanBar = null!;
+	private Label _capacityValueLabel = null!;
+	private Label _ownedValueLabel = null!;
+
 	private readonly Dictionary<int, List<CatalogEntry>> _tabEntries = new();
 	private readonly Dictionary<string, int> _tabIndexBySubDir = new(StringComparer.OrdinalIgnoreCase);
-	private readonly Dictionary<int, TextureButton> _catalogTabButtons = new();
+	private readonly Dictionary<int, IncMd2Button> _catalogTabButtons = new();
 
 	private Node3D? _currentPreviewNode;
 	private CatalogEntry? _currentSelection;
 	private string? _catalogLevel;
-	private bool _catalogHideUiType4;
 	private bool _catalogBuilt;
-	private bool _suppressPreviewAnimToggle;
 	private bool _suppressTabChange;
 	private bool _suppressSelectionChange;
 	private Action _closeAction = null!;
 
 	public event Action<IGameObject>? PlaceRequested;
+
+	// ── Nested controls ──────────────────────────────────────────────────────
 
 	private sealed partial class ShapeFootprintControl : Control
 	{
@@ -139,6 +143,47 @@ public sealed partial class IncAttractDialog : Control
 		}
 	}
 
+	/// <summary>Red→yellow→green gradient fill bar.</summary>
+	private sealed partial class RatingBarControl : Control
+	{
+		private float _value;
+
+		public RatingBarControl(GameUiScale scale)
+		{
+			MouseFilter = MouseFilterEnum.Ignore;
+			CustomMinimumSize = new Vector2(scale.F(110), scale.F(10));
+			SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		}
+
+		public void SetValue(float value)
+		{
+			_value = Mathf.Clamp(value, 0f, 1f);
+			QueueRedraw();
+		}
+
+		public override void _Draw()
+		{
+			var w = Size.X;
+			var h = Size.Y;
+			DrawRect(new Rect2(0, 0, w, h), new Color(0.12f, 0.12f, 0.18f));
+			if (_value <= 0f) return;
+
+			float fill = w * _value;
+			const int Segments = 24;
+			float sw = fill / Segments;
+			for (int i = 0; i < Segments; i++)
+			{
+				float t = (float)i / Mathf.Max(Segments - 1, 1);
+				Color c = t < 0.5f
+					? new Color(1f, t * 2f, 0f)
+					: new Color(2f * (1f - t), 1f, 0f);
+				DrawRect(new Rect2(i * sw, 1, sw + 0.5f, h - 2), c);
+			}
+		}
+	}
+
+	// ── Lifecycle ─────────────────────────────────────────────────────────────
+
 	public void Init(LevelLoader loader, GameUiScale scale)
 	{
 		_loader = loader;
@@ -153,7 +198,7 @@ public sealed partial class IncAttractDialog : Control
 
 	public override void _Process(double delta)
 	{
-		if (_panel.Visible && _currentPreviewNode != null && GodotObject.IsInstanceValid(_currentPreviewNode))
+		if (_panel.Visible && GameOptions.AnimateMenus && _currentPreviewNode != null && GodotObject.IsInstanceValid(_currentPreviewNode))
 			_previewPivot.RotateY((float)delta * 0.65f);
 	}
 
@@ -164,12 +209,14 @@ public sealed partial class IncAttractDialog : Control
 
 		EnsureCatalogReady(initialSubDir);
 		_panel.Visible = true;
+		SyncPreviewViewportUpdateMode();
 	}
 
 	public void CloseDialog()
 	{
 		UiWindowStack.Remove(_closeAction);
 		_panel.Visible = false;
+		SyncPreviewViewportUpdateMode();
 	}
 
 	public override void _Notification(int what)
@@ -179,6 +226,18 @@ public sealed partial class IncAttractDialog : Control
 			ApplyPanelPadding();
 			CallDeferred(nameof(SyncWindowBackdropViewport));
 			CallDeferred(nameof(ApplySplitLayout));
+			CallDeferred(nameof(SyncPreviewViewportUpdateMode));
 		}
+	}
+
+	private void SyncPreviewViewportUpdateMode()
+	{
+		if (_previewViewport == null || !GodotObject.IsInstanceValid(_previewViewport))
+			return;
+
+		_previewViewport.RenderTargetUpdateMode =
+			_panel.Visible && GameOptions.AnimateMenus
+				? SubViewport.UpdateMode.Always
+				: SubViewport.UpdateMode.Once;
 	}
 }

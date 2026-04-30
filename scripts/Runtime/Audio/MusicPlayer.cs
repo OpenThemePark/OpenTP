@@ -25,14 +25,12 @@ public partial class MusicPlayer : Node
 
 	private Tween? _crossfadeTween;
 	private SceneTreeTimer? _crossfadeTimer;
-	private float _volumeScale = 0.85f;
+	private float _volumeScale = 0.6f;
 
 	private AudioStream? _preparedNextStream;
 	private int _preparedNextIndex = -1;
 
-	// Set this to 0 for an instant handoff at the exact end of the track.
-	// You can raise it later if you want overlap.
-	private const float CrossfadeDurationSeconds = 0.0f;
+	private const float CrossfadeDurationSeconds = 2.5f;
 	private const float SilentDb = -40.0f;
 	private const float NormalDb = -5.0f;
 
@@ -55,15 +53,19 @@ public partial class MusicPlayer : Node
 
 	public override void _Ready()
 	{
+		ProcessMode = ProcessModeEnum.Always;
+
 		_playerA = new AudioStreamPlayer
 		{
 			Bus = "Master",
-			VolumeDb = ResolveScaledDb( NormalDb )
+			VolumeDb = ResolveScaledDb( NormalDb ),
+			ProcessMode = ProcessModeEnum.Always,
 		};
 		_playerB = new AudioStreamPlayer
 		{
 			Bus = "Master",
-			VolumeDb = ResolveScaledDb( SilentDb )
+			VolumeDb = ResolveScaledDb( SilentDb ),
+			ProcessMode = ProcessModeEnum.Always,
 		};
 
 		AddChild(_playerA);
@@ -193,22 +195,6 @@ public partial class MusicPlayer : Node
 			_activePlayer.VolumeDb = ResolveScaledDb( NormalDb );
 			_activePlayer.Play();
 		}
-		else if ( CrossfadeDurationSeconds <= 0.0f )
-		{
-			// Instant transition: stop current track exactly when the next one starts.
-			_activePlayer.Stop();
-			_activePlayer.Stream = null;
-			_activePlayer.VolumeDb = ResolveScaledDb( SilentDb );
-
-			_idlePlayer.Stop();
-			_idlePlayer.Stream = streamToPlay;
-			_idlePlayer.VolumeDb = ResolveScaledDb( NormalDb );
-			_idlePlayer.Play();
-
-			var previousActive = _activePlayer;
-			_activePlayer = _idlePlayer;
-			_idlePlayer = previousActive;
-		}
 		else
 		{
 			_idlePlayer.Stop();
@@ -219,6 +205,8 @@ public partial class MusicPlayer : Node
 			_crossfadeTween?.Kill();
 			_crossfadeTween = CreateTween();
 			_crossfadeTween.SetParallel(true);
+			_crossfadeTween.SetTrans(Tween.TransitionType.Sine);
+			_crossfadeTween.SetEase(Tween.EaseType.InOut);
 			_crossfadeTween.TweenProperty(_activePlayer, "volume_db", ResolveScaledDb( SilentDb ), CrossfadeDurationSeconds);
 			_crossfadeTween.TweenProperty(_idlePlayer, "volume_db", ResolveScaledDb( NormalDb ), CrossfadeDurationSeconds);
 			_crossfadeTween.Finished += OnCrossfadeFinished;
@@ -231,6 +219,8 @@ public partial class MusicPlayer : Node
 
 	private void OnCrossfadeFinished()
 	{
+		_crossfadeTween = null;
+
 		_activePlayer.Stop();
 		_activePlayer.Stream = null;
 		_activePlayer.VolumeDb = ResolveScaledDb( SilentDb );

@@ -9,7 +9,7 @@ public partial class LevelLoader
 	private const float FloorTileBrightness = 1.0f;
 	private const float LockedHoardingTileBrightness = 0.33f;
 
-	private readonly Dictionary<Vector2I, MeshInstance3D> _floorTilesByMapCoord = new();
+	private readonly Dictionary<Vector2I, ParkTerrainRuntime.TerrainFloorTileInfo> _floorTilesByMapCoord = new();
 
 	private static readonly Dictionary<string, string> DefaultTileTextureByLevel =
 		new( System.StringComparer.OrdinalIgnoreCase )
@@ -216,6 +216,7 @@ public partial class LevelLoader
 		var tilesNode = new Node3D { Name = "tiles" };
 		parent.AddChild( tilesNode );
 
+		var floorBatches = new Dictionary<FloorTileBatchKey, FloorTileBatch>();
 		int realTileCount = 0;
 
 		// ── Tile loop ─────────────────────────────────────────────────────────
@@ -274,8 +275,8 @@ public partial class LevelLoader
 			var floorMaterial = groundMaterials?.GetMaterial( rty, rtx );
 			if ( ( ( baseAttr == 0x00 && !isExteriorEmptyTile ) || ( isOuterBoundaryTile && !isBoundaryRiverTile ) || baseAttr == 0x08 ) &&
 				 !blockedByObstacleShape &&
-				 floorMaterial != null &&
-				 TryCreateFloorTile( tilesNode, floorMaterial, tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding ) )
+				 floorMaterial.HasValue &&
+				 TryQueueFloorTile( floorBatches, floorMaterial.Value.Material, floorMaterial.Value.Index, tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding ) )
 				realTileCount++;
 
 			// TODO: H tiles -> attach clickable operation/objective node
@@ -283,7 +284,11 @@ public partial class LevelLoader
 
 		if ( groundMaterials != null )
 		{
-			GD.Print( $"[LevelLoader] Floor: {realTileCount} textured tile instance(s)" );
+			int batchCount = 0;
+			foreach ( var batch in floorBatches.Values )
+				batchCount += batch.Emit( TerrainShader, tilesNode ) > 0 ? 1 : 0;
+
+			GD.Print( $"[LevelLoader] Floor: {realTileCount} textured tile(s) in {batchCount} batch mesh instance(s)" );
 		}
 		else
 		{
@@ -461,20 +466,21 @@ public partial class LevelLoader
 			_levelSeed = HashLevelName( levelName );
 		}
 
-		public ShaderMaterial? GetMaterial( int tileX, int tileY )
+		public (int Index, ShaderMaterial Material)? GetMaterial( int tileX, int tileY )
 		{
 			if ( _materials.Length == 0 )
 				return null;
 
 			if ( _materials.Length == 1 )
-				return _materials[0];
+				return ( 0, _materials[0] );
 
 			uint hash = HashTileCoordinate( tileX, tileY );
 			if ( hash % 100 < 90 )
-				return _materials[0];
+				return ( 0, _materials[0] );
 
 			int alternateCount = _materials.Length - 1;
-			return _materials[1 + (int)( ( hash / 100 ) % (uint)alternateCount )];
+			int index = 1 + (int)( ( hash / 100 ) % (uint)alternateCount );
+			return ( index, _materials[index] );
 		}
 
 		private uint HashTileCoordinate( int tileX, int tileY )
@@ -516,6 +522,79 @@ public partial class LevelLoader
 		public List<Vector2> UV  = new();
 		public List<int>     Idx = new();
 		public TileGroup( string n, ImageTexture? t, bool vis ) { Name = n; Tex = t; Visible = vis; }
+	}
+
+	private readonly record struct FloorTileBatchKey( int MaterialIndex, int BrightnessKey );
+
+	private sealed class FloorTileBatch
+	{
+		private readonly int _materialIndex;
+		private readonly int _brightnessKey;
+		private readonly ShaderMaterial _sourceMaterial;
+		private readonly float _brightness;
+		private readonly List<Vector3> _vertices = new();
+		private readonly List<Vector2> _uvs = new();
+		private readonly List<int> _indices = new();
+
+		public FloorTileBatch( int materialIndex, int brightnessKey, ShaderMaterial sourceMaterial, float brightness )
+		{
+			_materialIndex = materialIndex;
+			_brightnessKey = brightnessKey;
+			_sourceMaterial = sourceMaterial;
+			_brightness = brightness;
+		}
+
+		public void AddTile( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
+		{
+			float yc = ( y00 + y10 + y01 + y11 ) * 0.25f;
+			int b = _vertices.Count;
+			_vertices.Add( new Vector3( x0, y00, z0 ) );
+			_vertices.Add( new Vector3( x1, y10, z0 ) );
+			_vertices.Add( new Vector3( x0, y01, z1 ) );
+			_vertices.Add( new Vector3( x1, y11, z1 ) );
+			_vertices.Add( new Vector3( ( x0 + x1 ) * 0.5f, yc, ( z0 + z1 ) * 0.5f ) );
+			_uvs.Add( new Vector2( 0f, 0f ) );
+			_uvs.Add( new Vector2( 1f, 0f ) );
+			_uvs.Add( new Vector2( 0f, 1f ) );
+			_uvs.Add( new Vector2( 1f, 1f ) );
+			_uvs.Add( new Vector2( 0.5f, 0.5f ) );
+			_indices.AddRange( new[] { b, b + 1, b + 4, b + 1, b + 3, b + 4, b + 3, b + 2, b + 4, b + 2, b, b + 4 } );
+		}
+
+		public int Emit( Shader shader, Node3D parent )
+		{
+			if ( _vertices.Count == 0 )
+				return 0;
+
+			var vertices = _vertices.ToArray();
+			var indices = _indices.ToArray();
+			var arrays = new Godot.Collections.Array();
+			arrays.Resize( (int)Mesh.ArrayType.Max );
+			arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+			arrays[(int)Mesh.ArrayType.TexUV] = _uvs.ToArray();
+			arrays[(int)Mesh.ArrayType.Normal] = RecalculateQuadNormals( vertices, indices );
+			arrays[(int)Mesh.ArrayType.Color] = BuildWhiteVertexColors( vertices.Length );
+			arrays[(int)Mesh.ArrayType.Index] = indices;
+
+			var mesh = new ArrayMesh();
+			mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
+
+			var material = _sourceMaterial.Duplicate() as ShaderMaterial ?? new ShaderMaterial { Shader = shader };
+			material.ResourceLocalToScene = true;
+			if ( material.Shader == null )
+				material.Shader = shader;
+			material.SetShaderParameter( "TileBrightness", _brightness );
+
+			var inst = new MeshInstance3D
+			{
+				Name = $"floor_{_materialIndex}_{_brightnessKey}",
+				Mesh = mesh,
+				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+			};
+			inst.SetSurfaceOverrideMaterial( 0, material );
+			parent.AddChild( inst );
+			return _vertices.Count / 5;
+		}
 	}
 
 	private static TileGroup MakeTileGroup( string name, ImageTexture? tex, bool visible )
@@ -570,9 +649,10 @@ public partial class LevelLoader
 		return material;
 	}
 
-	private bool TryCreateFloorTile(
-		Node3D parent,
+	private bool TryQueueFloorTile(
+		Dictionary<FloorTileBatchKey, FloorTileBatch> floorBatches,
 		ShaderMaterial material,
+		int materialIndex,
 		int tx,
 		int ty,
 		int relativeTx,
@@ -592,40 +672,33 @@ public partial class LevelLoader
 		float y01 = tileHeights.Y01 + FloorTerrainClearanceY;
 		float y11 = tileHeights.Y11 + FloorTerrainClearanceY;
 		float visualY = tileHeights.CenterY + FloorTerrainClearanceY;
-		var mesh = BuildFloorTileMesh( x0, x1, z0, z1, y00, y10, y01, y11 );
-		if ( mesh == null )
-			return false;
 
-		var tile = new MeshInstance3D
+		float brightness = lockedByHoarding ? LockedHoardingTileBrightness : FloorTileBrightness;
+		int brightnessKey = Mathf.RoundToInt( brightness * 1000f );
+		var key = new FloorTileBatchKey( materialIndex, brightnessKey );
+		if ( !floorBatches.TryGetValue( key, out var batch ) )
 		{
-			Name = $"tile_{relativeTx}_{relativeTy}",
-			Mesh = mesh,
-		};
-		tile.SetSurfaceOverrideMaterial( 0, material );
-		tile.SetMeta( "dbg_floor_tile_x", relativeTx );
-		tile.SetMeta( "dbg_floor_tile_y", relativeTy );
-		tile.SetMeta( "dbg_floor_map_x", tx );
-		tile.SetMeta( "dbg_floor_map_y", ty );
-		tile.SetMeta( "dbg_floor_source_y", tileHeights.CenterY );
-		tile.SetMeta( "dbg_floor_center_y", visualY );
-		tile.SetMeta( "dbg_floor_corner_y00", y00 );
-		tile.SetMeta( "dbg_floor_corner_y10", y10 );
-		tile.SetMeta( "dbg_floor_corner_y01", y01 );
-		tile.SetMeta( "dbg_floor_corner_y11", y11 );
-		tile.SetMeta( "dbg_floor_cell_flags", (long)tileHeights.CellFlags );
-		tile.SetMeta( "dbg_floor_near_boundary", nearBoundary );
-		tile.SetMeta( "dbg_floor_height_source", "base.md2_heightfield" );
-		tile.SetMeta( "dbg_floor_locked_hoarding", lockedByHoarding );
-		parent.AddChild( tile );
-
-		if ( lockedByHoarding )
-		{
-			EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", LockedHoardingTileBrightness );
-			_terrainBrightnessByMapCoord[new Vector2I( tx, ty )] = NormalizeFloorBrightnessFactor( LockedHoardingTileBrightness );
+			batch = new FloorTileBatch( materialIndex, brightnessKey, material, brightness );
+			floorBatches[key] = batch;
 		}
 
-		_floorTilesByMapCoord[new Vector2I( tx, ty )] = tile;
-		_terrainModule.RegisterFloorTile( tx, ty, tile );
+		batch.AddTile( x0, x1, z0, z1, y00, y10, y01, y11 );
+		if ( lockedByHoarding )
+			_terrainBrightnessByMapCoord[new Vector2I( tx, ty )] = NormalizeFloorBrightnessFactor( LockedHoardingTileBrightness );
+
+		var tileInfo = new ParkTerrainRuntime.TerrainFloorTileInfo(
+			relativeTx,
+			relativeTy,
+			visualY,
+			y00,
+			y10,
+			y01,
+			y11,
+			(long)tileHeights.CellFlags,
+			nearBoundary,
+			lockedByHoarding );
+		_floorTilesByMapCoord[new Vector2I( tx, ty )] = tileInfo;
+		_terrainModule.RegisterFloorTile( tx, ty, tileInfo );
 		return true;
 	}
 
@@ -754,41 +827,6 @@ public partial class LevelLoader
 		}
 	}
 
-	private static ArrayMesh BuildFloorTileMesh( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
-	{
-		float yc = ( y00 + y10 + y01 + y11 ) * 0.25f;
-		var vertices = new[]
-		{
-			new Vector3( x0, y00, z0 ),
-			new Vector3( x1, y10, z0 ),
-			new Vector3( x0, y01, z1 ),
-			new Vector3( x1, y11, z1 ),
-			new Vector3( ( x0 + x1 ) * 0.5f, yc, ( z0 + z1 ) * 0.5f ),
-		};
-		var uvs = new[]
-		{
-			new Vector2( 0f, 0f ),
-			new Vector2( 1f, 0f ),
-			new Vector2( 0f, 1f ),
-			new Vector2( 1f, 1f ),
-			new Vector2( 0.5f, 0.5f ),
-		};
-		var normals = new[] { Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up };
-		var indices = new[] { 0, 1, 4, 1, 3, 4, 3, 2, 4, 2, 0, 4 };
-
-		var arrays = new Godot.Collections.Array();
-		arrays.Resize( (int)Mesh.ArrayType.Max );
-		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-		arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-		arrays[(int)Mesh.ArrayType.Normal] = RecalculateQuadNormals( vertices, indices );
-		arrays[(int)Mesh.ArrayType.Color] = BuildWhiteVertexColors( vertices.Length );
-		arrays[(int)Mesh.ArrayType.Index] = indices;
-
-		var mesh = new ArrayMesh();
-		mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
-		return mesh;
-	}
-
 	public bool SetFloorTileBrightness( int tx, int ty, float brightness )
 	{
 		float clamped = Mathf.Max( 0f, brightness );
@@ -799,23 +837,13 @@ public partial class LevelLoader
 
 	private bool SetFloorTileBrightnessOnly( int tx, int ty, float brightness )
 	{
-		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var tile ) || !GodotObject.IsInstanceValid( tile ) )
-			return false;
-
-		var material = EnsureUniqueFloorTileMaterial( tile );
-		material.SetShaderParameter( "TileBrightness", brightness );
-		return true;
+		return _floorTilesByMapCoord.ContainsKey( new Vector2I( tx, ty ) );
 	}
 
 	public void SetAllFloorTileBrightness( float brightness )
 	{
 		float clamped = Mathf.Max( 0f, brightness );
 		SetAllTerrainBrightnessFactor( NormalizeFloorBrightnessFactor( clamped ) );
-		foreach ( var tile in _floorTilesByMapCoord.Values )
-		{
-			if ( GodotObject.IsInstanceValid( tile ) )
-				EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", clamped );
-		}
 	}
 
 	public bool SetParkTileLightFactor( int tx, int ty, float lightFactor )
@@ -830,11 +858,6 @@ public partial class LevelLoader
 	{
 		float clamped = Mathf.Max( 0f, lightFactor );
 		SetAllTerrainBrightnessFactor( clamped );
-		foreach ( var tile in _floorTilesByMapCoord.Values )
-		{
-			if ( GodotObject.IsInstanceValid( tile ) )
-				EnsureUniqueFloorTileMaterial( tile ).SetShaderParameter( "TileBrightness", FloorTileBrightness * clamped );
-		}
 	}
 
 	private static float NormalizeFloorBrightnessFactor( float brightness )
@@ -950,18 +973,6 @@ public partial class LevelLoader
 		int ty = _bbMinTy + relativeTy;
 		mapCoord = new Vector2I( tx, ty );
 		return (uint)tx < TileGrid.Width && (uint)ty < TileGrid.Height;
-	}
-
-	private static ShaderMaterial EnsureUniqueFloorTileMaterial( MeshInstance3D tile )
-	{
-		if ( tile.GetSurfaceOverrideMaterial( 0 ) is ShaderMaterial existing && existing.ResourceLocalToScene )
-			return existing;
-
-		var source = tile.GetSurfaceOverrideMaterial( 0 ) as ShaderMaterial;
-		var unique = source?.Duplicate() as ShaderMaterial ?? new ShaderMaterial { Shader = TerrainShader };
-		unique.ResourceLocalToScene = true;
-		tile.SetSurfaceOverrideMaterial( 0, unique );
-		return unique;
 	}
 
 	private static Vector3[] RecalculateQuadNormals( IReadOnlyList<Vector3> vertices, IReadOnlyList<int> indices )

@@ -4,10 +4,36 @@ using System.Collections.Generic;
 
 public partial class OptionsMenuDialog : Control
 {
+	private const string DialogContentColorHex = "#dfdfdf";
+	private const string HeaderBackgroundColorHex = "#4f697a";
+	private const string HeaderTextColorHex = "#f3f5f7";
+	private const string DialogTitleColorHex = "#010101";
+	private const string HintTextColorHex = "#88a7a4";
+	private const string FooterBackgroundColorHex = "#d9d9d9";
+	private const string FooterShadowColorHex = "#c2c2c2";
+	private const string TabHoverColorHex = "#d7d7d7";
+	private const string TabInactiveColorHex = "#cdcdcd";
+	private const string TabDisabledColorHex = "#bbbbbb";
+	private const string ToggleCheckedColorHex = "#b8d8cb";
+	private const string PrimaryButtonColorHex = "#1bb07a";
+	private const string PrimaryButtonHoverColorHex = "#22bf87";
+	private const string PrimaryButtonPressedColorHex = "#169867";
+	private const string NeutralButtonColorHex = "#f4f4f4";
+	private const string NeutralButtonHoverColorHex = "#ececec";
+	private const string NeutralButtonPressedColorHex = "#dddddd";
+	private const string ActiveTabTextColorHex = "#202020";
+	private const string InactiveTabTextColorHex = "#404040";
+	private const string DisabledTabTextColorHex = "#666666";
+
+	private const int DialogTitleFontSize = 32;
+	private const int SectionHeaderFontSize = 22;
+	private const int OptionTextFontSize = 18;
+	private const int HintFontSize = 15;
+	private const int BoldOutlineSize = 1;
+
 	private Control _overlay = null!;
 	private PanelContainer _panel = null!;
 	private TabContainer _tabs = null!;
-	private Label _footerLabel = null!;
 	private Action _closeAction = null!;
 	private Node? _applyRoot;
 
@@ -78,7 +104,7 @@ public partial class OptionsMenuDialog : Control
 	{
 		_overlay = new ColorRect
 		{
-			Color = new Color( 0f, 0f, 0f, 0.60f ),
+			Color = new Color( 0f, 0f, 0f, 0.10f ),
 		};
 		_overlay.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( _overlay );
@@ -92,60 +118,74 @@ public partial class OptionsMenuDialog : Control
 			CustomMinimumSize = new Vector2( 980, 680 ),
 			SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter,
+			Theme = CreateOptionsTheme(),
 		};
 		center.AddChild( _panel );
 
 		var panelStyle = new StyleBoxFlat
 		{
-			BgColor = new Color( "#16232d" ),
-			BorderColor = new Color( "#84c4c1" ),
-			BorderWidthLeft = 2,
-			BorderWidthTop = 2,
-			BorderWidthRight = 2,
-			BorderWidthBottom = 2,
-			CornerRadiusTopLeft = 10,
-			CornerRadiusTopRight = 10,
-			CornerRadiusBottomLeft = 10,
-			CornerRadiusBottomRight = 10,
-			ContentMarginLeft = 20,
-			ContentMarginTop = 18,
-			ContentMarginRight = 20,
-			ContentMarginBottom = 16,
+			BgColor = new Color( DialogContentColorHex ),
+			CornerRadiusTopLeft = 12,
+			CornerRadiusTopRight = 12,
+			CornerRadiusBottomLeft = 12,
+			CornerRadiusBottomRight = 12,
+			ContentMarginLeft = 0,
+			ContentMarginRight = 0,
+			ContentMarginTop = 0,
+			ContentMarginBottom = 0,
+			ShadowColor = new Color( 0f, 0f, 0f, 0.12f ),
+			ShadowSize = 10,
 		};
 		_panel.AddThemeStyleboxOverride( "panel", panelStyle );
 
 		var root = new VBoxContainer();
-		root.AddThemeConstantOverride( "separation", 14 );
+		root.AddThemeConstantOverride( "separation", 0 );
 		_panel.AddChild( root );
 
-		var header = new HBoxContainer();
-		root.AddChild( header );
+		var headerPanel = new PanelContainer();
+		headerPanel.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
+		{
+			BgColor = new Color( HeaderBackgroundColorHex ),
+			CornerRadiusTopLeft = 8,
+			CornerRadiusTopRight = 8,
+			CornerRadiusBottomLeft = 4,
+			CornerRadiusBottomRight = 4,
+			ContentMarginLeft = 24,
+			ContentMarginRight = 20,
+			ContentMarginTop = 14,
+			ContentMarginBottom = 14,
+		} );
+		root.AddChild( headerPanel );
 
-		var titleBox = new VBoxContainer();
+		var header = new HBoxContainer();
+		headerPanel.AddChild( header );
+
+		var titleBox = new CenterContainer();
 		titleBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		header.AddChild( titleBox );
 
 		var title = new Label
 		{
-			Text = "Options",
+			Text = "OPTIONS",
+			VerticalAlignment = VerticalAlignment.Center,
 		};
-		title.AddThemeFontSizeOverride( "font_size", 32 );
-		title.AddThemeColorOverride( "font_color", new Color( "#f5f0d0" ) );
+		title.AddThemeFontSizeOverride( "font_size", 22 );
+		title.AddThemeColorOverride( "font_color", new Color( "#ffffff" ) );
 		titleBox.AddChild( title );
-
-		var subtitle = new Label
-		{
-			Text = "Shared settings for Theme Park World and Theme Park Inc.",
-		};
-		subtitle.AddThemeFontSizeOverride( "font_size", 15 );
-		subtitle.AddThemeColorOverride( "font_color", new Color( "#a8c8c6" ) );
-		titleBox.AddChild( subtitle );
 
 		var closeButton = new Button
 		{
-			Text = "Close",
-			CustomMinimumSize = new Vector2( 110, 42 ),
+			Text = "×",
+			CustomMinimumSize = new Vector2( 36, 36 ),
 		};
+		closeButton.AddThemeFontSizeOverride( "font_size", 24 );
+		closeButton.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
+		closeButton.AddThemeColorOverride( "font_hover_color", new Color( ActiveTabTextColorHex ) );
+		closeButton.AddThemeColorOverride( "font_pressed_color", new Color( ActiveTabTextColorHex ) );
+		closeButton.AddThemeStyleboxOverride( "normal", CreateCloseButtonStyle( "#ffffff" ) );
+		closeButton.AddThemeStyleboxOverride( "hover", CreateCloseButtonStyle( "#f1f1f1" ) );
+		closeButton.AddThemeStyleboxOverride( "pressed", CreateCloseButtonStyle( "#e4e4e4" ) );
+		closeButton.AddThemeStyleboxOverride( "focus", CreateCloseButtonStyle( "#f1f1f1" ) );
 		closeButton.Pressed += () =>
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
@@ -157,33 +197,211 @@ public partial class OptionsMenuDialog : Control
 		{
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 		};
+		ApplyTabTheme( _tabs );
+		_tabs.TabChanged += _ => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Select );
 		root.AddChild( _tabs );
 
 		_tabs.AddChild( BuildGraphicsTab() );
 		_tabs.AddChild( BuildSoundTab() );
+		_tabs.AddChild( BuildCameraTab() );
 		_tabs.AddChild( BuildGameTab() );
 		_tabs.AddChild( BuildLanguageTab() );
 		_tabs.AddChild( BuildKeyboardTab() );
 
-		var footer = new HBoxContainer();
-		root.AddChild( footer );
-
-		_footerLabel = new Label
+		var footerPanel = new PanelContainer();
+		footerPanel.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
 		{
-			Text = "Language selection is stored now; runtime translation hooks can be expanded later.",
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			BgColor = new Color( FooterBackgroundColorHex ),
+			ContentMarginLeft = 16,
+			ContentMarginRight = 16,
+			ContentMarginTop = 14,
+			ContentMarginBottom = 14,
+			BorderWidthTop = 1,
+			BorderColor = new Color( FooterShadowColorHex ),
+			ShadowColor = new Color( 0f, 0f, 0f, 0.10f ),
+			ShadowSize = 5,
+			CornerRadiusBottomLeft = 8,
+			CornerRadiusBottomRight = 8,
+		} );
+		root.AddChild( footerPanel );
+
+		var footer = new HBoxContainer();
+		footer.Alignment = BoxContainer.AlignmentMode.End;
+		footer.AddThemeConstantOverride( "separation", 16 );
+		footerPanel.AddChild( footer );
+
+		var cancelButton = new Button
+		{
+			Text = "Cancel",
+			CustomMinimumSize = new Vector2( 150, 54 ),
 		};
-		_footerLabel.AddThemeColorOverride( "font_color", new Color( "#9eb9b7" ) );
-		footer.AddChild( _footerLabel );
+		ApplyFooterButtonTheme( cancelButton, NeutralButtonColorHex, NeutralButtonHoverColorHex, NeutralButtonPressedColorHex, "#cfcfcf", "#5b5b5b" );
+		cancelButton.Pressed += () =>
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+			CloseDialog();
+		};
+		footer.AddChild( cancelButton );
 
 		var applyButton = new Button
 		{
 			Text = "Apply",
-			CustomMinimumSize = new Vector2( 120, 42 ),
+			CustomMinimumSize = new Vector2( 150, 54 ),
 		};
+		ApplyFooterButtonTheme( applyButton, NeutralButtonColorHex, NeutralButtonHoverColorHex, NeutralButtonPressedColorHex, "#cfcfcf", "#5b5b5b" );
 		applyButton.Pressed += OnApplyPressed;
 		footer.AddChild( applyButton );
+
+		var okButton = new Button
+		{
+			Text = "OK",
+			CustomMinimumSize = new Vector2( 170, 54 ),
+		};
+		ApplyFooterButtonTheme( okButton, PrimaryButtonColorHex, PrimaryButtonHoverColorHex, PrimaryButtonPressedColorHex, "#15915f", "#ffffff" );
+		okButton.Pressed += () =>
+		{
+			OnApplyPressed();
+			CloseDialog();
+		};
+		footer.AddChild( okButton );
+	}
+
+	private static void ApplyFooterButtonTheme(
+		Button button,
+		string normalColor,
+		string hoverColor,
+		string pressedColor,
+		string disabledColor,
+		string fontColor )
+	{
+		button.AddThemeStyleboxOverride( "normal", CreateFooterButtonStyle( normalColor ) );
+		button.AddThemeStyleboxOverride( "hover", CreateFooterButtonStyle( hoverColor ) );
+		button.AddThemeStyleboxOverride( "pressed", CreateFooterButtonStyle( pressedColor ) );
+		button.AddThemeStyleboxOverride( "disabled", CreateFooterButtonStyle( disabledColor ) );
+		button.AddThemeStyleboxOverride( "focus", CreateFooterButtonStyle( hoverColor ) );
+		button.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
+		button.AddThemeColorOverride( "font_color", new Color( fontColor ) );
+		button.AddThemeColorOverride( "font_hover_color", new Color( fontColor ) );
+		button.AddThemeColorOverride( "font_pressed_color", new Color( fontColor ) );
+		button.AddThemeColorOverride( "font_focus_color", new Color( fontColor ) );
+		button.AddThemeColorOverride( "font_outline_color", new Color( fontColor ) );
+	}
+
+	private static Theme CreateOptionsTheme()
+	{
+		var theme = new Theme();
+		var activeText = new Color( ActiveTabTextColorHex );
+		var inactiveText = new Color( InactiveTabTextColorHex );
+		var disabledText = new Color( DisabledTabTextColorHex );
+
+		theme.SetColor( "font_color", "Label", activeText );
+		theme.SetColor( "font_color", "Button", activeText );
+		theme.SetColor( "font_hover_color", "Button", activeText );
+		theme.SetColor( "font_pressed_color", "Button", activeText );
+		theme.SetColor( "font_focus_color", "Button", activeText );
+		theme.SetColor( "font_disabled_color", "Button", activeText );
+		theme.SetColor( "font_outline_color", "Button", activeText );
+		theme.SetColor( "font_color", "CheckBox", activeText );
+		theme.SetColor( "font_hover_color", "CheckBox", activeText );
+		theme.SetColor( "font_pressed_color", "CheckBox", activeText );
+		theme.SetColor( "font_focus_color", "CheckBox", activeText );
+		theme.SetColor( "font_disabled_color", "CheckBox", disabledText );
+		theme.SetColor( "font_outline_color", "CheckBox", activeText );
+		theme.SetColor( "font_color", "OptionButton", activeText );
+		theme.SetColor( "font_hover_color", "OptionButton", activeText );
+		theme.SetColor( "font_pressed_color", "OptionButton", activeText );
+		theme.SetColor( "font_focus_color", "OptionButton", activeText );
+		theme.SetColor( "font_disabled_color", "OptionButton", disabledText );
+		theme.SetColor( "font_outline_color", "OptionButton", activeText );
+		theme.SetColor( "font_unselected_color", "TabContainer", inactiveText );
+		theme.SetColor( "font_selected_color", "TabContainer", activeText );
+		theme.SetColor( "font_hovered_color", "TabContainer", activeText );
+		theme.SetColor( "font_disabled_color", "TabContainer", disabledText );
+		theme.SetColor( "font_outline_color", "TabContainer", activeText );
+
+		return theme;
+	}
+
+	private static StyleBoxFlat CreateFooterButtonStyle( string colorHex )
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = new Color( colorHex ),
+			CornerRadiusTopLeft = 27,
+			CornerRadiusTopRight = 27,
+			CornerRadiusBottomLeft = 27,
+			CornerRadiusBottomRight = 27,
+			ContentMarginLeft = 24,
+			ContentMarginRight = 24,
+			ContentMarginTop = 10,
+			ContentMarginBottom = 10,
+			ShadowColor = new Color( 0f, 0f, 0f, 0.06f ),
+			ShadowSize = 2,
+		};
+	}
+
+	private static StyleBoxFlat CreateCloseButtonStyle( string colorHex )
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = new Color( colorHex ),
+			CornerRadiusTopLeft = 10,
+			CornerRadiusTopRight = 10,
+			CornerRadiusBottomLeft = 10,
+			CornerRadiusBottomRight = 10,
+			ContentMarginLeft = 0,
+			ContentMarginRight = 0,
+			ContentMarginTop = 0,
+			ContentMarginBottom = 0,
+		};
+	}
+
+	private static void ApplyTabTheme( TabContainer tabs )
+	{
+		tabs.AddThemeStyleboxOverride( "panel", CreateTabPanelStyle( DialogContentColorHex ) );
+		tabs.AddThemeStyleboxOverride( "tab_selected", CreateTabHeaderStyle( ToggleCheckedColorHex ) );
+		tabs.AddThemeStyleboxOverride( "tab_hovered", CreateTabHeaderStyle( TabHoverColorHex ) );
+		tabs.AddThemeStyleboxOverride( "tab_unselected", CreateTabHeaderStyle( TabInactiveColorHex ) );
+		tabs.AddThemeStyleboxOverride( "tab_disabled", CreateTabHeaderStyle( TabDisabledColorHex ) );
+		tabs.AddThemeColorOverride( "font_selected_color", new Color( ActiveTabTextColorHex ) );
+		tabs.AddThemeColorOverride( "font_hovered_color", new Color( ActiveTabTextColorHex ) );
+		tabs.AddThemeColorOverride( "font_unselected_color", new Color( InactiveTabTextColorHex ) );
+		tabs.AddThemeColorOverride( "font_disabled_color", new Color( DisabledTabTextColorHex ) );
+		tabs.AddThemeColorOverride( "font_outline_color", new Color( ActiveTabTextColorHex ) );
+		tabs.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
+		tabs.AddThemeFontSizeOverride( "font_size", 17 );
+	}
+
+	private static StyleBoxFlat CreateTabPanelStyle( string colorHex )
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = new Color( colorHex ),
+			CornerRadiusTopLeft = 8,
+			CornerRadiusTopRight = 8,
+			CornerRadiusBottomLeft = 8,
+			CornerRadiusBottomRight = 8,
+			ContentMarginLeft = 0,
+			ContentMarginRight = 0,
+			ContentMarginTop = 0,
+			ContentMarginBottom = 0,
+		};
+	}
+
+	private static StyleBoxFlat CreateTabHeaderStyle( string colorHex )
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = new Color( colorHex ),
+			CornerRadiusTopLeft = 6,
+			CornerRadiusTopRight = 6,
+			CornerRadiusBottomLeft = 0,
+			CornerRadiusBottomRight = 0,
+			ContentMarginLeft = 12,
+			ContentMarginRight = 12,
+			ContentMarginTop = 8,
+			ContentMarginBottom = 8,
+		};
 	}
 
 	private Control BuildGraphicsTab()
@@ -195,8 +413,6 @@ public partial class OptionsMenuDialog : Control
 		_fullscreenCheck = CreateCheckBoxRow( content, "Fullscreen" );
 		_vsyncCheck = CreateCheckBoxRow( content, "VSync" );
 		( _graphicsQualitySlider, _graphicsQualityValue ) = AddSliderRow( content, "Graphics quality", 50, 150, 5, "%" );
-
-		content.AddChild( CreateHint( "These controls are generic and shared between both games." ) );
 		return tab;
 	}
 
@@ -229,11 +445,17 @@ public partial class OptionsMenuDialog : Control
 
 		content.AddChild( CreateSectionTitle( "Game speed" ) );
 		( _gameSpeedSlider, _gameSpeedValue ) = AddSliderRow( content, "GameSpeed", 20, 200, 5, "%" );
+		return tab;
+	}
+
+	private Control BuildCameraTab()
+	{
+		var tab = CreateTabRoot( "Camera" );
+		var content = GetTabContent( tab );
 
 		content.AddChild( CreateSectionTitle( "Camera" ) );
 		_rotationModeOption = AddOptionRow( content, "Rotation mode", "Smooth", "90 degree steps" );
 		_scrollingModeOption = AddOptionRow( content, "Scrolling mode", "Right mouse button", "Border scrolls", "Both" );
-
 		content.AddChild( CreateHint( "Rotation and scrolling settings are applied directly to the park camera." ) );
 		return tab;
 	}
@@ -261,6 +483,7 @@ public partial class OptionsMenuDialog : Control
 				CustomMinimumSize = new Vector2( 160, 48 ),
 				ToggleMode = true,
 			};
+			ApplyToggleButtonTheme( button );
 			button.Pressed += () =>
 			{
 				GameOptions.Language = language;
@@ -291,6 +514,7 @@ public partial class OptionsMenuDialog : Control
 				Text = binding.Key,
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			};
+			label.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
 			row.AddChild( label );
 
 			var value = new Button
@@ -299,6 +523,11 @@ public partial class OptionsMenuDialog : Control
 				Disabled = true,
 				CustomMinimumSize = new Vector2( 180, 34 ),
 			};
+			value.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
+			value.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
+			value.AddThemeColorOverride( "font_disabled_color", new Color( ActiveTabTextColorHex ) );
+			value.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
+			value.AddThemeColorOverride( "font_outline_color", new Color( ActiveTabTextColorHex ) );
 			row.AddChild( value );
 		}
 
@@ -321,7 +550,11 @@ public partial class OptionsMenuDialog : Control
 		tab.AddChild( scroll );
 
 		var content = new VBoxContainer();
-		content.AddThemeConstantOverride( "separation", 10 );
+		content.AddThemeConstantOverride( "separation", 16 );
+		content.AddThemeConstantOverride( "margin_left", 16 );
+		content.AddThemeConstantOverride( "margin_top", 14 );
+		content.AddThemeConstantOverride( "margin_right", 16 );
+		content.AddThemeConstantOverride( "margin_bottom", 14 );
 		content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		scroll.AddChild( content );
 		return tab;
@@ -332,12 +565,32 @@ public partial class OptionsMenuDialog : Control
 		return (VBoxContainer)((ScrollContainer)tab.GetChild( 0 )).GetChild( 0 );
 	}
 
-	private static Label CreateSectionTitle( string text )
+	private static Control CreateSectionTitle( string text )
 	{
-		var label = new Label { Text = text };
-		label.AddThemeFontSizeOverride( "font_size", 22 );
-		label.AddThemeColorOverride( "font_color", new Color( "#f0e8bd" ) );
+		var label = new Label
+		{
+			Text = text,
+		};
+		label.AddThemeFontSizeOverride( "font_size", SectionHeaderFontSize );
+		label.AddThemeColorOverride( "font_color", new Color( DialogTitleColorHex ) );
 		return label;
+	}
+
+	private static void ApplyToggleButtonTheme( Button button )
+	{
+		button.AddThemeStyleboxOverride( "normal", CreateFooterButtonStyle( NeutralButtonColorHex ) );
+		button.AddThemeStyleboxOverride( "hover", CreateFooterButtonStyle( NeutralButtonHoverColorHex ) );
+		button.AddThemeStyleboxOverride( "pressed", CreateFooterButtonStyle( ToggleCheckedColorHex ) );
+		button.AddThemeStyleboxOverride( "hover_pressed", CreateFooterButtonStyle( ToggleCheckedColorHex ) );
+		button.AddThemeStyleboxOverride( "focus", CreateFooterButtonStyle( NeutralButtonHoverColorHex ) );
+		button.AddThemeStyleboxOverride( "focus_pressed", CreateFooterButtonStyle( ToggleCheckedColorHex ) );
+		button.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
+		button.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
+		button.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
+		button.AddThemeColorOverride( "font_hover_color", new Color( ActiveTabTextColorHex ) );
+		button.AddThemeColorOverride( "font_pressed_color", new Color( ActiveTabTextColorHex ) );
+		button.AddThemeColorOverride( "font_focus_color", new Color( ActiveTabTextColorHex ) );
+		button.AddThemeColorOverride( "font_outline_color", new Color( ActiveTabTextColorHex ) );
 	}
 
 	private static Label CreateHint( string text )
@@ -347,13 +600,17 @@ public partial class OptionsMenuDialog : Control
 			Text = text,
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 		};
-		label.AddThemeColorOverride( "font_color", new Color( "#8fb0af" ) );
+		label.AddThemeFontSizeOverride( "font_size", HintFontSize );
+		label.AddThemeColorOverride( "font_color", new Color( HintTextColorHex ) );
 		return label;
 	}
 
 	private static CheckBox CreateCheckBoxRow( VBoxContainer parent, string labelText )
 	{
 		var checkbox = new CheckBox { Text = labelText };
+		checkbox.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
+		checkbox.AddThemeColorOverride( "font_pressed_color", new Color( ActiveTabTextColorHex ) );
+		checkbox.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
 		parent.AddChild( checkbox );
 		return checkbox;
 	}
@@ -368,6 +625,8 @@ public partial class OptionsMenuDialog : Control
 			Text = labelText,
 			CustomMinimumSize = new Vector2( 220, 0 ),
 		};
+		label.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
+		label.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
 		row.AddChild( label );
 
 		var slider = new HSlider
@@ -384,6 +643,7 @@ public partial class OptionsMenuDialog : Control
 			CustomMinimumSize = new Vector2( 70, 0 ),
 			HorizontalAlignment = HorizontalAlignment.Right,
 		};
+		value.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
 		row.AddChild( value );
 
 		void Refresh()
@@ -406,12 +666,15 @@ public partial class OptionsMenuDialog : Control
 			Text = labelText,
 			CustomMinimumSize = new Vector2( 220, 0 ),
 		};
+		label.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
+		label.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
 		row.AddChild( label );
 
 		var option = new OptionButton
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 		};
+		option.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
 		foreach ( var entry in options )
 			option.AddItem( entry );
 		row.AddChild( option );
@@ -477,6 +740,5 @@ public partial class OptionsMenuDialog : Control
 
 		GameOptions.SaveAndApply( _applyRoot ?? GetTree().Root );
 		UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
-		_footerLabel.Text = "Options applied.";
 	}
 }

@@ -127,7 +127,10 @@
       "mcp__ghidra__list_instances",
       "mcp__ghidra__switch_program",
       "mcp__ghidra__open_program",
-      "Bash(awk -F'.' '{print $1}')"
+      "Bash(awk -F'.' '{print $1}')",
+      "Bash(gh pr *)",
+      "mcp__ghidra__get_function_variables",
+      "Bash(/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet fsi *)"
     ]
   },
   "enableAllProjectMcpServers": true,

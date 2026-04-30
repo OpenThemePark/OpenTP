@@ -1,7 +1,11 @@
 using Godot;
+using System.Collections.Generic;
 
 public static class GameUiTextures
 {
+	private static readonly Dictionary<string, ImageTexture?> TextureCache =
+		new( System.StringComparer.OrdinalIgnoreCase );
+
 	public static ImageTexture? Load( string fileNameOrStem )
 		=> LoadCore( fileNameOrStem, required: true );
 
@@ -13,6 +17,9 @@ public static class GameUiTextures
 		var fileName = fileNameOrStem.EndsWith( ".fsh", System.StringComparison.OrdinalIgnoreCase )
 			? fileNameOrStem
 			: $"{fileNameOrStem}.fsh";
+		if ( TextureCache.TryGetValue( fileName, out var cached ) )
+			return cached;
+
 		var vfsPath = $"ui.wad/textures/{fileName}";
 		if ( !required )
 		{
@@ -30,6 +37,7 @@ public static class GameUiTextures
 		var texture = TpiLoader.LoadTexture( vfsPath );
 		if ( texture == null && required )
 			GD.PrintErr( $"[GameUi] Missing UI texture ui.wad/textures/{fileName}" );
+		TextureCache[fileName] = texture;
 		return texture;
 	}
 

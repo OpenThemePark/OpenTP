@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Godot;
+
+/// <summary>
+/// Parses and caches UITEXT.str (BFST format) using MBToUni.dat for character decoding.
+///
+/// BFST binary layout:
+///   offset  0: magic "BFST" (4 bytes)
+///   offset  4: charset_id (uint32)
+///   offset  8: num_strings (uint32)
+///   offset 12: offsets[num_strings] (uint32 each, relative to byte 12)
+///   string records at (12 + offsets[i]):
+///     byte 0: 0x01 validity marker
+///     byte 1: char_count
+///     byte 2-3: 0x00 0x00 (unused)
+///     bytes 4..4+char_count-1: encoded characters (game multibyte encoding)
+///
+/// MBToUni.dat layout:
+///   offset 0: "BFMU" magic
+///   offset 4: two 0x00 bytes then uint16 count (little-endian)
+///   offset 8: table[count] of uint16 Unicode codepoints (little-endian)
+///   Decode: char = table[b - 1]  (1-based lookup)
+///
+/// Control codes:
+///   0x0C = line break → '\n'
+///   0x01 = UI decorator glyph → stripped
+/// </summary>
+public static class UiText
+{
+	private static string?[] _strings = Array.Empty<string?>();
+	private static bool _loaded;
+
+	/// <summary>
+	/// Load UITEXT.str and MBToUni.dat for the given language.
+	/// Must be called after TpiLoader.Init().
+	/// </summary>
+	public static void Load( GameLanguage lang )
+	{
+		_loaded  = false;
+		_strings = Array.Empty<string?>();
+
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		if ( fs == null )
+		{
+			GD.PrintErr( "[UiText] FileSystem not initialised — call TpiLoader.Init() first." );
+			return;
+		}
+
+		string langFolder = LangFolder( lang );
+		string mbPath     = $"Language/{langFolder}/MBToUni.dat";
+		string uitextPath = $"Language/{langFolder}/UITEXT.str";
+
+		byte[] mbData;
+		byte[] uitextData;
+
+		try
+		{
+			mbData     = fs.ReadAllBytes( mbPath );
+			uitextData = fs.ReadAllBytes( uitextPath );
+		}
+		catch ( Exception ex )
+		{
+			GD.PrintErr( $"[UiText] Failed to load files for language '{lang}': {ex.Message}" );
+			return;
+		}
+
+		var table = ParseMbToUni( mbData );
+		if ( table == null )
+			return;
+
+		_strings = ParseBfst( uitextData, table );
+		_loaded  = true;
+		GD.Print( $"[UiText] Loaded {_strings.Length} UITEXT strings for {lang}." );
+	}
+
+	/// <summary>
+	/// Returns the decoded string at the given index, or "[index]" if not available.
+	/// </summary>
+	public static string Get( int index )
+	{
+		if ( !_loaded )
+			return $"[{index}]";
+		if ( (uint)index >= (uint)_strings.Length )
+			return $"[{index}]";
+		return _strings[index] ?? $"[{index}]";
+	}
+
+	/// <summary>
+	/// Returns the decoded string split on '\n'. Useful for multi-line labels.
+	/// </summary>
+	public static string[] GetLines( int index )
+		=> Get( index ).Split( '\n', StringSplitOptions.None );
+
+	// ─── Private helpers ────────────────────────────────────────────────────
+
+	private static string LangFolder( GameLanguage lang ) => lang switch
+	{
+		GameLanguage.English => "English",
+		GameLanguage.French  => "French",
+		GameLanguage.Dutch   => "Dutch",
+		GameLanguage.German  => "German",
+		GameLanguage.Swedish => "Swedish",
+		_                    => "English",
+	};
+
+	/// <summary>Parse MBToUni.dat; returns null on error.</summary>
+	private static char[]? ParseMbToUni( byte[] data )
+	{
+		if ( data.Length < 8 )
+		{
+			GD.PrintErr( "[UiText] MBToUni.dat too short." );
+			return null;
+		}
+
+		// magic "BFMU"
+		if ( data[0] != 'B' || data[1] != 'F' || data[2] != 'M' || data[3] != 'U' )
+		{
+			GD.PrintErr( "[UiText] MBToUni.dat: bad magic." );
+			return null;
+		}
+
+		// bytes 4-5: 0x00 0x00; bytes 6-7: count (little-endian uint16)
+		int count = data[6] | ( data[7] << 8 );
+		if ( data.Length < 8 + count * 2 )
+		{
+			GD.PrintErr( $"[UiText] MBToUni.dat: expected {count} entries but file is too short." );
+			return null;
+		}
+
+		var table = new char[count];
+		for ( int i = 0; i < count; i++ )
+		{
+			int cp = data[8 + i * 2] | ( data[8 + i * 2 + 1] << 8 );
+			table[i] = (char)cp;
+		}
+
+		return table;
+	}
+
+	/// <summary>Parse BFST file; returns decoded string array.</summary>
+	private static string?[] ParseBfst( byte[] data, char[] table )
+	{
+		if ( data.Length < 12 )
+		{
+			GD.PrintErr( "[UiText] UITEXT.str too short." );
+			return Array.Empty<string?>();
+		}
+
+		// offset 8: num_strings
+		uint numStrings = BitConverter.ToUInt32( data, 8 );
+		if ( numStrings > 0x10000 )
+		{
+			GD.PrintErr( $"[UiText] Implausible string count {numStrings}." );
+			return Array.Empty<string?>();
+		}
+
+		int headerEnd = 12 + (int)numStrings * 4;
+		if ( data.Length < headerEnd )
+		{
+			GD.PrintErr( "[UiText] UITEXT.str offset table truncated." );
+			return Array.Empty<string?>();
+		}
+
+		var result = new string?[numStrings];
+		for ( int i = 0; i < (int)numStrings; i++ )
+		{
+			uint relOffset = BitConverter.ToUInt32( data, 12 + i * 4 );
+			int  recStart  = 12 + (int)relOffset;
+
+			if ( recStart >= data.Length )
+				continue;
+
+			byte validity = data[recStart];
+			if ( validity != 0x01 )
+				continue;
+
+			if ( recStart + 1 >= data.Length )
+				continue;
+
+			int charCount = data[recStart + 1];
+			int payloadStart = recStart + 4;
+
+			if ( payloadStart + charCount > data.Length )
+				charCount = data.Length - payloadStart;
+
+			result[i] = DecodeBytes( data, payloadStart, charCount, table );
+		}
+
+		return result;
+	}
+
+	private static string DecodeBytes( byte[] data, int start, int count, char[] table )
+	{
+		var sb = new System.Text.StringBuilder( count );
+		for ( int j = 0; j < count; j++ )
+		{
+			byte b = data[start + j];
+			if ( b == 0x0C )
+			{
+				sb.Append( '\n' );
+			}
+			else if ( b == 0x01 )
+			{
+				// UI decorator glyph — strip
+			}
+			else if ( b >= 1 && b <= table.Length )
+			{
+				sb.Append( table[b - 1] );
+			}
+			// else: unknown byte, skip
+		}
+		return sb.ToString();
+	}
+}

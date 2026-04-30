@@ -128,7 +128,6 @@ public partial class LevelLoader
 		if ( spawnedCount <= 0 )
 			return false;
 
-		GD.Print( $"[LevelLoader] hoardings: placed {spawnedCount} layout-driven mesh(es) from Hoardings.sam" );
 		return true;
 	}
 

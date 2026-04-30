@@ -64,6 +64,8 @@ public partial class LevelLoader
 
 	private Node3D? InstantiateCatalogPreviewTemplate( IGameObject definition )
 	{
+		PruneInvalidCatalogPreviewAnimationStates();
+
 		if ( !_catalogPreviewTemplateByObjectId.TryGetValue( definition.Id, out var template ) ||
 		     !GodotObject.IsInstanceValid( template ) )
 		{
@@ -73,6 +75,55 @@ public partial class LevelLoader
 		}
 
 		return InstantiateTemplateClone( template, cloneAnimations: true );
+	}
+
+	internal void ReleaseCatalogPreviewNode( Node3D? previewRoot )
+	{
+		if ( previewRoot == null || !GodotObject.IsInstanceValid( previewRoot ) )
+		{
+			PruneInvalidCatalogPreviewAnimationStates();
+			return;
+		}
+
+		_compactTerrainAnimations.RemoveAll( anim =>
+			IsInvalidAnimationStateNode( anim.Instance ) ||
+			IsInvalidAnimationStateNode( anim.MetadataNode ) ||
+			IsSameOrDescendantOfValid( anim.Instance, previewRoot ) ||
+			IsSameOrDescendantOfValid( anim.MetadataNode, previewRoot ) );
+		_unknownConstructAnimations.RemoveAll( anim =>
+			IsInvalidAnimationStateNode( anim.Instance ) ||
+			IsInvalidAnimationStateNode( anim.MetadataNode ) ||
+			IsSameOrDescendantOfValid( anim.Instance, previewRoot ) ||
+			IsSameOrDescendantOfValid( anim.MetadataNode, previewRoot ) );
+	}
+
+	private void PruneInvalidCatalogPreviewAnimationStates()
+	{
+		_compactTerrainAnimations.RemoveAll( anim =>
+			IsInvalidAnimationStateNode( anim.Instance ) ||
+			IsInvalidAnimationStateNode( anim.MetadataNode ) );
+		_unknownConstructAnimations.RemoveAll( anim =>
+			IsInvalidAnimationStateNode( anim.Instance ) ||
+			IsInvalidAnimationStateNode( anim.MetadataNode ) );
+	}
+
+	private static bool IsInvalidAnimationStateNode( Node? node )
+		=> node == null || !GodotObject.IsInstanceValid( node );
+
+	private static bool IsSameOrDescendantOfValid( Node? node, Node ancestor )
+	{
+		if ( IsInvalidAnimationStateNode( node ) || IsInvalidAnimationStateNode( ancestor ) )
+			return false;
+
+		var current = node;
+		while ( current != null && GodotObject.IsInstanceValid( current ) )
+		{
+			if ( current == ancestor )
+				return true;
+			current = current.GetParent();
+		}
+
+		return false;
 	}
 
 	private Node3D? BuildCatalogPreviewTemplate( IGameObject definition )
@@ -276,7 +327,6 @@ public partial class LevelLoader
 		if ( previewMeshList.Length == 0 )
 			return null;
 
-		GD.Print( $"[LevelLoader] catalog/{wadName}: using paired p-prefix preview family ({previewMeshList.Length} mesh(es))" );
 		return previewMeshList;
 	}
 
