@@ -4,7 +4,7 @@ summary: Runtime roadmap covering visual parity and the new reusable gameplay si
 kind: project
 status: active
 audience: both
-last_verified: 2026-09-12
+last_verified: 2026-09-13
 source_paths:
   - scripts/Runtime
   - source/OpenTP.Files
@@ -28,14 +28,9 @@ related:
 
 ## Purpose
 
-Capture where OpenTP stands now, what has already been delivered, and what should come next if the goal is to make the runtime visually correct and behaviorally convincing.
+Capture where OpenTP stands now, what has already been delivered, and what should come next to reach gameplay-exact Theme Park Inc behavior with an adaptable Godot presentation layer.
 
-This roadmap intentionally prioritizes:
-
-- mesh display correctness,
-- animation correctness and binding parity,
-- RSE behavior and gameplay-side scripting,
-- then broader feature expansion once the core presentation path is stable.
+Gameplay's critical path is the deterministic simulation core. Mesh, animation, and presentation remain a parallel visual track; they cannot define simulation rules or delay executable-backed gameplay reconstruction.
 
 ## Responsibilities
 
@@ -75,7 +70,7 @@ python3 tools/validate_docs.py
 
 The project is no longer at the "can we load anything?" stage. The runtime can boot levels, load major asset families, render terrain and objects, bind a meaningful subset of animation data, execute shared RSE bytecode, and inspect many assets through FileTools.
 
-It also now has a first gameplay-domain layer: auditable economy transactions and exact isolated ports of confirmed advisor-queue, visitor-score, staff-candidate, and RNG arithmetic are independent from Godot and covered by focused tests. Unverified dispatch clocks and incomplete call chains remain disconnected.
+It also now has a first gameplay-domain layer: the exact fixed-step scheduler/timing save transformation, auditable economy transactions, and isolated ports of confirmed advisor-queue, visitor-score, staff-candidate, and RNG arithmetic are independent from Godot and covered by focused tests. Callback bodies and incomplete call chains remain disconnected.
 
 The main shift now should be from broad format coverage to correctness and parity. The biggest remaining risks are not "missing every system"; they are "systems exist but still need to behave like the original game."
 
@@ -95,12 +90,35 @@ The main shift now should be from broad format coverage to correctness and parit
 
 ## Priority Order
 
-1. Finish mesh display correctness.
-2. Finish animation correctness and asset binding parity.
-3. Finish RSE/runtime behavior parity.
-4. Connect visitor population, admission/ride transactions, pricing, and loans to `OpenTP.Simulation`.
-5. Tighten terrain/sign/sprite polish once the main object path is trustworthy.
-6. Expand into lower-priority format families.
+1. Build the authoritative deterministic simulation spine: tick order, state ownership, RNG ownership, save/load, and original-executable traces.
+2. Close the economy loop from proven transaction producers through accounting periods, loans, payroll, and bankruptcy.
+3. Port visitor population, navigation, queues, decisions, and post-transaction state machines.
+4. Port the complete staff pool and staff AI lifecycle, then rides, maintenance, and research.
+5. Finish advisor callbacks after their economy/visitor/staff/ride dependencies exist.
+6. Continue mesh, animation, RSE, terrain, sign, sprite, and audio work as a parallel presentation/runtime track.
+7. Expand lower-priority formats only when required by a faithful vertical slice.
+
+## Gameplay Gate 1: Deterministic Simulation Spine
+
+### Done
+
+- `GameLoop_Update` fixed-step control flow at `006a501c`–`006a50fb` is ported in isolation.
+- The signed 2000 ms catch-up clamp, 31 ms increments, mode/pause gate, exact callback order, cadence timestamps, unsigned three-batch limiter, and later reset are covered by tests.
+- The three-read initialization and successful nine-record timing save/load rebase are ported.
+
+### Still To Do
+
+- Recover the state ownership and complete bodies behind each scheduled callback.
+- Establish one shared deterministic state container, including both known RNG streams and their call ownership.
+- Build an original-executable trace harness with per-tick event/state hashes.
+- Prove accounting and other lower-frequency dispatchers that do not live in the visible 1/2/8-tick block.
+- Prove partial save-stream failure behavior before claiming byte-level save writer compatibility.
+
+### Exit Criteria
+
+- Identical initial state and commands produce matching per-tick traces against `Game.exe`.
+- Save/reload resumes without changing the subsequent event or RNG sequence.
+- Godot sends commands to and renders snapshots from the simulation; it does not own gameplay rules.
 
 ## Phase 1: Mesh Display Correctness
 

@@ -230,18 +230,23 @@ The core per-frame park game loop. Called by `Screen_GameUpdate` (dispatch slot 
 ### Fixed timestep
 
 ```c
-// Advance by 0x1f (31ms) per simulation step until caught up to current time
+// Signed 32-bit comparisons. Clamp backlog to 2000 ms first.
+if (DAT_00b8b49c - DAT_00b8bb0c > 2000)
+    DAT_00b8bb0c = DAT_00b8b49c - 2000;
+
+// Advance by 0x1f (31ms) per simulation step until caught up to current time.
+// This can intentionally overshoot the current time by up to 30 ms.
 while (DAT_00b8bb0c < DAT_00b8b49c) {
     DAT_00b8bb0c += 0x1f;
     DAT_00b8ac38++;          // tick counter
-    // per-tick: thunk_FUN_006598b0(), thunk_FUN_00696770(), thunk_FUN_006a6cf0()
-    // every 2 ticks: thunk_FUN_006b25f0(), thunk_FUN_004e3a70()
-    // every 8 ticks: thunk_FUN_00649450(), thunk_FUN_006b0d50()
+    if ((DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0) {
+        // Per-tick and 2/8-tick calls use unsigned DAT_00b8c008 < 3 guards.
+        // Every-8-tick FUN_006b0d50 remains outside the budget guard.
+    }
 }
 ```
 
-`DAT_00b8b49c` = current tick (`thunk_FUN_0041bde0()`).
-`DAT_00b8c008` = 8-tick step sub-counter (max 3).
+`DAT_00b8b49c` = current tick (`thunk_FUN_0041bde0()`). `DAT_00b8c008` is a per-frame heavy-work budget incremented before `Scene_EntityTick`, capped through unsigned comparisons, and reset only at `006a574e`. The full proven branch/call order and save-time rebasing are documented in [Simulation Subsystem](subsystem-simulation.md).
 
 ### Camera system
 

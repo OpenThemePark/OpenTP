@@ -614,7 +614,8 @@ Two file formats: **TPWS** (per-park, BILZ-compressed, chunked) and **GMS** (glo
 | `00437020` | `MessageCentre_LoadSave` | `SSEM` (=MESS) | confirmed |
 | `0041b850` | `Clock_LoadSave` | `KOLC` (=CLOK) | confirmed |
 | `0041be70` | `VanillaTime_LoadSave` | `TNAV` (=VANT) | confirmed |
-| `006a2160` | `GameSystem_LoadSave` | `SYSG` (=GSYS) | confirmed |
+| `006a2160` | `GameSystem_Save` | `SYSG` (=GSYS) | confirmed |
+| `006a2390` | `GameSystem_Load` | validates `SYSG` upstream | confirmed |
 | `004c4f80` | `RidePhysics_LoadSave` | `SYSR` (=RSYS) | confirmed |
 | `006912e0` | `KartRides_LoadSave` ("TrackRides") | `KART` | confirmed |
 | `006b6510` | `FlyingRides_LoadSave` | `RYLF` (=FLYR) | confirmed |
@@ -802,6 +803,9 @@ Engine: QSOUND / QMIXER.DLL (dynamically loaded). See `subsystem-sound.md` for f
 | `00b8b49c` | DWORD | Current tick time (thunk_FUN_0041bde0) |
 | `00b8bb0c` | DWORD | Last processed simulation tick (+31ms per step) |
 | `00b8ac38` | int | Simulation tick counter |
+| `00b8b5ac` | DWORD | Last even-tick time; saved both absolute and relative to current time |
+| `00b8b844` | DWORD | Last 8-tick time; saved both absolute and relative to current time |
+| `00b8b4a0` | DWORD | Unknown timing-adjacent value; initialized to zero and serialized in `SYSG` |
 | `00b8c008` | int | 8-tick sub-counter (max 3) |
 | `00b8c040` | int | Load state enum: 3=screen0xc, 4/5=load+gameplay |
 | `00b8ba64` | int | Target game mode (3=park) |

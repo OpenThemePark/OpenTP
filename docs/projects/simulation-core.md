@@ -38,6 +38,7 @@ related:
 - `source/OpenTP.Simulation/Advisor/AdvisorResponseModeFilterCore.cs`
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
+- `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 
 ## Dependencies
 
@@ -47,7 +48,7 @@ related:
 
 ## Current State
 
-The invented generic ledger, 30-day accounting cycle, automatic advisor prose, fitted visitor curves, placeholder staff movement, and guessed purchase hooks have been removed or disconnected. Exact isolated ports now cover the finance object's local 32-bit transitions, visitor score core, staff candidate arithmetic, both RNG recurrences used by candidate initialization, and advisor queue/filter control flow.
+The invented generic ledger, 30-day accounting cycle, automatic advisor prose, fitted visitor curves, placeholder staff movement, and guessed purchase hooks have been removed or disconnected. Exact isolated ports now cover the fixed-step scheduler and timing save transformation, finance object's local 32-bit transitions, visitor score core, staff candidate arithmetic, both RNG recurrences used by candidate initialization, and advisor queue/filter control flow.
 
 ## Implemented
 
@@ -62,6 +63,9 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact game/scenario-mode branch and external-call order from `Advisor_IsResponseModeAvailable` (`0071bdc0`).
 - Exact cue-variant selection, cue-ID arithmetic, and response-history writes from `Advisor_UpdateScheduler` (`007183b1`–`00718559`).
 - Stable reset behavior: a level reload clears scenario state without invalidating UI event subscriptions.
+- Exact `GameLoop_Update` fixed-step scheduling from `006a501c`–`006a50fb`: signed 2000 ms catch-up clamp, wrapping 31 ms/tick increments, pause/mode gate, callback order, 2/8-tick timestamps, and unsigned three-batch frame budget.
+- Exact three-read time-base initialization from `006a37cf`–`006a3804` / `006a43f3`–`006a442d`.
+- Exact nine-DWORD timing save record order from `006a2160` and successful-load timestamp rebasing from `006a2390`; partial serializer failure behavior remains outside the port.
 
 ## Godot Integration
 
@@ -71,6 +75,9 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 
 | Behavior | Status | Evidence |
 |---|---|---|
+| Fixed-step catch-up, gate, cadence, and frame budget | confirmed and ported as isolated core | assembly `006a501c`–`006a50fb`, reset `006a574e` |
+| Timing initialization and completed save/load transform | confirmed and ported as isolated core | `006a2160`, `006a2390`, `006a37cf`–`006a3804`, `006a43f3`–`006a442d` |
+| Timing stream partial-failure mutations | not active | serializer calls return after each failed record; exact host I/O adapter is not yet ported |
 | Integer money and initial cash 50,000 | confirmed/configured | `BankAccountInfo.InitialCash` |
 | Finance object state and direct income/withdrawal transitions | confirmed as isolated ports | Ghidra `005bfd50`, `005c0760`, `005c07b0` |
 | Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
@@ -98,8 +105,9 @@ dotnet build OpenTP.csproj
 
 ## Next Gameplay Slice
 
-1. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.
-2. Port advisor score callbacks from descriptor `+0x10`, map post-SAM resolver `0073d480`, then connect original timing/history state before scheduling and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.
-3. Locate the original dispatcher of `Finance_CloseAccountingPeriod` before enabling loan installments, payroll, or recurring costs.
+1. Map the callers and save ownership of every state field needed by the fixed-step callbacks, then build a headless per-tick trace surface. Do not connect the scheduler to Godot before those callback bodies share one authoritative state.
+2. Locate the original dispatcher of `Finance_CloseAccountingPeriod` before enabling loan installments, payroll, or recurring costs.
+3. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.
 4. Recover the x87 loan-payment initialization formula and connect admission collection only after all external statistics side effects are typed.
 5. Rebuild the original staff pool lifecycle around the isolated arithmetic, including shared RNG ownership, sprite-count loading, unique-name retries, expiry, refresh, and hiring transitions.
+6. Port advisor score callbacks by their proven domain dependencies, map post-SAM resolver `0073d480`, then connect timing/history and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.

@@ -4,7 +4,7 @@ summary: Cross-project snapshot of what is implemented, what is partial, and whi
 kind: summary
 status: active
 audience: both
-last_verified: 2026-09-12
+last_verified: 2026-09-13
 source_paths:
   - scripts/App/Main.cs
   - scripts/Runtime/Loading/LevelLoader.cs
@@ -28,9 +28,10 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
-- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement, hiring, and guessed purchase hooks are inactive. Twenty focused tests cover the current contracts.
+- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement, hiring, and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.
 - Godot integration is deliberately deferred: authored SAM prices alone do not prove the executable code that consumes them. Construction/path/land finance, staff hiring, payroll, recurring costs, and automatic advisor display remain disconnected until their complete original call chains are ported.
-- A new Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).
+- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).
+- New Ghidra passes also confirmed and named `GameLoop_Update` (`006a4fd0`), `GameSystem_Save` (`006a2160`), and `GameSystem_Load` (`006a2390`), and verified the scheduler at `006a501c`–`006a50fb`, later budget reset at `006a574e`, initialization sites, and nine-record timing save/load transformation.
 
 - Level bootstrapping through `Main` and `LevelLoader`.
 - Runtime-facing clock, animation, and terrain interactions now sit behind explicit module contracts so UI and interaction systems no longer need the full loader type for post-load work.

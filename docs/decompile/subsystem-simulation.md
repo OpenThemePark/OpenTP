@@ -4,7 +4,7 @@ summary: Fixed-step simulation tick hierarchy — peeps, rides, entities, SFX an
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-25
+last_verified: 2026-09-13
 source_paths:
   - OGData/Game.exe
 related:
@@ -21,7 +21,9 @@ related:
 
 ## Tick Architecture
 
-The simulation runs on a fixed 31 ms step driven by `GameLoop_Update`. Each frame, if enough time has elapsed, one or more ticks fire in this order:
+The simulation runs on the fixed-step block at `GameLoop_Update` `006a501c`–`006a50fb`. The maintained Ghidra project names the owning function `GameLoop_Update` at `006a4fd0`.
+
+The exact scheduling order is:
 
 | Every | Function | Address | Role |
 |-------|----------|---------|------|
@@ -31,6 +33,39 @@ The simulation runs on a fixed 31 ms step driven by `GameLoop_Update`. Each fram
 | 2 ticks | `PeepGroup_MovementTick` | `006b25f0` | PeepGroup pathfinding state machine |
 | 2 ticks | `AnimScheduler_Tick` | `004e3a70` | Timed animation/sequence scheduler (slot array `DAT_00a48684`) |
 | 8 ticks | `Scene_EntityTick` | `00649450` | Scene entity updates (trees, scenery, etc.) |
+| 8 ticks | unknown ride/audio selector | `006b0d50` | Always runs on the 8-tick branch, even after the heavy-work budget is exhausted |
+
+### Catch-up and gating details
+
+- `DAT_00b8b49c` receives the current time before the loop.
+- The subtraction and all loop comparisons are signed 32-bit operations. If `current - lastProcessed > 2000`, `lastProcessed` becomes `current - 2000`.
+- The loop condition is strict `lastProcessed < current`. Each iteration first adds 31 and increments the simulation tick, so the last step can intentionally pass the current time.
+- Time and the simulation tick advance even when gameplay callbacks are gated off.
+- Gameplay callbacks run when `(DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0`.
+- The heavy-work guard uses an **unsigned** comparison of `DAT_00b8c008 < 3` (`JAE` at `006a5080`, `006a50ac`, and `006a50d2`).
+- On even ticks, `DAT_00b8b5ac` is updated before the guarded 2-tick callbacks. On ticks divisible by eight, `DAT_00b8b844` is updated before the guarded entity callback.
+- The 8-tick branch increments the budget immediately before `Scene_EntityTick`. `006b0d50` remains outside that budget guard.
+- `DAT_00b8c008` is reset much later at `006a574e`, after rendering/coaster work and optional screenshot capture.
+
+This control flow is ported without runtime hookups in `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs` and covered by focused order, gate, catch-up, signedness, and budget tests.
+
+### Initialization and save semantics
+
+`Game_InitGameMode` initializes the three time bases with **three distinct clock reads** at `006a37cf`–`006a37f2`, then clears the simulation tick and `DAT_00b8b4a0` at `006a37fe`–`006a3804`. `Screen_ParkRelease` repeats the same sequence at `006a43f3`–`006a442d` when its state-change flag is set.
+
+`006a2160` writes nine consecutive 32-bit timing records:
+
+1. absolute last-processed time;
+2. absolute 2-tick time;
+3. absolute 8-tick time;
+4. simulation tick count;
+5. `DAT_00b8b4a0`;
+6. an uninitialized stack DWORD, retained as an explicit reserved value in the port;
+7. last-processed time minus current time;
+8. 2-tick time minus current time;
+9. 8-tick time minus current time.
+
+`006a2390` reads the same order. After all nine reads succeed, `006a2524`–`006a254a` rebases the three timestamps on the current process clock using records 7–9; the absolute copies read first are therefore replaced. The port models this completed-read transformation but does not yet claim parity for partial stream-I/O failures.
 
 Counter globals that gate each tier are in the fixed-step loop body.
 
