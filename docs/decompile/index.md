@@ -382,6 +382,8 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005aec00` | `ParkStatistics_ReceiveMessage` (`0x0c` routes to global monthly rollover) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005af220` | `ParkStatistics_RollMonthly` (ordered snapshot/clear/derived-history sequence) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005bc4a0` | `IntegerStatHistory_SumRecent` (bounded recent signed-DWORD sum) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005b0210` | `ParkStatistics_CountType1Matching0060be00` (cached ordered entity count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005b02e0` | `ParkStatistics_CountType3Config0600Zero` (cached ordered entity/config count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 
 ---
 

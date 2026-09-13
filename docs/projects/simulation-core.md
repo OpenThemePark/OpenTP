@@ -43,6 +43,7 @@ related:
 - `source/OpenTP.Simulation/Rides/RideMonthlyAccountingCore.cs`
 - `source/OpenTP.Simulation/Statistics/IntegerStatHistoryCore.cs`
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsMonthlyCore.cs`
+- `source/OpenTP.Simulation/Statistics/ParkStatisticsEntityCounterCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -78,6 +79,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact per-employee monthly payroll call/state order from `Staff_ReceiveBaseMessage` (`006265d8`–`00626615`), including wage at active-staff `+0x214`, wrapping ParkMap wage statistics, and continued post-withdraw effects when withdrawals are disabled.
 - Exact ride/stall monthly accounting order from `Ride_ReceiveMessage` (`005defff`–`005df19c`), including operational-state running-cost suppression, prior-history lookup, six 144-entry rollovers, finance debit, and wrapping ParkMap statistics.
 - Exact global park-statistics monthly rollover from `ParkStatistics_RollMonthly` (`005af220`–`005af634`): two initial snapshots, twelve ordered append-and-clear operations, five derived snapshots, delayed counter clears, bounded 50-entry sum, and final metric snapshots. Unported producers and the x87 division/`__ftol` boundary remain explicit callbacks.
+- Exact independent cache guards and ordered entity-count loops from `005b0210` and `005b02e0`, including unsigned refresh comparisons, type-specific predicate/config calls, state-write order, and timer reset.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
 ## Godot Integration
@@ -98,7 +100,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
 | Per-employee payroll orchestration | confirmed and ported as isolated core | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |
 | Global park-statistics monthly rollover | confirmed and ported as isolated core | `005aec00`, `005af220`–`005af634`, recent-sum helper `005bc4a0` |
-| Global statistic metric producers and x87 quotient conversion | not active | `00622490`, `005b0210`, `005b02e0`, `005af940`, `005affb0`, `005b81f0`, MSVC `__ftol` remain explicit dependencies |
+| Two cached global entity-count producers | confirmed and ported as isolated cores | `005b0210`–`005b02aa`, `005b02e0`–`005b0399` |
+| Remaining global statistic metric producers and x87 quotient conversion | not active | `00622490`, `005af940`, `005affb0`, `005b81f0`, MSVC `__ftol` remain explicit dependencies |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |
 | Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |
 | Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |

@@ -44,6 +44,8 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005aec00` | `ParkStatistics_ReceiveMessage` | routes message `0x0c` to the global statistics rollover |
 | `005af220` | `ParkStatistics_RollMonthly` | snapshots global accumulators and derived metrics in executable order |
 | `005bc4a0` | `IntegerStatHistory_SumRecent` | sums a bounded number of recent signed DWORD history entries through x87 |
+| `005b0210` | `ParkStatistics_CountType1Matching0060be00` | cached ordered count of type-1 entities accepted by `0060be00` |
+| `005b02e0` | `ParkStatistics_CountType3Config0600Zero` | cached ordered count of type-3 entities whose config `+0x600` is zero |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -190,9 +192,21 @@ signed entries from the 50-entry history at `+0x221a8`. If its returned count is
 positive, the caller performs `sum / count` on x87 and calls MSVC `__ftol`; otherwise
 it uses zero. That value and the result of `005b81f0` are appended at `+0x21d08` and
 `+0x21f58`. `ParkStatisticsMonthlyCore` ports the proven orchestration and history
-state. The still-unported producer bodies and precision-sensitive x87 division/
+state. The remaining unported producer bodies and precision-sensitive x87 division/
 conversion remain explicit environment calls, so no inferred metric is wired into
 gameplay.
+
+The two integer producers at `005b0210`–`005b02aa` and `005b02e0`–`005b0399`
+use independent nine-byte timer/value/valid cache records at `+0x1f0d0` and
+`+0x1f0dc`. When valid, each reads elapsed time through `00448ea0` and reuses its
+cached count when the unsigned caller threshold is greater than or equal to that
+value. A refresh walks the global entity iterator in its original order. The first
+producer calls `0060be00` only for type-1 entities; the second resolves field `+0x16`
+through `0043c700` only for type-3 entities and counts config field `+0x600 == 0`.
+Both store count, set valid byte `1`, then reset their timer through `00448da0`.
+`ParkStatisticsEntityCounterCore` preserves the short-circuit, call order, unsigned
+comparison, and wrapping increment; iterator and predicate implementations remain
+explicit dependencies.
 
 ### Monthly staff-strike cadence
 

@@ -1,0 +1,85 @@
+namespace OpenTP.Simulation.Statistics;
+
+/// <summary>The timer/value/valid cache records at ParkMap +0x1f0d0/+0x1f0dc.</summary>
+public sealed class ParkStatisticsCountCacheState
+{
+	public int CachedValue { get; set; }
+	public byte IsValid { get; set; }
+}
+
+/// <summary>Only fields proven to be read by 005b0210 and 005b02e0.</summary>
+public sealed record ParkStatisticsEntityView( ushort Id, byte TypeAt0002, ushort ValueAt0016 );
+
+public interface IParkStatisticsEntityCounterEnvironment
+{
+	uint ReadElapsed00448ea0( ParkStatisticsCountCacheState cache );
+	ushort GetFirstEntity00649060();
+	ParkStatisticsEntityView ResolveEntity( ushort id );
+	bool Call0060be00( ParkStatisticsEntityView entity );
+	int ReadConfigFieldAt0600Via0043c700( ushort valueAt0016 );
+	ushort GetNextEntity006490a0( ParkStatisticsEntityView entity );
+	void ResetTimer00448da0( ParkStatisticsCountCacheState cache );
+}
+
+/// <summary>Exact cached entity-count functions at Game.exe:005b0210/005b02e0.</summary>
+public static class ParkStatisticsEntityCounterCore
+{
+	public static int Call005b0210(
+		ParkStatisticsCountCacheState cache,
+		uint refreshThreshold,
+		IParkStatisticsEntityCounterEnvironment environment )
+	{
+		ArgumentNullException.ThrowIfNull( cache );
+		ArgumentNullException.ThrowIfNull( environment );
+
+		if ( cache.IsValid != 0 && refreshThreshold >= environment.ReadElapsed00448ea0( cache ) )
+			return cache.CachedValue;
+
+		int count = 0;
+		ushort id = environment.GetFirstEntity00649060();
+		while ( id != 0 )
+		{
+			ParkStatisticsEntityView entity = environment.ResolveEntity( id );
+			if ( entity.TypeAt0002 == 1 && environment.Call0060be00( entity ) )
+				count = unchecked(count + 1);
+
+			id = environment.GetNextEntity006490a0( entity );
+		}
+
+		cache.CachedValue = count;
+		cache.IsValid = 1;
+		environment.ResetTimer00448da0( cache );
+		return cache.CachedValue;
+	}
+
+	public static int Call005b02e0(
+		ParkStatisticsCountCacheState cache,
+		uint refreshThreshold,
+		IParkStatisticsEntityCounterEnvironment environment )
+	{
+		ArgumentNullException.ThrowIfNull( cache );
+		ArgumentNullException.ThrowIfNull( environment );
+
+		if ( cache.IsValid != 0 && refreshThreshold >= environment.ReadElapsed00448ea0( cache ) )
+			return cache.CachedValue;
+
+		int count = 0;
+		ushort id = environment.GetFirstEntity00649060();
+		while ( id != 0 )
+		{
+			ParkStatisticsEntityView entity = environment.ResolveEntity( id );
+			if ( entity.TypeAt0002 == 3 &&
+				environment.ReadConfigFieldAt0600Via0043c700( entity.ValueAt0016 ) == 0 )
+			{
+				count = unchecked(count + 1);
+			}
+
+			id = environment.GetNextEntity006490a0( entity );
+		}
+
+		cache.CachedValue = count;
+		cache.IsValid = 1;
+		environment.ResetTimer00448da0( cache );
+		return cache.CachedValue;
+	}
+}
