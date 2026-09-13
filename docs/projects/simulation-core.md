@@ -1,0 +1,96 @@
+---
+title: Simulation Core
+summary: Reusable ports of verified Theme Park Inc simulation functions, shared by the Godot runtime and parity tests.
+kind: project
+status: active
+audience: both
+last_verified: 2026-09-12
+source_paths:
+  - source/OpenTP.Simulation
+  - source/OpenTP.Simulation.Tests
+related:
+  - ../decompile/subsystem-economy-advisor.md
+  - ../decompile/subsystem-peep.md
+  - godot-runtime.md
+  - runtime-roadmap.md
+---
+
+# Simulation Core
+
+## Purpose
+
+`OpenTP.Simulation` is the gameplay-domain layer. It has no Godot or asset-parser dependency, so the same deterministic rules can run in the game, unit tests, replay tools, a headless server, or future mod tooling.
+
+## Responsibilities
+
+- Own deterministic gameplay state and rules independently from rendering.
+- Keep every financial mutation auditable and reproducible.
+- Preserve executable integer arithmetic, lookup tables, data layout, and random-call order.
+- Keep unverified behavior inactive instead of filling gaps with OpenTPI gameplay rules.
+
+## Entry Points
+
+- `source/OpenTP.Simulation/Finance/BankAccountCore.cs`
+- `source/OpenTP.Simulation/Advisor/AdvisorQueueCore.cs`
+- `source/OpenTP.Simulation/Advisor/AdvisorQueueFilterCore.cs`
+- `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
+- `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
+
+## Dependencies
+
+- .NET 8 only for the core library.
+- Original SAM tuning and Ghidra evidence are inputs to defaults, not runtime library dependencies.
+- Godot consumes the library through the root `OpenTP.csproj` project reference.
+
+## Current State
+
+The invented generic ledger, 30-day accounting cycle, automatic advisor prose, fitted visitor curves, placeholder staff movement, and guessed purchase hooks have been removed or disconnected. Exact isolated ports now cover the finance object's local 32-bit transitions, visitor score core, staff candidate arithmetic, both RNG recurrences used by candidate initialization, and advisor queue/filter control flow.
+
+## Implemented
+
+- Exact local fields and 32-bit transitions of the finance object from its save/load schema and functions `005c0760`, `005c07b0`, `005c0b10`, `005c0fc0`, `005c10f0`, and `005c1230`–`005c1300`.
+- Eight fixed 0x20-byte loan records, unsigned payoff comparisons, monthly principal/interest adjustment order, red-balance transition tracking, and `mProfitThisYear` behavior.
+- Exact seven-component arithmetic block from `Person_COS_Score` (`006101e0`), including the 121-byte and 21-byte tables extracted from the executable.
+- Exact `Staff_InitSlot` (`006302c0`) experience/wage/agency/sprite/timeout arithmetic and `Staff_ComputeMonthlyWage` (`0062cd30`) fixed-point rounding, driven by explicit call-site random values.
+- Microsoft CRT `rand()` and `ParkMap_NextRandom` (`006493e0`) recurrences as separate stateful generators.
+- Exact confirmed eight-slot insertion/replacement core from `Advisor_QueueMessage` (`00718820`) and `Advisor_FindReplacementSlot` (`00718e90`), including strict priority comparison and protected response types.
+- Exact branch/comparison order of `Advisor_PassesQueueFilter` (`00718b40`): type-1 gate, unsigned repeat threshold, history flags, slap limit, response quota, and descriptor `+0x28/+0x2c` guard.
+- Stable reset behavior: a level reload clears scenario state without invalidating UI event subscriptions.
+
+## Godot Integration
+
+Gameplay ports remain disconnected from Godot until each original caller and event order is known. In particular, construction/path/land purchases, staff hiring, payroll, finance UI, and automatic advisor display are not driven by substitute OpenTPI rules.
+
+## Fidelity Boundary
+
+| Behavior | Status | Evidence |
+|---|---|---|
+| Integer money and initial cash 50,000 | confirmed/configured | `BankAccountInfo.InitialCash` |
+| Finance object state and direct income/withdrawal transitions | confirmed as isolated ports | Ghidra `005bfd50`, `005c0760`, `005c07b0` |
+| Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
+| Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
+| Advisor queue insertion/replacement core | confirmed and ported | Ghidra `00718820`, `00718e90` |
+| Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |
+| Advisor descriptor loading/dispatch | not active | descriptor construction, external timing/history producers, and scheduler still pending |
+| Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |
+| Full staff-pool RNG call sequence and hiring | not active | unique-name retry loop `006300f0` and runtime sprite counts still pending |
+| Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |
+| Full visitor eligibility and post-modifiers | not active | helper calls and `__ftol` expressions still being typed |
+| Accounting-period trigger/payroll | not active | `005c0b10` body is ported, original dispatch trigger and staff wage caller still pending |
+
+The fidelity rule is now binary: a behavior is either supported by executable/SAM evidence and covered by a parity test, or it is not connected to gameplay.
+
+## Build / Test
+
+```bash
+dotnet test source/OpenTP.Simulation.Tests/OpenTP.Simulation.Tests.csproj
+dotnet build OpenTP.csproj
+```
+
+## Next Gameplay Slice
+
+1. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.
+2. Reproduce construction/loading of advisor response descriptors at `DAT_009de020` (stride `0x38`, count `DAT_009e7198`), then connect the already-ported filter to original timing/history state before scheduling and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.
+3. Locate the original dispatcher of `Finance_CloseAccountingPeriod` before enabling loan installments, payroll, or recurring costs.
+4. Recover the x87 loan-payment initialization formula and connect admission collection only after all external statistics side effects are typed.
+5. Rebuild the original staff pool lifecycle around the isolated arithmetic, including shared RNG ownership, sprite-count loading, unique-name retries, expiry, refresh, and hiring transitions.

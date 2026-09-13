@@ -171,7 +171,7 @@ Creates the Win32 application window and initializes Direct3D.
 One-shot. Runs once when phase 1 completes. Sets `DAT_00b8c028 = 1` (init done flag).
 
 - **Build date: `Jan 5 2001 10:18:14`** (confirmed via format string)
-- `GetTickCount()` → `Timer_Start` (base tick stored)
+- `GetTickCount()` → MSVC CRT `_srand` (`00870d2b`); this seeds the process-global `_rand` stream used by staff agency selection
 - Renderer init chain: `0x00651c00` – `0x006522a0` cluster (thunks, not directly decompilable)
 - `FUN_00448b60("data_init", 500)` → `SplashScreen_Update(obj, "data_init", 500)` — splash screen state machine init
 - Starting screen: `DAT_00b8b91c = 9` (normal) or `4` (dialog mode)

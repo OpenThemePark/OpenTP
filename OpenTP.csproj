@@ -23,6 +23,7 @@
     <ProjectReference Include="source/OpenTP.Files/OpenTP.Files.csproj">
       <ExcludeAssets>native</ExcludeAssets>
     </ProjectReference>
+    <ProjectReference Include="source/OpenTP.Simulation/OpenTP.Simulation.csproj" />
   </ItemGroup>
 
   <Target Name="CleanGodotMonoTemp" BeforeTargets="Clean">

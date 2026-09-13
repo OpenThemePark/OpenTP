@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenTP.FileTools", "OpenTP.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenTP.Files.Tests", "OpenTP.Files.Tests\OpenTP.Files.Tests.csproj", "{2E65D1D8-0A23-4EE8-968E-3700A1835488}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenTP.Simulation", "OpenTP.Simulation\OpenTP.Simulation.csproj", "{B73B8378-E2C2-48AD-B45E-D39BFB94E809}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenTP.Simulation.Tests", "OpenTP.Simulation.Tests\OpenTP.Simulation.Tests.csproj", "{065D4E5B-5B39-4812-9620-87A56C36BBDE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +34,13 @@ Global
 		{2E65D1D8-0A23-4EE8-968E-3700A1835488}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2E65D1D8-0A23-4EE8-968E-3700A1835488}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2E65D1D8-0A23-4EE8-968E-3700A1835488}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B73B8378-E2C2-48AD-B45E-D39BFB94E809}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B73B8378-E2C2-48AD-B45E-D39BFB94E809}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B73B8378-E2C2-48AD-B45E-D39BFB94E809}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B73B8378-E2C2-48AD-B45E-D39BFB94E809}.Release|Any CPU.Build.0 = Release|Any CPU
+		{065D4E5B-5B39-4812-9620-87A56C36BBDE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{065D4E5B-5B39-4812-9620-87A56C36BBDE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{065D4E5B-5B39-4812-9620-87A56C36BBDE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{065D4E5B-5B39-4812-9620-87A56C36BBDE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

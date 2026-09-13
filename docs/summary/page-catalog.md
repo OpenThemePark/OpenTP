@@ -4,7 +4,7 @@ summary: One-line index of maintained canonical docs.
 kind: summary
 status: active
 audience: both
-last_verified: 2026-04-26
+last_verified: 2026-09-12
 source_paths:
   - docs
 related:
@@ -30,6 +30,7 @@ related:
 | [concepts/reverse-engineering.md](../concepts/reverse-engineering.md) | concept | active | 2026-04-07 | How decompilation findings are used and where they remain uncertain. |
 | [decompile/subsystem-parkmap.md](../decompile/subsystem-parkmap.md) | reference | active | 2026-04-26 | ParkMap block (0x1EAB90 bytes): tile grid (A), path nodes (B), MapEffect array (C, 5-short/cell), effect template table; Section D = Ride Rating Summary Cache; terrain height system; 40+ named functions. |
 | [decompile/subsystem-peep.md](../decompile/subsystem-peep.md) | reference | active | 2026-04-24 | Peep struct (0xAC stride), PeepGroup AI (9-state machine), entity table, staff slot layout, and tick functions. |
+| [decompile/subsystem-economy-advisor.md](../decompile/subsystem-economy-advisor.md) | reference | active | 2026-09-12 | Bank/admission/loan fields, authored economy constants, advisor message layout, and confirmed eight-slot priority queue. |
 | [decompile/subsystem-research.md](../decompile/subsystem-research.md) | reference | active | 2026-04-27 | Research tick state machine, struct layout, progress/fatigue/salary model, 9 named sub-functions; Research Lab entity (type 0xe), project sub-struct, ride unlock table; UITEXT string loader (`UIText_GetString` `00500f60`), all 31 .str table slots, Research Lab UI screen with full UITEXT index map (0x11D–0x126). |
 | [decompile/subsystem-ride.md](../decompile/subsystem-ride.md) | reference | active | 2026-04-26 | Ride struct (linked list), seat array, effect nodes, stall entity (type 3) struct, and simulation/render tick functions. |
 | [decompile/subsystem-weather.md](../decompile/subsystem-weather.md) | reference | active | 2026-04-26 | Weather entity (type 0xf): intensity ramp, weather types, lightning/thunder system, wind SFX, and 8 named functions. |
@@ -50,6 +51,7 @@ related:
 | [formats/sprite-terrain-save.md](../formats/sprite-terrain-save.md) | format | partial | 2026-04-19 | TPC, FPC, ESP, TPWS, LND, BF4, base.map, and adjacent formats, including the current TPC/FPC interpretation and decode notes. |
 | [projects/docs-site.md](../projects/docs-site.md) | project | active | 2026-04-19 | Astro-based generated docs site and markdown/template validation pipeline. |
 | [projects/godot-runtime.md](../projects/godot-runtime.md) | project | active | 2026-04-14 | Primary runtime architecture, subsystem map, runtime module contracts, and installer/helper structure. |
+| [projects/simulation-core.md](../projects/simulation-core.md) | project | active | 2026-09-12 | Address-backed isolated gameplay ports, parity boundary, and rules for later Godot integration. |
 | [projects/open-tp-files.md](../projects/open-tp-files.md) | project | active | 2026-04-07 | Parser library structure and extension points. |
 | [projects/filetools.md](../projects/filetools.md) | project | active | 2026-04-14 | Active desktop inspection tool, preview architecture, and structured particle inspection support. |
 | [projects/runtime-roadmap.md](../projects/runtime-roadmap.md) | project | active | 2026-04-19 | Practical execution roadmap prioritizing mesh correctness, animation parity, and RSE behavior, including the former standalone RSE plan. |

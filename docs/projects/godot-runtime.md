@@ -13,6 +13,7 @@ source_paths:
 related:
   - ../concepts/rendering-order.md
   - ../concepts/level-loading.md
+  - simulation-core.md
 ---
 
 # Godot Runtime
@@ -29,6 +30,7 @@ related:
 - Expose stable runtime module contracts so post-load systems do not depend on the full loader type.
 - Route load-time category/WAD installation and post-load interactor binding through dedicated helper services.
 - Consume `OpenTP.Files` parsers without duplicating format logic.
+- Connect player actions to `OpenTP.Simulation` only after their original executable call chains have parity tests.
 
 ## Entry Points
 
@@ -41,12 +43,14 @@ related:
 ## Dependencies
 
 - `source/OpenTP.Files/OpenTP.Files.csproj`
+- `source/OpenTP.Simulation/OpenTP.Simulation.csproj`
 - original game data under `OGData/Data` or `OPENTPI_DATA`
 
 ## Build / Test
 
 ```bash
 dotnet build OpenTP.csproj
+dotnet test source/OpenTP.Simulation.Tests/OpenTP.Simulation.Tests.csproj
 ```
 
 ## UI SubViewport / MD2 Rendering Rules
@@ -86,4 +90,5 @@ The game's fixed UI camera shows only the state currently in frame. The runtime 
 - `LevelLoader` remains the orchestration hub for one-shot level assembly.
 - Install-time WAD/category logic and interactor binding are now explicit top-level helpers instead of private loader-only recursion.
 - Post-load runtime behavior now routes through explicit clock, animation, and terrain module contracts.
+- Exact gameplay cores are intentionally disconnected from Godot while their callers remain incomplete; the runtime does not substitute generic ledger, staff, payroll, or advisor rules.
 - This is the implementation path canonical docs should optimize around.

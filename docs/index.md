@@ -51,6 +51,7 @@ related:
 ## Projects
 
 - [Godot runtime](projects/godot-runtime.md)
+- [Simulation core](projects/simulation-core.md)
 - [OpenTP.Files](projects/open-tp-files.md)
 - [FileTools](projects/filetools.md)
 - [Runtime roadmap](projects/runtime-roadmap.md)

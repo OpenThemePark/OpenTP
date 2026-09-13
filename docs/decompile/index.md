@@ -102,7 +102,8 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `007d0e70` | `App_Init` (stores hInstance → `DAT_00c59e58`) | confirmed | [subsystem-startup.md](subsystem-startup.md) |
 | `00870fe3` | `GetModuleFileName_wrapper` | suspected | todo |
 | `007cbba0` | `App_SetWorkingDir` | suspected | todo |
-| `00870d2b` | `Timer_Start` | likely | [subsystem-startup.md](subsystem-startup.md) |
+| `00870d2b` | `_srand` (MSVC CRT state seed; called by `Game_PostInit` with `GetTickCount`) | confirmed | [subsystem-startup.md](subsystem-startup.md) |
+| `00870d38` | `_rand` (MSVC CRT recurrence `state*0x343fd+0x269ec3`, returns bits 16–30) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
 | `0086fece` | `Object_Delete` | likely | [entry-winmain.md](entry-winmain.md) |
 
 ---
@@ -348,6 +349,25 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 
 ---
 
+## Finance
+
+| Address | Name | Confidence | Doc |
+|---------|------|------------|-----|
+| `005bfd50` | finance object save/load (`mBalance`, `mBatchBalance`, `mWithdrawalsEnabled`, `mAdmissionFee`, red-entry turn, yearly profit, 8×0x20-byte loans) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c08e0` | `Finance_ReceiveMessage` (`0xc` closes accounting period, `0xd` resets yearly profit, `0x13` handles lifecycle/reset state) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c0740` | `Finance_GetBalance` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c0760` | `Finance_AddIncome` (32-bit balance/statistics/year-profit increment) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c07b0` | `Finance_Withdraw` (honors withdrawals flag; records first negative transition and expenditure) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c0b10` | `Finance_CloseAccountingPeriod` (flush batch balance; post each active loan installment; update principal/interest contribution) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c0e10` | `AdmissionFee_Collect` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c0fc0` | `Loan_Take` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c10f0` | `Loan_PayOff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c1230` | `Loan_GetRemainingPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c1270` | `Loan_FindSmallestPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005c1300` | `Loan_GetTotalRemainingPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+
+---
+
 ## ParkMap
 
 | Address | Name | Confidence | Doc |
@@ -433,9 +453,13 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
-| `00631f30` | `Staff_GenerateOpeningPool` (spawn opening staff pool for 6 types; per-type count from SAM BeginningNumberOf* globals; calls `Staff_InitSlot` for each free slot; types 0–5: Mechanic, Handyman, Gardener, Guard, Entertainer, Researcher) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
-| `006302c0` | `Staff_InitSlot` (init one staff slot for type 0–5; sprite variant via `Staff_PickSpriteVariant`; random salary tier from grade table `DAT_00a02424`; salary capped at `DAT_00a02260`; sets slot[0]=type, [4]=variant, [7]=salary, [2]=cost; default prints "Trying to generate a non-existent staff type!!!") | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `00631f30` | `Staff_GenerateOpeningPool` (spawn opening staff pool; types 0–5: Handyman, Mechanic, Entertainer, Guard, Researcher, Gardener) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006302c0` | `Staff_InitSlot` (agency selection, randomized experience, wage computation, sprite and timeout initialization; +0x08=wage, +0x1c=experience) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `0062cd30` | `Staff_ComputeMonthlyWage` (fixed-point experience/max-experience scaling against role MaxWage; round down to 20, minimum 10) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
 | `006902f0` | `Staff_PickSpriteVariant` (lookup sprite variant count from `DAT_009d7008[type*3]`; return `(random>>2) % count`) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006300f0` | `Staff_GenerateUniqueName` (ParkMap RNG name index; retry while name exists, at most 15 retries) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `00631a30` | `Staff_IsNameInUse` (checks active staff slots and staff entities) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `006493e0` | `ParkMap_NextRandom` (serialized ParkMap RNG; stores LCG+rotate state, returns its absolute signed value) | confirmed | [subsystem-peep.md](subsystem-peep.md) |
 | `00609f70` | `Peep_SetRandomDest` (find valid adjacent tile; for staff type byte 4/5/6/7/8/0x14 uses patrol-zone check; else random adjacent; writes dest to param+0x28/+0x2a; "Peep can't SetRandomDest anywhere") | confirmed | [subsystem-peep.md](subsystem-peep.md) |
 | `005d0f90` | `Staff_SetNavMode` (set staff navigation/animation mode; called by all per-type state setters) | likely | [subsystem-research.md](subsystem-research.md) |
 | `0060b3f0` | `Staff_SetMoving` (0=stop, 1=start movement for staff entity) | likely | [subsystem-research.md](subsystem-research.md) |
@@ -482,9 +506,21 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 |---------|------|------------|-----|
 | `0071b6b0` | `Advisor_LoadSAM` (loads `data/advisor/advisor.sam`; lazy init via `DAT_00c64dc7 & 1` singleton guard; vtable at `PTR_LAB_0093a590`) | confirmed | — |
 | `00719470` | `CAdvisor_ReceiveMessage` (dispatch: msg 5=wait, 8=action anim, 0xe=ride-unlock speech×8 game modes, 0x11=research-category advice×6, 0x13/0x17=other) | confirmed | — |
-| `0071a930` | `Advisor_BuildMessage` (build 0x16-byte message: entity ID, response ID, speech handle via `Advisor_LoadSAM` or explicit; sets queue slot fields) | confirmed | — |
-| `00718820` | `Advisor_QueueMessage` (8-slot priority queue at obj+0x1c stride 0x18; replaces lowest-priority slot when full; active flag at obj+0x10c) | confirmed | — |
-| `00465330` | `Advisor_InitialCall` (logs "Initial advisor call"; plays speech from `DAT_00a13ab4[param_2 * 0xb0]` response table) | confirmed | — |
+| `0071a930` | `Advisor_BuildMessage` (build 0x18-byte message: subject, two context values, response ID, resolved/explicit priority, active/filter/explicit flags) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00718820` | `Advisor_QueueMessage` (8 slots at obj+0x1c stride 0x18; strict higher-priority replacement; returns success without replacement on equal/lower priority) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00718b40` | `Advisor_PassesQueueFilter` (type-1, unsigned repeat-time, history, slap, duplicate-count, and descriptor +0x28/+0x2c gates) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071b770` | `Advisor_FindResponseDescriptor` (linear search of `DAT_009de020`, stride 0x38, count `DAT_009e7198`; response ID at descriptor+0x04) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071b7e0` | `Advisor_ResolvePriority` (validates response descriptor then calls its priority callback) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071b9c0` | `Advisor_GetResponseValue28` (returns descriptor +0x28; semantics still intentionally unassigned) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071ba40` | `Advisor_GetMaxQueuedCount` (returns descriptor byte at +0x20 after lookup) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bac0` | `Advisor_GetMessageGroupRepeatThreshold` (selects authored MinTimeSameMessage1/2/3/X by response-history +0x10) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bb90` | `Advisor_MessageGroupSayOnlyOnce` (reads group +0x10 for the response descriptor type) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bc20` | `Advisor_GetResponseValue2C` (returns descriptor +0x2c; missing response returns 5) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bca0` | `Advisor_GetResponseType` (returns descriptor field at +0x08; missing response follows the type-10 path) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bd20` | `Advisor_MessageGroupDiscardAfterSlaps` (tests non-zero group +0x14 against response-history +0x0c) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bdc0` | `Advisor_IsResponseModeAvailable` (matches descriptor +0x0c against current game/scenario mode) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071c030` | `Advisor_IsResponseType1` (tests whether resolved response type is 1; queue uses this before filtering to save the special message) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00465330` | `Advisor_InitialCall` (logs "Initial advisor call"; resolves the stride-0xb0 entity/WAD slot at `DAT_00a13ab4[param_2]` for playback) | confirmed | — |
 
 ---
 

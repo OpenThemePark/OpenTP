@@ -96,6 +96,54 @@ public static class SamLoader
 		return ParseMission( sf );
 	}
 
+	/// <summary>Loads the exact Staff_InitSlot inputs from Data/levels/Standard.sam.</summary>
+	public static OpenTP.Simulation.Staff.StaffCandidateTuning LoadStaffCandidateTuning()
+	{
+		var defaults = OpenTP.Simulation.Staff.StaffCandidateTuning.OriginalStandard;
+		var sf = ReadSettingsFile( "levels/Standard.sam" );
+		if ( sf == null )
+			return defaults;
+
+		var experience = new Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>
+		{
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfHandymen", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfMechanics", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfEntertainers", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfGuards", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfResearchers", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] ),
+		};
+		// Staff_InitSlot type 5 deliberately reads the handyman average-experience global.
+		experience[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] = experience[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman];
+
+		var maximumWage = new Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>
+		{
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] = IntDef( sf, "Handyman.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] = IntDef( sf, "Gardener.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] = IntDef( sf, "Mechanic.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] = IntDef( sf, "Entertainer.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] = IntDef( sf, "Guard.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] ),
+			[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] = IntDef( sf, "Researcher.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] ),
+		};
+
+		var agencies = new List<OpenTP.Simulation.Staff.StaffAgencyTier>();
+		for ( int i = 0; i < defaults.Agencies.Count; i++ )
+		{
+			var fallback = defaults.Agencies[i];
+			agencies.Add( new OpenTP.Simulation.Staff.StaffAgencyTier(
+				IntDef( sf, $"StaffAgencies[{i}].RequiredPromotionLevel", fallback.RequiredPromotionLevel ),
+				IntDef( sf, $"StaffAgencies[{i}].InitialWageModifier", fallback.InitialWageModifier ),
+				IntDef( sf, $"StaffAgencies[{i}].InitialExperienceModifier", fallback.InitialExperienceModifier ) ) );
+		}
+
+		return new OpenTP.Simulation.Staff.StaffCandidateTuning(
+			experience,
+			maximumWage,
+			IntDef( sf, "StaffPoolInfo.AvgWageDifference", defaults.ExperienceVariation ),
+			IntDef( sf, "AllStaffConstants.MaxExperience", defaults.MaximumExperience ),
+			IntDef( sf, "StaffPoolInfo.StaffTimeoutTime", defaults.StaffTimeoutTime ),
+			agencies );
+	}
+
 	// ─────────────────────────────────────────────────────────────────────────
 	// SAM → TpiObjectInfo
 	// ─────────────────────────────────────────────────────────────────────────

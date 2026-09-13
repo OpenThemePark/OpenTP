@@ -351,18 +351,23 @@ via the entity table at `DAT_00aa18b0`; the linked list head is `DAT_00aa116c`.
 
 | Factor | Weight global | Score component |
 |--------|--------------|-----------------|
-| Excitement match (`+0x2a8` vs stall excitement) | `DAT_00a01ac4` | 0–100, penalty if |diff| > 50 |
-| Distance (modified by MapEffect short[4]) | `DAT_00a01ad4` | 0–100 (100=at door) |
+| Excitement match (`+0x2a8` vs stall excitement) | `DAT_00a01acc` | 0–100, penalty if |diff| > 50 |
+| Distance (modified by MapEffect short[4]) | `DAT_00a01ac4` | 0–100 (100=at door) |
 | Queue closeness (`StallEntity_GetQueueCount` vs capacity×4) | `DAT_00a01ac8` | 0–100 (100=empty) |
-| Illness match (peep illness vs stall remedy flag) | `DAT_00a01ad8` | 0 or from table |
-| Toilet match (peep toilet need vs stall toilet flag) | `DAT_00a01adc` | 0 or from table |
-| Hunger match (peep hunger vs stall `HungerEffect`) | `DAT_00a01ad0` | lookup table score |
-| Thirst match (peep thirst vs stall `ThirstEffect`) | `DAT_00a01ad8` | lookup table score |
+| Illness match (peep illness vs stall remedy flag) | `DAT_00a01adc` | 0 or from table |
+| Toilet match (peep toilet need vs stall toilet flag) | `DAT_00a01ad8` | 0 or from table |
+| Hunger match (peep hunger vs stall `HungerEffect`) | `DAT_00a01ad4` | lookup table score |
+| Thirst match (peep thirst vs stall `ThirstEffect`) | `DAT_00a01ad0` | lookup table score |
 
 Weather multipliers (`WeatherSystem` entity `+0x70` weather type → `SAM_config` field):
 - Type 1 (sunny): `+0xfc`, type 2 (cloudy): `+0xf4`, type 3 (storm): `+0xf8`, type 4 (rain): `+0xf0`
 
 Scoring-mode multipliers from person `+0x2a4` (0/1/2) → `SAM_config + 0x110/114/118`.
+
+The need-effect table at `DAT_0093e5e8` is 11×11 bytes, indexed by
+`effect/10 * 11 + need/10`. The toilet/illness curve at `DAT_0093e664` is 21 bytes,
+indexed by `(need+4)/5`. Both byte arrays are copied verbatim into
+`OpenTP.Simulation.Visitors.PersonCosScore`.
 
 ---
 
@@ -428,40 +433,55 @@ The staff slot struct layout (byte offsets confirmed from `Staff_InitSlot`):
 
 | Byte offset | Type | Role |
 |-------------|------|------|
-| +0x00 | DWORD | **Staff type** (0=Mechanic, 1=Handyman, 2=Guard, 3=Entertainer, 4=Researcher, 5=Gardener) |
-| +0x08 | DWORD | **Hire cost** (salary × cost-table multiplier from `DAT_00a02420 + tier×0x24`) |
-| +0x0c | DWORD | **Salary tier index** (random pick; used as index into `DAT_00a02424` stride-0x24 tier table) |
+| +0x00 | DWORD | **Staff type** (0=Handyman, 1=Mechanic, 2=Entertainer, 3=Guard, 4=Researcher, 5=Gardener) |
+| +0x08 | DWORD | **Monthly wage** from `Staff_ComputeMonthlyWage`, then modified by agency `InitialWageModifier` |
+| +0x0c | DWORD | **Agency tier index** (random pick among agencies unlocked by promotion level) |
 | +0x10 | BYTE  | **Sprite variant** (from `Staff_PickSpriteVariant(sprite_id)`) |
 | +0x11 | BYTE  | **Init flag** (set to 1 by `Staff_InitSlot`) |
-| +0x18 | DWORD | **Morale/capacity field**: `rand() % (DAT_00a02224 >> 1) + DAT_00a02224` |
-| +0x1c | DWORD | **Salary** (base salary ± random variation ± tier modifier; capped at `DAT_00a02260`) |
+| +0x18 | DWORD | **Candidate timeout**: `ParkMap_NextRandom() % (StaffTimeoutTime >> 1) + StaffTimeoutTime` |
+| +0x1c | DWORD | **Experience**: average ± `AvgWageDifference/2`, agency modifier, capped at `MaxExperience` |
 
 ### Sprite IDs per staff type
 
 | Type | Name | Sprite ID |
 |------|------|-----------|
-| 0 | Mechanic | 9 |
-| 1 | Handyman | 10 |
-| 2 | Guard | 8 |
-| 3 | Entertainer | 11 |
+| 0 | Handyman | 9 |
+| 1 | Mechanic | 10 |
+| 2 | Entertainer | 8 |
+| 3 | Guard | 11 |
 | 4 | Researcher | 12 |
 | 5 | Gardener | 18 |
 
-### Salary globals
+### Candidate and wage globals
 
 | Global | Role |
 |--------|------|
-| `DAT_00a021a4` | Mechanic base salary (also used for Gardener) |
-| `DAT_00a021a8` | Handyman base salary |
-| `DAT_00a021ac` | Guard base salary |
-| `DAT_00a021b0` | Entertainer base salary |
-| `DAT_00a021b4` | Researcher base salary |
-| `DAT_00a0222c` | Salary variation half-range (random ±) |
-| `DAT_00a02260` | Max salary cap (all types) |
-| `DAT_00a02224` | Morale/capacity base value |
-| `DAT_00a02424` | Salary tier table (stride 0x24; `+0` = salary multiplier %) |
-| `DAT_00a02420` | Cost tier table (stride 0x24; `+0` = cost bonus multiplier %) |
-| `DAT_00a02308/233c/22f4/231c/2330/22e0` | Per-type cost-calculation tables (Mechanic/Handyman/Guard/Entertainer/Researcher/Gardener) |
+| `DAT_00a021a4` | Handyman average experience (also reused for Gardener) |
+| `DAT_00a021a8` | Mechanic average experience |
+| `DAT_00a021ac` | Entertainer average experience |
+| `DAT_00a021b0` | Guard average experience |
+| `DAT_00a021b4` | Researcher average experience |
+| `DAT_00a0222c` | `StaffPoolInfo.AvgWageDifference`; full random experience range |
+| `DAT_00a02260` | `AllStaffConstants.MaxExperience` |
+| `DAT_00a02224` | `StaffPoolInfo.StaffTimeoutTime` |
+| `DAT_00a02420 + tier×0x24` | agency `InitialWageModifier` |
+| `DAT_00a02424 + tier×0x24` | agency `InitialExperienceModifier` |
+| `DAT_00a02308/233c/22f4/231c/2330/22e0` | per-role `MaxWage`: Handyman/Mechanic/Entertainer/Guard/Researcher/Gardener |
+
+`Staff_ComputeMonthlyWage` (`0062cd30`) scales the role's `MaxWage` by
+`experience / MaxExperience` using 14-bit fixed-point integer arithmetic, rounds down
+to a multiple of 20, and enforces a minimum of 10.
+
+`Staff_InitSlot` does not use one RNG stream. Agency selection alone calls Microsoft
+CRT `_rand`. Sprite selection, experience, name selection, and timeout call
+`ParkMap_NextRandom` (`006493e0`), whose seed at `ParkMap+0x1eab3c` is serialized as
+`mRandomSeed`. The function stores the LCG result after a 13-bit rotate-right, then
+returns its absolute signed value without storing that absolute value back. Name
+generation (`Staff_GenerateUniqueName`, `006300f0`) consumes one ParkMap value and
+retries up to 15 times while the chosen name is already in use, so the timeout draw has a
+variable position in the stream. `OpenTP.Simulation` therefore ports the two RNG
+algorithms and the candidate arithmetic, but leaves the runtime staff pool disabled
+until this shared call sequence and the dynamically loaded sprite counts are ported.
 
 ---
 

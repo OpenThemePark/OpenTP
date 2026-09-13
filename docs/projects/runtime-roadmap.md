@@ -1,14 +1,15 @@
 ---
 title: Runtime Roadmap
-summary: Refreshed roadmap for OpenTP focused on consolidating mesh correctness, animation parity, and RSE-driven behavior before lower-priority feature expansion.
+summary: Runtime roadmap covering visual parity and the new reusable gameplay simulation foundation.
 kind: project
 status: active
 audience: both
-last_verified: 2026-04-19
+last_verified: 2026-09-12
 source_paths:
   - scripts/Runtime
   - source/OpenTP.Files
   - source/OpenTP.FileTools
+  - source/OpenTP.Simulation
   - source/OpenTP.Files/Formats/VM/RseFile.cs
   - source/OpenTP.Files/Formats/VM/RseProgram.cs
   - source/OpenTP.Files/Formats/VM/RseMachine.cs
@@ -50,6 +51,7 @@ This roadmap intentionally prioritizes:
 - `scripts/Runtime/VM`
 - `source/OpenTP.Files/Formats`
 - `source/OpenTP.FileTools`
+- `source/OpenTP.Simulation`
 
 ## Dependencies
 
@@ -65,12 +67,15 @@ This roadmap intentionally prioritizes:
 dotnet build OpenTP.csproj
 dotnet build source/OpenTP.FileTools/OpenTP.FileTools.csproj
 dotnet test source/OpenTP.Files.Tests/OpenTP.Files.Tests.csproj
+dotnet test source/OpenTP.Simulation.Tests/OpenTP.Simulation.Tests.csproj
 python3 tools/validate_docs.py
 ```
 
 ## Current State
 
 The project is no longer at the "can we load anything?" stage. The runtime can boot levels, load major asset families, render terrain and objects, bind a meaningful subset of animation data, execute shared RSE bytecode, and inspect many assets through FileTools.
+
+It also now has a first gameplay-domain layer: auditable economy transactions and exact isolated ports of confirmed advisor-queue, visitor-score, staff-candidate, and RNG arithmetic are independent from Godot and covered by focused tests. Unverified dispatch clocks and incomplete call chains remain disconnected.
 
 The main shift now should be from broad format coverage to correctness and parity. The biggest remaining risks are not "missing every system"; they are "systems exist but still need to behave like the original game."
 
@@ -86,14 +91,16 @@ The main shift now should be from broad format coverage to correctness and parit
 - Moved RSE decoding and execution into shared `OpenTP.Files` types, added real corpus tests, and wired FileTools and the Godot runtime to the same decode/runtime core.
 - Fixed TPC/FPC sprite decoding enough for real runtime/FileTools use and documented the current working interpretation of the sprite family.
 - Set up canonical docs plus an Astro docs site so implementation knowledge is easier to preserve.
+- Added `OpenTP.Simulation` for address-backed isolated ports. Removed or disconnected the generic ledger, guessed build/path/land debits, invented monthly accounting, advisor notifications, staff movement, and hiring behavior.
 
 ## Priority Order
 
 1. Finish mesh display correctness.
 2. Finish animation correctness and asset binding parity.
 3. Finish RSE/runtime behavior parity.
-4. Tighten terrain/sign/sprite polish once the main object path is trustworthy.
-5. Expand into lower-priority format families and broader gameplay systems.
+4. Connect visitor population, admission/ride transactions, pricing, and loans to `OpenTP.Simulation`.
+5. Tighten terrain/sign/sprite polish once the main object path is trustworthy.
+6. Expand into lower-priority format families.
 
 ## Phase 1: Mesh Display Correctness
 
