@@ -41,6 +41,9 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005ded90` | `Ride_ReceiveMessage` | ride/stall receiver; case `0x0c` computes and debits its monthly operating cost |
 | `005e9dc0` | `RideStatistics_Construct` | initializes 13 short histories and 6 monthly 144-entry histories |
 | `005eb090` | `UnsignedStatHistory144_TryGetRelative` | obtains the prior `+0x938` entry used by the ride/stall monthly debit |
+| `005aec00` | `ParkStatistics_ReceiveMessage` | routes message `0x0c` to the global statistics rollover |
+| `005af220` | `ParkStatistics_RollMonthly` | snapshots global accumulators and derived metrics in executable order |
+| `005bc4a0` | `IntegerStatHistory_SumRecent` | sums a bounded number of recent signed DWORD history entries through x87 |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -121,7 +124,7 @@ Static registration sites prove six monthly subscriber families in this executab
 
 | Registration site | Receiver family | Confirmed `0x0c` role |
 |---|---|---|
-| `005af757`–`005af761` | unresolved grid/system object | not yet typed |
+| `005af757`–`005af761` | global park-statistics object | snapshots accumulators and derived metrics |
 | `005bfc8f`–`005bfc99` | finance object | close batch balance and loan period |
 | `005db2fb`–`005db2fe` | each ride/stall object | operating-cost/statistics rollover |
 | `006264a3`–`006264b4` | each active staff object | wage debit and salary/morale effects |
@@ -164,9 +167,32 @@ the amount to the ParkMap statistic at `+0x20f28`.
 
 `RideStatistics_Construct` (`005e9dc0`) proves that these last six histories each
 contain 144 integer entries, start at current index `-1`, and use a one-byte wrap
-flag. Their lookup/append instructions are reproduced in `RideStatHistory144Core`,
+flag. Their lookup/append instructions are reproduced in `StatHistory144Core`,
 and the receiver branch in `RideMonthlyAccountingCore`. Both remain isolated from the
 live bus until the other monthly receiver families and entity lifecycle are ported.
+
+### Global park-statistics rollover
+
+`ParkStatistics_ReceiveMessage` (`005aec00`) handles message `0x0c` by calling
+`ParkStatistics_RollMonthly` (`005af220`–`005af634`). The rollover first appends the
+results of `00622490` and `Finance_GetBalance` to histories at `+0x1f5b8` and
+`+0x1f118`. It then appends and clears twelve current DWORD accumulators in this exact
+order: `+0x1f808`, `+0x1fa58`, `+0x1fca8`, `+0x1fef8`, `+0x20148`, `+0x20398`,
+`+0x205e8`, `+0x20838`, `+0x20a88`, `+0x20cd8`, `+0x20f28`, `+0x21868`.
+
+Next it appends the results of `005b0210(0)`, the direct counter `+0x22834`,
+`005b02e0(0)`, the float result of `005af940(0)`, and `005affb0(0)` to histories at
+`+0x21178`, `+0x213c8`, `+0x21618`, `+0x21ab8`, and `+0x1f368`. Only after those
+reads does it clear counters `+0x22824`, `+0x22828`, and `+0x22834`.
+
+Finally `IntegerStatHistory_SumRecent` (`005bc4a0`–`005bc523`) sums up to 50 recent
+signed entries from the 50-entry history at `+0x221a8`. If its returned count is
+positive, the caller performs `sum / count` on x87 and calls MSVC `__ftol`; otherwise
+it uses zero. That value and the result of `005b81f0` are appended at `+0x21d08` and
+`+0x21f58`. `ParkStatisticsMonthlyCore` ports the proven orchestration and history
+state. The still-unported producer bodies and precision-sensitive x87 division/
+conversion remain explicit environment calls, so no inferred metric is wired into
+gameplay.
 
 ### Monthly staff-strike cadence
 

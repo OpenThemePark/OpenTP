@@ -379,6 +379,9 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005ea020` | `RideStatistics_SaveLoad` | confirmed | [subsystem-ride.md](subsystem-ride.md) |
 | `005eb090` | `UnsignedStatHistory144_TryGetRelative` | confirmed | [subsystem-ride.md](subsystem-ride.md) |
 | `005eb320`/`005ba700` | unsigned/signed 144-entry history append helpers | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `005aec00` | `ParkStatistics_ReceiveMessage` (`0x0c` routes to global monthly rollover) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005af220` | `ParkStatistics_RollMonthly` (ordered snapshot/clear/derived-history sequence) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005bc4a0` | `IntegerStatHistory_SumRecent` (bounded recent signed-DWORD sum) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 
 ---
 

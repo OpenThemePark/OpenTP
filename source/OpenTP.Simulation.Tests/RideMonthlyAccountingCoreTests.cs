@@ -1,5 +1,6 @@
 using OpenTP.Simulation.Finance;
 using OpenTP.Simulation.Rides;
+using OpenTP.Simulation.Statistics;
 using Xunit;
 
 namespace OpenTP.Simulation.Tests;
@@ -86,24 +87,24 @@ public sealed class RideMonthlyAccountingCoreTests
 	[Fact]
 	public void HistoryConstructorLookupAndWrapMatchTheOriginal144EntryRing()
 	{
-		var history = new RideStatHistory144Core();
+		var history = new StatHistory144Core();
 
 		Assert.Equal( -1, history.CurrentEntry );
 		Assert.Equal( 0, history.WrappedAround );
 		Assert.False( history.TryGetRelative( 0, out _ ) );
 
-		for ( int value = 0; value <= RideStatHistory144Core.EntryCount; value++ )
+		for ( int value = 0; value <= StatHistory144Core.Capacity; value++ )
 			history.Append( value );
 
 		Assert.Equal( 0, history.CurrentEntry );
 		Assert.Equal( 1, history.WrappedAround );
 		Assert.True( history.TryGetRelative( 0, out int latest ) );
 		Assert.True( history.TryGetRelative( 1, out int previous ) );
-		Assert.Equal( RideStatHistory144Core.EntryCount, latest );
-		Assert.Equal( RideStatHistory144Core.EntryCount - 1, previous );
+		Assert.Equal( StatHistory144Core.Capacity, latest );
+		Assert.Equal( StatHistory144Core.Capacity - 1, previous );
 	}
 
-	private static void AssertHistoryLatestAndCleared( RideStatHistory144Core history, int expected )
+	private static void AssertHistoryLatestAndCleared( StatHistory144Core history, int expected )
 	{
 		Assert.True( history.TryGetRelative( 0, out int actual ) );
 		Assert.Equal( expected, actual );
