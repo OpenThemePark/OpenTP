@@ -507,19 +507,24 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `0071b6b0` | `Advisor_LoadSAM` (loads `data/advisor/advisor.sam`; lazy init via `DAT_00c64dc7 & 1` singleton guard; vtable at `PTR_LAB_0093a590`) | confirmed | — |
 | `00719470` | `CAdvisor_ReceiveMessage` (dispatch: msg 5=wait, 8=action anim, 0xe=ride-unlock speech×8 game modes, 0x11=research-category advice×6, 0x13/0x17=other) | confirmed | — |
 | `0071a930` | `Advisor_BuildMessage` (build 0x18-byte message: subject, two context values, response ID, resolved/explicit priority, active/filter/explicit flags) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00718190` | `Advisor_UpdateScheduler` (automatic selection, variant selection, presentation start, and response-history updates) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071a9f0` | `Advisor_StartDynamicResponse` (re-evaluates score and callback context before starting a non-explicit queue record) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071ad10` | `Advisor_StartExplicitPriorityResponse` (starts an explicit-priority queue record without dynamic score rejection) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `00718820` | `Advisor_QueueMessage` (8 slots at obj+0x1c stride 0x18; strict higher-priority replacement; returns success without replacement on equal/lower priority) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `00718b40` | `Advisor_PassesQueueFilter` (type-1, unsigned repeat-time, history, slap, duplicate-count, and descriptor +0x28/+0x2c gates) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071b770` | `Advisor_FindResponseDescriptor` (linear search of `DAT_009de020`, stride 0x38, count `DAT_009e7198`; response ID at descriptor+0x04) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071b7e0` | `Advisor_ResolvePriority` (validates response descriptor then calls its priority callback) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
-| `0071b9c0` | `Advisor_GetResponseValue28` (returns descriptor +0x28; semantics still intentionally unassigned) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071b940` | `Advisor_GetBaseCueId` (returns descriptor +0x24; missing response returns cue 0x3f6) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071b9c0` | `Advisor_GetVariantCount` (returns descriptor +0x28) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071ba40` | `Advisor_GetMaxQueuedCount` (returns descriptor byte at +0x20 after lookup) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071bac0` | `Advisor_GetMessageGroupRepeatThreshold` (selects authored MinTimeSameMessage1/2/3/X by response-history +0x10) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071bb90` | `Advisor_MessageGroupSayOnlyOnce` (reads group +0x10 for the response descriptor type) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
-| `0071bc20` | `Advisor_GetResponseValue2C` (returns descriptor +0x2c; missing response returns 5) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0071bc20` | `Advisor_GetVariantSelectionMode` (returns descriptor +0x2c; missing response returns 5) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071bca0` | `Advisor_GetResponseType` (returns descriptor field at +0x08; missing response follows the type-10 path) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071bd20` | `Advisor_MessageGroupDiscardAfterSlaps` (tests non-zero group +0x14 against response-history +0x0c) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071bdc0` | `Advisor_IsResponseModeAvailable` (matches descriptor +0x0c against current game/scenario mode) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0071c030` | `Advisor_IsResponseType1` (tests whether resolved response type is 1; queue uses this before filtering to save the special message) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00729530` | `Advisor_InitResponseDescriptors` (straight-line initializer for 665×0x38-byte records at `DAT_009de020`; final state-2 sentinel) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `00465330` | `Advisor_InitialCall` (logs "Initial advisor call"; resolves the stride-0xb0 entity/WAD slot at `DAT_00a13ab4[param_2]` for playback) | confirmed | — |
 
 ---

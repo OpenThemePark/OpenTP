@@ -33,6 +33,8 @@ related:
 - `source/OpenTP.Simulation/Finance/BankAccountCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueFilterCore.cs`
+- `source/OpenTP.Simulation/Advisor/AdvisorResponseDescriptorCatalog.cs`
+- `source/OpenTP.Simulation/Advisor/AdvisorResponseModeFilterCore.cs`
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
 
@@ -55,6 +57,8 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Microsoft CRT `rand()` and `ParkMap_NextRandom` (`006493e0`) recurrences as separate stateful generators.
 - Exact confirmed eight-slot insertion/replacement core from `Advisor_QueueMessage` (`00718820`) and `Advisor_FindReplacementSlot` (`00718e90`), including strict priority comparison and protected response types.
 - Exact branch/comparison order of `Advisor_PassesQueueFilter` (`00718b40`): type-1 gate, unsigned repeat threshold, history flags, slap limit, response quota, and descriptor `+0x28/+0x2c` guard.
+- Exact 665-record advisor response table reconstructed from static initializer `00729530`, including stable lookup order and a full-table SHA-256 parity test.
+- Exact game/scenario-mode branch and external-call order from `Advisor_IsResponseModeAvailable` (`0071bdc0`).
 - Stable reset behavior: a level reload clears scenario state without invalidating UI event subscriptions.
 
 ## Godot Integration
@@ -71,7 +75,9 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
 | Advisor queue insertion/replacement core | confirmed and ported | Ghidra `00718820`, `00718e90` |
 | Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |
-| Advisor descriptor loading/dispatch | not active | descriptor construction, external timing/history producers, and scheduler still pending |
+| Advisor descriptor static construction/lookup | confirmed and ported | Ghidra `00729530`, `0071b770`; 37,240-byte SHA-256 golden test |
+| Advisor mode availability | confirmed and ported as isolated core | Ghidra `0071bdc0`; external-call order tested |
+| Advisor scoring/dispatch | not active | 664 score callbacks, post-SAM `+0x34`, timing/history producers, scheduler state, and presentation still pending |
 | Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |
 | Full staff-pool RNG call sequence and hiring | not active | unique-name retry loop `006300f0` and runtime sprite counts still pending |
 | Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |
@@ -90,7 +96,7 @@ dotnet build OpenTP.csproj
 ## Next Gameplay Slice
 
 1. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.
-2. Reproduce construction/loading of advisor response descriptors at `DAT_009de020` (stride `0x38`, count `DAT_009e7198`), then connect the already-ported filter to original timing/history state before scheduling and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.
+2. Port advisor score callbacks from descriptor `+0x10`, map post-SAM resolver `0073d480`, then connect original timing/history state before scheduling and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.
 3. Locate the original dispatcher of `Finance_CloseAccountingPeriod` before enabling loan installments, payroll, or recurring costs.
 4. Recover the x87 loan-payment initialization formula and connect admission collection only after all external statistics side effects are typed.
 5. Rebuild the original staff pool lifecycle around the isolated arithmetic, including shared RNG ownership, sprite-count loading, unique-name retries, expiry, refresh, and hiring transitions.

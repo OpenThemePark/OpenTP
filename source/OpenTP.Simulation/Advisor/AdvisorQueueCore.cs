@@ -16,13 +16,13 @@ public sealed record AdvisorMessage(
 
 /// <summary>
 /// Confirmed fields of a 0x38-byte response descriptor in DAT_009de020.
-/// Value28/Value2C retain their offsets until their wider semantics are proven.
+/// Variant fields are consumed by Advisor_UpdateScheduler (00718190).
 /// </summary>
 public readonly record struct AdvisorResponseDescriptor(
 	int Type,
 	byte MaxQueuedCount = 0,
-	int Value28 = 0,
-	int Value2C = 0 );
+	int VariantCount = 0,
+	int VariantSelectionMode = 0 );
 
 /// <summary>
 /// Eight-slot insertion/replacement core from Advisor_QueueMessage (00718820)

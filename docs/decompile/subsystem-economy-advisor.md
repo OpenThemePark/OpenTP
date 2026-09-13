@@ -21,7 +21,7 @@ related:
 
 ## Verified Ghidra Pass
 
-The 2026-09-12 headless pass used `FindStringRefs.java`, `DumpDecompiledFunction.java`, and `RenameFunctions.java` against the repo-backed `OpenTP` project. The following names are now stored in the Ghidra database:
+The 2026-09-13 headless pass used the repo scripts against the repo-backed `OpenTP` project. The following names are now stored in the Ghidra database:
 
 | Address | Name | Evidence |
 |---|---|---|
@@ -37,7 +37,10 @@ The 2026-09-12 headless pass used `FindStringRefs.java`, `DumpDecompiledFunction
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
 | `00719470` | `CAdvisor_ReceiveMessage` | dispatches game messages into advisor responses |
-| `0071b9c0`/`0071bc20` | `Advisor_GetResponseValue28`/`Advisor_GetResponseValue2C` | expose the final filter's two descriptor fields without assigning unproved semantics |
+| `00718190` | `Advisor_UpdateScheduler` | selects automatic advice, chooses a cue variant, updates history, and starts presentation |
+| `0071a9f0`/`0071ad10` | response-start helpers | start dynamic-score or explicit-priority queue records |
+| `0071b940` | `Advisor_GetBaseCueId` | returns descriptor `+0x24` used as the base advisor music/speech cue |
+| `0071b9c0`/`0071bc20` | variant getters | return variant count `+0x28` and selection mode `+0x2c` |
 | `0071bac0` | `Advisor_GetMessageGroupRepeatThreshold` | selects one of the four timing values using history `+0x10` |
 | `0071bb90` | `Advisor_MessageGroupSayOnlyOnce` | reads the authored group field at group `+0x10` |
 | `0071bd20` | `Advisor_MessageGroupDiscardAfterSlaps` | tests the non-zero authored limit at group `+0x14` against history `+0x0c` |
@@ -108,6 +111,40 @@ closure also remains to be identified.
 
 `Advisor_BuildMessage` writes a fixed 0x18-byte record. Confirmed construction fields are a 16-bit entity/subject ID at `+0x00`, context values at `+0x04/+0x08`, response ID at `+0x0c`, resolved or explicit comparison priority at `+0x10`, active byte at `+0x14`, filter flag at `+0x15`, and explicit-priority flag at `+0x16`.
 
+### Response descriptor table
+
+`Advisor_InitResponseDescriptors` (`00729530`–`007392b0`) is a straight-line static
+initializer containing 9,977 `mov`, 668 `xor`, four register saves/restores, and one
+`ret`; it has no branch or call. `ExportAdvisorDescriptorTable.java` reconstructs its
+9,306 table writes and combines them with the four DWORDs preinitialized in the PE.
+The result is exactly 665 records × `0x38` bytes at `DAT_009de020`, with raw
+little-endian SHA-256
+`2f3e6f76ecf6537130f7789b2a66a620f67fc85ec0a62a0fc92e2e682504c594`.
+
+`Advisor_FindResponseDescriptor` (`0071b770`) exposes 664 records: 290 have state 0
+and participate in automatic selection, 374 have state 1 and are reached only through
+explicit game events, and the final state-2 record is the search sentinel. ID `0x285`
+is rejected before scanning.
+
+| Offset | Confirmed role |
+|---|---|
+| `+0x00` | initialization/selection state: 0 automatic, 1 explicit, 2 sentinel |
+| `+0x04` | response ID |
+| `+0x08` | message-group/type index |
+| `+0x0c` | game/scenario-mode gate used by `0071bdc0` |
+| `+0x10` | score callback address |
+| `+0x20` | maximum queued count byte; every record contains 1 or 255 |
+| `+0x24` | base advisor cue ID |
+| `+0x28` | cue variant count |
+| `+0x2c` | variant-selection mode; all 665 records contain 2 in this executable |
+| `+0x30` | unresolved role; usually invalid ID `0x285` |
+| `+0x34` | index resolved after SAM load by `0073d480` |
+
+The extracted words are compiled into `AdvisorResponseDescriptorCatalog`; its lookup
+preserves the sentinel and invalid-ID order. A parity test reconstructs all 37,240
+bytes and checks the SHA-256. Callback addresses are evidence only and are never
+invoked by managed code.
+
 `Advisor_QueueMessage` stores eight records at advisor object `+0x1c`, stride `0x18`:
 
 1. Fill the first inactive slot.
@@ -123,9 +160,9 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 2. When the external timing gate is active, select one of the four `MessageGroups[].MinTimeSameMessage*` values using response-history `+0x10`, then reject while the external unsigned timing value is strictly lower.
 3. When the incoming filter flag is zero and presentation is inactive, enforce `SayOnlyOnce` against history byte `+0x08`, then enforce a non-zero `DiscardAfterSlaps` against history `+0x0c`.
 4. Count active queue entries with the same response ID and reject when that count is greater than or equal to descriptor byte `+0x20`. A missing descriptor returns maximum zero and is therefore rejected.
-5. While presentation is inactive, reject when descriptor `+0x2c` is zero and history `+0x04` equals descriptor `+0x28 - 1`.
+5. While presentation is inactive, reject when variant-selection mode `+0x2c` is zero and history variant index `+0x04` equals variant count `+0x28 - 1`. This branch is unreachable with the extracted table because every descriptor has selection mode 2, but its executable control flow remains preserved.
 
-`AdvisorQueueCore` ports the confirmed insertion/replacement behavior, including the exact success result, type-8 protection, and special-message copy. `AdvisorQueueFilterCore` ports the exact filter branch/comparison order and the 0x14-byte response-history fields it reads. Descriptor loading plus the external timing, history, campaign-mode, and presentation-state producers remain mandatory inputs; automatic advice generation/display stays disabled until those producers and the scheduler are reproduced. OpenTPI does not synthesize replacement prose.
+`AdvisorQueueCore` ports the confirmed insertion/replacement behavior, including the exact success result, type-8 protection, and special-message copy. `AdvisorQueueFilterCore` ports the exact filter branch/comparison order and the 0x14-byte response-history fields it reads. `AdvisorResponseModeFilterCore` preserves the branch and external-call order of `0071bdc0`. External timing/history producers, 664 score callbacks, scheduler state, and presentation remain disconnected. OpenTPI does not synthesize replacement prose.
 
 ## Advisor SAM Thresholds Identified (Not Yet Dispatched)
 
@@ -148,6 +185,7 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 
 - Golden-test the recovered x87/`_CIpow` loan monthly-repayment formula and type every external statistics accumulator.
 - Identify the exact event producer and cadence that invokes `Finance_CloseAccountingPeriod` through finance event case `0xc`.
-- Reproduce construction/loading of the advisor response-descriptor table at `DAT_009de020` (stride `0x38`, count `DAT_009e7198`) into stable response IDs. Confirmed fields include response ID `+0x04`, type `+0x08`, mode gate `+0x0c`, priority callback `+0x10`, maximum queued count `+0x20`, and filter values `+0x28/+0x2c`.
+- Type and port the score callbacks referenced by descriptor `+0x10`; do not call their extracted x86 addresses from managed code.
+- Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.
 - Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.
 - Type the seven `Person_COS_Score` weight globals and finish its x87 price modifiers. Its two lookup tables are now exported and ported.

@@ -6,10 +6,10 @@ namespace OpenTP.Simulation.Advisor;
 /// Names intentionally retain offsets where the wider meaning is not confirmed.
 /// </summary>
 public readonly record struct AdvisorResponseHistory(
-	int Value04,
+	int VariantIndex04,
 	byte WasAlreadyPresented08,
 	int SlapCount0C,
-	int RepeatThresholdSelector10 );
+	int PresentationCount10 );
 
 /// <summary>
 /// One 0x18-byte MessageGroups record loaded from Advisor.sam. The four timing
@@ -67,7 +67,7 @@ public static class AdvisorQueueFilterCore
 		if ( input.TimingGateEnabled )
 		{
 			uint threshold = input.MessageGroup.ResolveRepeatThreshold(
-				input.History.RepeatThresholdSelector10 );
+				input.History.PresentationCount10 );
 			if ( input.CurrentTimingValue < threshold )
 				return false;
 		}
@@ -96,8 +96,8 @@ public static class AdvisorQueueFilterCore
 		if ( maximumQueuedCount <= queuedCount )
 			return false;
 
-		if ( !input.PresentationActive && descriptor is { Value2C: 0 } &&
-			input.History.Value04 == unchecked(descriptor.Value.Value28 - 1) )
+		if ( !input.PresentationActive && descriptor is { VariantSelectionMode: 0 } &&
+			input.History.VariantIndex04 == unchecked(descriptor.Value.VariantCount - 1) )
 			return false;
 
 		return true;

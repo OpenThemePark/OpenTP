@@ -2,6 +2,8 @@ using OpenTP.Simulation.Advisor;
 using OpenTP.Simulation.Finance;
 using OpenTP.Simulation.Staff;
 using OpenTP.Simulation.Visitors;
+using System.Buffers.Binary;
+using System.Security.Cryptography;
 using Xunit;
 
 namespace OpenTP.Simulation.Tests;
@@ -181,16 +183,96 @@ public sealed class ParkSimulationTests
 	public void AdvisorFilterMatches00718b40FinalDescriptorGuard()
 	{
 		var input = FilterInput(
-			new AdvisorResponseDescriptor( Type: 0, MaxQueuedCount: 2, Value28: 12, Value2C: 0 ),
+			new AdvisorResponseDescriptor( Type: 0, MaxQueuedCount: 2, VariantCount: 12, VariantSelectionMode: 0 ),
 			new AdvisorMessageGroup(),
-			new AdvisorResponseHistory( Value04: 11, 0, 0, 0 ) );
+			new AdvisorResponseHistory( VariantIndex04: 11, 0, 0, 0 ) );
 
 		Assert.False( AdvisorQueueFilterCore.Passes( input ) );
 		Assert.True( AdvisorQueueFilterCore.Passes( input with { PresentationActive = true } ) );
 		Assert.True( AdvisorQueueFilterCore.Passes( input with
 		{
-			Descriptor = new AdvisorResponseDescriptor( Type: 0, MaxQueuedCount: 2, Value28: 12, Value2C: 1 ),
+			Descriptor = new AdvisorResponseDescriptor( Type: 0, MaxQueuedCount: 2, VariantCount: 12, VariantSelectionMode: 1 ),
 		} ) );
+	}
+
+	[Fact]
+	public void AdvisorDescriptorCatalogMatches00729530And0071b770()
+	{
+		var first = AdvisorResponseDescriptorCatalog.GetByIndex( 0 );
+		Assert.Equal( 1u, first.InitializationState );
+		Assert.Equal( 0, first.ResponseId );
+		Assert.Equal( 0x00401fffu, first.ScoreFunctionAddress );
+		Assert.Equal( 1, first.MaxQueuedCount );
+		Assert.Equal( AdvisorResponseDescriptorCatalog.InvalidResponseId, first.Value30 );
+
+		var protectedResponse = AdvisorResponseDescriptorCatalog.GetByIndex( 16 );
+		Assert.Equal( 0x20f, protectedResponse.ResponseId );
+		Assert.Equal( 8, protectedResponse.Type );
+		Assert.Equal( 0xff, protectedResponse.MaxQueuedCount );
+		Assert.Equal( protectedResponse, AdvisorResponseDescriptorCatalog.Find( 0x20f ) );
+		Assert.Equal( protectedResponse.QueueDescriptor,
+			AdvisorResponseDescriptorCatalog.FindQueueDescriptor( 0x20f ) );
+
+		var sentinel = AdvisorResponseDescriptorCatalog.GetByIndex(
+			AdvisorResponseDescriptorCatalog.Count - 1 );
+		Assert.Equal( 2u, sentinel.InitializationState );
+		Assert.Null( AdvisorResponseDescriptorCatalog.Find(
+			AdvisorResponseDescriptorCatalog.InvalidResponseId ) );
+		Assert.Null( AdvisorResponseDescriptorCatalog.Find( int.MaxValue ) );
+	}
+
+	[Fact]
+	public void AdvisorDescriptorCatalogMatchesExtractedBinaryHash()
+	{
+		var bytes = new byte[
+			AdvisorResponseDescriptorCatalog.Count * AdvisorResponseDescriptorCatalog.Stride];
+		for ( int index = 0; index < AdvisorResponseDescriptorCatalog.Count; index++ )
+		{
+			var entry = AdvisorResponseDescriptorCatalog.GetByIndex( index );
+			uint[] words =
+			{
+				entry.InitializationState, unchecked((uint)entry.ResponseId), unchecked((uint)entry.Type),
+				unchecked((uint)entry.Mode), entry.ScoreFunctionAddress, entry.Value14, entry.Value18,
+				entry.Value1C, entry.MaxQueuedCount, entry.BaseCueId, unchecked((uint)entry.VariantCount),
+				unchecked((uint)entry.VariantSelectionMode), unchecked((uint)entry.Value30),
+				unchecked((uint)entry.InitialResolvedIndex34),
+			};
+			for ( int word = 0; word < words.Length; word++ )
+				BinaryPrimitives.WriteUInt32LittleEndian(
+					bytes.AsSpan(index * AdvisorResponseDescriptorCatalog.Stride + word * 4, 4),
+					words[word] );
+		}
+
+		Assert.Equal(
+			AdvisorResponseDescriptorCatalog.SourceTableSha256,
+			Convert.ToHexString(SHA256.HashData( bytes )).ToLowerInvariant() );
+	}
+
+	[Fact]
+	public void AdvisorModeFilterMatches0071bdc0CallOrder()
+	{
+		var specialMode = new CapturedAdvisorModeEnvironment { CurrentGameMode = 3 };
+		Assert.True( AdvisorResponseModeFilterCore.IsAvailable( 3, specialMode ) );
+		Assert.Empty( specialMode.Calls );
+
+		var scenario = new CapturedAdvisorModeEnvironment
+		{
+			Query005d0770Result = true,
+			Query005d0790Result = false,
+			Query005d07c0Result = false,
+			Query005d07f0Result = true,
+		};
+		Assert.True( AdvisorResponseModeFilterCore.IsAvailable( 6, scenario ) );
+		Assert.Equal(
+			new[] { "005beea0", "005beee0", "0064ed60", "005d0770", "0064ed60",
+				"005d0790", "0064ed60", "005d07c0", "0064ed60", "005d07f0" },
+			scenario.Calls );
+
+		var normal = new CapturedAdvisorModeEnvironment { CurrentGameMode = 0 };
+		Assert.True( AdvisorResponseModeFilterCore.IsAvailable( 0, normal ) );
+		Assert.Equal(
+			new[] { "005beea0", "005beee0", "0064ed60", "005d0770" },
+			normal.Calls );
 	}
 
 	[Fact]
@@ -301,5 +383,31 @@ public sealed class ParkSimulationTests
 		public void AddExpenditure( int amount ) => Expenditure = unchecked(Expenditure + amount);
 		public void AddAdmissionTakings( int amount ) => AdmissionTakings = unchecked(AdmissionTakings + amount);
 		public void RecordAdmissionPayment( int amount ) => AdmissionPayments = unchecked(AdmissionPayments + amount);
+	}
+
+	private sealed class CapturedAdvisorModeEnvironment : IAdvisorResponseModeEnvironment
+	{
+		public int CurrentGameMode { get; init; }
+		public bool Query005beea0Result { get; init; }
+		public bool Query005beee0Result { get; init; }
+		public bool Query005d0770Result { get; init; }
+		public bool Query005d0790Result { get; init; }
+		public bool Query005d07c0Result { get; init; }
+		public bool Query005d07f0Result { get; init; }
+		public List<string> Calls { get; } = new();
+
+		public bool Query005beea0() => Record( "005beea0", Query005beea0Result );
+		public bool Query005beee0() => Record( "005beee0", Query005beee0Result );
+		public void Prepare0064ed60() => Calls.Add( "0064ed60" );
+		public bool Query005d0770() => Record( "005d0770", Query005d0770Result );
+		public bool Query005d0790() => Record( "005d0790", Query005d0790Result );
+		public bool Query005d07c0() => Record( "005d07c0", Query005d07c0Result );
+		public bool Query005d07f0() => Record( "005d07f0", Query005d07f0Result );
+
+		private bool Record( string call, bool result )
+		{
+			Calls.Add( call );
+			return result;
+		}
 	}
 }
