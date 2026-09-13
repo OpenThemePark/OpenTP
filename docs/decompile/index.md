@@ -387,13 +387,15 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | Address | Name | Confidence | Doc |
 |---------|------|------------|-----|
 | `00428440` | `ParkMap_Create` (alloc 0x1EAB90, init, PostInit → DAT_00aa1484) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `00632270` | `SecurityGuard_Init` (**Security Guard** system, block 0: 7 event queues ch 0xc/0xe/0x2a/0x2b/0x21/0x23/0x24; dispatches guards to prankster peeps; incident counters at +0x104; 7 guard dispatch slots at +0x15c) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `006323c0` | `SecurityGuard_EventDispatch` (0xc=UpdateLevel; 0xe=find guard+sic on pranker ("Siccing a guard on this pranker"); 0x21=AssignToZone if staff type 4/5/6/7/8/0x14; 0x23/0x24=Recall; 0x2a=AssignToZone; 0x2b=increment incident counter +0x104+idx×4) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00632270` | `StaffEventManager_Construct` (staff strikes and guard/security events; subscribes 0xc/0xe/0x2a/0x2b/0x21/0x23/0x24) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `006323c0` | `StaffEventManager_ReceiveMessage` (0xc=monthly strike cadence; 0xe=find guard+sic on pranker; 0x21/0x2a=AssignToZone; 0x23/0x24=Recall; 0x2b=incident counter) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `006343c0` | `SecurityGuard_FindAvailable` (walk 7 guard slots; return first available guard entity) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005d3960` | `SecurityGuard_DispatchToPerp` (set guard destination to prankster peep coords) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00634730` | `SecurityGuard_AssignToZone` (assign guard patrol zone for entity slot) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00634d20` | `SecurityGuard_Recall` (recall guard to idle; clear assignment) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `00632c20` | `SecurityGuard_UpdateLevel` (update guard security level; called on event 0xc) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00632c20` | `StaffStrike_ProcessMonthly` (six-category populated/turn guards, then consider/advance or end strike) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `006330b0` | `StaffStrike_ConsiderAdvance` (time/morale-dependent strike state machine and notifications) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `006342b0` | `StaffStrike_End` (clear active flag; optionally broadcast subtype-5 message) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005da920` | `SAMBlock1b_Init` (SecurityGuard sub-block: registers event queue ch.7; zeros +0x14; object 0x18 bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00717650` | `MusicSystem_Init` (block 2: 8-track music slots stride 0x18; zeros +0xe0/0xe8/0x100) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00635180` | `RideTypeTable_Init` (block 3: 900-byte ride-type objects at DAT_00a09728; indices 0x18/0x19/0x1b) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
@@ -431,7 +433,7 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005c1730` | `TileArray_SetupAccessors` (DAT_00a9b854/58/64) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005c1770` | `PathNodeArray_SetupAccessors` (DAT_00a9b85c/60/68) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `0061ace0` | `MapEffect_EntryInit` (zero 10B / 5 shorts; Section C "mpEffect") | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `00648360` | `ParkMap_LoadSAM` (opens Standard.sam; 13 blocks in order: SecurityGuard, SAMBlock1b, MusicSystem, RideTypeTable, PlacedEntities, Research, SAMBlock6b, RidePhysics, AdmissionFee, EventSystem, Challenges, ShowcaseAnim, ParkEntry; then SAMPostBlock + SharesGame; writes status ushorts to footer +0x1eab4c–+0x1eab74) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00648360` | `ParkMap_LoadSAM` (opens Standard.sam; 13 blocks in order: StaffEventManager, SAMBlock1b, MusicSystem, RideTypeTable, PlacedEntities, Research, SAMBlock6b, RidePhysics, AdmissionFee, EventSystem, Challenges, ShowcaseAnim, ParkEntry; then SAMPostBlock + SharesGame; writes status ushorts to footer +0x1eab4c–+0x1eab74) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00607e90` | `GameTime_Init` (8-DWORD sub-obj, Jan 1 2000 default, balance=15000) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00630830` | `ParkMap_VtableInit` (multi-inheritance vtable + zero sentinel at +0x418) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `004284e0` | `ParkMap_LoadSave` (save-game load path in ParkMap_Create) | suspected | [subsystem-parkmap.md](subsystem-parkmap.md) |

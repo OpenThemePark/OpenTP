@@ -480,6 +480,14 @@ message `0x0c`. The common receiver `Staff_ReceiveBaseMessage` (`006265c0`) debi
 statistics `+0x1fa58`, then calls `Staff_ApplyMonthlySalaryEffects` (`0062cda0`).
 The six specialized staff receivers all fall through to this common receiver.
 
+The separate staff-event manager handles monthly strike cadence. Its six records use
+the order Mechanic, Handyman, Guard, Entertainer, Researcher, Gardener, which maps back
+to candidate/staff type IDs `1, 0, 3, 2, 4, 5`. `StaffStrike_ProcessMonthly`
+(`00632c20`) skips empty categories and duplicate ParkMap turns, stores the current
+turn, then either enters the full strike transition function `006330b0` or ends an
+active strike. This outer loop is ported in `StaffStrikeMonthlyCore`; the transition
+function remains disconnected pending its complete time/morale/RNG reconstruction.
+
 `Staff_InitSlot` does not use one RNG stream. Agency selection alone calls Microsoft
 CRT `_rand`. Sprite selection, experience, name selection, and timeout call
 `ParkMap_NextRandom` (`006493e0`), whose seed at `ParkMap+0x1eab3c` is serialized as

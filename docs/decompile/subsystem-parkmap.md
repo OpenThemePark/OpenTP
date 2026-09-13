@@ -259,7 +259,7 @@ ushort to the footer for each.
 
 | `local_4` | Footer | Block | Handler | Role |
 |-----------|--------|-------|---------|------|
-| 0 | `+0x1EAB4C` | `0x1AC` | `SAMBlock1_Init` (`00632270`) | ch 9: 7 event queues (0xc/0xe/0x2a/0x2b/0x21/0x23/0x24); zeros +0x15c–0x1a8 |
+| 0 | `+0x1EAB4C` | `0x1AC` | `StaffEventManager_Construct` (`00632270`) | ch 9: staff strikes plus guard/security events; 7 subscriptions (0xc/0xe/0x2a/0x2b/0x21/0x23/0x24); six strike records at +0x15c |
 | 1 | `+0x1EAB4E` | `0x18` | `SAMBlock1b_Init` (`005da920`) | ch 10: single event queue ch.7; sets +0x14=0 |
 | 2 | `+0x1EAB50` | `0x118` | `MusicSystem_Init` (`00717650`) | ch 0xb: 8 track slots (stride 0x18); zeros +0xe0/0xe8/0x100 |
 | 3 | `+0x1EAB52` | `0x830` | `RideTypeTable_Init` (`00635180`) | ch 0xc: 900-byte ride-type objects at `DAT_00a09728` (indices 0x18/0x19/0x1b) |
@@ -426,7 +426,7 @@ Init: `MapEffect_EntryInit` (`0061ace0`) zeroes all 10 bytes.
 | `+0x00` | short | confirmed | **HappinessEffectOnCell** — per-frame happiness bonus; accumulated into peep float at `+0x1bc` (clamped 0–100). SAM field name `"HappinessEffectOnCell"` confirmed at `0x0099a6fc` in the entertainer (`PerTypeStaffConsts`) SAM class. |
 | `+0x02` | short | confirmed | **IllnessEffectOnCell** — accumulated into peep `+0x1d4` (illness/nausea, clamped 0–100); confirmed from `Person_CellEffectTick` (`00619b50`) assembly: MapEffect short[1] is the illness delta, accumulated with natural per-frame illness buildup |
 | `+0x04` | short | confirmed | **HungerEffectOnCell** — accumulated into peep `+0x1cc` (hunger, clamped 0–100); confirmed from `Person_CellEffectTick` assembly: MapEffect short[2] is the hunger delta; COS assembly `FLD [EBX+0x1cc]` = HungerEffect lookup (SAM `+0x204`); natural per-16-frame hunger buildup also applies to `+0x1cc` |
-| `+0x06` | short | confirmed | **SecurityLevel** — read by crime/security system; checked when peep commits misbehaviour (`FUN_006323c0`, `FUN_005b8d10`, `FUN_007c9b80`). Higher = more security in the cell. |
+| `+0x06` | short | confirmed | **SecurityLevel** — read by crime/security systems; event `0xe` in `StaffEventManager_ReceiveMessage` (`006323c0`) requires it to be at least 1 before dispatching a guard. Higher = more security in the cell. |
 | `+0x08` | short | confirmed | **NearbyAttractionBonus** — subtracts from effective ride distance in peep ride-selection scoring (COS); controlled by SAM field `"fireworks"` / nearby-attraction flag (`FUN_006101e0`). Debug string: `"\t- dist (inc. nearby fireworks): %d\n"` at `0x009d113c`. |
 
 **Name evidence:** `MapEffect_SaveLoad` (`0061ad30`) uses the string `"mpEffect_i"` when logging
@@ -476,8 +476,7 @@ peep[+0x1c8] += rate_B;   // thirst (natural)
 ```
 
 Peep `+0x1bc` = happiness confirmed via `FUN_006118d0` (object-use result handler: prints
-`"Person %d: Happiness changed by %d since using object %d"`) and security penalty path in
-`FUN_006323c0`.
+`"Person %d: Happiness changed by %d since using object %d"`).
 
 ### Effect spread system
 
@@ -542,7 +541,7 @@ by the spread system — it must be set by a separate placement path.
 
 | Address | Role |
 |---------|------|
-| `FUN_006323c0` | Crime: reads short[3] (security level); adjusts happiness penalty |
+| `StaffEventManager_ReceiveMessage` (`006323c0`) | Event `0xe`: require short[3] >= 1 before finding and dispatching a guard to the prankster |
 | `FUN_005b8d10` | Security: reads short[3] (security level); misbehaviour check |
 | `FUN_007c9b80` | Security: reads short[3] (security level); updates patrol path |
 | `Person_COS_Score` | Ride selection: reads short[4] (nearby-attraction bonus); subtracts from distance |

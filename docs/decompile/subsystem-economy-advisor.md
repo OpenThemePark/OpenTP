@@ -125,7 +125,7 @@ Static registration sites prove six monthly subscriber families in this executab
 | `005bfc8f`–`005bfc99` | finance object | close batch balance and loan period |
 | `005db2fb`–`005db2fe` | each ride/stall object | operating-cost/statistics rollover |
 | `006264a3`–`006264b4` | each active staff object | wage debit and salary/morale effects |
-| `006322c8`–`006322d4` | security-guard system | update security level |
+| `006322c8`–`006322d4` | staff-event manager | process six staff strike categories |
 | `00641447`–`0064145c` | ride-physics system | receiver body still pending |
 
 ### Per-employee payroll
@@ -167,6 +167,21 @@ contain 144 integer entries, start at current index `-1`, and use a one-byte wra
 flag. Their lookup/append instructions are reproduced in `RideStatHistory144Core`,
 and the receiver branch in `RideMonthlyAccountingCore`. Both remain isolated from the
 live bus until the other monthly receiver families and entity lifecycle are ported.
+
+### Monthly staff-strike cadence
+
+The previously named security-level update at `00632c20` is instead
+`StaffStrike_ProcessMonthly`, called by `StaffEventManager_ReceiveMessage` for `0x0c`.
+It visits six categories in the fixed order Mechanic, Handyman, Guard, Entertainer,
+Researcher, Gardener. Their signed 16-bit population counts come from ParkMap offsets
+`+0x1eab7c`, `+0x1eab80`, `+0x1eab82`, `+0x1eab86`, `+0x1eab84`, and `+0x1eab7e`.
+
+For each non-zero population it compares the category record's `+0x08` turn against
+ParkMap turn `+0x1eab40`. A new turn is stored before either calling the full strike
+state machine `StaffStrike_ConsiderAdvance` (`006330b0`) when record `+0x04` is zero,
+or clearing `+0x04` and broadcasting the subtype-5 strike-ended message through
+`StaffStrike_End` (`006342b0`). `StaffStrikeMonthlyCore` ports this ordering and the
+proven end branch; the time/morale/RNG-dependent `006330b0` body remains external.
 
 ## Authored Economy Constants
 
@@ -287,7 +302,7 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 - Golden-test the recovered x87/`_CIpow` loan monthly-repayment formula and type every external statistics accumulator.
 - Reproduce the valid and failed FILETIME conversion paths preceding `00608490`, then connect the proven calendar-event core to the shared simulation state.
 - Type the post-close bankruptcy/time-notification tail in `Finance_CloseAccountingPeriod`.
-- Port `Staff_ApplyMonthlySalaryEffects` and the remaining monthly receiver families before connecting the monthly bus.
+- Port `Staff_ApplyMonthlySalaryEffects`, `StaffStrike_ConsiderAdvance`, and the remaining monthly receiver families before connecting the monthly bus.
 - Type and port the score callbacks referenced by descriptor `+0x10`; do not call their extracted x86 addresses from managed code.
 - Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.
 - Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.

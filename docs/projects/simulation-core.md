@@ -39,6 +39,7 @@ related:
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
 - `source/OpenTP.Simulation/Staff/StaffMonthlyPayrollCore.cs`
+- `source/OpenTP.Simulation/Staff/StaffStrikeMonthlyCore.cs`
 - `source/OpenTP.Simulation/Rides/RideMonthlyAccountingCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
@@ -74,6 +75,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact zero-extension, 64-bit multiply, signed divide-by-four, FILETIME multiply/add operation order from `006083f1`–`00608433`; the default 15,000 scale yields 3,750 funny seconds per ParkMap turn.
 - Exact per-employee monthly payroll call/state order from `Staff_ReceiveBaseMessage` (`006265d8`–`00626615`), including wage at active-staff `+0x214`, wrapping ParkMap wage statistics, and continued post-withdraw effects when withdrawals are disabled.
 - Exact ride/stall monthly accounting order from `Ride_ReceiveMessage` (`005defff`–`005df19c`), including operational-state running-cost suppression, prior-history lookup, six 144-entry rollovers, finance debit, and wrapping ParkMap statistics.
+- Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
 ## Godot Integration
 
@@ -93,6 +95,7 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
 | Per-employee payroll orchestration | confirmed and ported as isolated core | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |
+| Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |
 | Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
 | Advisor queue insertion/replacement core | confirmed and ported | Ghidra `00718820`, `00718e90` |
 | Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |
