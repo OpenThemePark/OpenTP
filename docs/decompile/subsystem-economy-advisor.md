@@ -145,6 +145,16 @@ preserves the sentinel and invalid-ID order. A parity test reconstructs all 37,2
 bytes and checks the SHA-256. Callback addresses are evidence only and are never
 invoked by managed code.
 
+`Advisor_UpdateScheduler` selects a cue variant only when message `+0x08` is negative;
+a non-negative explicit variant bypasses normalization. Modes 0–3 respectively use a
+conditional increment with response-ID fallback, a saturating increment, an increment
+then range normalization, or `ParkMap_NextRandom() % variant_count`. Values outside
+`[0, variant_count)` become zero. The response-start helpers then use
+`base_cue_id + variant` only when `variant < variant_count`; after a successful start,
+history `+0x04` receives the variant, byte `+0x08` becomes 1, and counter `+0x10` is
+incremented. `AdvisorCueVariantCore` preserves this exact signed/unsigned control flow,
+including the unusual response-ID fallback in mode 0.
+
 `Advisor_QueueMessage` stores eight records at advisor object `+0x1c`, stride `0x18`:
 
 1. Fill the first inactive slot.

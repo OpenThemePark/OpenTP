@@ -33,6 +33,7 @@ related:
 - `source/OpenTP.Simulation/Finance/BankAccountCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueFilterCore.cs`
+- `source/OpenTP.Simulation/Advisor/AdvisorCueVariantCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorResponseDescriptorCatalog.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorResponseModeFilterCore.cs`
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
@@ -59,6 +60,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact branch/comparison order of `Advisor_PassesQueueFilter` (`00718b40`): type-1 gate, unsigned repeat threshold, history flags, slap limit, response quota, and descriptor `+0x28/+0x2c` guard.
 - Exact 665-record advisor response table reconstructed from static initializer `00729530`, including stable lookup order and a full-table SHA-256 parity test.
 - Exact game/scenario-mode branch and external-call order from `Advisor_IsResponseModeAvailable` (`0071bdc0`).
+- Exact cue-variant selection, cue-ID arithmetic, and response-history writes from `Advisor_UpdateScheduler` (`007183b1`–`00718559`).
 - Stable reset behavior: a level reload clears scenario state without invalidating UI event subscriptions.
 
 ## Godot Integration
@@ -77,6 +79,7 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |
 | Advisor descriptor static construction/lookup | confirmed and ported | Ghidra `00729530`, `0071b770`; 37,240-byte SHA-256 golden test |
 | Advisor mode availability | confirmed and ported as isolated core | Ghidra `0071bdc0`; external-call order tested |
+| Advisor cue variant/history arithmetic | confirmed and ported as isolated core | assembly `007183b1`–`00718559`, helpers `0071a9f0`/`0071ad10` |
 | Advisor scoring/dispatch | not active | 664 score callbacks, post-SAM `+0x34`, timing/history producers, scheduler state, and presentation still pending |
 | Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |
 | Full staff-pool RNG call sequence and hiring | not active | unique-name retry loop `006300f0` and runtime sprite counts still pending |

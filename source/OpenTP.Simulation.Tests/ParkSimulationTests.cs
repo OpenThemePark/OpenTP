@@ -276,6 +276,57 @@ public sealed class ParkSimulationTests
 	}
 
 	[Fact]
+	public void AdvisorCueVariantSelectionMatches007183b1Through007184df()
+	{
+		int randomCalls = 0;
+		uint NextRandom()
+		{
+			randomCalls++;
+			return 17;
+		}
+
+		Assert.Equal( 99, AdvisorCueVariantCore.SelectVariant(
+			requestedVariant: 99, responseId: 100, variantCount: 3,
+			selectionMode: 2, historyVariantIndex: 2, NextRandom ) );
+		Assert.Equal( 0, randomCalls );
+
+		Assert.Equal( 2, AdvisorCueVariantCore.SelectVariant(
+			requestedVariant: -1, responseId: 2, variantCount: 5,
+			selectionMode: 0, historyVariantIndex: 4, NextRandom ) );
+		Assert.Equal( 0, AdvisorCueVariantCore.SelectVariant(
+			requestedVariant: -1, responseId: 100, variantCount: 5,
+			selectionMode: 0, historyVariantIndex: 4, NextRandom ) );
+		Assert.Equal( 0, AdvisorCueVariantCore.SelectVariant(
+			requestedVariant: -1, responseId: 100, variantCount: 5,
+			selectionMode: 2, historyVariantIndex: 4, NextRandom ) );
+		Assert.Equal( 2, AdvisorCueVariantCore.SelectVariant(
+			requestedVariant: -1, responseId: 100, variantCount: 5,
+			selectionMode: 3, historyVariantIndex: 4, NextRandom ) );
+		Assert.Equal( 1, randomCalls );
+	}
+
+	[Fact]
+	public void AdvisorCueAndHistoryUpdatesMatchPresentationPath()
+	{
+		Assert.Equal( 503, AdvisorCueVariantCore.ResolveCueId(
+			baseCueId: 500, variantCount: 4, selectedVariant: 3 ) );
+		Assert.Equal( 500, AdvisorCueVariantCore.ResolveCueId(
+			baseCueId: 500, variantCount: 4, selectedVariant: 4 ) );
+
+		var history = new AdvisorResponseHistory(
+			VariantIndex04: 1,
+			WasAlreadyPresented08: 0,
+			SlapCount0C: 7,
+			PresentationCount10: int.MaxValue );
+		var updated = AdvisorCueVariantCore.RecordPresentation( history, selectedVariant: 2 );
+
+		Assert.Equal( 2, updated.VariantIndex04 );
+		Assert.Equal( 1, updated.WasAlreadyPresented08 );
+		Assert.Equal( 7, updated.SlapCount0C );
+		Assert.Equal( int.MinValue, updated.PresentationCount10 );
+	}
+
+	[Fact]
 	public void PersonCosCoreUsesTheExtractedBinaryTablesAndIntegerOrder()
 	{
 		var input = new PersonCosCoreInput(
