@@ -105,13 +105,14 @@ The main shift now should be from broad format coverage to correctness and parit
 - `GameLoop_Update` fixed-step control flow at `006a501c`–`006a50fb` is ported in isolation.
 - The signed 2000 ms catch-up clamp, 31 ms increments, mode/pause gate, exact callback order, cadence timestamps, unsigned three-batch limiter, and later reset are covered by tests.
 - The three-read initialization and successful nine-record timing save/load rebase are ported.
+- The guarded eight-tick path to `GameTime_UpdateCalendar` is identified; its exact post-conversion `day → month → year` event and side-effect order is ported in isolation.
 
 ### Still To Do
 
 - Recover the state ownership and complete bodies behind each scheduled callback.
 - Establish one shared deterministic state container, including both known RNG streams and their call ownership.
 - Build an original-executable trace harness with per-tick event/state hashes.
-- Prove accounting and other lower-frequency dispatchers that do not live in the visible 1/2/8-tick block.
+- Reproduce funny-time/FILETIME conversion failure behavior and message-bus receiver registration before connecting the proven lower-frequency calendar dispatch.
 - Prove partial save-stream failure behavior before claiming byte-level save writer compatibility.
 
 ### Exit Criteria

@@ -4,7 +4,7 @@ summary: Reusable ports of verified Theme Park Inc simulation functions, shared 
 kind: project
 status: active
 audience: both
-last_verified: 2026-09-12
+last_verified: 2026-09-13
 source_paths:
   - source/OpenTP.Simulation
   - source/OpenTP.Simulation.Tests
@@ -39,6 +39,8 @@ related:
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
+- `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
+- `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
 
 ## Dependencies
 
@@ -48,7 +50,7 @@ related:
 
 ## Current State
 
-The invented generic ledger, 30-day accounting cycle, automatic advisor prose, fitted visitor curves, placeholder staff movement, and guessed purchase hooks have been removed or disconnected. Exact isolated ports now cover the fixed-step scheduler and timing save transformation, finance object's local 32-bit transitions, visitor score core, staff candidate arithmetic, both RNG recurrences used by candidate initialization, and advisor queue/filter control flow.
+The invented generic ledger, 30-day accounting cycle, automatic advisor prose, fitted visitor curves, placeholder staff movement, and guessed purchase hooks have been removed or disconnected. Exact isolated ports now cover the fixed-step scheduler and timing save transformation, ordered calendar transition dispatch, finance object's local 32-bit transitions, visitor score core, staff candidate arithmetic, both RNG recurrences used by candidate initialization, and advisor queue/filter control flow.
 
 ## Implemented
 
@@ -66,6 +68,8 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact `GameLoop_Update` fixed-step scheduling from `006a501c`–`006a50fb`: signed 2000 ms catch-up clamp, wrapping 31 ms/tick increments, pause/mode gate, callback order, 2/8-tick timestamps, and unsigned three-batch frame budget.
 - Exact three-read time-base initialization from `006a37cf`–`006a3804` / `006a43f3`–`006a442d`.
 - Exact nine-DWORD timing save record order from `006a2160` and successful-load timestamp rebasing from `006a2390`; partial serializer failure behavior remains outside the port.
+- Exact post-conversion day/month/year comparison and call order from `GameTime_UpdateCalendar` (`00608490`–`00608707`), including event codes `0x0b`/`0x0c`/`0x0d`, zero-to-one-based month arguments, delayed state writes, and finance close-before-year-reset behavior.
+- Exact zero-extension, 64-bit multiply, signed divide-by-four, FILETIME multiply/add operation order from `006083f1`–`00608433`; the default 15,000 scale yields 3,750 funny seconds per ParkMap turn.
 
 ## Godot Integration
 
@@ -78,6 +82,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Fixed-step catch-up, gate, cadence, and frame budget | confirmed and ported as isolated core | assembly `006a501c`–`006a50fb`, reset `006a574e` |
 | Timing initialization and completed save/load transform | confirmed and ported as isolated core | `006a2160`, `006a2390`, `006a37cf`–`006a3804`, `006a43f3`–`006a442d` |
 | Timing stream partial-failure mutations | not active | serializer calls return after each failed record; exact host I/O adapter is not yet ported |
+| Calendar day/month/year transition dispatch | confirmed and ported as isolated core | `006083d0`; constructors `00435890`, `00435900`, `00435970`; broadcast `00436dd0` |
+| Funny-time to FILETIME conversion failure behavior | not active | arithmetic/conversion path `006083f1`–`0060848a`; failed annual conversion can expose an uninitialized local |
 | Integer money and initial cash 50,000 | confirmed/configured | `BankAccountInfo.InitialCash` |
 | Finance object state and direct income/withdrawal transitions | confirmed as isolated ports | Ghidra `005bfd50`, `005c0760`, `005c07b0` |
 | Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
@@ -92,7 +98,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Full staff-pool RNG call sequence and hiring | not active | unique-name retry loop `006300f0` and runtime sprite counts still pending |
 | Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |
 | Full visitor eligibility and post-modifiers | not active | helper calls and `__ftol` expressions still being typed |
-| Accounting-period trigger/payroll | not active | `005c0b10` body is ported, original dispatch trigger and staff wage caller still pending |
+| Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |
+| Payroll and post-close bankruptcy notification | not active | month receiver/caller and `005c0b10` tail still require typing |
 
 The fidelity rule is now binary: a behavior is either supported by executable/SAM evidence and covered by a parity test, or it is not connected to gameplay.
 
@@ -106,7 +113,7 @@ dotnet build OpenTP.csproj
 ## Next Gameplay Slice
 
 1. Map the callers and save ownership of every state field needed by the fixed-step callbacks, then build a headless per-tick trace surface. Do not connect the scheduler to Godot before those callback bodies share one authoritative state.
-2. Locate the original dispatcher of `Finance_CloseAccountingPeriod` before enabling loan installments, payroll, or recurring costs.
+2. Reproduce funny-time/FILETIME conversion and the shared message-bus receiver registration, then connect the now-proven `0x0c` finance path without bypassing other monthly receivers.
 3. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.
 4. Recover the x87 loan-payment initialization formula and connect admission collection only after all external statistics side effects are typed.
 5. Rebuild the original staff pool lifecycle around the isolated arithmetic, including shared RNG ownership, sprite-count loading, unique-name retries, expiry, refresh, and hiring transitions.

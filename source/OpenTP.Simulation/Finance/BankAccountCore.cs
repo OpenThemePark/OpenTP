@@ -236,6 +236,13 @@ public sealed class BankAccountCore
 		return result;
 	}
 
+	/// <summary>
+	/// Finance_ReceiveMessage event 0x0d branch at Game.exe:005c0a36.
+	/// GameTime_UpdateCalendar broadcasts 0x0c before 0x0d at a year boundary,
+	/// so the final monthly close precedes this reset.
+	/// </summary>
+	public void ResetYearlyProfit() => ProfitThisYear = 0;
+
 	private LoanState GetLoan( int index )
 	{
 		if ( (uint)index >= LoanCount )

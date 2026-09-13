@@ -230,7 +230,10 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `00696770` | `Peep_CollisionTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |
 | `006a6cf0` | `Ride_SimulationTick` | confirmed | [subsystem-ride.md](subsystem-ride.md) |
 | `006b25f0` | `PeepGroup_MovementTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |
-| `00649450` | `Scene_EntityTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |
+| `00649450` | `Person_SimulationTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |
+| `00607e90` | `GameTime_Construct` (1 Jan 2000 funny-time origin; last month/day/year = 0/-1/0; scale = 15000) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00607f70` | `GameTime_SaveLoad` (FILETIME origins, last year/month/day, funny-seconds scale) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `006083d0` | `GameTime_UpdateCalendar` (ordered day `0x0b`, month `0x0c`, year `0x0d` transitions) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `004e3a70` | `AnimScheduler_Tick` (every-2-tick: walks slot array at `DAT_00a48684`, advances timed animation/sequence objects, frees expired slots via state==4) | likely | — |
 | `004ddae0` | `Anim_InterpolateTrack` (per-track keyframe interpolation: lerps vertex XYZ between frames at `*(*(param5+0x28)+8)`, SOA output at `param4[0x18]` in 0x30-byte groups of 4; updates AABB at param4[0x1e–0x23]; track flags 0x8=sound, 0x200/0x400=texswap, 0x10000=bone/morph, 0x4000=additive blend) | confirmed | — |
 | `004e1fa0` | `Anim_InterpolateBones` (per-bone keyframe lerp; bone timestamps at puVar6[3]; data at puVar6[4] stride 8; SOA output at entity+0x3c+0x68, stride 0x20 per 4-bone group; param3=0 overwrite/1 additive) | confirmed | — |
@@ -365,6 +368,8 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005c1230` | `Loan_GetRemainingPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005c1270` | `Loan_FindSmallestPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005c1300` | `Loan_GetTotalRemainingPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00435890`/`00435900`/`00435970` | day/month/year message constructors (`0x0b`/`0x0c`/`0x0d`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00436dd0` | `MessageBus_Broadcast` (event-code-indexed subscriber traversal) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 
 ---
 

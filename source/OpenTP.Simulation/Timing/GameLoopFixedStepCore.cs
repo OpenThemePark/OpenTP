@@ -46,7 +46,7 @@ public interface IGameLoopFixedStepEnvironment
 	void RideSimulationTick006a6cf0();
 	void PeepGroupMovementTick006b25f0();
 	void AnimationSchedulerTick004e3a70();
-	void SceneEntityTick00649450();
+	void PersonSimulationTick00649450();
 	void EveryEightTicks006b0d50();
 }
 
@@ -131,7 +131,7 @@ public static class GameLoopFixedStepCore
 					if ( unchecked((uint)state.FrameWorkBudget) < MaximumEightTickUpdatesPerFrame )
 					{
 						state.FrameWorkBudget = unchecked(state.FrameWorkBudget + 1);
-						environment.SceneEntityTick00649450();
+						environment.PersonSimulationTick00649450();
 					}
 					environment.EveryEightTicks006b0d50();
 				}

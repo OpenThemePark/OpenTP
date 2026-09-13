@@ -32,7 +32,7 @@ The exact scheduling order is:
 | tick | `Ride_SimulationTick` | `006a6cf0` | Ride car advancement + sound emission |
 | 2 ticks | `PeepGroup_MovementTick` | `006b25f0` | PeepGroup pathfinding state machine |
 | 2 ticks | `AnimScheduler_Tick` | `004e3a70` | Timed animation/sequence scheduler (slot array `DAT_00a48684`) |
-| 8 ticks | `Scene_EntityTick` | `00649450` | Scene entity updates (trees, scenery, etc.) |
+| 8 ticks | `Person_SimulationTick` | `00649450` | Person AI/type dispatch, followed by shared systems including calendar transition detection |
 | 8 ticks | unknown ride/audio selector | `006b0d50` | Always runs on the 8-tick branch, even after the heavy-work budget is exhausted |
 
 ### Catch-up and gating details
@@ -44,7 +44,7 @@ The exact scheduling order is:
 - Gameplay callbacks run when `(DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0`.
 - The heavy-work guard uses an **unsigned** comparison of `DAT_00b8c008 < 3` (`JAE` at `006a5080`, `006a50ac`, and `006a50d2`).
 - On even ticks, `DAT_00b8b5ac` is updated before the guarded 2-tick callbacks. On ticks divisible by eight, `DAT_00b8b844` is updated before the guarded entity callback.
-- The 8-tick branch increments the budget immediately before `Scene_EntityTick`. `006b0d50` remains outside that budget guard.
+- The 8-tick branch increments the budget immediately before `Person_SimulationTick`. `006b0d50` remains outside that budget guard.
 - `DAT_00b8c008` is reset much later at `006a574e`, after rendering/coaster work and optional screenshot capture.
 
 This control flow is ported without runtime hookups in `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs` and covered by focused order, gate, catch-up, signedness, and budget tests.
@@ -154,33 +154,16 @@ Each linked list node represents one ride instance. The tick advances car positi
 
 ---
 
-## Entity System — `Scene_EntityTick` (`00649450`)
+## Person system — `Person_SimulationTick` (`00649450`)
 
-Runs every 8 simulation ticks. Updates all active scene entities (decorative objects, trees, scenery).
-
-### Entity List
-
-| Global | Role |
-|--------|------|
-| `DAT_00aa116c` | Active entity linked list head |
-| `DAT_00aa18b0` | Entity table base |
-| `DAT_00aa18b8` | Entity sibling table |
-
-**Entity table**: 5 DWORDs per entry.
-
-**Known entity type codes:**
-
-| Code | Role |
-|------|------|
-| 3 | Static scenery |
-| 4 | Animated prop |
-| 5 | Tree / foliage |
-| 6 | Ride entrance/exit |
-| 7 | Path node |
-| 8 | Peep spawn |
-| 0xb | Food/shop stall |
-| 0x14 | Ride car |
-| 0x16 | Coaster car |
+Runs on the guarded eight-tick scheduler branch. The function walks Person objects and
+first increments ParkMap turn `+0x1eab40`, then dispatches their type/state behavior;
+the full object and state-machine mapping lives
+in [Peep Subsystem](subsystem-peep.md). Its tail calls `005d65e0`, which calls
+`GameTime_UpdateCalendar` (`006083d0`). Calendar day/month/year messages therefore
+inherit this guarded eight-tick opportunity and the scheduler's unsigned three-batch
+per-frame budget. The calendar comparison itself may observe that multiple components
+changed and preserves the executable order `0x0b`, `0x0c`, `0x0d`.
 
 ---
 
@@ -279,7 +262,8 @@ Each slot is a heap object with:
 | `006a6cf0` | `Ride_SimulationTick` | likely | Ride car advancement + sound each tick |
 | `006b25f0` | `PeepGroup_MovementTick` | likely | PeepGroup pathfinding every 2 ticks |
 | `004e3a70` | `AnimScheduler_Tick` | likely | Timed animation/sequence scheduler every 2 ticks |
-| `00649450` | `Scene_EntityTick` | likely | Scene entity update every 8 ticks |
+| `00649450` | `Person_SimulationTick` | confirmed | Person simulation and shared tail every 8 ticks |
+| `006083d0` | `GameTime_UpdateCalendar` | confirmed | FILETIME calendar conversion and ordered day/month/year transition dispatch |
 | `004df880` | `Entity_AnimIsComplete` | confirmed | Poll entity animation slot completion |
 | `004e09a0` | `Entity_AnimSlotQuery` | confirmed | Read entity animation slot state record |
 | `004e0450` | `Entity_AnimTick` | likely | Per-entity animation frame advance + pylon dirty propagation |

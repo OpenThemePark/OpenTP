@@ -191,7 +191,7 @@ public sealed class GameLoopFixedStepCoreTests
 		public void RideSimulationTick006a6cf0() => Calls.Add( "006a6cf0" );
 		public void PeepGroupMovementTick006b25f0() => Calls.Add( "006b25f0" );
 		public void AnimationSchedulerTick004e3a70() => Calls.Add( "004e3a70" );
-		public void SceneEntityTick00649450() => Calls.Add( "00649450" );
+		public void PersonSimulationTick00649450() => Calls.Add( "00649450" );
 		public void EveryEightTicks006b0d50() => Calls.Add( "006b0d50" );
 	}
 }

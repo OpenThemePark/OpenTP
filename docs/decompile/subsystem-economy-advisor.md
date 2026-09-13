@@ -33,6 +33,9 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005c0b10` | `Finance_CloseAccountingPeriod` | flushes batch income and processes active loan installments |
 | `005c0fc0` | `Loan_Take` | credits the loan principal without treating it as yearly profit |
 | `005c1230`–`005c1300` | loan query helpers | remaining payoff, smallest non-zero payoff, and total payoff |
+| `006083d0` | `GameTime_UpdateCalendar` | converts funny time, detects day/month/year transitions, and broadcasts messages `0x0b`/`0x0c`/`0x0d` in that order |
+| `00435900` | `Message_MonthChanged_Construct` | constructs the message whose virtual code getter returns `0x0c` |
+| `00436dd0` | `MessageBus_Broadcast` | walks the subscriber list selected by the message code and dispatches to each receiver |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -73,8 +76,30 @@ name index at `+0x38`.
 For each bought loan, in slot order, it withdraws the monthly repayment, increments
 months repaid, adds back the principal portion to `mProfitThisYear`, and clears a loan
 whose repaid count equals its period. The object-local portion is ported in
-`OpenTP.Simulation.Finance.BankAccountCore`; the event that calls this function and
-the later bankruptcy notification remain disconnected.
+`OpenTP.Simulation.Finance.BankAccountCore`. `Finance_ReceiveMessage` obtains the
+virtual event code at `005c0900`–`005c0909`: case `0x0c` calls the accounting close at
+`005c0a53`–`005c0a55`, while case `0x0d` clears `mProfitThisYear` at `005c0a36`.
+
+The exact event producer is `GameTime_UpdateCalendar` (`006083d0`), reached through
+`Person_SimulationTick` (`00649450`) and its tail helper `005d65e0` on the guarded
+eight-tick scheduler branch. It forms a FILETIME relative to 1 January 2000, converts
+it to `SYSTEMTIME`, makes the month zero-based, and compares day, month, and absolute
+year with object fields `+0x14`, `+0x10`, and `+0x18`. On a transition it constructs
+and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`. Consequently, at New Year,
+the monthly finance close executes before the annual-profit reset. The comparison,
+external-call, month-argument, and final state-write order is ported in
+`GameTimeCalendarEventCore`; FILETIME conversion failure behavior remains disconnected
+because the original annual conversion can consume an uninitialized stack result.
+
+`Person_SimulationTick` increments ParkMap turn `+0x1eab40` before the calendar tail.
+At `006083f1`–`00608433`, the executable zero-extends the turn and scale, performs a
+64-bit multiply, signed division by four, then multiplies by 10,000,000 FILETIME ticks
+per second before adding the 1 January 2000 origin. The default scale at object `+0x1c`
+is 15,000, so one park turn advances exactly 3,750 funny seconds. With the eight-step
+31 ms scheduler cadence, an unthrottled turn opportunity occurs every 248 ms; the first
+February boundary is observed at turn 715 (1 February 2000 00:47:30). This integer
+operation order is ported in `GameTimeFunnyClockCore`; Win32 calendar-conversion
+failure semantics are deliberately still outside it.
 
 ## Authored Economy Constants
 
@@ -104,8 +129,7 @@ The constants are doubles at `0093ddf8` (`0.01`), `0093b858` (`1.0`),
 `0093dde8` (`1/12`), and `0093abd0` (`0.5`). `_CIpow` is called at `00871c00`,
 then MSVC `__ftol` at `0086fab0` forces truncation toward zero. A managed substitute
 is not yet connected because parity of the CRT pow implementation and its x87
-intermediates still needs golden verification. The exact event producer for accounting
-closure also remains to be identified.
+intermediates still needs golden verification.
 
 ## Advisor Message and Queue
 
@@ -194,7 +218,8 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 ## Remaining Ghidra Work
 
 - Golden-test the recovered x87/`_CIpow` loan monthly-repayment formula and type every external statistics accumulator.
-- Identify the exact event producer and cadence that invokes `Finance_CloseAccountingPeriod` through finance event case `0xc`.
+- Reproduce the valid and failed FILETIME conversion paths preceding `00608490`, then connect the proven calendar-event core to the shared simulation state.
+- Type the post-close bankruptcy/time-notification tail in `Finance_CloseAccountingPeriod` and recover the original payroll receiver of the same month event.
 - Type and port the score callbacks referenced by descriptor `+0x10`; do not call their extracted x86 addresses from managed code.
 - Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.
 - Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.

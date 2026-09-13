@@ -246,7 +246,7 @@ while (DAT_00b8bb0c < DAT_00b8b49c) {
 }
 ```
 
-`DAT_00b8b49c` = current tick (`thunk_FUN_0041bde0()`). `DAT_00b8c008` is a per-frame heavy-work budget incremented before `Scene_EntityTick`, capped through unsigned comparisons, and reset only at `006a574e`. The full proven branch/call order and save-time rebasing are documented in [Simulation Subsystem](subsystem-simulation.md).
+`DAT_00b8b49c` = current tick (`thunk_FUN_0041bde0()`). `DAT_00b8c008` is a per-frame heavy-work budget incremented before `Person_SimulationTick`, capped through unsigned comparisons, and reset only at `006a574e`. The full proven branch/call order and save-time rebasing are documented in [Simulation Subsystem](subsystem-simulation.md).
 
 ### Camera system
 
