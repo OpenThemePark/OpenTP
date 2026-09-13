@@ -47,6 +47,7 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005b0210` | `ParkStatistics_CountType1Matching0060be00` | cached ordered count of type-1 entities accepted by `0060be00` |
 | `005b02e0` | `ParkStatistics_CountType3Config0600Zero` | cached ordered count of type-3 entities whose config `+0x600` is zero |
 | `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` | x87 average of masked `+0x1bc` values for eligible type-1 entities |
+| `005affb0` | `ParkStatistics_ComputeMapAndRideValue` | cached weighted 128x128 map scan plus ride-config aggregation |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -217,6 +218,22 @@ the integer accumulator through x87 and `__ftol`, and increments the count. A
 positive count returns the x87 quotient `sum / count`; zero eligible entities return
 float zero. The exact orchestration is ported by `Call005af940`; all three
 precision-sensitive x87/CRT operations remain explicit environment boundaries.
+
+`ParkStatistics_ComputeMapAndRideValue` (`005affb0`–`005b0181`) uses the same
+unsigned timed-cache guard at `+0x1f100`. On refresh it scans all 128×128 tiles with
+both indices descending from 127. Tiles rejected by `0067eca0(tile, 0x40)` receive no
+score; the eight remaining predicates run in fixed order with weights
+`1, 3, 5, 1, 1, 10, 2, 50`.
+
+It then follows the ride list from ParkMap `+0x1eab88`. Rides accepted by the skip
+predicate `005e3970` contribute zero. Every other ride sums config DWORDs at
+`+0x2ac + index*0x48` for indices `0..ride[+0x64]` inclusive, converts float
+`ride[+0x54]` through `__ftol`, masks it with `0xff`, performs a wrapping signed
+32-bit multiply, then signed truncating division by 100. The result is wrapping-added
+to the tile score before cache write/validation and timer reset.
+`ParkStatisticsMapRideValueCore` ports that exact control and arithmetic; individual
+tile predicates, config lookup, linked-list resolution, timer and CRT conversion stay
+explicit dependencies.
 
 ### Monthly staff-strike cadence
 

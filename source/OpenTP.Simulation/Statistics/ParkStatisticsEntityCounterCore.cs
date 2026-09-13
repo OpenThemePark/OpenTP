@@ -14,15 +14,19 @@ public sealed record ParkStatisticsEntityView(
 	ushort ValueAt0016,
 	float ValueAt01bc = 0.0f );
 
-public interface IParkStatisticsEntityCounterEnvironment
+public interface IParkStatisticsTimedCacheEnvironment
 {
 	uint ReadElapsed00448ea0( ParkStatisticsCountCacheState cache );
+	void ResetTimer00448da0( ParkStatisticsCountCacheState cache );
+}
+
+public interface IParkStatisticsEntityCounterEnvironment : IParkStatisticsTimedCacheEnvironment
+{
 	ushort GetFirstEntity00649060();
 	ParkStatisticsEntityView ResolveEntity( ushort id );
 	bool Call0060be00( ParkStatisticsEntityView entity );
 	int ReadConfigFieldAt0600Via0043c700( ushort valueAt0016 );
 	ushort GetNextEntity006490a0( ParkStatisticsEntityView entity );
-	void ResetTimer00448da0( ParkStatisticsCountCacheState cache );
 }
 
 public interface IParkStatisticsAverageEnvironment : IParkStatisticsEntityCounterEnvironment
