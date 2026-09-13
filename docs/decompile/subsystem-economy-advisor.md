@@ -46,6 +46,7 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005bc4a0` | `IntegerStatHistory_SumRecent` | sums a bounded number of recent signed DWORD history entries through x87 |
 | `005b0210` | `ParkStatistics_CountType1Matching0060be00` | cached ordered count of type-1 entities accepted by `0060be00` |
 | `005b02e0` | `ParkStatistics_CountType3Config0600Zero` | cached ordered count of type-3 entities whose config `+0x600` is zero |
+| `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` | x87 average of masked `+0x1bc` values for eligible type-1 entities |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -207,6 +208,15 @@ Both store count, set valid byte `1`, then reset their timer through `00448da0`.
 `ParkStatisticsEntityCounterCore` preserves the short-circuit, call order, unsigned
 comparison, and wrapping increment; iterator and predicate implementations remain
 explicit dependencies.
+
+`ParkStatistics_ComputeType1Value01bcAverage` (`005af940`–`005afa13`) first calls
+`0064fa30`; a non-zero result returns float zero before iteration. Otherwise it walks
+the same entity order and, for every type-1 entity accepted by `0060be00`, converts
+float field `+0x1bc` through MSVC `__ftol`, masks the result with `0xff`, adds it to
+the integer accumulator through x87 and `__ftol`, and increments the count. A
+positive count returns the x87 quotient `sum / count`; zero eligible entities return
+float zero. The exact orchestration is ported by `Call005af940`; all three
+precision-sensitive x87/CRT operations remain explicit environment boundaries.
 
 ### Monthly staff-strike cadence
 

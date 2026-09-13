@@ -80,6 +80,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact ride/stall monthly accounting order from `Ride_ReceiveMessage` (`005defff`–`005df19c`), including operational-state running-cost suppression, prior-history lookup, six 144-entry rollovers, finance debit, and wrapping ParkMap statistics.
 - Exact global park-statistics monthly rollover from `ParkStatistics_RollMonthly` (`005af220`–`005af634`): two initial snapshots, twelve ordered append-and-clear operations, five derived snapshots, delayed counter clears, bounded 50-entry sum, and final metric snapshots. Unported producers and the x87 division/`__ftol` boundary remain explicit callbacks.
 - Exact independent cache guards and ordered entity-count loops from `005b0210` and `005b02e0`, including unsigned refresh comparisons, type-specific predicate/config calls, state-write order, and timer reset.
+- Exact gate, entity filtering, low-byte mask, accumulation order, and final division from the x87 average producer at `005af940`–`005afa13`; CRT/x87 conversions remain explicit boundaries.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
 ## Godot Integration
@@ -101,7 +102,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Per-employee payroll orchestration | confirmed and ported as isolated core | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |
 | Global park-statistics monthly rollover | confirmed and ported as isolated core | `005aec00`, `005af220`–`005af634`, recent-sum helper `005bc4a0` |
 | Two cached global entity-count producers | confirmed and ported as isolated cores | `005b0210`–`005b02aa`, `005b02e0`–`005b0399` |
-| Remaining global statistic metric producers and x87 quotient conversion | not active | `00622490`, `005af940`, `005affb0`, `005b81f0`, MSVC `__ftol` remain explicit dependencies |
+| Global type-1 `+0x1bc` average producer | confirmed and ported as isolated core | `005af940`–`005afa13`; x87/`__ftol` operations explicit |
+| Remaining global statistic metric producers and x87 quotient conversion | not active | `00622490`, `005affb0`, `005b81f0`, MSVC `__ftol` remain explicit dependencies |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |
 | Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |
 | Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
