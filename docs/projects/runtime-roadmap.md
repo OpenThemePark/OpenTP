@@ -106,6 +106,7 @@ The main shift now should be from broad format coverage to correctness and parit
 - The signed 2000 ms catch-up clamp, 31 ms increments, mode/pause gate, exact callback order, cadence timestamps, unsigned three-batch limiter, and later reset are covered by tests.
 - The three-read initialization and successful nine-record timing save/load rebase are ported.
 - The guarded eight-tick path to `GameTime_UpdateCalendar` is identified; its exact post-conversion `day → month → year` event and side-effect order is ported in isolation.
+- The month bus is an unsigned-entity-ID-ordered set, and per-employee payroll orchestration is ported through its finance debit/statistics/salary-effect boundary.
 
 ### Still To Do
 

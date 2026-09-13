@@ -472,6 +472,14 @@ The staff slot struct layout (byte offsets confirmed from `Staff_InitSlot`):
 `experience / MaxExperience` using 14-bit fixed-point integer arithmetic, rounds down
 to a multiple of 20, and enforces a minimum of 10.
 
+When a candidate becomes an active staff object, `Staff_ConstructFromCandidate`
+(`00626190`) stores that monthly wage at active-staff `+0x214` and experience at
+`+0x210`. `Staff_InitSharedState` (`00626390`) subscribes the employee to monthly
+message `0x0c`. The common receiver `Staff_ReceiveBaseMessage` (`006265c0`) debits
+`+0x214` once per month, updates the wrapping staff-wage statistic at ParkMap
+statistics `+0x1fa58`, then calls `Staff_ApplyMonthlySalaryEffects` (`0062cda0`).
+The six specialized staff receivers all fall through to this common receiver.
+
 `Staff_InitSlot` does not use one RNG stream. Agency selection alone calls Microsoft
 CRT `_rand`. Sprite selection, experience, name selection, and timeout call
 `ParkMap_NextRandom` (`006493e0`), whose seed at `ParkMap+0x1eab3c` is serialized as

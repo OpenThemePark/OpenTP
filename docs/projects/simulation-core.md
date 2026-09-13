@@ -38,6 +38,7 @@ related:
 - `source/OpenTP.Simulation/Advisor/AdvisorResponseModeFilterCore.cs`
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
+- `source/OpenTP.Simulation/Staff/StaffMonthlyPayrollCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -70,6 +71,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact nine-DWORD timing save record order from `006a2160` and successful-load timestamp rebasing from `006a2390`; partial serializer failure behavior remains outside the port.
 - Exact post-conversion day/month/year comparison and call order from `GameTime_UpdateCalendar` (`00608490`–`00608707`), including event codes `0x0b`/`0x0c`/`0x0d`, zero-to-one-based month arguments, delayed state writes, and finance close-before-year-reset behavior.
 - Exact zero-extension, 64-bit multiply, signed divide-by-four, FILETIME multiply/add operation order from `006083f1`–`00608433`; the default 15,000 scale yields 3,750 funny seconds per ParkMap turn.
+- Exact per-employee monthly payroll call/state order from `Staff_ReceiveBaseMessage` (`006265d8`–`00626615`), including wage at active-staff `+0x214`, wrapping ParkMap wage statistics, and continued post-withdraw effects when withdrawals are disabled.
 
 ## Godot Integration
 
@@ -87,6 +89,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Integer money and initial cash 50,000 | confirmed/configured | `BankAccountInfo.InitialCash` |
 | Finance object state and direct income/withdrawal transitions | confirmed as isolated ports | Ghidra `005bfd50`, `005c0760`, `005c07b0` |
 | Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
+| Per-employee payroll orchestration | confirmed and ported as isolated core | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |
+| Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |
 | Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
 | Advisor queue insertion/replacement core | confirmed and ported | Ghidra `00718820`, `00718e90` |
 | Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |
@@ -99,7 +103,7 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |
 | Full visitor eligibility and post-modifiers | not active | helper calls and `__ftol` expressions still being typed |
 | Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |
-| Payroll and post-close bankruptcy notification | not active | month receiver/caller and `005c0b10` tail still require typing |
+| Ride/stall monthly costs and post-close bankruptcy notification | not active | `005ded90` month branch and `005c0b10` tail still require typing |
 
 The fidelity rule is now binary: a behavior is either supported by executable/SAM evidence and covered by a parity test, or it is not connected to gameplay.
 

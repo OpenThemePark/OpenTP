@@ -370,6 +370,11 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005c1300` | `Loan_GetTotalRemainingPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `00435890`/`00435900`/`00435970` | day/month/year message constructors (`0x0b`/`0x0c`/`0x0d`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `00436dd0` | `MessageBus_Broadcast` (event-code-indexed subscriber traversal) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00436ac0` | `MessageBus_Subscribe` (unsigned-identity-ordered receiver set per message code) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `00637970` | `Entity_DispatchMessage` (routes entity types `1..0x17` to their receivers) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `006265c0` | `Staff_ReceiveBaseMessage` (`0x0c`: wage debit, wage statistic, salary effects) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `0062cda0` | `Staff_ApplyMonthlySalaryEffects` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005ded90` | `Ride_ReceiveMessage` (`0x0c`: monthly operating cost and statistics rollover) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 
 ---
 

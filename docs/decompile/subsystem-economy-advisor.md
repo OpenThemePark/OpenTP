@@ -36,6 +36,9 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `006083d0` | `GameTime_UpdateCalendar` | converts funny time, detects day/month/year transitions, and broadcasts messages `0x0b`/`0x0c`/`0x0d` in that order |
 | `00435900` | `Message_MonthChanged_Construct` | constructs the message whose virtual code getter returns `0x0c` |
 | `00436dd0` | `MessageBus_Broadcast` | walks the subscriber list selected by the message code and dispatches to each receiver |
+| `00436ac0` | `MessageBus_Subscribe` | inserts a receiver identity into the event-code-specific ordered set |
+| `006265c0` | `Staff_ReceiveBaseMessage` | common staff receiver; case `0x0c` debits one employee's wage and applies salary effects |
+| `005ded90` | `Ride_ReceiveMessage` | ride/stall receiver; case `0x0c` computes and debits its monthly operating cost |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -100,6 +103,45 @@ is 15,000, so one park turn advances exactly 3,750 funny seconds. With the eight
 February boundary is observed at turn 715 (1 February 2000 00:47:30). This integer
 operation order is ported in `GameTimeFunnyClockCore`; Win32 calendar-conversion
 failure semantics are deliberately still outside it.
+
+### Message-bus ordering and monthly subscribers
+
+`MessageBus_EnsureCreated` (`00440830`) creates 45 containers of stride `0x14`, one
+per message code `0..0x2c`. `MessageBus_Subscribe` (`00436ac0`) inserts the receiver's
+16-bit entity identity into the selected red-black-tree set; comparator `00436600`
+uses unsigned `ushort` ascending order. `MessageBus_Broadcast` (`00436dd0`) begins at
+the first node and advances through the in-order successor helper `00437ef0`, calling
+`Entity_DispatchMessage` (`00637970`) for each identity. A faithful runtime must
+therefore retain entity-ID ordering; construction or registration order is not a
+substitute.
+
+Static registration sites prove six monthly subscriber families in this executable:
+
+| Registration site | Receiver family | Confirmed `0x0c` role |
+|---|---|---|
+| `005af757`–`005af761` | unresolved grid/system object | not yet typed |
+| `005bfc8f`–`005bfc99` | finance object | close batch balance and loan period |
+| `005db2fb`–`005db2fe` | each ride/stall object | operating-cost/statistics rollover |
+| `006264a3`–`006264b4` | each active staff object | wage debit and salary/morale effects |
+| `006322c8`–`006322d4` | security-guard system | update security level |
+| `00641447`–`0064145c` | ride-physics system | receiver body still pending |
+
+### Per-employee payroll
+
+`Staff_ConstructFromCandidate` (`00626190`) stores constructor parameter 3 at staff
+`+0x214` and parameter 4 at `+0x210`; call-chain evidence identifies these as the
+candidate's monthly wage and experience respectively. `Staff_InitSharedState`
+(`00626390`) subscribes every staff object to message `0x0c`. All six staff-type
+receivers route their common handling through `Staff_ReceiveBaseMessage`.
+
+The `0x0c` branch at `006265d8`–`00626615` reads wage `+0x214`, calls `0064ebe0`
+with that wage, calls `Finance_Withdraw`, adds the wage with wrapping signed 32-bit
+arithmetic to the ParkMap statistic at `+0x1fa58`, then calls
+`Staff_ApplyMonthlySalaryEffects` (`0062cda0`). The latter changes staff
+morale/satisfaction using wage, experience, agency tier, and role-specific dispatch;
+its body is not yet ported. `StaffMonthlyPayrollCore` ports the proven per-employee
+orchestration only. Notably, if finance withdrawals are disabled, `Finance_Withdraw`
+does nothing but the wage statistic and salary effects still execute.
 
 ## Authored Economy Constants
 
@@ -219,7 +261,8 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 
 - Golden-test the recovered x87/`_CIpow` loan monthly-repayment formula and type every external statistics accumulator.
 - Reproduce the valid and failed FILETIME conversion paths preceding `00608490`, then connect the proven calendar-event core to the shared simulation state.
-- Type the post-close bankruptcy/time-notification tail in `Finance_CloseAccountingPeriod` and recover the original payroll receiver of the same month event.
+- Type the post-close bankruptcy/time-notification tail in `Finance_CloseAccountingPeriod`.
+- Port `Staff_ApplyMonthlySalaryEffects` and the ride/stall `0x0c` operating-cost/statistics branch before connecting the monthly bus.
 - Type and port the score callbacks referenced by descriptor `+0x10`; do not call their extracted x86 addresses from managed code.
 - Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.
 - Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.
