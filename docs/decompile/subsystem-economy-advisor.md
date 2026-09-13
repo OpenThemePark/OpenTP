@@ -39,6 +39,8 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `00436ac0` | `MessageBus_Subscribe` | inserts a receiver identity into the event-code-specific ordered set |
 | `006265c0` | `Staff_ReceiveBaseMessage` | common staff receiver; case `0x0c` debits one employee's wage and applies salary effects |
 | `005ded90` | `Ride_ReceiveMessage` | ride/stall receiver; case `0x0c` computes and debits its monthly operating cost |
+| `005e9dc0` | `RideStatistics_Construct` | initializes 13 short histories and 6 monthly 144-entry histories |
+| `005eb090` | `UnsignedStatHistory144_TryGetRelative` | obtains the prior `+0x938` entry used by the ride/stall monthly debit |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -142,6 +144,29 @@ morale/satisfaction using wage, experience, agency tier, and role-specific dispa
 its body is not yet ported. `StaffMonthlyPayrollCore` ports the proven per-employee
 orchestration only. Notably, if finance withdrawals are disabled, `Finance_Withdraw`
 does nothing but the wage statistic and salary effects still execute.
+
+### Per-ride/stall monthly accounting
+
+The exact `0x0c` branch is `005defff`–`005df19c`. It chooses zero running cost for
+operational state `+0xa0 == 1` or `4`, otherwise entity `m_runningCost` at `+0x84`.
+If the optional statistics object at entity `+0x130` exists, it then calls
+`UnsignedStatHistory144_TryGetRelative(statistics + 0x938, 0)`. A successful lookup
+adds that prior history entry to the debit with wrapping 32-bit arithmetic. This is
+not replaceable by the current accumulator at `+0x938`.
+
+The receiver sets entity byte `+0x40` (`mBeenAroundAtLeastAMonth`) before statistics
+rollover. In the 0x14c8-byte statistics object it sets current `+0xdd8` to the selected
+running cost, computes current `+0xb88 = +0xdd8 + +0x938`, then current
+`+0x1028 = +0x6e8 - +0xb88`. It appends and clears the six current values in this
+exact order: `+0x6e8`, `+0x938`, `+0xdd8`, `+0x1278`, `+0xb88`, `+0x1028`.
+Only then does it call `0064ebe0(amount)`, `Finance_Withdraw(amount)`, and wrapping-add
+the amount to the ParkMap statistic at `+0x20f28`.
+
+`RideStatistics_Construct` (`005e9dc0`) proves that these last six histories each
+contain 144 integer entries, start at current index `-1`, and use a one-byte wrap
+flag. Their lookup/append instructions are reproduced in `RideStatHistory144Core`,
+and the receiver branch in `RideMonthlyAccountingCore`. Both remain isolated from the
+live bus until the other monthly receiver families and entity lifecycle are ported.
 
 ## Authored Economy Constants
 
@@ -262,7 +287,7 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 - Golden-test the recovered x87/`_CIpow` loan monthly-repayment formula and type every external statistics accumulator.
 - Reproduce the valid and failed FILETIME conversion paths preceding `00608490`, then connect the proven calendar-event core to the shared simulation state.
 - Type the post-close bankruptcy/time-notification tail in `Finance_CloseAccountingPeriod`.
-- Port `Staff_ApplyMonthlySalaryEffects` and the ride/stall `0x0c` operating-cost/statistics branch before connecting the monthly bus.
+- Port `Staff_ApplyMonthlySalaryEffects` and the remaining monthly receiver families before connecting the monthly bus.
 - Type and port the score callbacks referenced by descriptor `+0x10`; do not call their extracted x86 addresses from managed code.
 - Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.
 - Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.

@@ -55,6 +55,7 @@ OpenTP uses reverse engineering as a support tool, not as the only source of tru
 - `tools/ghidra/FindParticleStringRefs.java`
 - `tools/ghidra/FindParticleFunctionContext.java`
 - `tools/ghidra/DumpDecompiledFunction.java`
+- `tools/ghidra/DumpInstructions.java`
 - `tools/ghidra/DumpFunctionRefs.java`
 - `tools/ghidra/ListFunctionsInRange.java`
 

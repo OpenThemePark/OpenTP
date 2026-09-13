@@ -39,6 +39,7 @@ related:
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
 - `source/OpenTP.Simulation/Staff/StaffMonthlyPayrollCore.cs`
+- `source/OpenTP.Simulation/Rides/RideMonthlyAccountingCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -72,6 +73,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact post-conversion day/month/year comparison and call order from `GameTime_UpdateCalendar` (`00608490`–`00608707`), including event codes `0x0b`/`0x0c`/`0x0d`, zero-to-one-based month arguments, delayed state writes, and finance close-before-year-reset behavior.
 - Exact zero-extension, 64-bit multiply, signed divide-by-four, FILETIME multiply/add operation order from `006083f1`–`00608433`; the default 15,000 scale yields 3,750 funny seconds per ParkMap turn.
 - Exact per-employee monthly payroll call/state order from `Staff_ReceiveBaseMessage` (`006265d8`–`00626615`), including wage at active-staff `+0x214`, wrapping ParkMap wage statistics, and continued post-withdraw effects when withdrawals are disabled.
+- Exact ride/stall monthly accounting order from `Ride_ReceiveMessage` (`005defff`–`005df19c`), including operational-state running-cost suppression, prior-history lookup, six 144-entry rollovers, finance debit, and wrapping ParkMap statistics.
 
 ## Godot Integration
 
@@ -103,7 +105,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |
 | Full visitor eligibility and post-modifiers | not active | helper calls and `__ftol` expressions still being typed |
 | Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |
-| Ride/stall monthly costs and post-close bankruptcy notification | not active | `005ded90` month branch and `005c0b10` tail still require typing |
+| Ride/stall monthly accounting | confirmed and ported as isolated core | `005defff`–`005df19c`; statistics offsets `+0x6e8..+0x14c7` |
+| Post-close bankruptcy notification | not active | `005c0b10` tail still requires typing |
 
 The fidelity rule is now binary: a behavior is either supported by executable/SAM evidence and covered by a parity test, or it is not connected to gameplay.
 

@@ -375,6 +375,10 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `006265c0` | `Staff_ReceiveBaseMessage` (`0x0c`: wage debit, wage statistic, salary effects) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0062cda0` | `Staff_ApplyMonthlySalaryEffects` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005ded90` | `Ride_ReceiveMessage` (`0x0c`: monthly operating cost and statistics rollover) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005e9dc0` | `RideStatistics_Construct` (13 histories of 30 entries, then 6 histories of 144 entries) | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `005ea020` | `RideStatistics_SaveLoad` | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `005eb090` | `UnsignedStatHistory144_TryGetRelative` | confirmed | [subsystem-ride.md](subsystem-ride.md) |
+| `005eb320`/`005ba700` | unsigned/signed 144-entry history append helpers | confirmed | [subsystem-ride.md](subsystem-ride.md) |
 
 ---
 

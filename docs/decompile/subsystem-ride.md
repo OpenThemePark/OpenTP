@@ -260,7 +260,7 @@ Each stall entity is a struct; the relevant fields confirmed from `StallEntity_M
 | `+0x9c` | int | **Quality/freshness delta** — added to peep illness, happiness, and food-sat for category-1 food/drink stalls |
 | `+0xa0` | int | **Operational state** — dispatched by both tick functions |
 | `+0x12e` | byte | Breakdown flag |
-| `+0x130` | int* | **Park statistics object** — aggregate outcome counters; `+0x2a8`=best quality, `+0x330`=high quality, `+0x3b8`=medium, `+0x440`=poor, `+0x4c8`=game wins, `+0x550`=nausea incidents |
+| `+0x130` | int* | **Per-ride statistics object** (optional, size `0x14c8`); `+0x2a8`=best quality, `+0x330`=high quality, `+0x3b8`=medium, `+0x440`=poor, `+0x4c8`=game wins, `+0x550`=nausea incidents |
 
 ### Operational state values (`+0xa0`)
 
@@ -320,6 +320,23 @@ Score lookup table for thirst/hunger: `DAT_0093e5e8[(stall_effect_bucket * 11) +
 Toilet/illness lookup: `DAT_0093e664[(peep_stat + 4) / 5]`.
 Entity is-toilet flag: `entity[+0x42] & 1`.
 
+### Monthly accounting and statistics history
+
+`RideStatistics_Construct` (`005e9dc0`) lays out 13 histories of 30 entries at
+`+0x000..+0x6e7`, followed by six histories of 144 entries starting at `+0x6e8`,
+`+0x938`, `+0xb88`, `+0xdd8`, `+0x1028`, and `+0x1278`. Each long history is
+`0x250` bytes: current accumulator `+0x00`, 144 DWORD entries at `+0x04`, current
+index `+0x244` (initialized to `-1`), entry count `+0x248` (`0x90`), and wrap byte
+`+0x24c`. `RideStatistics_SaveLoad` (`005ea020`) serializes these fields.
+
+On monthly message `0x0c`, `Ride_ReceiveMessage` (`005defff`–`005df19c`) reads the
+prior `+0x938` history entry before rolling the current accumulators. It adds that
+entry to entity `m_runningCost` `+0x84`, except operational states 1 and 4 suppress
+only the running-cost component. It then derives current statistics at `+0xdd8`,
+`+0xb88`, and `+0x1028`, appends and clears all six long accumulators in executable
+order, withdraws the previously computed amount, and adds it to global ParkMap
+statistics `+0x20f28`. `RideMonthlyAccountingCore` is the isolated exact port.
+
 ---
 
 ### RideDB parameter slots
@@ -359,5 +376,10 @@ handle. Known slot IDs:
 | `005e4cb0` | `RideEntity_SimTick` | likely | Type-3 entity tick: queue slots, speed tier, capacity metric |
 | `005e5960` | `RideEntity_IdleCheck` | likely | Called in state 0 — detects breakdown/condemnation transitions |
 | `005df6d0` | `Entity_GetSAMConfig` | likely | Reads entity +0x16 (ride type) → FUN_0043c700 → SAM config object |
+| `005e9dc0` | `RideStatistics_Construct` | confirmed | Initialize 13×30-entry and 6×144-entry statistic histories |
+| `005ea020` | `RideStatistics_SaveLoad` | confirmed | Serialize the optional per-ride history object |
+| `005eb090` | `UnsignedStatHistory144_TryGetRelative` | confirmed | Relative lookup with wrap handling |
+| `005eb320` | `UnsignedStatHistory144_Append` | confirmed | Advance/wrap and append one unsigned statistic |
+| `005ba700` | `SignedStatHistory144_Append` | confirmed | Bit-identical append used for the signed `+0x1028` series |
 | `005d74d0` | `MapTile_SetSlot` | suspected | Mark tile slot as occupied (queue position) |
 | `005d74a0` | `MapTile_ClearSlot` | suspected | Unmark tile slot |

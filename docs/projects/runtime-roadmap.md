@@ -107,6 +107,7 @@ The main shift now should be from broad format coverage to correctness and parit
 - The three-read initialization and successful nine-record timing save/load rebase are ported.
 - The guarded eight-tick path to `GameTime_UpdateCalendar` is identified; its exact post-conversion `day → month → year` event and side-effect order is ported in isolation.
 - The month bus is an unsigned-entity-ID-ordered set, and per-employee payroll orchestration is ported through its finance debit/statistics/salary-effect boundary.
+- The ride/stall month receiver is ported through its exact prior-history debit, six 144-entry statistics rollovers, finance withdrawal, and global cost accumulator.
 
 ### Still To Do
 
