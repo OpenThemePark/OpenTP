@@ -1,15 +1,46 @@
 namespace OpenTP.Simulation.Statistics;
 
-public interface IParkStatisticsCompositeScoreEnvironment
+public interface IParkStatisticsEntityTypeCounterEnvironment
 {
 	ushort GetFirstEntity00649060();
 	ParkStatisticsEntityView ResolveEntityDirect( ushort id );
+	ushort GetNextEntity006490a0( ParkStatisticsEntityView entity );
+}
+
+public interface IParkStatisticsCompositeScoreEnvironment : IParkStatisticsEntityTypeCounterEnvironment
+{
 	ParkStatisticsEntityView ResolveEntityVia005b8690( ushort id );
 	bool Call0060be00( ParkStatisticsEntityView entity );
 	bool Call004f93e0( ParkStatisticsEntityView entity );
-	ushort GetNextEntity006490a0( ParkStatisticsEntityView entity );
 	int Call005b5590( int firstArgument, int secondArgument );
-	int Call005b2db0( int argument );
+}
+
+public static class ParkStatisticsEntityTypeCounterCore
+{
+	/// <summary>Exact entity-type count at Game.exe:005b2db0-005b2e32.</summary>
+	public static int Call005b2db0(
+		uint requestedType,
+		IParkStatisticsEntityTypeCounterEnvironment environment )
+	{
+		ArgumentNullException.ThrowIfNull( environment );
+
+		int count = 0;
+		ushort id = environment.GetFirstEntity00649060();
+		while ( id != 0 )
+		{
+			ParkStatisticsEntityView entity = environment.ResolveEntityDirect( id );
+			byte type = entity.TypeAt0002;
+			if ( type is 4 or 5 or 6 or 7 or 8 or 0x14 &&
+				(uint)type == requestedType &&
+				entity.ValueAt0003 == 0 )
+			{
+				count = unchecked(count + 1);
+			}
+			id = environment.GetNextEntity006490a0( entity );
+		}
+
+		return count;
+	}
 }
 
 /// <summary>Exact composite monthly score at Game.exe:005b81f0-005b8599.</summary>
@@ -54,7 +85,9 @@ public static class ParkStatisticsCompositeScoreCore
 			type5Count = 4;
 
 		int type4Count = CountEligibleType( environment, 4 );
-		int type4Component = type4Count >= 4 ? 4 : environment.Call005b2db0( 4 );
+		int type4Component = type4Count >= 4
+			? 4
+			: ParkStatisticsEntityTypeCounterCore.Call005b2db0( 4, environment );
 		int component6 = CappedRepeatedCall005b2db0( environment, 6 );
 		int component7 = CappedRepeatedCall005b2db0( environment, 7 );
 		int component8 = CappedRepeatedCall005b2db0( environment, 8 );
@@ -111,7 +144,9 @@ public static class ParkStatisticsCompositeScoreCore
 		IParkStatisticsCompositeScoreEnvironment environment,
 		int argument )
 	{
-		int value = environment.Call005b2db0( argument );
-		return value < 4 ? environment.Call005b2db0( argument ) : 4;
+		int value = ParkStatisticsEntityTypeCounterCore.Call005b2db0( (uint)argument, environment );
+		return value < 4
+			? ParkStatisticsEntityTypeCounterCore.Call005b2db0( (uint)argument, environment )
+			: 4;
 	}
 }

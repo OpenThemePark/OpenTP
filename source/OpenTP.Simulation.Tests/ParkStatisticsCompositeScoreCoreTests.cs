@@ -14,21 +14,15 @@ public sealed class ParkStatisticsCompositeScoreCoreTests
 		environment.Values5590[(2, 0)] = new Queue<int>( [4, 3] );
 		environment.Values5590[(3, 0)] = new Queue<int>( [12] );
 		environment.Values5590[(0, 2)] = new Queue<int>( [8, 7] );
-		environment.Values2db0[4] = new Queue<int>( [2] );
-		environment.Values2db0[6] = new Queue<int>( [3, 2] );
-		environment.Values2db0[7] = new Queue<int>( [4] );
-		environment.Values2db0[8] = new Queue<int>( [1, 3] );
-
 		int result = ParkStatisticsCompositeScoreCore.Call005b81f0( environment );
 
-		Assert.Equal( 53, result );
-		Assert.Equal( 5, environment.FirstEntityCalls );
+		Assert.Equal( 42, result );
+		Assert.Equal( 12, environment.FirstEntityCalls );
 		Assert.Equal(
 			new[]
 			{
 				"5590:0:0", "5590:0:0", "5590:1:0", "5590:2:0", "5590:2:0",
-				"5590:3:0", "5590:0:2", "5590:0:2", "2db0:4", "2db0:6",
-				"2db0:6", "2db0:7", "2db0:8", "2db0:8",
+				"5590:3:0", "5590:0:2", "5590:0:2",
 			},
 			environment.MetricCalls );
 	}
@@ -40,8 +34,7 @@ public sealed class ParkStatisticsCompositeScoreCoreTests
 
 		ParkStatisticsCompositeScoreCore.Call005b81f0( environment );
 
-		// One visitor scan, one type-5 scan, and one type-4 scan.
-		Assert.Equal( 3, environment.FirstEntityCalls );
+		Assert.Equal( 10, environment.FirstEntityCalls );
 	}
 
 	private sealed class CapturedEnvironment : IParkStatisticsCompositeScoreEnvironment
@@ -51,7 +44,6 @@ public sealed class ParkStatisticsCompositeScoreCoreTests
 		public int FirstEntityCalls { get; private set; }
 		public List<string> MetricCalls { get; } = [];
 		public Dictionary<(int, int), Queue<int>> Values5590 { get; } = [];
-		public Dictionary<int, Queue<int>> Values2db0 { get; } = [];
 
 		public static CapturedEnvironment WithCapEntities()
 		{
@@ -90,12 +82,5 @@ public sealed class ParkStatisticsCompositeScoreCoreTests
 				: 20;
 		}
 
-		public int Call005b2db0( int argument )
-		{
-			MetricCalls.Add( $"2db0:{argument}" );
-			return Values2db0.TryGetValue( argument, out Queue<int>? values )
-				? values.Dequeue()
-				: 4;
-		}
 	}
 }
