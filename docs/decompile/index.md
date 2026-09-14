@@ -386,6 +386,7 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005b02e0` | `ParkStatistics_CountType3Config0600Zero` (cached ordered entity/config count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` (masked x87 entity-field average) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005affb0` | `ParkStatistics_ComputeMapAndRideValue` (cached weighted map/ride aggregation) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005b81f0` | `ParkStatistics_ComputeCompositeScore` (eleven ordered capped components) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 
 ---
 

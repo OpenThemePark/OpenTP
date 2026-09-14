@@ -48,6 +48,7 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005b02e0` | `ParkStatistics_CountType3Config0600Zero` | cached ordered count of type-3 entities whose config `+0x600` is zero |
 | `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` | x87 average of masked `+0x1bc` values for eligible type-1 entities |
 | `005affb0` | `ParkStatistics_ComputeMapAndRideValue` | cached weighted 128x128 map scan plus ride-config aggregation |
+| `005b81f0` | `ParkStatistics_ComputeCompositeScore` | eleven-component monthly score with capped entity scans and helper metrics |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -234,6 +235,21 @@ to the tile score before cache write/validation and timer reset.
 `ParkStatisticsMapRideValueCore` ports that exact control and arithmetic; individual
 tile predicates, config lookup, linked-list resolution, timer and CRT conversion stay
 explicit dependencies.
+
+`ParkStatistics_ComputeCompositeScore` (`005b81f0`–`005b8599`) builds eleven signed
+integer components. Eligible type-1 entities contribute `count*20/1000`, capped at
+1000. Five calls to `005b5590` use parameter pairs `(0,0)`, `(1,0)`, `(2,0)`,
+`(3,0)`, `(0,2)` and caps `20,10,10,10,10`, with multipliers `3/2,2,2,1,1`.
+When a tested value is below its cap the executable calls `005b5590` again instead
+of reusing it.
+
+Eligible entity types 5 and 4 are counted through `005b8690` then `004f93e0`, with
+field `+0x03 == 0`. Type 5 is capped at four; type 4 uses four when its count reaches
+four, otherwise it calls `005b2db0(4)`. Three more components call `005b2db0` with
+6, 7, and 8 and cap at four. Both the type-1 and type-5 scans are repeated when the
+first count is below their cap. `ParkStatisticsCompositeScoreCore` preserves those
+rescans, repeated helper calls, signed scaling, and the executable's final wrapping
+addition order. Entity resolution and the two metric helpers remain explicit.
 
 ### Monthly staff-strike cadence
 

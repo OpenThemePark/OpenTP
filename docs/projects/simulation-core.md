@@ -45,6 +45,7 @@ related:
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsMonthlyCore.cs`
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsEntityCounterCore.cs`
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsMapRideValueCore.cs`
+- `source/OpenTP.Simulation/Statistics/ParkStatisticsCompositeScoreCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -83,6 +84,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact independent cache guards and ordered entity-count loops from `005b0210` and `005b02e0`, including unsigned refresh comparisons, type-specific predicate/config calls, state-write order, and timer reset.
 - Exact gate, entity filtering, low-byte mask, accumulation order, and final division from the x87 average producer at `005af940`–`005afa13`; CRT/x87 conversions remain explicit boundaries.
 - Exact timed cache, descending 128×128 tile scan, eight predicate weights, ride-list traversal, inclusive config loop, wrapping product and signed `/100` from `005affb0`–`005b0181`.
+- Exact eleven-component composite score from `005b81f0`–`005b8599`, including duplicated below-cap scans/calls, signed scaling, caps, predicate order, and final wrapping addition order.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
 ## Godot Integration
@@ -106,7 +108,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Two cached global entity-count producers | confirmed and ported as isolated cores | `005b0210`–`005b02aa`, `005b02e0`–`005b0399` |
 | Global type-1 `+0x1bc` average producer | confirmed and ported as isolated core | `005af940`–`005afa13`; x87/`__ftol` operations explicit |
 | Global weighted map/ride value producer | confirmed and ported as isolated core | `005affb0`–`005b0181`; tile/config/CRT dependencies explicit |
-| Remaining global statistic metric producers and x87 quotient conversion | not active | `00622490`, `005b81f0`, MSVC `__ftol` remain explicit dependencies |
+| Global composite monthly score | confirmed and ported as isolated core | `005b81f0`–`005b8599`; entity/helper dependencies explicit |
+| Remaining global statistic producer and x87 quotient conversion | not active | `00622490` and MSVC `__ftol` remain explicit dependencies |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |
 | Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |
 | Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
