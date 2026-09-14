@@ -50,6 +50,8 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005affb0` | `ParkStatistics_ComputeMapAndRideValue` | cached weighted 128x128 map scan plus ride-config aggregation |
 | `005b81f0` | `ParkStatistics_ComputeCompositeScore` | eleven-component monthly score with capped entity scans and helper metrics |
 | `00622490` | `ScalarInt_GetValue` | returns the DWORD at `+0x00`; monthly rollover calls it on global `00aa012c` |
+| `005b5590` | `ParkStatistics_CountRidesByConfig0600` | ordered type-3/config count used five times by the composite score |
+| `006242f0` | `RideIdExclusion_IsAbsent` | rejects IDs present in the global stride-`0xf4` exclusion table |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -250,7 +252,19 @@ four, otherwise it calls `005b2db0(4)`. Three more components call `005b2db0` wi
 6, 7, and 8 and cap at four. Both the type-1 and type-5 scans are repeated when the
 first count is below their cap. `ParkStatisticsCompositeScoreCore` preserves those
 rescans, repeated helper calls, signed scaling, and the executable's final wrapping
-addition order. Entity resolution and the two metric helpers remain explicit.
+addition order. Entity resolution and the remaining metric helper remain explicit.
+
+`ParkStatistics_CountRidesByConfig0600` (`005b5590`–`005b5642`) walks entities in
+global iterator order. It considers only type 3, requires config field `+0x600` to
+equal argument 1, then requires `RideIdExclusion_IsAbsent` (`006242f0`). When
+argument 1 is zero it additionally requires signed `argument2 <= ride[+0x64]`; for
+non-zero argument 1 that byte is not part of the condition. The count increments
+with wrapping 32-bit arithmetic.
+
+`RideIdExclusion_IsAbsent` scans `DAT_00aa071c` signed-count entries beginning at
+`DAT_00aa0420`, stride `0xf4`, comparing 16-bit IDs. A match returns false
+immediately; an empty or non-positive count returns true. Both functions are ported
+in `ParkStatisticsRideCounterCore` with their short-circuit and call order intact.
 
 The remaining `00622490` producer is exactly two instructions: load DWORD `[ECX]`
 into `EAX`, then return. The monthly caller supplies the object pointer stored at

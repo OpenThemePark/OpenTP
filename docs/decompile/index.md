@@ -388,6 +388,8 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005affb0` | `ParkStatistics_ComputeMapAndRideValue` (cached weighted map/ride aggregation) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005b81f0` | `ParkStatistics_ComputeCompositeScore` (eleven ordered capped components) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `00622490` | `ScalarInt_GetValue` (returns object DWORD `+0x00`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005b5590` | `ParkStatistics_CountRidesByConfig0600` (ordered type-3/config count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `006242f0` | `RideIdExclusion_IsAbsent` (scan global ID table, stride `0xf4`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 
 ---
 

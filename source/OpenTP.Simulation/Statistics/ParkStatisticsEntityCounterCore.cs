@@ -13,7 +13,8 @@ public sealed record ParkStatisticsEntityView(
 	byte TypeAt0002,
 	ushort ValueAt0016,
 	float ValueAt01bc = 0.0f,
-	byte ValueAt0003 = 0 );
+	byte ValueAt0003 = 0,
+	byte ValueAt0064 = 0 );
 
 public interface IParkStatisticsTimedCacheEnvironment
 {
