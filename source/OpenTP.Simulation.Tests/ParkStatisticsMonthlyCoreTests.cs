@@ -111,7 +111,7 @@ public sealed class ParkStatisticsMonthlyCoreTests
 
 		public List<string> Calls { get; } = [];
 
-		public int Call00622490() { Calls.Add( "00622490" ); return 11; }
+		public int ReadScalarValueAtAa012c() { Calls.Add( "00622490" ); return 11; }
 		public int FinanceGetBalance() { Calls.Add( "balance" ); return 22; }
 		public int Call005b0210( int argument ) { Calls.Add( $"005b0210:{argument}" ); return 33; }
 		public int Call005b02e0( int argument )

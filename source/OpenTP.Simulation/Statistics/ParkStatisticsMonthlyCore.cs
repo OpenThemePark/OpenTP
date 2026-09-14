@@ -43,7 +43,7 @@ public sealed class ParkMonthlyStatisticsState
 /// </summary>
 public interface IParkStatisticsMonthlyEnvironment
 {
-	int Call00622490();
+	int ReadScalarValueAtAa012c();
 	int FinanceGetBalance();
 	int Call005b0210( int argument );
 	int Call005b02e0( int argument );
@@ -66,7 +66,7 @@ public static class ParkStatisticsMonthlyCore
 		ArgumentNullException.ThrowIfNull( statistics );
 		ArgumentNullException.ThrowIfNull( environment );
 
-		statistics.HistoryAt1f5b8.Append( environment.Call00622490() );
+		statistics.HistoryAt1f5b8.Append( environment.ReadScalarValueAtAa012c() );
 		statistics.HistoryAt1f118.Append( environment.FinanceGetBalance() );
 
 		statistics.HistoryAt1f808.AppendCurrentThenClear();

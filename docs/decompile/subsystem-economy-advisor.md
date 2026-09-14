@@ -49,6 +49,7 @@ The 2026-09-13 headless pass used the repo scripts against the repo-backed `Open
 | `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` | x87 average of masked `+0x1bc` values for eligible type-1 entities |
 | `005affb0` | `ParkStatistics_ComputeMapAndRideValue` | cached weighted 128x128 map scan plus ride-config aggregation |
 | `005b81f0` | `ParkStatistics_ComputeCompositeScore` | eleven-component monthly score with capped entity scans and helper metrics |
+| `00622490` | `ScalarInt_GetValue` | returns the DWORD at `+0x00`; monthly rollover calls it on global `00aa012c` |
 | `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |
 | `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |
 | `0071a930` | `Advisor_BuildMessage` | constructs the 0x18-byte queue record |
@@ -250,6 +251,12 @@ four, otherwise it calls `005b2db0(4)`. Three more components call `005b2db0` wi
 first count is below their cap. `ParkStatisticsCompositeScoreCore` preserves those
 rescans, repeated helper calls, signed scaling, and the executable's final wrapping
 addition order. Entity resolution and the two metric helpers remain explicit.
+
+The remaining `00622490` producer is exactly two instructions: load DWORD `[ECX]`
+into `EAX`, then return. The monthly caller supplies the object pointer stored at
+`00aa012c`. `IParkStatisticsMonthlyEnvironment.ReadScalarValueAtAa012c` now states
+that proven read directly; the object's gameplay meaning and lifecycle remain
+unassigned until its surrounding class is identified.
 
 ### Monthly staff-strike cadence
 
