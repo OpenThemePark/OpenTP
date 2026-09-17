@@ -153,6 +153,14 @@ pct = (current * 100) / DAT_00a02540;
 Weather_SetWindIntensity(pct);
 ```
 
+`WeatherIntensityTickCore` ports the exact prefix at `0064223b`–`006422fe`. A negative
+target skips both ramping and rendering. Otherwise the signed wrapping absolute
+difference is compared with `DAT_00a024f0`; a full step moves current intensity toward
+the target, clamps only the value sent to presentation, and computes wind percentage
+from the **unclamped** current field. If the difference is below one step and the target
+is zero, effect mode 2 is called before wind is set to zero. Rendering follows unless
+the initial target was negative.
+
 `Weather_SetWindIntensity` (`00657200`) plays/adjusts ambient SFX ID `0x21` on `cat_ambient`
 (`DAT_00ae0118`) at volume = percentage. Stops SFX when pct ≤ 0.
 
@@ -195,7 +203,7 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 
 | Address | Name | Confidence | Role |
 |---------|------|------------|------|
-| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler |
+| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler; intensity/render prefix ported by `WeatherIntensityTickCore` |
 | `00641420` | `WeatherSystem_Construct` | confirmed | Construct type-`0xf` entity and subscribe to monthly message `0x0c` |
 | `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
