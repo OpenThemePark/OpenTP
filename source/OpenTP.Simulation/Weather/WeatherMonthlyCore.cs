@@ -23,12 +23,18 @@ public sealed class WeatherMonthlyState
 	public int CurrentIntensityAt0044 { get; set; }
 	public int TargetIntensityAt0048 { get; set; }
 	public byte LightningActiveAt004c { get; set; }
+	public int LightningCountdownAt0050 { get; set; }
+	public int LightningStrikeCountAt0054 { get; set; }
+	public int ThunderDelayAt0058 { get; set; }
+	public WeatherVector3 ThunderPositionAt005c { get; set; }
 	public int AmbientSoundHandleAt0068 { get; set; }
 	public int EffectModeAt006c { get; set; }
 	public int WeatherTypeAt0070 { get; set; }
 	public float AngleAt0074 { get; set; }
 	public float FactorAt0078 { get; set; }
 }
+
+public readonly record struct WeatherVector3( float X, float Y, float Z );
 
 public interface IWeatherMonthlyEnvironment
 {

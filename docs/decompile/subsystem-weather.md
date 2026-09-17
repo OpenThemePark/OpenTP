@@ -175,6 +175,15 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 4. Resets interval to random value (`% DAT_00a02530`); emits debug `"LIGHTNING__BZZZZT__"` /
    `"THUNDER__RUMBLE_RUMBLE__"`
 
+`WeatherLightningTickCore` ports `006422fe`–`00642437`. With lightning disabled it
+clears strike count `+0x54`, but the thunder delay `+0x58` is still decremented every
+tick. On a strike it computes/renders geometry, schedules thunder only when the existing
+delay is non-positive, stores the second returned vector at `+0x5c`, increments the
+strike count, then consumes a separate ParkMap RNG value for the next lightning
+countdown. Thunder plays exactly when the unconditional delay decrement reaches zero.
+Geometry, rendering, debug logging and positional sound conversion remain explicit
+dependencies; their call order and both conditional RNG consumptions are tested.
+
 ---
 
 ## Key Globals
@@ -203,7 +212,7 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 
 | Address | Name | Confidence | Role |
 |---------|------|------------|------|
-| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler; intensity/render prefix ported by `WeatherIntensityTickCore` |
+| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler; intensity and lightning/thunder blocks ported as isolated cores |
 | `00641420` | `WeatherSystem_Construct` | confirmed | Construct type-`0xf` entity and subscribe to monthly message `0x0c` |
 | `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
