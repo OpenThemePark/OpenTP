@@ -120,6 +120,12 @@ ParkMap-RNG/x87 angle transformation, audio, effect-mode body, renderer and pres
 calls remain explicit environment boundaries, preserving their call position without
 substituting Godot behavior.
 
+`WeatherEffectModeCore` separately ports `00642ed0`–`00642f70`. Mode 0 selects external
+effect 1 and starts ambient sound `0x21` only when handle `+0x68` is zero. Mode 1 selects
+effect 2, then stops and clears an active handle. Mode 2 first clears current intensity
+`+0x44`, calls the presentation reset, then stops and clears the handle. Other mode values
+only update `+0x6c`.
+
 ---
 
 ## Weather Type Codes (`+0x70`)
@@ -193,6 +199,7 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 | `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
 | `00642a80` | `WeatherSystem_ApplyScheduledWeather` | confirmed | Copy scheduled record and apply audio/particles/intensity/lightning state; arithmetic/orchestration ported by `WeatherApplyCore` |
+| `00642ed0` | `WeatherSystem_SetEffectMode` | confirmed | Select rain/snow/normal presentation mode and manage ambient sound handle `+0x68` |
 | `00657200` | `Weather_SetWindIntensity` | confirmed | Play/adjust ambient wind SFX 0x21 at given 0–100% volume |
 | `00550790` | `Weather_RenderHeatwave` | confirmed | Enable emitter `0x52`, select config 0 / resource `0x157` |
 | `00550800` | `Weather_RenderRain` | confirmed | Enable emitter `0x52`, select config 1 / resource `0x158` |
