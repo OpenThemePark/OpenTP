@@ -138,7 +138,7 @@ Static registration sites prove six monthly subscriber families in this executab
 | `005db2fb`–`005db2fe` | each ride/stall object | operating-cost/statistics rollover |
 | `006264a3`–`006264b4` | each active staff object | wage debit and salary/morale effects |
 | `006322c8`–`006322d4` | staff-event manager | process six staff strike categories |
-| `00641447`–`0064145c` | ride-physics system | receiver body still pending |
+| `00641447`–`0064145c` | weather system (entity type `0x0f`) | apply/generate scheduled weather and queue weather advice |
 
 ### Per-employee payroll
 

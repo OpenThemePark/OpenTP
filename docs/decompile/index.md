@@ -417,7 +417,10 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `005bbcb0` | `PlacedEntity_TableInit` (22 table entries: byte=0, DWORD=-1 sentinel, DWORD=50 cap) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `0061bb30` | `Research_Init` (**Research** system, block 5: 2×20-WORD sub-arrays at +0x24/+0x4c; 7-slot research-category pool at +0x2480; manages scientists/researchers, research rooms, ride/shop unlock) | confirmed | [subsystem-research.md](subsystem-research.md) |
 | `006399b0` | `SAMBlock6b_Init` (Research sub-block: calls thunk_FUN_00637100(1,0x17); sets +0x14=3 (initial state); object 0x18 bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
-| `00641420` | `RidePhysics_Init` (block 7: 0x80-byte config; 90.0f=max_angle, 0.5f=scale; event queue ch.c) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |
+| `00641420` | `WeatherSystem_Construct` (block 7: type-`0x0f` weather singleton; subscribes to monthly message `0x0c`) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
+| `00641f60` | `WeatherSystem_ReceiveMessage` (monthly scheduled-weather apply/generate/advisor routing) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
+| `00642770` | `WeatherSystem_GenerateScheduledWeather` (seasonal probability/RNG scheduler) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
+| `00642a80` | `WeatherSystem_ApplyScheduledWeather` (copy descriptor and apply weather presentation state) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `005bfb70` | `AdmissionFee_Init` (block 8: entrance fee tiers; log "Admission fee set to %d"; 3 event queues) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `0063a060` | `EventSystem_Init` (block 9: 13-channel event dispatch hub) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005c7400` | `SAMBlock10_Init` (**Challenges** system: 10 challenge slots × 0x90 bytes at +0x18; 4 event queues ch 0x20/0xb/0x11/0x7; calls `Challenges_LoadFromSAM` to populate from `data/challenges.sam`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |

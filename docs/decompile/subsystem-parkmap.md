@@ -266,7 +266,7 @@ ushort to the footer for each.
 | 4 | `+0x1EAB54` | `0x22878` | `PlacedEntities_Init` (`005ac390`) | ch 0xd: 0x400 entity slots + 4 special + 22 table; −1M.0f unplaced sentinels |
 | 5 | `+0x1EAB56` | `0x2508` | `Research_Init` (`0061bb30`) | ch 0xe: **Research** system — 2×20-WORD sub-arrays at +0x24/0x4c; 7-slot research-category pool at +0x2480; manages scientists/researchers, research rooms, ride/shop unlock |
 | 6 | `+0x1EAB74` | `0x18` | `SAMBlock6b_Init` (`006399b0`) | ch 0x17: sets state field to 3 |
-| 7 | `+0x1EAB58` | `0x80` | `RidePhysics_Init` (`00641420`) | per-ride physics config (0x80 bytes): 90.0f max_angle, 0.5f scale, event queue ch.c |
+| 7 | `+0x1EAB58` | `0x80` | `WeatherSystem_Construct` (`00641420`) | type-`0x0f` weather singleton: monthly scheduling/current-weather records and message-`0x0c` subscription |
 | 8 | `+0x1EAB5A` | `0x130` | `AdmissionFee_Init` (`005bfb70`) | ch 0x10: entrance fee tiers (log: "Admission fee set to %d"); 3 event queues |
 | 9 | `+0x1EAB5C` | `0x14` | `EventSystem_Init` (`0063a060`) | ch 0x11: 13-channel event dispatch hub (0x7/0x8/0xf/0x12/0x13/0x21–0x24/0x27/0x2a/0x2b) |
 | 10 | `+0x1EAB6A` | `0x5D8` | `SAMBlock10_Init` (`005c7400`) | ch 0x13: **Challenges** — 10 challenge slots × 0x90 bytes at +0x18 (stride 0x24 DWORDs); 4 event queues ch 0x20/0xb/0x11/0x7; populated from `data/challenges.sam` by `Challenges_LoadFromSAM`; prerequisites validated by `Challenges_ValidatePrerequisites` |
@@ -607,24 +607,25 @@ called from `RideRating_CacheInit` (`005cfde0`) during `ParkMap_LoadSAM`.
 | `[4]` | Has-track bool (1 = tracked ride) |
 | `[5]–[8]` | Sentinel −1 values (unused / padding) |
 
-### RidePhysics config (SAM block 7) — separate from Section D
+### Weather system (SAM block 7) — separate from Section D
 
-SAM block 7 (`0x80` bytes) calls `RidePhysics_Init` (`00641420`) — this operates on a **separate
-0x80-byte config struct** (not a Section D entry). It initialises a per-ride physics/behavior
-config read from the `.SAM` file:
+SAM block 7 (`0x80` bytes) calls `WeatherSystem_Construct` (`00641420`) — this operates on a
+**separate 0x80-byte singleton** (not a Section D entry). Entity dispatch identifies it as type
+`0x0f`; its receiver `00641f60` handles the monthly weather schedule documented in
+[subsystem-weather.md](subsystem-weather.md).
 
 | Offset | Value | Role |
 |--------|-------|------|
-| `+0x14` | 0 | — |
-| `+0x20` | 0 | — |
-| `+0x24` | 0 | — |
-| `+0x28` | event queue (channel 0xc) | event queue head |
-| `+0x2c` | 0 | — |
-| `+0x30` | 0x50 (80) | capacity / limit |
-| `+0x34` | 0 | — |
-| `+0x38` | 1 | enabled flag |
-| `+0x74` | **90.0f** | max angle (degrees) |
-| `+0x78` | **0.5f** | scale / probability factor |
+| `+0x14` | 0 | scheduled absolute month |
+| `+0x20` | 0 | scheduled duration |
+| `+0x24` | 0 | scheduled-record pending byte |
+| `+0x28` | −1 after constructor setup | current weather start month |
+| `+0x2c` | 0 | current weather type |
+| `+0x30` | 0x50 (80) | current weather value |
+| `+0x34` | 0 | current weather duration |
+| `+0x38` | 1 | current descriptor active byte |
+| `+0x74` | **90.0f** | weather presentation parameter; exact downstream meaning pending |
+| `+0x78` | **0.5f** | weather presentation parameter; exact downstream meaning pending |
 | `+0x7c` | 0 | — |
 
 ---

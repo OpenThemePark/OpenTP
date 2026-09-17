@@ -29,6 +29,10 @@ tick is `WeatherSystem_Tick` (`00642230`). It drives:
 3. **Lightning/thunder** — timed random intervals with ambient SFX
 4. **Wind ambient sound** — volume controlled by intensity percentage
 
+Its constructor is `WeatherSystem_Construct` (`00641420`), and its message receiver
+is `WeatherSystem_ReceiveMessage` (`00641f60`). The constructor subscribes the entity
+to monthly message `0x0c`.
+
 ---
 
 ## Entity Struct Layout
@@ -49,6 +53,28 @@ All offsets are byte offsets into the weather entity object.
 | `+0x58` | int | Thunder delay — counts down to 0 before playing thunder SFX |
 | `+0x5c`/`+0x60`/`+0x64` | vec3 | Lightning bolt origin position |
 | `+0x70` | int | **Weather type** — see table below |
+
+The monthly scheduler uses two five-field records:
+
+| Offset | Role |
+|---|---|
+| `+0x14/+0x18/+0x1c/+0x20/+0x24` | scheduled month, weather type, value, duration, pending byte |
+| `+0x28/+0x2c/+0x30/+0x34/+0x38` | current month, weather type, value, duration, active byte |
+
+## Monthly scheduling
+
+For message `0x0c`, `WeatherSystem_ReceiveMessage` obtains the current absolute month
+index through `006089c0`. When it reaches scheduled month `+0x14` and pending byte
+`+0x24` is non-zero, it calls `WeatherSystem_ApplyScheduledWeather` (`00642a80`) on
+the scheduled record, clears the pending byte, and broadcasts the applied value,
+duration, and weather type in that order.
+
+With no pending record it compares signed `currentMonth % 12 + 1` against
+`(currentDuration + currentMonth - 1) % 12 + 1`. Once the current value reaches that
+end-month value it calls `WeatherSystem_GenerateScheduledWeather` (`00642770`).
+Generated weather types 1, 2, 3, and 4 queue advisor response IDs `0x154`, `0x157`,
+`0x15b`, and `0x15a` respectively. `WeatherMonthlyCore` ports this receiver order and
+signed arithmetic; RNG generation and weather application remain explicit callbacks.
 
 ---
 
@@ -112,6 +138,10 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 | Address | Name | Confidence | Role |
 |---------|------|------------|------|
 | `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler |
+| `00641420` | `WeatherSystem_Construct` | confirmed | Construct type-`0xf` entity and subscribe to monthly message `0x0c` |
+| `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |
+| `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
+| `00642a80` | `WeatherSystem_ApplyScheduledWeather` | confirmed | Copy scheduled record and apply audio/particles/intensity/lightning state |
 | `00657200` | `Weather_SetWindIntensity` | confirmed | Play/adjust ambient wind SFX 0x21 at given 0–100% volume |
 | `00550790` | `Weather_RenderSunny` | confirmed | Particle emitter 0x52 — sunny sky config |
 | `00550800` | `Weather_RenderCloudy` | confirmed | Particle emitter 0x52 — partly cloudy config |
