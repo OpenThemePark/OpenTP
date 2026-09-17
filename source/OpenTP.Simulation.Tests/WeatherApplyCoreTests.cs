@@ -17,7 +17,7 @@ public sealed class WeatherApplyCoreTests
 	{
 		var state = new WeatherMonthlyState { AngleAt0074 = 20.0f };
 		var descriptor = Descriptor( weatherType, value: 10 );
-		var environment = new CapturedEnvironment { AdvancedAngle = 27.0f };
+		var environment = new CapturedEnvironment { ParkMapRandomValue = 52 };
 		environment.Values[0x00a02520] = 40;
 		environment.Values[0x00a0251c] = 0;
 		environment.Values[0x00a02540] = 600;
@@ -32,7 +32,7 @@ public sealed class WeatherApplyCoreTests
 			new[]
 			{
 				$"audio:{soundId}", "read:10495264", "read:10495260", $"mode:{mode}",
-				"read:10495296", $"presentation:{presentationValue}", "angle:20", "vector:27:0.9",
+				"read:10495296", $"presentation:{presentationValue}", "random", "vector:27:0.9",
 				$"render:{weatherType}",
 			},
 			environment.Calls );
@@ -115,7 +115,7 @@ public sealed class WeatherApplyCoreTests
 	{
 		public Dictionary<int, int> Values { get; } = [];
 		public List<string> Calls { get; } = [];
-		public float AdvancedAngle { get; set; } = 0.0f;
+		public uint ParkMapRandomValue { get; set; }
 		public Action<WeatherMonthlyState>? OnMode { get; set; }
 
 		public int ReadConfigDword( int absoluteAddress )
@@ -134,10 +134,10 @@ public sealed class WeatherApplyCoreTests
 
 		public void Call006ead60( float value ) => Calls.Add( $"presentation:{value}" );
 
-		public float AdvanceAngleUsingParkMapRandom00642cdf( float previousAngle )
+		public uint NextParkMapRandom006493e0()
 		{
-			Calls.Add( $"angle:{previousAngle}" );
-			return AdvancedAngle;
+			Calls.Add( "random" );
+			return ParkMapRandomValue;
 		}
 
 		public void Call006ea9a0( float angle, float factor ) => Calls.Add( $"vector:{angle}:{factor}" );

@@ -115,10 +115,11 @@ Type 4 plays `0x44`, uses the snow range, effect mode 1 and presentation value `
 For precipitation branches, a zero quality range produces 100%; otherwise the signed,
 wrapping expression is `(quality - minimum) * 100 / (maximum - minimum)`. Target
 intensity is `(100 - percentage) * DAT_00a02540 / 100`, with only an upper clamp.
-The final factor is `(100 - quality) * 0.01`, clamped to `[0,1]`. The subsequent
-ParkMap-RNG/x87 angle transformation, audio, effect-mode body, renderer and presentation
-calls remain explicit environment boundaries, preserving their call position without
-substituting Godot behavior.
+The final factor is `(100 - quality) * 0.01`, clamped to `[0,1]`. The subsequent angle
+path calls `ParkMap_NextRandom`, takes its unsigned remainder modulo 90, evaluates
+`abs(previousAngle - 45.0 + remainder)`, then applies x87 `FPREM` with divisor 360.0.
+`WeatherAngleCore` ports this arithmetic and its position in the call sequence. Audio,
+renderer and presentation calls remain explicit environment boundaries.
 
 `WeatherEffectModeCore` separately ports `00642ed0`–`00642f70`. Mode 0 selects external
 effect 1 and starts ambient sound `0x21` only when handle `+0x68` is zero. Mode 1 selects

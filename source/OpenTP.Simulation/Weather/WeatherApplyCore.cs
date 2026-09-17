@@ -6,7 +6,7 @@ public interface IWeatherApplyEnvironment
 	void PlayWeatherAudio( int soundId );
 	void Call00642ed0( WeatherMonthlyState state, int mode );
 	void Call006ead60( float value );
-	float AdvanceAngleUsingParkMapRandom00642cdf( float previousAngle );
+	uint NextParkMapRandom006493e0();
 	void Call006ea9a0( float angle, float factor );
 	void RenderWeatherType( int weatherType );
 }
@@ -92,7 +92,9 @@ public static class WeatherApplyCore
 			factor = 1.0f;
 		state.FactorAt0078 = factor;
 
-		float angle = environment.AdvanceAngleUsingParkMapRandom00642cdf( state.AngleAt0074 );
+		float angle = WeatherAngleCore.Advance(
+			state.AngleAt0074,
+			environment.NextParkMapRandom006493e0() );
 		state.AngleAt0074 = angle;
 		environment.Call006ea9a0( angle, state.FactorAt0078 );
 		environment.RenderWeatherType( state.WeatherTypeAt0070 );

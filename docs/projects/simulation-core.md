@@ -51,6 +51,7 @@ related:
 - `source/OpenTP.Simulation/Weather/WeatherScheduleGeneratorCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherApplyCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherEffectModeCore.cs`
+- `source/OpenTP.Simulation/Weather/WeatherAngleCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -94,7 +95,8 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact fresh-scan active entity-type counter from `005b2db0`–`005b2e32`, including its restricted type set and full unsigned requested-type comparison.
 - Exact weather message-`0x0c` apply/broadcast/end-month/generate/advisor orchestration from `00641f60`–`00642167`.
 - Exact scheduled-weather generation from `00642770`–`00642962`, including boundary gating, cumulative probability reads, the December `00a024e0`–`00a024ec` indexing, exclusive quality ranges, descriptor writes, and CRT `rand()` call order.
-- Exact scheduled-weather application state, signed intensity arithmetic, type branches, lightning flag and external-call order from `00642a80`–`00642da4`; ParkMap-RNG/x87 angle transformation and presentation bodies remain explicit dependencies.
+- Exact scheduled-weather application state, signed intensity arithmetic, type branches, lightning flag and external-call order from `00642a80`–`00642da4`.
+- Exact weather-angle ParkMap RNG, unsigned `% 90`, absolute-value and x87 `FPREM 360.0` sequence from `00642cd2`–`00642d3b`.
 - Exact effect-mode state and ambient sound-handle lifecycle from `00642ed0`–`00642f70`, including mode-specific call order and the mode-2 intensity reset.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
@@ -124,7 +126,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Composite-score active entity-type counter | confirmed and ported as isolated core | `005b2db0`–`005b2e32` |
 | Monthly weather scheduling receiver | confirmed and ported as isolated core | `00641f60`–`00642167` |
 | Scheduled-weather generator | confirmed and ported as isolated core | `00642770`–`00642962`; raw config-address reads and CRT RNG remain explicit dependencies |
-| Scheduled-weather application | confirmed and ported as isolated core | `00642a80`–`00642da4`; audio/effect/render and angle-transform calls remain explicit dependencies |
+| Scheduled-weather application | confirmed and ported as isolated core | `00642a80`–`00642da4`; audio/effect/render service bodies remain explicit dependencies |
+| Weather angle transform | confirmed and ported as isolated core | `00642cd2`–`00642d3b`; consumes one serialized ParkMap RNG value |
 | Weather effect-mode transition | confirmed and ported as isolated core | `00642ed0`–`00642f70`; presentation/audio service bodies remain explicit dependencies |
 | Global scalar snapshot getter | confirmed through explicit environment read | `00622490` reads `[ECX+0x00]`; caller object is global `00aa012c` |
 | Monthly x87 quotient conversion | not active | precision-sensitive MSVC `__ftol` remains an explicit dependency |
