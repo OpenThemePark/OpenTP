@@ -48,6 +48,7 @@ related:
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsCompositeScoreCore.cs`
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsRideCounterCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherMonthlyCore.cs`
+- `source/OpenTP.Simulation/Weather/WeatherScheduleGeneratorCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -89,7 +90,8 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact eleven-component composite score from `005b81f0`–`005b8599`, including duplicated below-cap scans/calls, signed scaling, caps, predicate order, and final wrapping addition order.
 - Exact type-3/config counter and stride-`0xf4` ride-ID exclusion scan from `005b5590`–`005b5642` and `006242f0`, including the config-zero-only byte threshold.
 - Exact fresh-scan active entity-type counter from `005b2db0`–`005b2e32`, including its restricted type set and full unsigned requested-type comparison.
-- Exact weather message-`0x0c` apply/broadcast/end-month/generate/advisor orchestration from `00641f60`–`00642167`; generation and application bodies remain explicit dependencies.
+- Exact weather message-`0x0c` apply/broadcast/end-month/generate/advisor orchestration from `00641f60`–`00642167`; application remains an explicit dependency.
+- Exact scheduled-weather generation from `00642770`–`00642962`, including boundary gating, cumulative probability reads, the December `00a024e0`–`00a024ec` indexing, exclusive quality ranges, descriptor writes, and CRT `rand()` call order.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
 ## Godot Integration
@@ -116,7 +118,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Global composite monthly score | confirmed and ported as isolated core | `005b81f0`–`005b8599`; entity resolution dependencies explicit |
 | Composite-score ride counter and exclusion predicate | confirmed and ported as isolated cores | `005b5590`–`005b5642`, `006242f0` |
 | Composite-score active entity-type counter | confirmed and ported as isolated core | `005b2db0`–`005b2e32` |
-| Monthly weather scheduling receiver | confirmed and ported as isolated core | `00641f60`–`00642167`; generator `00642770` and apply body `00642a80` external |
+| Monthly weather scheduling receiver | confirmed and ported as isolated core | `00641f60`–`00642167`; apply body `00642a80` external |
+| Scheduled-weather generator | confirmed and ported as isolated core | `00642770`–`00642962`; raw config-address reads and CRT RNG remain explicit dependencies |
 | Global scalar snapshot getter | confirmed through explicit environment read | `00622490` reads `[ECX+0x00]`; caller object is global `00aa012c` |
 | Monthly x87 quotient conversion | not active | precision-sensitive MSVC `__ftol` remains an explicit dependency |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |

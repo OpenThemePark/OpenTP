@@ -25,7 +25,7 @@ related:
 The weather system is a single entity of type `0xf` in the entity dispatch table. Its per-frame
 tick is `WeatherSystem_Tick` (`00642230`). It drives:
 1. **Intensity ramp** — smoothly transitions current intensity toward target
-2. **Weather-type particle effects** — sun/cloud/rain/storm visuals
+2. **Weather-type particle effects** — heatwave/rain/storm/snow visuals
 3. **Lightning/thunder** — timed random intervals with ambient SFX
 4. **Wind ambient sound** — volume controlled by intensity percentage
 
@@ -41,10 +41,17 @@ All offsets are byte offsets into the weather entity object.
 
 | Offset | Type | Role |
 |--------|------|------|
-| `+0x28` | int | World position X |
-| `+0x2c` | int | World position Y |
-| `+0x30` | int | World position Z |
-| `+0x34` | int | World position W / extent |
+| `+0x14` | int | Scheduled absolute month |
+| `+0x18` | int | Scheduled weather type |
+| `+0x1c` | int | Scheduled quality/value |
+| `+0x20` | int | Scheduled duration |
+| `+0x24` | byte | Scheduled-record pending flag |
+| `+0x28` | int | Current weather start month |
+| `+0x2c` | int | Current weather type |
+| `+0x30` | int | Current weather quality/value |
+| `+0x34` | int | Current weather duration |
+| `+0x38` | byte | Current descriptor active flag |
+| `+0x3c` | int | Current quality/value copy consumed by apply/tick logic |
 | `+0x44` | int | **Current intensity** — ramps toward target each tick |
 | `+0x48` | int | **Target intensity** — set externally to change weather |
 | `+0x4c` | byte | **Lightning active flag** — enables lightning/thunder when set |
@@ -74,7 +81,26 @@ With no pending record it compares signed `currentMonth % 12 + 1` against
 end-month value it calls `WeatherSystem_GenerateScheduledWeather` (`00642770`).
 Generated weather types 1, 2, 3, and 4 queue advisor response IDs `0x154`, `0x157`,
 `0x15b`, and `0x15a` respectively. `WeatherMonthlyCore` ports this receiver order and
-signed arithmetic; RNG generation and weather application remain explicit callbacks.
+signed arithmetic; weather application remains an explicit callback.
+
+### Schedule generation (`00642770`)
+
+`WeatherScheduleGeneratorCore` ports the generator through `00642962`, including the
+Microsoft CRT `rand()` call order. It computes `monthOfYear = absoluteMonth % 12 + 1`,
+sets the next scheduled month to `absoluteMonth + 1`, and uses
+`monthOfYear % 3` (with zero changed to 3) as the normal-weather duration.
+
+Only duration-3 boundaries can enter the exceptional-weather selection, and only when
+the value returned by `00608dc0` is at least `DAT_00a024ec`. That path consumes one
+`rand() % 100`, walks four probabilities sequentially, and consumes a second `rand()`
+only after a type is selected. Falling back to type 0 consumes one range roll. Every
+exceptional type receives duration 3.
+
+The probability address is exactly
+`00a024a0 + (monthOfYear / 3) * 0x10`. Consequently December reads
+`00a024e0`, `00a024e4`, `00a024e8`, and `00a024ec`; the final address is also the gate
+value read earlier. This executable behavior is retained rather than normalized to a
+four-season model.
 
 ---
 
@@ -82,11 +108,11 @@ signed arithmetic; RNG generation and weather application remain explicit callba
 
 | Value | Type | Render function |
 |-------|------|-----------------|
-| 1 | Sunny | `Weather_RenderSunny` (`00550790`) |
-| 2 | Partly cloudy | `Weather_RenderCloudy` (`00550800`) |
-| 3 | Storm | `FUN_005508e0` |
-| 4 | Rain | `FUN_00550870` |
-| else | Overcast / default | `FUN_00550950` |
+| 0 / other | Normal | `Weather_RenderNormal` (`00550950`) |
+| 1 | Heatwave | `Weather_RenderHeatwave` (`00550790`) |
+| 2 | Rain | `Weather_RenderRain` (`00550800`) |
+| 3 | Storm/lightning | `Weather_RenderStorm` (`005508e0`) |
+| 4 | Snow | `Weather_RenderSnow` (`00550870`) |
 
 ---
 
@@ -122,7 +148,14 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 
 | Address | Role |
 |---------|------|
+| `DAT_00a024a0 + (monthOfYear / 3) * 0x10` | Four sequential exceptional-weather probabilities |
+| `DAT_00a024ec` | `00608dc0` gate; also December's fourth probability because of the executable indexing |
 | `DAT_00a024f0` | Intensity ramp step size per tick |
+| `DAT_00a02504`/`DAT_00a02508` | Normal quality maximum/minimum (exclusive maximum) |
+| `DAT_00a0250c`/`DAT_00a02510` | Heatwave quality maximum/minimum |
+| `DAT_00a02514`/`DAT_00a02518` | Snow quality minimum/maximum |
+| `DAT_00a0251c`/`DAT_00a02520` | Rain quality minimum/maximum |
+| `DAT_00a02524`/`DAT_00a02528` | Storm/lightning quality minimum/maximum |
 | `DAT_00a02540` | Maximum intensity value |
 | `DAT_00a0252c` | Lightning interval decrement per tick |
 | `DAT_00a02530` | Lightning interval modulo (randomised period) |
@@ -143,10 +176,10 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
 | `00642a80` | `WeatherSystem_ApplyScheduledWeather` | confirmed | Copy scheduled record and apply audio/particles/intensity/lightning state |
 | `00657200` | `Weather_SetWindIntensity` | confirmed | Play/adjust ambient wind SFX 0x21 at given 0–100% volume |
-| `00550790` | `Weather_RenderSunny` | confirmed | Particle emitter 0x52 — sunny sky config |
-| `00550800` | `Weather_RenderCloudy` | confirmed | Particle emitter 0x52 — partly cloudy config |
-| `00550870` | `FUN_00550870` | suspected | Particle emitter — rain |
-| `005508e0` | `FUN_005508e0` | suspected | Particle emitter — storm |
-| `00550950` | `FUN_00550950` | suspected | Particle emitter — overcast/default |
+| `00550790` | `Weather_RenderHeatwave` | confirmed | Enable emitter `0x52`, select config 0 / resource `0x157` |
+| `00550800` | `Weather_RenderRain` | confirmed | Enable emitter `0x52`, select config 1 / resource `0x158` |
+| `00550870` | `Weather_RenderSnow` | confirmed | Enable emitter `0x52`, select config 2 / resource `0x159` |
+| `005508e0` | `Weather_RenderStorm` | confirmed | Enable emitter `0x52`, select config 3 / resource `0x15a` |
+| `00550950` | `Weather_RenderNormal` | confirmed | Disable emitter `0x52` |
 | `00642550` | `FUN_00642550` | suspected | Compute lightning bolt origin/geometry |
 | `006edc50` | `FUN_006edc50` | suspected | Render lightning bolt |
