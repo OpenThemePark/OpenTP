@@ -81,7 +81,8 @@ With no pending record it compares signed `currentMonth % 12 + 1` against
 end-month value it calls `WeatherSystem_GenerateScheduledWeather` (`00642770`).
 Generated weather types 1, 2, 3, and 4 queue advisor response IDs `0x154`, `0x157`,
 `0x15b`, and `0x15a` respectively. `WeatherMonthlyCore` ports this receiver order and
-signed arithmetic; weather application remains an explicit callback.
+signed arithmetic. Its application call remains an explicit receiver dependency and is
+implemented separately by `WeatherApplyCore`.
 
 ### Schedule generation (`00642770`)
 
@@ -101,6 +102,23 @@ The probability address is exactly
 `00a024e0`, `00a024e4`, `00a024e8`, and `00a024ec`; the final address is also the gate
 value read earlier. This executable behavior is retained rather than normalized to a
 four-season model.
+
+### Applying a descriptor (`00642a80`)
+
+`WeatherApplyCore` ports the descriptor copies and branch order through `00642da4`.
+Types 0/other use effect mode 2 with zero target intensity; type 1 first plays sound
+`0x3e` and then deliberately falls into that same branch. Type 2 plays `0x41`, uses
+effect mode 0 and presentation value `5.0`; type 3 plays `0x47`, also uses the **rain**
+quality range and effect mode 0, sets presentation value `4.5`, and enables lightning.
+Type 4 plays `0x44`, uses the snow range, effect mode 1 and presentation value `0.8`.
+
+For precipitation branches, a zero quality range produces 100%; otherwise the signed,
+wrapping expression is `(quality - minimum) * 100 / (maximum - minimum)`. Target
+intensity is `(100 - percentage) * DAT_00a02540 / 100`, with only an upper clamp.
+The final factor is `(100 - quality) * 0.01`, clamped to `[0,1]`. The subsequent
+ParkMap-RNG/x87 angle transformation, audio, effect-mode body, renderer and presentation
+calls remain explicit environment boundaries, preserving their call position without
+substituting Godot behavior.
 
 ---
 
@@ -174,7 +192,7 @@ When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 | `00641420` | `WeatherSystem_Construct` | confirmed | Construct type-`0xf` entity and subscribe to monthly message `0x0c` |
 | `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
-| `00642a80` | `WeatherSystem_ApplyScheduledWeather` | confirmed | Copy scheduled record and apply audio/particles/intensity/lightning state |
+| `00642a80` | `WeatherSystem_ApplyScheduledWeather` | confirmed | Copy scheduled record and apply audio/particles/intensity/lightning state; arithmetic/orchestration ported by `WeatherApplyCore` |
 | `00657200` | `Weather_SetWindIntensity` | confirmed | Play/adjust ambient wind SFX 0x21 at given 0–100% volume |
 | `00550790` | `Weather_RenderHeatwave` | confirmed | Enable emitter `0x52`, select config 0 / resource `0x157` |
 | `00550800` | `Weather_RenderRain` | confirmed | Enable emitter `0x52`, select config 1 / resource `0x158` |

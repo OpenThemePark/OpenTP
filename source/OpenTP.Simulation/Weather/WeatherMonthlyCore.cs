@@ -15,7 +15,17 @@ public sealed class WeatherMonthlyState
 {
 	public WeatherMonthlyDescriptorState Scheduled { get; } = new();
 	public int CurrentMonthIndexAt0028 { get; set; }
+	public int CurrentWeatherTypeAt002c { get; set; }
+	public int CurrentValueAt0030 { get; set; }
 	public int CurrentDurationAt0034 { get; set; }
+	public byte CurrentIsActiveAt0038 { get; set; }
+	public int CurrentValueCopyAt003c { get; set; }
+	public int CurrentIntensityAt0044 { get; set; }
+	public int TargetIntensityAt0048 { get; set; }
+	public byte LightningActiveAt004c { get; set; }
+	public int WeatherTypeAt0070 { get; set; }
+	public float AngleAt0074 { get; set; }
+	public float FactorAt0078 { get; set; }
 }
 
 public interface IWeatherMonthlyEnvironment
