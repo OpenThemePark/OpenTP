@@ -54,6 +54,7 @@ related:
 - `source/OpenTP.Simulation/Weather/WeatherAngleCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherIntensityTickCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherLightningTickCore.cs`
+- `source/OpenTP.Simulation/Weather/WeatherResetTickCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -102,6 +103,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact effect-mode state and ambient sound-handle lifecycle from `00642ed0`–`00642f70`, including mode-specific call order and the mode-2 intensity reset.
 - Exact weather tick intensity/render prefix from `0064223b`–`006422fe`, including wrapping absolute difference, signed step direction, presentation clamp, unclamped wind percentage and negative-target gate.
 - Exact lightning/thunder tick block from `006422fe`–`00642437`, including unconditional thunder-delay decrement, two conditional ParkMap RNG calls, saved strike position and counter/write order.
+- Exact weather reset suffix from `00642437`–`006424a5`, including the temporary normal descriptor, global-flag clear between apply calls and late target restoration.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
 
 ## Godot Integration
@@ -134,7 +136,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Weather angle transform | confirmed and ported as isolated core | `00642cd2`–`00642d3b`; consumes one serialized ParkMap RNG value |
 | Weather effect-mode transition | confirmed and ported as isolated core | `00642ed0`–`00642f70`; presentation/audio service bodies remain explicit dependencies |
 | Weather tick intensity/render prefix | confirmed and ported as isolated core | `0064223b`–`006422fe`; composed separately from lightning/thunder state |
-| Weather lightning/thunder tick block | confirmed and ported as isolated core | `006422fe`–`00642437`; geometry/render/audio bodies explicit, reset suffix `00642437`–`006424a5` pending |
+| Weather lightning/thunder tick block | confirmed and ported as isolated core | `006422fe`–`00642437`; geometry/render/audio bodies explicit |
+| Weather tick reset suffix | confirmed and ported as isolated core | `00642437`–`006424a5`; delegates both applications to exact `00642a80` port |
 | Global scalar snapshot getter | confirmed through explicit environment read | `00622490` reads `[ECX+0x00]`; caller object is global `00aa012c` |
 | Monthly x87 quotient conversion | not active | precision-sensitive MSVC `__ftol` remains an explicit dependency |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |

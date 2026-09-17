@@ -184,6 +184,12 @@ countdown. Thunder plays exactly when the unconditional delay decrement reaches 
 Geometry, rendering, debug logging and positional sound conversion remain explicit
 dependencies; their call order and both conditional RNG consumptions are tested.
 
+The final reset branch (`00642437`–`006424a5`) runs only when `DAT_009d5278 == 1`.
+`WeatherResetTickCore` saves the current descriptor, clears current intensity, saves the
+target, applies `{month=0,type=0,value=80,duration=2,active=1}`, clears the global flag,
+reapplies the saved descriptor with active byte forced to 1, then restores the original
+target intensity after both application calls.
+
 ---
 
 ## Key Globals
