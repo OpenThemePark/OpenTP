@@ -419,6 +419,8 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `006399b0` | `SAMBlock6b_Init` (Research sub-block: calls thunk_FUN_00637100(1,0x17); sets +0x14=3 (initial state); object 0x18 bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `00641420` | `WeatherSystem_Construct` (block 7: type-`0x0f` weather singleton; subscribes to monthly message `0x0c`) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `00641f60` | `WeatherSystem_ReceiveMessage` (monthly scheduled-weather apply/generate/advisor routing) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
+| `00642230` | `WeatherSystem_Tick` (intensity/render, lightning/thunder, reset orchestration) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
+| `00642550` | `WeatherLightning_GenerateGeometry` (four-RNG ground/upper bolt points) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` (seasonal probability/RNG scheduler) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `00642a80` | `WeatherSystem_ApplyScheduledWeather` (copy descriptor and apply weather presentation state) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `00642ed0` | `WeatherSystem_SetEffectMode` (mode transition, intensity reset, ambient sound handle lifecycle) | confirmed | [subsystem-weather.md](subsystem-weather.md) |

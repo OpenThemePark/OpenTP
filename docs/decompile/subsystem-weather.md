@@ -4,7 +4,7 @@ summary: Weather entity (type 0xf) struct layout, intensity ramp, lightning/thun
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-26
+last_verified: 2026-09-21
 source_paths:
   - OGData/Game.exe
 related:
@@ -169,7 +169,8 @@ the initial target was negative.
 ## Lightning / Thunder
 
 When `+0x4c` is set and lightning countdown (`+0x50`) expires:
-1. Calls `FUN_00642550` — compute lightning bolt geometry
+
+1. Calls `WeatherLightning_GenerateGeometry` (`00642550`) — compute lightning bolt geometry
 2. Calls `FUN_006edc50` — render bolt
 3. Decrements thunder delay (`+0x58`); when it hits 0: plays ambient SFX `0x20` on `cat_ambient`
 4. Resets interval to random value (`% DAT_00a02530`); emits debug `"LIGHTNING__BZZZZT__"` /
@@ -181,8 +182,24 @@ tick. On a strike it computes/renders geometry, schedules thunder only when the 
 delay is non-positive, stores the second returned vector at `+0x5c`, increments the
 strike count, then consumes a separate ParkMap RNG value for the next lightning
 countdown. Thunder plays exactly when the unconditional delay decrement reaches zero.
-Geometry, rendering, debug logging and positional sound conversion remain explicit
-dependencies; their call order and both conditional RNG consumptions are tested.
+Rendering, debug logging and positional sound conversion remain explicit dependencies.
+
+`WeatherLightningGeometryCore` ports `00642550`–`006426f6`. The function reads map
+logical width and height from `DAT_00a2abe4` and `DAT_00a2ac44` as unsigned DWORDs,
+multiplies both by `10.0f`, then consumes four `ParkMap_NextRandom` values in ground-X,
+ground-Z, upper-X, upper-Z order. Each value is masked with `0x3fffffff` and scaled by
+`2^-30`. The ground point begins at Y=0 over the full map extent; the upper point is
+offset by `[-50,50)` on X/Z and fixed at Y=300. The upper point is computed before the
+ground X/Z coordinates are clamped to `[1, mapExtent]`, so it may remain outside the
+map. The third stack argument passed by `WeatherSystem_Tick` is the current thunder
+delay, but the callee never reads it. Focused tests cover unsigned dimensions, masking,
+call order, post-endpoint clamping, and this unused argument.
+
+A strike therefore consumes four geometry RNG values unconditionally, a fifth only
+when a new thunder delay is scheduled, and one final value for the next lightning
+countdown. `WeatherTickCore` composes the intensity/render prefix, lightning/thunder
+block, and reset suffix in executable order across `0064223b`–`006424a5`. It remains
+an isolated simulation core and is not connected to the Godot runtime.
 
 The final reset branch (`00642437`–`006424a5`) runs only when `DAT_009d5278 == 1`.
 `WeatherResetTickCore` saves the current descriptor, clears current intensity, saves the
@@ -211,6 +228,7 @@ target intensity after both application calls.
 | `DAT_00a02538` | Thunder delay base |
 | `DAT_00a0253c` | Thunder delay modulo |
 | `DAT_009d5278` | Reset flag — when set, resets intensity to 0 and re-triggers |
+| `DAT_00a2abe4`/`DAT_00a2ac44` | Unsigned logical map width/height consumed by lightning geometry |
 
 ---
 
@@ -218,7 +236,7 @@ target intensity after both application calls.
 
 | Address | Name | Confidence | Role |
 |---------|------|------------|------|
-| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler; intensity and lightning/thunder blocks ported as isolated cores |
+| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler; complete body composed by `WeatherTickCore` |
 | `00641420` | `WeatherSystem_Construct` | confirmed | Construct type-`0xf` entity and subscribe to monthly message `0x0c` |
 | `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |
@@ -230,5 +248,5 @@ target intensity after both application calls.
 | `00550870` | `Weather_RenderSnow` | confirmed | Enable emitter `0x52`, select config 2 / resource `0x159` |
 | `005508e0` | `Weather_RenderStorm` | confirmed | Enable emitter `0x52`, select config 3 / resource `0x15a` |
 | `00550950` | `Weather_RenderNormal` | confirmed | Disable emitter `0x52` |
-| `00642550` | `FUN_00642550` | suspected | Compute lightning bolt origin/geometry |
+| `00642550` | `WeatherLightning_GenerateGeometry` | confirmed | Four-RNG ground/upper lightning point generator; exact arithmetic ported |
 | `006edc50` | `FUN_006edc50` | suspected | Render lightning bolt |

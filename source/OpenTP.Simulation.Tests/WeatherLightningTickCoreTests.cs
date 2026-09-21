@@ -53,23 +53,27 @@ public sealed class WeatherLightningTickCoreTests
 			LightningStrikeCountAt0054 = 2,
 			ThunderDelayAt0058 = 0,
 		};
-		var environment = new CapturedEnvironment( 7, 23 );
+		var environment = new CapturedEnvironment( 0, 0, 0, 0, 7, 23 );
 		environment.Values[0x00a0252c] = 1;
 		environment.Values[0x00a02534] = 99;
 		environment.Values[0x00a02538] = 5;
 		environment.Values[0x00a0253c] = 4;
 		environment.Values[0x00a02530] = 10;
+		environment.Dimensions[0x00a2abe4] = 10;
+		environment.Dimensions[0x00a2ac44] = 20;
 
 		WeatherLightningTickCore.Tick( state, environment );
 
 		Assert.Equal( 3, state.LightningStrikeCountAt0054 );
 		Assert.Equal( 3, state.LightningCountdownAt0050 );
 		Assert.Equal( 5, state.ThunderDelayAt0058 );
-		Assert.Equal( new WeatherVector3( 4, 5, 6 ), state.ThunderPositionAt005c );
+		Assert.Equal( new WeatherVector3( -50, 300, -50 ), state.ThunderPositionAt005c );
 		Assert.Equal(
 			new[]
 			{
-				"read:a0252c", "geometry:0", "read:a02534", "render:99:1", "read:a02538",
+				"read:a0252c", "dimension:a2abe4", "dimension:a2ac44",
+				"random:0", "random:0", "random:0", "random:0",
+				"read:a02534", "render:99:1", "read:a02538",
 				"random:7", "read:a0253c", "log-lightning", "random:23", "read:a02530",
 			},
 			environment.Calls );
@@ -86,17 +90,19 @@ public sealed class WeatherLightningTickCoreTests
 			ThunderDelayAt0058 = 1,
 			ThunderPositionAt005c = oldPosition,
 		};
-		var environment = new CapturedEnvironment( 13 );
+		var environment = new CapturedEnvironment( 0, 0, 0, 0, 13 );
 		environment.Values[0x00a0252c] = 1;
 		environment.Values[0x00a02534] = 4;
 		environment.Values[0x00a02530] = 10;
+		environment.Dimensions[0x00a2abe4] = 10;
+		environment.Dimensions[0x00a2ac44] = 20;
 
 		WeatherLightningTickCore.Tick( state, environment );
 
 		Assert.Equal( 3, state.LightningCountdownAt0050 );
 		Assert.Equal( 0, state.ThunderDelayAt0058 );
 		Assert.Equal( oldPosition, state.ThunderPositionAt005c );
-		Assert.Equal( 1, environment.RandomCallCount );
+		Assert.Equal( 5, environment.RandomCallCount );
 		Assert.Contains( "thunder:9:8:7", environment.Calls );
 	}
 
@@ -108,6 +114,7 @@ public sealed class WeatherLightningTickCoreTests
 			_randomValues = new Queue<uint>( randomValues );
 
 		public Dictionary<int, int> Values { get; } = [];
+		public Dictionary<int, uint> Dimensions { get; } = [];
 		public List<string> Calls { get; } = [];
 		public int RandomCallCount { get; private set; }
 
@@ -117,12 +124,10 @@ public sealed class WeatherLightningTickCoreTests
 			return Values.GetValueOrDefault( absoluteAddress );
 		}
 
-		public WeatherLightningGeometry Call00642550( int thunderDelay )
+		public uint ReadMapDimensionDword( int absoluteAddress )
 		{
-			Calls.Add( $"geometry:{thunderDelay}" );
-			return new WeatherLightningGeometry(
-				new WeatherVector3( 1, 2, 3 ),
-				new WeatherVector3( 4, 5, 6 ) );
+			Calls.Add( $"dimension:{absoluteAddress:x}" );
+			return Dimensions.GetValueOrDefault( absoluteAddress );
 		}
 
 		public void Call006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled ) =>

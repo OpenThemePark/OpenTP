@@ -4,12 +4,10 @@ public readonly record struct WeatherLightningGeometry(
 	WeatherVector3 First,
 	WeatherVector3 Second );
 
-public interface IWeatherLightningTickEnvironment
+public interface IWeatherLightningTickEnvironment : IWeatherLightningGeometryEnvironment
 {
 	int ReadConfigDword( int absoluteAddress );
-	WeatherLightningGeometry Call00642550( int thunderDelay );
 	void Call006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled );
-	uint NextParkMapRandom006493e0();
 	void LogLightning004d15a0();
 	void PlayThunder00652860( WeatherVector3 position );
 	void LogThunder004d15a0();
@@ -39,7 +37,9 @@ public static class WeatherLightningTickCore
 				state.LightningCountdownAt0050 - environment.ReadConfigDword( CountdownDecrementAddress ));
 			if ( state.LightningCountdownAt0050 < 0 )
 			{
-				WeatherLightningGeometry geometry = environment.Call00642550( state.ThunderDelayAt0058 );
+				WeatherLightningGeometry geometry = WeatherLightningGeometryCore.Generate(
+					state.ThunderDelayAt0058,
+					environment );
 				environment.Call006edc50(
 					geometry,
 					environment.ReadConfigDword( RenderParameterAddress ),
