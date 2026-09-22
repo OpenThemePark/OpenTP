@@ -30,6 +30,7 @@ related:
 
 ## Entry Points
 
+- `source/OpenTP.Simulation/Audio/SoundPlayAtPositionCore.cs`
 - `source/OpenTP.Simulation/Finance/BankAccountCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueFilterCore.cs`
@@ -58,6 +59,7 @@ related:
 - `source/OpenTP.Simulation/Weather/WeatherLightningTickCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherResetTickCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherTickCore.cs`
+- `source/OpenTP.Simulation/Weather/WeatherThunderSoundCore.cs`
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
@@ -108,6 +110,8 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact lightning/thunder tick block from `006422fe`–`00642437`, including unconditional thunder-delay decrement, two conditional ParkMap RNG calls, saved strike position and counter/write order.
 - Exact four-RNG lightning geometry from `00642550`–`006426f6`, including unsigned map extents, `0x3fffffff` masks, x87 operation order, delayed ground-point clamps, and the unread third argument.
 - Exact 16-entry lightning renderer-queue producer from `006edc50`–`006edd7e`, including capacity behavior, field-write order, optional odd `RDTSC` seed, direction normalization and late count increment.
+- Exact thunder position conversion/call at `006423fb`–`00642425`, including Z/Y/X `__ftol` order, low-DWORD coordinates, ambient category and sound ID `0x20`.
+- Exact guarded positioned category-sound wrapper from `00652860`–`006528e7`, including the 0x1c-byte request layout and device return propagation.
 - Exact weather reset suffix from `00642437`–`006424a5`, including the temporary normal descriptor, global-flag clear between apply calls and late target restoration.
 - Exact full weather-tick composition from `0064223b`–`006424a5`, with the three verified kernels sharing state and environment in executable order.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
@@ -144,6 +148,7 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Weather tick intensity/render prefix | confirmed and ported as isolated core | `0064223b`–`006422fe`; composed into `WeatherTickCore` |
 | Weather lightning geometry | confirmed and ported as isolated core | `00642550`–`006426f6`; four serialized ParkMap RNG calls and x87-to-float stores preserved |
 | Lightning renderer queue producer | confirmed and ported as isolated presentation core | `006edc50`–`006edd7e`; renderer state and `RDTSC` remain disconnected from Godot |
+| Thunder position/audio request | confirmed and ported as isolated presentation cores | `006423fb`–`00642425`, `00652860`–`006528e7`; final device dispatch remains explicit |
 | Weather lightning/thunder tick block | confirmed and ported as isolated core | `006422fe`–`00642437`; geometry core integrated, render/audio bodies explicit |
 | Weather tick reset suffix | confirmed and ported as isolated core | `00642437`–`006424a5`; delegates both applications to exact `00642a80` port |
 | Complete weather tick | confirmed and composed, not runtime-connected | `0064223b`–`006424a5`; intensity, lightning/thunder and reset kernel order tested |

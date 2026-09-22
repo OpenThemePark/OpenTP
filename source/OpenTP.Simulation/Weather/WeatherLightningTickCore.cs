@@ -4,12 +4,13 @@ public readonly record struct WeatherLightningGeometry(
 	WeatherVector3 First,
 	WeatherVector3 Second );
 
-public interface IWeatherLightningTickEnvironment : IWeatherLightningGeometryEnvironment
+public interface IWeatherLightningTickEnvironment :
+	IWeatherLightningGeometryEnvironment,
+	IWeatherThunderSoundEnvironment
 {
 	int ReadConfigDword( int absoluteAddress );
 	void QueueLightningBolt006edc50( WeatherLightningGeometry geometry, int lifetimeMilliseconds, int generateVisualSeed );
 	void LogLightning004d15a0();
-	void PlayThunder00652860( WeatherVector3 position );
 	void LogThunder004d15a0();
 }
 
@@ -69,7 +70,7 @@ public static class WeatherLightningTickCore
 		state.ThunderDelayAt0058 = unchecked(state.ThunderDelayAt0058 - 1);
 		if ( state.ThunderDelayAt0058 == 0 )
 		{
-			environment.PlayThunder00652860( state.ThunderPositionAt005c );
+			WeatherThunderSoundCore.Play( state.ThunderPositionAt005c, environment );
 			environment.LogThunder004d15a0();
 		}
 	}

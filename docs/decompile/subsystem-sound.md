@@ -1,10 +1,10 @@
 ---
-title: Sound Asset Loading
-summary: SFX/speech/music asset loading (WAD/SDT/BANK.map), sound category handles, and the advisor music system — cue table, animation sequencing, track node muting, and 10 named functions.
+title: Sound System
+summary: SFX/speech/music asset loading, positioned sound requests, category handles, and the advisor music system.
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-26
+last_verified: 2026-09-22
 source_paths:
   - OGData/Game.exe
 related:
@@ -12,11 +12,11 @@ related:
   - subsystem-gamescreen.md
 ---
 
-# Sound Asset Loading
+# Sound System
 
-> **Scope:** Asset loading pipeline only. The runtime audio engine is QSOUND / QMIXER.DLL
-> (dynamically loaded via `LoadLibraryA`/`GetProcAddress`). OpenTP uses its own audio engine;
-> only the file formats and loading paths matter here.
+> **Scope:** Asset loading plus the confirmed positioned-request wrapper. The runtime audio
+> engine is QSOUND / QMIXER.DLL (dynamically loaded via `LoadLibraryA`/`GetProcAddress`).
+> OpenTP uses its own audio engine, so final device dispatch remains an external boundary.
 
 ---
 
@@ -160,6 +160,7 @@ Bank object layout (0x34 bytes):
 |---------|------|------------|------|
 | `00657640` | `Sound_Update` | confirmed | Per-frame: lazy-loads categories (ambient/rides/speech/music), ticks sound |
 | `00651a80` | `Sound_LoadCategory` | confirmed | Resolves category path, vtable+4 on DAT_00adf080 to load into QSOUND |
+| `00652860` | `Sound_PlayAtPos` | confirmed | Guarded positioned category-sound request through device vtable `+0x08` |
 | `008a6af0` | `SFX_LoadCategory` | likely | Opens SDT + SFX.map, calls SFX_LoadFull |
 | `008a6c60` | `SFX_LoadFull` | likely | Loads BANK.map + SFX.map + sound data |
 | `008a6910` | `Bank_Load` | suspected | Loads BANK resource |
@@ -172,6 +173,25 @@ Bank object layout (0x34 bytes):
 Call flow: `Sound_Update` → `Sound_LoadCategory` (per category) → `SFX_LoadCategory` → `SFX_LoadFull`
 
 `DAT_00adf080` = shared D3D/QSOUND device object. `Sound_LoadCategory` calls vtable+4 on it to route to QSOUND.
+
+## Positioned category-sound wrapper
+
+`Sound_PlayAtPos` (`00652860`–`006528e7`) returns zero unless globals
+`DAT_00adf07c` and `DAT_00adf088` and the requested sound ID are all non-zero. On the
+accepted path it builds this 0x1c-byte stack request:
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x00` | pointer | vtable `0093ed3c` |
+| `+0x04` | DWORD | category-bank handle |
+| `+0x08` | int | sound ID |
+| `+0x0c/+0x10/+0x14` | float3 | X/Y/Z, each converted from a signed int with x87 `FILD` |
+| `+0x18` | DWORD | zero |
+
+The request and the first caller argument are passed to virtual method `+0x08` on
+`DAT_00adf080`; its return value is propagated unchanged. `SoundPlayAtPositionCore`
+ports this wrapper as an isolated boundary, but QSOUND/device dispatch is not connected
+to the Godot runtime.
 
 ---
 

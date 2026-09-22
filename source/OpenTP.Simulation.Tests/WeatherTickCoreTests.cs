@@ -30,7 +30,7 @@ public sealed class WeatherTickCoreTests
 			new[]
 			{
 				"config:a024f0", "effect:2", "wind:0", "render:2",
-				"thunder:4:5:6", "log-thunder",
+				"category:ae0118", "thunder:0:0:32:4:5:6", "log-thunder",
 				"read-reset", "apply:0:0:80:2:1", "write-reset:0", "apply:7:3:42:2:1",
 			},
 			environment.Calls );
@@ -77,8 +77,20 @@ public sealed class WeatherTickCoreTests
 		public void QueueLightningBolt006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled ) =>
 			throw new InvalidOperationException();
 		public void LogLightning004d15a0() => throw new InvalidOperationException();
-		public void PlayThunder00652860( WeatherVector3 position ) =>
-			Calls.Add( $"thunder:{position.X}:{position.Y}:{position.Z}" );
+		public int ReadSoundCategoryHandle( int absoluteAddress )
+		{
+			Calls.Add( $"category:{absoluteAddress:x}" );
+			return 0;
+		}
+
+		public void PlaySoundAtPosition00652860(
+			int dispatchParameter,
+			int categoryHandle,
+			int soundId,
+			int x,
+			int y,
+			int z ) =>
+			Calls.Add( $"thunder:{dispatchParameter}:{categoryHandle}:{soundId}:{x}:{y}:{z}" );
 		public void LogThunder004d15a0() => Calls.Add( "log-thunder" );
 
 		public byte ReadResetFlagAt009d5278()

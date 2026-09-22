@@ -182,7 +182,9 @@ tick. On a strike it computes/renders geometry, schedules thunder only when the 
 delay is non-positive, stores the second returned vector at `+0x5c`, increments the
 strike count, then consumes a separate ParkMap RNG value for the next lightning
 countdown. Thunder plays exactly when the unconditional delay decrement reaches zero.
-Rendering, debug logging and positional sound conversion remain explicit dependencies.
+Renderer dispatch, debug logging and the final sound-device dispatch remain explicit
+dependencies; the renderer queue, positional conversion and sound request wrapper are
+ported independently.
 
 `WeatherLightningGeometryCore` ports `00642550`–`006426f6`. The function reads map
 logical width and height from `DAT_00a2abe4` and `DAT_00a2ac44` as unsigned DWORDs,
@@ -221,6 +223,22 @@ decremented by the renderer frame delta, and expired entries are removed by copy
 the final active `0x30`-byte entry over them. The visual seed is used only by the
 renderer path. This queue core remains disconnected from Godot; the weather tick keeps
 an explicit presentation boundary named `QueueLightningBolt006edc50`.
+
+### Thunder positional sound (`006423fb`)
+
+When thunder delay reaches zero, `WeatherSystem_Tick` converts saved position Z, Y,
+then X through MSVC `__ftol` (`0086fab0`). That helper temporarily selects x87
+round-toward-zero, stores a signed 64-bit integer, and the caller passes only EAX — the
+low DWORD — to `Sound_PlayAtPos` (`00652860`). It then loads `cat_ambient` from
+`DAT_00ae0118` and requests sound ID `0x20` with dispatch parameter zero.
+
+`WeatherThunderSoundCore` preserves the truncation, low-DWORD behavior, category read,
+sound ID and final argument order. `SoundPlayAtPositionCore` separately ports
+`00652860`–`006528e7`: it returns zero unless `DAT_00adf07c`, `DAT_00adf088`, and the
+sound ID are all non-zero; otherwise it constructs the original 0x1c-byte request with
+vtable `0093ed3c`, category handle, sound ID, integer coordinates converted back to
+float, and a zero tail DWORD. It returns the result of sound-device virtual method
+`+0x08`. The device dispatch remains disconnected from Godot.
 
 The final reset branch (`00642437`–`006424a5`) runs only when `DAT_009d5278 == 1`.
 `WeatherResetTickCore` saves the current descriptor, clears current intensity, saves the
@@ -271,4 +289,5 @@ target intensity after both application calls.
 | `00550950` | `Weather_RenderNormal` | confirmed | Disable emitter `0x52` |
 | `00642550` | `WeatherLightning_GenerateGeometry` | confirmed | Four-RNG ground/upper lightning point generator; exact arithmetic ported |
 | `006edc50` | `Renderer_EnqueueLightningBolt` | confirmed | Append one normalized bolt to the renderer's 16-entry queue |
+| `00652860` | `Sound_PlayAtPos` | confirmed | Guarded 0x1c-byte positioned category-sound request dispatched through device vtable `+0x08` |
 | `007070a0` | `CPU_ReadTimestampCounterLow` | confirmed | Return low DWORD of `RDTSC`; used as an optional visual seed |

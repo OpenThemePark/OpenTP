@@ -40,7 +40,9 @@ public sealed class WeatherLightningTickCoreTests
 
 		Assert.Equal( 3, state.LightningCountdownAt0050 );
 		Assert.Equal( 0, state.ThunderDelayAt0058 );
-		Assert.Equal( new[] { "read:a0252c", "thunder:1:2:3", "log-thunder" }, environment.Calls );
+		Assert.Equal(
+			new[] { "read:a0252c", "category:ae0118", "thunder:0:0:32:1:2:3", "log-thunder" },
+			environment.Calls );
 	}
 
 	[Fact]
@@ -103,7 +105,7 @@ public sealed class WeatherLightningTickCoreTests
 		Assert.Equal( 0, state.ThunderDelayAt0058 );
 		Assert.Equal( oldPosition, state.ThunderPositionAt005c );
 		Assert.Equal( 5, environment.RandomCallCount );
-		Assert.Contains( "thunder:9:8:7", environment.Calls );
+		Assert.Contains( "thunder:0:0:32:9:8:7", environment.Calls );
 	}
 
 	private sealed class CapturedEnvironment : IWeatherLightningTickEnvironment
@@ -142,7 +144,20 @@ public sealed class WeatherLightningTickCoreTests
 		}
 
 		public void LogLightning004d15a0() => Calls.Add( "log-lightning" );
-		public void PlayThunder00652860( WeatherVector3 position ) => Calls.Add( $"thunder:{position.X}:{position.Y}:{position.Z}" );
+		public int ReadSoundCategoryHandle( int absoluteAddress )
+		{
+			Calls.Add( $"category:{absoluteAddress:x}" );
+			return 0;
+		}
+
+		public void PlaySoundAtPosition00652860(
+			int dispatchParameter,
+			int categoryHandle,
+			int soundId,
+			int x,
+			int y,
+			int z ) =>
+			Calls.Add( $"thunder:{dispatchParameter}:{categoryHandle}:{soundId}:{x}:{y}:{z}" );
 		public void LogThunder004d15a0() => Calls.Add( "log-thunder" );
 	}
 }
