@@ -60,11 +60,16 @@ public partial class DebugMenu : CanvasLayer
 
 	// ── Public API ────────────────────────────────────────────────────────────
 
-	public void Init( LevelLoader loader, Camera3D camera, DebugLightningSimulator lightningSimulator )
+	public void Init(
+		LevelLoader loader,
+		Camera3D camera,
+		DebugLightningSimulator lightningSimulator,
+		DebugPrecipitationSimulator precipitationSimulator )
 	{
 		_loader = loader;
 		_camera = camera;
 		_lightningSimulator = lightningSimulator;
+		_precipitationSimulator = precipitationSimulator;
 		Layer   = 200;
 		BuildUI();
 		PopulateUiBuilderPalette();

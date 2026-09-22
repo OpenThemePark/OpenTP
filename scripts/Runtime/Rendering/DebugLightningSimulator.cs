@@ -19,6 +19,8 @@ public sealed partial class DebugLightningSimulator : Node3D,
 	private readonly LightningPrimitiveAccumulatorState _primitive = new();
 	private MeshInstance3D? _meshInstance;
 	private StandardMaterial3D? _material;
+	private WeatherVector3 _lastStart;
+	private WeatherVector3 _lastEnd;
 	private int _remainingMilliseconds;
 
 	public bool IsActive => _remainingMilliseconds > 0;
@@ -82,6 +84,8 @@ public sealed partial class DebugLightningSimulator : Node3D,
 
 	public bool RenderLightningSegment006ec260( WeatherVector3 end, WeatherVector3 start )
 	{
+		_lastStart = start;
+		_lastEnd = end;
 		_vertices.Clear();
 		_branch.VisualSeedAtA198 = _queue.VisualSeedAtA198;
 		_primitive.VisualColorAtA19c = _queue.VisualColorAtA19c;
@@ -110,6 +114,11 @@ public sealed partial class DebugLightningSimulator : Node3D,
 			mesh.SurfaceSetColor( new Color( brightness / 255.0f, brightness / 255.0f, 1.0f, 0.96f ) );
 			mesh.SurfaceAddVertex( new Vector3( vertex.PositionAt0000.X, vertex.PositionAt0000.Y, vertex.PositionAt0000.Z ) );
 		}
+		mesh.SurfaceEnd();
+		mesh.SurfaceBegin( Mesh.PrimitiveType.Lines, _material );
+		mesh.SurfaceSetColor( new Color( 0.78f, 0.90f, 1.0f, 1.0f ) );
+		mesh.SurfaceAddVertex( new Vector3( _lastStart.X, _lastStart.Y, _lastStart.Z ) );
+		mesh.SurfaceAddVertex( new Vector3( _lastEnd.X, _lastEnd.Y, _lastEnd.Z ) );
 		mesh.SurfaceEnd();
 		_meshInstance!.Mesh = mesh;
 		return 1;
