@@ -115,6 +115,7 @@ The prior offset map used `+0x60` as the slot base, shifting all logical offsets
 | +0xcc/+0xd0/+0xd4 | +0x128/+0x12c/+0x130 | DWORD ×3 | Cached animation request ID, argument, and mode; maintained by `006b2470` |
 | +0xd8 | +0x134 | DWORD | Current animation frame offset |
 | +0xdc | +0x138 | DWORD | Total animation frames |
+| +0xe0 | +0x13c | DWORD | Owned engine/render/effect handle; created/replaced during slot operation and released by `006b5000` |
 
 Sub-slot 1 starts at `island+0x5c+0xe4 = island+0x140`; slot 19 ends at island+0x122c.
 
@@ -224,10 +225,28 @@ keyword trigger the corresponding handler.
 
 ## Save/Load Notes
 
-- Save magic: `0x5f594c46` ("FLY_"). Count from `DAT_00b8ec18`.
-- Load path lazy-inits `DAT_00b8ebf4` (0x4000-byte sine table) and zeros the 99-slot pointer
-  array at `DAT_00b8ec28` before reading saved island data.
-- Each island save block is 0x122c bytes — matching the in-memory simulation struct exactly.
-- In-memory simulation struct = 0x122c bytes; island visual entity = 0x74 bytes; flying mesh = 0x5c bytes.
-- Island visual entity position `[0x0f/0x10/0x11]` comes from `DAT_00c064ec` registry arrays,
-  not from the save file.
+`006b6510` (write, callback `004082f1`) and `006b6720` (read, callback `0040cb35`) use the
+following layout. The callback names are historical: one direction is selected by the caller.
+
+1. `FLY_` (`0x5f594c46`) then `DAT_00b8ec18`.
+2. If that DWORD is zero, return immediately; no table, globals, padding, or island images follow.
+3. Length `0x190`, then 0x190 raw bytes from `DAT_00b8ec24`: the header word plus 99 pointer-table
+   entries. Pointers act only as presence sentinels on load.
+4. Four raw DWORD globals `DAT_009d94b4..00c0`, followed by `PAD_` (`0x5f444150`) and four padding
+   DWORD transfers retained solely for stream layout.
+5. Length `0x122c`, then one raw IslandSim image for every non-null slot 1..99.
+
+Before a nonempty read, `006b6720` calls teardown, clears `DAT_00b8ec18`, initializes it and
+`DAT_00b8ec1c` to 1, clears the table, allocates/regenerates the 0x4000-byte sine table, and
+allocates fresh IslandSim blocks for each saved non-null sentinel. Thus the saved active value is a
+presence gate, not restored numerically, and `DAT_00b8ebf4` is regenerated rather than persisted.
+No constructor, asset refresh, or handle reacquisition follows each raw 0x122c read. Visual island
+entities and flying meshes are not serialized here.
+
+`IslandSim_FreeAll` (`006b58f0`) releases the sine table, then every live IslandSim. Before each
+block free, stateful sub-slots are frame-advanced and passed to `006b5000`, which releases and
+zeros subslot `+0xc4` through `00401ac3 → 00659300`, removes owned asset-table reference/index
+`+0xc0` through `00407108 → 004c46f0`, and releases owned engine/render/effect handle `+0xe0`
+through `0040cf1d → 00652cb0`; it decrements parent `island+0x0c` once per cleanup. These fields
+are nevertheless saved raw in the 0x122c image and restored as raw values with no load fixup. A
+faithful port must preserve this save/load asymmetry instead of silently reinitializing them.

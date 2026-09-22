@@ -246,7 +246,7 @@ Array of up to 19 entries, each a packed int:
 - Bits `0x00ff80ffff` — animation slot index (1–10) or `0xf` = end sentinel
 - Bits `0x007f0000` — flag for current slot (stored in `DAT_00bef068`)
 
-Written by `AdvisorAnim_GenerateSequence` (`00715ab0`): picks a random slot (1–10) per chunk, fitted to the total sample duration using duration weights at `DAT_00bef0cc` and probability weights at `DAT_00bef0d0` (10 entries). The first entry is always slot `0xe` (intro pose). `AdvisorMusic_Update` (`00716ed0`) walks this array via `DAT_00bef184` cursor.
+Written by `AdvisorAnim_GenerateSequence` (`00715ab0`): picks a random slot (1–10) per chunk, fitted to the total sample duration. The first entry is always slot `0xe` (intro pose). `AdvisorMusic_Update` (`00716ed0`) walks this array via `DAT_00bef184` cursor. The transition parameter selected by `AdvisorMusic_TrackAdvance` is read from `DAT_00bef0d0[cursor]`; its exact audio-unit semantics are not yet proven.
 
 ### Track Node Table — `DAT_00bef0a0`
 
@@ -302,3 +302,21 @@ Populated at init by `AdvisorMusic_Init` (`00715850`) via `thunk_FUN_0049a510(ch
 | `006577f0` | `Sound_UnloadCategories` | confirmed | Releases all 6 category handles |
 
 Random ambient music (menu/lobby): `AdvisorMusic_Stop` picks one of three tracks `0x46e`/`0x46f`/`0x470` when `DAT_00bf7240` and `DAT_00bf7241` are both clear (non-speech, non-special mode).
+
+### Advisor Mixer Envelopes
+
+`AdvisorMusic_TrackAdvance` (`00715ed0`) controls a local mixer group; its calls are not direct
+QMIXER DLL imports. `QMIXER.DLL` and `QSWaveMixSetSourcePosition` appear as dynamic-loader
+strings at `00c69f40` and `00c6a030` respectively (`QSWaveMixSetVolume` at `00c69f90`), but the
+advisor path stages state in the game-local mixer first.
+
+| Address | Evidence-backed role |
+|---------|----------------------|
+| `007ba870` | Reconciles mixer source voice count for a 0x54-byte group. `TrackAdvance` uses group 0 and requests `(count, profile)` `(2,0x31)`, `(3,0x31)`, `(0,0x2c)`, `(2,0x2c)`, or `(0,0)`. Profiles are internal IDs, not proven vendor/API handles. |
+| `007ba960` | Sets the first timed two-component envelope: `(group, snap, a, b, duration)`. With `snap`, the current pair is initialized immediately; otherwise the prior target is used. Pump `007baac0` linearly interpolates it using the advisor music clock. It is not established as direct volume/gain. |
+| `007baa30` | Sets the second timed two-component spatial/pan envelope with the same snap/target/duration mechanics. `007baac0` passes its evolving values to local source-position routine `00659270` at `007bac11`; this supports spatial/pan semantics, not `SetVolume`. |
+
+`TrackAdvance` passes `DAT_00bef0d0[DAT_00bef188]` as `007ba960`'s duration at
+`00716054/8f/d7/134`. Its observed envelope pairs include `(0,0)`, `(-0.8,-0.8)` and the spatial
+pairs `(+0.6,+0.4)`, `(+0.2,+0.2)`, `(0,0)` with fixed durations `2.0`, `0.2`, and `2.0` on
+separate branches. Exact perceptual gain and profile semantics remain unproven.

@@ -232,17 +232,20 @@ Entity type codes (confirmed from `Entity_PosInterp`):
 
 ---
 
-## AnimScheduler_Tick (`004e3a70`)
+## ParkScriptVM Scheduler (`004e3a70`)
 
-Every-2-tick animation sequence scheduler.
+Every-2-tick scheduler for the secondary ParkScriptVM. It also coordinates timed script/sequence
+records; the older `AnimScheduler_Tick` name is therefore incomplete.
 
 | Global | Role |
 |--------|------|
-| `DAT_00a48684` | Slot pointer array base |
-| `DAT_00a48688` | Slot count |
-| `DAT_00a486a8` | Active flag (0 = skip) |
+| `DAT_00a48684` | Dynamic VM slot pointer-array base |
+| `DAT_00a48688` | Slot-array capacity/count used for iteration and persistence (initial 100; grows by 50) |
+| `DAT_00a486a8` | VM initialized flag (0 = skip) |
 | `DAT_00a48690` | Current tick timestamp |
 | `DAT_00a4869c` | Accumulated processed count (output) |
+| `DAT_00a486a4` | Maximum handler dispatches per VM scheduling pass (50) |
+| `DAT_00a486ac` | Current executing VM record |
 
 Each slot is a heap object with:
 - `+0x18` = state: `4` = expired (freed via `FUN_007cbb90`)
@@ -261,7 +264,7 @@ Each slot is a heap object with:
 | `00696770` | `Peep_CollisionTick` | likely | Per-peep collision each tick |
 | `006a6cf0` | `Ride_SimulationTick` | likely | Ride car advancement + sound each tick |
 | `006b25f0` | `PeepGroup_MovementTick` | likely | PeepGroup pathfinding every 2 ticks |
-| `004e3a70` | `AnimScheduler_Tick` | likely | Timed animation/sequence scheduler every 2 ticks |
+| `004e3a70` | `ParkScriptVM_SchedulerTick` | confirmed | Secondary park-script VM scheduler every 2 ticks; see [subsystem-parkscript-vm.md](subsystem-parkscript-vm.md) |
 | `00649450` | `Person_SimulationTick` | confirmed | Person simulation and shared tail every 8 ticks |
 | `006083d0` | `GameTime_UpdateCalendar` | confirmed | FILETIME calendar conversion and ordered day/month/year transition dispatch |
 | `004df880` | `Entity_AnimIsComplete` | confirmed | Poll entity animation slot completion |

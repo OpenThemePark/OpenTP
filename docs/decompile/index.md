@@ -644,7 +644,7 @@ Two file formats: **TPWS** (per-park, BILZ-compressed, chunked) and **GMS** (glo
 | `006a2ad0` | `Park_AutoSaveIfNew` (create initial save if file absent) | — | confirmed |
 | `0041c6d0` | `GActionRec_LoadSave` (global action record; written first, no preceding marker) | — | confirmed |
 | `0064a230` | `World_LoadSave` | `DLRW` (=WRLD) | confirmed |
-| `004e4300` | `ParkScriptVM_SaveState` (secondary park scripting VM; inner magic `TPCS`=`0x53435054`; 100 slots × 0x118 bytes; `[0x08]`=PC, `[0x14]`=opcode table, state 1/3/4) | `CSPS` | confirmed |
+| `004e4300` | `ParkScriptVM_SaveState` (secondary park scripting VM; inner magic `TPCS`=`0x53435054`; dynamic slot array of 0x118-byte records; `[0x08]`=PC, `[0x14]`=opcode table, state 1/3/4; loader rebinds `+0x14` to `009afb08`) | `CSPS` | confirmed |
 | `006586b0` | `PAR_SaveStatus` (park status / placed-object scripts) | `TRAP` | confirmed |
 | `00437020` | `MessageCentre_LoadSave` | `SSEM` (=MESS) | confirmed |
 | `0041b850` | `Clock_LoadSave` | `KOLC` (=CLOK) | confirmed |
