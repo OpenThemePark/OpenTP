@@ -199,7 +199,7 @@ to the Godot runtime.
 
 > **Scope:** This is **not** general park background music. It is the in-game advisor's speech/music pipeline — triggered when the advisor has a response to deliver. General ambient/ride/UI SFX are handled by the category system above.
 
-The advisor response system lives in a contiguous global block at `DAT_00bef068` (zeroed on init). It drives the in-game advisor character: plays a speech sample from `cat_speech` or the scenario music WAD, syncs an animation pose sequence on the advisor model, and lights up a track slot node on the in-world mixer.
+The advisor response system lives in a static contiguous **0x17c-byte** block at `DAT_00bef068` (zeroed by `AdvisorMusic_Init`, `00715850`), not in a heap-owned `MusicSystem` object. It drives the in-game advisor character: plays a speech sample from `cat_speech` or the scenario music WAD, syncs an animation pose sequence on the advisor model, and lights up a track slot node on the in-world mixer. Its selected entity/channel index is held in `DAT_00bef07c`; the entity provides the material-bearing targets used by the two five-slot tables.
 
 Callers: `FUN_0071ad10` and `FUN_0071a9f0` (advisor response trigger — check `cue_id != 0x3f6` sentinel before firing); `FUN_0054d480` (re-trigger last response on UI click, `param_2 == 0x10004`). `AdvisorMusic_Update` runs every frame from `GameLoop_Update` and the ATM screen loop. The three ambient fill tracks (`0x46e`/`0x46f`/`0x470`) played in `AdvisorMusic_Stop` are inter-response filler, not general park BGM.
 
@@ -269,17 +269,21 @@ Populated at init by `AdvisorMusic_Init` (`00715850`) via `thunk_FUN_0049a510(ch
 | `DAT_00bef06c` | Current music time reference (ms) |
 | `DAT_00bef070` | Sample end timestamp |
 | `DAT_00bef074` | Music playing flag |
-| `DAT_00bef07c` | Active channel index (0 or 1) |
+| `DAT_00bef07c` | Cue-selected entity/channel index (low WORD of cue `+0x10`), used to select material-bearing targets |
 | `DAT_00bef080` | Music source: 0 = global (speech WAD), 1 = scenario music |
 | `DAT_00bef084` | Active sound ID |
 | `DAT_00bef088` | Active QSOUND stream handle |
 | `DAT_00bef09c` | Fade-in start timestamp |
+| `DAT_00bef0d0..00bef0f4` | Ten per-animation values loaded from the selected entity; consumed by QSOUND dispatch (exact volume semantics not yet proven) |
+| `DAT_00bef134` | Current animation/music mode bits selected from the animation-sequence entry and consumed by `AdvisorMusic_TrackAdvance` |
 | `DAT_00bef184` | Animation sequence read cursor |
 | `DAT_00bef18c` | Track slots per channel (= 5) |
 | `DAT_00bef1a4` | Target track slot (next) |
 | `DAT_00bef1a8` | Current track slot |
 | `DAT_00bef1bc` | Lip-sync script data ptr (malloc'd or static buffer at `DAT_00bf6e50`) |
 | `DAT_00bef198` | Pause flag (music timer frozen) |
+| `DAT_00bf7240` | Transition/special-mode gate (normal vs special cue mode) |
+| `DAT_00bf7241` | Alternate transition gate, set when cue `+0x0c == 0x11` |
 | `DAT_009ddbe8` | Last played cue ID (guards re-trigger) |
 
 ### Advisor Music Functions

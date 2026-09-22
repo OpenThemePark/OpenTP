@@ -84,55 +84,39 @@ Allocated by `IslandSim_Create` (`006b1f40`) via `FUN_007cbb70(0x122c)`. Stored 
 | `[0x15]` | +0x54 | DWORD | Init param |
 | `[0x16]` | +0x58 | USHORT | Entity slot index (used in entity table lookup) |
 
-### Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x60)
+### Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x5c)
 
-Each sub-slot holds position interpolation state and sprite/sound handles for one peep-group slot.
-The "anchor" (used as `piVar8` in `FlyingRide_PeepGroupInterp`) is at sub-slot+0xc4.
+Each sub-slot holds flight state and sprite/sound handles for one peep-group slot. The original
+pointer arithmetic starts slot 0 at `island+0x5c`; `island+0x60` is its current X coordinate.
+The prior offset map used `+0x60` as the slot base, shifting all logical offsets by four bytes.
 
 | Sub-slot offset | Byte in island (slot 0) | Type | Role |
 |----------------|------------------------|------|------|
-| +0x00 | +0x60 | DWORD | Target world X (lerp destination) |
-| +0x04 | +0x64 | DWORD | Target world Z |
-| +0x08 | +0x68 | DWORD | Target world Y |
-| +0x0c | +0x6c | DWORD | Target heading angle (0–0xfff) |
-| +0x10 | +0x70 | DWORD | Target heading Z |
-| +0x14 | +0x74 | DWORD | Target heading Y |
-| +0x18 | +0x78 | DWORD | From world X (lerp start; previous frame) |
-| +0x1c | +0x7c | DWORD | From world Z |
-| +0x20 | +0x80 | DWORD | From world Y |
-| +0x24 | +0x84 | DWORD | From heading angle |
-| +0x28 | +0x88 | DWORD | From heading Z |
-| +0x2c | +0x8c | DWORD | From heading Y |
-| +0x30 | +0x90 | DWORD | Velocity X (computed by interp system) |
-| +0x34 | +0x94 | DWORD | Velocity Z |
-| +0x38 | +0x98 | DWORD | Velocity Y |
-| +0x3c | +0x9c | DWORD | Interpolated heading Y (written this frame) |
-| +0x40 | +0xa0 | DWORD | Interpolated heading Z |
-| +0x44 | +0xa4 | DWORD | Interpolated heading X |
-| +0x48 | +0xa8 | DWORD | Destination world X; committed into `+0x54` by `006b4310` |
-| +0x4c | +0xac | DWORD | Destination altitude; terrain-adjusted, clamped to >=12000, then committed into `+0x58` by `006b4310` |
-| +0x50 | +0xb0 | DWORD | Destination world Z; committed into `+0x5c` by `006b4310` |
-| +0x54/+0x58/+0x5c | +0xb4/+0xb8/+0xbc | DWORD ×3 | Committed/previous navigation waypoint X/Y/Z |
-| +0x60/+0x68 | +0xc0/+0xc8 | DWORD ×2 | Horizontal X/Z velocity, derived from heading and forward-speed accumulator by `006b25f0` |
-| +0x6c | +0xcc | DWORD | Smoothed yaw-steering error/accumulator |
-| +0x70 | +0xd0 | DWORD | Vertical correction accumulator, clamped to [-0x200,0x200] |
-| +0x74 | +0xd4 | DWORD | Forward-speed accumulator |
-| +0x78 | +0xd8 | DWORD | State timer, randomized at init and decremented every flight tick |
-| +0x7c | +0xdc | DWORD | Flight state/occupied flag (states 1–9, not merely boolean) |
-| +0x80 | +0xe0 | DWORD | Secondary state countdown |
-| +0x84 | +0xe4 | DWORD | Four-way waypoint-cycle index (`(+1)&3` in `006b41f0`) |
-| +0x88 | +0xe8 | DWORD | Signed animation/event cursor |
-| +0x8c + 4*i | +0xec + 4*i | DWORD[] | Cursor-indexed animation/event payload entries (`006b5a80`/`006b5bc0`/`006b5d20`) |
-| +0xb0 | +0x110 | DWORD | Group-follow / transition-condition flag |
-| +0xb4 | +0x114 | DWORD | Animation-variant flag (selects request 5 vs 9) |
-| +0xbc | +0x11c | DWORD | Asset table slot index (sprite; refreshed by `006b6b60` via `DAT_00a327a4`) |
-| +0xc0 | +0x120 | DWORD | Sound asset handle |
-| +0xc4 | +0x124 | DWORD | Transition flag (0 = lerp, 1 = snap to target) |
-| +0xc8/+0xcc/+0xd0 | +0x128/+0x12c/+0x130 | DWORD ×3 | Cached animation request ID, argument, and mode; maintained by `006b2470` |
-| +0xd4 | +0x134 | DWORD | Current animation frame offset |
-| +0xd8 | +0x138 | DWORD | Total animation frames |
+| +0x00 | +0x5c | DWORD | Island/group index; semantics not fully recovered |
+| +0x04/+0x08/+0x0c | +0x60/+0x64/+0x68 | DWORD ×3 | Current world X/Y/Z used by the flight steering code |
+| +0x10 | +0x6c | DWORD | Current heading used for sine-table movement |
+| +0x1c..+0x30 | +0x78..+0x8c | DWORD ×6 | Per-tick snapshots of current movement fields, taken before state processing |
+| +0x4c/+0x50/+0x54 | +0xa8/+0xac/+0xb0 | DWORD ×3 | Navigation target X/Y/Z |
+| +0x58/+0x5c/+0x60 | +0xb4/+0xb8/+0xbc | DWORD ×3 | Committed navigation waypoint X/Y/Z |
+| +0x64 | +0xc0 | DWORD | Zero-initialized; semantics unrecovered |
+| +0x68/+0x70 | +0xc4/+0xcc | DWORD ×2 | Horizontal X/Z velocity, derived from heading and forward speed by `006b25f0` |
+| +0x74 | +0xd0 | DWORD | Vertical correction accumulator, clamped to [-0x200,0x200] |
+| +0x78 | +0xd4 | DWORD | Forward-speed accumulator |
+| +0x7c | +0xd8 | DWORD | Per-slot countdown, decremented every movement tick |
+| +0x80 | +0xdc | DWORD | Flight state/occupied flag (states 1–9; zero = reusable) |
+| +0x84 | +0xe0 | DWORD | Secondary state countdown |
+| +0x88 | +0xe4 | DWORD | Four-way waypoint-cycle index (`(+1)&3` in `006b41f0`) |
+| +0x8c | +0xe8 | DWORD | State condition/event field used by transition guards |
+| +0xb4 | +0x110 | DWORD | Formation/leader-related transition flag |
+| +0xb8 | +0x114 | DWORD | Animation-variant flag (selects request 5 vs 9) |
+| +0xc0 | +0x11c | DWORD | Asset table slot index (refreshed by `006b6b60` via `DAT_00a327a4`) |
+| +0xc4 | +0x120 | DWORD | Sound asset handle |
+| +0xc8 | +0x124 | DWORD | Transition flag (0 = lerp, 1 = snap to target) |
+| +0xcc/+0xd0/+0xd4 | +0x128/+0x12c/+0x130 | DWORD ×3 | Cached animation request ID, argument, and mode; maintained by `006b2470` |
+| +0xd8 | +0x134 | DWORD | Current animation frame offset |
+| +0xdc | +0x138 | DWORD | Total animation frames |
 
-Sub-slot 1 starts at island+0x60+0xe4=island+0x144; sub-slot 19 ends at island+0x122c.
+Sub-slot 1 starts at `island+0x5c+0xe4 = island+0x140`; slot 19 ends at island+0x122c.
 
 ---
 

@@ -123,7 +123,7 @@ Segment array starts at byte offset `+0xb4` (`[0x2d]`) within the car struct.
 | Offset | Type | Role |
 |--------|------|------|
 | `+0x00..+0x17` | 24 B | Copied dispatch/control header (`00472a70`); semantics not fully recovered |
-| `+0x18` | pointer | Controller/configuration object passed to `00471a40`; it is **not** a scalar ride ID |
+| `+0x18` | pointer | Controller/configuration object passed to `00471a40`; it is **not** a scalar ride ID. Its `+0x00` bit 0x08 selects pose/link targets, `+0x18` is an asset-table record selector, `+0x1c..+0x28` are flag-gated asset-relative indices, and `+0x68/+0xbc/+0xc0/+0xc4` control placement/interpolation. |
 | `+0x20` | DWORD | Primary value used in lead-car visual setup |
 | `+0x30` | DWORD | Current number of car pointers |
 | `+0x34..+0x44` | `CoasterCar*[5]` | Rebuilt by `00472a70`; `00471a40` iterates exactly `[0, +0x30)` |
