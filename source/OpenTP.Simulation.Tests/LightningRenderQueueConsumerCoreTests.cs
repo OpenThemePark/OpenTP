@@ -94,7 +94,6 @@ public sealed class LightningRenderQueueConsumerCoreTests
 		public bool PrepareRenderer006ec3a0() => PrepareResult;
 		public uint ReadTimestampCounterLow007070a0() => Timestamp;
 		public uint NextCrtRand00870d38() => CtrRand;
-		public int ConvertVisualBrightnessAdjustmentWithX87( int signedLifetimeRemainder, bool highRange ) => 0;
 		public bool RenderLightningSegment006ec260( WeatherVector3 end, WeatherVector3 start )
 		{
 			RenderedSegments.Add( (end, start) );

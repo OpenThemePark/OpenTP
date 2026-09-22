@@ -5,7 +5,6 @@ public interface ILightningRenderQueueConsumerEnvironment
 	bool PrepareRenderer006ec3a0();
 	uint ReadTimestampCounterLow007070a0();
 	uint NextCrtRand00870d38();
-	int ConvertVisualBrightnessAdjustmentWithX87( int signedLifetimeRemainder, bool highRange );
 	bool RenderLightningSegment006ec260( WeatherVector3 end, WeatherVector3 start );
 }
 
@@ -48,9 +47,8 @@ public static class LightningRenderQueueConsumerCore
 			{
 				state.VisualSeedAtA198 = entry.VisualSeedAt002c;
 				int signedRemainder = entry.LifetimeMillisecondsAt0024 % 500;
-				bool highRange = (float)signedRemainder * 0.002f >= 0.9f;
-				int adjustment = environment.ConvertVisualBrightnessAdjustmentWithX87( signedRemainder, highRange );
-				int baseBrightness = highRange ? 0xff : 0xc0;
+				(bool lowerPhase, int adjustment) = ComputeVisualBrightnessAdjustment006ec572( signedRemainder );
+				int baseBrightness = lowerPhase ? 0xff : 0xc0;
 				uint brightness = unchecked((uint)(baseBrightness - adjustment +
 					(int)(environment.NextCrtRand00870d38() & 0x3f)));
 				state.VisualModeAtA1a0 = 4;
@@ -62,6 +60,15 @@ public static class LightningRenderQueueConsumerCore
 		}
 
 		return 1;
+	}
+
+	private static (bool LowerPhase, int Adjustment) ComputeVisualBrightnessAdjustment006ec572( int signedRemainder )
+	{
+		float phase = signedRemainder * 0.0020000001f;
+		if ( phase < 0.9f )
+			return ( true, (int)MathF.Truncate( (0.9f - phase) * 1.11f * 64.0f ) );
+
+		return ( false, (int)MathF.Truncate( (1.0f - phase) * 10.0f * -64.0f ) );
 	}
 
 	private static uint PackColor( uint brightness ) => unchecked(

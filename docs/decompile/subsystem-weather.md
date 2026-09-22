@@ -265,6 +265,31 @@ target, applies `{month=0,type=0,value=80,duration=2,active=1}`, clears the glob
 reapplies the saved descriptor with active byte forced to 1, then restores the original
 target intensity after both application calls.
 
+### Lightning visual renderer
+
+The renderer-only bolt path is now represented as isolated cores, without any Godot
+call path:
+
+1. `006ec4c0` mutates the descending queue and establishes `+a198/+a19c/+a1a0`.
+   Its seeded brightness branch (`006ec572`–`006ec5f3`) uses signed `lifetime % 500`,
+   the original x87 constants, `__ftol` truncation and one CRT `rand() & 0x3f`.
+2. `006ec260` selects the optional frame UV rectangle, requests renderer state through
+   `006c1960`, resets depth zero, generates branches, emits the terminal null-start
+   primitive, then flushes and finishes renderer work. An allocation refusal returns
+   success without resetting the branch state.
+3. `006eb8b0` advances the shared visual RNG five times. It chooses a signed `% 3`
+   orthogonal construction, maintains signed `% 0x1fff`, and carries the original
+   zero-over-zero cross contribution rather than substituting a generic vector helper.
+4. `006ebd10` always invokes that point helper, consumes one gate draw and one final
+   threshold draw, recursively splits only when `(draw & 0x1ff) < 9` with signed depth
+   below the cap, and visits final segments `point→second` then `first→point`.
+5. `006eaf60` owns the per-depth ribbon accumulator. Its external transform and final
+   `006c24d0` submission stay injectable renderer boundaries; state mutation, count
+   increment, zero-length exits, UV layout and failure propagation are isolated.
+
+The old hardware buffer allocator/index helper remains an explicit environment boundary.
+It is visual presentation only and is deliberately not connected to the Godot runtime.
+
 ---
 
 ## Key Globals
@@ -309,5 +334,10 @@ target intensity after both application calls.
 | `00642550` | `WeatherLightning_GenerateGeometry` | confirmed | Four-RNG ground/upper lightning point generator; exact arithmetic ported |
 | `006edc50` | `Renderer_EnqueueLightningBolt` | confirmed | Append one normalized bolt to the renderer's 16-entry queue |
 | `006ec4c0` | `Renderer_ConsumeLightningQueue` | confirmed | Descending lifetime update, expiry compaction, visual-state setup, and `006ec260` dispatch |
+| `006ec260` | `Renderer_RenderLightningBolt` | confirmed | Renderer allocation, UV setup, recursive branch dispatch, terminal segment, flush and finish |
+| `006eb8b0` | `Renderer_GenerateLightningBranchPoint` | confirmed | Five-draw visual-RNG midpoint perturbation helper |
+| `006ebd10` | `Renderer_GenerateLightningBranches` | confirmed | Recursive visual bolt-segment generator |
+| `006eaf60` | `Renderer_AccumulateLightningPrimitive` | confirmed | Per-depth ribbon accumulator and `006c24d0` submit boundary |
+| `006c24d0` | `Renderer_SubmitLightningRibbon` | confirmed | Capacity-guarded vertex/index renderer helper |
 | `00652860` | `Sound_PlayAtPos` | confirmed | Guarded 0x1c-byte positioned category-sound request dispatched through device vtable `+0x08` |
 | `007070a0` | `CPU_ReadTimestampCounterLow` | confirmed | Return low DWORD of `RDTSC`; used as an optional visual seed |
