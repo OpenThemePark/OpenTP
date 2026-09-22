@@ -107,7 +107,7 @@ public sealed class ParkStatisticsMapRideValueCoreTests
 
 		public int ConvertFloatWithFtol( float value )
 		{
-			Events.Add( $"ftol:{value}" );
+			Events.Add( FormattableString.Invariant( $"ftol:{value}" ) );
 			return (int)value;
 		}
 	}

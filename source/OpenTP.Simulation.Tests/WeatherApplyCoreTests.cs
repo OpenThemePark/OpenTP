@@ -32,7 +32,7 @@ public sealed class WeatherApplyCoreTests
 			new[]
 			{
 				$"audio:{soundId}", "read:10495264", "read:10495260", $"mode:{mode}",
-				"read:10495296", $"presentation:{presentationValue}", "random", "vector:27:0.9",
+				"read:10495296", FormattableString.Invariant( $"presentation:{presentationValue}" ), "random", "vector:27:0.9",
 				$"render:{weatherType}",
 			},
 			environment.Calls );
@@ -132,7 +132,7 @@ public sealed class WeatherApplyCoreTests
 			OnMode?.Invoke( state );
 		}
 
-		public void Call006ead60( float value ) => Calls.Add( $"presentation:{value}" );
+		public void Call006ead60( float value ) => Calls.Add( FormattableString.Invariant( $"presentation:{value}" ) );
 
 		public uint NextParkMapRandom006493e0()
 		{
@@ -140,7 +140,7 @@ public sealed class WeatherApplyCoreTests
 			return ParkMapRandomValue;
 		}
 
-		public void Call006ea9a0( float angle, float factor ) => Calls.Add( $"vector:{angle}:{factor}" );
+		public void Call006ea9a0( float angle, float factor ) => Calls.Add( FormattableString.Invariant( $"vector:{angle}:{factor}" ) );
 		public void RenderWeatherType( int weatherType ) => Calls.Add( $"render:{weatherType}" );
 	}
 }

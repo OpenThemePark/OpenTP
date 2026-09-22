@@ -59,7 +59,7 @@ public sealed class ParkStatisticsAverageCoreTests
 			return index + 1 < Entities.Count ? Entities[index + 1].Id : (ushort)0;
 		}
 		public void ResetTimer00448da0( ParkStatisticsCountCacheState cache ) { }
-		public int ConvertFloatWithFtol( float value ) { Calls.Add( $"ftol:{value}" ); return (int)value; }
+		public int ConvertFloatWithFtol( float value ) { Calls.Add( FormattableString.Invariant( $"ftol:{value}" ) ); return (int)value; }
 		public int AddIntegersWithX87AndFtol( int left, int right ) { Calls.Add( $"add:{left}:{right}" ); return left + right; }
 		public float DivideIntegersWithX87ToFloat( int dividend, int divisor ) { Calls.Add( $"divide:{dividend}:{divisor}" ); return (float)dividend / divisor; }
 	}
