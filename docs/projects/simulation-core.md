@@ -50,6 +50,7 @@ related:
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsRideCounterCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherMonthlyCore.cs`
 - `source/OpenTP.Simulation/Weather/LightningRenderQueueCore.cs`
+- `source/OpenTP.Simulation/Weather/LightningRenderQueueConsumerCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherScheduleGeneratorCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherApplyCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherEffectModeCore.cs`
@@ -110,6 +111,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact lightning/thunder tick block from `006422fe`–`00642437`, including unconditional thunder-delay decrement, two conditional ParkMap RNG calls, saved strike position and counter/write order.
 - Exact four-RNG lightning geometry from `00642550`–`006426f6`, including unsigned map extents, `0x3fffffff` masks, x87 operation order, delayed ground-point clamps, and the unread third argument.
 - Exact 16-entry lightning renderer-queue producer from `006edc50`–`006edd7e`, including capacity behavior, field-write order, optional odd `RDTSC` seed, direction normalization and late count increment.
+- Exact queue-consumer management prefix from `006ec4c0`–`006ec64d`: descending lifetime update, 12-DWORD expiry compaction, temporary visual-state writes, signed modulo branch, and early-failure mutations. x87 brightness conversion and final graphics rendering remain explicit boundaries.
 - Exact thunder position conversion/call at `006423fb`–`00642425`, including Z/Y/X `__ftol` order, low-DWORD coordinates, ambient category and sound ID `0x20`.
 - Exact guarded positioned category-sound wrapper from `00652860`–`006528e7`, including the 0x1c-byte request layout and device return propagation.
 - Exact weather reset suffix from `00642437`–`006424a5`, including the temporary normal descriptor, global-flag clear between apply calls and late target restoration.

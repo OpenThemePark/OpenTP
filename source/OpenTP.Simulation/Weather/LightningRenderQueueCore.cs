@@ -21,7 +21,13 @@ public sealed class LightningRenderQueueState
 	}
 
 	public LightningRenderQueueEntry[] Entries { get; } = new LightningRenderQueueEntry[Capacity];
+	public int RendererInitializationFlagAt0004 { get; set; }
 	public int CountAt3308 { get; set; }
+	public int FrameDeltaMillisecondsAt9d9c { get; set; }
+	public int CurrentQueueIndexAt9da0 { get; set; }
+	public uint VisualSeedAtA198 { get; set; }
+	public int VisualColorAtA19c { get; set; }
+	public int VisualModeAtA1a0 { get; set; }
 }
 
 public interface ILightningRenderQueueEnvironment

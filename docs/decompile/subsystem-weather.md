@@ -224,6 +224,25 @@ the final active `0x30`-byte entry over them. The visual seed is used only by th
 renderer path. This queue core remains disconnected from Godot; the weather tick keeps
 an explicit presentation boundary named `QueueLightningBolt006edc50`.
 
+### Renderer lightning queue consumer (`006ec4c0`)
+
+`LightningRenderQueueConsumerCore` ports the queue-management and visual-state prefix
+at `006ec4c0`–`006ec64d`, while retaining the final graphics work as the explicit
+`006ec260` boundary. When renderer `+0x04` is non-zero, the function first calls
+`006ec3a0` and returns zero without touching the queue if that guard fails. It then
+walks entries from `count - 1` down to zero, subtracting `renderer+0x9d9c` from each
+signed lifetime. Entries at or below zero decrement `+0x3308` and copy all 12 DWORDs
+from the former final active entry when the expired index differs from it; the copied
+entry is not revisited in that pass.
+
+For a live entry, `+0x9da0` receives the current index. A zero visual seed reads RDTSC
+into `+0xa198`, writes `-1` to `+0xa19c`, and clears `+0xa1a0`. A non-zero seed instead
+writes `+0xa198`, evaluates signed `(lifetime % 500) * 0.002` against `0.9`, uses x87
+and `__ftol` to derive a brightness adjustment, adds `rand() & 0x3f`, packs the result
+into `+0xa19c`, and sets `+0xa1a0` to 4. It calls `006ec260(end, start)` and returns
+zero immediately on failure, preserving all mutations already made. The x87 conversion
+and all graphics calls remain explicit dependencies; no Godot connection exists.
+
 ### Thunder positional sound (`006423fb`)
 
 When thunder delay reaches zero, `WeatherSystem_Tick` converts saved position Z, Y,
@@ -289,5 +308,6 @@ target intensity after both application calls.
 | `00550950` | `Weather_RenderNormal` | confirmed | Disable emitter `0x52` |
 | `00642550` | `WeatherLightning_GenerateGeometry` | confirmed | Four-RNG ground/upper lightning point generator; exact arithmetic ported |
 | `006edc50` | `Renderer_EnqueueLightningBolt` | confirmed | Append one normalized bolt to the renderer's 16-entry queue |
+| `006ec4c0` | `Renderer_ConsumeLightningQueue` | confirmed | Descending lifetime update, expiry compaction, visual-state setup, and `006ec260` dispatch |
 | `00652860` | `Sound_PlayAtPos` | confirmed | Guarded 0x1c-byte positioned category-sound request dispatched through device vtable `+0x08` |
 | `007070a0` | `CPU_ReadTimestampCounterLow` | confirmed | Return low DWORD of `RDTSC`; used as an optional visual seed |
