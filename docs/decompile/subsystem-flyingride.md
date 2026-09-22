@@ -109,11 +109,26 @@ The "anchor" (used as `piVar8` in `FlyingRide_PeepGroupInterp`) is at sub-slot+0
 | +0x3c | +0x9c | DWORD | Interpolated heading Y (written this frame) |
 | +0x40 | +0xa0 | DWORD | Interpolated heading Z |
 | +0x44 | +0xa4 | DWORD | Interpolated heading X |
-| +0x7c | +0xdc | DWORD | Active flag (non-zero = slot occupied) |
-| +0x88 | +0xe8 | DWORD | Animation frame count |
-| +0xbc | +0x11c | DWORD | Asset table slot index (sprite; via `DAT_00a327a4`) |
+| +0x48 | +0xa8 | DWORD | Destination world X; committed into `+0x54` by `006b4310` |
+| +0x4c | +0xac | DWORD | Destination altitude; terrain-adjusted, clamped to >=12000, then committed into `+0x58` by `006b4310` |
+| +0x50 | +0xb0 | DWORD | Destination world Z; committed into `+0x5c` by `006b4310` |
+| +0x54/+0x58/+0x5c | +0xb4/+0xb8/+0xbc | DWORD ×3 | Committed/previous navigation waypoint X/Y/Z |
+| +0x60/+0x68 | +0xc0/+0xc8 | DWORD ×2 | Horizontal X/Z velocity, derived from heading and forward-speed accumulator by `006b25f0` |
+| +0x6c | +0xcc | DWORD | Smoothed yaw-steering error/accumulator |
+| +0x70 | +0xd0 | DWORD | Vertical correction accumulator, clamped to [-0x200,0x200] |
+| +0x74 | +0xd4 | DWORD | Forward-speed accumulator |
+| +0x78 | +0xd8 | DWORD | State timer, randomized at init and decremented every flight tick |
+| +0x7c | +0xdc | DWORD | Flight state/occupied flag (states 1–9, not merely boolean) |
+| +0x80 | +0xe0 | DWORD | Secondary state countdown |
+| +0x84 | +0xe4 | DWORD | Four-way waypoint-cycle index (`(+1)&3` in `006b41f0`) |
+| +0x88 | +0xe8 | DWORD | Signed animation/event cursor |
+| +0x8c + 4*i | +0xec + 4*i | DWORD[] | Cursor-indexed animation/event payload entries (`006b5a80`/`006b5bc0`/`006b5d20`) |
+| +0xb0 | +0x110 | DWORD | Group-follow / transition-condition flag |
+| +0xb4 | +0x114 | DWORD | Animation-variant flag (selects request 5 vs 9) |
+| +0xbc | +0x11c | DWORD | Asset table slot index (sprite; refreshed by `006b6b60` via `DAT_00a327a4`) |
 | +0xc0 | +0x120 | DWORD | Sound asset handle |
 | +0xc4 | +0x124 | DWORD | Transition flag (0 = lerp, 1 = snap to target) |
+| +0xc8/+0xcc/+0xd0 | +0x128/+0x12c/+0x130 | DWORD ×3 | Cached animation request ID, argument, and mode; maintained by `006b2470` |
 | +0xd4 | +0x134 | DWORD | Current animation frame offset |
 | +0xd8 | +0x138 | DWORD | Total animation frames |
 

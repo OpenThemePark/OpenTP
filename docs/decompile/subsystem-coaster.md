@@ -116,7 +116,22 @@ Segment array starts at byte offset `+0xb4` (`[0x2d]`) within the car struct.
 | `[0x38]` | +0xe0 | DWORD | ? |
 | `[0x3a]` | +0xe8 | DWORD | ? |
 | `[0x3e]` | +0xf8 | DWORD | ? |
-| `[0x40]` | +0x100 | DWORD* | Asset descriptor ptr (`+4` bit 4 = invisible; `+0x0c` and `+0x10` = USHORTs) |
+| `[0x40]` | +0x100 | `CoasterRideState*` | Per-dispatch ride-state object; consumed by `Coaster_SimTick` (`004765e0`) and its visual/controller path, not a static asset descriptor |
+
+### CoasterRideState (`car + 0x100`, observed span 0x48)
+
+| Offset | Type | Role |
+|--------|------|------|
+| `+0x00..+0x17` | 24 B | Copied dispatch/control header (`00472a70`); semantics not fully recovered |
+| `+0x18` | pointer | Controller/configuration object passed to `00471a40`; it is **not** a scalar ride ID |
+| `+0x20` | DWORD | Primary value used in lead-car visual setup |
+| `+0x30` | DWORD | Current number of car pointers |
+| `+0x34..+0x44` | `CoasterCar*[5]` | Rebuilt by `00472a70`; `00471a40` iterates exactly `[0, +0x30)` |
+
+`Coaster_SimTick` treats a one-car state as terminal (clear the entry and decrement the count). For a
+multi-car state it calls `00472a70` to replace the first 0x48 bytes and rebuild this five-entry list,
+then calls `00471a40(controller, state, 0, 0)`. `00471a40` is confirmed to consume the controller and
+cars for visual/animation setup; the name `Coaster_StartRide` remains only likely.
 
 ### Car flags at `[0x02]`
 
