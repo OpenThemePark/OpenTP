@@ -130,7 +130,7 @@ public sealed class WeatherLightningTickCoreTests
 			return Dimensions.GetValueOrDefault( absoluteAddress );
 		}
 
-		public void Call006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled ) =>
+		public void QueueLightningBolt006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled ) =>
 			Calls.Add( $"render:{renderParameter}:{enabled}" );
 
 		public uint NextParkMapRandom006493e0()

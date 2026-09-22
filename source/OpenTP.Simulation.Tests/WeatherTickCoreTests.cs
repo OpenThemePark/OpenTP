@@ -74,7 +74,7 @@ public sealed class WeatherTickCoreTests
 		public void RenderWeatherType( int weatherType ) => Calls.Add( $"render:{weatherType}" );
 		public uint ReadMapDimensionDword( int absoluteAddress ) => throw new InvalidOperationException();
 		public uint NextParkMapRandom006493e0() => throw new InvalidOperationException();
-		public void Call006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled ) =>
+		public void QueueLightningBolt006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled ) =>
 			throw new InvalidOperationException();
 		public void LogLightning004d15a0() => throw new InvalidOperationException();
 		public void PlayThunder00652860( WeatherVector3 position ) =>

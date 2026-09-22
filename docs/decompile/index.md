@@ -424,6 +424,7 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `00642770` | `WeatherSystem_GenerateScheduledWeather` (seasonal probability/RNG scheduler) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `00642a80` | `WeatherSystem_ApplyScheduledWeather` (copy descriptor and apply weather presentation state) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `00642ed0` | `WeatherSystem_SetEffectMode` (mode transition, intensity reset, ambient sound handle lifecycle) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
+| `006edc50` | `Renderer_EnqueueLightningBolt` (16-entry renderer queue producer) | confirmed | [subsystem-weather.md](subsystem-weather.md) |
 | `005bfb70` | `AdmissionFee_Init` (block 8: entrance fee tiers; log "Admission fee set to %d"; 3 event queues) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `0063a060` | `EventSystem_Init` (block 9: 13-channel event dispatch hub) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |
 | `005c7400` | `SAMBlock10_Init` (**Challenges** system: 10 challenge slots × 0x90 bytes at +0x18; 4 event queues ch 0x20/0xb/0x11/0x7; calls `Challenges_LoadFromSAM` to populate from `data/challenges.sam`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |

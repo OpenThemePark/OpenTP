@@ -48,6 +48,7 @@ related:
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsCompositeScoreCore.cs`
 - `source/OpenTP.Simulation/Statistics/ParkStatisticsRideCounterCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherMonthlyCore.cs`
+- `source/OpenTP.Simulation/Weather/LightningRenderQueueCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherScheduleGeneratorCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherApplyCore.cs`
 - `source/OpenTP.Simulation/Weather/WeatherEffectModeCore.cs`
@@ -106,6 +107,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 - Exact weather tick intensity/render prefix from `0064223b`–`006422fe`, including wrapping absolute difference, signed step direction, presentation clamp, unclamped wind percentage and negative-target gate.
 - Exact lightning/thunder tick block from `006422fe`–`00642437`, including unconditional thunder-delay decrement, two conditional ParkMap RNG calls, saved strike position and counter/write order.
 - Exact four-RNG lightning geometry from `00642550`–`006426f6`, including unsigned map extents, `0x3fffffff` masks, x87 operation order, delayed ground-point clamps, and the unread third argument.
+- Exact 16-entry lightning renderer-queue producer from `006edc50`–`006edd7e`, including capacity behavior, field-write order, optional odd `RDTSC` seed, direction normalization and late count increment.
 - Exact weather reset suffix from `00642437`–`006424a5`, including the temporary normal descriptor, global-flag clear between apply calls and late target restoration.
 - Exact full weather-tick composition from `0064223b`–`006424a5`, with the three verified kernels sharing state and environment in executable order.
 - Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.
@@ -141,6 +143,7 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Weather effect-mode transition | confirmed and ported as isolated core | `00642ed0`–`00642f70`; presentation/audio service bodies remain explicit dependencies |
 | Weather tick intensity/render prefix | confirmed and ported as isolated core | `0064223b`–`006422fe`; composed into `WeatherTickCore` |
 | Weather lightning geometry | confirmed and ported as isolated core | `00642550`–`006426f6`; four serialized ParkMap RNG calls and x87-to-float stores preserved |
+| Lightning renderer queue producer | confirmed and ported as isolated presentation core | `006edc50`–`006edd7e`; renderer state and `RDTSC` remain disconnected from Godot |
 | Weather lightning/thunder tick block | confirmed and ported as isolated core | `006422fe`–`00642437`; geometry core integrated, render/audio bodies explicit |
 | Weather tick reset suffix | confirmed and ported as isolated core | `00642437`–`006424a5`; delegates both applications to exact `00642a80` port |
 | Complete weather tick | confirmed and composed, not runtime-connected | `0064223b`–`006424a5`; intensity, lightning/thunder and reset kernel order tested |

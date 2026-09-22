@@ -171,7 +171,7 @@ the initial target was negative.
 When `+0x4c` is set and lightning countdown (`+0x50`) expires:
 
 1. Calls `WeatherLightning_GenerateGeometry` (`00642550`) — compute lightning bolt geometry
-2. Calls `FUN_006edc50` — render bolt
+2. Calls `Renderer_EnqueueLightningBolt` (`006edc50`) — enqueue the bolt for rendering
 3. Decrements thunder delay (`+0x58`); when it hits 0: plays ambient SFX `0x20` on `cat_ambient`
 4. Resets interval to random value (`% DAT_00a02530`); emits debug `"LIGHTNING__BZZZZT__"` /
    `"THUNDER__RUMBLE_RUMBLE__"`
@@ -201,6 +201,27 @@ countdown. `WeatherTickCore` composes the intensity/render prefix, lightning/thu
 block, and reset suffix in executable order across `0064223b`–`006424a5`. It remains
 an isolated simulation core and is not connected to the Godot runtime.
 
+### Renderer lightning queue (`006edc50`)
+
+`LightningRenderQueueCore` ports `Renderer_EnqueueLightningBolt` at
+`006edc50`–`006edd7e`. The renderer singleton holds a maximum of 16 entries at
+object `+0x3008`, with stride `0x30`, and the signed entry count at `+0x3308`.
+When the count is already at least 16, the function returns success without changing
+state or reading the timestamp counter.
+
+For an accepted entry it writes the two input vectors at `+0x00` and `+0x0c`, the
+signed lifetime from `DAT_00a02534` at `+0x24`, and a visual seed at `+0x2c`. A zero
+seed flag writes zero; any non-zero flag reads the low DWORD of `RDTSC` through
+`007070a0` and forces bit 0 to one. DWORD `+0x28` is not written. It then stores
+`start - end` at `+0x18`, normalizes it using the executable's Z², Y², X² accumulation
+order, leaves a zero-length vector unchanged, and increments the count last.
+
+The consumer at `006ec4c0` confirms that `+0x24` is a millisecond lifetime: it is
+decremented by the renderer frame delta, and expired entries are removed by copying
+the final active `0x30`-byte entry over them. The visual seed is used only by the
+renderer path. This queue core remains disconnected from Godot; the weather tick keeps
+an explicit presentation boundary named `QueueLightningBolt006edc50`.
+
 The final reset branch (`00642437`–`006424a5`) runs only when `DAT_009d5278 == 1`.
 `WeatherResetTickCore` saves the current descriptor, clears current intensity, saves the
 target, applies `{month=0,type=0,value=80,duration=2,active=1}`, clears the global flag,
@@ -224,7 +245,7 @@ target intensity after both application calls.
 | `DAT_00a02540` | Maximum intensity value |
 | `DAT_00a0252c` | Lightning interval decrement per tick |
 | `DAT_00a02530` | Lightning interval modulo (randomised period) |
-| `DAT_00a02534` | Lightning render param |
+| `DAT_00a02534` | Lightning renderer-queue lifetime in milliseconds |
 | `DAT_00a02538` | Thunder delay base |
 | `DAT_00a0253c` | Thunder delay modulo |
 | `DAT_009d5278` | Reset flag — when set, resets intensity to 0 and re-triggers |
@@ -249,4 +270,5 @@ target intensity after both application calls.
 | `005508e0` | `Weather_RenderStorm` | confirmed | Enable emitter `0x52`, select config 3 / resource `0x15a` |
 | `00550950` | `Weather_RenderNormal` | confirmed | Disable emitter `0x52` |
 | `00642550` | `WeatherLightning_GenerateGeometry` | confirmed | Four-RNG ground/upper lightning point generator; exact arithmetic ported |
-| `006edc50` | `FUN_006edc50` | suspected | Render lightning bolt |
+| `006edc50` | `Renderer_EnqueueLightningBolt` | confirmed | Append one normalized bolt to the renderer's 16-entry queue |
+| `007070a0` | `CPU_ReadTimestampCounterLow` | confirmed | Return low DWORD of `RDTSC`; used as an optional visual seed |

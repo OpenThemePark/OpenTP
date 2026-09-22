@@ -7,7 +7,7 @@ public readonly record struct WeatherLightningGeometry(
 public interface IWeatherLightningTickEnvironment : IWeatherLightningGeometryEnvironment
 {
 	int ReadConfigDword( int absoluteAddress );
-	void Call006edc50( WeatherLightningGeometry geometry, int renderParameter, int enabled );
+	void QueueLightningBolt006edc50( WeatherLightningGeometry geometry, int lifetimeMilliseconds, int generateVisualSeed );
 	void LogLightning004d15a0();
 	void PlayThunder00652860( WeatherVector3 position );
 	void LogThunder004d15a0();
@@ -18,7 +18,7 @@ public static class WeatherLightningTickCore
 {
 	public const int CountdownDecrementAddress = 0x00a0252c;
 	public const int CountdownModuloAddress = 0x00a02530;
-	public const int RenderParameterAddress = 0x00a02534;
+	public const int LightningLifetimeAddress = 0x00a02534;
 	public const int ThunderDelayBaseAddress = 0x00a02538;
 	public const int ThunderDelayModuloAddress = 0x00a0253c;
 
@@ -40,9 +40,9 @@ public static class WeatherLightningTickCore
 				WeatherLightningGeometry geometry = WeatherLightningGeometryCore.Generate(
 					state.ThunderDelayAt0058,
 					environment );
-				environment.Call006edc50(
+				environment.QueueLightningBolt006edc50(
 					geometry,
-					environment.ReadConfigDword( RenderParameterAddress ),
+					environment.ReadConfigDword( LightningLifetimeAddress ),
 					1 );
 
 				if ( state.ThunderDelayAt0058 <= 0 )
