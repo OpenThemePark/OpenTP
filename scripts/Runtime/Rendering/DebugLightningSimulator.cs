@@ -50,9 +50,10 @@ public sealed partial class DebugLightningSimulator : Node3D,
 	{
 		ArgumentNullException.ThrowIfNull( camera );
 		Vector3 forward = -camera.GlobalTransform.Basis.Z.Normalized();
-		Vector3 ground = camera.GlobalPosition + forward * 35.0f;
-		ground.Y = MathF.Max( 0.0f, camera.GlobalPosition.Y - 12.0f );
-		Vector3 upper = ground + new Vector3( 2.5f, 38.0f, -1.75f );
+		Vector3 screenUp = camera.GlobalTransform.Basis.Y.Normalized();
+		Vector3 center = camera.GlobalPosition + forward * 20.0f;
+		Vector3 ground = center - screenUp * 7.0f;
+		Vector3 upper = center + screenUp * 7.0f;
 		var geometry = new WeatherLightningGeometry( ToWeather( ground ), ToWeather( upper ) );
 
 		_queue.CountAt3308 = 0;

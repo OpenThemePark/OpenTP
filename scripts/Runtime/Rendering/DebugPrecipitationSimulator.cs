@@ -26,7 +26,8 @@ public sealed partial class DebugPrecipitationSimulator : Node3D
 			Name = "DebugPrecipitationParticles",
 			Amount = 900,
 			Lifetime = 2.2f,
-			VisibilityAabb = new Aabb( new Vector3( -24, -2, -24 ), new Vector3( 48, 38, 48 ) ),
+			VisibilityAabb = new Aabb( new Vector3( -24, -52, -24 ), new Vector3( 48, 58, 48 ) ),
+			LocalCoords = false,
 			Emitting = false,
 		};
 		AddChild( _particles );
@@ -55,8 +56,13 @@ public sealed partial class DebugPrecipitationSimulator : Node3D
 		if ( _camera == null || _mode == Mode.None )
 			return;
 
-		Vector3 forward = -_camera.GlobalTransform.Basis.Z.Normalized();
-		GlobalPosition = _camera.GlobalPosition + forward * 10.0f + Vector3.Up * 18.0f;
+		Vector3 forward = -_camera.GlobalTransform.Basis.Z;
+		forward.Y = 0.0f;
+		if ( forward.LengthSquared() < 0.001f )
+			forward = Vector3.Forward;
+		else
+			forward = forward.Normalized();
+		GlobalPosition = _camera.GlobalPosition + forward * 4.0f + Vector3.Up * 20.0f;
 	}
 
 	private static ParticleProcessMaterial CreateProcessMaterial( bool snow )
