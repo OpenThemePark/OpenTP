@@ -112,9 +112,11 @@ public partial class Main : Node3D
 			GameUiStyle );
 
 		// Debug overlay — F1 to show/hide.
+		var debugLightningSimulator = new DebugLightningSimulator();
+		AddChild( debugLightningSimulator );
 		var debugMenu = new DebugMenu();
 		AddChild( debugMenu );
-		debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ) );
+		debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ), debugLightningSimulator );
 
 		GameOptions.Apply( GetTree().Root );
 
