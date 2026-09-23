@@ -116,6 +116,10 @@ therefore this is a state clone, not script restart.
 | `00409291 → 004e4fe0` | `JMP absoluteStreamAddressWord`; sets `PC=(target-streamBase)>>2` with arithmetic shift. No target validation. |
 | `00408797 → 004e5020` | `IF lhsSlot compareKind rhsWord`; kinds 1..8 compare slot/slot or slot/immediate values (signed integers, or x87 floats for slots 1..6). Success continues; failure scans past controlled body through `004e3700`. |
 | `00404f43 → 004e62b0` | `EXIT resultWord`; writes result to operand `+0x34`, normally latches `+0x114=1` through `00401a0a → 0068e570`, and sets state 2. Result −1 clears `+0x114`. |
+| `0040c3bf → 004e5400` | `GOSUB absoluteStreamAddress`; pushes post-operand PC, rewrites PC, then increments `+0x74`. Count >10 only reports; it does not stop the jump. |
+| `0040298c → 004e5480` | `RETURN`; decrements `+0x74`, then pops PC. Underflow reports and leaves PC unchanged. |
+| `004011f9 → 004e54d0` | `REPEAT`; pushes body PC and increments `+0x78`. |
+| `00401703 → 004e5500` | `UNTIL lhsSlot testCode rhs`; consumes three operands. Nonzero comparison repeats by restoring the REPEAT PC; zero discards it and decrements `+0x78`. Invalid code also consumes one shared stack entry. |
 | `0040b64a → 004e5390` | `ENDIF`; decrements nesting counter `+0x70`, erroring below zero. |
 | `00407c7f → 004e53d0` | `ELSE`; requires nesting then scans its alternate body through `004e3670`. |
 | `0040c49b → 004e59b0` | `END`; implementation is bare return, while executor recognizes the wrapper pointer as terminal. |

@@ -103,6 +103,14 @@ REPAIRING`, `17 ENTERTAINING`, `18 RESEARCHING`, `19 WALKING TO RESEARCH ROOM`, 
 `1b WALKING TO ENTRANCE`, `1c RETURNING TO PATROL`, `1d FIRST AIDING`, `1e/1f WALKING TO WATER
 PLANT/WATERING PLANT`, `20 WALKING TO HELP RESEARCH`, `21 HELPING RSRCH`, `22 WAITING FOR EMPTY
 STAFF ROOM`, `23 BE FORCED TO DEST`, `24 TRAINING PAUSED`, `25 WALKING TO TRAINING ROOM PAUSED`.
+
+State 0x0e (`BEING WHINGED AT`) is entered when Person AI state 0x18 scans nearby cells and calls
+`Staff_SetState(0x0e)` for staff types 4/5/6/7/8/0x14 (`00616520`). Its timer handler decrements
+`staff+0xe0` and reduces/clamps `+0x230` while positive; expiry restores `+0x1b8` (or state 0 for
+self-reference). The 0x0e setter does **not** initialize `+0xe0` or save `+0x1b8`; the nearby
+`+0xe0=10` write belongs to the 0x0c patrol-freeze path. No advisor queue/event is proven; its only
+confirmed UI tie is its literal staff-status label.
+
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
 staff-type-specific routines using `+0x1b8`; state 0x0c is a no-op there and remains frozen for
