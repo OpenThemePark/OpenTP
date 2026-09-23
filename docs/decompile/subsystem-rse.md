@@ -121,7 +121,7 @@ All offsets are byte offsets into the struct; `[N]` notation means DWORD at byte
 | `+0x6c` | short | Active BOUNCE count |
 | `+0x70` | int | BOUNCE base value (slot index offset) |
 | `+0x7c` | int | WALKON segment slot count |
-| `+0x9c` | ptr | TOUR IslandSim handle (set by `TOUR 1`, cleared by `TOUR 2`) |
+| `+0x9c` | int | TOUR IslandSim table index (1..99), set by `TOUR 1`; `TOUR 2` destroys the target but intentionally leaves this stale index |
 | `+0xac` | ushort | **Entity / kart slot index** into `DAT_00aa18b0` entity table |
 | `+0xb8` | byte | **TURBO always-update flag** — when nonzero, skips every-8-tick optimization |
 | `+0xc8` | DWORD | **Ride asset handle** (into `DAT_00a327a4`; used for node position lookups) |
@@ -177,7 +177,7 @@ in `RseMachine.cs`.
 | Opcode | ID | Handler | Semantics |
 |--------|----|---------|-----------|
 | `TURBO` | 51 | `006a942d` | `TURBO n` — sets context+0xb8 (always-update byte) to `n`. When nonzero, `Ride_SimulationTick` skips the every-8-tick stagger optimization. Use to force per-tick updates on fast/critical rides. |
-| `TOUR` | 53 | `006a9464` | Sub-command multiplexer for flying/island rides (`IslandSim`). First operand selects sub-command: 1=create island (`IslandSim_Create`, stores handle at context+0x9c), 2=destroy, 3=set-var-from-island, 4=get-var-to-var, 5=set-speed, 8=set-position (×1000 scale), 9=set-param, 10/0xb=get-param, 0xc/0xe/0x11/0x12=set, 0xf/0x10=get. |
+| `TOUR` | 53 | `006a9464` | Flying/island-ride multiplexer. `1,variant` creates an IslandSim and stores its **table index** at `+0x9c`; 2 destroys it without clearing `+0x9c`; 3/4/18 exchange values with variables; 5 writes control flag; 8 applies signed-ceil speed÷64; 9 sets one of four IslandSim modes; 10/11/15 query; 12/14/16/17 write control fields. 6/7/13 are errors. See `subsystem-flyingride.md`. |
 | `BUMP` | 54 | `006a97f0` | Sub-command multiplexer for kart/bumper car rides. Looks up kart via `context+0xac` entity slot. Sub-commands: 1=set/get-var, 2=get-var, 3=`Kart_StartBumpRide`, 4=get-count, 5=get field, 6=`Kart_CloseRide`, 7=`Kart_OpenRide`, 8/9=toggle-state, 10=reset, 0xb=`Kart_GetPeepCount`, 0xc=get-status, 0xd=set-friction(×30), 0xe=set-friction(neg), 0x10=query, 0x11=update-zone-shading. |
 | `COAST` | 55 | `006a9b1e` | Sub-command multiplexer for roller coasters. Context+0xe0 holds the coaster spline handle. Sub-commands: 1=set-param1, 2/3=get-to-var, 4=set-param4, 5=set-param5, 6=set-param6, 7=NOP, 8=`Coaster_GetSplineByTag(context+0xc8)`→stores in context+0xe0 (must be called first to bind the coaster). |
 | `ADDHEAD` | 56 | `006a9c7b` | `ADDHEAD n` — assigns head-slot value `n` to the ride asset's head array. Used for multi-head rides (carousels, roundabouts). Picks a random currently-null slot from `context+0x30` array, fills it, then calls `thunk_FUN_0049a700` to update the entity. |

@@ -110,7 +110,7 @@ therefore this is a state clone, not script restart.
 | `0040748c → 004e5a20` | `SET dstWord valueWord`; writes operand area `record+0x84+dst*4`. Slots 1..6 convert signed value to float; other slots receive raw 32 bits. No destination bounds check. |
 | `00409291 → 004e4fe0` | `JMP absoluteStreamAddressWord`; sets `PC=(target-streamBase)>>2` with arithmetic shift. No target validation. |
 | `00408797 → 004e5020` | `IF lhsSlot compareKind rhsWord`; kinds 1..8 compare slot/slot or slot/immediate values (signed integers, or x87 floats for slots 1..6). Success continues; failure scans past controlled body through `004e3700`. |
-| `00404f43 → 004e62b0` | `EXIT resultWord`; writes result to operand `+0x34`, normally invokes `00401a0a(record)`, and sets state 2. Result −1 instead clears `+0x114`. State-2 meaning remains unresolved. |
+| `00404f43 → 004e62b0` | `EXIT resultWord`; writes result to operand `+0x34`, normally latches `+0x114=1` through `00401a0a → 0068e570`, and sets state 2. Result −1 clears `+0x114`. |
 | `0040b64a → 004e5390` | `ENDIF`; decrements nesting counter `+0x70`, erroring below zero. |
 | `00407c7f → 004e53d0` | `ELSE`; requires nesting then scans its alternate body through `004e3670`. |
 | `0040c49b → 004e59b0` | `END`; implementation is bare return, while executor recognizes the wrapper pointer as terminal. |
@@ -121,11 +121,15 @@ from `+0x1c`.
 
 ## States and timing
 
-- **1: runnable.** Constructors `004e3460` and `004e46a0` set it; executor resets a non-paused
-  record to it before dispatch.
+- **1: runnable.** Constructors `004e3460` and `004e46a0` set it; executor resets a state-2 record to 1 before dispatch.
+- **2: one-dispatch yield/continuation.** `EXIT` and related yield handlers set it after advancing
+  PC. Executor then stops for that dispatch. On a later strictly eligible scheduler pass, it resets
+  to state 1 and resumes from the advanced PC; scheduler advances `+0x7c` after each pass.
 - **3: suspended.** `004e3ee0` suspends the current record; `004e3f30` resumes it to state 1.
   Executor returns immediately for an already-suspended record.
-- **4: completed/dead.** Terminal execution sets it; scheduler releases it only once due.
+- **4: completed/dead.** Terminal wrapper `0040c49b` sets it and clears `+0x114`. Scheduler only
+  frees it on the following strictly eligible pass, after terminal dispatch has first advanced
+  `+0x7c`; completion is therefore not synchronously freed.
 
 Constructors initialize `+0x80` to `0x3e` and `+0x7c` to `currentGameTime + 0x3e`. The unit of
 this interval is not proven beyond its addition to the scheduler clock.

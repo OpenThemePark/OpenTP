@@ -127,9 +127,10 @@ previous link). `00473420` allocates each 0x104-byte car, links it into the coas
 five-car group. `state+0x18` is borrowed configuration from coaster metadata, not state-owned.
 
 `004765e0` consumes only the active association: it refreshes/rebuilds the group and clears
-`car+0x100`; it frees neither car nor state. Permanent coaster teardown `00477460`/`00477660` has
-no demonstrated release of either allocation. The outer allocator/destructor path is therefore
-unresolved; do not assume a free merely because `004b6e30` is the global free wrapper.
+`car+0x100`; it frees neither car nor state. Car destructor `00473a70` does release the 0x104-byte
+car through `0040c577 → 004b6e30`, but it treats `car+0x100` only as a subordinate-resource guard
+and still does not free the state. Permanent coaster teardown `00477460`/`00477660` also leaves
+state-list and car-list traversal unproven. No CoasterRideState-node destructor has been recovered.
 
 | Offset | Type | Role |
 |--------|------|------|

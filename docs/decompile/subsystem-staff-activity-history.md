@@ -61,10 +61,20 @@ identical accounting tables at `00628114` and `0062d558`.
 | 5 or 6 | `+0x290` | `mTrainingTicks` | Training history |
 | 7 | `+0x294` | `mResearchingTicks` | Researching history |
 
-The producer reads staff state `+0x1b4`, substitutes `+0x1b8` for state `0x0b`, and defaults any
-state above `0x26` to working (code 2). Its state-string table is `DAT_009d227c`, but names should
-not be treated as category semantics: examples established by the accounting table include named
-state 23 `RESEARCHING` → working (2), and named state 7 `TRAINING` → striking counter (8).
+The producer reads staff state `+0x1b4`; when it is `0x0b`, it substitutes saved/underlying state
+`+0x1b8` before the `0062b09c` lookup. `00628180` writes the preceding state to `+0x1b8` when
+entering 0x0b (with documented exceptions), so it is interruption/resume state rather than an
+activity flag. Exact ranges are: `00` conditional; `01→1`; `02–03→3`; `04–05→4`; `06→2`;
+`07–08→8`; `09→2`; `0a→5`; `0b–0c→6`; `0d–17→2`; `18–19` conditional; `1a–20→2`;
+`21–22` conditional; `23–24→2`; `25–26→8`; values above `0x26→2`. “Conditional” returns idle
+only for type 8 with `+0x274==0`; otherwise it returns researching (7).
+
+Names from `DAT_009d227c` are not category semantics: for example named state 23 `RESEARCHING`
+accounts as working (2), while named state 7 `TRAINING` accounts as strike (8). Normal live staff
+ticks for all six staff types reach `00628050` (direct routes include entertainer `005d19f0`,
+gardener `005d2827`, guard `005d3bd0`, handyman `005d5008`, mechanic `005da3b0`, researcher
+`0061b600`). Duplicate helper `0062d4e0` has no static inbound reference and is not a proven normal
+accounting route.
 
 ## Update and reset behavior
 

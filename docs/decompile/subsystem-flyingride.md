@@ -122,6 +122,24 @@ Sub-slot 1 starts at `island+0x5c+0xe4 = island+0x140`; slot 19 ends at island+0
 
 ---
 
+## RSE `TOUR` Interface
+
+`RSE_op_TOUR` (`006a9464`, opcode 53) controls IslandSim through the RSE context. `TOUR 1,variant`
+creates an IslandSim via `006b1f40` and stores its **table index** in context `+0x9c`; creation
+uses context `+0xac` entity slot, `+0x08` init/ride ID, asset-derived coordinates from `+0xc8`, and
+the variant (written to island `+0x4c`). `TOUR 2` calls `006b57b0` to destroy it but deliberately
+does not clear the stale index.
+
+Confirmed subcommands are: 3/4/18 variable exchanges, 5 control write, 8 speed setter
+`006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries, 12/14/16/17 control writes; 6/7/13 take
+the VM error path. The speed setter stores signed-ceil(value/64) at island `+0x10` and clamps every
+subslot `+0x84` to it.
+
+`TOUR 9` stores mode 1..4 at island `+0x34`, acting chiefly on subslot 0: mode 1 restores active
+control and releases its `+0xc4` resource; mode 2 replaces it with class `0x27`; modes 3/4 establish
+formation, clear countdown, and replace it with class `0x28` (mode 4 additionally forces island
+`+0x00=1` after its loop). See RSE context detail in `subsystem-rse.md`.
+
 ## Island Visual Entity Struct (0x74 bytes)
 
 Allocated via `operator_new(0x74)` for each `ISLAND` keyword encounter; constructed by
