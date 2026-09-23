@@ -70,9 +70,11 @@ operands, so stream values must not be classified by pointer-like appearance alo
 | `+0x10` | Previous PC copied by executor |
 | `+0x14` | Dispatch-table base pointer; initialized/rebound to `009afb08` |
 | `+0x18` | Lifecycle state |
-| `+0x1c` | Initialized to constant 20 by constructors; semantics not yet proven (not enough evidence to call it stack depth) |
-| `+0x20..+0x70` | 0x54-byte region not cleared by constructors; possible inline state, semantics unresolved |
-| `+0x74` | Counter incremented by call/PC-rewrite helper |
+| `+0x1c` | LIFO return-stack pointer: 20 = empty; underflow returns zero and overflow drops push |
+| `+0x20..+0x6c` | `DWORD[20]` LIFO return-address entries; not cleared, but logically empty while `+0x1c==20` |
+| `+0x70` | IF/ENDIF nesting counter |
+| `+0x74` | CALL/RETURN nesting counter (checked against 10) |
+| `+0x78` | Separate conditional-handler nesting/counter |
 | `+0x7c` | Next scheduler eligibility timestamp |
 | `+0x80` | Interval added to `+0x7c` after normal dispatch |
 | `+0x84` | Operand/variable-area base published during execution |
@@ -80,8 +82,8 @@ operands, so stream values must not be classified by pointer-like appearance alo
 | `+0xbc` | Asset/resource-derived constructor handle |
 | `+0xc0`, `+0xc4` | Context/flags; clone path modifies `+0xc4` |
 | `+0xc8`, `+0xcc` | Additional constructor context |
-| `+0xd0..+0x113` | Auxiliary subregion |
-| `+0x114` | Auxiliary active/terminal gate; terminal opcode clears it |
+| `+0xd0..+0x113` | Auxiliary raw region: constructors leave it uninitialized (except `+0xf8=0`); no threaded handler consumes its contents; it is nevertheless serialized raw |
+| `+0x114` | Auxiliary active/terminal latch; terminal opcode clears it |
 
 ## Constructors and spawners
 

@@ -107,7 +107,8 @@ The prior offset map used `+0x60` as the slot base, shifting all logical offsets
 | +0x80 | +0xdc | DWORD | Flight state/occupied flag (states 1–9; zero = reusable) |
 | +0x84 | +0xe0 | DWORD | State-2/3 countdown: initialized 1; set from island `+0x10` on entry to state 2; decremented each movement tick |
 | +0x88 | +0xe4 | DWORD | Four-way waypoint-cycle index (`(+1)&3` in `006b41f0`) |
-| +0x8c | +0xe8 | DWORD | State condition/event field used by transition guards |
+| +0x8c | +0xe8 | signed DWORD | TOUR queue cursor / phase guard: positive pushes become negative on state-7→1; movement transitions test zero/nonzero |
+| +0x90..+0xb0 | +0xec..+0x10c | DWORD[9] | Raw TOUR LIFO payload cells; read only by TOUR pop, never by movement/animation |
 | +0xb4 | +0x110 | DWORD | Formation/leader-related transition flag |
 | +0xb8 | +0x114 | DWORD | Animation-variant flag (selects request 5 vs 9) |
 | +0xc0 | +0x11c | DWORD | Asset table slot index (refreshed by `006b6b60` via `DAT_00a327a4`) |
