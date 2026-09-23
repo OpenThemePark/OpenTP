@@ -127,16 +127,17 @@ previous link). `00473420` allocates each 0x104-byte car, links it into the coas
 five-car group. `state+0x18` is borrowed configuration from coaster metadata, not state-owned.
 
 `004765e0` consumes only the active association: it refreshes/rebuilds the group and clears
-`car+0x100`; it frees neither car nor state. State teardown `00481a70` walks the coaster state chain
-at `coaster+0x4c` through `state+0x28`; when `state+4` bit 0 is clear and `*(state+0x18) & 4`,
-`00481aa0` invokes car destructor `00473a70` for `state+0x34[0..+0x30)`, then frees the state node.
-Selected/all-coaster teardown call it via `00477460`/`00477660`. The individual runtime removal path
-`0048a480` unlinks a car first, then also calls `00473a70`. `state+0x18` is still never released as
-owned state memory. State links are `+0x28` next and `+0x2c` previous; ordinary list head/tail/count
-are coaster `+0x4c/+0x50/+0x40`. Flag 0x01 selects special teardown (`00471fb0` for its one car);
-flag 0x04 uses separate cached coaster slot `+0x68`; flag 0x08 marks cached-slot linkage for
-`004765e0` unlink; flag 0x20 is insertion-mode derived. The controller bit `*(state+0x18)&4`, not
-a state flag, controls whether normal teardown destroys grouped cars.
+`car+0x100`; it frees neither car nor state. State teardown `00481a70` walks only the normal chain
+from `coaster+0x4c` via `state+0x28` (head/tail/count: `+0x4c/+0x50/+0x40`). Every state first
+calls coordinate/slot release `004a8a80(state+0x0c,state+0x10)`, then `GlobalFree(state)`. If
+`state+4 & 1`, it instead calls `00471fb0` for first-car subordinate resources and does not free a
+car. Otherwise, controller must be non-null; if its byte 0 bit 4 is set, `00481aa0` destroys every
+entry in `state+0x34[0..+0x30)` through `00473a70` (no five-entry or null guard); if clear, it frees
+the state while leaving grouped cars and their `car+0x100` association intact. Cached state nodes
+with `state+4 & 4` live at `coaster+0x68`, outside this walk. Selected/all-coaster teardown call
+this path via `00477460`/`00477660`. Individual runtime removal `0048a480` unlinks a car before
+calling `00473a70`. `state+0x18` is not released as owned state memory. Other observed state flags:
+0x08 marks cached-slot linkage for `004765e0` unlink; 0x20 is insertion-mode derived.
 
 | Offset | Type | Role |
 |--------|------|------|

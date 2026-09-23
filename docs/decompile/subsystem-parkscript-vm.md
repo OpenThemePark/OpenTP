@@ -32,9 +32,12 @@ initial 100-entry allocation is capacity, not a fixed script limit: `004e3bf0` g
 | `DAT_00a486ac` | Current executing record |
 
 `004e38c0` initializes the subsystem: flag 1, capacity 100, dispatch limit 50, and a zeroed
-100-pointer slot array. `004e3930` frees live slots 1 through count−1, releases the array, and
-clears the active/count globals. Game initialization reaches `004e38c0` via `00407f54` at
-`004b0631`; park teardown reaches `004e3930` via `0040439f` at `006a4932`.
+100-pointer slot array. `004e3930` is a flawed/partial shutdown: it clears initialized flag before
+its conditional record-free loop, rendering that loop unreachable; it frees only the slot array and
+clears array/count globals. Normal record frees use per-slot kill `004e3e90`, scheduler state-4
+retirement, or CSPS loader `004e4410` (which does free old live records before rebuild). Game
+initialization reaches `004e38c0` via `00407f54` at `004b0631`; park teardown reaches `004e3930`
+via `0040439f` at `006a4932`.
 
 ## Scheduler and executor
 
@@ -137,9 +140,11 @@ this interval is not proven beyond its addition to the scheduler clock.
 ## Template programs
 
 The four selector templates at `009b125c` map `0..3` to `009b10d8`, `009b1170`, `009b11a0`, and
-`009b11d0`. `004e4810` accepts selectors only in that range, resolves context through
-`DAT_009d7004 → DAT_00b88aec`, then calls `004e46a0`. Their template handlers mutate only VM
-record state; no cross-subsystem event has been demonstrated.
+`009b11d0`. `004e4810` range-checks its fourth argument against 0..3, resolves context through
+`DAT_009d7004 → DAT_00b88aec`, then calls `004e46a0`. Selector 0 is explicit at all 18 static
+call sites; selector 1 is explicit only at `00540da9`; selectors 2/3 have no static invocation in
+this executable. Their template handlers mutate only VM record state; no cross-subsystem event has
+been demonstrated.
 
 All begin with `SET slot16,0x1200` (`record+0xc4`) and `SET slot13,0` (`record+0xb8`). Templates
 0/1 loop by yielding/updating slot13 and comparing it to slot14 (`record+0xbc`, resource-derived
