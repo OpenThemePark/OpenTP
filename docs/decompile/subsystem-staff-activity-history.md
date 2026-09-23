@@ -46,13 +46,34 @@ roles.
 `FUN_006267c0` serializes all six: its calls at `00627a5d`, `00627a83`, `00627aa9`, `00627acf`,
 `00627af5`, and `00627b1b` pass the object bases in the listed order.
 
+## Counter accounting
+
+Both `00628050` and `0062d4e0` call `FUN_00402b7b → 0062b010`, then route the returned code through
+identical accounting tables at `00628114` and `0062d558`.
+
+| Produced code | Counter | Serialized field | Notes |
+|---:|---|---|---|
+| 0 | `+0x28c` | `mIdleTicks` | Contributes to denominator only; no activity-history ring |
+| 1 | `+0x284` | `mPatrollingTicks` | Patrolling history |
+| 2 | `+0x280` | `mWorkingTicks` | Working history |
+| 3 | `+0x288` | `mRestingTicks` | Resting history |
+| 4 or 8 | `+0x298` | `mStrikeTicks` | Striking history |
+| 5 or 6 | `+0x290` | `mTrainingTicks` | Training history |
+| 7 | `+0x294` | `mResearchingTicks` | Researching history |
+
+The producer reads staff state `+0x1b4`, substitutes `+0x1b8` for state `0x0b`, and defaults any
+state above `0x26` to working (code 2). Its state-string table is `DAT_009d227c`, but names should
+not be treated as category semantics: examples established by the accounting table include named
+state 23 `RESEARCHING` → working (2), and named state 7 `TRAINING` → striking counter (8).
+
 ## Update and reset behavior
 
-`FUN_0062d1a0` sums the seven staff tick counters at `staff+0x280..+0x298`, divides each tracked
-counter by that total, advances the matching 30-entry ring, writes the resulting float at
-`Data[currentEntry]`, and then clears all seven counters. It is invoked by common staff receiver
-`FUN_006265c0` for message `0x0b` at `0062662d`. The receiver also handles monthly salary on
-message `0x0c`, but the cadence of `0x0b` itself is not yet proven and must not be assumed monthly.
+`FUN_0062d1a0` sums the seven staff tick counters at `staff+0x280..+0x298`, writes the six
+non-idle ratios to the matching 30-entry rings, and clears all seven afterward. It is invoked by
+common staff receiver `FUN_006265c0` for day message `0x0b` at `00626624..0062662d`: calendar
+`006083d0` broadcasts this only after the computed day changes. Calendar evaluation is eligible in
+the guarded 8×31 ms (`248 ms`) Person simulation path, but `0x0b` is a day-transition event, not a
+248 ms or monthly event.
 
 `FUN_00625f90`, `FUN_00626190`, and `FUN_0064df80` initialize/reset every buffer with
 `currentEntry = -1`, `numEntries = 30`, `wrappedAround = 0`, and zero temporary sample.

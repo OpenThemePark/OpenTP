@@ -120,6 +120,17 @@ Segment array starts at byte offset `+0xb4` (`[0x2d]`) within the car struct.
 
 ### CoasterRideState (`car + 0x100`, observed span 0x48)
 
+`004716f0` allocates this 0x48-byte object through `004b6df0` (`GlobalAlloc` with fixed/zero-init)
+and links it into the owning coaster's state list at `coaster+0x4c/+0x50` (`state+0x2c` is the
+previous link). `00473420` allocates each 0x104-byte car, links it into the coaster chain, then
+`00472e20` attaches the active dispatch association at `car+0x100` and appends it to the state's
+five-car group. `state+0x18` is borrowed configuration from coaster metadata, not state-owned.
+
+`004765e0` consumes only the active association: it refreshes/rebuilds the group and clears
+`car+0x100`; it frees neither car nor state. Permanent coaster teardown `00477460`/`00477660` has
+no demonstrated release of either allocation. The outer allocator/destructor path is therefore
+unresolved; do not assume a free merely because `004b6e30` is the global free wrapper.
+
 | Offset | Type | Role |
 |--------|------|------|
 | `+0x00..+0x17` | 24 B | Copied dispatch/control header (`00472a70`); semantics not fully recovered |
@@ -224,11 +235,16 @@ determination based on the cross-section's position within the train's segment a
 
 ## Save/Load Notes
 
-- `Coasters_LoadSave` (write) iterates `DAT_00a14c28` linked list and writes nested chunks.
+- `Coasters_LoadSave` (write) iterates `DAT_00a14c28` linked list and writes nested chunks. It does
+  **not** write raw `CoasterRideState`, its five car pointers, `state+0x18`, or `car+0x100`.
 - `Coasters_LoadSave` (load) reads the same chunks and calls placement/spline APIs to reconstruct
-  the coaster geometry from scratch rather than restoring raw pointers.
+  coaster geometry and dispatch state rather than restoring raw pointers.
 - The load path calls `FUN_00477120` + `FUN_00476e10` + `thunk_FUN_004cbd10` to rebuild each
-  coaster's car, track, and spline from the saved asset ID + pylon data.
-- Segment short arrays are saved individually per car; restored by calling
-  `thunk_FUN_00481120` (segment node lookup by ID) on each entry.
-- Coasters with `flag & 1` are running on load; coasters with `flag & 2` are running-animated.
+  coaster's car, track, and spline from saved asset ID + pylon data; `00474b60` reaches
+  `004716f0`/`00473420`, so group arrays and active associations are rebuilt by `00472e20`.
+- It saves two 16-bit state position values (`state+0x0c/+0x10`) inside each saved car record;
+  pointer-bearing/group fields are excluded. Cars with `state+4 & 0x10` are omitted from the
+  ordinary car loop (eligibility meaning not fully resolved).
+- Segment IDs are read then fixed up through `00481120(coaster+0x3c, saved_id)` after car/state
+  reconstruction. Cross-section resource field `+0x0c` is recreated through `004c44a0`; geometry
+  float pointers `+0x28/+0x2c` come from new allocations and receive only serialized payloads.

@@ -47,10 +47,15 @@ For each non-null slot 1 through count−1, it compares current game time strict
 scheduler frees it; otherwise it calls executor `004e3580`.
 
 The executor publishes the active record in `DAT_00a486ac`, publishes record `+0x14` and `+0x84`
-as dispatch/operand globals, then invokes a function pointer indexed by `record+0x08` from the
-dispatch table at `record+0x14`. Before a handler, it copies `+0x08` to `+0x10`, increments `+0x08`,
-and executes no more than 50 handlers per dispatch. Terminal handler `0040c49b` sets state 4 and
-clears `+0x114`.
+as stream/operand globals, then treats `record+0x14` as a 32-bit threaded-code stream and
+`record+0x08` as a DWORD program-counter index. It fetches `stream[PC]`, copies PC to `+0x10`,
+increments PC, and indirect-calls the fetched handler. It executes no more than 50 handlers per
+dispatch. Terminal recognition is pointer identity: when the fetched threaded pointer is wrapper
+`0040c49b`, executor marks state 4 and clears `+0x114`.
+
+The fixed image stream is `[009afb08, 009b1258)`: 1492 DWORDs. There is no executor-side PC or
+operand bounds check. Threaded handler pointers are interleaved with handler-specific DWORD
+operands, so stream values must not be classified by pointer-like appearance alone.
 
 ## Record layout (0x118 bytes)
 
@@ -62,8 +67,8 @@ clears `+0x114`.
 | `+0x10` | Previous PC copied by executor |
 | `+0x14` | Dispatch-table base pointer; initialized/rebound to `009afb08` |
 | `+0x18` | Lifecycle state |
-| `+0x1c` | Depth/count for inline 20-DWORD stack |
-| `+0x20..+0x70` | Inline stack/call-return entries |
+| `+0x1c` | Initialized to constant 20 by constructors; semantics not yet proven (not enough evidence to call it stack depth) |
+| `+0x20..+0x70` | 0x54-byte region not cleared by constructors; possible inline state, semantics unresolved |
 | `+0x74` | Counter incremented by call/PC-rewrite helper |
 | `+0x7c` | Next scheduler eligibility timestamp |
 | `+0x80` | Interval added to `+0x7c` after normal dispatch |
@@ -74,6 +79,45 @@ clears `+0x114`.
 | `+0xc8`, `+0xcc` | Additional constructor context |
 | `+0xd0..+0x113` | Auxiliary subregion |
 | `+0x114` | Auxiliary active/terminal gate; terminal opcode clears it |
+
+## Constructors and spawners
+
+`004e3bf0` is the generic allocation/initialization/insertion spawner. With the VM initialized, it
+allocates 0x118 bytes, calls `004e3460`, finds a free slot starting at 1, stores the record pointer,
+and writes its slot index to `record+0x04`. On exhaustion it grows the pointer array by 50 entries,
+zeroes/copies it, frees the old array, and retries (`004e3c01..004e3cbd`).
+
+`004e3460` converts its supplied script-stream address to `(entry - 009afb08)/4`, writes it to
+`+0x08/+0x0c`, sets `+0x14=009afb08`, state 1, `+0x1c=20`, `+0x70/+0x74/+0x78=0`,
+`+0xa0=-1`, `+0xa4/+0xa8=1.0f`, and `+0xc0/+0xc4/+0xf8/+0x114=0`. It sets `+0x80=0x3e` and
+`+0x7c=currentGameTime+0x3e` (`004e3475..004e352d`). It does not visibly clear all 0x118 bytes.
+
+`004e4810` is a four-template resource/context spawner. Selectors 0..3 choose stream entries
+`009b10d8`, `009b1170`, `009b11a0`, or `009b11d0`, resolve context through `DAT_009d7004` and
+`DAT_00b88aec`, then call extended initializer `004e46a0` and insert with the same growth policy.
+`004e46a0` shares the basic initialization and additionally writes context fields and derives
+`+0xbc` through `004045de → 0068e850` (`004e4792..004e47a7`).
+
+`004e4b80` clones an existing record by copying all 0x118 bytes, then overwrites `+0x88/+0x8c/+0x90`
+and `+0xa4` from the new context and changes `+0xc4` to `(old & ~0x200) | 0x50000`
+(`004e4bc9..004e4c00`). It preserves PC, timing, stream base, and all other non-overridden bytes;
+therefore this is a state clone, not script restart.
+
+## Confirmed threaded handlers
+
+| Threaded wrapper → implementation | Grammar / behavior |
+|------------------------------------|--------------------|
+| `0040748c → 004e5a20` | `SET dstWord valueWord`; writes operand area `record+0x84+dst*4`. Slots 1..6 convert signed value to float; other slots receive raw 32 bits. No destination bounds check. |
+| `00409291 → 004e4fe0` | `JMP absoluteStreamAddressWord`; sets `PC=(target-streamBase)>>2` with arithmetic shift. No target validation. |
+| `00408797 → 004e5020` | `IF lhsSlot compareKind rhsWord`; kinds 1..8 compare slot/slot or slot/immediate values (signed integers, or x87 floats for slots 1..6). Success continues; failure scans past controlled body through `004e3700`. |
+| `00404f43 → 004e62b0` | `EXIT resultWord`; writes result to operand `+0x34`, normally invokes `00401a0a(record)`, and sets state 2. Result −1 instead clears `+0x114`. State-2 meaning remains unresolved. |
+| `0040b64a → 004e5390` | `ENDIF`; decrements nesting counter `+0x70`, erroring below zero. |
+| `00407c7f → 004e53d0` | `ELSE`; requires nesting then scans its alternate body through `004e3670`. |
+| `0040c49b → 004e59b0` | `END`; implementation is bare return, while executor recognizes the wrapper pointer as terminal. |
+
+The false-IF and ELSE scanners recursively handle nested IFs and use only upper bound `009b1258`;
+they do not verify a lower bound based on stream base. Their nesting counter `+0x70` is distinct
+from `+0x1c`.
 
 ## States and timing
 
