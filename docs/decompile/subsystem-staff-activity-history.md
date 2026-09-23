@@ -61,10 +61,13 @@ identical accounting tables at `00628114` and `0062d558`.
 | 5 or 6 | `+0x290` | `mTrainingTicks` | Training history |
 | 7 | `+0x294` | `mResearchingTicks` | Researching history |
 
-The producer reads staff state `+0x1b4`; when it is `0x0b`, it substitutes saved/underlying state
-`+0x1b8` before the `0062b09c` lookup. `00628180` writes the preceding state to `+0x1b8` when
-entering 0x0b (with documented exceptions), so it is interruption/resume state rather than an
-activity flag. Exact ranges are: `00` conditional; `01→1`; `02–03→3`; `04–05→4`; `06→2`;
+The producer reads staff state `+0x1b4`; when it is `0x0b` (`FROZEN`), it substitutes
+saved/underlying state `+0x1b8` before the `0062b09c` lookup. `00628180` saves the prior state
+when entering frozen states `0x0b` or `0x0c` (`FROZEN EDITING PATROL AREA`), except when it was
+already `0x0b`, `0x0c`, or training state `0x08`; it then preserves the existing resume state.
+The frozen timer handler `006287a0` decrements `+0xe0`, restores `+0x1b8` directly when expired,
+and redirects saved `0x0e` to state 0. Thus `+0x1b8` is interruption/resume state, not an activity
+flag. Exact ranges are: `00` conditional; `01→1`; `02–03→3`; `04–05→4`; `06→2`;
 `07–08→8`; `09→2`; `0a→5`; `0b–0c→6`; `0d–17→2`; `18–19` conditional; `1a–20→2`;
 `21–22` conditional; `23–24→2`; `25–26→8`; values above `0x26→2`. “Conditional” returns idle
 only for type 8 with `+0x274==0`; otherwise it returns researching (7).
@@ -93,16 +96,14 @@ the guarded 8×31 ms (`248 ms`) Person simulation path, but `0x0b` is a day-tran
 `FUN_0062ea00` indexes literal labels through `PTR_DAT_009d2278[state]`. Confirmed labels are:
 `00 IDLE`, `01 PATROLLING`, `02 WALKING TO REST AREA`, `03 RESTING`, `04 WALKING TO STRIKE`,
 `05 STRIKING`, `06 WALKING TO OBSTACLE`, `07 WALKING TO TRAINING ROOM`, `08 TRAINING`,
-`09 STUNNED`, `0a PICKED UP`, `0c FROZEN EDITING PATROL AREA`, `0d WALKING TO TASK`,
+`09 STUNNED`, `0a PICKED UP`, `0b FROZEN`, `0c FROZEN EDITING PATROL AREA`, `0d WALKING TO TASK`,
 `0e BEING WHINGED AT`, `0f/10 WALKING TO LITTER/CLEANING UP`, `11/12 WALKING TO CLEAN TOILET/
 CLEANING TOILET`, `13/14 WALKING TO CLEAN BIN/CLEANING BIN`, `15/16 WALKING TO BREAKDOWN/
 REPAIRING`, `17 ENTERTAINING`, `18 RESEARCHING`, `19 WALKING TO RESEARCH ROOM`, `1a PROSECUTING`,
 `1b WALKING TO ENTRANCE`, `1c RETURNING TO PATROL`, `1d FIRST AIDING`, `1e/1f WALKING TO WATER
 PLANT/WATERING PLANT`, `20 WALKING TO HELP RESEARCH`, `21 HELPING RSRCH`, `22 WAITING FOR EMPTY
 STAFF ROOM`, `23 BE FORCED TO DEST`, `24 TRAINING PAUSED`, `25 WALKING TO TRAINING ROOM PAUSED`.
-State `0x0b` label remains undecoded; `0x26` display entry is null/undefined.
-
-Transition evidence is retained separately from labels: rest-path arrival reaches 3 (`00629ef0`),
-strike destination arrival reaches 5 (`006287a0`), handyman task pairs advance `0f→10`, `11→12`,
-`13→14`, mechanic pair `15→16`, researcher room arrival reaches 18 (`0062dcb0`), and gardener pair
-`1e→1f`. State 0x0e has a ten-tick interruption timer then restores saved state `+0x1b8` (or 0).
+State `0x26` display entry is null/undefined. `0062ae80` is the separate state-0x0e interruption
+executor: it defers under its ParkMap guard then dispatches type-specific routines using saved
+`+0x1b8`; it is not the frozen countdown/restoration path. UI handler `004d48e0` demonstrably enters
+state 0x0b and disables its tool mode.
