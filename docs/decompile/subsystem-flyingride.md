@@ -132,7 +132,7 @@ does not clear the stale index.
 
 Confirmed subcommands are: 3/4 active-subslot queue push/pop through a required RSE variable,
 5 control write, 8 speed setter `006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries,
-and 12/14/16/17/18 control writes; 6/7/13 take the VM error path. The speed setter stores
+and 12/14/16/17 control writes plus query 18; 6/7/13 take the VM error path. The speed setter stores
 signed-ceil(value/64) at island `+0x10` and clamps every subslot `+0x84` to it. Queue push/pop
 uses slot `+0x8c` as an unchecked index/counter and island `+0x48` as an unchecked aggregate;
 faithful code must not silently add bounds checks. Query 10 reads `island+0x3c`; query 11

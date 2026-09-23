@@ -132,7 +132,11 @@ at `coaster+0x4c` through `state+0x28`; when `state+4` bit 0 is clear and `*(sta
 `00481aa0` invokes car destructor `00473a70` for `state+0x34[0..+0x30)`, then frees the state node.
 Selected/all-coaster teardown call it via `00477460`/`00477660`. The individual runtime removal path
 `0048a480` unlinks a car first, then also calls `00473a70`. `state+0x18` is still never released as
-owned state memory.
+owned state memory. State links are `+0x28` next and `+0x2c` previous; ordinary list head/tail/count
+are coaster `+0x4c/+0x50/+0x40`. Flag 0x01 selects special teardown (`00471fb0` for its one car);
+flag 0x04 uses separate cached coaster slot `+0x68`; flag 0x08 marks cached-slot linkage for
+`004765e0` unlink; flag 0x20 is insertion-mode derived. The controller bit `*(state+0x18)&4`, not
+a state flag, controls whether normal teardown destroys grouped cars.
 
 | Offset | Type | Role |
 |--------|------|------|

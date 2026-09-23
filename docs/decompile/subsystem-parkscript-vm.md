@@ -146,6 +146,19 @@ All begin with `SET slot16,0x1200` (`record+0xc4`) and `SET slot13,0` (`record+0
 at construction). Templates 2/3 instead repeatedly execute `EXIT 2; JMP self`. None reaches the
 terminal `END` wrapper from its root, so it persists by yielding until externally torn down.
 
+## Destruction and active lookup
+
+Records are released by full VM teardown `004e3930` (park teardown caller `006a4932`), CSPS load
+replacement `004e4410`, scheduler cleanup after state 4 becomes strictly eligible, or immediate
+per-slot destroy API `004e3e90`. The latter clears a valid initialized slot and frees its record;
+resource/state owners use it to replace or destroy their stored VM slot IDs. No executable-backed
+caller supplies selectors 0..3 to `004e4810`, so their relationship to that destruction API is not
+proven.
+
+`004e4e10` is not a destroy path: called through `0067a0d9`, it finds a live record only when
+`+0x114 != 0` and `record+0xd0` matches the supplied pointer. `+0x114` is an active association
+latch (set by normal EXIT, cleared by END/EXIT−1), not a lifetime owner.
+
 ## Save/load
 
 Writer `004e4300` writes `TPCS` (`0x53435054`), record stride `0x118`, dynamic slot-array length,

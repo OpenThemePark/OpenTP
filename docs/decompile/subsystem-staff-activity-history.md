@@ -103,7 +103,7 @@ REPAIRING`, `17 ENTERTAINING`, `18 RESEARCHING`, `19 WALKING TO RESEARCH ROOM`, 
 `1b WALKING TO ENTRANCE`, `1c RETURNING TO PATROL`, `1d FIRST AIDING`, `1e/1f WALKING TO WATER
 PLANT/WATERING PLANT`, `20 WALKING TO HELP RESEARCH`, `21 HELPING RSRCH`, `22 WAITING FOR EMPTY
 STAFF ROOM`, `23 BE FORCED TO DEST`, `24 TRAINING PAUSED`, `25 WALKING TO TRAINING ROOM PAUSED`.
-State `0x26` display entry is null/undefined. `0062ae80` is the separate state-0x0e interruption
-executor: it defers under its ParkMap guard then dispatches type-specific routines using saved
-`+0x1b8`; it is not the frozen countdown/restoration path. UI handler `004d48e0` demonstrably enters
-state 0x0b and disables its tool mode.
+State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
+`006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
+staff-type-specific routines using `+0x1b8`; state 0x0c is a no-op there and remains frozen for
+patrol-area editing. UI handler `004d48e0` demonstrably enters state 0x0b and disables its tool mode.
