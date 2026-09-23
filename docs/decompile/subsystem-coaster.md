@@ -107,8 +107,8 @@ Segment array starts at byte offset `+0xb4` (`[0x2d]`) within the car struct.
 | `[0x00]` | +0x00 | INT | **Type**: 2 = segment car (has segment short array) |
 | `[0x01]` | +0x04 | BYTE | Car type index (used to look up asset frame from `DAT_00a327a4`) |
 | `[0x02]` | +0x08 | DWORD | **Car flags** (see bit table below) |
-| `[0x19]` | +0x64 | DWORD* | Next car ptr |
-| `[0x1c]` | +0x70 | DWORD | ? |
+| `[0x19]` | +0x64 | DWORD* | Previous car ptr (bidirectional coaster car chain) |
+| `[0x1a]` | +0x68 | DWORD* | Next car ptr (bidirectional coaster car chain) |
 | `[0x2c]` | +0xb0 | DWORD | Segment count (max 0xff) |
 | `[0x2d+N]` | +0xb4… | USHORT[N] | Segment short array (one entry per segment) |
 | `[0x36]` | +0xd8 | DWORD | ? |
@@ -127,10 +127,12 @@ previous link). `00473420` allocates each 0x104-byte car, links it into the coas
 five-car group. `state+0x18` is borrowed configuration from coaster metadata, not state-owned.
 
 `004765e0` consumes only the active association: it refreshes/rebuilds the group and clears
-`car+0x100`; it frees neither car nor state. Car destructor `00473a70` does release the 0x104-byte
-car through `0040c577 → 004b6e30`, but it treats `car+0x100` only as a subordinate-resource guard
-and still does not free the state. Permanent coaster teardown `00477460`/`00477660` also leaves
-state-list and car-list traversal unproven. No CoasterRideState-node destructor has been recovered.
+`car+0x100`; it frees neither car nor state. State teardown `00481a70` walks the coaster state chain
+at `coaster+0x4c` through `state+0x28`; when `state+4` bit 0 is clear and `*(state+0x18) & 4`,
+`00481aa0` invokes car destructor `00473a70` for `state+0x34[0..+0x30)`, then frees the state node.
+Selected/all-coaster teardown call it via `00477460`/`00477660`. The individual runtime removal path
+`0048a480` unlinks a car first, then also calls `00473a70`. `state+0x18` is still never released as
+owned state memory.
 
 | Offset | Type | Role |
 |--------|------|------|

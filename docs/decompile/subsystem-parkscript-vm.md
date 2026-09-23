@@ -134,6 +134,18 @@ from `+0x1c`.
 Constructors initialize `+0x80` to `0x3e` and `+0x7c` to `currentGameTime + 0x3e`. The unit of
 this interval is not proven beyond its addition to the scheduler clock.
 
+## Template programs
+
+The four selector templates at `009b125c` map `0..3` to `009b10d8`, `009b1170`, `009b11a0`, and
+`009b11d0`. `004e4810` accepts selectors only in that range, resolves context through
+`DAT_009d7004 → DAT_00b88aec`, then calls `004e46a0`. Their template handlers mutate only VM
+record state; no cross-subsystem event has been demonstrated.
+
+All begin with `SET slot16,0x1200` (`record+0xc4`) and `SET slot13,0` (`record+0xb8`). Templates
+0/1 loop by yielding/updating slot13 and comparing it to slot14 (`record+0xbc`, resource-derived
+at construction). Templates 2/3 instead repeatedly execute `EXIT 2; JMP self`. None reaches the
+terminal `END` wrapper from its root, so it persists by yielding until externally torn down.
+
 ## Save/load
 
 Writer `004e4300` writes `TPCS` (`0x53435054`), record stride `0x118`, dynamic slot-array length,

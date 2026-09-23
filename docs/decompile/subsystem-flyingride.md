@@ -130,10 +130,13 @@ uses context `+0xac` entity slot, `+0x08` init/ride ID, asset-derived coordinate
 the variant (written to island `+0x4c`). `TOUR 2` calls `006b57b0` to destroy it but deliberately
 does not clear the stale index.
 
-Confirmed subcommands are: 3/4/18 variable exchanges, 5 control write, 8 speed setter
-`006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries, 12/14/16/17 control writes; 6/7/13 take
-the VM error path. The speed setter stores signed-ceil(value/64) at island `+0x10` and clamps every
-subslot `+0x84` to it.
+Confirmed subcommands are: 3/4 active-subslot queue push/pop through a required RSE variable,
+5 control write, 8 speed setter `006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries,
+and 12/14/16/17/18 control writes; 6/7/13 take the VM error path. The speed setter stores
+signed-ceil(value/64) at island `+0x10` and clamps every subslot `+0x84` to it. Queue push/pop
+uses slot `+0x8c` as an unchecked index/counter and island `+0x48` as an unchecked aggregate;
+faithful code must not silently add bounds checks. Query 10 reads `island+0x3c`; query 11
+conditionally clears that field after returning success; query 15 tests slot 0 formation/state.
 
 `TOUR 9` stores mode 1..4 at island `+0x34`, acting chiefly on subslot 0: mode 1 restores active
 control and releases its `+0xc4` resource; mode 2 replaces it with class `0x27`; modes 3/4 establish

@@ -87,3 +87,22 @@ the guarded 8×31 ms (`248 ms`) Person simulation path, but `0x0b` is a day-tran
 
 `FUN_00625f90`, `FUN_00626190`, and `FUN_0064df80` initialize/reset every buffer with
 `currentEntry = -1`, `numEntries = 30`, `wrappedAround = 0`, and zero temporary sample.
+
+## Literal staff states
+
+`FUN_0062ea00` indexes literal labels through `PTR_DAT_009d2278[state]`. Confirmed labels are:
+`00 IDLE`, `01 PATROLLING`, `02 WALKING TO REST AREA`, `03 RESTING`, `04 WALKING TO STRIKE`,
+`05 STRIKING`, `06 WALKING TO OBSTACLE`, `07 WALKING TO TRAINING ROOM`, `08 TRAINING`,
+`09 STUNNED`, `0a PICKED UP`, `0c FROZEN EDITING PATROL AREA`, `0d WALKING TO TASK`,
+`0e BEING WHINGED AT`, `0f/10 WALKING TO LITTER/CLEANING UP`, `11/12 WALKING TO CLEAN TOILET/
+CLEANING TOILET`, `13/14 WALKING TO CLEAN BIN/CLEANING BIN`, `15/16 WALKING TO BREAKDOWN/
+REPAIRING`, `17 ENTERTAINING`, `18 RESEARCHING`, `19 WALKING TO RESEARCH ROOM`, `1a PROSECUTING`,
+`1b WALKING TO ENTRANCE`, `1c RETURNING TO PATROL`, `1d FIRST AIDING`, `1e/1f WALKING TO WATER
+PLANT/WATERING PLANT`, `20 WALKING TO HELP RESEARCH`, `21 HELPING RSRCH`, `22 WAITING FOR EMPTY
+STAFF ROOM`, `23 BE FORCED TO DEST`, `24 TRAINING PAUSED`, `25 WALKING TO TRAINING ROOM PAUSED`.
+State `0x0b` label remains undecoded; `0x26` display entry is null/undefined.
+
+Transition evidence is retained separately from labels: rest-path arrival reaches 3 (`00629ef0`),
+strike destination arrival reaches 5 (`006287a0`), handyman task pairs advance `0f→10`, `11→12`,
+`13→14`, mechanic pair `15→16`, researcher room arrival reaches 18 (`0062dcb0`), and gardener pair
+`1e→1f`. State 0x0e has a ten-tick interruption timer then restores saved state `+0x1b8` (or 0).
