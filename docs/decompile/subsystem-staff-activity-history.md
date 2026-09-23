@@ -106,4 +106,7 @@ STAFF ROOM`, `23 BE FORCED TO DEST`, `24 TRAINING PAUSED`, `25 WALKING TO TRAINI
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
 staff-type-specific routines using `+0x1b8`; state 0x0c is a no-op there and remains frozen for
-patrol-area editing. UI handler `004d48e0` demonstrably enters state 0x0b and disables its tool mode.
+patrol-area editing. Patrol editor close `004d48e0` stages `0x0c → 0x0b` while preserving `+0x1b8`,
+then clears the active tool. On a later eligible dispatch, 0x0b resumes the saved state. Both editor
+publishers `00557a00`/`00557b30` enqueue message `0x36`; neither directly changes staff state or
+rolls back patrol data.

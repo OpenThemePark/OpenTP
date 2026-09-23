@@ -135,7 +135,11 @@ Confirmed subcommands are: 3/4 active-subslot queue push/pop through a required 
 and 12/14/16/17 control writes plus query 18; 6/7/13 take the VM error path. The speed setter stores
 signed-ceil(value/64) at island `+0x10` and clamps every subslot `+0x84` to it. Queue push/pop
 uses slot `+0x8c` as an unchecked index/counter and island `+0x48` as an unchecked aggregate;
-faithful code must not silently add bounds checks. Query 10 reads `island+0x3c`; query 11
+faithful code must not silently add bounds checks. Queue storage is `sub+0x90..+0xb0` (nine
+DWORDs structurally), but push has no capacity check and can overwrite `+0xb4`; its raw values are
+opaque RSE DWORDs, consumed LIFO. State-7→1 negates a positive cursor, enabling TOUR 4 pop; a
+nonzero cursor blocks several movement transitions but does not itself select movement or animation.
+Query 10 reads `island+0x3c`; query 11
 conditionally clears that field after returning success; query 15 tests slot 0 formation/state.
 
 `TOUR 9` stores mode 1..4 at island `+0x34`, acting chiefly on subslot 0: mode 1 restores active
