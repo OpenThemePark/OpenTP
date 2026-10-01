@@ -152,9 +152,12 @@ caller and `00476e10` skips its setup entirely when `coaster+0x40!=0`. `Coasters
 (`004782e0 → 0047864c`) finds an **existing** coaster by saved asset ID, replaces its array pointers,
 and calls `00476e10` without freeing its state-list/cache fields. `004782e0` itself never writes either
 field; `004819f0` separately zeros `coaster+0x38..+0x54` (including count `+0x40`) but preserves
-`+0x68`. If load reaches `00476e10` with `+0x40==0 && +0x68!=0`, the unguarded cached construction
-overwrites the live cache pointer; reachability of that condition is still unresolved. `0x20` is
-insertion-mode derived.
+`+0x68`. In `00476e10`, normal list creation depends on `0049a3d0(asset,0x400000,key)`: it linearly
+scans `asset[8][4]+0x7c` (stride `0x14`) for matching key and mask bit, returning −1 otherwise.
+Keys are 1/2/3 if asset flag `0x20` is set and 2/3 otherwise; the cache creation is unconditional
+afterward. Therefore a zero-hit setup demonstrably leaves `+0x40==0` while creating `+0x68`, making
+the load-time overwrite condition structurally reachable. Whether shipped coaster data exercises that
+zero-hit case remains unresolved. `0x20` is insertion-mode derived.
 
 | Offset | Type | Role |
 |--------|------|------|
