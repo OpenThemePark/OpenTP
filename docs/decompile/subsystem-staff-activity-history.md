@@ -132,7 +132,10 @@ max-one advisor records. Subtype 7 tests world `+0x3384` and selects response `0
 (cue `0x22d`/`0x2d2`); subtype 8 tests `+0x3398` and selects `0x123`/`0x188`
 (cue `0x22f`/`0x2d3`). Both records preserve subject ID, derived tile context, variant `-1`,
 response ID, computed priority, and a `+0x14=1` marker; their handlers write no cooldown/history
-state. The flags, predicate, callbacks and cue text remain unresolved. A sibling path posts subtype 7.
+state. These flags are not standalone world fields: they are byte `+0x08` of stride-`0x14` advisor
+response-table entries at world `+0x14f0` (entries `0x187`, `0x188`, and the prelude's `0x189`),
+all initialized to zero by `0074b490`. Their writers, persistence behavior, predicate, callbacks and
+cue text remain unresolved. A sibling path posts subtype 7.
 
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
