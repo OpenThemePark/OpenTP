@@ -172,7 +172,10 @@ The matching `DAT_00a14750` table is separate from the coaster list: `0046df10` 
 object and copies its arg-1 template ID to object `+0x04`; `00476be0` resolves that field against
 its requested template ID. Its caller `0046db70` marks `DAT_00a3c87c[templateId]+0x04 |= 0x40000`.
 The apparent second writer at `0046ef3a` is only a teardown cursor; it frees sub-allocations, clears
-table slots and zeroes the count. The data source reaching `0046db70` remains unresolved.
+table slots and zeroes the count. `0043d890` creates the template ID in `obj+0x5e4` through
+`004c2e20`, then passes it as arg-1 to `0046db70` only when `obj+0x14c==3`. Its source descriptor
+provides a name at `+0x0c` and inline path string at `+0x18`; `004c2e20`'s return semantics and the
+on-disk descriptor source remain unresolved.
 
 | Offset | Type | Role |
 |--------|------|------|
