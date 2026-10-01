@@ -168,8 +168,11 @@ the load-time overwrite condition structurally reachable. The setup path is crea
 `004c3710` when arg-2 bit `0x200` is set and `00476a80` finds template bit `0x40000`; it calls
 `00476be0(templateId, assetId)`, which stores the asset ID at `coaster+0x10`. The load path matches
 that saved ID against existing `coaster+0x10` values, so it cannot introduce an uncreated asset.
-The template-ID-to-source-file mapping and whether shipped coaster data exercises the zero-hit case
-remain unresolved.
+The matching `DAT_00a14750` table is separate from the coaster list: `0046df10` appends a `0x35c`
+object and copies its arg-1 template ID to object `+0x04`; `00476be0` resolves that field against
+its requested template ID. Its caller `0046db70` marks `DAT_00a3c87c[templateId]+0x04 |= 0x40000`.
+The apparent second writer at `0046ef3a` is only a teardown cursor; it frees sub-allocations, clears
+table slots and zeroes the count. The data source reaching `0046db70` remains unresolved.
 
 | Offset | Type | Role |
 |--------|------|------|
