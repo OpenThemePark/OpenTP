@@ -108,8 +108,23 @@ State 0x0e (`BEING WHINGED AT`) is entered when Person AI state 0x18 scans nearb
 `Staff_SetState(0x0e)` for staff types 4/5/6/7/8/0x14 (`00616520`). Its timer handler decrements
 `staff+0xe0` and reduces/clamps `+0x230` while positive; expiry restores `+0x1b8` (or state 0 for
 self-reference). The 0x0e setter does **not** initialize `+0xe0` or save `+0x1b8`; the nearby
-`+0xe0=10` write belongs to the 0x0c patrol-freeze path. No advisor queue/event is proven; its only
-confirmed UI tie is its literal staff-status label.
+`+0xe0=10` write belongs to the 0x0c patrol-freeze path. Its confirmed UI tie is the literal
+staff-status label.
+
+### Visitor trigger path (partially recovered)
+
+`0061515b` is jump-table entry 7 in `00614a40`, reached when visitor `+0x1e4==8`; it copies global
+`DAT_00a01b0c` to visitor `+0x1e8`, clears `+0x2b0`, calls `Person_SetState(0x18)`, and calls
+`004071ee(visitor+0x44,0x12,0)`. Dispatch also requires a threshold check on float `+0x1bc`,
+`+0x29c==0`, and either tick mod 100 below `DAT_00a01b08` or `+0x2b1!=0`; the source/writers of
+`+0x1e4`, `+0x1e8`, and the configuration values remain unresolved.
+
+State 0x18 reaches `00616520` through `006161c0`, which walks the ParkMap cell occupant chain.
+It skips the visitor itself, assigns state 0x0e to each listed staff type, and when visitor
+`+0x1e8 % 30 == 0` repeats `004071ee(visitor+0x44,0x12,0)`. Once per entry (`+0x2b0==0`), it also
+posts a code-8 object through `0040b76c` after lazy initialization of `DAT_00a09728`, clamps
+visitor `+0x1bc` to 0 or 100, then sets `+0x2b0=1`. This is a generic queue post; neither an advisor
+consumer nor text/UI string has been proven. A sibling path posts code 7.
 
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
