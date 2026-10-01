@@ -150,9 +150,11 @@ ticks, while a later normal teardown can leave `coaster+0x68` stale. The normal 
 `00476be0 → 00476e10` invokes cached construction once on a freshly zeroed coaster: it has a single
 caller and `00476e10` skips its setup entirely when `coaster+0x40!=0`. `Coasters_LoadSave`
 (`004782e0 → 0047864c`) finds an **existing** coaster by saved asset ID, replaces its array pointers,
-and calls `00476e10` without freeing its state-list/cache fields. If load reaches it with
-`+0x40==0 && +0x68!=0`, the unguarded cached construction overwrites the live cache pointer;
-reachability of that condition is still unresolved. `0x20` is insertion-mode derived.
+and calls `00476e10` without freeing its state-list/cache fields. `004782e0` itself never writes either
+field; `004819f0` separately zeros `coaster+0x38..+0x54` (including count `+0x40`) but preserves
+`+0x68`. If load reaches `00476e10` with `+0x40==0 && +0x68!=0`, the unguarded cached construction
+overwrites the live cache pointer; reachability of that condition is still unresolved. `0x20` is
+insertion-mode derived.
 
 | Offset | Type | Role |
 |--------|------|------|
