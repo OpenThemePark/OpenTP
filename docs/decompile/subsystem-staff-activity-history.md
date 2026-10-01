@@ -127,8 +127,12 @@ visitor `+0x1bc` to 0 or 100, then sets `+0x2b0=1`. The message's bus code is **
 its payload is vtable `DAT_0093e6b0`, subject entity ID at `+0x08`, and subtype at `+0x0c`. The
 bus (`00636dd0`) publishes to a per-code subscriber list; `CAdvisor_ReceiveMessage` (`00719470`)
 handles bus code 14 at `007197d1` and dispatches its subtypes 1–8. Thus the message is advisor-facing
-when the advisor is subscribed; subtype 7/8 handlers (`0071a1c3`/`0071a2e9`) and their response IDs
-remain unresolved. A sibling path posts subtype 7.
+when the advisor is subscribed; subtype 7/8 handlers (`0071a1c3`/`0071a2e9`) select type-7,
+max-one advisor records. Subtype 7 tests world `+0x3384` and selects response `0x122`/`0x187`
+(cue `0x22d`/`0x2d2`); subtype 8 tests `+0x3398` and selects `0x123`/`0x188`
+(cue `0x22f`/`0x2d3`). Both records preserve subject ID, derived tile context, variant `-1`,
+response ID, computed priority, and a `+0x14=1` marker; their handlers write no cooldown/history
+state. The flags, predicate, callbacks and cue text remain unresolved. A sibling path posts subtype 7.
 
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
