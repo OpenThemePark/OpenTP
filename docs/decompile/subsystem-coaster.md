@@ -164,8 +164,12 @@ at `+0x00` and key at `+0x04` from the loaded `.md2` data. The meanings of `+0x0
 record flag bits are unresolved.
 Keys are 1/2/3 if asset flag `0x20` is set and 2/3 otherwise; the cache creation is unconditional
 afterward. Therefore a zero-hit setup demonstrably leaves `+0x40==0` while creating `+0x68`, making
-the load-time overwrite condition structurally reachable. Whether shipped coaster data exercises that
-zero-hit case remains unresolved. `0x20` is insertion-mode derived.
+the load-time overwrite condition structurally reachable. The setup path is created only through
+`004c3710` when arg-2 bit `0x200` is set and `00476a80` finds template bit `0x40000`; it calls
+`00476be0(templateId, assetId)`, which stores the asset ID at `coaster+0x10`. The load path matches
+that saved ID against existing `coaster+0x10` values, so it cannot introduce an uncreated asset.
+The template-ID-to-source-file mapping and whether shipped coaster data exercises the zero-hit case
+remain unresolved.
 
 | Offset | Type | Role |
 |--------|------|------|
