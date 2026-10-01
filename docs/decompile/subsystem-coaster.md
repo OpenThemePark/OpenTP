@@ -188,8 +188,11 @@ path through `004c1740/004c2080`; on success it appends the returned object to
 `DAT_00a3c87c[++DAT_00a32504]` and returns that one-based template ID (or zero on failure). It does
 no name deduplication. In the shipped corpus, 32 of 662 WAD-contained `.sam` files set
 `Bumper.WhichTrackType 3` (the remaining values are 0:78, 1:7, 2:7; absent:538). Their template-name
-to-MD2 mapping and thus their lookup-record hit counts remain unmeasured; the `.sam` files live within
-WAD archives, not as loose files. The descriptor's on-disk source and prefix construction remain unresolved.
+to-MD2 mapping and thus their lookup-record hit counts remain unmeasured at runtime; the `.sam` files live
+within WAD archives, not as loose files. At the separate corpus level, their 32 WADs contain 552 MD2
+entries: 96 have at least one `0x400000` record for keys 1–3 (224 matching records: 96 key-1, 64 key-2,
+64 key-3), while 456 have no such readable hit. This does not establish which MD2 `004c2e20` loads or
+whether any runtime setup takes the zero-hit path. The descriptor's on-disk source and prefix construction remain unresolved.
 
 | Offset | Type | Role |
 |--------|------|------|
