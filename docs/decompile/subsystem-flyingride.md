@@ -70,8 +70,8 @@ Allocated by `IslandSim_Create` (`006b1f40`) via `FUN_007cbb70(0x122c)`. Stored 
 | `[0x03]` | +0x0c | DWORD | Live owned-entry count: incremented by allocator `006b2080`, decremented by cleanup `006b5000`; gates allocation against `+0x00` |
 | `[0x04]` | +0x10 | DWORD | Per-entry speed/timing parameter (default 300); TOUR setter applies signed ceil-divide by 64 and propagates/clamps subslot `+0x84` |
 | `[0x05]` | +0x14 | DWORD | Initial destination X |
-| `[0x06]` | +0x18 | DWORD | Initial destination Z |
-| `[0x07]` | +0x1c | DWORD | Initial destination Y |
+| `[0x06]` | +0x18 | DWORD | Initial destination Y/height |
+| `[0x07]` | +0x1c | DWORD | Initial destination Z |
 | `[0x08]` | +0x20 | DWORD | Bounding radius (0x400 = 1024) |
 | `[0x09]` | +0x24 | DWORD | Bounding radius 2 (0x400) |
 | `[0x0a]` | +0x28 | DWORD | Walk speed 2 (300) |
@@ -120,6 +120,28 @@ The prior offset map used `+0x60` as the slot base, shifting all logical offsets
 | +0xe0 | +0x13c | DWORD | Owned engine/render/effect handle; created/replaced during slot operation and released by `006b5000` |
 
 Sub-slot 1 starts at `island+0x5c+0xe4 = island+0x140`; slot 19 ends at island+0x122c.
+
+### Movement states 8 and 9 (`006b25f0`)
+
+The dispatcher reads `sub+0x80`, subtracts one, and indexes the table `006b3c24`: state 8 is
+`006b26ad`; state 9 is `006b2f44`. State 4 enters state 9 only after horizontal distance is below
+`0x1388` and both `sub+0xb4!=0` and `sub+0x8c==0`; otherwise it enters state 8 through `006b345e`.
+The shared distance test ignores Y and is `ftol(sqrt(((dx bias>>5)^2)+((dz bias>>5)^2)))<<5`.
+
+| State | Per-tick behavior | Transition / writes |
+|-------|-------------------|---------------------|
+| 8 (`006b26ad`) | Requests animation `(9,0,1)` with 60 frames when `+0xb8!=0`, otherwise `(5,0,1)` with 30; resolves node `(island+0x54,10)` and updates existing `+0xe0` through `00652390`. | If `+0x8c==0 && +0xb4!=0`, sets state 4, runs `006b41f0`, and sets target Y `0x36b0`. On horizontal arrival it runs `006b41f0` again. A one-shot `island+0x2c` gate then sends it to state 5 (when `island+0x44!=0`, heading=`island+0x40`, sine target ×6) or state 6 (atan2 heading, sine target ×1). |
+| 9 (`006b2f44`) | Uses the same animation/node-handle block as state 8. | On horizontal arrival sets `+0x80=0` then calls `006b5000`: releases/zeros `+0xc4`, releases/zeros asset slot `+0xc0`, decrements `island+0x0c`, then releases/zeros `+0xe0`. The shared movement tail still runs once. |
+
+State-9 entry (`006b334a`) writes state 9, target Y `0x36b0`, `+0x7c = island+0x28*2`, then takes
+three calls through `0040a92f → 006493e0` (RNG role not yet independently proven). It takes the
+absolute value of each: call 1 selects X-border vs Z-border; call 2 supplies `(r*100) % bound-span`
+and call 3 selects the opposite fixed border displaced by `0xafc8`. Bounds are globals
+`DAT_009d94b4/b8/bc/c0`; their min/max orientation is not yet proven.
+
+`006b41f0` is deterministic (not the state-9 RNG): it snapshots target to `+0x58/+0x5c/+0x60`,
+sets target Y `max(island+0x18+0x1388,0x36b0)`, increments `+0x88` modulo 4, then selects one of
+four targets at island X/Z ±`0x61a8` (order: ++, +−, −−, −+).
 
 ---
 
