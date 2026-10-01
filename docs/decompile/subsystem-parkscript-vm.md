@@ -77,9 +77,12 @@ operands, so stream values must not be classified by pointer-like appearance alo
 | `+0x78` | Separate conditional-handler nesting/counter |
 | `+0x7c` | Next scheduler eligibility timestamp |
 | `+0x80` | Interval added to `+0x7c` after normal dispatch |
-| `+0x84` | Operand/variable-area base published during execution |
-| `+0x88..+0xb4` | Constructor/copy context metadata; semantics unresolved |
-| `+0xbc` | Asset/resource-derived constructor handle |
+| `+0x84` | Operand/variable-area base published during execution; slot *n* is `+0x84+4*n` |
+| `+0xa8` | Slot 9 float; initialized to 1.0 and incremented by `0.01f` handler |
+| `+0xb4` | Slot 12 raw immediate storage in the static programs |
+| `+0xb8` | Slot 13 result/loop value; yield handlers use it to set/clear `+0x114` |
+| `+0x88..+0xb0` | Remaining constructor/copy context metadata; semantics unresolved |
+| `+0xbc` | Slot 14 / asset-resource-derived constructor handle |
 | `+0xc0`, `+0xc4` | Context/flags; clone path modifies `+0xc4` |
 | `+0xc8`, `+0xcc` | Additional constructor context |
 | `+0xd0..+0x113` | Auxiliary raw region: constructors leave it uninitialized (except `+0xf8=0`); no threaded handler consumes its contents; it is nevertheless serialized raw |
@@ -116,6 +119,15 @@ therefore this is a state clone, not script restart.
 | `00409291 → 004e4fe0` | `JMP absoluteStreamAddressWord`; sets `PC=(target-streamBase)>>2` with arithmetic shift. No target validation. |
 | `00408797 → 004e5020` | `IF lhsSlot compareKind rhsWord`; kinds 1..8 compare slot/slot or slot/immediate values (signed integers, or x87 floats for slots 1..6). Success continues; failure scans past controlled body through `004e3700`. |
 | `00404f43 → 004e62b0` | `EXIT resultWord`; writes result to operand `+0x34`, normally latches `+0x114=1` through `00401a0a → 0068e570`, and sets state 2. Result −1 clears `+0x114`. |
+| `00401091 → 004e61f0` | `SET12 valueWord`; stores raw `valueWord` in slot 12 (`+0xb4`). |
+| `004011a4 → 004e6340` | Immediate yield/result: stores raw immediate in slot 13 (`+0xb8`), calls `00401a0a → 0068e570` to set `+0x114`, then sets state 2. Unlike EXIT it has no −1 clear branch. |
+| `00401eb5 → 004e6220` | `YIELD srcSlot`; copies slot to slot 13 then sets state 2. Non−1 value latches `+0x114` through `00401a0a`; −1 clears it. Static templates always supply slot 13. |
+| `0040397c → 004e6390` | Clears `+0xf8` and `+0x114`; no operand or PC adjustment. |
+| `0040557e → 004e59d0` | Bare yield: sets state 2 only. |
+| `00408611 → 004e6490` | Adds float `0.01f` (`DAT_0093ab2c`) to slot 9 (`+0xa8`); no operand. |
+| `004096fb → 004e5b80` | `SUB dstWord immediateWord`; slots 1..6 use x87 float `slot−(float)immediate`, all other slots use wrapping signed 32-bit arithmetic. |
+| `0040c496 → 004e5ac0` | `ADD dstWord immediateWord`; slots 1..6 use x87 float addition, all others wrapping signed 32-bit arithmetic. |
+| `0040c54f → 004e60b0` | `COPY dstSlot srcSlot`; raw 32-bit copy without float conversion. |
 | `0040c3bf → 004e5400` | `GOSUB absoluteStreamAddress`; pushes post-operand PC, rewrites PC, then increments `+0x74`. Count >10 only reports; it does not stop the jump. |
 | `0040298c → 004e5480` | `RETURN`; decrements `+0x74`, then pops PC. Underflow reports and leaves PC unchanged. |
 | `004011f9 → 004e54d0` | `REPEAT`; pushes body PC and increments `+0x78`. |
@@ -126,7 +138,8 @@ therefore this is a state clone, not script restart.
 
 The false-IF and ELSE scanners recursively handle nested IFs and use only upper bound `009b1258`;
 they do not verify a lower bound based on stream base. Their nesting counter `+0x70` is distinct
-from `+0x1c`.
+from `+0x1c`. None of the observed arithmetic/copy/yield handlers validates a slot index or exposes
+an explicit error status; a malformed index can read/write outside the record operand area.
 
 ## States and timing
 
