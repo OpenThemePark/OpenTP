@@ -134,8 +134,13 @@ max-one advisor records. Subtype 7 tests world `+0x3384` and selects response `0
 response ID, computed priority, and a `+0x14=1` marker; their handlers write no cooldown/history
 state. These flags are not standalone world fields: they are byte `+0x08` of stride-`0x14` advisor
 response-table entries at world `+0x14f0` (entries `0x187`, `0x188`, and the prelude's `0x189`),
-all initialized to zero by `0074b490`. Their writers, persistence behavior, predicate, callbacks and
-cue text remain unresolved. A sibling path posts subtype 7.
+all initialized to zero by `0074b490`. `00718545/007185c6` set an entry byte to one when the
+advisor scheduler starts its queued response, storing the selected variant and incrementing `+0x10`;
+`00718a50` clears it when the active response is cancelled/expired, increments `+0x0c`, and clears
+advisor `+0xe8`. Bulk reset paths `007177b5` and `007191bb` clear all 644 entries (the latter logs
+`RESET_FOR_EASY_MODE`). Thus `+0x08` is an active-response latch, not an unlock flag. Save/load,
+the response-specific writers for `0x187..0x189`, predicate, callbacks and cue text remain unresolved.
+A sibling path posts subtype 7.
 
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
