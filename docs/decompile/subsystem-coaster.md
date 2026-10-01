@@ -174,8 +174,10 @@ its requested template ID. Its caller `0046db70` marks `DAT_00a3c87c[templateId]
 The apparent second writer at `0046ef3a` is only a teardown cursor; it frees sub-allocations, clears
 table slots and zeroes the count. `0043d890` creates the template ID in `obj+0x5e4` through
 `004c2e20`, then passes it as arg-1 to `0046db70` only when `obj+0x14c==3`. Its source descriptor
-provides a name at `+0x0c` and inline path string at `+0x18`; `004c2e20`'s return semantics and the
-on-disk descriptor source remain unresolved.
+provides a name at `+0x0c` and inline path string at `+0x18`. `004c2e20` constructs the `.md2`
+path through `004c1740/004c2080`; on success it appends the returned object to
+`DAT_00a3c87c[++DAT_00a32504]` and returns that one-based template ID (or zero on failure). It does
+no name deduplication. The descriptor's on-disk source and prefix construction remain unresolved.
 
 | Offset | Type | Role |
 |--------|------|------|
