@@ -149,8 +149,10 @@ clears state links/index and flag `0x08`, decrements count, and retains `coaster
 ticks, while a later normal teardown can leave `coaster+0x68` stale. The normal creator route
 `00476be0 → 00476e10` invokes cached construction once on a freshly zeroed coaster: it has a single
 caller and `00476e10` skips its setup entirely when `coaster+0x40!=0`. `Coasters_LoadSave`
-(`004782e0 → 0047864c`) also calls `00476e10`, but its count/reset state is still unresolved; only
-that load/rebuild route remains a possible cached-slot overwrite source. `0x20` is insertion-mode derived.
+(`004782e0 → 0047864c`) finds an **existing** coaster by saved asset ID, replaces its array pointers,
+and calls `00476e10` without freeing its state-list/cache fields. If load reaches it with
+`+0x40==0 && +0x68!=0`, the unguarded cached construction overwrites the live cache pointer;
+reachability of that condition is still unresolved. `0x20` is insertion-mode derived.
 
 | Offset | Type | Role |
 |--------|------|------|
