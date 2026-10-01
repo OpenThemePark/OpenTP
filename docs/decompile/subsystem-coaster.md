@@ -154,6 +154,9 @@ and calls `00476e10` without freeing its state-list/cache fields. `004782e0` its
 field; `004819f0` separately zeros `coaster+0x38..+0x54` (including count `+0x40`) but preserves
 `+0x68`. In `00476e10`, normal list creation depends on `0049a3d0(asset,0x400000,key)`: it linearly
 scans `asset[8][4]+0x7c` (stride `0x14`) for matching key and mask bit, returning −1 otherwise.
+This is a per-instance 0xb8-byte clone of the template model header, built by
+`004c3710 → 004ac0e0 → 004aafb0`; its `+0x48` is the record count and `+0x7c` the record pointer.
+The underlying on-disk loader remains unresolved.
 Keys are 1/2/3 if asset flag `0x20` is set and 2/3 otherwise; the cache creation is unconditional
 afterward. Therefore a zero-hit setup demonstrably leaves `+0x40==0` while creating `+0x68`, making
 the load-time overwrite condition structurally reachable. Whether shipped coaster data exercises that
