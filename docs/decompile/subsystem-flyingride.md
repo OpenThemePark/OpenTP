@@ -121,27 +121,35 @@ The prior offset map used `+0x60` as the slot base, shifting all logical offsets
 
 Sub-slot 1 starts at `island+0x5c+0xe4 = island+0x140`; slot 19 ends at island+0x122c.
 
-### Movement states 8 and 9 (`006b25f0`)
+### Movement dispatcher and states (`006b25f0`)
 
-The dispatcher reads `sub+0x80`, subtracts one, and indexes the table `006b3c24`: state 8 is
-`006b26ad`; state 9 is `006b2f44`. State 4 enters state 9 only after horizontal distance is below
-`0x1388` and both `sub+0xb4!=0` and `sub+0x8c==0`; otherwise it enters state 8 through `006b345e`.
-The shared distance test ignores Y and is `ftol(sqrt(((dx bias>>5)^2)+((dz bias>>5)^2)))<<5`.
+`006b25f0` (thunk `0040223e`) iterates islands 1..99 and each 20-slot array at
+`island+0x5c` (stride `0xe4`). A zero `sub+0x80` is free; nonzero states dispatch through
+`006b3c24`. Before dispatch, `+0x04..+0x18` are copied to `+0x1c..+0x30`; afterward, common tail
+`006b3637` performs movement, steering, avoidance, speed decay and handle update.
 
-| State | Per-tick behavior | Transition / writes |
-|-------|-------------------|---------------------|
-| 8 (`006b26ad`) | Requests animation `(9,0,1)` with 60 frames when `+0xb8!=0`, otherwise `(5,0,1)` with 30; resolves node `(island+0x54,10)` and updates existing `+0xe0` through `00652390`. | If `+0x8c==0 && +0xb4!=0`, sets state 4, runs `006b41f0`, and sets target Y `0x36b0`. On horizontal arrival it runs `006b41f0` again. A one-shot `island+0x2c` gate then sends it to state 5 (when `island+0x44!=0`, heading=`island+0x40`, sine target ×6) or state 6 (atan2 heading, sine target ×1). |
-| 9 (`006b2f44`) | Uses the same animation/node-handle block as state 8. | On horizontal arrival sets `+0x80=0` then calls `006b5000`: releases/zeros `+0xc4`, releases/zeros asset slot `+0xc0`, decrements `island+0x0c`, then releases/zeros `+0xe0`. The shared movement tail still runs once. |
+| State | Handler | Behavior / transition |
+|-------|---------|-----------------------|
+| 1 | `006b2a72` | Idle. Halves `+0x14`; stays under the state guards, otherwise RNG-rerolls `+0x7c`, sets `+0x84=island+0x10`, computes an elevated target, then enters 2. |
+| 2 | `006b301f` | Ascent. On arrival clears `island+0x2c`; enters 4 if leave flag `+0xb4`, otherwise enters 3 and commits a grid waypoint. |
+| 3 | `006b3142` | Loiter. On arrival/expiry calls `006b4310`; otherwise enters 4 and sets target Y `0x36b0`. |
+| 4 | `006b3270` | Cruise/exit. On arrival, leave flag with zero queue cursor (`+0x8c`) enters 9; otherwise deterministic helper `006b41f0` enters 8. |
+| 5 | `006b290a` | Approach variant. On arrival enters 6; leave with zero queue cursor instead returns to 4. |
+| 6 | `006b3475` | Final approach. On arrival enters 7 and targets island X/Y/Z. |
+| 7 | `006b356e` | Landing. On reaching island Y, snaps it, enters 1, sets `island+0x3c=1`, clears/negates transition fields. |
+| 8 | `006b26ad` | Orbit/return. Updates `+0xe0`; may return to 4. Arrival runs `006b41f0`; one-shot gate `island+0x2c` then enters 5 or 6. |
+| 9 | `006b2f44` | Depart/despawn. On arrival sets `+0x80=0`, calls `006b5000`, releasing `+0xc4/+0xc0/+0xe0` and decrementing island live count. |
 
-State-9 entry (`006b334a`) writes state 9, target Y `0x36b0`, `+0x7c = island+0x28*2`, then takes
-three calls through `0040a92f → 006493e0` (RNG role not yet independently proven). It takes the
-absolute value of each: call 1 selects X-border vs Z-border; call 2 supplies `(r*100) % bound-span`
-and call 3 selects the opposite fixed border displaced by `0xafc8`. Bounds are globals
-`DAT_009d94b4/b8/bc/c0`; their min/max orientation is not yet proven.
+Spawn `006b2080` performs five LCG draws in order: countdown, axis, along-border coordinate,
+opposite border, animation frame offset. It normally initializes state 4, but the first live slot is
+placed at island X/Y/Z and initialized as state 1. State-9 entry (`006b334a`) draws three LCG values:
+axis, coordinate, opposite border; it writes state 9, target Y `0x36b0`, and `+0x7c=island+0x28*2`.
+The proven RNG `0040a92f → 006493e0` is `s = ror(s*0x19660d + 0x3c6ef35f,13)` followed by absolute
+value (with `INT_MIN` remaining negative).
 
-`006b41f0` is deterministic (not the state-9 RNG): it snapshots target to `+0x58/+0x5c/+0x60`,
-sets target Y `max(island+0x18+0x1388,0x36b0)`, increments `+0x88` modulo 4, then selects one of
-four targets at island X/Z ±`0x61a8` (order: ++, +−, −−, −+).
+`006b41f0` is deterministic: it snapshots target to `+0x58/+0x5c/+0x60`, sets target Y
+`max(island+0x18+0x1388,0x36b0)`, increments `+0x88` modulo 4, then selects island X/Z ±`0x61a8`
+(order: ++, +−, −−, −+).
 
 ---
 
