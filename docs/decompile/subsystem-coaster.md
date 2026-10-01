@@ -146,9 +146,11 @@ links that same cached pointer as normal-list tail without clearing `coaster+0x6
 when the current coaster has bit `0x04` and `DAT_00a14c1c==0`, it unlinks the cached tail,
 clears state links/index and flag `0x08`, decrements count, and retains `coaster+0x68`. If
 `DAT_00a14c1c!=0`, no such unlink occurs. Thus a linked cache node can remain list-owned across
-ticks, while a later normal teardown can leave `coaster+0x68` stale. The overwrite/leak hazard if
-`00477035` is reached repeatedly remains unproven because `00476e10` call frequency is unresolved.
-`0x20` is insertion-mode derived.
+ticks, while a later normal teardown can leave `coaster+0x68` stale. The normal creator route
+`00476be0 → 00476e10` invokes cached construction once on a freshly zeroed coaster: it has a single
+caller and `00476e10` skips its setup entirely when `coaster+0x40!=0`. `Coasters_LoadSave`
+(`004782e0 → 0047864c`) also calls `00476e10`, but its count/reset state is still unresolved; only
+that load/rebuild route remains a possible cached-slot overwrite source. `0x20` is insertion-mode derived.
 
 | Offset | Type | Role |
 |--------|------|------|
