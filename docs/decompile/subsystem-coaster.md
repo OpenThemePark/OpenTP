@@ -176,10 +176,12 @@ table slots and zeroes the count. `0043d890` creates the template ID in `obj+0x5
 `004c2e20`, then passes it as arg-1 to `0046db70` only when `obj+0x14c==3`. Its source descriptor
 provides a name at `+0x0c` plus two string-object members (`+0x18`, `+0x2c`), rather than a
 proven inline path string. It is built at runtime as a `0x38`-byte object from the global parsed tree
-`DAT_00a0658c`, specifically its named `Rides` and `Features` nodes (`0043cab0 → 0043d580`); the
-`DAT_00a0658c` is a BSS pointer populated through an unresolved indirect write; all identified code
+`DAT_00a0658c`, specifically its named `Rides` and `Features` nodes (`0043cab0 → 0043d580`); `DAT_00a0658c` is a BSS pointer populated through an unresolved indirect write; all identified code
 references are reads via a find-child method. The two shipped `qickload.txt` files are only MD2 name
-lists and are not this descriptor source. `004c2e20` constructs the `.md2`
+lists and are not this descriptor source. The `0x660` runtime object's constructor `0043c210` does
+not set category `+0x14c`; it is populated earlier by the schema-driven text parser
+`00419c00/00419cd0` into subobject `+0x04` (so object `+0x14c == subobject+0x148`). The named schema
+field and exact write responsible for category `3` remain unresolved. `004c2e20` constructs the `.md2`
 path through `004c1740/004c2080`; on success it appends the returned object to
 `DAT_00a3c87c[++DAT_00a32504]` and returns that one-based template ID (or zero on failure). It does
 no name deduplication. The descriptor's on-disk source and prefix construction remain unresolved.
