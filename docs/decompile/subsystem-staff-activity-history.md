@@ -122,9 +122,13 @@ staff-status label.
 State 0x18 reaches `00616520` through `006161c0`, which walks the ParkMap cell occupant chain.
 It skips the visitor itself, assigns state 0x0e to each listed staff type, and when visitor
 `+0x1e8 % 30 == 0` repeats `004071ee(visitor+0x44,0x12,0)`. Once per entry (`+0x2b0==0`), it also
-posts a code-8 object through `0040b76c` after lazy initialization of `DAT_00a09728`, clamps
-visitor `+0x1bc` to 0 or 100, then sets `+0x2b0=1`. This is a generic queue post; neither an advisor
-consumer nor text/UI string has been proven. A sibling path posts code 7.
+posts a subtype-8 message through `0040b76c` after lazy initialization of `DAT_00a09728`, clamps
+visitor `+0x1bc` to 0 or 100, then sets `+0x2b0=1`. The message's bus code is **14**, not 8:
+its payload is vtable `DAT_0093e6b0`, subject entity ID at `+0x08`, and subtype at `+0x0c`. The
+bus (`00636dd0`) publishes to a per-code subscriber list; `CAdvisor_ReceiveMessage` (`00719470`)
+handles bus code 14 at `007197d1` and dispatches its subtypes 1–8. Thus the message is advisor-facing
+when the advisor is subscribed; subtype 7/8 handlers (`0071a1c3`/`0071a2e9`) and their response IDs
+remain unresolved. A sibling path posts subtype 7.
 
 State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from
 `006287a0`: it restores only state 0x0b, subject to `(ParkMap+0x1eab40 & 3)==0`, through
