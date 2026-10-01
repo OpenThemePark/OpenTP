@@ -120,11 +120,14 @@ Segment array starts at byte offset `+0xb4` (`[0x2d]`) within the car struct.
 
 ### CoasterRideState (`car + 0x100`, observed span 0x48)
 
-`004716f0` allocates this 0x48-byte object through `004b6df0` (`GlobalAlloc` with fixed/zero-init)
-and links it into the owning coaster's state list at `coaster+0x4c/+0x50` (`state+0x2c` is the
-previous link). `00473420` allocates each 0x104-byte car, links it into the coaster chain, then
-`00472e20` attaches the active dispatch association at `car+0x100` and appends it to the state's
-five-car group. `state+0x18` is borrowed configuration from coaster metadata, not state-owned.
+`004716f0` allocates this 0x48-byte object through `004b6df0` (`GlobalAlloc` with fixed/zero-init).
+Its third argument is stored unchanged at `state+0x04`. With bit `0x04` clear, it appends the state
+to the owning coaster's normal list at `coaster+0x4c/+0x50`; with bit `0x04` set, it instead writes
+`coaster+0x68=state` without linking or checking/releasing a prior cache value. Of the six direct
+thunk callers, only `00477035` supplies `0x07` (`0x04|0x02|0x01`); no creation caller supplies
+`0x08`. `00473420` allocates each 0x104-byte car, links it into the coaster chain, then `00472e20`
+attaches the active dispatch association at `car+0x100` and appends it to the state's five-car group.
+`state+0x18` is borrowed configuration from coaster metadata, not state-owned.
 
 `004765e0` consumes only the active association: it refreshes/rebuilds the group and clears
 `car+0x100`; it frees neither car nor state. State teardown `00481a70` walks only the normal chain
@@ -133,11 +136,19 @@ calls coordinate/slot release `004a8a80(state+0x0c,state+0x10)`, then `GlobalFre
 `state+4 & 1`, it instead calls `00471fb0` for first-car subordinate resources and does not free a
 car. Otherwise, controller must be non-null; if its byte 0 bit 4 is set, `00481aa0` destroys every
 entry in `state+0x34[0..+0x30)` through `00473a70` (no five-entry or null guard); if clear, it frees
-the state while leaving grouped cars and their `car+0x100` association intact. Cached state nodes
-with `state+4 & 4` live at `coaster+0x68`, outside this walk. Selected/all-coaster teardown call
-this path via `00477460`/`00477660`. Individual runtime removal `0048a480` unlinks a car before
-calling `00473a70`. `state+0x18` is not released as owned state memory. Other observed state flags:
-0x08 marks cached-slot linkage for `004765e0` unlink; 0x20 is insertion-mode derived.
+the state while leaving grouped cars and their `car+0x100` association intact. Selected/all-coaster teardown
+calls this path via `00477460`/`00477660`; individual runtime removal `0048a480` unlinks a car before
+calling `00473a70`; `state+0x18` is not released as owned state memory. Cached state nodes initially
+live at `coaster+0x68`, outside this teardown walk. `00475cf0` later
+sets cached `state+0x04 |= 0x08`, fills state fields `+0x08/+0x0c/+0x10/+0x1c/+0x20/+0x24`, and
+links that same cached pointer as normal-list tail without clearing `coaster+0x68`
+(`00475f91..00476006`). `004765e0` conditionally performs the inverse operation, not promotion:
+when the current coaster has bit `0x04` and `DAT_00a14c1c==0`, it unlinks the cached tail,
+clears state links/index and flag `0x08`, decrements count, and retains `coaster+0x68`. If
+`DAT_00a14c1c!=0`, no such unlink occurs. Thus a linked cache node can remain list-owned across
+ticks, while a later normal teardown can leave `coaster+0x68` stale. The overwrite/leak hazard if
+`00477035` is reached repeatedly remains unproven because `00476e10` call frequency is unresolved.
+`0x20` is insertion-mode derived.
 
 | Offset | Type | Role |
 |--------|------|------|
