@@ -186,7 +186,10 @@ accepted and `3` reaches the coaster gate unchanged; 4+ is rejected. The semanti
 not established by the parser. `004c2e20` constructs the `.md2`
 path through `004c1740/004c2080`; on success it appends the returned object to
 `DAT_00a3c87c[++DAT_00a32504]` and returns that one-based template ID (or zero on failure). It does
-no name deduplication. The descriptor's on-disk source and prefix construction remain unresolved.
+no name deduplication. In the shipped corpus, 32 of 662 WAD-contained `.sam` files set
+`Bumper.WhichTrackType 3` (the remaining values are 0:78, 1:7, 2:7; absent:538). Their template-name
+to-MD2 mapping and thus their lookup-record hit counts remain unmeasured; the `.sam` files live within
+WAD archives, not as loose files. The descriptor's on-disk source and prefix construction remain unresolved.
 
 | Offset | Type | Role |
 |--------|------|------|
