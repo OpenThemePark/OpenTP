@@ -156,9 +156,12 @@ field; `004819f0` separately zeros `coaster+0x38..+0x54` (including count `+0x40
 scans `asset[8][4]+0x7c` (stride `0x14`) for matching key and mask bit, returning −1 otherwise.
 This is a per-instance 0xb8-byte clone of the template model header, built by
 `004c3710 → 004ac0e0 → 004aafb0`; its `+0x48` is the record count and `+0x7c` the record pointer.
-The underlying on-disk loader is the `.md2` template path: the loader that fills `DAT_00a3c87c`
-replaces the supplied filename extension with `.md2`, calls parser `004c2080`, then post-processes
-already-populated `+0x7c` records. The exact file-side layout remains unresolved.
+The underlying on-disk representation is an `.md2` blob loaded verbatim by `004d6f20` on the
+`004c2080` template path. File offset `0x48` is the `u16` record count, while file offset `0x7c`
+is relocated in place to the record-array pointer; `004d70c5..004d70f9` relocates non-zero record
+`+0x0c/+0x10` offsets across `count` records of stride `0x14`. Thus `0049a3d0` reads record flags
+at `+0x00` and key at `+0x04` from the loaded `.md2` data. The meanings of `+0x08/+0x0c/+0x10` and
+record flag bits are unresolved.
 Keys are 1/2/3 if asset flag `0x20` is set and 2/3 otherwise; the cache creation is unconditional
 afterward. Therefore a zero-hit setup demonstrably leaves `+0x40==0` while creating `+0x68`, making
 the load-time overwrite condition structurally reachable. Whether shipped coaster data exercises that
