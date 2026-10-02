@@ -176,7 +176,11 @@ table slots and zeroes the count. `0043d890` creates the template ID in `obj+0x5
 `004c2e20`, then passes it as arg-1 to `0046db70` only when `obj+0x14c==3`. Its source descriptor
 provides a name at `+0x0c` plus two string-object members (`+0x18`, `+0x2c`), rather than a
 proven inline path string. It is built at runtime as a `0x38`-byte object from the global parsed tree
-`DAT_00a0658c`, specifically its named `Rides` and `Features` nodes (`0043cab0 → 0043d580`); `DAT_00a0658c` is a BSS pointer populated through an unresolved indirect write; all identified code
+`DAT_00a0658c`, specifically its named `Rides` and `Features` nodes (`0043cab0 → 0043d580`); `0043d580` queries each child with a
+static `"*"` string object (`DAT_00a0b128`, initialized at `00439a70`) before constructing the
+`0x38` descriptor. At the later category-3 gate, `0043d890` obtains a string through a virtual call
+using static `"coaster"` (`DAT_00a0ae70`, initialized at `00439040`) and formats it with `%s\\%s`.
+The virtual-property semantics and the other path argument remain unresolved. `DAT_00a0658c` is a BSS pointer populated through an unresolved indirect write; all identified code
 references are reads via a find-child method. The two shipped `qickload.txt` files are only MD2 name
 lists and are not this descriptor source. The `0x660` runtime object's constructor `0043c210` does
 not set category `+0x14c`; it is populated earlier by the schema-driven text parser
