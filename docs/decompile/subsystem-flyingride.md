@@ -151,6 +151,15 @@ value (with `INT_MIN` remaining negative).
 `max(island+0x18+0x1388,0x36b0)`, increments `+0x88` modulo 4, then selects island X/Z ±`0x61a8`
 (order: ++, +−, −−, −+).
 
+`006b4310` is the state-3 waypoint planner. It first commits target `+0x4c/+0x50/+0x54` to
+`+0x58/+0x5c/+0x60`, takes exactly one RNG draw modulo 4, and never writes state or island fields.
+A nonzero result probes dominant-axis step `(X±20000,Z)` or `(X,Z±20000)` using `006b4df0`; when its
+cost is below current Y+5000, it grid-snaps and advances the target. Result zero or an unsuitable
+cost enters a four-probe loop (perpendicular/signed alternatives), increasing threshold by 5000 until
+one has acceptable cost. It then sets target Y to `max(height*300+5000,12000)`. `006b4df0` returns
+100000 out of range, 30000 near another island, otherwise an unresolved height-derived cost. State-3's
+caller sets state 4 before its exit-path call and overwrites the helper target Y with `0x36b0`.
+
 ---
 
 ## RSE `TOUR` Interface
