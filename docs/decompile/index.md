@@ -620,7 +620,7 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `006b50f0` | `FlyingRide_PeepGroupInterp` (per-frame lerp for island peep sub-slots; lerps pos/heading from from→target; writes to DAT_00b8ec14/ebf0/ebec; applies to sprite via DAT_00a327a4) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
 | `006b58f0` | `IslandSim_FreeAll` (free all island simulation structs; advance sprite anim per sub-slot; zero DAT_00b8ec28 entries; free sine table) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
 | `006b6b60` | `IslandSim_UpdateAssets` (walk all island sub-slots; refresh asset slot index at sub+0xbc via entity table + DAT_00ae0144 asset lookup) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
-| `006b4df0` | `IslandSim_GetDistanceCost` (path cost: out-of-bounds → 100000; near active island → 30000; else terrain height × 300) | likely | [subsystem-flyingride.md](subsystem-flyingride.md) |
+| `006b4df0` | `IslandSim_GetDistanceCost` (candidate X/Z cost: extended-outside → 100000; within 10000 of live island → 30000; strict-outside terrain → 0; otherwise terrain accessor × 300) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |
 
 ---
 

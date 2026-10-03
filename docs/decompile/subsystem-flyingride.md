@@ -157,8 +157,19 @@ A nonzero result probes dominant-axis step `(X±20000,Z)` or `(X,Z±20000)` usin
 cost is below current Y+5000, it grid-snaps and advances the target. Result zero or an unsuitable
 cost enters a four-probe loop (perpendicular/signed alternatives), increasing threshold by 5000 until
 one has acceptable cost. It then sets target Y to `max(height*300+5000,12000)`. `006b4df0` returns
-100000 out of range, 30000 near another island, otherwise an unresolved height-derived cost. State-3's
+100000 outside the map's **extended** rectangle (the four terrain bounds expanded by 20000), then
+returns 30000 when the candidate lies within 10000 (Euclidean distance, quantised down to 32-unit
+steps) of any non-null IslandSim entry. Candidates in the 20000-unit margin but outside the strict
+terrain rectangle return 0. Strictly in-bounds candidates are converted to clamped terrain-cell
+coordinates and return `FUN_00407c66(cellX, cellZ, 0) * 300`; the called terrain accessor's exact
+height-unit semantics remain unresolved. State-3's
 caller sets state 4 before its exit-path call and overwrites the helper target Y with `0x36b0`.
+
+`IslandSim_GetDistanceCost` takes candidate world X and Z as its two arguments. Its branch order is
+therefore semantically important: proximity to an island wins over the outside-strict-bounds zero
+case. The island scan reads each live simulation block's header `+0x14/+0x1c` and tests
+`floor(sqrt((trunc32((x−islandX)/32))² + (trunc32((z−islandZ)/32))²)) * 32 < 10000`. Direct PE
+evidence: `006b4df0–006b4f80`.
 
 ---
 
@@ -283,7 +294,7 @@ keyword trigger the corresponding handler.
 | `006b50f0` | `FlyingRide_PeepGroupInterp` | confirmed | Per-frame lerp for all island peep sub-slots; writes interpolated pos/heading to sprite via DAT_00a327a4 |
 | `006b58f0` | `IslandSim_FreeAll` | confirmed | Free all island simulation structs; advance sprite animation per sub-slot; zero pointer array |
 | `006b6b60` | `IslandSim_UpdateAssets` | confirmed | Walk all island sub-slots; refresh asset table slot index at sub+0xbc via entity table lookup |
-| `006b4df0` | `IslandSim_GetDistanceCost` | likely | Path cost to/near island: out-of-bounds → 100000; near island → 30000; else terrain height × 300 |
+| `006b4df0` | `IslandSim_GetDistanceCost` | confirmed | Candidate X/Z cost: outside extended terrain bounds → 100000; within 10000 of a live island → 30000; strict-outside terrain bounds → 0; otherwise `FUN_00407c66(clamped cellX,cellZ,0) × 300` |
 | `004082f1` | `FlyingRides_LoadSave` (write) | confirmed | Write "FLY_" magic + island data + per-slot 0x122c-byte save blocks |
 | `0040cb35` | `FlyingRides_LoadSave` (read) | confirmed | Read same layout; lazy-init sine table + slot array; restore island simulation structs |
 
