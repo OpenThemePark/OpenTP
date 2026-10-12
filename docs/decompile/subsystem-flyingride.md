@@ -294,6 +294,13 @@ keyword trigger the corresponding handler.
 | `RAINY(int)` | integer handle | Write to `island_entity[0x18]` (+0x60) |
 | `SKYCOLOUR(R, G, B)` | three integer channels | Write 16.16 values to `island_entity[0x19/0x1a/0x1b]` (+0x64/+0x68/+0x6c) |
 
+The `ISLAND(` discriminator is the literal at `009ebbf8`; its handler (`007a87dc–007a8a38`) parses
+one leading numeric ID, four quoted fields, then two delimiter-terminated numeric fields before
+allocating the 0x74-byte entity. It reads floats from the ID-indexed registry at
+`DAT_00c064ec+0x10+id*4+0x1c` and `+0x44`, and passes a parser-frame triple as the eighth constructor
+argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`, but the complete
+parser-frame assembly and correspondence of its cells to the registry values remain unresolved.
+
 ---
 
 ## Named Functions
