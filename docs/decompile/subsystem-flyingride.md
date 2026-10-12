@@ -238,7 +238,7 @@ pointer to the visual entity at context+0x10.
 | `[0x0d]` | +0x34 | DWORD | ? |
 | `[0x0e]` | +0x38 | DWORD | ? |
 | `[0x0f]` | +0x3c | float | visual/vector-like component 0 (registry `DAT_00c064ec+0x10+id*4+0x1c`) |
-| `[0x10]` | +0x40 | DWORD | visual/vector-like component 1 (parser stack local; immediate source remains unresolved) |
+| `[0x10]` | +0x40 | void* | allocation result for a 0x74-byte object (not a registry/script numeric) |
 | `[0x11]` | +0x44 | float | visual/vector-like component 2 (registry `DAT_00c064ec+0x10+id*4+0x44`) |
 | `[0x12]` | +0x48 | DWORD* | vtable method called at `+0x14` |
 | `[0x13]` | +0x4c | DWORD | ? |
@@ -269,7 +269,7 @@ Allocated via `operator_new(0x5c)` for each `FLYINGMESH` keyword; constructed by
 | `[0x03]` | +0x0c | DWORD | 0 |
 | `[0x04]` | +0x10 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
 | `[0x09]` | +0x24 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
-| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | float ×3 | Three components derived from the parent Island's visual/vector-like `+0x3c/+0x40/+0x44` triple; axis/position semantics remain unproven |
+| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | DWORD ×3 | Three raw values derived from the parent Island's mixed `+0x3c/+0x40/+0x44` aggregate; semantic use remains unproven |
 | `[0x11]` | +0x44 | DWORD | direction/velocity X |
 | `[0x12]` | +0x48 | DWORD | direction/velocity Y |
 | `[0x13]` | +0x4c | DWORD | direction/velocity Z |
@@ -286,7 +286,7 @@ keyword trigger the corresponding handler.
 
 | Keyword | Arguments | Action |
 |---------|-----------|--------|
-| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; populate two cells of its visual/vector-like triple from `DAT_00c064ec` registry by `id` |
+| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; populate first/third cells of a mixed three-DWORD aggregate from `DAT_00c064ec` registry by `id` |
 | `FLYINGMESH(…)` | `"name", "anim", speed, component0, component1, component2, velX, velY, velZ, float` | Allocate flying mesh; derive a three-component field from Island entity `+0x3c/0x40/0x44` |
 | `LIGHTNING(int)` | integer handle | Write to `island_entity[0x17]` (+0x5c) |
 | `RAINY(int)` | integer handle | Write to `island_entity[0x18]` (+0x60) |
@@ -299,9 +299,13 @@ allocating the 0x74-byte entity. It reads floats from the ID-indexed registry at
 argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`. The parser writes
 registry `+0x1c` to the triple's first cell at `007a8970–007a898c`, a separate parser local to the
 middle cell at `007a89b5–007a89bf`, and registry `+0x44` to the third at `007a89b9–007a89cc`.
-The two registry values therefore reach entity `+0x3c/+0x44`; its middle component's semantic source,
-and all axis/position names, remain unresolved. A separate local narrow-string buffer initialized by
-`007ccc00` is cleaned up before parser return and is not the copied triple.
+The two registry values therefore reach entity `+0x3c/+0x44`. The middle cell is the result of a
+literal 0x74-byte allocation (`007a89d0–007a89d8`) and reaches entity `+0x40`; it is neither a registry
+value nor a script numeric. The constructor separately projects the same input into the descriptor
+setter as `(arg8[0], 0.0f, arg8[2])` (`007a3ebd–007a3f38`), so the exact terrain-sampler descriptor
+triple receives the two registry values but a zero middle member. The copied entity aggregate and the
+setter-local aggregate are separate storage. A local narrow-string buffer initialized by `007ccc00` is
+also cleaned up before parser return and is not either aggregate.
 
 ---
 
