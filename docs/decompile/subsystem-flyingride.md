@@ -237,9 +237,9 @@ pointer to the visual entity at context+0x10.
 | `[0x0c]` | +0x30 | DWORD | arg to sprite handle lookup via `thunk_FUN_006572e0` |
 | `[0x0d]` | +0x34 | DWORD | ? |
 | `[0x0e]` | +0x38 | DWORD | ? |
-| `[0x0f]` | +0x3c | DWORD* | Parser temporary's allocation result (copied from the `ISLAND` parser's local `+0x08`) |
-| `[0x10]` | +0x40 | DWORD | Parser temporary's computed allocation-size field (`((DAT_00c0a780+4 >> 3) × 8) + 8`) |
-| `[0x11]` | +0x44 | DWORD | Parser temporary field, initialized to constant 8 |
+| `[0x0f]` | +0x3c | float | visual/vector-like component 0 (registry `DAT_00c064ec+0x10+id*4+0x1c`) |
+| `[0x10]` | +0x40 | DWORD | visual/vector-like component 1 (parser stack local; immediate source remains unresolved) |
+| `[0x11]` | +0x44 | float | visual/vector-like component 2 (registry `DAT_00c064ec+0x10+id*4+0x44`) |
 | `[0x12]` | +0x48 | DWORD* | vtable method called at `+0x14` |
 | `[0x13]` | +0x4c | DWORD | ? |
 | `[0x14]` | +0x50 | DWORD | ? |
@@ -269,7 +269,7 @@ Allocated via `operator_new(0x5c)` for each `FLYINGMESH` keyword; constructed by
 | `[0x03]` | +0x0c | DWORD | 0 |
 | `[0x04]` | +0x10 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
 | `[0x09]` | +0x24 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
-| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | DWORD ×3 | Formerly labelled parent-derived position fields; those parent source cells are now proven parser-temporary allocation metadata, so these runtime semantics are unresolved |
+| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | float ×3 | Three components derived from the parent Island's visual/vector-like `+0x3c/+0x40/+0x44` triple; axis/position semantics remain unproven |
 | `[0x11]` | +0x44 | DWORD | direction/velocity X |
 | `[0x12]` | +0x48 | DWORD | direction/velocity Y |
 | `[0x13]` | +0x4c | DWORD | direction/velocity Z |
@@ -286,8 +286,8 @@ keyword trigger the corresponding handler.
 
 | Keyword | Arguments | Action |
 |---------|-----------|--------|
-| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; look up position from `DAT_00c064ec` registry by `id` |
-| `FLYINGMESH(…)` | `"name", "anim", speed, posX, posY, posZ, velX, velY, velZ, float` | Allocate flying mesh; derive position from island entity `+0x3c/0x40/0x44` |
+| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; populate two cells of its visual/vector-like triple from `DAT_00c064ec` registry by `id` |
+| `FLYINGMESH(…)` | `"name", "anim", speed, component0, component1, component2, velX, velY, velZ, float` | Allocate flying mesh; derive a three-component field from Island entity `+0x3c/0x40/0x44` |
 | `LIGHTNING(int)` | integer handle | Write to `island_entity[0x17]` (+0x5c) |
 | `RAINY(int)` | integer handle | Write to `island_entity[0x18]` (+0x60) |
 | `SKYCOLOUR(R, G, B)` | three integer channels | Write 16.16 values to `island_entity[0x19/0x1a/0x1b]` (+0x64/+0x68/+0x6c) |
@@ -296,10 +296,12 @@ The `ISLAND(` discriminator is the literal at `009ebbf8`; its handler (`007a87dc
 one leading numeric ID, four quoted fields, then two delimiter-terminated numeric fields before
 allocating the 0x74-byte entity. It reads floats from the ID-indexed registry at
 `DAT_00c064ec+0x10+id*4+0x1c` and `+0x44`, and passes a parser-frame triple as the eighth constructor
-argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`. It is not a
-registry-position vector: `007ccc1c–007ccc43` initializes the parser local with an allocation result,
-the derived size `((DAT_00c0a780+4 >> 3) × 8)+8`, and constant 8. The registry loads and the two
-parsed numeric fields remain separate temporaries whose later argument correspondence is unresolved.
+argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`. The parser writes
+registry `+0x1c` to the triple's first cell at `007a8970–007a898c`, a separate parser local to the
+middle cell at `007a89b5–007a89bf`, and registry `+0x44` to the third at `007a89b9–007a89cc`.
+The two registry values therefore reach entity `+0x3c/+0x44`; its middle component's semantic source,
+and all axis/position names, remain unresolved. A separate local narrow-string buffer initialized by
+`007ccc00` is cleaned up before parser return and is not the copied triple.
 
 ---
 
