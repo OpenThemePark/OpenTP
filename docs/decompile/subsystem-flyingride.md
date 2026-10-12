@@ -174,6 +174,13 @@ float with `0086fab0` (x87 `fistp` under round-toward-zero control), then multip
 300. State-3's
 caller sets state 4 before its exit-path call and overwrites the helper target Y with `0x36b0`.
 
+`DAT_00a327a4_SetVector` (`00797140`, reached through the sole thunk `0040ce46`) has four proven
+direct callers: `00799507`, `00799892`, `0079e255`, and `007a3f38`. The first two pass evolving
+or PRNG-derived local triples; `0079e255` propagates an input object's three contiguous floats; and
+the island constructor path `007a3e10–007a3f38` passes `(incoming[0], 0.0f, incoming[2])`. This
+confirms the field sampled as the additive term is the second component and that construction
+explicitly initializes it to zero, but does not by itself prove a semantic axis name.
+
 `IslandSim_GetDistanceCost` takes candidate world X and Z as its two arguments. Its branch order is
 therefore semantically important: proximity to an island wins over the outside-strict-bounds zero
 case. The island scan reads each live simulation block's header `+0x14/+0x1c` and tests
@@ -299,11 +306,12 @@ keyword trigger the corresponding handler.
 | `007a3e10` | `Island_Construct` | confirmed | Island visual entity constructor (`__thiscall`; 0x74-byte object) |
 | `007999a0` | `FlyingMesh_Construct` | confirmed | Flying mesh constructor (`__thiscall`; 0x5c-byte object) |
 | `007a40a0` | `Island_PostInitCheck` | confirmed | If `island+0x10 == 0`: call `thunk_FUN_00797040`, set `island+0x10 = 1` |
+| `00797140` | `DAT_00a327a4_SetVector` | confirmed | Store supplied float triple through table owner → wrapper → copied descriptor `+0x78`, at record `+0x40/+0x44/+0x48` |
 | `006b1f40` | `IslandSim_Create` | confirmed | Allocate 0x122c-byte island simulation struct; init header + 20 sub-slot active flags; store in DAT_00b8ec28 |
 | `006b50f0` | `FlyingRide_PeepGroupInterp` | confirmed | Per-frame lerp for all island peep sub-slots; writes interpolated pos/heading to sprite via DAT_00a327a4 |
 | `006b58f0` | `IslandSim_FreeAll` | confirmed | Free all island simulation structs; advance sprite animation per sub-slot; zero pointer array |
 | `006b6b60` | `IslandSim_UpdateAssets` | confirmed | Walk all island sub-slots; refresh asset table slot index at sub+0xbc via entity table lookup |
-| `006b4df0` | `IslandSim_GetDistanceCost` | confirmed | Candidate X/Z cost: outside extended terrain bounds → 100000; within 10000 of a live island → 30000; strict-outside terrain bounds → 0; otherwise trunc-toward-zero of terrain elevation (`surfaceBase + sampleByte×100/255`) × 300 |
+| `006b4df0` | `IslandSim_GetDistanceCost` | confirmed | Candidate X/Z cost: outside extended terrain bounds → 100000; within 10000 of a live island → 30000; strict-outside terrain bounds → 0; otherwise trunc-toward-zero of sampled triple middle component + `sampleByte×100/255`, then ×300 |
 | `004082f1` | `FlyingRides_LoadSave` (write) | confirmed | Write "FLY_" magic + island data + per-slot 0x122c-byte save blocks |
 | `0040cb35` | `FlyingRides_LoadSave` (read) | confirmed | Read same layout; lazy-init sine table + slot array; restore island simulation structs |
 
