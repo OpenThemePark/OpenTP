@@ -238,7 +238,7 @@ pointer to the visual entity at context+0x10.
 | `[0x0d]` | +0x34 | DWORD | ? |
 | `[0x0e]` | +0x38 | DWORD | ? |
 | `[0x0f]` | +0x3c | float | visual/vector-like component 0 (registry `DAT_00c064ec+0x10+id*4+0x1c`) |
-| `[0x10]` | +0x40 | void* | allocation result for a 0x74-byte object (not a registry/script numeric) |
+| `[0x10]` | +0x40 | float | second trailing script float from `ISLAND(...)`, copied before allocation reuses its temporary |
 | `[0x11]` | +0x44 | float | visual/vector-like component 2 (registry `DAT_00c064ec+0x10+id*4+0x44`) |
 | `[0x12]` | +0x48 | DWORD* | vtable method called at `+0x14` |
 | `[0x13]` | +0x4c | DWORD | ? |
@@ -269,7 +269,7 @@ Allocated via `operator_new(0x5c)` for each `FLYINGMESH` keyword; constructed by
 | `[0x03]` | +0x0c | DWORD | 0 |
 | `[0x04]` | +0x10 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
 | `[0x09]` | +0x24 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
-| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | DWORD ×3 | Three raw values derived from the parent Island's mixed `+0x3c/+0x40/+0x44` aggregate; semantic use remains unproven |
+| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | float ×3 | Triple derived from parent Island `+0x3c/+0x40/+0x44` (middle component receives +50.0f); axis names remain unproven |
 | `[0x11]` | +0x44 | DWORD | direction/velocity X |
 | `[0x12]` | +0x48 | DWORD | direction/velocity Y |
 | `[0x13]` | +0x4c | DWORD | direction/velocity Z |
@@ -286,7 +286,7 @@ keyword trigger the corresponding handler.
 
 | Keyword | Arguments | Action |
 |---------|-----------|--------|
-| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; populate first/third cells of a mixed three-DWORD aggregate from `DAT_00c064ec` registry by `id` |
+| `ISLAND(…)` | `id, "mesh1", "mesh2", "mesh3", "anim", float1, float2` | Allocate island entity; combine registry first/third components with the second trailing script float |
 | `FLYINGMESH(…)` | `"name", "anim", speed, component0, component1, component2, velX, velY, velZ, float` | Allocate flying mesh; derive a three-component field from Island entity `+0x3c/0x40/0x44` |
 | `LIGHTNING(int)` | integer handle | Write to `island_entity[0x17]` (+0x5c) |
 | `RAINY(int)` | integer handle | Write to `island_entity[0x18]` (+0x60) |
@@ -294,18 +294,39 @@ keyword trigger the corresponding handler.
 
 The `ISLAND(` discriminator is the literal at `009ebbf8`; its handler (`007a87dc–007a8a38`) parses
 one leading numeric ID, four quoted fields, then two delimiter-terminated numeric fields before
-allocating the 0x74-byte entity. It reads floats from the ID-indexed registry at
-`DAT_00c064ec+0x10+id*4+0x1c` and `+0x44`, and passes a parser-frame triple as the eighth constructor
-argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`. The parser writes
-registry `+0x1c` to the triple's first cell at `007a8970–007a898c`, a separate parser local to the
-middle cell at `007a89b5–007a89bf`, and registry `+0x44` to the third at `007a89b9–007a89cc`.
-The two registry values therefore reach entity `+0x3c/+0x44`. The middle cell is the result of a
-literal 0x74-byte allocation (`007a89d0–007a89d8`) and reaches entity `+0x40`; it is neither a registry
-value nor a script numeric. The constructor separately projects the same input into the descriptor
-setter as `(arg8[0], 0.0f, arg8[2])` (`007a3ebd–007a3f38`), so the exact terrain-sampler descriptor
-triple receives the two registry values but a zero middle member. The copied entity aggregate and the
-setter-local aggregate are separate storage. A local narrow-string buffer initialized by `007ccc00` is
-also cleaned up before parser return and is not either aggregate.
+allocating the 0x74-byte entity. With `registry = *(DAT_00c064ec+0x10)`, it builds
+`(registry[id*4+0x1c], second trailing script float, registry[id*4+0x44])` and passes its address
+as the eighth explicit constructor argument. `007a3e92–007a3eaa` copies this triple verbatim to
+entity `+0x3c/+0x40/+0x44`. The first trailing script float is a separate constructor argument.
+
+### Parser stack ledger (confirmed, Ghidra 12.1.4 + original PE instructions)
+
+Let `B` be ESP at `007a8937`, before the first trailing numeric token's three argument pushes.
+Normalize every operand against B; identical printed ESP offsets at different instructions do not
+necessarily refer to identical storage.
+
+| Instruction(s) | ESP relative to B | Normalized cell | Proven value / use |
+|----------------|-------------------|-----------------|--------------------|
+| `007a8958/007a895d` | -0x10 | B+0x14 (`[esp+0x24]`) | First script float returned by `0086f896`, stored as float32 |
+| `007a8988/007a898c` | -0x0c | B+0x44 (`[esp+0x50]`) | Registry `+0x1c+id*4`, triple member 0 |
+| `007a899d/007a89a2` | -0x10 | B+0x18 (`[esp+0x28]`) | Second script float returned by `0086f896`, stored as float32 |
+| `007a89b5/007a89bf` | 0 | B+0x18 → B+0x48 | Copy the second script float into triple member 1 |
+| `007a89c8/007a89cc` | -0x04 | B+0x4c (`[esp+0x50]`) | Registry `+0x44+id*4`, triple member 2; allocation size is already pushed |
+| `007a89d0/007a89d8` | 0 after caller cleanup | B+0x18 | Allocation result reuses the old numeric temporary, **not** B+0x48 |
+| `007a8a08` | -0x10 | B+0x14 (`[esp+0x24]`) | Load the first script float for its separate scalar argument |
+| `007a8a0c/007a8a10` | -0x10 before push | B+0x44 (`lea [esp+0x54]`) | Push the triple pointer; twelve pushes total precede constructor call `007a8a33` |
+
+Thus allocation never overwrites the copied middle member. The constructor separately copies the
+input into local storage and overwrites only that local middle member with zero at `007a3ed1`.
+Setter call `007a3f38` receives `(arg8[0], 0.0f, arg8[2])`, while entity `+0x40` retains the script
+float. The terrain descriptor and visual triple are distinct storage; axis/position names remain
+unproven. A local narrow-string buffer initialized by `007ccc00` is also separate from both triples.
+
+Reproduce the bounded instruction/stack regression with
+`python3 tools/test_island_parser_dataflow.py`. It checks the original `OGData/Game.exe` using GNU
+objdump and rejects the superseded allocation-pointer documentation. This is static evidence
+validation, **not** an original-runtime golden trace or a gameplay port; no simulation/Godot hookup
+is added by this finding.
 
 ---
 
