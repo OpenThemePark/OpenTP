@@ -237,9 +237,9 @@ pointer to the visual entity at context+0x10.
 | `[0x0c]` | +0x30 | DWORD | arg to sprite handle lookup via `thunk_FUN_006572e0` |
 | `[0x0d]` | +0x34 | DWORD | ? |
 | `[0x0e]` | +0x38 | DWORD | ? |
-| `[0x0f]` | +0x3c | DWORD | position param A (X; stored from island registry `+0x1c+i*4`) |
-| `[0x10]` | +0x40 | float | position param B (Y) |
-| `[0x11]` | +0x44 | DWORD | position param C (Z; stored from island registry `+0x44+i*4`) |
+| `[0x0f]` | +0x3c | DWORD* | Parser temporary's allocation result (copied from the `ISLAND` parser's local `+0x08`) |
+| `[0x10]` | +0x40 | DWORD | Parser temporary's computed allocation-size field (`((DAT_00c0a780+4 >> 3) × 8) + 8`) |
+| `[0x11]` | +0x44 | DWORD | Parser temporary field, initialized to constant 8 |
 | `[0x12]` | +0x48 | DWORD* | vtable method called at `+0x14` |
 | `[0x13]` | +0x4c | DWORD | ? |
 | `[0x14]` | +0x50 | DWORD | ? |
@@ -269,9 +269,7 @@ Allocated via `operator_new(0x5c)` for each `FLYINGMESH` keyword; constructed by
 | `[0x03]` | +0x0c | DWORD | 0 |
 | `[0x04]` | +0x10 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
 | `[0x09]` | +0x24 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
-| `[0x0e]` | +0x38 | float | position X (from parent island entity `+0x3c`) |
-| `[0x0f]` | +0x3c | float | position Y (from island `+0x40 + DAT_00940ee8`) |
-| `[0x10]` | +0x40 | float | position Z (from island `+0x44`) |
+| `[0x0e..0x10]` | +0x38/+0x3c/+0x40 | DWORD ×3 | Formerly labelled parent-derived position fields; those parent source cells are now proven parser-temporary allocation metadata, so these runtime semantics are unresolved |
 | `[0x11]` | +0x44 | DWORD | direction/velocity X |
 | `[0x12]` | +0x48 | DWORD | direction/velocity Y |
 | `[0x13]` | +0x4c | DWORD | direction/velocity Z |
@@ -298,8 +296,10 @@ The `ISLAND(` discriminator is the literal at `009ebbf8`; its handler (`007a87dc
 one leading numeric ID, four quoted fields, then two delimiter-terminated numeric fields before
 allocating the 0x74-byte entity. It reads floats from the ID-indexed registry at
 `DAT_00c064ec+0x10+id*4+0x1c` and `+0x44`, and passes a parser-frame triple as the eighth constructor
-argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`, but the complete
-parser-frame assembly and correspondence of its cells to the registry values remain unresolved.
+argument. The constructor copies that triple verbatim to entity `+0x3c/+0x40/+0x44`. It is not a
+registry-position vector: `007ccc1c–007ccc43` initializes the parser local with an allocation result,
+the derived size `((DAT_00c0a780+4 >> 3) × 8)+8`, and constant 8. The registry loads and the two
+parsed numeric fields remain separate temporaries whose later argument correspondence is unresolved.
 
 ---
 
