@@ -165,9 +165,13 @@ coordinates and queried through `FUN_00407c66(cellX, cellZ, 0)`, a thunk to `004
 returns a sampled elevation in `ST(0)`: its normal surface path samples one byte from the selected
 terrain grid, scales it by `100/255` (`DAT_0093afc4`), and adds the float at
 `*(*([DAT_00a327a4 + 4×index]+0x08)+0x04+0x78)+0x10+0x34`. The enclosing `+0x10` block has a
-confirmed contiguous float triple at `+0x30/+0x34/+0x38`, but its concrete type and the producer of
-the `+0x34` value remain unresolved. `006b4df0` converts the resulting float with `0086fab0` (x87
-`fistp` under round-toward-zero control), then multiplies that integer by 300. State-3's
+confirmed contiguous float triple at `+0x30/+0x34/+0x38`. `00797140–0079716b` resolves exactly the
+same chain and stores a supplied three-float vector into those fields in order, proving that the
+additive value is the triple's middle component. The copied descriptor's `+0x78` pointer is
+relocated or redirected to a copied 0x58/0xa0-byte record by `004aafb0` (`004ab428–004ab47e`); the
+concrete type and original source of that record remain unresolved. `006b4df0` converts the resulting
+float with `0086fab0` (x87 `fistp` under round-toward-zero control), then multiplies that integer by
+300. State-3's
 caller sets state 4 before its exit-path call and overwrites the helper target Y with `0x36b0`.
 
 `IslandSim_GetDistanceCost` takes candidate world X and Z as its two arguments. Its branch order is
