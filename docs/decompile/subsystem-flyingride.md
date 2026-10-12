@@ -161,8 +161,11 @@ one has acceptable cost. It then sets target Y to `max(height*300+5000,12000)`. 
 returns 30000 when the candidate lies within 10000 (Euclidean distance, quantised down to 32-unit
 steps) of any non-null IslandSim entry. Candidates in the 20000-unit margin but outside the strict
 terrain rectangle return 0. Strictly in-bounds candidates are converted to clamped terrain-cell
-coordinates and return `FUN_00407c66(cellX, cellZ, 0) * 300`; the called terrain accessor's exact
-height-unit semantics remain unresolved. State-3's
+coordinates and queried through `FUN_00407c66(cellX, cellZ, 0)`, a thunk to `004a8760`. That routine
+returns a terrain-surface elevation in `ST(0)`: its normal surface path samples one byte from the
+selected terrain grid, scales it by `100/255` (`DAT_0093afc4`), and adds the surface base elevation
+at `surface+0x34`. `006b4df0` converts the resulting float with `0086fab0` (x87 `fistp` under
+round-toward-zero control), then multiplies that integer by 300. State-3's
 caller sets state 4 before its exit-path call and overwrites the helper target Y with `0x36b0`.
 
 `IslandSim_GetDistanceCost` takes candidate world X and Z as its two arguments. Its branch order is
@@ -294,7 +297,7 @@ keyword trigger the corresponding handler.
 | `006b50f0` | `FlyingRide_PeepGroupInterp` | confirmed | Per-frame lerp for all island peep sub-slots; writes interpolated pos/heading to sprite via DAT_00a327a4 |
 | `006b58f0` | `IslandSim_FreeAll` | confirmed | Free all island simulation structs; advance sprite animation per sub-slot; zero pointer array |
 | `006b6b60` | `IslandSim_UpdateAssets` | confirmed | Walk all island sub-slots; refresh asset table slot index at sub+0xbc via entity table lookup |
-| `006b4df0` | `IslandSim_GetDistanceCost` | confirmed | Candidate X/Z cost: outside extended terrain bounds → 100000; within 10000 of a live island → 30000; strict-outside terrain bounds → 0; otherwise `FUN_00407c66(clamped cellX,cellZ,0) × 300` |
+| `006b4df0` | `IslandSim_GetDistanceCost` | confirmed | Candidate X/Z cost: outside extended terrain bounds → 100000; within 10000 of a live island → 30000; strict-outside terrain bounds → 0; otherwise trunc-toward-zero of terrain elevation (`surfaceBase + sampleByte×100/255`) × 300 |
 | `004082f1` | `FlyingRides_LoadSave` (write) | confirmed | Write "FLY_" magic + island data + per-slot 0x122c-byte save blocks |
 | `0040cb35` | `FlyingRides_LoadSave` (read) | confirmed | Read same layout; lazy-init sine table + slot array; restore island simulation structs |
 
