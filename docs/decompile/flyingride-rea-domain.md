@@ -79,7 +79,7 @@ same declared synthetic engine boundaries; they do not establish live-game parit
 - Lifecycle construction/allocation/configuration/cleanup/destruction: 24
   focused tests, with a bounded original-instruction RNG4 mutation probe for
   both sampled axes; not a complete native lifecycle oracle.
-- Complete repository simulation suite after consolidation: **351 tests pass**.
+- Complete repository simulation suite after the numeric/RNG/script consolidation: **437 tests pass**; **50 Files/VM tests pass**.
 
 Tests for states, commands and lifecycle are not interchangeable with an
 original Windows runtime/save trace. Unknown states and cross-owner active
@@ -105,7 +105,9 @@ locate its inputs. It verifies the embedded movement fixtures and never rewrites
 them. All oracle tools admit only the documented original executable SHA-256 and
 require the pinned Unicorn/pefile versions.
 
-Remaining for real gameplay: native numerical/table and terrain adapters,
-resource/model registries, RSE/visitor associations, timing, rendering integration,
-save/load object restoration and original-runtime replay. This is a substantial
-connected simulation reconstruction, **not yet a playable tour attraction**.
+Remaining for real gameplay: exact FPATAN, terrain and resource/model registries,
+visitor associations, timing, rendered Godot activation, save/load object restoration
+and original-runtime replay. Sine/sqrt/ftol and shared RNG adapters now exist, as do
+the decoded RSE bridge and an optional shared/Godot VM hook; see
+`flyingride-rea-services-adapter.md` and `flyingride-rea-vm-integration.md`.
+This is a substantial connected simulation reconstruction, **not yet a playable tour attraction**.

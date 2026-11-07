@@ -14,6 +14,9 @@ public partial class GodotRideVM : Node
 	/// <summary>HmpAnimator to drive when TRIGANIM / FLUSHANIM fire.</summary>
 	internal HmpAnimator? HmpAnim { get; init; }
 
+	/// <summary>Optional proven TOUR handler; engine services and per-script context must be supplied explicitly.</summary>
+	internal OpenTP.IRseTourRuntimeHost? TourHost { get; init; }
+
 	/// <summary>Maximum number of instructions to execute per _Process call.</summary>
 	[Export]
 	public int MaxStepsPerTick { get; set; } = 64;
@@ -27,7 +30,7 @@ public partial class GodotRideVM : Node
 			return;
 
 		_runtimeHost = new GodotRseRuntimeHost( this );
-		_machine = new OpenTP.RseMachine( RseData, _runtimeHost );
+		_machine = new OpenTP.RseMachine( RseData, _runtimeHost, TourHost );
 
 		GD.Print(
 			$"[GodotRideVM] '{Name}' ready: {_machine.Program.Instructions.Count} instructions, " +

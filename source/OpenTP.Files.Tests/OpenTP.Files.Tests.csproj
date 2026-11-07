@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../OpenTP.Files/OpenTP.Files.csproj" />
+    <ProjectReference Include="../OpenTP.Simulation/OpenTP.Simulation.csproj" />
+    <Compile Include="../../scripts/Runtime/VM/FlyingRideRseTourAdapter.cs" Link="Runtime/FlyingRideRseTourAdapter.cs" />
   </ItemGroup>
 
 </Project>

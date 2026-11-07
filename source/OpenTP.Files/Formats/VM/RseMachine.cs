@@ -3,6 +3,8 @@ namespace OpenTP;
 public sealed class RseMachine
 {
 	private readonly IRseRuntimeHost? _host;
+	private readonly IRseTourRuntimeHost? _tourHost;
+	private int _conditionResult;
 	private readonly int[] _variables;
 	private readonly Dictionary<string, int> _variableIndexByName = new( StringComparer.OrdinalIgnoreCase );
 	private readonly Stack<int> _valueStack = new();
@@ -10,15 +12,16 @@ public sealed class RseMachine
 	private readonly Dictionary<int, int> _timers = new();
 	private readonly Stack<int> _hopBuffer = new();
 
-	public RseMachine( RseFile file, IRseRuntimeHost? host = null )
-		: this( RseProgram.Decode( file ), host )
+	public RseMachine( RseFile file, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null )
+		: this( RseProgram.Decode( file ), host, tourHost )
 	{
 	}
 
-	public RseMachine( RseProgram program, IRseRuntimeHost? host = null )
+	public RseMachine( RseProgram program, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null )
 	{
 		Program = program ?? throw new ArgumentNullException( nameof( program ) );
 		_host = host;
+		_tourHost = tourHost ?? host as IRseTourRuntimeHost;
 		_variables = new int[Math.Max( 1, program.Source.VariableCount )];
 		BuildVariableIndex();
 		IsRunning = program.Instructions.Count > 0;
@@ -158,6 +161,18 @@ public sealed class RseMachine
 				break;
 
 			case RseOpcode.COPY:
+				// 006a7452–006a74dd: tagged destination, signed low-word immediate,
+				// then reload the destination into the same +48 result register.
+				if ( ops.Length >= 2 &&
+				     (Program.Source.Words[instruction.WordOffset + 1] & 0xff000000u) == 0x40000000u )
+				{
+					uint raw = Program.Source.Words[instruction.WordOffset + 2];
+					int value = (raw & 0xff000000u) == 0x40000000u ? GetValue( ops[1] ) : unchecked((short)raw);
+					SetValue( ops[0], value );
+					SetFlags( GetValue( ops[0] ) );
+				}
+				break;
+
 			case RseOpcode.SETLV:
 				if ( ops.Length >= 2 )
 					SetValue( ops[0], GetValue( ops[1] ) );
@@ -446,6 +461,17 @@ public sealed class RseMachine
 				_host?.WalkFloatStop( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
 				break;
 
+			case RseOpcode.TOUR:
+				// Opt-in only: existing hosts retain their prior unsupported-opcode behavior.
+				// Preserve raw command tags and defer variable access to the proven handler.
+				if ( _tourHost is not null )
+					_tourHost.ExecuteTour( new RseTourOperands(
+						Program.Source.Words.AsMemory( instruction.WordOffset + 1, ops.Length ),
+						index => GetValue( ops[index] ),
+						(index, value) => SetValue( ops[index], value ),
+						() => _conditionResult, SetFlags ) );
+				break;
+
 			default:
 				break;
 		}
@@ -522,6 +548,7 @@ public sealed class RseMachine
 
 	private void SetFlags( int value )
 	{
+		_conditionResult = value;
 		_flagZero = value == 0;
 		_flagSign = value < 0;
 	}
