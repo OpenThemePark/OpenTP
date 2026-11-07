@@ -68,7 +68,7 @@ Allocated by `IslandSim_Create` (`006b1f40`) via `FUN_007cbb70(0x122c)`. Stored 
 | `[0x00]` | +0x00 | DWORD | Active flag (1 = slot in use) |
 | `[0x01]` | +0x04 | DWORD | Flag (1) |
 | `[0x03]` | +0x0c | DWORD | Live owned-entry count: incremented by allocator `006b2080`, decremented by cleanup `006b5000`; gates allocation against `+0x00` |
-| `[0x04]` | +0x10 | DWORD | Per-entry speed/timing parameter (default 300); TOUR setter applies signed ceil-divide by 64 and propagates/clamps subslot `+0x84` |
+| `[0x04]` | +0x10 | DWORD | Per-entry speed/timing parameter (default 300); TOUR setter applies signed division by 64 truncated toward zero and upper-clamps all 20 subslot `+0x84` fields |
 | `[0x05]` | +0x14 | DWORD | Initial destination X |
 | `[0x06]` | +0x18 | DWORD | Initial destination Y/height |
 | `[0x07]` | +0x1c | DWORD | Initial destination Z |
@@ -149,14 +149,22 @@ value (with `INT_MIN` remaining negative).
 
 `006b41f0` is deterministic: it snapshots target to `+0x58/+0x5c/+0x60`, sets target Y
 `max(island+0x18+0x1388,0x36b0)`, increments `+0x88` modulo 4, then selects island X/Z ±`0x61a8`
-(order: ++, +−, −−, −+).
+(order: ++, +−, −−, −+). `FlyingRideNavigationCore.AdvanceOrbitWaypoint` now ports this
+operation in the Godot-independent simulation domain, retaining signed 32-bit overflow.
 
 `006b4310` is the state-3 waypoint planner. It first commits target `+0x4c/+0x50/+0x54` to
 `+0x58/+0x5c/+0x60`, takes exactly one RNG draw modulo 4, and never writes state or island fields.
 A nonzero result probes dominant-axis step `(X±20000,Z)` or `(X,Z±20000)` using `006b4df0`; when its
 cost is below current Y+5000, it grid-snaps and advances the target. Result zero or an unsuitable
 cost enters a four-probe loop (perpendicular/signed alternatives), increasing threshold by 5000 until
-one has acceptable cost. It then sets target Y to `max(height*300+5000,12000)`. `006b4df0` returns
+one has acceptable cost. It samples the snapped target and current-position endpoints, compares their
+signed world heights, then **resamples** the higher endpoint (ties choose current), setting target Y
+to `max(wrap32(height*300+5000),12000)`. Exact negative multiples snap to the preceding grid cell,
+not mathematical floor-to-center. `FlyingRideNavigationCore.PlanLoiterWaypoint` ports this complete
+planner with explicit RNG/clearance/terrain boundaries; 384 original-x86 helper executions verify
+orbit/loiter post-images and ordered calls. See [REA navigation port](flyingride-rea-navigation.md)
+for Evidence IDs, reproduction commands and the unresolved whole-game integration gap.
+`006b4df0` returns
 100000 outside the map's **extended** rectangle (the four terrain bounds expanded by 20000), then
 returns 30000 when the candidate lies within 10000 (Euclidean distance, quantised down to 32-unit
 steps) of any non-null IslandSim entry. Candidates in the 20000-unit margin but outside the strict
@@ -199,8 +207,13 @@ does not clear the stale index.
 
 Confirmed subcommands are: 3/4 active-subslot queue push/pop through a required RSE variable,
 5 control write, 8 speed setter `006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries,
-and 12/14/16/17 control writes plus query 18; 6/7/13 take the VM error path. The speed setter stores
-signed-ceil(value/64) at island `+0x10` and clamps every subslot `+0x84` to it. Queue push/pop
+and 12/14/16/17 control writes plus query 18; 6/7/13 take the VM error path. `TOUR 8` first
+multiplies the decoded integer by 1000 with 32-bit wrapping (`006a963d–006a964c`). The speed setter
+stores signed `rawSpeed/64`, **truncated toward zero**, at island `+0x10` and upper-clamps every
+one of the 20 subslot `+0x84` fields using a signed comparison, without occupancy filtering.
+Indices outside 1..99 and null entries are no-ops; it has no reliable status return. The isolated
+port and original-instruction differential fixtures are described in
+[`flyingride-rea-speed-control.md`](flyingride-rea-speed-control.md). Queue push/pop
 uses slot `+0x8c` as an unchecked index/counter and island `+0x48` as an unchecked aggregate;
 faithful code must not silently add bounds checks. Queue storage is `sub+0x90..+0xb0` (nine
 DWORDs structurally), but push has no capacity check and can overwrite `+0xb4`; its raw values are

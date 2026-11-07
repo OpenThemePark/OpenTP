@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Fixtures/FlyingRideNavigationOracle.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/FlyingRideSpeedOracle.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../OpenTP.Simulation/OpenTP.Simulation.csproj" />
   </ItemGroup>
 

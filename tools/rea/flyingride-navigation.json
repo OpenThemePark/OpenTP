@@ -1,0 +1,11 @@
+[
+  {"id":"movement","tool":"analyze_function","arguments":{"procedure":"0x006b25f0"}},
+  {"id":"orbit","tool":"analyze_function","arguments":{"procedure":"0x006b41f0"}},
+  {"id":"loiter","tool":"analyze_function","arguments":{"procedure":"0x006b4310"}},
+  {"id":"cell-clamp","tool":"analyze_function","arguments":{"procedure":"0x00469ee0"}},
+  {"id":"speed","tool":"analyze_function","arguments":{"procedure":"0x006b5e60"}},
+  {"id":"orbit-values","tool":"trace_native_values","arguments":{"procedure":"0x006b41f0","max_depth":0,"max_functions":1,"max_call_sites":4,"max_nodes":1200,"max_edges":2400,"limit":1000}},
+  {"id":"movement-to-orbit","tool":"build_call_path","arguments":{"functions":[{"kind":"retained-evidence","evidence_id":"$evidence:movement"},{"kind":"retained-evidence","evidence_id":"$evidence:orbit"}],"start":{"address":"0x006b25f0"},"goal":{"address":"0x006b41f0"}}},
+  {"id":"movement-to-loiter","tool":"build_call_path","arguments":{"functions":[{"kind":"retained-evidence","evidence_id":"$evidence:movement"},{"kind":"retained-evidence","evidence_id":"$evidence:loiter"}],"start":{"address":"0x006b25f0"},"goal":{"address":"0x006b4310"}}},
+  {"id":"runtime-gap","tool":"record_unknown","arguments":{"question":"Do the ported FlyingRide navigation helpers reproduce whole-game behavior under the original Windows runtime, real terrain sampling and real ordered ParkMap RNG calls? Helper-level x86 emulation uses explicit fixture-controlled boundaries and does not establish this.","severity":"high","domain":"OpenTPI.FlyingRides.runtime-parity","required_authority":"controlled-replay","required_confidence":"observed","required_environment":null,"recommended_probes":[{"operation":"capture_process","rationale":"Obtain a declared original-runtime golden trace and verify the full movement/asset/terrain call chain before Godot integration."}],"relationships":[],"supporting_evidence_ids":["$evidence:orbit","$evidence:loiter"],"contradicting_evidence_ids":[]}}
+]

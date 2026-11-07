@@ -152,7 +152,7 @@ Called **every simulation tick (31ms)** from `GameLoop_Update` (via `thunk_FUN_0
 Per-car logic (skipped if `[0x3b] != 0`, i.e. paused):
 1. Update loop: calls `FUN_006a73a0(car)` up to `[0x25]` times per frame. Counts down `[0x26]`.
 2. Sound pitch: `thunk_FUN_004e0a70(asset, speed * scale * volume_mod)`
-3. Sound position update: `thunk_FUN_006b5e60` (if distance > 3 units), `thunk_FUN_006b5ee0`
+3. FlyingRide controls: when context `+0x9c` is nonzero and signed context `+0x8c > 3`, `006a6e0a` forwards `[[context+0x1c]+0x0c] × 1000` (unchecked) to speed setter `006b5e60` through thunk `00408062`. This is not sound positioning; `+0x8c` is not proven to be a distance. The adjacent `006b5ee0` call requires separate semantic verification.
 4. Camera: `thunk_FUN_0047c690(camera_handle, speed)`
 5. Peep sync: if `[0x2b]` slot occupied, call `thunk_FUN_00694370(peep_ptr, speed)` to update rider animation
 6. Slave car sync: walks ride list to find matching `[0x02] == master [0x03]`; copies `[0x30]` (speed)
