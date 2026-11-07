@@ -58,8 +58,11 @@ inlined branches and `00469ee0`. A zero cell dimension retains the original
 upper-bound result −1 instead of being silently normalized.
 
 The runtime supplies none of these boundaries implicitly. Godot is **not**
-connected to these helpers, and the full 1–9 movement dispatcher, animation,
-resource lifetime and terrain-descriptor sampling remain separate obligations.
+connected to these helpers. The full 1–9 per-owner movement dispatcher is now reconstructed
+and connected to lifecycle/control operations in `FlyingRideDomainCore`, with ordered registry
+iteration and a tested scripted-boundary scenario; see `flyingride-rea-movement.md` and
+`flyingride-rea-domain.md`. Actual numerical/terrain/engine adapters and Godot scheduling
+remain separate obligations.
 The supplied executable proves Theme Park **Inc** behavior; it does not prove
 that Theme Park **World** has identical code or constants.
 

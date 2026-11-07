@@ -2,9 +2,10 @@
 """Run bounded original Game.exe x86 helpers in Unicorn; never launch the game.
 
 Requires unicorn==2.1.4, pefile==2024.8.26. All OS APIs remain inaccessible.
-Planner RNG, clearance and terrain sampling are DECLARED fixture-controlled
-boundaries. The real planner, cell clamp, x87 __ftol, and orbit code execute.
-This is helper-level differential evidence, not a Windows gameplay trace.
+Planner RNG, clearance and terrain sampling, plus TOUR engine services, are
+DECLARED fixture-controlled boundaries. Original helper instructions execute;
+TOUR resolution callbacks can mutate the selected image and replace its table
+entry. This is helper-level differential evidence, not a Windows gameplay trace.
 """
 from __future__ import annotations
 import argparse
@@ -16,8 +17,8 @@ from pathlib import Path
 from importlib.metadata import version
 
 import pefile
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
-from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_ESP, UC_X86_REG_EIP, UC_X86_REG_FPCW
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_INTR
+from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_EDX, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP, UC_X86_REG_EIP, UC_X86_REG_FPCW
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE_SHA256 = '6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7'
@@ -74,6 +75,19 @@ class Oracle:
             uc.mem_write(0xb8ec24 + owner_index * 4, struct.pack('<I', pointer))
         calls = []
         cursor = {'cost': 0, 'height': 0}
+        replacement_before = None
+        replacement_address = ISLAND + 0x3000
+        mutation = case.get('resolve_mutation')
+        if mutation and 'replacement' in mutation:
+            uc.mem_map(replacement_address, 0x2000)
+            replacement_before = initial_image(mutation['replacement'])
+            uc.mem_write(replacement_address, bytes(replacement_before))
+        if case.get('family') == 'tour':
+            # Distinct entity pointers AND owner handles expose which asset was read.
+            for asset in (7, 8, 9):
+                entity = ISLAND + 0x2100 + asset * 0x10
+                uc.mem_write(0xa327a4 + asset * 4, struct.pack('<I', entity))
+                uc.mem_write(entity + 8, struct.pack('<I', 90 + asset))
 
         def read(address):
             return struct.unpack('<i', uc.mem_read(address, 4))[0]
@@ -95,6 +109,46 @@ class Oracle:
             uc.mem_write(0x407c66, b'\xdb\x05' + struct.pack('<I', SAMPLE) + b'\xc3')
 
         def hook(machine, address, size, data):
+            if case.get('family') == 'tour':
+                sp = machine.reg_read(UC_X86_REG_ESP)
+                if address == 0x4080a8:
+                    entity = read(sp + 4)
+                    assets = [asset for asset in (7, 8, 9) if read(0xa327a4 + asset * 4) == entity]
+                    if len(assets) != 1:
+                        raise RuntimeError('Unexpected attachment entity boundary')
+                    calls.append(f'resolve:{assets[0]}:{read(sp + 8)}:{read(sp + 12)}')
+                    if mutation:
+                        for offset, value in mutation['selected_writes']:
+                            machine.mem_write(ISLAND + offset, struct.pack('<I', value & 0xffffffff))
+                        if replacement_before is not None:
+                            machine.mem_write(0xb8ec24 + owner_index * 4, struct.pack('<I', replacement_address))
+                    ret(case['attachment'])
+                elif address in (0x403e9a, 0x404c9b):
+                    owner = read(sp + 4)
+                    assets = [asset for asset in (7, 8, 9) if read(read(0xa327a4 + asset * 4) + 8) == owner]
+                    if len(assets) != 1:
+                        raise RuntimeError('Unexpected attachment owner boundary')
+                    asset = assets[0]
+                    label = f'detach:{asset}:{read(sp + 8)}' if address == 0x403e9a else f'attach:{asset}:{read(sp + 8)}:{read(sp + 12)}'
+                    calls.append(label)
+                    ret(0)
+                elif address == 0x401ac3:
+                    calls.append(f'release:{read(sp + 4)}')
+                    ret(0)
+                elif address == 0x40a8fd:
+                    calls.append('create:' + ':'.join(str(read(sp + j * 4)) for j in range(1, 6)))
+                    ret(99)
+                elif address == 0x6b2470:
+                    calls.append('transition:' + ':'.join(str(read(sp + j * 4)) for j in range(1, 6)))
+                    ret(0)
+                elif address == 0x402dab:
+                    if read(sp + 4) != 0 or read(sp + 12) != 0xbb:
+                        raise RuntimeError('Unexpected mode sound boundary')
+                    calls.append('sound:' + ':'.join(str(read(sp + j * 4)) for j in range(4, 7)))
+                    ret(0)
+                elif address == 0x40a92f:
+                    calls.append('rng')
+                    ret(case['rng'])
             if case['operation'] == 'planner':
                 sp = machine.reg_read(UC_X86_REG_ESP)
                 if address == 0x40a92f:
@@ -108,7 +162,8 @@ class Oracle:
                 elif address == 0x407c66:
                     x, z = read(sp + 4), read(sp + 8)
                     calls.append(f'height:{x}:{z}')
-                    assert read(sp + 12) == 0, 'Unexpected terrain sampler mode'
+                    if read(sp + 12) != 0:
+                        raise RuntimeError('Unexpected terrain sampler mode')
                     i = cursor['height']; cursor['height'] += 1
                     value = case['heights'][i % len(case['heights'])]
                     machine.mem_write(SAMPLE, struct.pack('<i', value))
@@ -116,20 +171,45 @@ class Oracle:
                        0x6b4310 <= address <= 0x6b4bb2 or
                        0x469ee0 <= address <= 0x469f80 or
                        0x6b5e60 <= address <= 0x6b5eb7 or
+                       0x6b5a80 <= address <= 0x6b5b76 or
+                       0x6b5bc0 <= address <= 0x6b5cc4 or
+                       0x6b5d20 <= address <= 0x6b5e1b or
+                       0x6b5f30 <= address <= 0x6b5f9c or
+                       0x6b5ff0 <= address <= 0x6b624f or
                        0x6a963d <= address <= 0x6a9655 or
                        address == 0x408062 or
                        0x86fab0 <= address <= 0x86fad6 or
-                       address in (0x40a92f, 0x6b4df0, 0x40377e, 0x407c66, 0x407c6c))
+                       address in (0x40a92f, 0x6b4df0, 0x40377e, 0x407c66, 0x407c6c,
+                                   0x4080a8, 0x403e9a, 0x404c9b, 0x401ac3, 0x40a8fd,
+                                   0x6b2470, 0x402dab, 0x402d5b))
             if not allowed:
                 raise RuntimeError(f'Execution escaped helper whitelist at {address:08x}')
 
+        faults = []
+
+        def interrupt(machine, number, data):
+            ip = machine.reg_read(UC_X86_REG_EIP)
+            divisor = UC_X86_REG_EDI if ip == 0x6b5dc9 else UC_X86_REG_EBX
+            if (case.get('family') != 'tour' or number != 0 or
+                    ip not in (0x6b5ae6, 0x6b5c26, 0x6b5dc9) or
+                    machine.reg_read(UC_X86_REG_EAX) != 0x80000000 or
+                    machine.reg_read(UC_X86_REG_EDX) != 0xffffffff or
+                    machine.reg_read(divisor) != 0xffffffff):
+                raise RuntimeError(f'Unexpected x86 interrupt {number} at {ip:08x}')
+            faults.append({'kind': 'IDIVOverflow', 'address': f'{ip:08x}'})
+            machine.emu_stop()
+
+        uc.hook_add(UC_HOOK_INTR, interrupt)
         uc.hook_add(UC_HOOK_CODE, hook)
         operation = case['operation']
-        address = {'orbit': 0x6b41f0, 'planner': 0x6b4310, 'speed': 0x6b5e60, 'tour-speed': 0x6a963d}[operation]
+        address = {'orbit': 0x6b41f0, 'planner': 0x6b4310, 'speed': 0x6b5e60, 'tour-speed': 0x6a963d,
+                   'push': 0x6b5d20, 'pop': 0x6b5a80, 'remove': 0x6b5bc0, 'active': 0x6b5f30, 'mode': 0x6b5ff0}[operation]
         args = [slot]
         stop = STOP
         if operation == 'speed':
             args = [owner_index, case['speed']]
+        elif case.get('family') == 'tour':
+            args = [owner_index, case['argument']]
         elif operation == 'tour-speed':
             # Begin AFTER VM decoding; execute the real unchecked *1000 caller
             # instructions and real setter. Stop before unrelated VM epilogue.
@@ -143,12 +223,27 @@ class Oracle:
         uc.reg_write(UC_X86_REG_ESP, sp)
         uc.reg_write(UC_X86_REG_FPCW, 0x037f)
         uc.emu_start(address, stop, count=20000)
-        if uc.reg_read(UC_X86_REG_EIP) != stop:
+        if not faults and uc.reg_read(UC_X86_REG_EIP) != stop:
             raise RuntimeError('Instruction budget exhausted; no result was produced')
         after = bytes(uc.mem_read(ISLAND, SIZE))
         writes = [[offset, struct.unpack_from('<i', after, offset)[0]]
                   for offset in range(0, SIZE, 4) if before[offset:offset+4] != after[offset:offset+4]]
-        return dict(case, expected_writes=writes, expected_sha256=hashlib.sha256(after).hexdigest(), expected_calls=calls)
+        result = dict(case, expected_writes=writes, expected_sha256=hashlib.sha256(after).hexdigest(), expected_calls=calls)
+        if faults:
+            result['expected_exception'] = faults[0]['kind']
+            result['exception_address'] = faults[0]['address']
+        elif operation in ('push', 'pop', 'remove'):
+            result['expected_return'] = signed(uc.reg_read(UC_X86_REG_EAX))
+        if replacement_before is not None:
+            after_replacement = bytes(uc.mem_read(replacement_address, SIZE))
+            result['replacement_expected_writes'] = [
+                [offset, struct.unpack_from('<i', after_replacement, offset)[0]]
+                for offset in range(0, SIZE, 4)
+                if replacement_before[offset:offset+4] != after_replacement[offset:offset+4]]
+            result['replacement_expected_sha256'] = hashlib.sha256(after_replacement).hexdigest()
+            if read(0xb8ec24 + owner_index * 4) != replacement_address:
+                raise RuntimeError('Replacement table pointer was not retained')
+        return result
 
 
 def speed_cases():
@@ -164,7 +259,68 @@ def speed_cases():
                    'speed': edges[i % len(edges)] if i < 128 else rng.randrange(-2147483648,2147483648)}
 
 
+def tour_cases():
+    rng = random.Random(0x544f5552)
+    edges = [-2147483648, 2147483647, -1000, -301, 0, 301, 1000]
+    for operation in ['push', 'pop', 'remove', 'active', 'mode']:
+        for i in range(192):
+            slot = i % 20
+            delta = slot * STRIDE
+            initial = [[j * STRIDE + offset, 0] for j in range(20)
+                       for offset in [0xdc, 0xe8, 0x11c, 0x138]]
+            initial += [[0x48, rng.choice(edges)], [0x34, 1 + i % 4], [0, 17], [4, 23],
+                        [0x28, rng.choice(edges)], [0xd8, i % 2], [0x114, i % 2], [0x120, 88 if i % 2 else 0]]
+            initial += [[0x60 + j * 4, rng.choice(edges)] for j in range(3)]
+            # Separate the state sweep from the slot sweep (not i % 10).
+            initial += [[delta + 0xdc, (i // 20) % 10], [delta + 0xe8, (i % 19) - 9],
+                        [delta + 0x134, rng.choice(edges)], [delta + 0x138, [0, 3, -3][i % 3]],
+                        [delta + 0x11c, 7 if i % 3 else 0]]
+            initial += [[delta + 0xec + j * 4, rng.choice(edges)] for j in range(10)]
+            index = [0, -1, 100, -2147483648, 2147483647][i % 5] if i < 10 else 1 + i % 99
+            yield {'family': 'tour', 'operation': operation, 'name': f'{operation}-{i}',
+                   'fill': i, 'slot': slot, 'owner_index': index, 'present': i % 17 != 0,
+                   'initial': initial, 'attachment': -1 if i % 7 == 0 else 73,
+                   'rng': rng.choice(edges),
+                   'argument': [-1, 0, 1, 2, 3, 4, 99][i % 7] if operation == 'mode' else rng.choice(edges)}
+
+    # Deliberate successful and reentrant paths at EVERY slot, independent of
+    # owner validity, state, phase, modulus, asset and callback return sweeps.
+    for operation in ('push', 'pop', 'remove'):
+        for slot in range(20):
+            delta = slot * STRIDE
+            queue_cursor = {'push': 0, 'pop': -2, 'remove': 3}[operation]
+            initial = [[j * STRIDE + offset, 0] for j in range(20)
+                       for offset in (0xdc, 0xe8, 0x11c, 0x138)]
+            initial += [[0x48, 10], [delta + 0xdc, 1], [delta + 0xe8, queue_cursor],
+                        [delta + 0x134, 0], [delta + 0x138, 3], [delta + 0x11c, 7]]
+            initial += [[delta + 0xec + j * 4, 100 + j] for j in range(10)]
+            base = {'family': 'tour', 'operation': operation, 'fill': slot,
+                    'slot': slot, 'owner_index': 1 + slot, 'present': True,
+                    'initial': initial, 'attachment': 73, 'rng': -101, 'argument': 55}
+            yield dict(base, name=f'{operation}-success-slot-{slot}', scenario='successful-attachment')
+            for variant in ('selected-only', 'replace-only', 'replace-and-selected', 'replace-and-selected-no-attachment'):
+                selected_writes = [[delta + 0xe8, {'push': 4, 'pop': -4, 'remove': -3}[operation]], [0x48, 30]]
+                if variant != 'replace-only':
+                    selected_writes += [[delta + 0x11c, 9]]
+                mutation: dict[str, object] = {'selected_writes': selected_writes}
+                if variant != 'selected-only':
+                    mutation['replacement'] = {'fill': slot + 91, 'initial': initial + [
+                        [delta + 0x11c, 8], [0x48, 40],
+                        [delta + 0xe8, {'push': 5, 'pop': -4, 'remove': -3}[operation]]]}
+                yield dict(base, name=f'{operation}-{variant}-slot-{slot}', scenario=variant,
+                           resolve_mutation=mutation, attachment=-1 if variant.endswith('no-attachment') else 73)
+            # All three original IDIVs precede the asset-null gate. These
+            # wrapped numerators are INT_MIN / -1: #DE even for remainder use.
+            overflow_cursor = {'push': 0, 'pop': -1, 'remove': 1}[operation]
+            yield dict(base, name=f'{operation}-idiv-overflow-slot-{slot}', scenario='idiv-overflow',
+                       initial=initial + [[delta + 0xe8, overflow_cursor], [delta + 0x134, 2147483647],
+                                          [delta + 0x138, -1], [delta + 0x11c, 0]])
+
+
 def cases(family):
+    if family == 'tour':
+        yield from tour_cases()
+        return
     if family == 'speed':
         yield from speed_cases()
         return
@@ -203,16 +359,22 @@ def main():
     parser.add_argument('--exe', type=Path, default=ROOT / 'OGData/Game.exe')
     parser.add_argument('--output', type=Path, default=ROOT / 'source/OpenTP.Simulation.Tests/Fixtures/FlyingRideNavigationOracle.json')
     parser.add_argument('--check', action='store_true', help='Regenerate in memory and compare; never rewrite fixture')
-    parser.add_argument('--family', choices=['navigation','speed'], default='navigation')
+    parser.add_argument('--family', choices=['navigation','speed','tour'], default='navigation')
     args = parser.parse_args()
     oracle = Oracle(args.exe)
     output = {'schema': 1, 'source_sha256': EXE_SHA256, 'oracle': 'Unicorn 2.1.4 x86-32',
               'limitations': ['RNG, clearance cost and terrain sampling are fixture-controlled boundaries, not original implementations.',
                               'Executes original helper instructions, not the full game or Windows runtime.'],
               'cases': [oracle.run(c) for c in cases(args.family)]}
+    if args.family == 'tour':
+        output.update(schema=2, family='tour', limitations=[
+            'Attachment resolution, attach/detach, RNG, resource, transition and sound services are fixture-controlled boundaries, not original implementations.',
+            'Reentrant resolution callbacks apply declared selected-image writes and optional table replacement; both complete post-images are compared.',
+            'Executes original TOUR helper instructions, not the full game or Windows runtime; IDIV overflow records original x86 #DE and its instruction address.'])
     text = json.dumps(output, indent=2) + '\n'
     if args.check:
-        assert json.loads(args.output.read_text()) == output, 'Fixture does not match original machine-code results'
+        if json.loads(args.output.read_text()) != output:
+            raise RuntimeError('Fixture does not match original machine-code results')
     else:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open('x') as f: f.write(text)

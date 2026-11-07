@@ -19,6 +19,7 @@
   <ItemGroup>
     <None Update="Fixtures/FlyingRideNavigationOracle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/FlyingRideSpeedOracle.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/FlyingRideTourOracle.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

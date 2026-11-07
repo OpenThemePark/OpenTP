@@ -1,10 +1,10 @@
 ---
-title: Flying Rides System
-summary: Flying ride island simulation struct (0x122c bytes, 20 peep sub-slots), visual entity (0x74 bytes), flying mesh, script keywords, globals, and named functions.
+title: TOUR Flight Simulation and Separate Lobby Visuals
+summary: TOUR attraction simulation (0x122c bytes, 20 slots) and distinct ISLAND/FLYINGMESH lobby visuals; historical analyst names do not establish floating gameplay islands.
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-24
+last_verified: 2026-11-07
 source_paths:
   - OGData/Game.exe
 related:
@@ -18,22 +18,26 @@ related:
 
 ## Overview
 
-Flying rides (sky islands with attached vehicles) are a self-contained sub-system initiated per
-level via `FlyingRides_LevelInit`. The system has **two distinct object types**:
+This page historically grouped two **separate systems** under analyst-assigned names.
+Shipped scripts and executable localization now identify TOUR as the attraction-flight
+simulation for **High Flyer (1170), Pelican Airways (2170), and Flight Of The Phoenix (3170)**.
+The ISLAND/FLYINGMESH parser instead belongs to lobby visuals. Neither the shared names nor
+nearby analysis notes prove floating gameplay islands. See [identity and evidence](flyingride-identity.md).
 
 1. **Island simulation struct** (0x122c bytes) — runtime peep-movement data; allocated by
    `IslandSim_Create` and stored as a pointer in a 99-slot array at `DAT_00b8ec28`. Contains
    a header (navigation/state) and 20 peep sub-slots (0xe4 bytes each, stride from island+0x5c),
    each holding target/current/velocity position + heading + animation state for one peep-group slot.
 
-2. **Island visual entity** (0x74 bytes) — RSE-script-driven visual parameters; allocated via
+2. **Lobby ISLAND visual entity** (0x74 bytes) — text-script-driven visual parameters; allocated via
    `operator_new(0x74)` per `ISLAND` keyword and constructed by `Island_Construct`. Holds sky
-   color, lightning/rain effect handles, and ride-mesh position.
+   color, lightning/rain effect handles, and lobby-mesh positioning parameters.
 
-**Flying mesh** objects (0x5c bytes) represent the ride vehicles and are registered in a global
-mesh manager at `DAT_00c07da0`.
+**Flying mesh** objects (0x5c bytes) represent lobby-scene meshes such as butterflies and bats,
+registered in the mesh manager at `DAT_00c07da0`. TOUR's supplemental ride vehicles instead
+come from SAM `SupplementalMeshes[0]` through config `+0x610` and `004c3710`.
 
-Configuration comes from a per-island script file parsed by `FlyingRide_ParseScript`, which
+Lobby visual configuration comes from text records in `lobby.wad`, parsed by `FlyingRide_ParseScript`, which
 dispatches on five keyword commands: `ISLAND`, `FLYINGMESH`, `LIGHTNING`, `RAINY`, and
 `SKYCOLOUR`.
 
