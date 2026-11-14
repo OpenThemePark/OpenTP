@@ -121,14 +121,7 @@ public partial class MainWindow
 
 	private async Task SdtPlayTrack( MP2File track )
 	{
-		var ext = track.SoundType is MP2File.SoundTypes.WAV or MP2File.SoundTypes.WAV_OLD ? ".wav" : ".mp2";
-		var tempPath = Path.Combine( Path.GetTempPath(), $"{Path.GetFileNameWithoutExtension( track.Name )}_{Guid.NewGuid():N}{ext}" );
-		await File.WriteAllBytesAsync( tempPath, track.SoundData );
-		Process.Start( new ProcessStartInfo
-		{
-			FileName = tempPath,
-			UseShellExecute = true,
-		} );
+		await PlayBrowserTrack( track );
 	}
 
 	private async Task SdtExportTrack( MP2File track )
