@@ -1378,14 +1378,23 @@ public partial class MainWindow
 		{
 			using var stream = new MemoryStream( data, writable: false );
 			var file = new RseFile( stream );
-			var program = RseProgram.Decode( file );
+			var program = RseProgram.Decode( file, true );
 			SetRseCodexEntries( name, program.Instructions );
-			string disassemblyText = BuildRsePreviewText( file, program, name );
+			string identity = BuildInspectedByteIdentity( data, name );
+			string disassemblyText = identity + "\n" + BuildRsePreviewText( file, program, name );
 
 			var content = new StackPanel
 			{
 				Spacing = 0,
 			};
+
+			content.Children.Add( new SelectableTextBlock
+			{
+				Text = identity + "\n" + RseEvidenceScope,
+				FontFamily = "Monospace",
+				Foreground = Brushes.LightGoldenrodYellow,
+				Margin = new Thickness( 0, 0, 0, 12 ),
+			} );
 
 			// ─── Header ───────────────────────────────────────────
 			content.Children.Add( new TextBlock
@@ -1527,6 +1536,22 @@ public partial class MainWindow
 				}
 
 				content.Children.Add( instructionPanel );
+				content.Children.Add( new SelectableTextBlock
+				{
+					Text = BuildRseRawOperands( file, instruction ),
+					FontFamily = "Monospace",
+					FontSize = 11,
+					Foreground = Brushes.Gainsboro,
+				} );
+				if ( opcode is 7 or 28 or 95 or 96 )
+					content.Children.Add( new TextBlock
+					{
+						Text = DescribeOpcode( instruction.Opcode ),
+						MaxWidth = 850,
+						TextWrapping = TextWrapping.Wrap,
+						Foreground = Brushes.LightSkyBlue,
+						Margin = new Thickness( 0, 2, 0, 8 ),
+					} );
 
 				// Annotation
 				if ( annotation.Length > 0 )
@@ -1588,6 +1613,7 @@ public partial class MainWindow
 	private static string BuildRsePreviewText( RseFile file, RseProgram program, string name )
 	{
 		var sb = new StringBuilder();
+		sb.AppendLine( RseEvidenceScope );
 		sb.AppendLine( $"═ {name}" );
 
 		if ( file.Strings.Length > 0 )
@@ -1615,6 +1641,9 @@ public partial class MainWindow
 			if ( operands.Count > 0 )
 				sb.Append( $" {string.Join( ", ", operands )}" );
 			sb.AppendLine();
+			sb.AppendLine( BuildRseRawOperands( file, instruction ) );
+			if ( opcode is 7 or 28 or 95 or 96 )
+				sb.AppendLine( DescribeOpcode( instruction.Opcode ) );
 			if ( annotation.Length > 0 )
 				sb.AppendLine( $"    ; {annotation}" );
 		}
@@ -1689,10 +1718,17 @@ public partial class MainWindow
 	{
 		try
 		{
+			if ( IsNativeHmpCache( data ) )
+			{
+				SetTextPreview( BuildNativeHmpEvidenceText( data, name ) );
+				return;
+			}
+
 			using var stream = new MemoryStream( data, writable: false );
 			var file = new HmpFile( stream );
 			var sb = new StringBuilder();
-			sb.AppendLine( name );
+			sb.AppendLine( "Animation-oriented HmpFile branch — not the native terrain byte cache" );
+			sb.AppendLine( BuildInspectedByteIdentity( data, name ) );
 			sb.AppendLine( $"Objects: {file.NumObjects}" );
 			sb.AppendLine( $"Moving parts: {file.NumMovingParts}" );
 			sb.AppendLine( $"Total frames: {file.TotalFrames}" );
@@ -1705,7 +1741,7 @@ public partial class MainWindow
 		}
 		catch ( Exception ex )
 		{
-			SetTextPreview( $"[HMP preview error: {ex.Message}]\n\n{BuildHexDump( data )}" );
+			SetTextPreview( $"[HMP preview error: {ex.Message}]\n{BuildInspectedByteIdentity( data, name )}\nNo substitute cache generated.\n\n{BuildHexDump( data )}" );
 		}
 	}
 
