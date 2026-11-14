@@ -90,8 +90,10 @@ public partial class MainWindow
 						SetTextPreview( Encoding.UTF8.GetString( data ) );
 					break;
 				case ".rss":
-				case ".sam":
 					ShowSamPreview( data, node.Name, node.Kind == NodeKind.File ? node.FullPath : null );
+					break;
+				case ".sam":
+					ShowSamWithRelatedFiles( data, node );
 					break;
 				case ".rse":
 					ShowRsePreview( data, node.Name );

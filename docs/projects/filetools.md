@@ -46,6 +46,9 @@ dotnet build source/OpenTP.FileTools/OpenTP.FileTools.csproj
 ## Current State
 
 - FileTools is now the only maintained desktop viewer path.
+- RSE previews expose raw operand words/tags, offsets, byte hashes and proven GETTIME/RAND/timer semantics with limited-coverage warnings; previewing does not execute scripts. See [native evidence previews](filetools-native-evidence.md).
+- Native HMP caches are identified separately from animation HMPs and expose dimensions, section offsets, byte tables and histograms; runtime owner/placement binding remains unknown.
+- SAM Tree/Text inspection includes literal-reference links to actual sibling assets, with separate labels for same-package companions and explicit unresolved states. Mesh/script/cache clicks reuse Back/history. See [SAM related-file navigation](filetools-sam-references.md).
 - SGN preview support has been absorbed into FileTools.
 - `.plb` particle libraries now open in a structured inspector with palette-driven visuals plus control-word and raw-record inspection, instead of a plain text dump.
 - `source/Archive/OpenTWI.ModKit` is preserved only as a historical experiment and should not receive new feature work unless something genuinely unique must be recovered from it.
