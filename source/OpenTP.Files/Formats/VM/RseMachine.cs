@@ -5,6 +5,8 @@ public sealed class RseMachine
 	private readonly IRseRuntimeHost? _host;
 	private readonly IRseTourRuntimeHost? _tourHost;
 	private int _conditionResult;
+	private readonly RseNativeClockRandomCore? _nativeServices;
+	private readonly RseNativeClockRandomContext? _nativeContext;
 	private readonly int[] _variables;
 	private readonly Dictionary<string, int> _variableIndexByName = new( StringComparer.OrdinalIgnoreCase );
 	private readonly Stack<int> _valueStack = new();
@@ -12,14 +14,16 @@ public sealed class RseMachine
 	private readonly Dictionary<int, int> _timers = new();
 	private readonly Stack<int> _hopBuffer = new();
 
-	public RseMachine( RseFile file, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null )
-		: this( RseProgram.Decode( file ), host, tourHost )
+	public RseMachine( RseFile file, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null, RseNativeClockRandomCore? nativeServices = null )
+		: this( RseProgram.Decode( file, nativeMode: nativeServices is not null ), host, tourHost, nativeServices )
 	{
 	}
 
-	public RseMachine( RseProgram program, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null )
+	public RseMachine( RseProgram program, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null, RseNativeClockRandomCore? nativeServices = null )
 	{
 		Program = program ?? throw new ArgumentNullException( nameof( program ) );
+		_nativeServices = nativeServices;
+		_nativeContext = nativeServices is null ? null : new RseNativeClockRandomContext( SetFlags ) { Deadline = 0 };
 		_host = host;
 		_tourHost = tourHost ?? host as IRseTourRuntimeHost;
 		_variables = new int[Math.Max( 1, program.Source.VariableCount )];
@@ -144,6 +148,32 @@ public sealed class RseMachine
 	private void ExecuteInstruction( RseInstruction instruction )
 	{
 		RseOperand[] ops = instruction.Operands;
+		if ( _nativeServices is not null && instruction.Opcode == RseOpcode.RAND && ops.Length >= 2 )
+		{
+			// Snapshot raw words before services can mutate the bytecode or variables.
+			uint destination = Program.Source.Words[instruction.WordOffset + 1];
+			uint bound = Program.Source.Words[instruction.WordOffset + 2];
+			_nativeServices.Rand( _nativeContext!, destination, bound, SetVar );
+			return;
+		}
+		if ( _nativeServices is not null && instruction.Opcode == RseOpcode.SETTIMER && ops.Length >= 1 )
+		{
+			uint duration = Program.Source.Words[instruction.WordOffset + 1];
+			_nativeServices.SetTimer( _nativeContext!, duration, GetVar );
+			return;
+		}
+		if ( _nativeServices is not null && instruction.Opcode == RseOpcode.GETTIMER && ops.Length >= 1 )
+		{
+			uint destination = Program.Source.Words[instruction.WordOffset + 1];
+			_nativeServices.GetTimer( _nativeContext!, destination, SetVar );
+			return;
+		}
+		if ( _nativeServices is not null && instruction.Opcode == RseOpcode.GETTIME && ops.Length >= 1 )
+		{
+			uint destination = Program.Source.Words[instruction.WordOffset + 1];
+			_nativeServices.GetTime( _nativeContext!, destination, SetVar );
+			return;
+		}
 		switch ( instruction.Opcode )
 		{
 			case RseOpcode.NOP:
@@ -551,6 +581,10 @@ public sealed class RseMachine
 		_conditionResult = value;
 		_flagZero = value == 0;
 		_flagSign = value < 0;
+		// Core publication calls back here. Only write a changed cell to avoid
+		// recursively republishing, while keeping COPY/TEST/TOUR writers coherent.
+		if ( _nativeContext is not null && _nativeContext.Result != value )
+			_nativeContext.Result = value;
 	}
 
 	private void SetValue( RseOperand operand, int value )

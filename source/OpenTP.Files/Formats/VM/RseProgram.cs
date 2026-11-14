@@ -17,7 +17,13 @@ public sealed class RseProgram
 
 	public ReadOnlyCollection<RseInstruction> Instructions { get; }
 
-	public static RseProgram Decode( RseFile file )
+	public static RseProgram Decode( RseFile file ) => Decode( file, nativeMode: false );
+
+	/// <summary>
+	/// Native mode admits only proven fixed arities, including raw operand words
+	/// whose bit31 is set. Other instructions retain legacy delimiter decoding.
+	/// </summary>
+	public static RseProgram Decode( RseFile file, bool nativeMode )
 	{
 		ArgumentNullException.ThrowIfNull( file );
 
@@ -40,10 +46,32 @@ public sealed class RseProgram
 			int wordOffset = i;
 			i++;
 
-			while ( i < words.Length && !RseFile.IsOpcodeWord( words[i] ) )
+			// Original handlers: GETTIME 006a75d5, RAND 006a8c47,
+			// SETTIMER 006ab2c8, GETTIMER 006ab2f7. No unproved arities.
+			int nativeOperandCount = nativeMode ? (RseOpcode)opcodeValue switch
 			{
-				operands.Add( RseOperand.FromWord( words[i] ) );
-				i++;
+				RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER => 1,
+				RseOpcode.RAND => 2,
+				_ => -1,
+			} : -1;
+			if ( nativeOperandCount >= 0 )
+			{
+				int available = words.Length - i;
+				if ( available < nativeOperandCount )
+					throw new InvalidDataException( $"Native RSE opcode {(RseOpcode)opcodeValue} at word offset {wordOffset} requires {nativeOperandCount} operand word(s), but only {available} remain." );
+
+				for ( int operand = 0; operand < nativeOperandCount; operand++ )
+					operands.Add( RseOperand.FromWord( words[i++] ) );
+			}
+			else
+			{
+				// Unknown/unadmitted instructions (including TOUR) retain the
+				// existing delimiter heuristic in both modes.
+				while ( i < words.Length && !RseFile.IsOpcodeWord( words[i] ) )
+				{
+					operands.Add( RseOperand.FromWord( words[i] ) );
+					i++;
+				}
 			}
 
 			var instruction = new RseInstruction( (RseOpcode)opcodeValue, operands.ToArray(), wordOffset );
