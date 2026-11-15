@@ -30,7 +30,21 @@ func _initialize() -> void:
 			harness.free()
 			quit(1)
 			return
+	if "--flyingride-script-model-registry-binding" in OS.get_cmdline_user_args():
+		if not harness.has_method("IsRegistryBindingCompleted"):
+			printerr("SCRIPT_MODEL_ACCEPTANCE_FAIL: managed registry binding completion method missing (stale DLL)")
+			harness.free()
+			quit(1)
+			return
+		var registry_completed = harness.call("IsRegistryBindingCompleted")
+		if typeof(registry_completed) != TYPE_BOOL or registry_completed != true:
+			printerr("SCRIPT_MODEL_ACCEPTANCE_FAIL: managed registry binding did not complete")
+			harness.free()
+			quit(1)
+			return
 	print("SCRIPT_MODEL_ACCEPTANCE_PASS")
+	if "--flyingride-script-model-registry-binding" in OS.get_cmdline_user_args():
+		print("SCRIPT_MODEL_REGISTRY_BINDING_PASS: bounded registry binding; see actual service boundaries; no flight")
 	if "--flyingride-script-model-continuation" in OS.get_cmdline_user_args():
 		print("SCRIPT_MODEL_CONTINUATION_PASS: shipped controls through ENDSLICE; domain refused at missing resource binding; no flight")
 	harness.free()

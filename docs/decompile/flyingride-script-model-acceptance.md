@@ -1,6 +1,6 @@
 ---
 title: Shipped FlyingRide RSE to real Godot model acceptance
-summary: Three-theme opt-in shipped RSE to actual MD2 models; optional unchanged control continuation through ENDSLICE fails closed at the first unbound domain resource lookup.
+summary: Opt-in shipped RSE to real Godot models, legacy continuation, and separate bounded native-registry binding that exposes real sound-allocation failure without fabricated handles.
 kind: reference
 status: active
 audience: both
@@ -20,6 +20,11 @@ related:
 # Executed scope
 
 **Controlled acceptance, not ordinary-level activation or full native scheduling.**
+The sections preceding “Native registry binding v1” describe the retained **legacy
+baseline/continuation modes**, including their synthetic tails and SPAWNSOUND
+fixture. The separate registry mode removes those two fixtures and reports fewer
+completed models when the real sound dependency prevents construction; its PASS
+means the bounded expected outcomes were checked, not that all themes flew.
 Real Godot headless executes unchanged shipped science, water, and arabian
 `TourRide.RSE` startup prefixes through `RseMachine(nativeServices: RseNativeClockRandomCore)`
 and `FlyingRideRseTourAdapter`. In the original, unchanged single-flag mode each
@@ -340,3 +345,140 @@ ordinary-level activation are introduced. The next concrete prerequisite is
 binding the owner/serial resource selector and real resource lifecycle, before
 claiming even one completed movement tick. Proving the model transform mapping
 is a separate obligation before any scalar-domain progress can be called flight.
+
+## Native registry binding v1 (HEAD `620339d` integration)
+
+Use the new flag **instead of** the legacy continuation flag:
+
+```sh
+cd /home/bazzite/Documents/repos/OpenTPI-rea-script-model-acceptance
+dotnet build ScriptModelAcceptance.csproj -t:Rebuild -m:1 -p:ProduceReferenceAssembly=false
+/home/bazzite/Documents/Godot/Godot_v4.7.2-stable_mono_linux.x86_64 --headless --path . --script res://tools/flyingride-script-model-acceptance.gd -- --flyingride-script-model-acceptance --flyingride-script-model-registry-binding
+```
+
+The same external scaffold/data/output prerequisites above apply. Combining both
+optional modes fails explicitly; the new flag alone still refuses without the
+base opt-in. Nothing is registered in normal level startup.
+
+### Actual data path and declared opportunity
+
+`RegistryImage` supplies bounded, caller-owned **passive** mapped storage to the
+committed `RseNativeContextRegistry`. Gate1, counter`0x123456`, count0 and head0
+are explicit admissions. Each allocation is poisoned before native loader
+initialization, individually mapped, smaller than64 KiB, and drawn from a
+128-KiB arena. Unmapped accesses and exhausted allocation throw; there is no
+sparse-memory read-as-zero fallback.
+
+The open callback returns only the selected WAD's original `TourRide.RSE` and
+`EventMap.rse` bytes, with the exact expected directory prefix. It never opens a
+host path. Absolute/drive/UNC paths, slash paths, empty/dot/dot-dot components,
+foreign directories and nonallowlisted entries are rejected before matching.
+Six in-process path negatives execute for each theme. The lower-level registry's
+ASCII/path-length validation is not treated as a sandbox.
+
+For each theme the actual sequence is main1193046 → spawned child1193047 →
+main1193048 → spawned child1193049. Each main is returned by `Load`; its serial is
+passed into the separate TOUR context`+8`, and the actual constructor stores the
+same value in owner`+54` (including when construction stops partway through).
+At the unchanged VM's original word2, the controlled adapter calls the proven
+`SpawnSound` handler with native PC2. Raw operand`10000012` resolves pool byte18,
+not parsed string index18. The nested loader selects the actual companion and
+publishes its serial in main`+14`; no registry nodes or sound tables are invented.
+The shared VM itself is not extended into a native scheduler by this adapter.
+
+**Opportunity admission v1:** immediately after each actual SPAWNSOUND and before
+TOUR, explicitly run `InitializeCompanionFirstSlice`. Lookups0/10 are checked
+while the loader-zero table is still untouched, then checked again after the
+real original COPY/ENDSLICE slice. Science executes one ENDSLICE and retains
+0/0; water/arabian execute eleven COPYs plus ENDSLICE and yield157/31. This is
+not an observation of original-session child scheduling or placement. Delaying
+initialization to obtain convenient zero sound IDs for water/arabian is not done.
+
+All six original main/companion SHA checks use the hashes retained in
+`rse-native-context-registry.md`; the selected MD2 hashes remain the three listed
+above. No foreign untracked ResourceCore or TerrainSource is referenced or reused.
+No claim maps sound-ID157 to an audio sample or to a backend handle; selector31
+is a parameter/channel input, not an allocated handle.
+
+### Observed bounded outcomes, not six-model native sound success
+
+| Theme | Main constructor attempts/completed | Companion instructions total | Controls executed | Domain calls/completed | Real vehicle models created/freed | First missing binding |
+|---|---:|---:|---:|---:|---:|---|
+| science | 2/2 | 2 | 8 | 1/1 | 2/2 | None on this stationary state1 opportunity |
+| water | 2/0 | 24 | 0 | 0/0 | 0/0 | `CreateResource(serial, sound157)` at `00657950` |
+| arabian | 2/0 | 24 | 0 | 0/0 | 0/0 | same, before any model allocation |
+
+The zero-sound guard described in the retained live-resource binding report is
+admitted narrowly: a **real registry result0** skips sound construction and
+allocates no handle. It is not a default for a missing service. Science therefore
+creates two real vehicle models with slot`+e0=0`, executes the unchanged shipped
+TOUR12/9/14 and ENDSLICE, and attempts `FlyingRideDomainCore.TickAll` once. That
+call reaches both actual `Resolve(mainSerial,10)` lookups; zero handles skip
+Adjust/Move, existing proven numerical services suffice, and the controlled
+state1 core tick returns. Completion/state remain1, RNG and Godot model
+fingerprints are unchanged. No takeoff, rendering-axis/scale mapping, model
+transform assignment, or complete original engine tick is claimed. Separate
+synthetic TOUR2 VMs free those two models and owner images; there are no fake
+tails to release. Native RSE registry destruction remains unimplemented; its
+caller-owned passive image is discarded, not counted as native teardown.
+
+For each water/arabian main, the exact ordered terminal calls are:
+
+```text
+registry-resolve:serial=1193046:selector=0:value=157
+resource-create-request:serial=1193046:sound=157:position=<actual constructor argument>
+MISSING-NATIVE-BINDING:CreateResource:serial=1193046:sound=157:00657950
+```
+
+The second attempt uses main1193048, not child1193047. Sound allocation throws
+before the fifth constructor RNG draw, model creation, returned TOUR owner,
+control continuation or any domain opportunity. Each theme retains two partial
+owner images with the genuine constructor stores; no invented rollback or
+successful cleanup is reported. They are abandoned with the managed test case.
+Skipping this earlier boundary to report a later Adjust call would be false.
+`AdjustResource` is also explicitly throwing and remains unreachable here.
+**All-three-theme control→domain execution and six vehicle lifecycle pairs in
+the new mode are blocked by real sound allocation.** The old modes separately
+retain and freshly verify their original six-model lifecycle fixture coverage.
+
+### Fresh real executions and completion negatives
+
+Artifacts for this increment are under
+`/home/bazzite/Documents/repos/OpenTPI-rea-registry-model-binding-next/`;
+managed reports/events retain their existing external output root and use
+`registry-` filenames. External `verify.py` and `regressions.py` are reproducible
+local test drivers, not repository/runtime dependencies.
+
+- Real RED (`red-headless.log`): the previous DLL ignored the new flag, ran452
+  legacy checks, exited0 and printed only the old PASS. The new acceptance
+  expectation rejected that result; no registry completion was assumed.
+- Real GREEN (`registry.log`): **294 actual checks**, version1, all three bounded
+  outcomes above; `RunRegistryBinding` requires exactly294 before publishing its
+  in-process result. Counts are not padded with the452 legacy checks or skipped
+  water/arabian continuation/teardown assertions.
+- `baseline.log`: **452**, exit0, six vehicle create/free pairs and empty owner
+  tables. `continuation.log`: **554**, exit0, six vehicle create/free pairs,
+  legacy domain refusal. Each report is parsed from its own process stdout.
+- `no-flags.log`, `registry-only.log`, `continuation-only.log`: exit2, no PASS.
+  `incompatible-modes.log`: exit1, no PASS.
+- `stale-old-dll.log` and `stale-restored-dll.log`: actual historical452-check
+  C# baseline DLL, exit1, explicit missing registry-completion method, no PASS.
+  `false-result.log`: compiled external historical-source variant with a
+  present `IsRegistryBindingCompleted()=>false`, exit1, no PASS. The original
+  external source is restored and rebuilt in `finally`. No repository source is
+  reverted. The new result resets on every managed entry and becomes true only
+  after all expected outcomes, available teardown, final checks and publication.
+- `regressions.json`: stdout-derived exits/counts, DLL/source/log SHA-256 values;
+  the driver also compares actual vehicle root/mesh IDs to their free events and
+  verifies exact ordered terminal resource calls for both main serials. Report
+  existence or freshness never authorizes a PASS.
+- `files-tests.log`: **1156/1156**, `simulation-tests.log`: **623/623**, zero failed
+  or skipped. These are complete current-working-tree suites, not new test counts
+  or approval of foreign untracked ports. Serial builds succeed with the same
+  three existing nullable warnings in the external Godot scaffold.
+
+The next real dependency is the positioned sound creation path behind00657950
+for sound-ID157, including its original bank/device/handle ownership. This slice
+provides no implementation of it. Only after that and its lifecycle/adjustment
+are proven can water/arabian honestly reach their control and domain opportunity.
+A model transform mapping and original live scheduling remain separate unknowns.

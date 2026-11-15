@@ -31,8 +31,12 @@ public partial class FlyingRideScriptModelAcceptance : Node
     bool continuationCompleted;
     // Queried by the CLI runner in-process; never inferred from flags or report files.
     public bool IsContinuationCompleted() => continuationCompleted;
+    bool registryBindingCompleted;
+    public bool IsRegistryBindingCompleted() => registryBindingCompleted;
+    static bool RegistryBinding => OS.GetCmdlineUserArgs().Contains("--flyingride-script-model-registry-binding");
     public bool RunAcceptance()
     {
+        registryBindingCompleted = false;
         continuationCompleted = false;
         if (!OS.GetCmdlineUserArgs().Contains("--flyingride-script-model-acceptance"))
         { GD.PrintErr("SCRIPT_MODEL_ACCEPTANCE_REFUSED: explicit CLI flag required"); return false; }
@@ -41,6 +45,11 @@ public partial class FlyingRideScriptModelAcceptance : Node
         try
         {
             TpiLoader.Init(Repo + "/OGData/Data");
+            if (RegistryBinding)
+            {
+                if (ContinueShipped) throw new InvalidOperationException("Registry binding is a separate versioned mode; do not combine with continuation.");
+                return RunRegistryBinding();
+            }
             foreach (var fixture in new[] {
                 (Theme: "science", Sha: "a0413f444d8e37c14db5e340618626c632dded517c0b7c5aaaad3f521fb60271", Word: 22),
                 (Theme: "water", Sha: "5de4b7faf6252cca07c1a8f320b76b46021844d7c5fa9461c336bc98bda66573", Word: 12),
@@ -249,6 +258,235 @@ public partial class FlyingRideScriptModelAcceptance : Node
             if (textures != null) foreach (var texture in textures.Values.Distinct()) texture.Dispose();
         }
     }
+    // Version 1 intentionally admits a companion opportunity immediately after each
+    // actual SPAWNSOUND, before TOUR. This is not an observed native schedule.
+    bool RunRegistryBinding()
+    {
+        var results = new List<object>();
+        foreach (var fixture in new[] {
+            (Theme: "science", Main: "a0413f444d8e37c14db5e340618626c632dded517c0b7c5aaaad3f521fb60271", Child: "7d3698c0b86e397affe3833f78c5eb6c68764b78b2fb60cb2f53ff5620ec3925", Word: 22),
+            (Theme: "water", Main: "5de4b7faf6252cca07c1a8f320b76b46021844d7c5fa9461c336bc98bda66573", Child: "b37e0547eca38318565b57ccf2f6f8052f395d1f25cc021db0de37ad6eb1ea73", Word: 12),
+            (Theme: "arabian", Main: "dd3e9c1a709ce397c87e809ec4eacde94072c371a95679e4201ae56d259339c7", Child: "b37e0547eca38318565b57ccf2f6f8052f395d1f25cc021db0de37ad6eb1ea73", Word: 37) })
+            results.Add(RunRegistryTheme(fixture.Theme, fixture.Main, fixture.Child, fixture.Word));
+        Require(results.Count == 3, "all registry themes completed their bounded outcome checks");
+        if (assertions != 294) throw new InvalidOperationException("Registry binding v1 must execute exactly 294 checks, including bounded failures and available teardown.");
+        var report = new { ThemeCases = results.Count, RegistryBinding = true, Version = 1, Assertions = assertions,
+            CompanionOpportunity = "explicit immediately after SPAWNSOUND, before TOUR; not native scheduling",
+            Results = results, Scope = "science zero skips sound creation; water/arabian fail at real sound allocation before model creation; no rendered flight" };
+        string json = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(Output + "/registry-script-model-report.json", json + "\n");
+        GD.Print(json);
+        registryBindingCompleted = true;
+        return true;
+    }
+
+    object RunRegistryTheme(string theme, string mainSha, string childSha, int constructorWord)
+    {
+        var events = new List<string>();
+        LevelLoader? loader = null; Node3D? template = null; RegistryHost? host = null;
+        Dictionary<string, ImageTexture>? textures = null;
+        try
+        {
+            var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+            loader = new LevelLoader();
+            typeof(LevelLoader).GetField("_fs", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(loader, fs);
+            Helper("PopulateCatalog").Invoke(loader, new object[] { theme });
+            var entry = loader.ObjectCatalog.GetAll().Single(o => o.Id.Equals("rides/tourride", StringComparison.OrdinalIgnoreCase));
+            string selected = entry.Metadata!.SupplementalMeshes[0];
+            string wadBase = entry.WadPath[..^Path.GetExtension(entry.WadPath).Length];
+            var wad = new WadArchive(Repo + "/OGData/Data/" + entry.WadPath);
+            byte[] Canonical(string name) { using var s = wad.OpenFile(name); using var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); }
+            byte[] main = Canonical("TourRide.RSE"), child = Canonical("EventMap.rse"), meshBytes = Canonical(selected);
+            Require(Hash(main) == mainSha && Hash(child) == childSha, "both immutable shipped raw RSE hashes");
+            Require(fs.ReadAllBytes(wadBase + "/TourRide.RSE").SequenceEqual(main) && fs.ReadAllBytes(wadBase + "/" + selected).SequenceEqual(meshBytes), "selected WAD and VFS bytes agree");
+            var binding = new RegistryImage(wadBase.Replace('/', '\\'), main, child, events);
+            // The injected open boundary, not the registry's path parser, owns the sandbox.
+            foreach (string bad in new[] { "../EventMap.rse", "/EventMap.rse", "C:\\EventMap.rse", binding.Directory + "..\\EventMap.rse", binding.Directory + "other.rse", "other\\TourRide.RSE" })
+            {
+                bool rejected = false;
+                try { binding.Open(bad); } catch (NotSupportedException) { rejected = true; }
+                Require(rejected, "WAD namespace rejects traversal, absolute and nonallowlisted paths: " + bad);
+            }
+            template = new Node3D { Name = "RegistryRetained_" + theme, ProcessMode = ProcessModeEnum.Disabled };
+            textures = (Dictionary<string, ImageTexture>)Helper("LoadAllTexturesFromWad").Invoke(loader, new object[] { wadBase })!;
+            object?[] args = { new ModelFile(new MemoryStream(meshBytes)), selected, textures, template, null };
+            Require((bool)Helper("SpawnModel").Invoke(loader, args)!, "actual selected Godot template spawned");
+            string fingerprint = Fingerprint(template);
+            var table = new FlyingRideIslandTable();
+            var rng = new FlyingRideMapRandomState(0x12345678);
+            host = new RegistryHost(table, rng, template, this, events, binding);
+            var machines = new List<RseMachine>();
+            var contexts = new List<FlyingRideTourScriptContext>();
+            var serials = new List<uint>(); var children = new List<uint>();
+            var boundaries = new List<string>(); var steps = new List<int>();
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                uint serial = binding.Registry.Load(binding.Directory + "TourRide.RSE");
+                uint node = binding.R(RseNativeContextRegistry.Head);
+                Require(serial == 1193046u + (uint)attempt * 2 && binding.R(node + 8) == serial, "actual interleaved main serial");
+                serials.Add(serial);
+                var context = Context((int)serial); contexts.Add(context);
+                var machine = new RseMachine(new RseFile(new MemoryStream(main)), new PrefixHost(events), new FlyingRideRseTourAdapter(context, table, host));
+                machine.SetVar(10, 1);
+                int count = 0; bool blocked = false;
+                while (context.ReadInt32(0x9c) == 0 && count++ < 100)
+                {
+                    Require(machine.IsRunning && machine.InstructionPointer < machine.Program.Instructions.Count, "registry prefix executable");
+                    var instruction = machine.Program.Instructions[machine.InstructionPointer];
+                    if (instruction.Opcode == RseOpcode.SPAWNSOUND)
+                    {
+                        Require(instruction.WordOffset == 2 && main.AsSpan(60, 8).SequenceEqual(new byte[] { 0x40, 0, 0, 0x80, 0x12, 0, 0, 0x10 }), "original raw SPAWNSOUND and byte-offset operand");
+                        binding.W(node + 0x3c, 2); // Explicit native-handler PC admission, not scheduling.
+                        uint childSerial = binding.Registry.SpawnSound(node);
+                        uint childNode = binding.R(RseNativeContextRegistry.Head);
+                        Require(childSerial == serial + 1 && binding.R(node + 0x14) == childSerial, "actual nested loader publishes child serial");
+                        children.Add(childSerial);
+                        Require(binding.Registry.Resolve(serial, 0) == 0 && binding.Registry.Resolve(serial, 10) == 0, "native zero-initialized companion before declared opportunity");
+                        events.Add($"DECLARED-COMPANION-OPPORTUNITY:main={serial}:child={childSerial}:after-SPAWNSOUND-before-TOUR:not-native-scheduler");
+                        int executed = binding.Registry.InitializeCompanionFirstSlice(childNode);
+                        uint sound = theme == "science" ? 0u : 157u, selector = theme == "science" ? 0u : 31u;
+                        Require(executed == (theme == "science" ? 1 : 12) && binding.Registry.Resolve(serial, 0) == sound && binding.Registry.Resolve(serial, 10) == selector, "actual shipped COPY/ENDSLICE initialization and Resolve");
+                        events.Add($"companion-slice:main={serial}:instructions={executed}:slot0={sound}:slot10={selector}");
+                    }
+                    else AdmitPrefix(theme, machine, instruction, events);
+                    events.Add($"registry-shipped-attempt:main={serial}:word={instruction.WordOffset}:opcode={instruction.Opcode}");
+                    try { machine.Advance(machine.WaitRemainingMilliseconds > 0 ? 0.3 : 0, 1); }
+                    catch (NotSupportedException e) when (e.Message == $"MISSING-NATIVE-BINDING:CreateResource:serial={serial}:sound=157:00657950")
+                    {
+                        Require(theme != "science" && instruction.Opcode == RseOpcode.TOUR && instruction.WordOffset == constructorWord, "first actual unsupported service is sound allocation, before model");
+                        boundaries.Add(e.Message); blocked = true; break;
+                    }
+                }
+                Require(count < 100 && Read(table[attempt + 1]!, 0x54) == (int)serial && context.ReadInt32(8) == (int)serial, "same loaded main serial reaches TOUR context+8 and owner+54 even on partial construction");
+                Require(machine.Program.Source.Words.SequenceEqual(new RseFile(new MemoryStream(main)).Words), "original main words unchanged");
+                Require(blocked == (theme != "science"), "only genuine zero sound can skip missing allocation");
+                if (!blocked)
+                {
+                    Require(context.ReadInt32(0x9c) == attempt + 1 && Read(table[attempt + 1]!, 0x13c) == 0, "science constructor has real model and no fabricated sound tail");
+                    machines.Add(machine);
+                }
+                steps.Add(count);
+            }
+            Require(serials.SequenceEqual(new uint[] { 1193046, 1193048 }) && children.SequenceEqual(new uint[] { 1193047, 1193049 }) && binding.R(RseNativeContextRegistry.Count) == 4, "main-child-main-child real allocation sequence");
+            int commands = 0, attempts = 0, completed = 0;
+            if (theme == "science")
+            {
+                foreach (var machine in machines)
+                {
+                    foreach (var admission in new[] { (Offset: 3, Words: new uint[] { 12, 1 }), (Offset: 6, Words: new uint[] { 9, 1 }), (Offset: 9, Words: new uint[] { 14, 0 }), (Offset: 12, Words: Array.Empty<uint>()) })
+                    {
+                        var i = machine.Program.Instructions[machine.InstructionPointer];
+                        Require(i.WordOffset == constructorWord + admission.Offset && i.Opcode == (admission.Offset == 12 ? RseOpcode.ENDSLICE : RseOpcode.TOUR) && i.Operands.Length == admission.Words.Length && machine.Program.Source.Words.Skip(i.WordOffset + 1).Take(i.Operands.Length).SequenceEqual(admission.Words), "exact unchanged shipped control/yield sequence");
+                        machine.Advance(0, 1); commands++;
+                        events.Add($"registry-control:word={i.WordOffset}:opcode={i.Opcode}");
+                    }
+                    Require(machine.SliceBlocked && machine.Program.Instructions[machine.InstructionPointer].WordOffset == constructorWord + 13, "parked at next TEST without resumption");
+                }
+                var before = host.Models.ToDictionary(p => p.Key, p => Fingerprint(p.Value));
+                uint rngBefore = rng.State;
+                events.Add("DECLARED-DOMAIN-OPPORTUNITY:not-native-scheduler"); attempts++;
+                FlyingRideDomainCore.TickAll(table, host); completed++;
+                Require(rng.State == rngBefore && host.Models.All(p => Fingerprint(p.Value) == before[p.Key]), "stationary state1 tick changes no RNG or Godot transform");
+                Require(Read(table[1]!, 0xdc) == 1 && Read(table[2]!, 0xdc) == 1 && Read(table[1]!, 0x3c) == 1 && Read(table[2]!, 0x3c) == 1, "no fabricated takeoff/completion");
+                Require(events.Count(e => e.Contains(":selector=10:value=0")) == 2, "actual movement performs two proven registry lookups even with zero handles");
+                foreach (var context in contexts)
+                {
+                    var teardown = new RseMachine(FixtureProgram(0x80000035, 2, 0x80000034), tourHost: new FlyingRideRseTourAdapter(context, table, host));
+                    teardown.Advance(0);
+                    Require(!teardown.IsRunning, "separate synthetic teardown VM completes");
+                }
+                Require(host.Created == 2 && host.FreedModels.Count == 2 && host.FreeImages == 2 && host.AllTails.Count == 0 && host.Models.Count == 0 && Enumerable.Range(1,99).All(i => table[i] == null), "science actual model/image lifecycle, no synthetic resource tails");
+            }
+            else
+            {
+                Require(host.Created == 0 && host.AllTails.Count == 0 && machines.Count == 0 && boundaries.Count == 2, "stop both original constructors before model, controls, domain and fake cleanup");
+                Require(contexts.All(c => c.ReadInt32(0x9c) == 0) && table[1] != null && table[2] != null, "partial constructor allocations retained; no native rollback/teardown claim");
+            }
+            Require(Fingerprint(template) == fingerprint && Canonical("TourRide.RSE").SequenceEqual(main) && Canonical("EventMap.rse").SequenceEqual(child) && Canonical(selected).SequenceEqual(meshBytes), "all raw sources and retained template unchanged");
+            return new { Theme = theme, MainSerials = serials, ChildSerials = children, MainSha256 = mainSha, CompanionSha256 = childSha,
+                MeshSha256 = Hash(meshBytes), Steps = steps, ConstructorAttempts = 2, ConstructorsCompleted = machines.Count,
+                ControlInstructionsExecuted = commands, DomainAttempts = attempts, CompletedDomainTicks = completed,
+                ModelsCreated = host.Created, ModelsFreedOnce = host.FreedModels.Count, ImagesFreed = host.FreeImages,
+                SyntheticTailHandles = host.AllTails.Count, PartialImagesAbandoned = theme == "science" ? 0 : 2,
+                MissingBindings = boundaries, NativeRegistryTeardown = "not implemented; caller-owned passive image discarded after case",
+                GodotTransformMapping = "unknown; never assigned", NativeScheduler = false };
+        }
+        finally
+        {
+            File.WriteAllLines(Output + "/registry-" + theme + "-events.log", events);
+            if (host != null) foreach (var model in host.Models.Values) if (GodotObject.IsInstanceValid(model)) model.Free();
+            template?.Free(); loader?.Free();
+            if (textures != null) foreach (var texture in textures.Values.Distinct()) texture.Dispose();
+        }
+    }
+
+    // Trusted passive memory, individually mapped bounded allocations; no sparse
+    // zero fallback and no reads outside the explicitly seeded global cell block.
+    sealed class RegistryImage
+    {
+        readonly byte[] heap = new byte[0x20000], globals = new byte[0x20];
+        readonly List<(uint Start, uint Size)> allocations = new();
+        readonly byte[] main, child; readonly List<string> events;
+        uint next;
+        public string Directory { get; }
+        public RseNativeContextRegistry Registry { get; }
+        public RegistryImage(string directory, byte[] main, byte[] child, List<string> events)
+        {
+            Directory = directory + "\\"; this.main = main; this.child = child; this.events = events;
+            Registry = new RseNativeContextRegistry(ReadByte, WriteByte, Allocate, Open);
+            W(RseNativeContextRegistry.Gate, 1); W(RseNativeContextRegistry.Counter, 0x123456);
+            W(RseNativeContextRegistry.Count, 0); W(RseNativeContextRegistry.Head, 0);
+        }
+        int HeapIndex(uint a)
+        {
+            if (!allocations.Any(b => a >= b.Start && a - b.Start < b.Size)) throw new InvalidOperationException($"Unmapped passive image byte {a:x8}");
+            return checked((int)(a - 0x100000));
+        }
+        byte ReadByte(uint a) => a >= 0xb8c5b0 && a < 0xb8c5d0 ? globals[a - 0xb8c5b0] : heap[HeapIndex(a)];
+        void WriteByte(uint a, byte v) { if (a >= 0xb8c5b0 && a < 0xb8c5d0) globals[a - 0xb8c5b0] = v; else heap[HeapIndex(a)] = v; }
+        public uint R(uint a) { uint v = 0; for (int i = 0; i < 4; i++) v |= (uint)ReadByte(a + (uint)i) << (i * 8); return v; }
+        public void W(uint a, uint v) { for (int i = 0; i < 4; i++) WriteByte(a + (uint)i, (byte)(v >> (i * 8))); }
+        uint Allocate(uint size)
+        {
+            if (size == 0 || size >= 0x10000 || size > heap.Length - next) throw new NotSupportedException("Bounded registry image allocation exhausted");
+            uint a = 0x100000 + next; allocations.Add((a, size));
+            Array.Fill(heap, (byte)0xa5, (int)next, (int)size); next += size;
+            events.Add($"registry-allocate:{a:x8}:{size}"); return a;
+        }
+        public byte[]? Open(string path)
+        {
+            // Only original bytes of the two chosen entries can cross this boundary.
+            // No Path normalization or host filesystem access is performed.
+            if (path.Length == 0 || path[0] is '/' or '\\' || path.Contains(':') || path.Contains('/') ||
+                path.Split('\\').Any(p => p is "" or "." or "..")) throw new NotSupportedException("Rejected WAD path");
+            if (path.Equals(Directory + "TourRide.RSE", StringComparison.OrdinalIgnoreCase)) { events.Add("registry-open:" + path); return main; }
+            if (path.Equals(Directory + "EventMap.rse", StringComparison.OrdinalIgnoreCase)) { events.Add("registry-open:" + path); return child; }
+            throw new NotSupportedException("Nonallowlisted WAD path");
+        }
+    }
+
+    sealed class RegistryHost(FlyingRideIslandTable table, FlyingRideMapRandomState rng, Node3D template, Node parent, List<string> events, RegistryImage binding)
+        : FixtureHost(table, rng, template, parent, events)
+    {
+        public override int ResolveResource(int serial, int selector)
+        {
+            int value = unchecked((int)binding.Registry.Resolve(unchecked((uint)serial), selector));
+            Events.Add($"registry-resolve:serial={serial}:selector={selector}:value={value}"); return value;
+        }
+        public override int CreateResource(int serial, FlyingRideVector position)
+        {
+            int sound = ResolveResource(serial, 0);
+            Events.Add($"resource-create-request:serial={serial}:sound={sound}:position={position}");
+            // 00657950's proven zero sound-ID guard skips backend construction.
+            // This is a genuine registry result, not an unimplemented-service default.
+            if (sound == 0) { Events.Add("native-zero-sound-skip:no-handle-allocated"); return 0; }
+            string boundary = $"MISSING-NATIVE-BINDING:CreateResource:serial={serial}:sound={sound}:00657950";
+            Events.Add(boundary); throw new NotSupportedException(boundary);
+        }
+        public override int AdjustResource(int handle, int resource, int amount)
+        { string b = $"MISSING-NATIVE-BINDING:AdjustResource:handle={handle}:selector={resource}:amount={amount}:00652390"; Events.Add(b); throw new NotSupportedException(b); }
+    }
+
     static FlyingRideTourScriptContext Context(int serial)
     {
         var context = new FlyingRideTourScriptContext(new byte[0xcc]);
@@ -309,7 +547,7 @@ public partial class FlyingRideScriptModelAcceptance : Node
         return Hash(System.Text.Encoding.UTF8.GetBytes(string.Join("|", pieces)));
     }
 
-    sealed class FixtureHost : FlyingRideProvenServicesEnvironment
+    class FixtureHost : FlyingRideProvenServicesEnvironment
     {
         readonly FlyingRideIslandTable table;
         readonly FlyingRideMapRandomState rng;
