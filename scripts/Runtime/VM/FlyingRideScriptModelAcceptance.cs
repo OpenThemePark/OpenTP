@@ -19,18 +19,24 @@ public partial class FlyingRideScriptModelAcceptance : Node
     const string Repo = "/home/bazzite/Documents/repos/OpenTPI";
     const string Output = "/home/bazzite/Documents/repos/OpenTPI-rea-script-model-acceptance";
     const int AbsoluteClockFixture = 123456;
-    static int assertions;
+    static int assertions, continuationAssertions;
+    static bool ContinueShipped => OS.GetCmdlineUserArgs().Contains("--flyingride-script-model-continuation");
+    static string ArtifactPrefix => ContinueShipped ? "continuation-" : "";
     static void Require(bool value, string message)
     { assertions++; if (!value) throw new InvalidOperationException(message); }
     static int Read(FlyingRideIslandState image, int offset) => BinaryPrimitives.ReadInt32LittleEndian(image.Image.Slice(offset, 4));
     static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     static MethodInfo Helper(string name) => typeof(LevelLoader).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)
         ?? throw new MissingMethodException("Acceptance-only loader seam missing: " + name);
+    bool continuationCompleted;
+    // Queried by the CLI runner in-process; never inferred from flags or report files.
+    public bool IsContinuationCompleted() => continuationCompleted;
     public bool RunAcceptance()
     {
+        continuationCompleted = false;
         if (!OS.GetCmdlineUserArgs().Contains("--flyingride-script-model-acceptance"))
         { GD.PrintErr("SCRIPT_MODEL_ACCEPTANCE_REFUSED: explicit CLI flag required"); return false; }
-        assertions = 0;
+        assertions = continuationAssertions = 0;
         var results = new List<object>();
         try
         {
@@ -40,11 +46,18 @@ public partial class FlyingRideScriptModelAcceptance : Node
                 (Theme: "water", Sha: "5de4b7faf6252cca07c1a8f320b76b46021844d7c5fa9461c336bc98bda66573", Word: 12),
                 (Theme: "arabian", Sha: "dd3e9c1a709ce397c87e809ec4eacde94072c371a95679e4201ae56d259339c7", Word: 37) })
                 results.Add(RunTheme(fixture.Theme, fixture.Sha, fixture.Word));
+            if (results.Count != 3 || assertions - continuationAssertions != 452 ||
+                continuationAssertions != (ContinueShipped ? 102 : 0))
+                throw new InvalidOperationException("All three themes and teardown must complete: 452 baseline checks plus exactly 102 requested continuation checks.");
             var report = new { ThemeCases = results.Count, ShippedConstructors = 6, AuxiliaryNativeServiceProbes = 6,
-                ExplicitTeardownVmCalls = 6, Assertions = assertions, AbsoluteClockFixture, PrecisionAdmission = "PC53 masked nearest (027f)", Results = results,
-                Scope = "unchanged shipped scripts stopped immediately after first TOUR1; no flight ticks, normal level activation, native engine or scheduler parity" };
+                ExplicitTeardownVmCalls = 6, Assertions = assertions, BaselineAssertions = assertions - continuationAssertions, ContinuationAssertions = continuationAssertions,
+                AbsoluteClockFixture, PrecisionAdmission = "PC53 masked nearest (027f)", Results = results,
+                Scope = ContinueShipped
+                    ? "unchanged shipped TOUR12,1 / TOUR9,1 / TOUR14,0 / ENDSLICE; explicit domain attempt fails at unbound ResolveResource; no completed movement tick or mapped Godot transform"
+                    : "unchanged shipped scripts stopped immediately after first TOUR1; no flight ticks, normal level activation, native engine or scheduler parity" };
             string json = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(Output + "/script-model-report.json", json + "\n"); GD.Print(json);
+            File.WriteAllText(Output + "/" + ArtifactPrefix + "script-model-report.json", json + "\n"); GD.Print(json);
+            continuationCompleted = ContinueShipped;
             return true;
         }
         catch (Exception e) { GD.PrintErr("SCRIPT_MODEL_ACCEPTANCE_FAIL: " + e); return false; }
@@ -134,6 +147,75 @@ public partial class FlyingRideScriptModelAcceptance : Node
             machines[0].SetVar(0, 777); Require(machines[1].GetVar(0) == 0, "per-machine variables isolated");
             int[] shippedTour2 = machines[0].Program.Instructions.Where(i => i.Opcode == RseOpcode.TOUR && machines[0].Program.Source.Words[i.WordOffset + 1] == 2).Select(i => i.WordOffset).ToArray();
             Require(shippedTour2.Length == 0, "no shipped TOUR2 instruction exists; teardown must be separate, never fake a reachable path");
+            object? continuation = null;
+            if (ContinueShipped)
+            {
+                int startAssertions = assertions, startEvents = trace.Count;
+                uint startRng = rng.State;
+                var modelFingerprints = host.Models.ToDictionary(p => p.Key, p => Fingerprint(p.Value));
+                foreach (var instruction in machines[0].Program.Instructions.Skip(machines[0].InstructionPointer).Take(25))
+                    trace.Add($"STATIC-SOURCE-NOT-EXECUTION:{theme}:word={instruction.WordOffset}:opcode={instruction.Opcode}:raw=" + string.Join(",", machines[0].Program.Source.Words.Skip(instruction.WordOffset).Take(instruction.Operands.Length + 1).Select(w => $"{w:x8}")));
+                foreach (var machine in machines)
+                {
+                    int owner = machine == machines[0] ? 1 : 2;
+                    byte[] otherImage = table[3 - owner]!.Image.ToArray();
+                    byte[] expectedControls = table[owner]!.Image.ToArray();
+                    BinaryPrimitives.WriteInt32LittleEndian(expectedControls.AsSpan(0x44, 4), 1);
+                    BinaryPrimitives.WriteInt32LittleEndian(expectedControls.AsSpan(0x38, 4), 0);
+                    int eventsBefore = trace.Count;
+                    foreach (var admission in new[] { (Offset: 3, Words: new uint[] { 12, 1 }), (Offset: 6, Words: new uint[] { 9, 1 }), (Offset: 9, Words: new uint[] { 14, 0 }), (Offset: 12, Words: Array.Empty<uint>()) })
+                    {
+                        var next = machine.Program.Instructions[machine.InstructionPointer];
+                        Require(next.WordOffset == constructorWord + admission.Offset &&
+                            next.Opcode == (admission.Offset == 12 ? RseOpcode.ENDSLICE : RseOpcode.TOUR) &&
+                            next.Operands.Length == admission.Words.Length && machine.Program.Source.Words.Skip(next.WordOffset + 1).Take(next.Operands.Length).SequenceEqual(admission.Words),
+                            "exact original subsequent TOUR/control/yield admission");
+                        machine.Advance(0, 1);
+                        trace.Add($"shipped-continuation:owner={owner}:word={next.WordOffset}:opcode={next.Opcode}:raw=" + string.Join(",", admission.Words));
+                        Require(!machine.SliceBlocked || admission.Offset == 12, "only actual ENDSLICE yields");
+                    }
+                    Require(table[owner]!.Image.SequenceEqual(expectedControls), "only proven +44 and +38 control stores; no manual state transitions");
+                    Require(trace.Count == eventsBefore + 4, "three commands and yield need no extra engine fixtures");
+                    Require(table[3 - owner]!.Image.SequenceEqual(otherImage), "continuation preserves other owner's entire image");
+                    Require(machine.Program.Instructions[machine.InstructionPointer].WordOffset == constructorWord + 13 &&
+                        machine.Program.Instructions[machine.InstructionPointer].Opcode == RseOpcode.TEST,
+                        "VM parked at exact next shipped TEST, not advanced beyond yield");
+                    Require(machine.Program.Source.Words.SequenceEqual(new RseFile(new MemoryStream(scriptBytes)).Words), "continuation never changes original words");
+                }
+                Require(Read(table[1]!, 0x44) == 1 && Read(table[2]!, 0x44) == 1,
+                    "unchanged shipped continuation must execute TOUR12,1 for both owners");
+                Require(machines.All(m => m.SliceBlocked) && Read(table[1]!, 0x38) == 0 && Read(table[2]!, 0x38) == 0,
+                    "shipped TOUR9,1 and TOUR14,0 must execute through the actual ENDSLICE before domain admission");
+                // Deliberately controlled domain opportunity, NOT the full native scheduler.
+                // No fabricated resource return and no manual transition/completion writes.
+                byte[] imageA = table[1]!.Image.ToArray(), imageB = table[2]!.Image.ToArray();
+                int[] ips = machines.Select(m => m.InstructionPointer).ToArray();
+                string expectedBoundary = $"MISSING-NATIVE-BINDING:ResolveResource:type={a.ReadInt32(8)}:selector=10:00409db3->006b0cd0";
+                bool refused = false;
+                try { FlyingRideDomainCore.TickAll(table, host); }
+                catch (NotSupportedException e) when (e.Message == expectedBoundary) { refused = true; }
+                Require(refused, "domain must throw at exact first unbound resource service, never return success");
+                Require(trace.Count(e => e.StartsWith("MISSING-NATIVE-BINDING:ResolveResource:")) == 1,
+                    "actual DomainCore.TickAll must reach and fail closed at the first unbound native resource lookup");
+                // 006b25f0 copies six current components to previous, halves slot component5,
+                // THEN calls ResolveResource. Throwing is not a transactional rollback.
+                byte[] expectedA = (byte[])imageA.Clone();
+                Array.Copy(imageA, 0x60, expectedA, 0x78, 24);
+                BinaryPrimitives.WriteInt32LittleEndian(expectedA.AsSpan(0x70, 4), BinaryPrimitives.ReadInt32LittleEndian(imageA.AsSpan(0x70, 4)) / 2);
+                Require(table[1]!.Image.SequenceEqual(expectedA) && table[2]!.Image.SequenceEqual(imageB),
+                    "only proven pre-boundary owner-A stores occur; owner B is not visited");
+                Require(machines.Select(m => m.InstructionPointer).SequenceEqual(ips) && machines.All(m => m.SliceBlocked), "domain refusal does not resume VM");
+                Require(host.Models.All(p => Fingerprint(p.Value) == modelFingerprints[p.Key]) && rng.State == startRng,
+                    "no model transform, geometry, processing, handle or RNG changes at refused tick");
+                Require(Read(table[1]!, 0xdc) == 1 && Read(table[2]!, 0xdc) == 1 && Read(table[1]!, 0x3c) == 1 && Read(table[2]!, 0x3c) == 1,
+                    "no fabricated takeoff or consumed completion");
+                continuation = new { InstructionsExecuted = 8, TourCommandsExecuted = 6, YieldWord = constructorWord + 12,
+                    ParkedNextWord = constructorWord + 13, ParkedNextOpcode = "TEST (0x80000026)",
+                    MissingBinding = expectedBoundary, DomainAttempts = 1, CompletedDomainTicks = 0,
+                    GodotTransformMapping = "unknown; unchanged", Events = trace.Count - startEvents,
+                    ImageABeforeSha256 = Hash(imageA), ImageAAfterSha256 = Hash(table[1]!.Image.ToArray()), ImageBSha256 = Hash(imageB) };
+                continuationAssertions += assertions - startAssertions;
+            }
             // Separate, labelled synthetic teardown VM; immutable shipped IPs stay stopped.
             void Teardown(FlyingRideTourScriptContext context)
             {
@@ -154,13 +236,13 @@ public partial class FlyingRideScriptModelAcceptance : Node
                 ScriptPath = scriptPath, ScriptSha256 = scriptSha, ScriptBytes = scriptBytes.Length, ConstructorWord = constructorWord, Steps = steps,
                 ShippedRandomInstructionsExecuted = 0, ConstructorDraws = 10, AuxiliaryGenericVmDraws = genericDraws, TotalSharedDraws = 12, RngFinal = rng.State,
                 ModelsCreated = host.Created, ModelsFreedOnce = host.FreedModels.Count, ImagesFreedBeforeTableClear = host.FreeImages, TemplateIntact = true, TableEmpty = true,
-                ShippedTour2Count = shippedTour2.Length, Teardown = "separate explicit TOUR2 fixture VM, not shipped continuation", ClockReads = clockReads };
+                ShippedTour2Count = shippedTour2.Length, Teardown = "separate explicit TOUR2 fixture VM, not shipped continuation", ClockReads = clockReads, Continuation = continuation };
             GD.Print("SCRIPT_MODEL_CASE " + JsonSerializer.Serialize(result));
             return result;
         }
         finally
         {
-            File.WriteAllLines(Output + "/" + theme + "-events.log", trace);
+            File.WriteAllLines(Output + "/" + ArtifactPrefix + theme + "-events.log", trace);
             // Failure cleanup is NOT counted as successful reconstructed teardown.
             if (host != null) foreach (var node in host.Models.Values) if (GodotObject.IsInstanceValid(node)) node.Free();
             template?.Free(); loader?.Free();
@@ -296,7 +378,12 @@ public partial class FlyingRideScriptModelAcceptance : Node
         public override void RemoveModelPart(int model, int part) => throw Unsupported();
         public override int GetDistanceCost(int x, int z) => throw Unsupported();
         public override int ReadTerrainHeightTruncated(int x, int z) => throw Unsupported();
-        public override int ResolveResource(int type, int selector) => throw Unsupported();
+        public override int ResolveResource(int type, int selector)
+        {
+            string boundary = $"MISSING-NATIVE-BINDING:ResolveResource:type={type}:selector={selector}:00409db3->006b0cd0";
+            Events.Add(boundary);
+            throw new NotSupportedException(boundary);
+        }
         public override int AdjustResource(int handle, int resource, int amount) => throw Unsupported();
         public override int MoveResource(int handle, int x, int y, int z) => throw Unsupported();
         public override void AttachModelPart(int model, int attachment, int payload) => throw Unsupported();
