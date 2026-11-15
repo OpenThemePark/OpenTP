@@ -23,7 +23,10 @@ public sealed class RseProgram
 	/// Native mode admits only proven fixed arities, including raw operand words
 	/// whose bit31 is set. Other instructions retain legacy delimiter decoding.
 	/// </summary>
-	public static RseProgram Decode( RseFile file, bool nativeMode )
+	public static RseProgram Decode( RseFile file, bool nativeMode ) => Decode(file, nativeMode, nativeTourMode: false);
+
+    /// <summary>Explicit native TOUR arities; keep legacy optional hosts' delimiter decoding unchanged.</summary>
+    public static RseProgram Decode( RseFile file, bool nativeMode, bool nativeTourMode )
 	{
 		ArgumentNullException.ThrowIfNull( file );
 
@@ -54,7 +57,8 @@ public sealed class RseProgram
             // BRANCH31..35 006a8d5a..006a8ea4 (1).
 			int nativeOperandCount = nativeMode ? (RseOpcode)opcodeValue switch
 			{
-				RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER
+				RseOpcode.TOUR when nativeTourMode => i < words.Length ? NativeTourOperandCount(words[i]) : 1,
+				RseOpcode.SPAWNSOUND or RseOpcode.NAME or RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER
 					or RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
                         or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
                         or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
@@ -74,7 +78,7 @@ public sealed class RseProgram
 			}
 			else
 			{
-				// Unknown/unadmitted instructions (including TOUR) retain the
+				// Unknown/unadmitted instructions retain the
 				// existing delimiter heuristic in both modes.
 				while ( i < words.Length && !RseFile.IsOpcodeWord( words[i] ) )
 				{
@@ -90,6 +94,11 @@ public sealed class RseProgram
 
 		return new RseProgram( file, instructions.ToArray(), instructionIndexByWordOffset );
 	}
+
+    // 006ab7c8 selector jump table: 2/6/7/13 and out-of-range consume
+    // only the raw selector; all other exact 1..18 consume one more word.
+    internal static int NativeTourOperandCount(uint rawSelector) => rawSelector is
+        1 or 3 or 4 or 5 or 8 or 9 or 10 or 11 or 12 or 14 or 15 or 16 or 17 or 18 ? 2 : 1;
 
 	public bool TryGetInstructionIndexForWordOffset( int wordOffset, out int instructionIndex )
 		=> _instructionIndexByWordOffset.TryGetValue( wordOffset, out instructionIndex );

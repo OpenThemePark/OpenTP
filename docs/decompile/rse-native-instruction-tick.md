@@ -9,6 +9,8 @@ source_paths:
   - source/OpenTP.Files/Formats/VM/RseMachine.cs
   - source/OpenTP.Files/Formats/VM/RseMachine.NativeInstruction.cs
   - source/OpenTP.Files/Formats/VM/RseNativeInstructionContext.cs
+  - source/OpenTP.Files/Formats/VM/IRseNativeTourRuntimeHost.cs
+  - source/OpenTP.Files/Formats/VM/RseNativeContextRegistry.cs
   - source/OpenTP.Files/Formats/VM/RseProgram.cs
   - source/OpenTP.Files.Tests/RseNativeInstructionTests.cs
   - tools/rse_native_instruction_x86_oracle.py
@@ -27,7 +29,7 @@ consumes RNG, exactly once per admitted execution (including zero bound or #DE).
 Normal levels/Godot activation are unchanged. This is controlled VM/tick parity,
 not a complete script runtime, shipped first-loop acceptance or whole-game parity.
 
-Exactly these twenty-two opcodes are admitted (with the domains below):
+The original twenty-two handlers remain admitted. NAME37 and SPAWNSOUND64 now execute through this same seam; TOUR53 requires the explicit live-host contract below (25 opcode IDs with distinct admission domains):
 
 | ID | Handler | Effects besides word-PC advancement |
 |---|---|---|
@@ -43,6 +45,7 @@ Exactly these twenty-two opcodes are admitted (with the domains below):
 | 33 BRANCH_NZ | `006a8e61` | branch iff stored result is nonzero |
 | 34 BRANCH_NV | `006a8dd9` | branch iff stored result is negative |
 | 35 BRANCH_PV | `006a8e1d` | branch iff stored result is strictly positive |
+| 37 NAME | `006a93f2..006a942c` | exact tag10 low24 **raw pool byte offset** → `+74`; other tags preserve it; no string dereference |
 | 38 TEST | `006a9313..006a9357` | tagged variable copied to `+48`; other tags preserve result |
 | 39 CMP | `006a9358..006a93d9` | scalar rhs first, tagged variable lhs minus rhs wraps into `+48` |
 | 44 WAIT | `006a8ac2..006a8b7d` | scaled deadline `+a0`, unconditional first yield |
@@ -51,11 +54,13 @@ Exactly these twenty-two opcodes are admitted (with the domains below):
 | 49 DIV | `006a91a7..006a926e` | three operands; signed quotient, result `+48`, optional destination |
 | 50 MOD | `006a926f..006a9312` | three operands; signed remainder, result `+48`, optional destination |
 | 52 END | `006a73a0` dispatcher | signed PC `+3c=-10000` |
+| 53 TOUR | `006a9464`, selector table `006ab7c8` | raw selector/lazy operands forwarded only to an explicitly live native host; no legacy snapshot fallback |
+| 64 SPAWNSOUND | `006aa141..006aa1ea` | raw pool offset + retained directory → approved registry loader; returned serial → caller `+14` |
 | 95 SETTIMER | `006ab2c8` | one duration, shared clock, replace single deadline `+c4`; preserve result |
 | 96 GETTIMER | `006ab2f7` | shared clock, reload `+c4`, wrapping signed clamp → result/destination |
 
-Every other opcode in 0..105, including NOP, other arithmetic and TOUR, throws
-`NotSupportedException` before instruction effects. TOUR remains a separate opt-in.
+Every other opcode in 0..105, including NOP and other arithmetic, throws
+`NotSupportedException` before instruction effects. TOUR requires a separate explicit native-host admission.
 Clock/RNG handlers now reuse the existing `RseNativeClockRandomCore`, not parallel
 primitive implementations. No RNG is owned/seeded by the seam. RAND requires an
 explicit `context.NextRandom` delegate to the actual shared map stream; absence
@@ -171,7 +176,9 @@ Code/count/boundary validation remains mandatory. No arithmetic clock or RNG cal
 At normal return the native result refreshes `_conditionResult`, zero/sign flags,
 and native-service Result. Replay explicitly checks all these cells for positive,
 negative, zero, wrap, skipped-destination and fault cases. Native branch consumers are
-qualified below; animation, TOUR, sound/effect and repair producers still reject.
+qualified below. At that earlier arithmetic milestone, animation, TOUR, sound/effect
+and repair producers still rejected. The later bounded NAME/SPAWNSOUND/TOUR admission
+is documented below; animation, effect and repair producers remain unsupported.
 The callback fixture is WAIT expiry → ADD → SUB → DIV → MOD → ENDSLICE through the real
 raw tick, with a clock callback replacing variable storage; arithmetic itself makes
 no engine callbacks. Aliased-pointer/count probes are controlled memory fixtures,
@@ -362,15 +369,95 @@ reached864 cases; recovery replaced only that stale payload from freshly execute
 SHA-bound original instructions, not from the managed port. Independent review of
 these final hashes remains a separate gate; no Godot harness change is included.
 
+# Native script-host integration
+
+`RseProgram.Decode(file, nativeMode:true, nativeTourMode:true)` opts into exact
+selector-dependent TOUR arities, including high-bit operands. Keep the two-argument
+API unchanged for existing optional legacy TOUR hosts: legacy `Advance` previously
+accepted selector-only TOUR8 in synthetic programs, and consuming its following
+opcode as an operand would break that contract. NAME/SPAWNSOUND are fixed at one
+operand in native mode. TOUR consumes the raw selector plus one operand for exact
+selectors 1,3,4,5,8,9,10,11,12,14,15,16,17,18; selector2 consumes only itself.
+Native 6/7/13 and out-of-range selectors consume only themselves, but execution of
+these unsupported commands is rejected before effects. A tagged selector is never
+resolved to a command. Truncated native-host instructions reject at decode.
+
+NAME is **not** a no-op: tag10 writes its low24 byte offset to native `+74`, even
+when outside the pool (the handler does not dereference it). Other tags do nothing
+except the fetched PC advance. Result `+48`, raw pool pointer `+34` and size `+90`
+are preserved. Actual shipped NAME0 writes0 over the loader's initial `ffffffff`.
+
+For SPAWNSOUND use `registry.CreateInstructionContext(address, clock, pc53, rng)`.
+This factory binds the VM to that registry's exact authoritative memory accessors;
+there is no independently assignable registry/image pair. Valid tag10 requires this
+binding before effects. The registry validates bounded ASCII/NUL/path storage,
+then the VM publishes successor PC before calling the existing loader with null
+association/mode0. Original directory+pool[byte offset] is used, not `Strings` item
+indices. Nested loader callbacks observe the advanced caller PC, registry insertion
+and serial consumption; return (including real file-open failure0) publishes main
+`+14` after the callback, without a stale context copy-back. Other operand tags are
+native no-ops and require no registry. No sound backend success is fabricated.
+
+Memory delegates, allocation and file-open callbacks are caller-trusted boundaries,
+not a sandbox. ASCII/NUL/length checks do not enforce path containment. A future
+filesystem-backed opener must enforce its asset-root policy before accepting paths;
+this seam itself installs no automatic host-file opener. Callers must provide valid
+mapped storage and passive memory accessors as required by the registry admission.
+
+The existing `tourHost` constructor argument is reused, but native dispatch requires
+`IRseNativeTourRuntimeHost`. Its side-effect-free `AdmitNativeTour` must reject
+unprovided services before PC/binding effects. `ExecuteNativeTour` receives the live
+`RseNativeInstructionContext` and existing `RseTourOperands`: raw selector/words,
+lazy exact-tag40 variable access, signed-low16 other scalar reads, live Result+48.
+Public context field/address access permits immediate constructor owner+9c stores.
+The host must retain native evaluation/callback order and never copy a separate
+context snapshot back over callback effects. Operand Result publication updates VM
+flags immediately; final state is reloaded from the image. Legacy-only hosts throw
+before effects rather than silently using their independent cc-byte image.
+
+**No legal production live Simulation adapter is supplied.** The current
+`FlyingRideRseTourAdapter` wraps `FlyingRideTourScriptContext(byte[])`, whose image
+cannot view an offset into the tick's shared array. Its copied context/result
+round-trip cannot safely handle native callbacks. Files has no Simulation/Godot
+reference and this task does not edit those existing adapter/context files.
+Native-host tests are labelled controlled contract/engine-boundary responses, not
+constructor allocation, movement, or normal-level activation proof.
+
+The original oracle now has893 scenarios/960 entry calls, with every retained864
+complete scenario object unchanged, plus **three separate shipped connected
+scenarios** (six actual tick entries,31 dispatched instructions). The connected
+oracle reuses the approved SHA-bound registry corpus extractor and executes the
+actual original loader/tick/dispatcher, not its bounded companion helper. Managed
+comparison executes actual raw tick→actual VM on the same original main/EventMap
+bytes. It compares every allocated byte, globals, ordered dispatch/file opens and
+allocator-time head/count/counter. Main budget2/TURBO1 and the later main skip flag /
+companion TURBO1 are explicit opportunity admissions, not discovered live scheduling.
+Water/Arabian companion COPYs produce Resolve(main,0)=157 and selector10=31;
+science's first ENDSLICE preserves real zero tables. Child serial1193047 follows
+main1193046. This is registration/data binding, not audio allocation.
+
+TOUR's additional original-instruction probes cover scalar decoding and PC at
+injected command2/5 services and command1's part-resolver failure, with callback
+pointer/result/owner/timer mutations. They do not claim successful constructor
+allocation. The controlled contract test publishes owner17 explicitly and verifies
+it is immediately visible, with no stale result/timer/asset/variable overwrite.
+
+Fresh serial suites:1245 Files and623 Simulation tests pass;296 immutable extracted
+legacy/native-host decode records match the retained baseline. Normal/-O oracle
+outputs and embedded JSON agree. Report/logs/hashes and the seven-failure regression
+that motivated preserving the legacy TOUR decode contract:
+`/home/bazzite/Documents/repos/OpenTPI-rea-native-script-host-next/REPORT.md`.
+
 # Remaining first-loop boundary
 
 No shipped script is claimed to complete a loop. From the retained immutable science,
 water and Arabian instruction listings, these opcodes still need admission to this
-single-instruction seam: WAITANIM17, LOOPANIM18, NAME37, TOUR53,
-SPAWNSOUND64 and REPAIREFFECT93; Arabian also requires ADDOBJ8 and KILLOBJ10.
-NAME at word0 is already unsupported, and SPAWNSOUND at word2 is the first substantive
-startup producer. Existing implementations or separate opt-ins for some of these
-are not native single-step admission. Engine resources, animation, external variable
+single-instruction seam: WAITANIM17, LOOPANIM18 and REPAIREFFECT93; Arabian also
+requires ADDOBJ8 and KILLOBJ10. The original NAME at word0 and SPAWNSOUND at word2
+now execute together through the actual tick/VM/registry. The first unexecuted word
+is **4**: science LOOPANIM18; water/Arabian WAITANIM17. No animation producer was
+replaced by a success fixture to reach TOUR. TOUR has a native boundary contract,
+but no production live Simulation adapter is supplied in this batch. Engine resources, animation, external variable
 writers, effect ownership/cleanup and ordinary-level activation remain unresolved here.
 Arithmetic result publication and bounded conditional control flow remove concrete first-loop blockers; they do not
 make the full VM or normal-launch gameplay compatible.

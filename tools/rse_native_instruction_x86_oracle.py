@@ -5,6 +5,8 @@ uv run --with unicorn==2.1.4 --with pefile==2024.8.26 python tools/rse_native_in
 No handwritten handler supplies expected results. Engine clock/cleanup are labelled fixtures.
 """
 import argparse
+import subprocess
+import sys
 import base64
 import gzip
 import re
@@ -55,7 +57,19 @@ def run(pe, case):
         if address == STOP:
             uc.emu_stop()
             return
-        check(0x6a6cf0 <= address <= 0x6a70ff or 0x6a73a0 <= address < 0x6ab5ee or 0x86fab0 <= address < 0x86fb20 or 0x6ad380 <= address < 0x6ad3c0 or 0x6adb90 <= address < 0x6adbd0 or 0x6493e0 <= address < 0x649415 or address in [0x40519b,0x40bcd0,0x40a92f], 'unadmitted address '+hex(address))
+        check(0x6a6cf0 <= address <= 0x6a70ff or 0x6a73a0 <= address < 0x6ab5ee or 0x86fab0 <= address < 0x86fb20 or 0x6ad380 <= address < 0x6ad3c0 or 0x6adb90 <= address < 0x6adbd0 or 0x6493e0 <= address < 0x649415 or address in [0x40519b,0x40bcd0,0x40a92f,0x40ceb9,0x40a3e4,0x4080a8], 'unadmitted address '+hex(address))
+        if address in [0x40ceb9,0x40a3e4,0x4080a8]:
+            sp=uc.reg_read(UC_X86_REG_ESP)
+            count={0x40ceb9:2,0x40a3e4:1,0x4080a8:3}[address]
+            events.append(['tour',address,get(active_ctx+0x3c)]+[get(sp+4+i*4) for i in range(count)])
+            for offset,value in current.get('tour_mutations',{}).items():
+                put(active_ctx+int(offset),value)
+            for index,value in current.get('tour_variables',{}).items():
+                put(get(active_ctx+0x1c)+int(index)*4,value)
+            uc.reg_write(UC_X86_REG_EAX,0xffffffff if address==0x4080a8 else 17)
+            uc.reg_write(UC_X86_REG_ESP,sp+4)
+            uc.reg_write(UC_X86_REG_EIP,get(sp))
+            return
         if address == 0x6a73a0:
             events.append(['instruction',get(active_ctx+0x3c)])
         if address == 0x40a92f:
@@ -319,7 +333,109 @@ def cases():
             [dict(now=1000,clock_words={'1':0xffffffff})],clock_rng=True,arithmetic=True)
     add('clock rng RAND retains both fetched words',[0x8000001c,0x40000000,5,0x80000034],
         [dict(now=0,rng_words={'1':0xffffffff,'2':0xffff})],clock_rng=True,arithmetic=True)
+    for raw in [0x10000000,0x10000012,0x10ffffff,0xffffffff,0x80000000,0x40000000,0x11000012]:
+        add('native host NAME '+hex(raw),[0x80000025,raw,0x80000034],[dict(now=0,before={'116':777})])
+    for raw in [0xffffffff,0x80000000,0x40000000,0x11000012]:
+        add('native host SPAWNSOUND ignored tag '+hex(raw),[0x80000040,raw,0x80000034],[dict(now=0)])
+    for selector in [1,2,5]:
+        operands=[0] if selector==2 else [0xffffffff,0x80000000,0x40000000,0x41008000]
+        for raw in operands:
+            for mutate in [False,True]:
+                words=[0x80000035,selector]+([] if selector==2 else [raw])+[0x80000034]
+                add(f'native host TOUR {selector} {raw:x} mutate {mutate}',words,
+                    [dict(now=0,before={'156':7,'200':9},
+                        **(dict(tour_mutations={'28':0x4000,'72':888,'156':19,'196':777,'200':99},tour_variables={'0':444}) if mutate else {}))],
+                    native_host=True,arithmetic=True)
     return result
+
+def registry_connections(pe, root, output):
+    """Reuse approved corpus extraction, then execute actual loader/tick/dispatch.
+    No bounded companion interpreter or synthetic opcode response is installed.
+    """
+    extracted = output.parent / ('registry-optimized' if sys.flags.optimize else 'registry-normal')
+    command = [sys.executable] + (['-O'] if sys.flags.optimize else []) + [
+        str(root/'tools/rse_native_context_registry_x86_oracle.py'), '--root', str(root),
+        '--output', str(extracted), '--verify-fixture', str(root/'source/OpenTP.Files.Tests/RseNativeContextRegistryTests.cs')]
+    subprocess.run(command, check=True, capture_output=True, text=True)
+    corpus = json.loads((extracted/('observations-optimized.json' if sys.flags.optimize else 'observations-normal.json')).read_text())
+    check(corpus['pe_sha256']==SHA and len(corpus['results'])==3, 'registry corpus identity')
+    results=[]
+    for source in corpus['results']:
+        u=Uc(UC_ARCH_X86,UC_MODE_32)
+        u.mem_map(0x400000,(pe.OPTIONAL_HEADER.SizeOfImage+4095)&~4095)
+        u.mem_write(0x400000,pe.get_memory_mapped_image())
+        u.mem_map(0x1000,0x100000)
+        u.mem_map(STACK,0x20000)
+        def put(a,v): u.mem_write(a,struct.pack('<I',v&0xffffffff))
+        def get(a): return struct.unpack('<I',u.mem_read(a,4))[0]
+        def string(a):
+            b=bytearray()
+            for i in range(256):
+                c=bytes(u.mem_read(a+i,1))[0]
+                if c==0: return b.decode('ascii')
+                b.append(c)
+            raise RuntimeError('unbounded path')
+        sources={source[prefix+'_path'].lower():base64.b64decode(source[prefix+'_base64']) for prefix in ['main','event']}
+        for prefix in ['main','event']:
+            check(hashlib.sha256(sources[source[prefix+'_path'].lower()]).hexdigest()==source[prefix+'_sha256'],'original RSE hash')
+        heap=0x5000
+        allocations=[]; allocation_states=[]; opens=[]; events=[]; handles={}
+        def ret(value=0):
+            sp=u.reg_read(UC_X86_REG_ESP)
+            u.reg_write(UC_X86_REG_EAX,value)
+            u.reg_write(UC_X86_REG_ESP,sp+4)
+            u.reg_write(UC_X86_REG_EIP,get(sp))
+        def hook(uc,address,size,data):
+            nonlocal heap
+            if address==STOP: uc.emu_stop(); return
+            if address==0x6a73a0:
+                node=get(uc.reg_read(UC_X86_REG_ESP)+4)
+                events.append([node,get(node+0x3c)])
+            if address in [0x4038a0,0x407950,0x403e45,0x4052e0,0x405ef7]:
+                sp=uc.reg_read(UC_X86_REG_ESP)
+                args=[get(sp+4+i*4) for i in range(4)]
+                if address==0x4038a0:
+                    path=string(args[0]); opens.append(path)
+                    check(path.lower() in sources,'unprovided native file')
+                    handle=len(handles)+1; handles[handle]=[sources[path.lower()],0]; ret(handle)
+                elif address==0x407950:
+                    dest,width,count,handle=args
+                    b,p=handles[handle]; length=width*count
+                    check(p+length<=len(b),'file read bounds')
+                    u.mem_write(dest,b[p:p+length]); handles[handle][1]+=length; ret(count)
+                elif address==0x4052e0:
+                    n=args[0]; check(0<n<0x10000 and heap+n<0x100000,'allocation bounds')
+                    p=heap; heap=(heap+n+15)&~15
+                    allocations.append([p,n]); allocation_states.append([get(0xb8c5c8),get(0xb8c5c4),get(0xb8c5c0)])
+                    u.mem_write(p,b'\xa5'*n); ret(p)
+                else: ret()
+                return
+            check(0x6aec50<=address<=0x6af34f or 0x6a6cf0<=address<=0x6a70ff or 0x6a73a0<=address<0x6ab5ee or 0x6ad380<=address<0x6ae100 or address in [0x403b70,0x40c1f3] or 0x4313d0<=address<=0x4313dc,'unadmitted registry connection address '+hex(address))
+        u.hook_add(UC_HOOK_CODE,hook)
+        def call(address,args):
+            sp=STACK+0x10000
+            put(sp,STOP)
+            for i,v in enumerate(args):put(sp+4+i*4,v)
+            u.reg_write(UC_X86_REG_ESP,sp); u.reg_write(UC_X86_REG_FPCW,0x27f)
+            u.emu_start(address,STOP+1,count=100000)
+            check(u.reg_read(UC_X86_REG_EIP)==STOP,'registry connection watchdog exhausted')
+            return u.reg_read(UC_X86_REG_EAX)
+        def snapshot():
+            return dict(globals=[get(a) for a in [0xb8c5b4,0xb8c5b8,0xb8c5bc,0xb8c5c0,0xb8c5c4,0xb8c5c8]],
+                blocks=[[a,n,bytes(u.mem_read(a,n)).hex()] for a,n in allocations],
+                allocation_states=list(allocation_states),opens=list(opens),events=list(events))
+        put(0xb8c5b8,1);put(0xb8c5c0,0x123456)
+        u.mem_write(0x3000,source['main_path'].encode()+b'\0')
+        check(call(0x6aec50,[0x3000,0,1])==0x123456,'main serial')
+        main=get(0xb8c5c8);put(main+0x94,2);put(main+0xb8,1)
+        events.clear();call(0x6a6cf0,[]); first=snapshot()
+        check(get(main+0x3c)==4 and get(main+0x14)==0x123457,'actual tick NAME SPAWNSOUND prefix')
+        child=get(0xb8c5c8);put(main+0xec,1);put(child+0xb8,1)
+        events.clear();call(0x6a6cf0,[]); companion=snapshot()
+        check(get(child+0x3c)==(1 if source['theme']=='science' else 34),'companion first yield')
+        results.append(dict(theme=source['theme'],main_sha256=source['main_sha256'],event_sha256=source['event_sha256'],first=first,companion=companion,
+            first_blocker=dict(word_pc=4,raw_opcode=get(get(main+0x18)+16))))
+    return results
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -333,15 +449,16 @@ def main():
     check(hashlib.sha256(raw).hexdigest()==SHA,'PE pin')
     pe=pefile.PE(data=raw)
     inputs=cases()
-    check(len(inputs)==864 and len({case['name'] for case in inputs})==864,'scenario corpus count/identity')
+    check(len(inputs)==893 and len({case['name'] for case in inputs})==893,'scenario corpus count/identity')
     rows=[run(pe,case) for case in inputs]
-    check(sum(len(case['rows']) for case in rows)==931,'oracle entry count')
+    check(sum(len(case['rows']) for case in rows)==960,'oracle entry count')
     check(sum(row.get('fault') is not None for case in rows for row in case['rows'])==57,'IDIV fault coverage')
     report={'sha256':SHA,'scope':'original dispatcher/tick/ftol PC53 and shared map RNG; injected clock, mutations, registry selection and cleanup; no Windows runtime or Godot','cases':rows,'executions':sum(len(case['rows']) for case in rows)}
+    report['registry_connections']=registry_connections(pe,root,args.output)
     if args.verify_prior:
         prior=json.loads(args.verify_prior.read_text())
-        check(prior['sha256']==SHA and len(prior['cases'])==613,'retained corpus identity')
-        check(prior['cases']==rows[:613],'retained 613 scenarios changed')
+        check(prior['sha256']==SHA and len(prior['cases']) in [613,864],'retained corpus identity')
+        check(prior['cases']==rows[:len(prior['cases'])],'retained scenarios changed')
     if args.verify_fixture:
         source=(root/'source/OpenTP.Files.Tests/RseNativeInstructionTests.cs').read_text()
         match=re.search(r'private const string OriginalInstructionGoldens = "([^"]+)";',source)

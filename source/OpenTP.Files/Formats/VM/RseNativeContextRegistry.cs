@@ -27,6 +27,29 @@ public sealed class RseNativeContextRegistry
         this.open = open ?? throw new ArgumentNullException(nameof(open));
     }
 
+    /// <summary>Bind VM dispatch to this exact registry memory, not another image.</summary>
+    public RseNativeInstructionContext CreateInstructionContext(uint address, Func<uint> absoluteClock,
+        bool admitStartupPc53 = false, Func<int>? nextRandom = null) =>
+        new(address, R, W, absoluteClock, admitStartupPc53) { Registry = this, NextRandom = nextRandom };
+
+    internal string PrepareSpawnSound(uint ctx, uint operand)
+    {
+        uint offset = operand & 0xffffff, size = R(ctx + 0x90);
+        if (offset >= size) throw new NotSupportedException("String-pool offset outside admitted allocation.");
+        string directory = CString(R(ctx + 0x38), 256);
+        string filename = CString(R(ctx + 0x34) + offset, size - offset);
+        if (directory.Length + filename.Length > 255)
+            throw new NotSupportedException("SPAWNSOUND path exceeds native stack buffer admission.");
+        return directory + filename;
+    }
+
+    internal uint SpawnSoundPrepared(uint ctx, string path)
+    {
+        uint serial = Load(path, 0, 0);
+        W(ctx + 0x14, serial);
+        return serial;
+    }
+
     private uint R(uint a) => (uint)(read(a) | read(a + 1) << 8 | read(a + 2) << 16 | read(a + 3) << 24);
     private void W(uint a, uint value)
     {

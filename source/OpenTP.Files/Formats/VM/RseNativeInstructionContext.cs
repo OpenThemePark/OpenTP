@@ -25,13 +25,15 @@ public sealed class RseNativeInstructionContext
     /// </summary>
     public Func<int>? NextRandom { get; init; }
 
+    internal RseNativeContextRegistry? Registry { get; init; }
+
     public uint Address { get; }
     public bool AdmitStartupPc53 { get; }
-    internal Func<uint, uint> Read32 { get; }
-    internal Action<uint, uint> Write32 { get; }
+    public Func<uint, uint> Read32 { get; }
+    public Action<uint, uint> Write32 { get; }
     internal Func<uint> AbsoluteClock { get; }
-    internal uint Read(uint offset) => Read32(checked(Address + offset));
-    internal void Write(uint offset, uint value) => Write32(checked(Address + offset), value);
+    public uint Read(uint offset) => Read32(checked(Address + offset));
+    public void Write(uint offset, uint value) => Write32(checked(Address + offset), value);
     internal int ReadVariable(int index)
     {
         ValidateVariable(index);

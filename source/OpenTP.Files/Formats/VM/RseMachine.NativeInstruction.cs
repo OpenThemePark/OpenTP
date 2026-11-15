@@ -5,7 +5,7 @@ public sealed partial class RseMachine
     private RseNativeInstructionContext? _nativeInstructionBinding;
     /// <summary>
     /// One original-dispatch instruction, never a slice or Advance(delta, 1).
-    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 28, 31..35, 38, 39, 44, 45, 47, 49, 50, 52, 95, 96. See rse-native-instruction-tick.md.
+    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 28, 31..35, 37..39, 44, 45, 47, 49, 50, 52, 53, 64, 95, 96. See rse-native-instruction-tick.md.
     /// Caller owns scheduler budget decrement, cleanup, shared clock and all services.
     /// </summary>
     public void ExecuteNativeInstruction(RseNativeInstructionContext context)
@@ -17,7 +17,8 @@ public sealed partial class RseMachine
         var instruction = Program.Instructions[index];
         int arity = instruction.Opcode switch
         {
-            RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER or RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
+            RseOpcode.TOUR => pc + 1 < Program.Source.Words.Length ? RseProgram.NativeTourOperandCount(Program.Source.Words[pc + 1]) : 1,
+            RseOpcode.SPAWNSOUND or RseOpcode.NAME or RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER or RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
                 or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
                 or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
             RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
@@ -121,12 +122,50 @@ public sealed partial class RseMachine
         if (instruction.Opcode is RseOpcode.GETTIME or RseOpcode.GETTIMER or RseOpcode.SETTIMER or RseOpcode.RAND)
             if (Tagged(Program.Source.Words[pc + 1])) ValidateVariable(Program.Source.Words[pc + 1]);
 
+        IRseNativeTourRuntimeHost? nativeTourHost = null;
+        if (instruction.Opcode == RseOpcode.TOUR)
+        {
+            uint selector = Program.Source.Words[pc + 1];
+            if (selector is not (1 or 2 or 3 or 4 or 5 or 8 or 9 or 10 or 11 or 12 or 14 or 15 or 16 or 17 or 18))
+                throw new NotSupportedException($"Unadmitted raw TOUR selector {selector:x8}");
+            nativeTourHost = _tourHost as IRseNativeTourRuntimeHost
+                ?? throw new NotSupportedException("Native TOUR requires an explicitly live-context host; legacy snapshots are not admissible");
+            nativeTourHost.AdmitNativeTour(context, selector);
+        }
+
+        string? spawnPath = null;
+        if (instruction.Opcode == RseOpcode.SPAWNSOUND &&
+            (Program.Source.Words[pc + 1] & 0xff000000u) == 0x10000000u)
+        {
+            if (context.Registry is null)
+                throw new NotSupportedException("SPAWNSOUND requires a live shared registry binding");
+            spawnPath = context.Registry.PrepareSpawnSound(context.Address, Program.Source.Words[pc + 1]);
+        }
+
         _nativeInstructionBinding = context;
         SetFlags(unchecked((int)context.Read(0x48)));
         if (_nativeContext is not null) _nativeContext.Deadline = unchecked((int)context.Read(0xc4));
         context.Write(0x3c, unchecked((uint)(pc + 1 + arity)));
         switch (instruction.Opcode)
         {
+            case RseOpcode.TOUR:
+                ReadOnlyMemory<uint> rawTourWords = Program.Source.Words.AsSpan(pc + 1, arity).ToArray();
+                nativeTourHost!.ExecuteNativeTour(context, new RseTourOperands(rawTourWords,
+                    operand => Scalar(rawTourWords.Span[operand]),
+                    (operand, value) => {
+                        uint raw = rawTourWords.Span[operand];
+                        if (Tagged(raw)) context.WriteVariable((int)(raw & 0xffffffu), value);
+                    },
+                    () => unchecked((int)context.Read(0x48)),
+                    value => { context.Write(0x48, unchecked((uint)value)); SetFlags(value); }));
+                break;
+            case RseOpcode.SPAWNSOUND:
+                if (spawnPath is not null) context.Registry!.SpawnSoundPrepared(context.Address, spawnPath);
+                break;
+            case RseOpcode.NAME:
+                uint name = Program.Source.Words[pc + 1];
+                if ((name & 0xff000000u) == 0x10000000u) context.Write(0x74, name & 0xffffffu);
+                break;
             case RseOpcode.GETTIME:
             case RseOpcode.SETTIMER:
             case RseOpcode.GETTIMER:
