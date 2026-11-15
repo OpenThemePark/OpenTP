@@ -1,6 +1,6 @@
 namespace OpenTP;
 
-public sealed class RseMachine
+public sealed partial class RseMachine
 {
 	private readonly IRseRuntimeHost? _host;
 	private readonly IRseTourRuntimeHost? _tourHost;
@@ -49,6 +49,8 @@ public sealed class RseMachine
 
 	public void Advance( double deltaSeconds, int maxSteps = 64 )
 	{
+        if ( _nativeInstructionBinding is not null )
+            throw new InvalidOperationException( "A native instruction context is bound; Advance is a separate legacy execution mode." );
 		if ( !IsRunning || Program.Instructions.Count == 0 )
 			return;
 
@@ -93,7 +95,8 @@ public sealed class RseMachine
 	}
 
 	public int GetVar( int index )
-		=> index >= 0 && index < _variables.Length ? _variables[index] : 0;
+		=> _nativeInstructionBinding is not null ? _nativeInstructionBinding.ReadVariable( index )
+            : index >= 0 && index < _variables.Length ? _variables[index] : 0;
 
 	public int GetVar( string name, int defaultValue = 0 )
 		=> TryGetVarIndex( name, out int index ) ? GetVar( index ) : defaultValue;
@@ -103,6 +106,11 @@ public sealed class RseMachine
 
 	public void SetVar( int index, int value )
 	{
+		if ( _nativeInstructionBinding is not null )
+		{
+			_nativeInstructionBinding.WriteVariable( index, value );
+			return;
+		}
 		if ( index >= 0 && index < _variables.Length )
 			_variables[index] = value;
 	}
