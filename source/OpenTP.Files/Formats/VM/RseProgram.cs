@@ -48,13 +48,15 @@ public sealed class RseProgram
 
 			// Original handlers: GETTIME 006a75d5, RAND 006a8c47,
 			// SETTIMER 006ab2c8, GETTIMER 006ab2f7; WAIT 006a8ac2,
-            // WAITABS 006a8b7e; control 006a7426..006a7441 and END.
+            // WAITABS 006a8b7e; control 006a7426..006a7441 and END;
+            // ADD 006a907f (2), SUB 006a751c / DIV 006a91a7 / MOD 006a926f (3).
 			int nativeOperandCount = nativeMode ? (RseOpcode)opcodeValue switch
 			{
 				RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER
 					or RseOpcode.WAIT or RseOpcode.WAITABS => 1,
 				RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
-				RseOpcode.RAND => 2,
+				RseOpcode.RAND or RseOpcode.ADD => 2,
+                RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
 				_ => -1,
 			} : -1;
 			if ( nativeOperandCount >= 0 )

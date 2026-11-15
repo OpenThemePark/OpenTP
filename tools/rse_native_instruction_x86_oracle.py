@@ -11,7 +11,7 @@ import pathlib
 import struct
 from importlib.metadata import version
 import pefile
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
+from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_ERR_EXCEPTION
 from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_ESP, UC_X86_REG_EIP, UC_X86_REG_FPCW
 
 SHA = '6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7'
@@ -73,16 +73,28 @@ def run(pe, case):
             put(CTX+int(offset),value)
         for index,value in spec.get('variables',{}).items():
             put(VARS+int(index)*4,value)
+        for address,value in spec.get('memory',{}).items():
+            put(int(address),value)
         events.clear()
         sp=STACK+0x10000
         put(sp,STOP)
         put(sp+4,CTX)
         u.reg_write(UC_X86_REG_ESP,sp)
         u.reg_write(UC_X86_REG_FPCW,0x27f)
-        u.emu_start(0x6a6cf0 if case.get('tick') else 0x6a73a0,STOP+1,count=10000)
+        fault = None
+        try:
+            u.emu_start(0x6a6cf0 if case.get('tick') else 0x6a73a0,STOP+1,count=10000)
+        except UcError as error:
+            check(error.errno == UC_ERR_EXCEPTION, 'not an x86 arithmetic exception')
+            fault = u.reg_read(UC_X86_REG_EIP)
+            check(fault == case.get('fault'), 'unexpected native fault '+hex(fault))
+        check(fault == case.get('fault'), 'expected native fault missing')
         # Count is an oracle watchdog, never an implicit scheduler yield.
-        check(u.reg_read(UC_X86_REG_EIP) == STOP,'oracle watchdog exhausted')
+        check(fault is not None or u.reg_read(UC_X86_REG_EIP) == STOP,'oracle watchdog exhausted')
         rows.append({'input':spec,'context':bytes(u.mem_read(CTX,0xf4)).hex(),'variables':bytes(u.mem_read(VARS,16)).hex(),'global':get(0xb8c5b4),'counter':get(0xb8c5bc),'head':get(0xb8c5c8),'events':list(events)})
+        if case.get('arithmetic'):
+            rows[-1]['replacement_variables'] = bytes(u.mem_read(0x4000,16)).hex()
+            rows[-1]['fault'] = fault
     return dict(case,rows=rows)
 
 def cases():
@@ -108,6 +120,49 @@ def cases():
     for critical in [False,True]:
         add('tick ENDSLICE '+str(critical),([0x80000001] if critical else [])+[0x80000006,0x80000034],[{'now':0},{'now':0}],tick=True,budget=2)
     add('tick stagger',[0x8000002c,0,0x80000034],[{'now':1000} for _ in range(8)],tick=True,turbo=0,serial=7,budget=2)
+    # Each output is obtained from the original dispatcher/handler, never a model.
+    for op in [47,5,49,50]:
+        def arithmetic(name,destination,left,right=None,**spec):
+            words=[0x80000000|op,destination,left]+([] if op==47 else [right])+[0x80000034]
+            options: dict[str, object] = {'arithmetic':True}
+            if op in [49,50] and spec.get('variables',{}).get('1') == -2147483648 and right is not None and (right & 0xffff) == 0xffff:
+                options['fault']=0x6a923d if op==49 else 0x6a9309
+            add('arithmetic '+str(op)+' '+name,words,[dict(now=0,**spec)],**options)
+        for value in [0,1,-1,300,32767,-32768,2147483647,-2147483648]:
+            for raw in [0,1,0xffff,0x8000,0x10000,0xffffffff,0x80000000,0x4100ffff,0x20008000]:
+                arithmetic('value '+str(value)+' raw '+hex(raw),0x40000000,raw if op==47 else 0x40000001,raw,
+                           variables={'0':value,'1':value})
+        if op in [49,50]:
+            for left in [-301,301,-2147483648,2147483647]:
+                for right in [-9,9,0,-2147483648,2147483647]:
+                    arithmetic('signed variables '+str(left)+' '+str(right),0x40000001,0x40000000,0x40000001,
+                               variables={'0':left,'1':right})
+            arithmetic('untagged divzero',0xffffffff,300,0)
+            arithmetic('lhs reads intermediate PC',0,0x40000000,1,before={'28':0x103c})
+        arithmetic('variables aliases',0x40000000,0x40000000,0x40000000,variables={'0':-9})
+        arithmetic('variable rhs',0x40000002,0x40000000,0x40000001,variables={'0':-301,'1':9,'2':17})
+        for destination in [0,0xffffffff,0x80000000,0x41000000,0x20000000]:
+            arithmetic('untagged destination '+hex(destination),destination,0x40ffffff if op==47 else 300,9)
+        if op==47:
+            arithmetic('count alias reload zero',0x40000000,0xfffc,before={'28':0x108c})
+            arithmetic('pointer alias reload',0x40000000,0x2fe4,
+                       before={'28':0x101c},memory={'16384':777})
+        else:
+            arithmetic('result alias',0x40000000,17,5,before={'28':0x1048})
+        if op in [49,50]:
+            for destination in [0,0x40000000]:
+                add('arithmetic '+str(op)+' IDIV overflow '+str(destination),
+                    [0x80000000|op,destination,0x40000001,0xffff,0x80000034],
+                    [{'now':0,'variables':{'1':-2147483648}}],arithmetic=True,
+                    fault=0x6a923d if op==49 else 0x6a9309)
+    # Callback mutates operands before same-tick arithmetic; no arithmetic engine call.
+    add('arithmetic callback WAIT expiry ADD SUB DIV MOD ENDSLICE',
+        [0x8000002c,300,0x8000002f,0x40000000,0xffff,
+         0x80000005,0x40000001,0x40000000,1,
+         0x80000031,0x40000002,0x40000001,9,
+         0x80000032,0,0x40000001,9,0x80000006],
+        [{'now':1300,'clock_mutations':{'28':0x4000},'clock_variables':{'0':-300}}],
+        deadline=1300,tick=True,budget=9,arithmetic=True)
     return result
 
 def main():
@@ -119,7 +174,11 @@ def main():
     raw=(root/'OGData/Game.exe').read_bytes()
     check(hashlib.sha256(raw).hexdigest()==SHA,'PE pin')
     pe=pefile.PE(data=raw)
-    rows=[run(pe,case) for case in cases()]
+    inputs=cases()
+    check(len(inputs)==417 and len({case['name'] for case in inputs})==417,'scenario corpus count/identity')
+    rows=[run(pe,case) for case in inputs]
+    check(sum(len(case['rows']) for case in rows)==465,'oracle entry count')
+    check(sum(row.get('fault') is not None for case in rows for row in case['rows'])==10,'IDIV fault coverage')
     report={'sha256':SHA,'scope':'original dispatcher/tick/ftol PC53; injected clock and cleanup; no Windows runtime or Godot','cases':rows,'executions':sum(len(case['rows']) for case in rows)}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n')

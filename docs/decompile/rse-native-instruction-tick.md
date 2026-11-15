@@ -1,6 +1,6 @@
 ---
 title: Native RSE single-instruction tick seam
-summary: Opt-in actual-VM WAIT/END bridge to the raw linked-list tick, with original-instruction context and ordered-call goldens.
+summary: Opt-in actual-VM WAIT, control and arithmetic bridge with original-instruction context, fault and ordered-call goldens.
 kind: reference
 status: active
 audience: both
@@ -26,24 +26,29 @@ slice reset, budget decrement, hidden step ceiling, nested scheduler or RNG draw
 Normal levels/Godot activation are unchanged. This is controlled VM/tick parity,
 not a complete script runtime, shipped first-loop acceptance or whole-game parity.
 
-Exactly these six opcodes are admitted:
+Exactly these ten opcodes are admitted:
 
 | ID | Handler | Effects besides word-PC advancement |
 |---|---|---|
 | 1 LOCK | `006a7426` | global `00b8c5b4=1` |
 | 2 UNLOCK | `006a743b` | global=0, remaining `+98=0` |
+| 5 SUB | `006a751c..006a75d4` | three operands; wrapping subtraction, result `+48`, optional destination |
 | 6 ENDSLICE | `006a7441` | remaining=0; preserve global |
 | 44 WAIT | `006a8ac2..006a8b7d` | scaled deadline `+a0`, unconditional first yield |
 | 45 WAITABS | `006a8b7e..006a8bff` | **relative**, unscaled deadline; otherwise WAIT polling |
+| 47 ADD | `006a907f..006a9107` | two operands; in-place wrapping add, destination reload to `+48` |
+| 49 DIV | `006a91a7..006a926e` | three operands; signed quotient, result `+48`, optional destination |
+| 50 MOD | `006a926f..006a9312` | three operands; signed remainder, result `+48`, optional destination |
 | 52 END | `006a73a0` dispatcher | signed PC `+3c=-10000` |
 
-Every other opcode in 0..105, including NOP, branches, arithmetic, TOUR, RAND,
+Every other opcode in 0..105, including NOP, branches, other arithmetic, TOUR, RAND,
 GETTIME, SETTIMER and GETTIMER, throws `NotSupportedException` before instruction
 effects. Existing TOUR/clock/RNG implementations remain available through their
 prior opt-ins, but are **not** silently generalized into this new seam. No RNG is
 owned/seeded by the seam; its accepted instructions consume none. A future RAND
 admission must use the actual shared map RNG and live result/destination contract.
-Arithmetic publication is a separate, still-required future port for shipped loops.
+These arithmetic producers now publish flags; their branch consumers remain unsupported.
+This does not establish shipped first-loop execution.
 Malformed opcode high bytes, invalid PCs, divergent image words/word counts,
 unmapped successors and unqualified numerical domains also fail explicitly.
 
@@ -120,6 +125,46 @@ rewinds/yields; equality/greater clears `+a0` and leaves remaining unchanged. Ne
 WAIT changes result `+48`, timer `+c4`, or critical global. Native fixed arity applies
 only in opt-in decode, so 0xffffffff/0x80000000 are retained as raw operands there.
 
+# Exact native arithmetic admission
+
+Only opt-in single-step execution changes. Legacy `ApplyArithmetic`, literal decoding,
+divisor-zero behavior and lack of result publication are preserved and tested separately.
+Native decode fixes ADD47 at **two** operands (destination, addend), and SUB5 / DIV49 /
+MOD50 at **three** (destination, lhs, rhs), including full-width high-bit words.
+Every shorter native instruction is rejected; legacy delimiter decoding is unchanged.
+
+An **exact** high byte40 means low24 variable index. All other scalar words use
+signed low16: `0000ffff`, `ffffffff`, and `4100ffff` are -1, not variable selectors;
+`80000000` is immediate0. Consumed variables and tagged destinations must be within
+the live count and have a nonzero/addressable pointer before any instruction effect.
+Code/count/boundary validation remains mandatory. No arithmetic clock or RNG call exists.
+
+- ADD requires a tagged destination. Otherwise it skips scalar decoding entirely
+  (even an invalid tag40 source) and preserves `+48`. For a tagged destination it
+  reads the addend, adds to the current destination with wrapping int32, writes it,
+  then **reloads the variable pointer and destination** to publish `+48` (`006a90f4`).
+  The reload does not revalidate a count cell the write itself may have aliased.
+- SUB wraps lhs-rhs. DIV truncates signed quotient toward zero; MOD keeps the dividend's
+  remainder sign. SUB/DIV/MOD always publish `+48`, even for an untagged destination;
+  only exact tag40 requests a variable write. DIV/MOD divisor0 publishes/writes0.
+- SUB fetches all operands before scalar reads. DIV/MOD read lhs with word-PC at
+  the rhs word, then fetch rhs; the intermediate-PC alias probe retains this order.
+- Original signed IDIV overflow (`INT_MIN/-1`) faults at `006a923d` (DIV) or
+  `006a9309` (MOD), **not** a fabricated arithmetic result. Managed execution throws
+  `OverflowException` naming that address after operand fetch, with advanced PC and
+  unchanged result/destination. This is a qualified CPU fault, not unsupported input
+  or rollback. VM PC/flags/service state are synchronized before propagating it.
+
+At normal return the native result refreshes `_conditionResult`, zero/sign flags,
+and native-service Result. Replay explicitly checks all these cells for positive,
+negative, zero, wrap, skipped-destination and fault cases. **No native branch consumer
+coverage is claimed**: BRANCH/BRANCH_Z/BRANCH_NV and other branches still reject before
+side effects, as do COPY, TEST, animation, TOUR, sound/effect and repair producers.
+The callback fixture is WAIT expiry → ADD → SUB → DIV → MOD → ENDSLICE through the real
+raw tick, with a clock callback replacing variable storage; arithmetic itself makes
+no engine callbacks. Aliased-pointer/count probes are controlled memory fixtures,
+not discovered shipped variable allocation layouts.
+
 # Evidence and executable verification
 
 PE SHA256:
@@ -140,8 +185,11 @@ dotnet test source/OpenTP.Files.Tests/OpenTP.Files.Tests.csproj
 The generator executes original dispatcher/tick/ftol bodies. It pins PE and package
 versions with explicit exceptions (also under `-O`); it has no handwritten expected
 handler. Embedded gzip JSON is generated from this output and compared to a fresh
-normal/-O reexecution. There are 47 scenarios / 95 oracle entry calls (including
-stagger-skipped tick opportunities), not 95 claimed dispatched instructions. Managed
+normal/-O reexecution. The original **47 scenarios / 95 entry calls remain identical**.
+The extended corpus has **417 scenarios / 465 entry calls / 466 dispatched instructions**,
+including 370 arithmetic scenarios and ten original IDIV-overflow observations.
+Entry calls include stagger-skipped tick opportunities and connected multi-instruction
+steps; they are not a gameplay metric. Managed
 replay compares all f4 context bytes, variable bytes, global, list head/counter and
 ordered instruction/clock/cleanup calls. Coverage includes control/global combinations,
 LOCK→WAIT→UNLOCK, native post-decrement -1, stagger counter eligibility, sentinel,
@@ -156,11 +204,32 @@ three clock calls and one declared cleanup. Native hooks the `0040bcd0` cleanup
 thunk; managed tick exposes its `006af510` target boundary. Clock and cleanup are
 explicit fixtures, not original Windows services or production object destruction.
 
-Retained `wait_probe.py` was also rerun in both Python modes: 17 families / 25
-original dispatcher executions; connected `native_tick_wait_acceptance.py` reran.
+The prior six-opcode implementation also reran retained `wait_probe.py` in both
+Python modes (17 families / 25 executions) and `native_tick_wait_acceptance.py`;
+those historical logs remain with that report. This arithmetic extension reexecutes
+the unchanged 47-scenario oracle families instead of claiming new Windows runs.
 The separate external baseline runner compares HEAD's decoder against current
 legacy and native decode on **296 immutable extracted RSEs**, including full opcode,
 word offset and operand signatures. Full Files tests include those corpus checks;
 no resource/project/Godot changes are necessary for this seam. Detailed logs, output
 JSON, hashes and the HEAD decoder baseline runner are retained alongside the
-implementation report under `OpenTPI-rea-live-script-bridge-next/native-seam-implementation/`.
+prior implementation report under `OpenTPI-rea-live-script-bridge-next/native-seam-implementation/`.
+The arithmetic extension's report, RED/GREEN logs, original disassembly, full-parent
+projections, freshly executed normal/-O output, fixture verifier, corpus comparison
+and SHA256 manifests are under `/home/bazzite/Documents/repos/OpenTPI-rea-native-arithmetic-next/`.
+Its full Files suite passes 717 tests (334-test baseline passed before edits), with
+separate legacy arithmetic and unchanged 296-file decode comparisons.
+
+# Remaining first-loop boundary
+
+No shipped script is claimed to complete a loop. From the retained immutable science,
+water and Arabian instruction listings, these opcodes still need admission to this
+single-instruction seam: COPY3, GETTIME7, WAITANIM17, LOOPANIM18, BRANCH31,
+BRANCH_Z32, BRANCH_NZ33, BRANCH_NV34, NAME37, TEST38, CMP39, TOUR53,
+SPAWNSOUND64 and REPAIREFFECT93; Arabian also requires ADDOBJ8 and KILLOBJ10.
+NAME at word0 is already unsupported, and SPAWNSOUND at word2 is the first substantive
+startup producer. Existing implementations or separate opt-ins for some of these
+are not native single-step admission. Engine resources, animation, external variable
+writers, effect ownership/cleanup and ordinary-level activation remain unresolved here.
+Arithmetic result publication removes one concrete first-loop blocker; it does not
+make the full VM or normal-launch gameplay compatible.

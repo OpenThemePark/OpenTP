@@ -5,7 +5,7 @@ public sealed partial class RseMachine
     private RseNativeInstructionContext? _nativeInstructionBinding;
     /// <summary>
     /// One original-dispatch instruction, never a slice or Advance(delta, 1).
-    /// Admitted handlers: 1, 2, 6, 44, 45, 52 only. See rse-native-instruction-tick.md.
+    /// Admitted handlers: 1, 2, 5, 6, 44, 45, 47, 49, 50, 52 only. See rse-native-instruction-tick.md.
     /// Caller owns scheduler budget decrement, cleanup, shared clock and all services.
     /// </summary>
     public void ExecuteNativeInstruction(RseNativeInstructionContext context)
@@ -18,6 +18,8 @@ public sealed partial class RseMachine
         int arity = instruction.Opcode switch
         {
             RseOpcode.WAIT or RseOpcode.WAITABS => 1,
+            RseOpcode.ADD => 2,
+            RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
             RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
             _ => throw new NotSupportedException($"Native single-instruction opcode {instruction.Opcode} is not admitted"),
         };
@@ -35,7 +37,7 @@ public sealed partial class RseMachine
         if (instruction.Opcode != RseOpcode.END && successor != Program.Source.Words.Length &&
             !Program.TryGetInstructionIndexForWordOffset(successor, out _))
             throw new NotSupportedException("Native successor is not an exact decoded instruction boundary");
-        bool waiting = arity == 1;
+        bool waiting = instruction.Opcode is RseOpcode.WAIT or RseOpcode.WAITABS;
         bool first = waiting && context.Read(0xa0) == 0;
         int duration = 0;
         if (first)
@@ -57,12 +59,65 @@ public sealed partial class RseMachine
             }
         }
 
+        bool Tagged(uint raw) => (raw & 0xff000000u) == 0x40000000u;
+        void ValidateVariable(uint raw)
+        {
+            uint index = raw & 0xffffffu;
+            if (index >= context.Read(0x8c) || context.Read(0x1c) == 0 ||
+                (ulong)context.Read(0x1c) + index * 4ul > uint.MaxValue)
+                throw new NotSupportedException($"Unadmitted native variable {index}");
+        }
+        if (instruction.Opcode == RseOpcode.ADD && Tagged(Program.Source.Words[pc + 1]))
+        {
+            ValidateVariable(Program.Source.Words[pc + 1]);
+            if (Tagged(Program.Source.Words[pc + 2])) ValidateVariable(Program.Source.Words[pc + 2]);
+        }
+
+        if (instruction.Opcode is RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD)
+            for (int operand = 1; operand <= 3; operand++)
+                if (Tagged(Program.Source.Words[pc + operand])) ValidateVariable(Program.Source.Words[pc + operand]);
+        int Scalar(uint raw) => Tagged(raw) ? context.ReadVariable((int)(raw & 0xffffffu)) : unchecked((short)raw);
+
         _nativeInstructionBinding = context;
         SetFlags(unchecked((int)context.Read(0x48)));
         if (_nativeContext is not null) _nativeContext.Deadline = unchecked((int)context.Read(0xc4));
         context.Write(0x3c, unchecked((uint)(pc + 1 + arity)));
         switch (instruction.Opcode)
         {
+            case RseOpcode.ADD:
+                uint destination = Program.Source.Words[pc + 1];
+                if (Tagged(destination))
+                {
+                    uint source = Program.Source.Words[pc + 2];
+                    int value = Tagged(source) ? context.ReadVariable((int)(source & 0xffffffu)) : unchecked((short)source);
+                    int target = (int)(destination & 0xffffffu);
+                    context.WriteVariable(target, unchecked(context.ReadVariable(target) + value));
+                    // 006a90f4 reloads the variable pointer AND destination after writing.
+                    // Admission checked the destination before execution; the original reload
+                    // does not revalidate a count cell that the destination itself can alias.
+                    context.Write(0x48, context.Read32(checked(context.Read(0x1c) + (uint)target * 4)));
+                }
+                break;
+            case RseOpcode.SUB:
+            case RseOpcode.DIV:
+            case RseOpcode.MOD:
+                uint output = Program.Source.Words[pc + 1];
+                // DIV/MOD read lhs before fetching rhs; SUB fetches all three first.
+                if (instruction.Opcode != RseOpcode.SUB) context.Write(0x3c, unchecked((uint)(pc + 3)));
+                int left = Scalar(Program.Source.Words[pc + 2]);
+                if (instruction.Opcode != RseOpcode.SUB) context.Write(0x3c, unchecked((uint)successor));
+                int right = Scalar(Program.Source.Words[pc + 3]);
+                if (instruction.Opcode != RseOpcode.SUB && left == int.MinValue && right == -1)
+                {
+                    // Original IDIV faults before result/destination writes, including MOD.
+                    PublishNativeInstructionState(context);
+                    throw new OverflowException($"Native IDIV overflow at {(instruction.Opcode == RseOpcode.DIV ? 0x006a923d : 0x006a9309):x8}");
+                }
+                int result = instruction.Opcode == RseOpcode.SUB ? unchecked(left - right)
+                    : right == 0 ? 0 : instruction.Opcode == RseOpcode.DIV ? left / right : left % right;
+                context.Write(0x48, unchecked((uint)result));
+                if (Tagged(output)) context.WriteVariable((int)(output & 0xffffffu), result);
+                break;
             case RseOpcode.CRIT_LOCK:
                 context.Write32(0xb8c5b4, 1);
                 break;
