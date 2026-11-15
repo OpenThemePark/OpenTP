@@ -26,14 +26,22 @@ slice reset, budget decrement, hidden step ceiling, nested scheduler or RNG draw
 Normal levels/Godot activation are unchanged. This is controlled VM/tick parity,
 not a complete script runtime, shipped first-loop acceptance or whole-game parity.
 
-Exactly these ten opcodes are admitted:
+Exactly these eighteen opcodes are admitted (with the domains below):
 
 | ID | Handler | Effects besides word-PC advancement |
 |---|---|---|
 | 1 LOCK | `006a7426` | global `00b8c5b4=1` |
 | 2 UNLOCK | `006a743b` | global=0, remaining `+98=0` |
+| 3 COPY | `006a7452..006a74ea` | tagged destination, signed-low16/variable source, live destination reload to `+48` |
 | 5 SUB | `006a751c..006a75d4` | three operands; wrapping subtraction, result `+48`, optional destination |
 | 6 ENDSLICE | `006a7441` | remaining=0; preserve global |
+| 31 BRANCH | `006a8d5a` | exact tag20 low24 word-PC, else native termination |
+| 32 BRANCH_Z | `006a8d95` | branch iff signed stored result is zero |
+| 33 BRANCH_NZ | `006a8e61` | branch iff stored result is nonzero |
+| 34 BRANCH_NV | `006a8dd9` | branch iff stored result is negative |
+| 35 BRANCH_PV | `006a8e1d` | branch iff stored result is strictly positive |
+| 38 TEST | `006a9313..006a9357` | tagged variable copied to `+48`; other tags preserve result |
+| 39 CMP | `006a9358..006a93d9` | scalar rhs first, tagged variable lhs minus rhs wraps into `+48` |
 | 44 WAIT | `006a8ac2..006a8b7d` | scaled deadline `+a0`, unconditional first yield |
 | 45 WAITABS | `006a8b7e..006a8bff` | **relative**, unscaled deadline; otherwise WAIT polling |
 | 47 ADD | `006a907f..006a9107` | two operands; in-place wrapping add, destination reload to `+48` |
@@ -41,13 +49,13 @@ Exactly these ten opcodes are admitted:
 | 50 MOD | `006a926f..006a9312` | three operands; signed remainder, result `+48`, optional destination |
 | 52 END | `006a73a0` dispatcher | signed PC `+3c=-10000` |
 
-Every other opcode in 0..105, including NOP, branches, other arithmetic, TOUR, RAND,
+Every other opcode in 0..105, including NOP, other arithmetic, TOUR, RAND,
 GETTIME, SETTIMER and GETTIMER, throws `NotSupportedException` before instruction
 effects. Existing TOUR/clock/RNG implementations remain available through their
 prior opt-ins, but are **not** silently generalized into this new seam. No RNG is
 owned/seeded by the seam; its accepted instructions consume none. A future RAND
 admission must use the actual shared map RNG and live result/destination contract.
-These arithmetic producers now publish flags; their branch consumers remain unsupported.
+Arithmetic/COPY/TEST/CMP producers now feed the native conditional branch consumers.
 This does not establish shipped first-loop execution.
 Malformed opcode high bytes, invalid PCs, divergent image words/word counts,
 unmapped successors and unqualified numerical domains also fail explicitly.
@@ -77,7 +85,7 @@ Native `+3c` is a signed code-relative **word offset**. Managed public
 boundaries, with negative native termination preserved verbatim. Entry uses only
 `TryGetInstructionIndexForWordOffset`; it never calls the legacy clamping mapper.
 A word after the last instruction can be a post-step state, not an admitted next
-fetch. Branch tag20 is neither an index nor an address: branches remain unsupported.
+fetch. Branch tag20 is a low24 code-relative word offset, neither decoded index nor pointer.
 
 There is no second f4-byte snapshot. PC, `+98`, `+a0`, and the shared critical global
 are written directly. Variable access through the VM is live after binding: the
@@ -157,13 +165,56 @@ Code/count/boundary validation remains mandatory. No arithmetic clock or RNG cal
 
 At normal return the native result refreshes `_conditionResult`, zero/sign flags,
 and native-service Result. Replay explicitly checks all these cells for positive,
-negative, zero, wrap, skipped-destination and fault cases. **No native branch consumer
-coverage is claimed**: BRANCH/BRANCH_Z/BRANCH_NV and other branches still reject before
-side effects, as do COPY, TEST, animation, TOUR, sound/effect and repair producers.
+negative, zero, wrap, skipped-destination and fault cases. Native branch consumers are
+qualified below; animation, TOUR, sound/effect and repair producers still reject.
 The callback fixture is WAIT expiry → ADD → SUB → DIV → MOD → ENDSLICE through the real
 raw tick, with a clock callback replacing variable storage; arithmetic itself makes
 no engine callbacks. Aliased-pointer/count probes are controlled memory fixtures,
 not discovered shipped variable allocation layouts.
+
+# COPY, TEST, CMP and conditional control flow
+
+Native-only fixed arities: COPY/CMP two, TEST and all five branches one. High-bit
+words remain operands; legacy decoding/execution is untouched. Complete retained REA
+parents prove dispatch and caller ownership; the indirect handler bodies above are
+separately proven by SHA-bound PE disassembly and original-instruction execution.
+
+COPY only admits exact tag40 destinations. The original fetches the destination,
+checks its tag **before fetching the source**, and returns at PC+2 if untagged.
+That PC is inside the fixed-arity decoded operand, so this port rejects that domain
+before effects rather than consuming a source the original did not fetch or inventing
+a mapped continuation. A tagged COPY reads signed-low16 immediate or tag40 variable,
+writes the destination, then reloads pointer/destination to publish `+48`. Count and
+pointer aliases are covered against original instructions, including count becoming0.
+
+TEST is **not** an immediate scalar TEST: only tag40 loads a variable into `+48`;
+all other words preserve it. CMP fetches both words, decodes its rhs scalar even
+when lhs is untagged, then, only for exact tag40 lhs, reads the variable and stores
+wrapping int32 lhs-rhs. It does not modify that variable. INT_MIN-1 becomes INT_MAX;
+the following branch tests the sign of the **stored wrapped result**, not x86 OF or
+a mathematically widened comparison. Opposing int32-limit cases execute CMP then
+BRANCH_NV directly in original and managed VMs.
+
+Every branch fetches its operand and advances PC **even when untaken**, before
+reading the stored result. Original memory-read hooks require exactly one DWORD
+operand fetch for all75 standalone branch probes, including untaken bad tags.
+Taken predicates: unconditional / ==0 / !=0 / <0 / >0. Zero is neither NV nor PV.
+Only taken branches decode the target tag. Exact tag20 selects low24 **word PC**;
+other tags reproduce native PC=-10000. Taken tag20 targets must be actual decoded
+instruction boundaries, not operands, program-end, out-of-range offsets or clamped
+indices. Bad addresses reject before context/global/service/binding effects.
+Untaken targets need not map and can contain malformed tags or out-of-range tag20
+payloads; the operand still belongs to the instruction's fixed arity.
+
+Three connected -1/0/+1 fixtures run original tick→original dispatcher and managed
+tick→actual VM: WAIT start/pending/expiry → COPY→BRANCH_Z → ADD→SUB→DIV→MOD→BRANCH_NV
+→ TEST→each Z/NZ/NV/PV (restoring TEST before each predicate) → CMP→BRANCH_Z → BRANCH
+→ ENDSLICE, then END and declared cleanup on the next opportunity. COPY, arithmetic,
+TEST and CMP therefore feed actual conditional PC changes, not synthetic flag asserts.
+A skipped COPY marker after the unconditional branch proves target word mapping;
+all f4 context bytes, both variable images and ordered boundary events are compared.
+Clock/cleanup and initial context/storage are controlled fixtures; no ordinary-level
+activation, original engine-resource admission or shipped script loop is claimed.
 
 # Evidence and executable verification
 
@@ -186,7 +237,7 @@ The generator executes original dispatcher/tick/ftol bodies. It pins PE and pack
 versions with explicit exceptions (also under `-O`); it has no handwritten expected
 handler. Embedded gzip JSON is generated from this output and compared to a fresh
 normal/-O reexecution. The original **47 scenarios / 95 entry calls remain identical**.
-The extended corpus has **417 scenarios / 465 entry calls / 466 dispatched instructions**,
+The retained arithmetic corpus has **417 scenarios / 465 entry calls / 466 dispatched instructions**,
 including 370 arithmetic scenarios and ten original IDIV-overflow observations.
 Entry calls include stagger-skipped tick opportunities and connected multi-instruction
 steps; they are not a gameplay metric. Managed
@@ -220,16 +271,29 @@ and SHA256 manifests are under `/home/bazzite/Documents/repos/OpenTPI-rea-native
 Its full Files suite passes 717 tests (334-test baseline passed before edits), with
 separate legacy arithmetic and unchanged 296-file decode comparisons.
 
+The branch extension has **613 scenarios / 674 entry calls / 748 dispatched
+instructions**, with all417 retained scenarios exactly unchanged. Normal Python,
+`-O`, and the embedded managed JSON compare exactly. It adds196 original-instruction
+scenarios, including75 branch-fetch observations, producer/scalar/alias probes,
+four overflow-CMP→BRANCH_NV probes, and three connected tick programs described
+above. Fresh baseline: **717 passed**. Final unfiltered Files suite: **942 passed**,
+including the disjoint registry worker tests. A transient registry JSON snapshot
+failure during concurrent edits is retained in the report; the bounded full-suite
+retry passed after that worker completed its changes.
+The separate296-file immutable corpus runner still proves baseline decoder ==
+current legacy == opt-in native for shipped extracted files. Logs, original PE
+handler disassembly, hashes, reusable verifier, corpus records and complete-parent
+projections: `/home/bazzite/Documents/repos/OpenTPI-rea-native-branches-next/REPORT.md`.
+
 # Remaining first-loop boundary
 
 No shipped script is claimed to complete a loop. From the retained immutable science,
 water and Arabian instruction listings, these opcodes still need admission to this
-single-instruction seam: COPY3, GETTIME7, WAITANIM17, LOOPANIM18, BRANCH31,
-BRANCH_Z32, BRANCH_NZ33, BRANCH_NV34, NAME37, TEST38, CMP39, TOUR53,
+single-instruction seam: GETTIME7, WAITANIM17, LOOPANIM18, NAME37, TOUR53,
 SPAWNSOUND64 and REPAIREFFECT93; Arabian also requires ADDOBJ8 and KILLOBJ10.
 NAME at word0 is already unsupported, and SPAWNSOUND at word2 is the first substantive
 startup producer. Existing implementations or separate opt-ins for some of these
 are not native single-step admission. Engine resources, animation, external variable
 writers, effect ownership/cleanup and ordinary-level activation remain unresolved here.
-Arithmetic result publication removes one concrete first-loop blocker; it does not
+Arithmetic result publication and bounded conditional control flow remove concrete first-loop blockers; they do not
 make the full VM or normal-launch gameplay compatible.

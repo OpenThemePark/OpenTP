@@ -5,7 +5,7 @@ public sealed partial class RseMachine
     private RseNativeInstructionContext? _nativeInstructionBinding;
     /// <summary>
     /// One original-dispatch instruction, never a slice or Advance(delta, 1).
-    /// Admitted handlers: 1, 2, 5, 6, 44, 45, 47, 49, 50, 52 only. See rse-native-instruction-tick.md.
+    /// Admitted handlers: 1, 2, 3, 5, 6, 31..35, 38, 39, 44, 45, 47, 49, 50, 52. See rse-native-instruction-tick.md.
     /// Caller owns scheduler budget decrement, cleanup, shared clock and all services.
     /// </summary>
     public void ExecuteNativeInstruction(RseNativeInstructionContext context)
@@ -17,8 +17,10 @@ public sealed partial class RseMachine
         var instruction = Program.Instructions[index];
         int arity = instruction.Opcode switch
         {
-            RseOpcode.WAIT or RseOpcode.WAITABS => 1,
-            RseOpcode.ADD => 2,
+            RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
+                or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
+                or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
+            RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
             RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
             RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
             _ => throw new NotSupportedException($"Native single-instruction opcode {instruction.Opcode} is not admitted"),
@@ -78,12 +80,73 @@ public sealed partial class RseMachine
                 if (Tagged(Program.Source.Words[pc + operand])) ValidateVariable(Program.Source.Words[pc + operand]);
         int Scalar(uint raw) => Tagged(raw) ? context.ReadVariable((int)(raw & 0xffffffu)) : unchecked((short)raw);
 
+        bool branch = instruction.Opcode is RseOpcode.BRANCH or RseOpcode.BRANCH_Z
+            or RseOpcode.BRANCH_NZ or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV;
+        int condition = unchecked((int)context.Read(0x48));
+        bool take = instruction.Opcode switch
+        {
+            RseOpcode.BRANCH => true,
+            RseOpcode.BRANCH_Z => condition == 0,
+            RseOpcode.BRANCH_NZ => condition != 0,
+            RseOpcode.BRANCH_NV => condition < 0,
+            RseOpcode.BRANCH_PV => condition > 0,
+            _ => false,
+        };
+        int targetPc = successor;
+        if (branch && take)
+        {
+            uint raw = Program.Source.Words[pc + 1];
+            // 006a8d71..006a8e99: only exact tag20; bad tags terminate.
+            targetPc = (raw & 0xff000000u) == 0x20000000u ? (int)(raw & 0xffffffu) : -10000;
+            if (targetPc >= 0 && !Program.TryGetInstructionIndexForWordOffset(targetPc, out _))
+                throw new NotSupportedException("Native branch target is not an exact decoded instruction boundary");
+        }
+        if (instruction.Opcode is RseOpcode.COPY or RseOpcode.TEST or RseOpcode.CMP)
+        {
+            uint firstRaw = Program.Source.Words[pc + 1];
+            // COPY stops after fetching a non-variable destination, leaving PC in
+            // the fixed-arity operand. That original state has no managed boundary.
+            if (instruction.Opcode == RseOpcode.COPY && !Tagged(firstRaw))
+                throw new NotSupportedException("Native COPY requires a tagged destination for mapped continuation");
+            if (Tagged(firstRaw)) ValidateVariable(firstRaw);
+            if (instruction.Opcode == RseOpcode.CMP || instruction.Opcode == RseOpcode.COPY)
+            {
+                uint secondRaw = Program.Source.Words[pc + 2];
+                if (Tagged(secondRaw)) ValidateVariable(secondRaw);
+            }
+        }
+
         _nativeInstructionBinding = context;
         SetFlags(unchecked((int)context.Read(0x48)));
         if (_nativeContext is not null) _nativeContext.Deadline = unchecked((int)context.Read(0xc4));
         context.Write(0x3c, unchecked((uint)(pc + 1 + arity)));
         switch (instruction.Opcode)
         {
+            case RseOpcode.BRANCH:
+            case RseOpcode.BRANCH_Z:
+            case RseOpcode.BRANCH_NZ:
+            case RseOpcode.BRANCH_NV:
+            case RseOpcode.BRANCH_PV:
+                context.Write(0x3c, unchecked((uint)targetPc));
+                break;
+            case RseOpcode.COPY:
+                int copyTarget = (int)(Program.Source.Words[pc + 1] & 0xffffffu);
+                context.WriteVariable(copyTarget, Scalar(Program.Source.Words[pc + 2]));
+                // 006a74ba/006a74d7 reload pointer and destination after store.
+                context.Write(0x48, context.Read32(checked(context.Read(0x1c) + (uint)copyTarget * 4)));
+                break;
+            case RseOpcode.TEST:
+                uint test = Program.Source.Words[pc + 1];
+                if (Tagged(test)) context.Write(0x48, unchecked((uint)Scalar(test)));
+                break;
+            case RseOpcode.CMP:
+                // 006a938d..006a93cc: decode rhs even when lhs is untagged;
+                // subtract wraps int32, branches inspect stored sign, not CPU OF.
+                int compareRight = Scalar(Program.Source.Words[pc + 2]);
+                uint compareLeft = Program.Source.Words[pc + 1];
+                if (Tagged(compareLeft))
+                    context.Write(0x48, unchecked((uint)(Scalar(compareLeft) - compareRight)));
+                break;
             case RseOpcode.ADD:
                 uint destination = Program.Source.Words[pc + 1];
                 if (Tagged(destination))
