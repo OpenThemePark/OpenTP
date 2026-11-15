@@ -5,7 +5,7 @@ public sealed partial class RseMachine
     private RseNativeInstructionContext? _nativeInstructionBinding;
     /// <summary>
     /// One original-dispatch instruction, never a slice or Advance(delta, 1).
-    /// Admitted handlers: 1, 2, 3, 5, 6, 31..35, 38, 39, 44, 45, 47, 49, 50, 52. See rse-native-instruction-tick.md.
+    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 28, 31..35, 38, 39, 44, 45, 47, 49, 50, 52, 95, 96. See rse-native-instruction-tick.md.
     /// Caller owns scheduler budget decrement, cleanup, shared clock and all services.
     /// </summary>
     public void ExecuteNativeInstruction(RseNativeInstructionContext context)
@@ -17,10 +17,10 @@ public sealed partial class RseMachine
         var instruction = Program.Instructions[index];
         int arity = instruction.Opcode switch
         {
-            RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
+            RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER or RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
                 or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
                 or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
-            RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
+            RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
             RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
             RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
             _ => throw new NotSupportedException($"Native single-instruction opcode {instruction.Opcode} is not admitted"),
@@ -116,12 +116,60 @@ public sealed partial class RseMachine
             }
         }
 
+        if (instruction.Opcode == RseOpcode.RAND && context.NextRandom is null)
+            throw new NotSupportedException("Native RAND requires an explicit shared map RNG boundary");
+        if (instruction.Opcode is RseOpcode.GETTIME or RseOpcode.GETTIMER or RseOpcode.SETTIMER or RseOpcode.RAND)
+            if (Tagged(Program.Source.Words[pc + 1])) ValidateVariable(Program.Source.Words[pc + 1]);
+
         _nativeInstructionBinding = context;
         SetFlags(unchecked((int)context.Read(0x48)));
         if (_nativeContext is not null) _nativeContext.Deadline = unchecked((int)context.Read(0xc4));
         context.Write(0x3c, unchecked((uint)(pc + 1 + arity)));
         switch (instruction.Opcode)
         {
+            case RseOpcode.GETTIME:
+            case RseOpcode.SETTIMER:
+            case RseOpcode.GETTIMER:
+            case RseOpcode.RAND:
+                // Reuse the proven primitive core. This adapter publishes at the
+                // original store, never copying a stale snapshot over the raw image.
+                var clockContext = new RseNativeClockRandomContext(value => context.Write(0x48, unchecked((uint)value)));
+                bool drawReturned = false;
+                var clockCore = new RseNativeClockRandomCore(() => {
+                    int now = unchecked((int)context.AbsoluteClock());
+                    // GETTIMER 006ab30c reads c4 AFTER the clock callback.
+                    clockContext.Deadline = unchecked((int)context.Read(0xc4));
+                    return now;
+                }, () => {
+                    int draw = context.NextRandom!();
+                    drawReturned = true;
+                    return draw;
+                });
+                void StoreClockVariable(int target, int value) =>
+                    context.Write32(checked(context.Read(0x1c) + (uint)target * 4), unchecked((uint)value));
+                uint rawClockOperand = Program.Source.Words[pc + 1];
+                if (instruction.Opcode == RseOpcode.GETTIME)
+                    clockCore.GetTime(clockContext, rawClockOperand, StoreClockVariable);
+                else if (instruction.Opcode == RseOpcode.GETTIMER)
+                    clockCore.GetTimer(clockContext, rawClockOperand, StoreClockVariable);
+                else if (instruction.Opcode == RseOpcode.SETTIMER)
+                {
+                    clockCore.SetTimer(clockContext, rawClockOperand, context.ReadVariable);
+                    context.Write(0xc4, unchecked((uint)clockContext.Deadline));
+                }
+                else
+                {
+                    uint rawBound = Program.Source.Words[pc + 2];
+                    try { clockCore.Rand(clockContext, rawClockOperand, rawBound, StoreClockVariable); }
+                    catch (DivideByZeroException error) when (drawReturned && unchecked((short)rawBound) == -1)
+                    {
+                        // Both operands were fetched and the shared draw consumed;
+                        // no result/destination store has occurred at native #DE.
+                        PublishNativeInstructionState(context);
+                        throw new DivideByZeroException("Native IDIV zero divisor at 006a8c93", error);
+                    }
+                }
+                break;
             case RseOpcode.BRANCH:
             case RseOpcode.BRANCH_Z:
             case RseOpcode.BRANCH_NZ:

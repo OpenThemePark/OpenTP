@@ -1,6 +1,6 @@
 ---
 title: Native RSE single-instruction tick seam
-summary: Opt-in actual-VM WAIT, control and arithmetic bridge with original-instruction context, fault and ordered-call goldens.
+summary: Opt-in actual-VM WAIT, control, arithmetic and shared clock/RNG bridge with original-instruction context, fault and ordered-call goldens.
 kind: reference
 status: active
 audience: both
@@ -22,11 +22,12 @@ related:
 `RseMachine.ExecuteNativeInstruction(context)` executes **one** admitted instruction
 against the same native-addressed image as `FlyingRideScriptTickCore.Tick`. It is
 not `Advance(delta, 1)`: no elapsed-time increment, countdown, animation unblock,
-slice reset, budget decrement, hidden step ceiling, nested scheduler or RNG draw.
+slice reset, budget decrement, hidden step ceiling or nested scheduler. Only RAND
+consumes RNG, exactly once per admitted execution (including zero bound or #DE).
 Normal levels/Godot activation are unchanged. This is controlled VM/tick parity,
 not a complete script runtime, shipped first-loop acceptance or whole-game parity.
 
-Exactly these eighteen opcodes are admitted (with the domains below):
+Exactly these twenty-two opcodes are admitted (with the domains below):
 
 | ID | Handler | Effects besides word-PC advancement |
 |---|---|---|
@@ -35,6 +36,8 @@ Exactly these eighteen opcodes are admitted (with the domains below):
 | 3 COPY | `006a7452..006a74ea` | tagged destination, signed-low16/variable source, live destination reload to `+48` |
 | 5 SUB | `006a751c..006a75d4` | three operands; wrapping subtraction, result `+48`, optional destination |
 | 6 ENDSLICE | `006a7441` | remaining=0; preserve global |
+| 7 GETTIME | `006a75d5` | shared absolute clock → result `+48`, optional live destination |
+| 28 RAND | `006a8c47` | shared map draw, signed-low16 bound, result/destination after reduction |
 | 31 BRANCH | `006a8d5a` | exact tag20 low24 word-PC, else native termination |
 | 32 BRANCH_Z | `006a8d95` | branch iff signed stored result is zero |
 | 33 BRANCH_NZ | `006a8e61` | branch iff stored result is nonzero |
@@ -48,13 +51,15 @@ Exactly these eighteen opcodes are admitted (with the domains below):
 | 49 DIV | `006a91a7..006a926e` | three operands; signed quotient, result `+48`, optional destination |
 | 50 MOD | `006a926f..006a9312` | three operands; signed remainder, result `+48`, optional destination |
 | 52 END | `006a73a0` dispatcher | signed PC `+3c=-10000` |
+| 95 SETTIMER | `006ab2c8` | one duration, shared clock, replace single deadline `+c4`; preserve result |
+| 96 GETTIMER | `006ab2f7` | shared clock, reload `+c4`, wrapping signed clamp → result/destination |
 
-Every other opcode in 0..105, including NOP, other arithmetic, TOUR, RAND,
-GETTIME, SETTIMER and GETTIMER, throws `NotSupportedException` before instruction
-effects. Existing TOUR/clock/RNG implementations remain available through their
-prior opt-ins, but are **not** silently generalized into this new seam. No RNG is
-owned/seeded by the seam; its accepted instructions consume none. A future RAND
-admission must use the actual shared map RNG and live result/destination contract.
+Every other opcode in 0..105, including NOP, other arithmetic and TOUR, throws
+`NotSupportedException` before instruction effects. TOUR remains a separate opt-in.
+Clock/RNG handlers now reuse the existing `RseNativeClockRandomCore`, not parallel
+primitive implementations. No RNG is owned/seeded by the seam. RAND requires an
+explicit `context.NextRandom` delegate to the actual shared map stream; absence
+rejects before PC, binding or services, even when legacy native services exist.
 Arithmetic/COPY/TEST/CMP producers now feed the native conditional branch consumers.
 This does not establish shipped first-loop execution.
 Malformed opcode high bytes, invalid PCs, divergent image words/word counts,
@@ -68,7 +73,7 @@ raw-tick image accessors and shared absolute `00a03bc0` clock to:
 ```csharp
 var context = new RseNativeInstructionContext(
     contextAddress, memory.Read32, memory.Write32, sharedAbsoluteClock,
-    admitStartupPc53: true);
+    admitStartupPc53: true) { NextRandom = sharedMapRandom.Next };
 // In the raw tick's boundary callback:
 // address == 0x006a73a0 -> machine.ExecuteNativeInstruction(context)
 ```
@@ -216,6 +221,59 @@ all f4 context bytes, both variable images and ordered boundary events are compa
 Clock/cleanup and initial context/storage are controlled fixtures; no ordinary-level
 activation, original engine-resource admission or shipped script loop is claimed.
 
+# Shared clock/RNG instruction admission
+
+Native-only fixed arities were already present: GETTIME7/SETTIMER95/GETTIMER96
+one operand, RAND28 two; `RseProgram.cs` needs no new change. Legacy decoding,
+`Advance`, timer dictionaries and ordinary-level activation remain unchanged.
+All four handlers execute the existing primitive core through a live-image adapter.
+The adapter's transient core context is not a second authoritative timer/result:
+result publication writes `+48` synchronously, SETTIMER writes `+c4` at its original
+store, and GETTIMER reloads `+c4` **after** the shared clock callback. Final native
+state refreshes VM flags and any existing native-service context, never vice versa.
+
+- GETTIME snapshots its raw destination, calls the same absolute clock as WAIT,
+  publishes all32 return bits, then writes an exact tag40 destination through the
+  **current** `+1c` pointer. Other destination tags still publish the result.
+- SETTIMER reads tag40 variable or signed-low16 duration before the clock, then
+  stores wrapping `now+duration` to the single `+c4` deadline. No result publication,
+  timer index/dictionary, local elapsed time, or accidental WAIT `+a0` replacement.
+- GETTIMER snapshots destination, calls the clock, reloads the live deadline,
+  wraps subtraction and clamps signed negative to0. Deadline itself is not rewritten.
+- RAND snapshots raw destination and raw bound before one shared map draw. Bound
+  is never decoded as a variable: exact tag40 bounds still use signed low16+1.
+  Logical SHR1 makes the dividend nonnegative; signed remainder handles negative
+  divisors. Bound0 still draws. Low16 `ffff` faults after the draw at `006a8c93`,
+  with advanced raw PC and no result/destination store. Callback mutations survive;
+  VM state is synchronized before the qualified `DivideByZeroException` propagates.
+  A delegate's own exception is not relabelled as a CPU fault or rolled back.
+
+Tagged consumed variables/destinations are admitted against live pointer/count
+before execution. After an explicit clock/RNG callback, the native destination
+store reloads the pointer without revalidating a callback-mutated count, matching
+original instructions. Accessors remain side-effect-free; invalid post-callback
+addresses/PCs are outside admission. Full-width `ffffffff`/`80000000` destinations
+and bounds survive decode→handler→branch; no marker heuristic suppresses draws.
+
+The caller supplies `NextRandom` explicitly and serializes **all** map consumers;
+no implicit seed, stream, OS randomness or fallback to constructor-native services
+exists. Files has no Simulation dependency: acceptance supplies the existing actual
+`FlyingRideRandomCore.Next` over one shared seeded state cell. Seed/save restoration
+and complete original draw interleaving remain external, not inferred from these tests.
+
+Two original tick fixtures execute WAIT start/expiry → SETTIMER → RAND(bound0) →
+GETTIME → GETTIMER → taken BRANCH_PV → END/declared cleanup. An additional paired
+fixture routes those same original tick/dispatcher instructions through **two**
+persistent VMs/contexts sharing clock and RNG. Four explicitly selected single-head
+tick opportunities initialize both waits then expire each context. Serial123/124,
+separate timer/result/storage/WAIT cells, both peer images and shared RNG state are
+compared; selecting the head between opportunities is a declared registry fixture,
+not production registration or scheduling. Another original dispatcher chain runs
+context0 zero-bound draw → context1 zero-bound draw → context0 faulting draw, proving
+the third draw commits without fake publication. The original RNG body is executed,
+not stubbed; seed `2b625fe5` additionally reaches original return `INT_MIN` and proves
+logical SHR1 through the actual seam.
+
 # Evidence and executable verification
 
 PE SHA256:
@@ -228,8 +286,8 @@ The indirect handler details are corroborated/executed from the original PE, not
 inferred from missing decompiler switch blocks.
 
 ```sh
-uv run --with unicorn==2.1.4 --with pefile==2024.8.26 python tools/rse_native_instruction_x86_oracle.py --output /external/native-seam-normal.json
-uv run --with unicorn==2.1.4 --with pefile==2024.8.26 python -O tools/rse_native_instruction_x86_oracle.py --output /external/native-seam-optimized.json
+uv run --with unicorn==2.1.4 --with pefile==2024.8.26 python tools/rse_native_instruction_x86_oracle.py --output /external/native-seam-normal.json --verify-fixture
+uv run --with unicorn==2.1.4 --with pefile==2024.8.26 python -O tools/rse_native_instruction_x86_oracle.py --output /external/native-seam-optimized.json --verify-fixture
 dotnet test source/OpenTP.Files.Tests/OpenTP.Files.Tests.csproj
 ```
 
@@ -285,11 +343,30 @@ current legacy == opt-in native for shipped extracted files. Logs, original PE
 handler disassembly, hashes, reusable verifier, corpus records and complete-parent
 projections: `/home/bazzite/Documents/repos/OpenTPI-rea-native-branches-next/REPORT.md`.
 
+The clock/RNG extension has **864 scenarios / 931 entry calls / 1029 dispatched
+instructions**, including **57 native arithmetic faults** and **160 shared RNG draws**.
+All **613 prior scenario objects** remain exactly unchanged. Both normal Python and
+`-O` reexecution verify the full embedded managed fixture and the retained prior
+corpus (`--verify-prior .../OpenTPI-rea-native-branches-next/native-normal.json`).
+The 251 added scenarios include callback code-word mutation proving operands were
+already fetched, live destination pointer/deadline reloads, shared two-context
+execution and draw-before-fault ordering. Full fresh serial runs pass **1197 Files**
+and **623 Simulation** tests (zero failures/skips); these are observed current-tree
+counts, not the earlier 942-test historical baseline or an estimated total.
+The immutable296-file corpus signatures and hashes remain identical to the retained
+branch batch. Report, source/artifact hashes, original disassembly, original RED/GREEN
+logs and fresh recovery verification are retained under
+`/home/bazzite/Documents/repos/OpenTPI-rea-native-clock-rng-seam-next/REPORT.md`.
+The interrupted worker left an861-case embedded payload while its generator had
+reached864 cases; recovery replaced only that stale payload from freshly executed
+SHA-bound original instructions, not from the managed port. Independent review of
+these final hashes remains a separate gate; no Godot harness change is included.
+
 # Remaining first-loop boundary
 
 No shipped script is claimed to complete a loop. From the retained immutable science,
 water and Arabian instruction listings, these opcodes still need admission to this
-single-instruction seam: GETTIME7, WAITANIM17, LOOPANIM18, NAME37, TOUR53,
+single-instruction seam: WAITANIM17, LOOPANIM18, NAME37, TOUR53,
 SPAWNSOUND64 and REPAIREFFECT93; Arabian also requires ADDOBJ8 and KILLOBJ10.
 NAME at word0 is already unsupported, and SPAWNSOUND at word2 is the first substantive
 startup producer. Existing implementations or separate opt-ins for some of these

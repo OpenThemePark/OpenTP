@@ -3,7 +3,7 @@ namespace OpenTP;
 /// <summary>
 /// Live native-addressed context, not a snapshot. The delegates must access the
 /// same image used by 006a6cf0. Clock is the shared absolute 00a03bc0 clock.
-/// This bounded admission has no RNG-consuming opcode (and owns no RNG).
+/// RAND requires an explicit shared map draw delegate; this context owns no RNG.
 /// </summary>
 public sealed class RseNativeInstructionContext
 {
@@ -17,6 +17,13 @@ public sealed class RseNativeInstructionContext
         AbsoluteClock = absoluteClock ?? throw new ArgumentNullException(nameof(absoluteClock));
         AdmitStartupPc53 = admitStartupPc53;
     }
+
+    /// <summary>
+    /// Explicit shared map draw boundary (0040a92f -> 006493e0). Required only
+    /// for RAND; caller owns the state/seed and ordering with all other consumers.
+    /// No fallback, private stream or default seed is installed.
+    /// </summary>
+    public Func<int>? NextRandom { get; init; }
 
     public uint Address { get; }
     public bool AdmitStartupPc53 { get; }
