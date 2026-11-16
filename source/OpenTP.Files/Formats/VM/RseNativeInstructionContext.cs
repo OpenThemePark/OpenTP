@@ -25,6 +25,9 @@ public sealed class RseNativeInstructionContext
     /// </summary>
     public Func<int>? NextRandom { get; init; }
 
+    /// <summary>Explicit matching live engine contract; no legacy animation fallback.</summary>
+    public IRseNativeAnimationRuntimeHost? AnimationHost { get; init; }
+
     internal RseNativeContextRegistry? Registry { get; init; }
 
     public uint Address { get; }

@@ -10,6 +10,7 @@ source_paths:
   - source/OpenTP.Files/Formats/VM/RseMachine.NativeInstruction.cs
   - source/OpenTP.Files/Formats/VM/RseNativeInstructionContext.cs
   - source/OpenTP.Files/Formats/VM/IRseNativeTourRuntimeHost.cs
+  - source/OpenTP.Files/Formats/VM/IRseNativeAnimationRuntimeHost.cs
   - source/OpenTP.Files/Formats/VM/RseNativeContextRegistry.cs
   - source/OpenTP.Files/Formats/VM/RseProgram.cs
   - source/OpenTP.Files.Tests/RseNativeInstructionTests.cs
@@ -29,7 +30,7 @@ consumes RNG, exactly once per admitted execution (including zero bound or #DE).
 Normal levels/Godot activation are unchanged. This is controlled VM/tick parity,
 not a complete script runtime, shipped first-loop acceptance or whole-game parity.
 
-The original twenty-two handlers remain admitted. NAME37 and SPAWNSOUND64 now execute through this same seam; TOUR53 requires the explicit live-host contract below (25 opcode IDs with distinct admission domains):
+The prior25 handlers remain admitted. WAITANIM17 and LOOPANIM18 additionally require the explicit animation contract below (27 opcode IDs with distinct admission domains):
 
 | ID | Handler | Effects besides word-PC advancement |
 |---|---|---|
@@ -39,6 +40,8 @@ The original twenty-two handlers remain admitted. NAME37 and SPAWNSOUND64 now ex
 | 5 SUB | `006a751c..006a75d4` | three operands; wrapping subtraction, result `+48`, optional destination |
 | 6 ENDSLICE | `006a7441` | remaining=0; preserve global |
 | 7 GETTIME | `006a75d5` | shared absolute clock → result `+48`, optional live destination |
+| 17 WAITANIM | `006a7eee..006a8044` | two scalars; native animation request then unsigned `+a0` deadline/rewind3/yield; **not WAIT4ANIM46** |
+| 18 LOOPANIM | `006a8045..006a810d` | two scalars; cached packed animation/section `+a8`, loop request, clear `+a4`; no yield or frame tick |
 | 28 RAND | `006a8c47` | shared map draw, signed-low16 bound, result/destination after reduction |
 | 31 BRANCH | `006a8d5a` | exact tag20 low24 word-PC, else native termination |
 | 32 BRANCH_Z | `006a8d95` | branch iff signed stored result is zero |
@@ -448,16 +451,96 @@ outputs and embedded JSON agree. Report/logs/hashes and the seven-failure regres
 that motivated preserving the legacy TOUR decode contract:
 `/home/bazzite/Documents/repos/OpenTPI-rea-native-script-host-next/REPORT.md`.
 
+# Native animation boundary (17 / 18)
+
+Both handlers consume exactly **two** operands: animation ID then section index.
+Native-only fixed arity retains full-width bit31 words; legacy and nativeTourMode
+contracts are unchanged. Exact tag40 reads low24 variable index; all other tags
+use signed low16. First scalar is read with PC at `entry+2`, second with PC at
+`entry+3`; **WAITANIM still reads both scalars on every pending poll**. Their values
+are not booleans, channels, frame counts, or a busy-query selector.
+
+Require `context.AnimationHost : IRseNativeAnimationRuntimeHost` and explicit
+startup PC53/nearest admission before PC, binding or service effects. Passive
+`AdmitNativeAnimation` must reject missing engine services. No production adapter,
+legacy animation fallback, successful no-op callback or default renderer exists.
+The same live context accessors remain authoritative across callbacks.
+
+The original jump table `006ab5f0` maps17→`006a7eee`,18→`006a8045`,46→`006a8c00`.
+`004022a7` tail-jumps to `004df610`; that callee indexes the last argument's
+56-byte channel state, animation-ID descriptors, and section-index records. Its
+six original cdecl arguments are preserved exactly:
+
+```
+model = DWORD[00a327a4 + uint32(context+c8)*4]
+(animationId, sectionIndex, flags, float32SpeedBits, channel)
+flags: WAITANIM=0, LOOPANIM=1; channel=0
+speed = float(PC53(short(context+c0) * float32[0093ad04] + 0.5))
+```
+
+The factor is cached at dispatcher entry, before operands/callbacks. A nonzero
+asset index calls the boundary even when its table entry resolves to null; resource
+validity is the host's responsibility, not silently invented by Files. A zero
+asset index skips the request and gives native return0. Before a request, only the
+**low16** of context`+e4` is set to1000, preserving its adjacent high16. Native
+result`+48`, timer`+c4`, and callback changes are otherwise preserved; neither handler
+publishes a manufactured result. The outer tick alone decrements/reset budgets and
+can separately issue its existing `0040299b→004e0a70` speed boundary.
+
+**WAITANIM17**: after operand reads, if `+a0==0`, request once, subtract300 from
+returned EAX with uint32 wrapping, **zero-extend** that word to FILD QWORD, divide
+by the cached factor under PC53, truncate signed64 with original ftol and retain
+low EAX. Clamp this **unsigned** word to minimum300, store`+a0`, call shared clock,
+then add the returned clock to the **reloaded**`+a0`. Rewind the live PC by3, write
+budget`+98=0`, clear`+a4`, store`+a8=ffff`. First invocation always yields, even if
+its deadline is already expired/wrapped. All signed-short control factors, including
+-50's small nonzero factor, keep this conversion within signed64. This is not
+WAIT44's signed-int32 conversion domain or its signed FILD input.
+
+On pending entry, call only the clock; compare unsigned now against live`+a0`.
+Busy rewinds3 and sets budget0. Equality/greater clears`+a0` and otherwise preserves
+budget/PC/animation fields, allowing the next opcode in the same outer opportunity
+when budget remains. A zero computed deadline is a sentinel and causes another
+first request on the next invocation. No separate engine busy query or frame
+advance is called. Thus “busy→idle” here means deadline-pending→deadline-complete,
+not reconstructed rendering completion. WAIT4ANIM46 instead reads`+a4` and rewinds1;
+it remains unsupported and is not aliased to17.
+
+**LOOPANIM18**: compute key=`wrap32(animationId + (sectionIndex <<16))`, without
+masking either full-width variable. If key equals`+a8`, preserve all animation fields
+and make **no** request/clock call. Initial zero cache means LOOPANIM(0,0) skips.
+On change, set low16`+e4=1000`, request loop flags1 when asset index is nonzero,
+then clear`+a4` and store the retained key to`+a8`, even if callbacks changed it.
+No deadline, result, budget change or frame advancement is invented.
+
+Verification extends the unchanged893 scenarios/960 entries and three retained
+registry connections with **283 animation scenarios /304 entries**, plus three
+new immutable shipped connections. Original SHA-bound dispatcher/tick/ftol executes
+under both normal Python and`-O`; full reports and embedded managed JSON agree.
+Managed comparison covers every f4 context byte, both variable images, peer contexts,
+ordered animation/clock/speed calls, callback mutations, full-width scalars, negative
+controls, return underflow, zero sentinel, cache carry/collisions, shared host with
+separate VMs, repeated pending polls and completion at budgets1/2.
+The source-handler reading and original-instruction oracle are separately retained
+cross-checks, not two handwritten expected implementations.
+External evidence, RED/GREEN logs, suites and limitations:
+`/home/bazzite/Documents/repos/OpenTPI-rea-native-animation-seam-next/REPORT.md`.
+
 # Remaining first-loop boundary
 
-No shipped script is claimed to complete a loop. From the retained immutable science,
-water and Arabian instruction listings, these opcodes still need admission to this
-single-instruction seam: WAITANIM17, LOOPANIM18 and REPAIREFFECT93; Arabian also
-requires ADDOBJ8 and KILLOBJ10. The original NAME at word0 and SPAWNSOUND at word2
-now execute together through the actual tick/VM/registry. The first unexecuted word
-is **4**: science LOOPANIM18; water/Arabian WAITANIM17. No animation producer was
-replaced by a success fixture to reach TOUR. TOUR has a native boundary contract,
-but no production live Simulation adapter is supplied in this batch. Engine resources, animation, external variable
-writers, effect ownership/cleanup and ordinary-level activation remain unresolved here.
+No shipped script is claimed to complete a loop. All three immutable prefixes now
+advance past word4 through actual loader→tick→VM, with declared animation request
+return1000, clock values, asset index7/table pointer12345678 and opportunity budgets.
+No code bytes are modified and no external variables are written to force progress.
+Water/Arabian last execute LOOPANIM at **word9**, next word**12**: water TOUR1
+requires the still-unprovided native TOUR host; Arabian ADDOBJ8 is unsupported.
+Science executes LOOPANIM4→TEST7→BRANCH_Z9 back to7 because real var10 remains0.
+Its last executed word is**9**, next word**7**, a supported TEST, **not** an unsupported
+opcode. Reaching its next service (TOUR at22) needs the external var10 writer;
+this acceptance deliberately does not fabricate it. This is the precise remaining
+startup boundary, not permission to skip TEST/branch or claim science reaches TOUR.
+REPAIREFFECT93, Arabian ADDOBJ8/KILLOBJ10, production native TOUR/animation adapters,
+real engine resource timing, external variable writers, effect ownership/cleanup
+and ordinary-level activation remain unresolved here.
 Arithmetic result publication and bounded conditional control flow remove concrete first-loop blockers; they do not
 make the full VM or normal-launch gameplay compatible.

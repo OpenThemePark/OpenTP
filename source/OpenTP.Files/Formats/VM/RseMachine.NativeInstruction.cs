@@ -5,7 +5,7 @@ public sealed partial class RseMachine
     private RseNativeInstructionContext? _nativeInstructionBinding;
     /// <summary>
     /// One original-dispatch instruction, never a slice or Advance(delta, 1).
-    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 28, 31..35, 37..39, 44, 45, 47, 49, 50, 52, 53, 64, 95, 96. See rse-native-instruction-tick.md.
+    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 17, 18, 28, 31..35, 37..39, 44, 45, 47, 49, 50, 52, 53, 64, 95, 96. See rse-native-instruction-tick.md.
     /// Caller owns scheduler budget decrement, cleanup, shared clock and all services.
     /// </summary>
     public void ExecuteNativeInstruction(RseNativeInstructionContext context)
@@ -21,7 +21,7 @@ public sealed partial class RseMachine
             RseOpcode.SPAWNSOUND or RseOpcode.NAME or RseOpcode.GETTIME or RseOpcode.SETTIMER or RseOpcode.GETTIMER or RseOpcode.WAIT or RseOpcode.WAITABS or RseOpcode.TEST
                 or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
                 or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
-            RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
+            RseOpcode.WAITANIM or RseOpcode.LOOPANIM or RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
             RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
             RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
             _ => throw new NotSupportedException($"Native single-instruction opcode {instruction.Opcode} is not admitted"),
@@ -122,6 +122,25 @@ public sealed partial class RseMachine
         if (instruction.Opcode is RseOpcode.GETTIME or RseOpcode.GETTIMER or RseOpcode.SETTIMER or RseOpcode.RAND)
             if (Tagged(Program.Source.Words[pc + 1])) ValidateVariable(Program.Source.Words[pc + 1]);
 
+        bool animation = instruction.Opcode is RseOpcode.WAITANIM or RseOpcode.LOOPANIM;
+        float animationFactor = 0;
+        IRseNativeAnimationRuntimeHost? animationHost = null;
+        if (animation)
+        {
+            animationHost = context.AnimationHost
+                ?? throw new NotSupportedException("Native animation requires an explicit matching live engine contract");
+            if (!context.AdmitStartupPc53)
+                throw new NotSupportedException("Native animation requires explicit PC53/nearest startup admission");
+            for (int operand = 1; operand <= 2; operand++)
+                if (Tagged(Program.Source.Words[pc + operand])) ValidateVariable(Program.Source.Words[pc + operand]);
+            // 006a73b3..006a73d8: cached before operand fetches or callbacks.
+            double product = unchecked((short)context.Read(0xc0)) * (double)BitConverter.UInt32BitsToSingle(0x3c23d70a);
+            animationFactor = (float)(product + 0.5d);
+            // All signed-short controls have nonzero finite factors. Even the
+            // smallest (-50) keeps uint32/factor inside signed64 ftol's domain.
+            animationHost.AdmitNativeAnimation(context, instruction.Opcode);
+        }
+
         IRseNativeTourRuntimeHost? nativeTourHost = null;
         if (instruction.Opcode == RseOpcode.TOUR)
         {
@@ -148,6 +167,55 @@ public sealed partial class RseMachine
         context.Write(0x3c, unchecked((uint)(pc + 1 + arity)));
         switch (instruction.Opcode)
         {
+            case RseOpcode.WAITANIM:
+            case RseOpcode.LOOPANIM:
+                // 006a7eee / 006a8045: first scalar is read with PC at
+                // the second operand, including when polling an existing wait.
+                context.Write(0x3c, unchecked((uint)(pc + 2)));
+                int animationId = Scalar(Program.Source.Words[pc + 1]);
+                context.Write(0x3c, unchecked((uint)successor));
+                int section = Scalar(Program.Source.Words[pc + 2]);
+                uint key = unchecked((uint)animationId + ((uint)section << 16));
+                bool loop = instruction.Opcode == RseOpcode.LOOPANIM;
+                if (loop && context.Read(0xa8) == key) break;
+                bool initializeAnimation = loop || context.Read(0xa0) == 0;
+                if (initializeAnimation)
+                {
+                    // WORD store: preserve adjacent high16, not a DWORD1000.
+                    context.Write(0xe4, (context.Read(0xe4) & 0xffff0000u) | 1000u);
+                    uint asset = context.Read(0xc8);
+                    uint returned = asset == 0 ? 0 : animationHost!.RequestNativeAnimation(context,
+                        context.Read32(unchecked(0xa327a4u + asset * 4u)), animationId, section,
+                        loop ? 1u : 0u, BitConverter.SingleToUInt32Bits(animationFactor), 0);
+                    if (loop)
+                    {
+                        context.Write(0xa4, 0);
+                        context.Write(0xa8, key); // retained across callback mutations
+                        break;
+                    }
+                    // 006a7fd2: wrapping subtract, then zero-extended FILD QWORD.
+                    // PC53 division and signed64 truncation; retain only low EAX.
+                    uint elapsed = unchecked(returned - 300u);
+                    uint delay = unchecked((uint)(long)(elapsed / (double)animationFactor));
+                    context.Write(0xa0, delay < 300u ? 300u : delay); // unsigned clamp
+                    uint start = context.AbsoluteClock();
+                    context.Write(0xa0, unchecked(context.Read(0xa0) + start));
+                    context.Write(0x3c, unchecked(context.Read(0x3c) - 3));
+                    context.Write(0x98, 0);
+                    context.Write(0xa4, 0);
+                    context.Write(0xa8, 0xffff);
+                }
+                else
+                {
+                    uint poll = context.AbsoluteClock();
+                    if (poll < context.Read(0xa0))
+                    {
+                        context.Write(0x3c, unchecked(context.Read(0x3c) - 3));
+                        context.Write(0x98, 0);
+                    }
+                    else context.Write(0xa0, 0);
+                }
+                break;
             case RseOpcode.TOUR:
                 ReadOnlyMemory<uint> rawTourWords = Program.Source.Words.AsSpan(pc + 1, arity).ToArray();
                 nativeTourHost!.ExecuteNativeTour(context, new RseTourOperands(rawTourWords,

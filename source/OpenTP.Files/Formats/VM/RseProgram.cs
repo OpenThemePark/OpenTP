@@ -63,7 +63,7 @@ public sealed class RseProgram
                         or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
                         or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
 				RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
-				RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
+				RseOpcode.WAITANIM or RseOpcode.LOOPANIM or RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
                 RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
 				_ => -1,
 			} : -1;

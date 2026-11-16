@@ -57,7 +57,26 @@ def run(pe, case):
         if address == STOP:
             uc.emu_stop()
             return
-        check(0x6a6cf0 <= address <= 0x6a70ff or 0x6a73a0 <= address < 0x6ab5ee or 0x86fab0 <= address < 0x86fb20 or 0x6ad380 <= address < 0x6ad3c0 or 0x6adb90 <= address < 0x6adbd0 or 0x6493e0 <= address < 0x649415 or address in [0x40519b,0x40bcd0,0x40a92f,0x40ceb9,0x40a3e4,0x4080a8], 'unadmitted address '+hex(address))
+        check(0x6a6cf0 <= address <= 0x6a70ff or 0x6a73a0 <= address < 0x6ab5ee or 0x86fab0 <= address < 0x86fb20 or 0x6ad380 <= address < 0x6ad3c0 or 0x6adb90 <= address < 0x6adbd0 or 0x6493e0 <= address < 0x649415 or address in [0x40299b,0x4022a7,0x40519b,0x40bcd0,0x40a92f,0x40ceb9,0x40a3e4,0x4080a8], 'unadmitted address '+hex(address))
+        if address == 0x40299b:
+            sp=uc.reg_read(UC_X86_REG_ESP)
+            events.append(['animation-speed',get(sp+4),get(sp+8)])
+            uc.reg_write(UC_X86_REG_ESP,sp+4)
+            uc.reg_write(UC_X86_REG_EIP,get(sp))
+            return
+        if address == 0x4022a7:
+            sp=uc.reg_read(UC_X86_REG_ESP)
+            events.append(['animation',get(active_ctx+0x3c)]+[get(sp+4+i*4) for i in range(6)])
+            for offset,value in current.get('animation_mutations',{}).items():
+                put(active_ctx+int(offset),value)
+            for index,value in current.get('animation_variables',{}).items():
+                put(get(active_ctx+0x1c)+int(index)*4,value)
+            for index,value in current.get('animation_words',{}).items():
+                put(CODE+int(index)*4,value)
+            uc.reg_write(UC_X86_REG_EAX,current.get('animation_return',1000))
+            uc.reg_write(UC_X86_REG_ESP,sp+4)
+            uc.reg_write(UC_X86_REG_EIP,get(sp))
+            return
         if address in [0x40ceb9,0x40a3e4,0x4080a8]:
             sp=uc.reg_read(UC_X86_REG_ESP)
             count={0x40ceb9:2,0x40a3e4:1,0x4080a8:3}[address]
@@ -348,7 +367,68 @@ def cases():
                     native_host=True,arithmetic=True)
     return result
 
-def registry_connections(pe, root, output):
+def animation_cases():
+    result=[]
+    def add(name,op,a=0,b=0,calls=None,**options):
+        result.append(dict(name='animation '+name,words=[0x80000000|op,a,b,0x80000034,0x80000034,0x80000034,0x80000034],
+            calls=calls or [dict(now=1000,before={'200':7},memory={str(0xa327a4+28):0x12345678})],
+            animation=True,arithmetic=True,**options))
+    for op in [17,18]:
+        for a in [0,1,0xffff,0xffffffff,0x80000000,0x41008000,0x40000000,0x40000001]:
+            for b in [0,1,0xffffffff,0x80000000,0x40000001]:
+                add(f'{op} operands {a:x} {b:x}',op,a,b)
+        for control in [0,1,49,50,51,150,-49,-50,-51,32767,-32768]:
+            add(f'{op} control {control}',op,control=control)
+        add(f'{op} null asset',op,calls=[dict(now=1000)])
+        add(f'{op} e4 high word',op,calls=[dict(now=1000,before={'228':0xabcd1122})])
+        add(f'{op} first scalar sees intermediate PC',op,0x40000000,0x40000001,
+            calls=[dict(now=1000,before={'28':CTX+0x3c})])
+        add(f'{op} callback writes',op,0x40000000,0x40000001,calls=[dict(now=1000,
+            before={'200':7},memory={str(0xa327a4+28):0x12345678},
+            animation_mutations={'28':0x4000,'72':0x87654321,'60':6,'160':77,'164':88,'168':99,'192':150,'200':9,'228':0xabcd9999},
+            animation_variables={'0':444},animation_words={'1':0xffffffff,'2':0xffffffff},
+            clock_mutations={'60':6,'160':2000,'196':777})])
+    for returned in [0,1,299,300,301,599,600,1000,0x7fffffff,0x80000000,0xffffffff]:
+        add('17 duration '+str(returned),17,calls=[dict(now=1000,before={'200':7},animation_return=returned)])
+    for op in [17,18]:
+        for a in [-2147483648,2147483647,-1,0,65535,65536]:
+            for b in [-2147483648,2147483647,-1,0,65535,65536]:
+                add(f'{op} full variable {a} {b}',op,0x40000000,0x40000001,
+                    calls=[dict(now=1000,before={'200':7},variables={'0':a,'1':b})])
+    for control in [-32768,-51,-50,-49,0,49,50,51,32767]:
+        for returned in [0,1,299,300,301,0x7fffffff,0x80000000,0xffffffff]:
+            add(f'17 duration control {control} return {returned}',17,control=control,
+                calls=[dict(now=0xffffffff,before={'200':7},animation_return=returned)])
+    for op in [17,18]:
+        for critical in [0,1]:
+            add(f'{op} critical {critical}',op,**{'global':critical})
+    add('17 zero deadline sentinel retriggers',17,calls=[dict(now=0xfffffd44,before={'200':7}),dict(now=1000)])
+    add('17 pending changed operands do not trigger',17,0x40000000,0x40000001,
+        calls=[dict(now=1000,before={'200':7}),dict(now=1699,variables={'0':99,'1':88}),dict(now=1700)])
+    add('18 zero initial cache skips every effect',18,calls=[dict(now=1000,before={'200':7,'164':77,'228':0xabcd1234})])
+    add('18 nonzero asset index resolving null still calls host',18,5,1,calls=[dict(now=1000,before={'200':7})])
+    add('17 busy busy idle',17,calls=[dict(now=1000,before={'200':7}),dict(now=1699),dict(now=1699),dict(now=1700)])
+    add('17 pending still reads variables',17,0x40000000,0x40000001,deadline=2000,
+        calls=[dict(now=1999,variables={'0':-2147483648,'1':2147483647}),dict(now=2000)])
+    add('17 pending clock mutations',17,deadline=2000,calls=[dict(now=1500,clock_mutations={'60':6,'160':1700,'72':888,'28':0x4000},clock_variables={'0':77})])
+    add('17 first clock reload deadline',17,calls=[dict(now=1000,clock_mutations={'160':99,'60':6,'72':888})])
+    add('18 same key does not retrigger',18,5,1,calls=[dict(now=1000,before={'200':7}),dict(now=1001,before={'60':0,'228':0x12345678,'164':77}),dict(now=1002,before={'60':0})])
+    add('18 cached fullwidth carry',18,0x40000000,0x40000001,calls=[dict(now=1000,variables={'0':0x10000,'1':0xffffffff},before={'168':0})])
+    for budget in [1,2]:
+        add(f'17 tick completion budget {budget}',17,tick=True,budget=budget,
+            calls=[dict(now=1000,before={'200':7}),dict(now=1699),dict(now=1700),*([dict(now=1700)] if budget==1 else [])])
+    add('17 shared host separate contexts',17,shared_contexts=True,tick=True,budget=2,
+        calls=[dict(now=1000,context=0,before={'200':7}),dict(now=1100,context=1,before={'200':7}),dict(now=1700,context=0),dict(now=1799,context=1),dict(now=1800,context=1)])
+    result.append(dict(name='animation LOOP shared host distinct cached keys',
+        words=[0x80000012,0x40000000,0x40000001,0x80000034],animation=True,arithmetic=True,shared_contexts=True,
+        calls=[dict(now=1000,context=0,before={'200':7},variables={'0':5,'1':1}),
+               dict(now=1000,context=1,before={'200':7},variables={'0':5,'1':2}),
+               dict(now=1001,context=0,before={'60':0}),dict(now=1001,context=1,before={'60':0})]))
+    check(len(result)==283 and len({c['name'] for c in result})==283,'animation corpus count/identity')
+    return result
+
+
+def registry_connections(pe, root, output, animation=False):
     """Reuse approved corpus extraction, then execute actual loader/tick/dispatch.
     No bounded companion interpreter or synthetic opcode response is installed.
     """
@@ -379,6 +459,7 @@ def registry_connections(pe, root, output):
         for prefix in ['main','event']:
             check(hashlib.sha256(sources[source[prefix+'_path'].lower()]).hexdigest()==source[prefix+'_sha256'],'original RSE hash')
         heap=0x5000
+        current_now=1000
         allocations=[]; allocation_states=[]; opens=[]; events=[]; handles={}
         def ret(value=0):
             sp=u.reg_read(UC_X86_REG_ESP)
@@ -388,6 +469,16 @@ def registry_connections(pe, root, output):
         def hook(uc,address,size,data):
             nonlocal heap
             if address==STOP: uc.emu_stop(); return
+            if animation and address in [0x4022a7,0x40519b,0x40299b]:
+                sp=uc.reg_read(UC_X86_REG_ESP)
+                if address==0x40519b:
+                    events.append([address,current_now]); ret(current_now)
+                elif address==0x4022a7:
+                    events.append([address,main,get(main+0x3c)]+[get(sp+4+i*4) for i in range(6)])
+                    ret(1000)
+                else:
+                    events.append([address,get(sp+4),get(sp+8)]); ret()
+                return
             if address==0x6a73a0:
                 node=get(uc.reg_read(UC_X86_REG_ESP)+4)
                 events.append([node,get(node+0x3c)])
@@ -410,7 +501,7 @@ def registry_connections(pe, root, output):
                     u.mem_write(p,b'\xa5'*n); ret(p)
                 else: ret()
                 return
-            check(0x6aec50<=address<=0x6af34f or 0x6a6cf0<=address<=0x6a70ff or 0x6a73a0<=address<0x6ab5ee or 0x6ad380<=address<0x6ae100 or address in [0x403b70,0x40c1f3] or 0x4313d0<=address<=0x4313dc,'unadmitted registry connection address '+hex(address))
+            check(0x86fab0<=address<0x86fb20 or 0x6aec50<=address<=0x6af34f or 0x6a6cf0<=address<=0x6a70ff or 0x6a73a0<=address<0x6ab5ee or 0x6ad380<=address<0x6ae100 or address in [0x403b70,0x40c1f3] or 0x4313d0<=address<=0x4313dc,'unadmitted registry connection address '+hex(address))
         u.hook_add(UC_HOOK_CODE,hook)
         def call(address,args):
             sp=STACK+0x10000
@@ -433,32 +524,61 @@ def registry_connections(pe, root, output):
         child=get(0xb8c5c8);put(main+0xec,1);put(child+0xb8,1)
         events.clear();call(0x6a6cf0,[]); companion=snapshot()
         check(get(child+0x3c)==(1 if source['theme']=='science' else 34),'companion first yield')
-        results.append(dict(theme=source['theme'],main_sha256=source['main_sha256'],event_sha256=source['event_sha256'],first=first,companion=companion,
-            first_blocker=dict(word_pc=4,raw_opcode=get(get(main+0x18)+16))))
+        result=dict(theme=source['theme'],main_sha256=source['main_sha256'],event_sha256=source['event_sha256'],first=first,companion=companion,
+            first_blocker=dict(word_pc=4,raw_opcode=get(get(main+0x18)+16)))
+        if animation:
+            # Immutable code. Only declared engine responses, opportunity selection,
+            # resource-table identity and science's separate external writer admission.
+            put(main+0xec,0);put(child+0xec,1);put(main+0x94,1);put(main+0xc8,7)
+            put(0xa327a4+28,0x12345678)
+            phases=[]
+            opportunities=[1000,1699,1700,1700,2000,2000] if source['theme']!='science' else [1000,1000,1000]
+            for current_now in opportunities:
+                events.clear();call(0x6a6cf0,[]);phases.append(snapshot())
+            if source['theme']=='science':
+                check(get(main+0x3c)==7,'unwritten science var10 must loop')
+                result['external_writer_required']=dict(word_pc=7,variable=10,value=0,next_service_word=22)
+            else:
+                check(get(main+0x3c)==12,'animation shipped continuation')
+            result['animation']=phases
+            result['last_word']=events[0][1] if events and len(events[0])==2 else None
+            result['next_word']=get(main+0x3c)
+            result['next_raw']=get(get(main+0x18)+get(main+0x3c)*4)
+        results.append(result)
     return results
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',required=True,type=pathlib.Path)
     parser.add_argument('--verify-fixture',action='store_true',help='compare the complete embedded managed corpus')
-    parser.add_argument('--verify-prior',type=pathlib.Path,help='require all 613 retained scenario objects unchanged')
+    parser.add_argument('--verify-prior',type=pathlib.Path,help='require every retained 613/864/893 scenario object unchanged')
     args=parser.parse_args()
     check(version('unicorn')=='2.1.4' and version('pefile')=='2024.8.26','dependency pins')
     root=pathlib.Path(__file__).resolve().parents[1]
     raw=(root/'OGData/Game.exe').read_bytes()
     check(hashlib.sha256(raw).hexdigest()==SHA,'PE pin')
     pe=pefile.PE(data=raw)
+    for opcode,entry in [(17,0x6a7eee),(18,0x6a8045),(46,0x6a8c00)]:
+        actual=struct.unpack('<I',pe.get_data(0x6ab5f0-0x400000+opcode*4,4))[0]
+        check(actual==entry,'original animation jump-table entry')
+    check(pe.get_data(0x4022a7-0x400000,5)==bytes.fromhex('e964d30d00'),'animation engine tail jump')
     inputs=cases()
     check(len(inputs)==893 and len({case['name'] for case in inputs})==893,'scenario corpus count/identity')
     rows=[run(pe,case) for case in inputs]
     check(sum(len(case['rows']) for case in rows)==960,'oracle entry count')
     check(sum(row.get('fault') is not None for case in rows for row in case['rows'])==57,'IDIV fault coverage')
-    report={'sha256':SHA,'scope':'original dispatcher/tick/ftol PC53 and shared map RNG; injected clock, mutations, registry selection and cleanup; no Windows runtime or Godot','cases':rows,'executions':sum(len(case['rows']) for case in rows)}
+    report={'sha256':SHA,'scope':'original dispatcher/tick/ftol PC53 and shared map RNG; injected animation request/speed, clock, mutations, registry selection and cleanup; no renderer, Windows runtime or Godot','cases':rows,'executions':sum(len(case['rows']) for case in rows)}
     report['registry_connections']=registry_connections(pe,root,args.output)
+    report['animation_cases']=[run(pe,case) for case in animation_cases()]
+    report['animation_connections']=registry_connections(pe,root,args.output,animation=True)
+    check(sum(len(c['rows']) for c in report['animation_cases'])==304,'animation entry coverage')
+    report['animation_executions']=sum(len(c['rows']) for c in report['animation_cases'])
     if args.verify_prior:
         prior=json.loads(args.verify_prior.read_text())
-        check(prior['sha256']==SHA and len(prior['cases']) in [613,864],'retained corpus identity')
+        check(prior['sha256']==SHA and len(prior['cases']) in [613,864,893],'retained corpus identity')
         check(prior['cases']==rows[:len(prior['cases'])],'retained scenarios changed')
+        if 'registry_connections' in prior:
+            check(prior['registry_connections']==report['registry_connections'],'retained registry connections changed')
     if args.verify_fixture:
         source=(root/'source/OpenTP.Files.Tests/RseNativeInstructionTests.cs').read_text()
         match=re.search(r'private const string OriginalInstructionGoldens = "([^"]+)";',source)
@@ -467,7 +587,7 @@ def main():
         check(embedded==report,'embedded managed fixture differs from original execution')
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n')
-    print(json.dumps({'status':'PASS','cases':len(rows),'executions':report['executions'],'output':str(args.output)}))
+    print(json.dumps({'status':'PASS','cases':len(rows),'executions':report['executions'],'animation_cases':len(report['animation_cases']),'animation_entries':report['animation_executions'],'output':str(args.output)}))
 
 if __name__ == '__main__':
     main()
