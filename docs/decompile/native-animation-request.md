@@ -9,6 +9,7 @@ source_paths:
   - OGData/Game.exe
   - source/OpenTP.Simulation/Animation/NativeAnimationRequestCore.cs
   - source/OpenTP.Simulation.Tests/NativeAnimationRequestCoreTests.cs
+  - source/OpenTP.Files.Tests/RseNativeAnimationIntegrationTests.cs
   - tools/native_animation_request_x86_oracle.py
 related:
   - rse-native-instruction-tick.md
@@ -18,11 +19,14 @@ related:
 
 ## Result and limits
 
-`NativeAnimationRequestCore` is a disconnected, bounded raw-image port of
+`NativeAnimationRequestCore` is a bounded raw-image port of
 `004022a7 -> 004df610`, the idle-entry branch of `004df220`, and restart=1 in
 `00408576 -> 004decb0`. It admits a first request on an idle channel and subsequent
 pending-request replacement on an active channel. It does **not** consume that
 queue, advance animation time, render, or install a production RSE engine adapter.
+The managed WAIT17/LOOP18 dispatch is now connected to it in an explicit
+**test-only** `IRseNativeAnimationRuntimeHost`, using one live request/VM image.
+This is controlled acceptance, not ordinary-level activation.
 
 The next required engine service is **`00409b79 -> 004defa0`**, reached by an
 ordinary WAIT/LOOP first request (flags0/1). The core exposes that exact call as a
@@ -136,7 +140,7 @@ fixtures. It must not alias request state into descriptor storage or pass arbitr
 unqualified pointers. Callback failures and callback-created invalid images are
 not transactional rollbacks.
 
-## Verification and missing connection
+## Verification and controlled managed connection
 
 The retained executable corpus has **71 scenarios /169 native request entries**.
 Managed tests compare each meaningful return, ordered boundary calls and a SHA256
@@ -147,20 +151,56 @@ ffffffff, signed/opaque speed words, callback mutations and explicit bound failu
 Goldens come from original instructions, not a handwritten second request engine.
 
 Strict RED/GREEN logs are retained externally for first request, queue replacement
-and null-descriptor rejection. Final Simulation suite:774 passed. Current Files
-suite:1555 passed, including existing WAIT17/LOOP18 seam fixtures. The request
+and null-descriptor rejection from the original request-core milestone. That
+milestone's serial suites were Simulation774 / Files1555, including WAIT17/LOOP18
+seam fixtures but not the new connected test. The request
 oracle normal and `-O` results are identical and each verifies the embedded managed
 fixture; admissions use exceptions, not optimization-removable assertions.
 
-**Incomplete acceptance:** the new core is not connected to the actual managed
-WAIT17/LOOP18 dispatch in a verified cross-project fixture. An external native-only
-exploration (`native-expanded.json`) executed three original dispatcher→real
-request-callee scenarios, but those observations were not embedded or compared to
-a managed connected adapter. They are not part of the71-case admitted corpus.
-An attempted test-fixture integration edit was blocked by an approval timeout;
-that edit was not retried or worked around. Existing seam tests passing does not
-prove this missing new-core connection. Parent review and that acceptance remain
-pending. Ordinary-level activation and visual compatibility are not established.
+**Verified connection:** `RseNativeAnimationIntegrationTests` executes actual
+`RseMachine.ExecuteNativeInstruction` WAIT17/LOOP18 → explicit fixture host →
+committed `NativeAnimationRequestCore` → `00409b79 -> 004defa0` fixture callback.
+The Files test project already references Simulation and auto-includes the new
+source; no project reference or production adapter was added.
+
+The new, separately embedded corpus contains **7 scenarios /49 VM instruction
+entries /19 real request entries /7 section-application callbacks**. Original
+`006a73a0` dispatch and the request callees execute together under the same PE SHA
+and startup PC53. The native request return is observed, never substituted. Each
+managed step compares both complete244-byte contexts, the SHA256 of the entire
+64-KiB shared image, ordered request arguments, real request returns, attachment
+arguments and clock calls. The one caller-provided absolute clock value feeds both
+VM clock service and request primary-clock global; the alternate clock remains
+an explicit admitted word. The fixtures cover:
+
+- First WAIT, repeated pending polls, deadline equality and strictly expired waits;
+  no duplicate request, attachment or per-poll animation-frame advancement.
+- Following LOOP cache miss, repeated cache hit, changed animation/section key,
+  queued request replacement, and an initial-zero cache hit with no engine call.
+- Two machines/contexts sharing the image, service host, clock, descriptors,
+  resource and channel allocation. Two explicit model-header views select channel0
+  and channel1 of that allocation; WAIT/LOOP themselves always request channel0.
+  This header aliasing is a fixture, not a shipped model/resource binding claim.
+- Attachment mutations of descriptor duration, result, variable pointer, control,
+  deadline, LOOP cache/a4 and channel-table pointer, including retained selected
+  channel versus reloaded table. Clock-callback deadline mutation is also compared.
+
+The retained three exploratory cases in `native-expanded.json` were consulted as
+seed context, are untouched, and are **not** relabelled as managed proof or added
+to the71-case request corpus. The seven connected fixtures were freshly executed
+and embedded separately. The earlier denied bulk fixture edit was not replayed;
+this new focused test followed renewed authorization. A genuine missing-connection
+RED and the final GREEN are retained in
+`../OpenTPI-rea-animation-connection-next/` (the initial harness setup error is not
+counted as RED). The complete serial suites pass: Files1556 (1555 baseline +1 new
+integration test), Simulation774. Both oracle modes verify the embedded connected
+fixture byte-for-byte; the original71/169 request corpus and893+283 VM corpora
+are unchanged and reverified in normal/optimized modes.
+
+**Still external:** actual `004defa0` section application, active/immediate carry
+handling, animation-time advancement and queue consumption. No production host,
+parsed asset binding, Godot installation, ordinary-level animation or rendering
+parity is claimed. Independent parent review remains pending.
 
 Reproduce from the repository root with the existing pinned oracle environment:
 
@@ -168,10 +208,14 @@ Reproduce from the repository root with the existing pinned oracle environment:
 /home/bazzite/tools/opentpi-oracle-venv/bin/python tools/native_animation_request_x86_oracle.py --output ../OpenTPI-rea-animation-request-next/replay-normal.json --verify-fixture
 /home/bazzite/tools/opentpi-oracle-venv/bin/python -O tools/native_animation_request_x86_oracle.py --output ../OpenTPI-rea-animation-request-next/replay-optimized.json --verify-fixture
 cmp ../OpenTPI-rea-animation-request-next/replay-normal.json ../OpenTPI-rea-animation-request-next/replay-optimized.json
+/home/bazzite/tools/opentpi-oracle-venv/bin/python tools/native_animation_request_x86_oracle.py --connected --output ../OpenTPI-rea-animation-connection-next/connected-normal.json --verify-fixture
+/home/bazzite/tools/opentpi-oracle-venv/bin/python -O tools/native_animation_request_x86_oracle.py --connected --output ../OpenTPI-rea-animation-connection-next/connected-optimized.json --verify-fixture
+cmp ../OpenTPI-rea-animation-connection-next/connected-normal.json ../OpenTPI-rea-animation-connection-next/connected-optimized.json
 dotnet test source/OpenTP.Simulation.Tests/OpenTP.Simulation.Tests.csproj --no-restore
 dotnet test source/OpenTP.Files.Tests/OpenTP.Files.Tests.csproj --no-restore
 ```
 
 The interpreter requires Unicorn2.1.4 and pefile2024.8.26; version mismatches and
-PE SHA mismatches are explicit failures. No existing source file, Godot adapter or
-loader is edited by this bounded work.
+PE SHA mismatches are explicit failures. Only the new integration test, this
+document and the request oracle change in this acceptance increment; existing
+managed production source, project references, Godot adapters and loaders are untouched.
