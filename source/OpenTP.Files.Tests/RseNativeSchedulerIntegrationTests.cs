@@ -77,8 +77,10 @@ public sealed class RseNativeSchedulerIntegrationTests
         Assert.Throws<NotSupportedException>(() => bridge.Memory.Read32(0xb8ec28));
     }
 
-    [Fact]
-    public void ImmutableWaterUsesLiveOwnerSettersThenContinuesUntilMissingEngine()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ImmutableWaterUsesLiveOwnerSettersThenContinuesUntilMissingEngine(bool admittedRawChannels)
     {
         // Reuse the original-loader corpus bytes, not a rewritten startup program.
         string fixture=(string)typeof(RseNativeContextRegistryTests).GetField("Fixture",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!.GetRawConstantValue()!;
@@ -111,20 +113,34 @@ public sealed class RseNativeSchedulerIntegrationTests
         FlyingRideScriptTickCore.Tick(memory,(address,args)=> { Assert.Equal(0x6a73a0u,address); companion.ExecuteNativeInstruction(registry.CreateInstructionContext(child,()=>1000u,true)); });
         Assert.Equal(157u,registry.Resolve(0x123456,0)); Assert.Equal(31u,registry.Resolve(0x123456,10));
         memory.Write32(main+0xec,0); memory.Write32(child+0xec,1); memory.Write32(main+0x94,1);
-        memory.Write32(main+0xc8,7); memory.Write32(0xa327a4+28,0x12345678);
+        uint schedulerModel=admittedRawChannels ? 0x210000u : 0x12345678u;
+        memory.Write32(main+0xc8,7); memory.Write32(0xa327a4+28,schedulerModel);
+        if(admittedRawChannels)
+        {
+            // Declared raw engine resource, NOT a shipped HMP/MD2 loader mapping.
+            // Proven binding: scheduler table -> model; 004e0a70 reads ushort+e,
+            // pointer+10, stride38, cell+30. 004df610 uses this SAME allocation.
+            // Three nonzero channels avoid a fabricated zero-count success.
+            memory.Write16(schedulerModel+0xe,3);memory.Write32(schedulerModel+0x10,0x220000);
+            for(uint i=0;i<3;i++) {
+                memory.Write32(0x220000+i*0x38+0xc,0x3f123456);
+                memory.Write32(0x220000+i*0x38+0x24,7);
+                memory.Write32(0x220000+i*0x38+0x30,0xdeadbeef);
+            }
+        }
         // Explicit construction registry fixture, not a proven shipped asset/type binding.
         memory.Write32(main+0xac,1170);
         memory.Write32(0x93ad04,0x3c23d70a); memory.Write32(0x93aa78,0x3f000000); memory.Write32(0x93abe8,0x3a83126f);
         uint now=1000; var words=new List<uint>(); int animations=0;
         var live=new RseNativeInstructionContext(main,memory.Read32,memory.Write32,()=>now,true) {
             AnimationHost=new Animation((c,model,id,section,flags,speed,channel)=> {
-                animations++; Assert.Equal(0x12345678u,model); return 1000; // controlled duration only
+                animations++; Assert.Equal(schedulerModel,model); return 1000; // controlled duration only
             }) };
         var maintenance=new List<uint[]>(); var setters=new List<uint>();
         var services=new Dictionary<uint,FlyingRideScriptTickCore.Boundary> {
             [0x6a73a0]=(address,args)=> { Assert.Equal(main,args[0]); words.Add(live.Read(0x3c)); machine.ExecuteNativeInstruction(live); },
-            // Explicit animation-maintenance capture fixture, NOT an engine implementation.
-            [0x4e0a70]=(address,args)=> { Assert.Equal(0x12345678u,args[0]); maintenance.Add(args.ToArray()); }
+            // Explicit prefix-only asset-control capture fixture, NOT an engine implementation.
+            [0x4e0a70]=(address,args)=> { Assert.Equal(schedulerModel,args[0]); maintenance.Add(args.ToArray()); }
         };
         void Tick() => bridge.Tick(services,true,(address,args)=> { Assert.Equal(1u,args[0]); setters.Add(address); });
         foreach(uint clock in new uint[]{1000,1699,1700,1700,2000,2000}) { now=clock; Tick(); }
@@ -137,6 +153,31 @@ public sealed class RseNativeSchedulerIntegrationTests
         Assert.Equal((int)unchecked((short)memory.Read16(main+0xc0))/10,Read(table[1]!,0x50));
         Assert.Equal(0x10000000u,memory.Read32(0xb8ec28));
         Assert.NotEmpty(maintenance);
+        if(admittedRawChannels)
+        {
+            var controls=new List<uint[]>();
+            services[0x4e0a70]=(address,args)=> {
+                controls.Add(args.ToArray());
+                OpenTP.Simulation.Animation.NativeSchedulerAssetControlCore.Apply(memory,args[0],args[1]);
+            };
+            int beforeSetters=setters.Count;
+            Tick(); // actual immutable TOUR12 word15, all post-control work completes
+            Assert.Equal(15u,words[^1]);Assert.Equal(18u,live.Read(0x3c));
+            Assert.Equal(beforeSetters+2,setters.Count);
+            Assert.Equal(new uint[]{0x6b5e60,0x6b5ee0},setters.TakeLast(2));
+            Assert.Single(controls);
+            for(uint i=0;i<3;i++) {
+                Assert.Equal(controls[0][1],memory.Read32(0x220000+i*0x38+0x30));
+                Assert.Equal(0x3f123456u,memory.Read32(0x220000+i*0x38+0xc));
+                Assert.Equal(7u,memory.Read32(0x220000+i*0x38+0x24));
+            }
+            Assert.DoesNotContain(18u,words);
+            var next=Assert.Throws<NotSupportedException>(Tick);
+            Assert.Equal("Native TOUR engine services have not been explicitly admitted.",next.Message);
+            Assert.Equal(18u,words[^1]);Assert.Equal(18u,live.Read(0x3c));
+            Assert.Single(controls); // rejection occurs before another control opportunity
+            return;
+        }
         // Existing prefix fixture ends here. Do not silently turn it into an
         // ongoing engine implementation to extend the shipped continuation.
         services.Remove(0x4e0a70);
