@@ -5,15 +5,32 @@ namespace OpenTP.Simulation.FlyingRides;
 /// <summary>Original context image; owner is +9c, last VM result is +48. Other bytes survive.</summary>
 public sealed class FlyingRideTourScriptContext
 {
-    private readonly byte[] image;
-    public FlyingRideTourScriptContext(byte[] image)
+    private readonly Func<int, int> read;
+    private readonly Action<int, int> write;
+    public FlyingRideTourScriptContext(byte[] image) : this(AsMemory(image)) { }
+
+    /// <summary>A live slice, never a snapshot; unrelated bytes are not copied back.</summary>
+    public FlyingRideTourScriptContext(Memory<byte> image)
+    {
+        if (image.Length < 0xcc) throw new ArgumentException("Context must include +c8.", nameof(image));
+        read = offset => BinaryPrimitives.ReadInt32LittleEndian(image.Span.Slice(offset, 4));
+        write = (offset, value) => BinaryPrimitives.WriteInt32LittleEndian(image.Span.Slice(offset, 4), value);
+    }
+
+    /// <summary>Live relative-offset accesses. The caller owns memory lifetime and bounds.</summary>
+    public FlyingRideTourScriptContext(Func<int, int> read, Action<int, int> write)
+    {
+        this.read = read ?? throw new ArgumentNullException(nameof(read));
+        this.write = write ?? throw new ArgumentNullException(nameof(write));
+    }
+
+    private static Memory<byte> AsMemory(byte[] image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        if (image.Length < 0xcc) throw new ArgumentException("Context must include +c8.", nameof(image));
-        this.image = image;
+        return image;
     }
-    public int ReadInt32(int offset) => BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(offset, 4));
-    public void WriteInt32(int offset, int value) => BinaryPrimitives.WriteInt32LittleEndian(image.AsSpan(offset, 4), value);
+    public int ReadInt32(int offset) => read(offset);
+    public void WriteInt32(int offset, int value) => write(offset, value);
 }
 
 /// <summary>
