@@ -7,6 +7,12 @@ namespace OpenTP.Files.Tests;
 public sealed class RseNativeAnimationIntegrationTests
 {
     [Fact]
+    public void ActualSectionApplicationConnectsVmRequestAndNextClockBoundary()
+    {
+        NativeAnimationSectionConnectionFixture.ReplayAll();
+    }
+
+    [Fact]
     public void ActualNativeVmDispatchConnectsToRequestCoreAndComparesWholeSharedImage()
     {
         using var stream = new MemoryStream(Convert.FromBase64String(Fixture));
