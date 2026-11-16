@@ -6,17 +6,51 @@ namespace OpenTP.Simulation.FlyingRides;
 public sealed class FlyingRideScriptTickMemory(byte[] image)
 {
     public byte[] Image { get; } = image ?? throw new ArgumentNullException(nameof(image));
+    private readonly Func<uint, byte>? read8;
+    private readonly Action<uint, byte>? write8;
+    private readonly Func<uint, int, uint>? readScalar;
+    private readonly Action<uint, int, uint>? writeScalar;
+
+    /// <summary>Width-aware access for atomic registry cells. Accessors own admission.</summary>
+    public FlyingRideScriptTickMemory(byte[] image, Func<uint, int, uint> read,
+        Action<uint, int, uint> write) : this(image)
+    {
+        readScalar = read ?? throw new ArgumentNullException(nameof(read));
+        writeScalar = write ?? throw new ArgumentNullException(nameof(write));
+    }
+
+    /// <summary>Live native-address view; Image remains the caller's backing image.
+    /// The accessors own address admission. No snapshots or copy-back are performed.</summary>
+    public FlyingRideScriptTickMemory(byte[] image, Func<uint, byte> read8, Action<uint, byte> write8) : this(image)
+    {
+        this.read8 = read8 ?? throw new ArgumentNullException(nameof(read8));
+        this.write8 = write8 ?? throw new ArgumentNullException(nameof(write8));
+    }
     private Span<byte> Cell(uint address, int count)
     {
         if (address == 0 || (ulong)address + (uint)count > (ulong)Image.Length)
             throw new NotSupportedException($"Unadmitted native data address {address:x8}");
         return Image.AsSpan(checked((int)address), count);
     }
-    public byte Read8(uint address) => Cell(address, 1)[0];
-    public ushort Read16(uint address) => BinaryPrimitives.ReadUInt16LittleEndian(Cell(address, 2));
-    public uint Read32(uint address) => BinaryPrimitives.ReadUInt32LittleEndian(Cell(address, 4));
-    public void Write16(uint address, ushort value) => BinaryPrimitives.WriteUInt16LittleEndian(Cell(address, 2), value);
-    public void Write32(uint address, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(Cell(address, 4), value);
+    public byte Read8(uint address) => readScalar is not null ? (byte)readScalar(address, 1) : read8 is null ? Cell(address, 1)[0] : read8(address);
+    public ushort Read16(uint address) => readScalar is not null ? (ushort)readScalar(address, 2) : read8 is null
+        ? BinaryPrimitives.ReadUInt16LittleEndian(Cell(address, 2))
+        : (ushort)(Read8(address) | Read8(checked(address + 1)) << 8);
+    public uint Read32(uint address) => readScalar is not null ? readScalar(address, 4) : read8 is null
+        ? BinaryPrimitives.ReadUInt32LittleEndian(Cell(address, 4))
+        : (uint)(Read16(address) | (uint)Read16(checked(address + 2)) << 16);
+    public void Write16(uint address, ushort value)
+    {
+        if (writeScalar is not null) writeScalar(address, 2, value);
+        else if (write8 is null) BinaryPrimitives.WriteUInt16LittleEndian(Cell(address, 2), value);
+        else { write8(address, (byte)value); write8(checked(address + 1), (byte)(value >> 8)); }
+    }
+    public void Write32(uint address, uint value)
+    {
+        if (writeScalar is not null) writeScalar(address, 4, value);
+        else if (write8 is null) BinaryPrimitives.WriteUInt32LittleEndian(Cell(address, 4), value);
+        else { Write16(address, (ushort)value); Write16(checked(address + 2), (ushort)(value >> 16)); }
+    }
 }
 
 /// <summary>Bounded, disconnected port of Game.exe:006a6cf0. See flyingride-script-tick.md.</summary>
