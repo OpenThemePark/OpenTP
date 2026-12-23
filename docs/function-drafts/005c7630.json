@@ -1,0 +1,69 @@
+{
+  "address": "005c7630",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005c7630",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Challenges_LoadFromSAM"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 486,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005c7630` | `Challenges_LoadFromSAM` (loads `data/challenges.sam`; slots keyed by `DAT_00a02914`; copies 0x90 bytes per slot; guard string `\"Loading challenges.sam went horribly wrong! Shout at Bjarne!\"`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Challenges_LoadFromSAM",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "005351c0",
+      "0053547c"
+    ],
+    [
+      "005c7400",
+      "005c74c5"
+    ]
+  ],
+  "callees": [
+    [
+      "00418f60",
+      "005c7683"
+    ],
+    [
+      "004191d0",
+      "005c7802"
+    ],
+    [
+      "00419b20",
+      "005c76a1"
+    ],
+    [
+      "004d15a0",
+      "005c76b0"
+    ],
+    [
+      "005c21e0",
+      "005c779c"
+    ],
+    [
+      "005c75c0",
+      "005c77e0"
+    ],
+    [
+      "0086f9c0",
+      "005c764a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,61 @@
+{
+  "address": "004e3930",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e3930",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Globals and lifecycle",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 35,
+      "match": "adresse",
+      "heading": "Globals and lifecycle",
+      "quote": "100-pointer slot array. `004e3930` is a flawed/partial shutdown: it clears initialized flag before",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 39,
+      "match": "adresse",
+      "heading": "Globals and lifecycle",
+      "quote": "initialization reaches `004e38c0` via `00407f54` at `004b0631`; park teardown reaches `004e3930`",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 175,
+      "match": "adresse",
+      "heading": "Destruction and active lookup",
+      "quote": "Records are released by full VM teardown `004e3930` (park teardown caller `006a4932`), CSPS load",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    }
+  ],
+  "callers": [
+    [
+      "006a47b0",
+      "006a4932"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb90",
+      "004e3976"
+    ],
+    [
+      "007cbb90",
+      "004e398e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

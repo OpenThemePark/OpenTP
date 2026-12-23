@@ -1,0 +1,71 @@
+{
+  "address": "004cfa40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004cfa40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Placed objects on sloped ground",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 270,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- The footprint loop of `004c3710` then rewrites the occupied tiles with the ride's shape-map texture, and `004cfa40` blends the base (\"Could not blend base for ride\").",
+      "alias": null,
+      "sha256": "3ff6328176f9a321a5b9176bb28c1b983905dda9b80af02618993818ab56b17d"
+    }
+  ],
+  "callers": [
+    [
+      "004cf450",
+      "004cf8d2"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6df0",
+      "004cfac0"
+    ],
+    [
+      "004c2ce0",
+      "004cfae4"
+    ],
+    [
+      "004caae0",
+      "004cfee8"
+    ],
+    [
+      "004d15a0",
+      "004d039f"
+    ],
+    [
+      "004d15e0",
+      "004d0326"
+    ],
+    [
+      "0066d0c0",
+      "004cfa57"
+    ],
+    [
+      "0086f9c0",
+      "004cfa4b"
+    ],
+    [
+      "0086fab0",
+      "004cfc15"
+    ],
+    [
+      "0086fab0",
+      "004cfc23"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

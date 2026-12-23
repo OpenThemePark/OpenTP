@@ -1,0 +1,68 @@
+{
+  "address": "0060b6e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0060b6e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Après refus : application effective de l’état dans le banc",
+  "evidence": {
+    "saved": [
+      "ev_bb6a9076f3b0021aeab0d8e49888d0d2ba9fcec844c76a6e3228274a8acb6258",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 206,
+      "match": "adresse",
+      "heading": "Après refus : application effective de l’état dans le banc",
+      "quote": "Mouvement refusé : `006281fe` compare l’ancien état à 1. Dans ce cas seulement, +23ch reçoit le tick de carte 1234 ; sinon zéro. `0060b3f0(0)` copie le premier mot de `009cfb20` à +d6h, `0060b6e0` fait inscrire 3 à +20h, puis +1b4h reçoit 0. La cible +5d8h reste présente dans les deux branches sans démontrer une réservation. Le contrôle suivant établit son rôle dans la relance. Reçu `tools/rea/mechanic-state-20261218-r1.json`, `-B/-OB` identiques ; l’hypothèse d’une datation inconditionnelle échoue.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [
+    [
+      "00614a40",
+      "00615178"
+    ],
+    [
+      "00614a40",
+      "006151b8"
+    ],
+    [
+      "00616280",
+      "00616475"
+    ],
+    [
+      "00616520",
+      "006166e9"
+    ],
+    [
+      "0061a540",
+      "0061aa1c"
+    ],
+    [
+      "00628180",
+      "00628396"
+    ],
+    [
+      "00628180",
+      "006283e3"
+    ]
+  ],
+  "callees": [
+    [
+      "005d0f90",
+      "0060b6e5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

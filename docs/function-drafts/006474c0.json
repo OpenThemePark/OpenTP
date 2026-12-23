@@ -1,0 +1,100 @@
+{
+  "address": "006474c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006474c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkMap_Init"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_23b554ff20413c4e886834564ae080bc2c566c0fc282c4bbdbfd569a96484665",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 498,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `006474c0` | `ParkMap_Init` (ctor: 4 sections, accessor globals, footer zero) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkMap_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "Allocated by `ParkMap_Create` (`00428440`), constructed by `ParkMap_Init` (`006474c0`),",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 751,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `006474c0` | `ParkMap_Init` | confirmed | Constructor: inits 4 sections, sets accessor globals, clears footer |",
+      "alias": "ParkMap_Init",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00428440",
+      "00428475"
+    ]
+  ],
+  "callees": [
+    [
+      "00418f20",
+      "0064751c"
+    ],
+    [
+      "00418f20",
+      "00647534"
+    ],
+    [
+      "00418f20",
+      "0064754c"
+    ],
+    [
+      "00418f20",
+      "00647577"
+    ],
+    [
+      "005bc640",
+      "006474fc"
+    ],
+    [
+      "005c1730",
+      "00647554"
+    ],
+    [
+      "005c1770",
+      "0064755c"
+    ],
+    [
+      "00607e90",
+      "006474f1"
+    ],
+    [
+      "00623d60",
+      "006475c7"
+    ],
+    [
+      "00630830",
+      "006474e0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

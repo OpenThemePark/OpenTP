@@ -1,0 +1,44 @@
+{
+  "address": "00860280",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00860280",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "`FUN_0084be91` — generic widget factory / child-linker",
+  "evidence": {
+    "saved": [
+      "ev_cb5367fb62160a7338e7b7219d7f438973f89bc7203bea01859129811667327f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 600,
+      "match": "adresse",
+      "heading": "`FUN_0084be91` — generic widget factory / child-linker",
+      "quote": "  - `6` → alloc `0x14c`, ctor `FUN_00860280`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0084be91",
+      "0084c1b0"
+    ]
+  ],
+  "callees": [
+    [
+      "00849c8d",
+      "008602aa"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

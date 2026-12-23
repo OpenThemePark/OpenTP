@@ -1,0 +1,52 @@
+{
+  "address": "006345c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006345c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Dépose et recherche de travail",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Dépose et recherche de travail",
+      "quote": "Les sites `004d555c` (case fournie après `00404782`) et `004d5736` (remise à la position précédente, octets +5/+7) convergent : `00408db9 → 006345c0 → 0040605f → 00629b20`. Le gestionnaire lit son WORD +0x1a4, retrouve l’employé dans `00aa18b0` au pas de 20 octets, puis efface cet identifiant au retour. Vérification Unicorn ponctuelle depuis `004d554a` et `004d56ef` sur gestionnaire 2 et employé 7 synthétiques : indices bas 2601 et 900 (3,7), même receveur et même retour `006345e0`. Retour de dépose simulé pour observer l’effacement. Ni clic réel, ni raccord continu au suffixe ci-dessous.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 570,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- deleg_5c3e9f5f reconciled: Astra followed 00408db9 through 006345c0",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "004d5450",
+      "004d555c"
+    ],
+    [
+      "004d56a0",
+      "004d5736"
+    ]
+  ],
+  "callees": [
+    [
+      "00629b20",
+      "006345db"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

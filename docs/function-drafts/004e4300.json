@@ -1,0 +1,84 @@
+{
+  "address": "004e4300",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e4300",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkScriptVM_SaveState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 726,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `004e4300` | `ParkScriptVM_SaveState` (secondary park scripting VM; inner magic `TPCS`=`0x53435054`; dynamic slot array of 0x118-byte records; `[0x08]`=PC, `[0x14]`=opcode table, state 1/3/4; loader rebinds `+0x14` to `009afb08`) | `CSPS` | confirmed |",
+      "alias": "ParkScriptVM_SaveState",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 20,
+      "match": "adresse",
+      "heading": "Scope",
+      "quote": "records. `004e4300` persists it inside the TPWS `CSPS` chunk, with an inner `TPCS` magic. The",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 188,
+      "match": "adresse",
+      "heading": "Save/load",
+      "quote": "Writer `004e4300` writes `TPCS` (`0x53435054`), record stride `0x118`, dynamic slot-array length,",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 141,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- `CSPS` TPWS save chunk (`FUN_004e4300`) identified as `ParkScriptVM_SaveState`: secondary threaded-code VM with inner magic `TPCS`, a dynamically grown slot array (initial capacity 100) of 0x118-byte records, PC at `[0x08]`, stream base at `[0x14]`, and states 1/2/3/4. The `SVDA` chunk (`FUN_00717370`) identified as `Advisor_SaveState`: inner magic `ADV_`, writes 0x17c bytes of advisor state from `DAT_00bef068`; the \"Coasters\" log label was a copy-paste error in the game code.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "0044120e"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "004e432b"
+    ],
+    [
+      "007cc960",
+      "004e4347"
+    ],
+    [
+      "007cc960",
+      "004e435b"
+    ],
+    [
+      "007cc960",
+      "004e437d"
+    ],
+    [
+      "007cc960",
+      "004e43af"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

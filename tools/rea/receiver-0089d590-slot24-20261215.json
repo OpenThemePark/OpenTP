@@ -1,0 +1,8 @@
+[
+  {"id":"fn-0089d590","tool":"analyze_function","arguments":{"procedure":"0x0089d590"}},
+  {"id":"callers-0089d590","tool":"procedure_callers","arguments":{"procedure":"0x0089d590"}},
+  {"id":"callees-0089d590","tool":"procedure_callees","arguments":{"procedure":"0x0089d590"}},
+  {"id":"refs-0089d590","tool":"procedure_references","arguments":{"procedure":"0x0089d590"}},
+  {"id":"callers-0089d340","tool":"procedure_callers","arguments":{"procedure":"0x0089d340"}},
+  {"id":"fn-0089faa0","tool":"analyze_function","arguments":{"procedure":"0x0089faa0"}}
+]

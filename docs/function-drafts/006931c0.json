@@ -1,0 +1,50 @@
+{
+  "address": "006931c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006931c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Math_InitSineTable"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 637,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `006931c0` | `Math_InitSineTable` (fills 0x180-entry sine table at `DAT_00b89a78`) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "Math_InitSineTable",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 129,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006931c0` | `Math_InitSineTable` | confirmed | Fills 0x180-entry sine table at `DAT_00b89a78` |",
+      "alias": "Math_InitSineTable",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    }
+  ],
+  "callers": [
+    [
+      "007ba840",
+      "007ba84f"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "006931e1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

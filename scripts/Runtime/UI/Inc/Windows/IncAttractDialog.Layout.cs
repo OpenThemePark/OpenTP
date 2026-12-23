@@ -228,14 +228,16 @@ public sealed partial class IncAttractDialog
 		viewportContainer.AddChild(_previewViewport);
 		previewLayer.AddChild(viewportContainer);
 
+		int shapePreviewMargin = _scale.I(8);
+		int shapePreviewSize = _scale.I(72);
 		_shapePreview = new ShapeFootprintControl(_scale)
 		{
 			AnchorLeft   = 0f, AnchorTop    = 1f,
 			AnchorRight  = 0f, AnchorBottom = 1f,
-			OffsetLeft   =  _scale.I(8),
-			OffsetTop    = -_scale.I(116),
-			OffsetRight  =  _scale.I(116),
-			OffsetBottom = -_scale.I(8),
+			OffsetLeft   =  shapePreviewMargin,
+			OffsetTop    = -(shapePreviewSize + shapePreviewMargin),
+			OffsetRight  =  shapePreviewSize + shapePreviewMargin,
+			OffsetBottom = -shapePreviewMargin,
 		};
 		previewLayer.AddChild(_shapePreview);
 

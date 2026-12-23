@@ -1,0 +1,68 @@
+{
+  "address": "005eb090",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "UnsignedStatHistory144_TryGetRelative",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "UnsignedStatHistory144_TryGetRelative"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_1340e95c57db015e5ee62552b406e1435532edf16be21210426b0dba3e67863e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 435,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005eb090` | `UnsignedStatHistory144_TryGetRelative` | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "UnsignedStatHistory144_TryGetRelative",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 43,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005eb090` | `UnsignedStatHistory144_TryGetRelative` | obtains the prior `+0x938` entry used by the ride/stall monthly debit |",
+      "alias": "UnsignedStatHistory144_TryGetRelative",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 177,
+      "match": "nom",
+      "heading": "Per-ride/stall monthly accounting",
+      "quote": "`UnsignedStatHistory144_TryGetRelative(statistics + 0x938, 0)`. A successful lookup",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 406,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005eb090` | `UnsignedStatHistory144_TryGetRelative` | confirmed | Relative lookup with wrap handling |",
+      "alias": "UnsignedStatHistory144_TryGetRelative",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005ded90",
+      "005df02f"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

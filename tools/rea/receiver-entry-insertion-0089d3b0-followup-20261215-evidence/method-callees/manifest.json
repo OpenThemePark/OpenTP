@@ -1,0 +1,39 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "entry-populator-helper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_b0177f100091603a952f111cbc08c358753544ad7914722c4945db2ea8cef71b",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/entry-populator-helper.json"
+    },
+    {
+      "step": "entry-populator-secondary",
+      "tool": "analyze_function",
+      "evidence_id": "ev_4508a20b7f682fc2d7d89d060bafc60cc48454143511011cadf1c8780fb8bae7",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/entry-populator-secondary.json"
+    },
+    {
+      "step": "entry-entry-refresh",
+      "tool": "analyze_function",
+      "evidence_id": "ev_0e05da01b8629e79df26dcb532bf0264c52c67795fc91cd3ffd0817e4c5a2801",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/entry-entry-refresh.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/evidence.json",
+      "bytes": 175924,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

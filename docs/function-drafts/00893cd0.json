@@ -1,0 +1,327 @@
+{
+  "address": "00893cd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00893cd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "TextRes_LoadFontTable"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Text Resources",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 92,
+      "match": "adresse",
+      "heading": "Text Resources",
+      "quote": "| `00893cd0` | `TextRes_LoadFontTable` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "TextRes_LoadFontTable",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 346,
+      "match": "adresse",
+      "heading": "Complete string table inventory (from `Language_LoadAllTables`)",
+      "quote": "Font tables are loaded separately via `TextRes_LoadFontTable` (`00893cd0`) — they are not",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "String tables loaded (IDs in hex)",
+      "quote": "| `00893cd0` | `TextRes_LoadFontTable` |",
+      "alias": "TextRes_LoadFontTable",
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004468e0",
+      "00447792"
+    ],
+    [
+      "004468e0",
+      "004477b3"
+    ],
+    [
+      "004468e0",
+      "004477d4"
+    ],
+    [
+      "004468e0",
+      "004477f5"
+    ],
+    [
+      "004468e0",
+      "00447816"
+    ],
+    [
+      "004468e0",
+      "00447837"
+    ],
+    [
+      "004468e0",
+      "00447858"
+    ],
+    [
+      "004468e0",
+      "00447879"
+    ],
+    [
+      "004468e0",
+      "0044789a"
+    ],
+    [
+      "004468e0",
+      "004478bb"
+    ],
+    [
+      "004468e0",
+      "004478d8"
+    ],
+    [
+      "004468e0",
+      "004478f5"
+    ],
+    [
+      "004468e0",
+      "00447912"
+    ],
+    [
+      "004468e0",
+      "0044792f"
+    ],
+    [
+      "004468e0",
+      "004479a1"
+    ],
+    [
+      "004468e0",
+      "004479bb"
+    ],
+    [
+      "004468e0",
+      "004479d9"
+    ],
+    [
+      "004468e0",
+      "004479f7"
+    ],
+    [
+      "004468e0",
+      "00447a18"
+    ],
+    [
+      "004468e0",
+      "00447a39"
+    ],
+    [
+      "004468e0",
+      "00447a5a"
+    ],
+    [
+      "004468e0",
+      "00447a7b"
+    ],
+    [
+      "004468e0",
+      "00447a9c"
+    ],
+    [
+      "004468e0",
+      "00447abd"
+    ],
+    [
+      "004468e0",
+      "00447ade"
+    ],
+    [
+      "004468e0",
+      "00447aff"
+    ],
+    [
+      "004468e0",
+      "00447b20"
+    ],
+    [
+      "004468e0",
+      "00447b57"
+    ],
+    [
+      "004468e0",
+      "00447b78"
+    ],
+    [
+      "004468e0",
+      "00447b99"
+    ],
+    [
+      "004468e0",
+      "00447bba"
+    ],
+    [
+      "004468e0",
+      "00447bdb"
+    ],
+    [
+      "004468e0",
+      "00447bfc"
+    ],
+    [
+      "004468e0",
+      "00447c1d"
+    ],
+    [
+      "004468e0",
+      "00447c3e"
+    ],
+    [
+      "004468e0",
+      "00447c5f"
+    ],
+    [
+      "004468e0",
+      "00447c80"
+    ],
+    [
+      "004468e0",
+      "00447ca1"
+    ],
+    [
+      "004468e0",
+      "00447cc2"
+    ],
+    [
+      "004468e0",
+      "00447ce3"
+    ],
+    [
+      "004468e0",
+      "00447d19"
+    ],
+    [
+      "004468e0",
+      "00447d3a"
+    ],
+    [
+      "004468e0",
+      "00447d5b"
+    ],
+    [
+      "004468e0",
+      "00447d7c"
+    ],
+    [
+      "004468e0",
+      "00447d9d"
+    ],
+    [
+      "004468e0",
+      "00447dbe"
+    ],
+    [
+      "004468e0",
+      "00447ddf"
+    ],
+    [
+      "004468e0",
+      "00447e00"
+    ],
+    [
+      "004468e0",
+      "00447e21"
+    ],
+    [
+      "004468e0",
+      "00447e42"
+    ],
+    [
+      "004468e0",
+      "00447e63"
+    ],
+    [
+      "004468e0",
+      "00447e84"
+    ],
+    [
+      "004468e0",
+      "00447ea5"
+    ],
+    [
+      "004468e0",
+      "00447edc"
+    ],
+    [
+      "004468e0",
+      "00447efd"
+    ],
+    [
+      "004468e0",
+      "00447f1e"
+    ],
+    [
+      "004468e0",
+      "00447f3f"
+    ],
+    [
+      "004468e0",
+      "00447f60"
+    ],
+    [
+      "004468e0",
+      "00447f81"
+    ],
+    [
+      "004468e0",
+      "00447fa2"
+    ],
+    [
+      "004468e0",
+      "00447fc3"
+    ],
+    [
+      "004468e0",
+      "00447fe4"
+    ],
+    [
+      "004468e0",
+      "00448005"
+    ],
+    [
+      "004468e0",
+      "00448026"
+    ],
+    [
+      "004468e0",
+      "00448047"
+    ],
+    [
+      "004468e0",
+      "00448068"
+    ]
+  ],
+  "callees": [
+    [
+      "00896320",
+      "00893cfc"
+    ],
+    [
+      "008965b0",
+      "00893ce5"
+    ],
+    [
+      "008965d0",
+      "00893cdb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

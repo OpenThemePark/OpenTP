@@ -1,0 +1,668 @@
+{
+  "address": "00652860",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Sound_PlayAtPos",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Sound_PlayAtPos"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 8,
+  "section": "Declared, unimplemented engine boundaries",
+  "evidence": {
+    "local": [
+      "ev_c3a8dec85a9189298ebb4ad41b29493fa28f2a100cebf34a44228571c2dda3d2",
+      "tools/rea/sound-target-00652860-evidence-r1/evidence.json"
+    ],
+    "saved": [
+      "ev_c3a8dec85a9189298ebb4ad41b29493fa28f2a100cebf34a44228571c2dda3d2",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_49420c3c2c2fa7862be26c270d4e191e536d5ee6d3b5cb962b4f39194988abb9",
+      "../OpenTPI-rea-resource-next/services/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 65,
+      "match": "nom",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `006b2470` transition and `Sound_PlayAtPos(0,DAT_00ae0120,0xbb,x,y,z)`.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 783,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `00652860` | `Sound_PlayAtPos` (positioned sound from category bank; EVENT types 3–10) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "Sound_PlayAtPos",
+      "sha256": "8ad40abb6fe0b3c508bd380b66c0377a30985f98c9dcec419346f5b09886086a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 3 | `cat_rides` | `DAT_00ae0134` (secondary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Plays from rides bank; `param=node_idx`, `value=sound_idx`. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 70,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 4 | `cat_ambient` | `DAT_00ae0130` (secondary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Plays from ambient bank. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 71,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 5 | `cat_rides` | `DAT_00ae0120` (primary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Primary rides bank. `EVENT 5, 1, 224` = play rides sound #224 at position of node 1. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 72,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 6 | `cat_kids` | `DAT_00ae011c` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Crowd/kid sounds. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 7 | `cat_staff` | `DAT_00ae0128` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Staff sounds. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 74,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 8 | `cat_ambient` | `DAT_00ae0118` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Primary ambient bank. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 75,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 9 | `cat_ui` | `DAT_00ae0124` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | UI sounds. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 76,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 10 | Entity own bank | via peep entity table `DAT_00aa18b0` | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Uses entity's personal sound bank. If `value & 0x8000`, translate index through entity+0x644. |",
+      "alias": null,
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 320,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `00652860` | `Sound_PlayAtPos` | confirmed | Positioned sound from category bank (eventTypes 3–10) |",
+      "alias": "Sound_PlayAtPos",
+      "sha256": "5677b6d71cd9a8928d00954dfd56de867f8642825642eb9d1cd46aaf7122ac2b"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 407,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "The connected `00649450 → 0040832d → 0041d8c0` suffix includes an action/layout replay controller, not just visitor processing. Its handler-zero completion calls the RSE scheduler `006a6cf0` eight times before `WalkLinkedNodeRecordArrays` (entry `00479f70`) and publication to the entity selected by `0064ebe0`. The walker follows `00a14c28` via node+`0x18`, reads count/base at `+0xf4`/`+0x128`, and calls `00479e10` once per `0x80`-byte record through wrapper `00402261`; call sites are `0041d797`, `0041db8c`, and `0041dc57`. This maps traversal and several record effects, not complete node/record gameplay semantics or ordinary runtime execution; see the [record-walker and callback Evidence note](../../tools/rea/person-record-walker-20261215/REPORT.md). The callback first calls `ClearRecordDwords54to70` (`0047a310`), which conditionally dispatches on prior tail values and then zeros record dwords `+54..+70`; its `00657950` path (now labeled `DispatchWhenLookupNonzero`) conditionally calls the current `Sound_PlayAtPos` symbol when a lookup is nonzero. The target `Sound_PlayAtPos` (`00652860`) gates on the same two globals plus argument 3, builds a seven-dword local block, and calls the global object's vtable slot `+8`; the virtual method remains unresolved. On the third-argument-zero branch it calls `UpdateRecordSelectorAndValue68` (`0047a500`) with `(record,2,100)`; its helper chain `0040881e → CheckGlobalsAndDispatchVtableSlot0C` (`00652390`) → `DispatchThisPlus4VtableSlot0C` (`0089c860`) tests two globals before dispatching vtable slot `+0x0c`. Another caller, `FUN_0047a1e0`, reaches the shared `0040881e` wrapper twice under `DAT_00a03c94 == 0`, passing `(ESI+0x64, ESI+0x58, EBX)` and `(ESI+0x68, ESI+0x58, 0x64-EBX)`; each result replaces its corresponding field. The `00466720` result is tested by `GetGlobalDwordWhenFlag4AndGateNonzero`: it returns `DAT_00a145e8` only when bit `0x4` of byte `DAT_00a1465c` and `DAT_00a14518` are both nonzero, otherwise zero. The caller compares that result with the dword at `[ESI+0x34]+0x0c` and selects the triple at `ESI+0x3c` on equality or `ESI+0x48` otherwise. It converts the selected components to integers and passes them through `ConvertTripleAndCallTargetWhenGlobalsNonzero` (`00652c40`), which checks `DAT_00adf07c`/`DAT_00adf088`, converts the three integer arguments to floats, loads `ECX` from `DAT_00adf080`, and calls `0089c840` with the first argument and pointer to the local triple. The callee `DispatchThisPlus4VtableSlot14` (`0089c840`) loads `ECX` from `[ECX+4]` and dispatches vtable slot `+0x14` with its two arguments; the constructor path statically resolves this slot to `0089faa0` (vtable `00948c78`, slot cell `00948c8c`), now labeled `ProcessNonzeroArgumentViaThisPlus20`. `ProcessNonzeroArgumentViaThisPlus20` (`0089faa0`) loads the container from its receiver's `+0x20` and calls `DispatchFoundEntrySlot24AndCheckResult` (`0089d340`). Its constructor `InitializeObjectAndBlockContainer` (`0089f460`) allocates a `0x54`-byte container there; `InitializeLinkedBlockContainer` (`0089cd70`) initializes that container's critical section at `+4`, linked-block head at `+0x1c`, and container vtable `0x00948ca4`. `FindEntryByField2CUnderLock` (`0089d590`) uses `FindLinkedBlockEntryAtIndex` (`0089d8e0`): it masks the parameter to 16 bits, follows `/100` links at `+8`, and computes `block+0x0c+0x50*(value%100)`; it accepts the entry only when `entry+0x2c` equals the full parameter. `0089d340` dispatches on the returned entry's vtable slot `+0x24`; the specific live target is unknown; see the conditional entry-table mapping below. See the [REA mapping](../../tools/rea/person-record-walker-20261215/REPORT.md) and [raw Ghidra/Evidence readback](../../tools/rea/receiver-00adf080-slot14-20261215-evidence/GHIDRA_READBACK.md). The second getter caller, `ProcessLinkedNodeChainAndDispatchDwordD8` (`006b0d50`), tests the same getter result and, when nonzero, walks the linked structure rooted at `DAT_00b8c5c8` via first-DWORD links. It compares node `+0xc8` with the result, requires `+0x10 == 0` and `+0xd8 != 0`, and returns without dispatch if `+0xd8` is negative. Otherwise it calls `ProcessDwordOnChangeWhenGlobalsNonzero` (`006534c0`) through tail-jump thunk `00408283` with `+0xd8`; if the getter is zero, the root is null, or no node qualifies, it calls the same target with `DAT_00a02888`. `006534c0` returns unless `DAT_00adf07c`/`DAT_00adf088` are both nonzero and the input differs from `DAT_00ae01ac`; on that branch it stores the input, prepares local dwords `local_4 = param_1` and `local_8 = &PTR_LAB_0093ece0`, sets `ECX = DAT_00adf080`, and calls `0089c8b0` with pointers to those locals. The callback chain is now bounded: `0089c8b0 → 0089fc80` reads the supplied callback cell; for this caller, `local_8 = &PTR_LAB_0093ece0` and Ghidra MCP data resolves `[0x0093ece0] = 0x0089c970`, which calls `008a1650`. The callback target and its Evidence are documented in the [record-walker REA note](../../tools/rea/person-record-walker-20261215/REPORT.md); the initializer's sibling descriptor `&PTR_LAB_0093ece4` resolves to `0089c0f0`, which stores its incoming `ECX+4` dword through a nested receiver `+0x2c` and clears the dword through its first argument. The global, node-field, and fallback-value gameplay meanings remain unknown. A second caller, `FUN_005bd890`, also invokes the thunk with `DAT_00a02888` after calls at `00401b72` and `00404313`. These static effects do not prove normal-level activation. Timed modes still decrement controller+30 after completion; mode 1 conditionally applies an unsigned clamp to 2. The constructor-bound stream route is now identified: wrapper vtable 0093a0f0 forwards slot+8 to backend read 007f8dd0 and slot+10 to seek 007f8fb0 through backend vtable 00941a10. Completion `(0,2)` seeks to logical end; it does not free the stream. Thirteen original-instruction read/seek scenarios pass on admitted memory blocks. A [connected write/block follow-up](person-replay-write-night-followup.md) now executes `0040704a → 0041c580 → 007f8ea0 → 007f9050`, read-back and `007f8dc0 → 007f90e0` reclamation in ten scenarios: block headers/links are native-produced; initial backend fields and CRT heap responses remain admitted. Partial allocation failure preserves earlier bytes and returns their count. General reference-count/chaining behavior and complete replay remain unresolved; the connected single-reference destructor path is now executed as described above. See [stream binding, execution and teardown evidence](person-replay-stream-night-followup.md). See the [bounded native follow-up](arabian-hierarchy-night-followup.md#connected-person-suffix-layout-replay-completion) for exact receivers, branch addresses, complete parent Evidence IDs and the next unresolved reader boundary. No managed replay port or runtime execution is established.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 163,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `00652860` | `Sound_PlayAtPos` | confirmed | Guarded positioned category-sound request through device vtable `+0x08` |",
+      "alias": "Sound_PlayAtPos",
+      "sha256": "172de64bd9158ec43bb1fb8ace35828376f2ba5d534c3fab9e173eb89bbbdddb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 189,
+      "match": "adresse",
+      "heading": "Positioned category-sound wrapper",
+      "quote": "`Sound_PlayAtPos` (`00652860`–`006528e7`) returns zero unless globals",
+      "alias": null,
+      "sha256": "172de64bd9158ec43bb1fb8ace35828376f2ba5d534c3fab9e173eb89bbbdddb"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Thunder positional sound (`006423fb`)",
+      "quote": "low DWORD — to `Sound_PlayAtPos` (`00652860`). It then loads `cat_ambient` from",
+      "alias": null,
+      "sha256": "38fd4de04331ce9c44730fcce961fc59f9433405a63c925ceaedb71ffb1526c2"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 256,
+      "match": "adresse",
+      "heading": "Thunder positional sound (`006423fb`)",
+      "quote": "`00652860`–`006528e7`: it returns zero unless `DAT_00adf07c`, `DAT_00adf088`, and the",
+      "alias": null,
+      "sha256": "38fd4de04331ce9c44730fcce961fc59f9433405a63c925ceaedb71ffb1526c2"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 342,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00652860` | `Sound_PlayAtPos` | confirmed | Guarded 0x1c-byte positioned category-sound request dispatched through device vtable `+0x08` |",
+      "alias": "Sound_PlayAtPos",
+      "sha256": "38fd4de04331ce9c44730fcce961fc59f9433405a63c925ceaedb71ffb1526c2"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 116,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact guarded positioned category-sound wrapper from `00652860`–`006528e7`, including the 0x1c-byte request layout and device return propagation.",
+      "alias": null,
+      "sha256": "1c25383256e5233303c8d0d29e513f7069a9d1f5cd6d930810f6fe92bb21809c"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Thunder position/audio request | confirmed and ported as isolated presentation cores | `006423fb`–`00642425`, `00652860`–`006528e7`; final device dispatch remains explicit |",
+      "alias": null,
+      "sha256": "1c25383256e5233303c8d0d29e513f7069a9d1f5cd6d930810f6fe92bb21809c"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Weather tick fully composed in isolation** (entity type `0xf`): `WeatherSystem_Tick` (`00642230`) now has an exact simulation orchestrator for `0064223b`–`006424a5`. `WeatherLightning_GenerateGeometry` (`00642550`) consumes four ordered ParkMap RNG values, uses unsigned map extents, creates ground/Y=300 bolt endpoints, and clamps only the ground point after the upper point is computed. The 16-entry producer (`006edc50`) and its descending consumer (`006ec4c0`) are ported as isolated presentation queue cores, including lifetime expiry compaction and explicit early-failure behavior. Thunder preserves the Z/Y/X x87 `__ftol` conversion and exact `Sound_PlayAtPos` (`00652860`) request; only x87 brightness conversion and final renderer/audio device dispatches remain external, and nothing is connected to Godot. See `docs/decompile/subsystem-weather.md`.",
+      "alias": null,
+      "sha256": "83218b32024050d83b0ab506c30fd3ea20f1d667ec10015ec0ee086dfaf10905"
+    }
+  ],
+  "callers": [
+    [
+      "0042f130",
+      "0042f210"
+    ],
+    [
+      "0047a5f0",
+      "0047a67a"
+    ],
+    [
+      "00500ca0",
+      "00500cf5"
+    ],
+    [
+      "00500ca0",
+      "00500d0a"
+    ],
+    [
+      "00500e50",
+      "00500e64"
+    ],
+    [
+      "005039c0",
+      "005039d0"
+    ],
+    [
+      "00506280",
+      "0050644d"
+    ],
+    [
+      "00506280",
+      "0050650c"
+    ],
+    [
+      "00506280",
+      "005068b6"
+    ],
+    [
+      "00535bf0",
+      "00535d46"
+    ],
+    [
+      "0054c4d0",
+      "0054c4f5"
+    ],
+    [
+      "0054c560",
+      "0054c784"
+    ],
+    [
+      "0054f1a0",
+      "0054f2b6"
+    ],
+    [
+      "0059a6d0",
+      "0059a713"
+    ],
+    [
+      "005bd890",
+      "005bd9a5"
+    ],
+    [
+      "005bdb90",
+      "005be068"
+    ],
+    [
+      "005be980",
+      "005be9b2"
+    ],
+    [
+      "005be9d0",
+      "005bea22"
+    ],
+    [
+      "005bea60",
+      "005beab4"
+    ],
+    [
+      "005beaf0",
+      "005beb37"
+    ],
+    [
+      "005bef70",
+      "005bf1bf"
+    ],
+    [
+      "005c4250",
+      "005c4280"
+    ],
+    [
+      "005c4250",
+      "005c42c0"
+    ],
+    [
+      "005c47d0",
+      "005c4800"
+    ],
+    [
+      "005c5680",
+      "005c57e4"
+    ],
+    [
+      "005c5860",
+      "005c593c"
+    ],
+    [
+      "005c84c0",
+      "005c8515"
+    ],
+    [
+      "005c84c0",
+      "005c8631"
+    ],
+    [
+      "005d1bc0",
+      "005d1c31"
+    ],
+    [
+      "005d1e20",
+      "005d1eb3"
+    ],
+    [
+      "0060be90",
+      "0060beda"
+    ],
+    [
+      "00642230",
+      "00642420"
+    ],
+    [
+      "00642ed0",
+      "00642f64"
+    ],
+    [
+      "00656fc0",
+      "00656fd5"
+    ],
+    [
+      "00657080",
+      "006570b9"
+    ],
+    [
+      "00657130",
+      "00657170"
+    ],
+    [
+      "00657200",
+      "0065722d"
+    ],
+    [
+      "00657950",
+      "00657980"
+    ],
+    [
+      "00660560",
+      "006608c1"
+    ],
+    [
+      "00660d80",
+      "00660f22"
+    ],
+    [
+      "00660d80",
+      "006641e0"
+    ],
+    [
+      "00660d80",
+      "00664734"
+    ],
+    [
+      "00660d80",
+      "00664b77"
+    ],
+    [
+      "00660d80",
+      "00664e3b"
+    ],
+    [
+      "00666da0",
+      "0066756d"
+    ],
+    [
+      "00666da0",
+      "006675af"
+    ],
+    [
+      "00666da0",
+      "006675e3"
+    ],
+    [
+      "00667cb0",
+      "006682d5"
+    ],
+    [
+      "0066c390",
+      "0066c4c1"
+    ],
+    [
+      "00674ef0",
+      "0067502f"
+    ],
+    [
+      "0067cde0",
+      "0067d09b"
+    ],
+    [
+      "0067cde0",
+      "0067d356"
+    ],
+    [
+      "0067cde0",
+      "0067d611"
+    ],
+    [
+      "0067cde0",
+      "0067d8c9"
+    ],
+    [
+      "00696d90",
+      "00696ded"
+    ],
+    [
+      "00696d90",
+      "00696e38"
+    ],
+    [
+      "00696d90",
+      "0069706a"
+    ],
+    [
+      "006a1400",
+      "006a15a2"
+    ],
+    [
+      "006a4fd0",
+      "006a53bf"
+    ],
+    [
+      "006a6110",
+      "006a62a1"
+    ],
+    [
+      "006a6560",
+      "006a65a7"
+    ],
+    [
+      "006a6560",
+      "006a660e"
+    ],
+    [
+      "006a6560",
+      "006a6655"
+    ],
+    [
+      "006a6560",
+      "006a668b"
+    ],
+    [
+      "006a6810",
+      "006a6883"
+    ],
+    [
+      "006a6810",
+      "006a68aa"
+    ],
+    [
+      "006a6810",
+      "006a68f9"
+    ],
+    [
+      "006a6810",
+      "006a6920"
+    ],
+    [
+      "006a6810",
+      "006a6967"
+    ],
+    [
+      "006a6810",
+      "006a6996"
+    ],
+    [
+      "006a6810",
+      "006a69d9"
+    ],
+    [
+      "006a6810",
+      "006a6a04"
+    ],
+    [
+      "006a6810",
+      "006a6a43"
+    ],
+    [
+      "006a6810",
+      "006a6a6a"
+    ],
+    [
+      "006a6810",
+      "006a6a92"
+    ],
+    [
+      "006a6b50",
+      "006a6b93"
+    ],
+    [
+      "006a6b50",
+      "006a6bbb"
+    ],
+    [
+      "006a6b50",
+      "006a6bdd"
+    ],
+    [
+      "006ad3c0",
+      "006ad5d7"
+    ],
+    [
+      "006ad3c0",
+      "006ad637"
+    ],
+    [
+      "006ad3c0",
+      "006ad6d9"
+    ],
+    [
+      "006ad3c0",
+      "006ad739"
+    ],
+    [
+      "006ad3c0",
+      "006ad799"
+    ],
+    [
+      "006ad3c0",
+      "006ad7f8"
+    ],
+    [
+      "006ad3c0",
+      "006ad858"
+    ],
+    [
+      "006ad3c0",
+      "006ad8b4"
+    ],
+    [
+      "006b07c0",
+      "006b0971"
+    ],
+    [
+      "006b09f0",
+      "006b0b74"
+    ],
+    [
+      "006b5ff0",
+      "006b60a8"
+    ],
+    [
+      "00715ed0",
+      "0071603c"
+    ],
+    [
+      "00716230",
+      "0071661c"
+    ],
+    [
+      "00716950",
+      "00716a52"
+    ],
+    [
+      "00716950",
+      "00716a77"
+    ],
+    [
+      "00716950",
+      "00716a9f"
+    ],
+    [
+      "00716ed0",
+      "00716fc7"
+    ],
+    [
+      "00716ed0",
+      "00717015"
+    ],
+    [
+      "0079f080",
+      "0079f197"
+    ],
+    [
+      "0079f080",
+      "0079f1ac"
+    ],
+    [
+      "007a41a0",
+      "007a41bd"
+    ],
+    [
+      "007a41a0",
+      "007a41de"
+    ],
+    [
+      "007a4250",
+      "007a42b9"
+    ],
+    [
+      "007a4cd0",
+      "007a5966"
+    ],
+    [
+      "007a4cd0",
+      "007a59f3"
+    ],
+    [
+      "007a6000",
+      "007a605f"
+    ],
+    [
+      "007a6000",
+      "007a6080"
+    ],
+    [
+      "007a62c0",
+      "007a636c"
+    ],
+    [
+      "007a62c0",
+      "007a638d"
+    ],
+    [
+      "007a63e0",
+      "007a6498"
+    ],
+    [
+      "007a63e0",
+      "007a64b9"
+    ],
+    [
+      "007a6620",
+      "007a6879"
+    ],
+    [
+      "007a6620",
+      "007a689a"
+    ],
+    [
+      "007a73c0",
+      "007a74eb"
+    ],
+    [
+      "007a73c0",
+      "007a7509"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

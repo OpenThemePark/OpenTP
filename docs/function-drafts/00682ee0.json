@@ -1,0 +1,175 @@
+{
+  "address": "00682ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00682ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Withdrawals and affordability",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "(`00682ee0`, kart and water track cells) and `00629040` (not read). No withdrawal for",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "0066bf30",
+      "0066c138"
+    ],
+    [
+      "0066bf30",
+      "0066c177"
+    ],
+    [
+      "0066bf30",
+      "0066c1b6"
+    ],
+    [
+      "00680a10",
+      "006820bd"
+    ],
+    [
+      "00680a10",
+      "006820ea"
+    ],
+    [
+      "00680a10",
+      "0068211b"
+    ],
+    [
+      "00680a10",
+      "0068267b"
+    ],
+    [
+      "006859a0",
+      "006859d7"
+    ],
+    [
+      "00685de0",
+      "00686252"
+    ],
+    [
+      "00685de0",
+      "006862c7"
+    ],
+    [
+      "00685de0",
+      "0068633f"
+    ],
+    [
+      "00685de0",
+      "006863bb"
+    ],
+    [
+      "00686880",
+      "006868a1"
+    ],
+    [
+      "00686880",
+      "006868f4"
+    ],
+    [
+      "00686880",
+      "00686947"
+    ],
+    [
+      "00686880",
+      "0068699a"
+    ]
+  ],
+  "callees": [
+    [
+      "005c0740",
+      "00682f7b"
+    ],
+    [
+      "005c07b0",
+      "006830f7"
+    ],
+    [
+      "005c1870",
+      "00682f23"
+    ],
+    [
+      "005c1870",
+      "00682ff6"
+    ],
+    [
+      "005d81f0",
+      "00682fb3"
+    ],
+    [
+      "005d8210",
+      "00682fd1"
+    ],
+    [
+      "005d91b0",
+      "0068301c"
+    ],
+    [
+      "005d91b0",
+      "00683042"
+    ],
+    [
+      "005d91b0",
+      "00683068"
+    ],
+    [
+      "005d9530",
+      "00683015"
+    ],
+    [
+      "005d9530",
+      "0068303b"
+    ],
+    [
+      "005d9530",
+      "00683061"
+    ],
+    [
+      "0064ebe0",
+      "00682f74"
+    ],
+    [
+      "0064ebe0",
+      "006830f0"
+    ],
+    [
+      "00674850",
+      "00682f03"
+    ],
+    [
+      "00674890",
+      "00682f18"
+    ],
+    [
+      "0067fde0",
+      "006830a9"
+    ],
+    [
+      "0067fde0",
+      "006830b4"
+    ],
+    [
+      "0067fde0",
+      "006830bf"
+    ],
+    [
+      "0067fde0",
+      "006830ca"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

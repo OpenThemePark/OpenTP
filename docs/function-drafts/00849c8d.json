@@ -1,0 +1,310 @@
+{
+  "address": "00849c8d",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00849c8d",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UIWidget_BaseCtor"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_f6be49fb1f268c37abdeedd0e295e46c8177b46256b1ad6d9816c13d4163f766",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 300,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00849c8d` | `UIWidget_BaseCtor` (constructs base 0x144 UI element; sets bounds, links, flags, and posts event `0x15`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UIWidget_BaseCtor",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 595,
+      "match": "adresse",
+      "heading": "`FUN_0084be91` — generic widget factory / child-linker",
+      "quote": "  - `1` → alloc `0x144`, ctor `FUN_00849c8d`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 615,
+      "match": "adresse",
+      "heading": "`FUN_00849c8d` — base UI element constructor",
+      "quote": "#### `FUN_00849c8d` — base UI element constructor",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 669,
+      "match": "adresse",
+      "heading": "`FUN_00518ed0` — random-seeded `lolight` root panel helper",
+      "quote": "- Lazily allocates a `0x144` base widget with `FUN_00849c8d(0, 1, rand*rand+rand, ...)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 986,
+      "match": "adresse",
+      "heading": "Construction model supported by executable evidence",
+      "quote": "- The UI system builds runtime widget objects in code (`FUN_0084be91`, `FUN_00849c8d`).",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004f7600",
+      "004f766c"
+    ],
+    [
+      "00518ed0",
+      "00518f40"
+    ],
+    [
+      "0051a420",
+      "0051a469"
+    ],
+    [
+      "0051acc0",
+      "0051ad09"
+    ],
+    [
+      "0051b3e0",
+      "0051b429"
+    ],
+    [
+      "0051ba50",
+      "0051ba99"
+    ],
+    [
+      "0051bfa0",
+      "0051bfe9"
+    ],
+    [
+      "0051edd0",
+      "0051ee42"
+    ],
+    [
+      "00520b90",
+      "00520c13"
+    ],
+    [
+      "0052ad40",
+      "0052adc6"
+    ],
+    [
+      "0052d760",
+      "0052d7cd"
+    ],
+    [
+      "00530f20",
+      "00530f8d"
+    ],
+    [
+      "00539cb0",
+      "00539d36"
+    ],
+    [
+      "0053fde0",
+      "0053fe65"
+    ],
+    [
+      "005414c0",
+      "00541501"
+    ],
+    [
+      "00548790",
+      "0054880f"
+    ],
+    [
+      "00549ec0",
+      "00549f43"
+    ],
+    [
+      "00552790",
+      "00552819"
+    ],
+    [
+      "0055d9a0",
+      "0055da20"
+    ],
+    [
+      "00571320",
+      "0057138c"
+    ],
+    [
+      "00573540",
+      "005735c6"
+    ],
+    [
+      "005748c0",
+      "00574946"
+    ],
+    [
+      "0057b8d0",
+      "0057b955"
+    ],
+    [
+      "00580ca0",
+      "00580d25"
+    ],
+    [
+      "00586a10",
+      "00586a96"
+    ],
+    [
+      "0058d650",
+      "0058d6d3"
+    ],
+    [
+      "0058f3c0",
+      "0058f443"
+    ],
+    [
+      "005949a0",
+      "00594a0c"
+    ],
+    [
+      "00595860",
+      "005958cd"
+    ],
+    [
+      "0059e150",
+      "0059e1bc"
+    ],
+    [
+      "005a06f0",
+      "005a075c"
+    ],
+    [
+      "005a3f00",
+      "005a3f70"
+    ],
+    [
+      "005a4b70",
+      "005a4bef"
+    ],
+    [
+      "005a6300",
+      "005a637f"
+    ],
+    [
+      "0084be91",
+      "0084bf30"
+    ],
+    [
+      "0084fbdf",
+      "0084fc34"
+    ],
+    [
+      "00852194",
+      "008521d5"
+    ],
+    [
+      "00854042",
+      "00854083"
+    ],
+    [
+      "0085824d",
+      "0085828e"
+    ],
+    [
+      "0085ac58",
+      "0085ac82"
+    ],
+    [
+      "0085aff3",
+      "0085b01d"
+    ],
+    [
+      "0085cb50",
+      "0085cb8f"
+    ],
+    [
+      "0085d529",
+      "0085d568"
+    ],
+    [
+      "0085f070",
+      "0085f09a"
+    ],
+    [
+      "0085f200",
+      "0085f23f"
+    ],
+    [
+      "0085f950",
+      "0085f98f"
+    ],
+    [
+      "0085fff0",
+      "0086002f"
+    ],
+    [
+      "00860280",
+      "008602aa"
+    ]
+  ],
+  "callees": [
+    [
+      "00849c70",
+      "00849e9e"
+    ],
+    [
+      "0084aa8f",
+      "00849e96"
+    ],
+    [
+      "0084f910",
+      "00849ee9"
+    ],
+    [
+      "008500f9",
+      "00849fdd"
+    ],
+    [
+      "008503cc",
+      "00849fec"
+    ],
+    [
+      "00850e60",
+      "00849cb1"
+    ],
+    [
+      "00850e60",
+      "00849cc3"
+    ],
+    [
+      "00850e60",
+      "00849cd2"
+    ],
+    [
+      "00850e60",
+      "00849ce1"
+    ],
+    [
+      "00850e60",
+      "00849cf0"
+    ],
+    [
+      "00875500",
+      "00849fcb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

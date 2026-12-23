@@ -1,0 +1,7 @@
+[
+  {"id":"game-timer-read","tool":"analyze_function","arguments":{"procedure":"0x007ccb50"}},
+  {"id":"game-timer-read-callee","tool":"analyze_function","arguments":{"procedure":"0x007ccac0"}},
+  {"id":"clock-system-source","tool":"analyze_function","arguments":{"procedure":"0x0041c150"}},
+  {"id":"clock-abstraction","tool":"analyze_function","arguments":{"procedure":"0x0041bc60"}},
+  {"id":"timer-read-callers","tool":"procedure_callers","arguments":{"procedure":"0x007ccb50"}}
+]

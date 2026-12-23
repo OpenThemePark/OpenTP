@@ -1,0 +1,15 @@
+{
+  "address": "00626190",
+  "evidence_id": "ev_9106437ef586e1a0ac995a620e5ea2af10a28dd00a818f3e464644ab2c1e6dea",
+  "name": "Staff_ConstructFromCandidate",
+  "role": "Construire la base de l’employé à partir des paramètres de recrutement.",
+  "callers": "Constructeurs spécialisés via 00401d66, notamment 005d9b8c pour le mécanicien.",
+  "inputs": "ECX instance ; six emplacements de pile, dont type, salaire et expérience. Au point 006261c0, salaire [ESP+28h], expérience [ESP+2ch].",
+  "outputs": "EAX = instance à 00626304 ; RET 0x18.",
+  "effects": "Initialise les champs communs ; à 006261da salaire vers +214h, à 006261e6 expérience vers +210h. La comparaison de reprise lit seulement cette dernière valeur. Vérification : tools/mechanic_zone_choice_x86.py --ratio.",
+  "unknowns": [
+    "Origine de tous les arguments, initialisation complète et abonnements hors tranche vérifiée."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

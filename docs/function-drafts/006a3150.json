@@ -1,0 +1,779 @@
+{
+  "address": "006a3150",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Game_InitGameMode",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Game_InitGameMode"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 7,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "saved": [
+      "ev_4be958a166a236ea98fba3a0442cff9337305b02f89762422d89c029f951b4c6",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a3150` | `Game_InitGameMode` | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Game_InitGameMode",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 171,
+      "match": "nom",
+      "heading": "Game Screen State Machine",
+      "quote": "| `00409f43` | `Screen_GameUpdate` (thunk → `Game_InitGameMode`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/person-replay-start-night-followup.md",
+      "line": 30,
+      "match": "adresse",
+      "heading": "Scope and evidence",
+      "quote": "The retained `Game_InitGameMode 006a3150` dossier",
+      "alias": null,
+      "sha256": "64f518fda74245e38f4363898f72b3ddf3b332b4dd49aa48066debc93b91252d"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-cinematics.md",
+      "line": 129,
+      "match": "nom",
+      "heading": "Flow",
+      "quote": "    → Game_InitGameMode (9): normal gameplay",
+      "alias": null,
+      "sha256": "8a24343cd623933bc220a04e144e846a40d0908004987dcdd9bb6a8b63d6e075"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 40,
+      "match": "adresse",
+      "heading": "Screen Dispatch Table — `DAT_00b8bc30` (base)",
+      "quote": "| 9 | `bc54` | `Game_InitGameMode` (`006a3150`) | Normal gameplay init |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 171,
+      "match": "adresse",
+      "heading": "`Game_InitGameMode` — `0x006a3150`",
+      "quote": "## `Game_InitGameMode` — `0x006a3150`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 175,
+      "match": "nom",
+      "heading": "`Game_InitGameMode` — `0x006a3150`",
+      "quote": "GameLoop_Tick → (*DAT_00b8ac34)() → Screen_GameUpdate → Game_InitGameMode",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 65,
+      "match": "nom",
+      "heading": "Initialization and save semantics",
+      "quote": "`Game_InitGameMode` initializes the three time bases with **three distinct clock reads** at `006a37cf`–`006a37f2`, then clears the simulation tick and `DAT_00b8b4a0` at `006a37fe`–`006a3804`. `Screen_ParkRelease` repeats the same sequence at `006a43f3`–`006a442d` when its state-change flag is set.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 409,
+      "match": "nom",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "Startup of this controller is now bounded separately: `Game_InitGameMode` calls `0040c24d → 0041d800` with mode 0 on one conditional path. `0041d800` sets +24/+28, clears the selected entity's +11c, calls embedded stream slot+10 with `(0,0)`, and immediately enters `0041d8c0`; it does not initialize +30. Sixteen original-instruction startup cases passed with synthetic engine/stream boundaries, including full controller/entity image and call-order checks. This does not execute the replay reader or scheduler internals. See [startup evidence and admission limits](person-replay-start-night-followup.md).",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "- The `Tp2.plb` string is referenced from `FUN_006a3150`, and that same function calls `FUN_006a2860`, which references the weather textures above.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/scape-ambient.md",
+      "line": 26,
+      "match": "nom",
+      "heading": "File Location",
+      "quote": "`levels/<park>/scape.omp`, one per park and one for `wIntro` (no records). The native reader is `006a6110`, called from `Game_InitGameMode` with the `\\Scape.omp` name.",
+      "alias": null,
+      "sha256": "9dcd1da8c772e1751786dc630c2a2f2724e4e49c8a0604b261898d8dc2ff841b"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0041bde0",
+      "006a37cf"
+    ],
+    [
+      "0041bde0",
+      "006a37de"
+    ],
+    [
+      "0041bde0",
+      "006a37ed"
+    ],
+    [
+      "0041d800",
+      "006a3b89"
+    ],
+    [
+      "00428440",
+      "006a370a"
+    ],
+    [
+      "004284e0",
+      "006a377b"
+    ],
+    [
+      "00429310",
+      "006a3324"
+    ],
+    [
+      "0042a340",
+      "006a32d2"
+    ],
+    [
+      "0042a340",
+      "006a32ec"
+    ],
+    [
+      "0042a340",
+      "006a3407"
+    ],
+    [
+      "0042a340",
+      "006a3cb6"
+    ],
+    [
+      "0042a360",
+      "006a32e2"
+    ],
+    [
+      "0042a360",
+      "006a3528"
+    ],
+    [
+      "0042a360",
+      "006a36c1"
+    ],
+    [
+      "0042a440",
+      "006a32a6"
+    ],
+    [
+      "0042a880",
+      "006a36cb"
+    ],
+    [
+      "004313d0",
+      "006a3f98"
+    ],
+    [
+      "00435040",
+      "006a3300"
+    ],
+    [
+      "00435040",
+      "006a3770"
+    ],
+    [
+      "00435040",
+      "006a3e97"
+    ],
+    [
+      "00435af0",
+      "006a3d50"
+    ],
+    [
+      "00435af0",
+      "006a3dc6"
+    ],
+    [
+      "00436dd0",
+      "006a3db4"
+    ],
+    [
+      "00436dd0",
+      "006a3e2a"
+    ],
+    [
+      "0043f370",
+      "006a3b7d"
+    ],
+    [
+      "00448b60",
+      "006a3348"
+    ],
+    [
+      "00497880",
+      "006a339a"
+    ],
+    [
+      "00497880",
+      "006a3ebc"
+    ],
+    [
+      "004b02e0",
+      "006a36de"
+    ],
+    [
+      "004b0530",
+      "006a378a"
+    ],
+    [
+      "004b1450",
+      "006a37a0"
+    ],
+    [
+      "004c2c80",
+      "006a3534"
+    ],
+    [
+      "004c5e70",
+      "006a317a"
+    ],
+    [
+      "004f7f60",
+      "006a3761"
+    ],
+    [
+      "0050a870",
+      "006a375a"
+    ],
+    [
+      "00521200",
+      "006a3655"
+    ],
+    [
+      "005305b0",
+      "006a3f84"
+    ],
+    [
+      "0053edb0",
+      "006a37c5"
+    ],
+    [
+      "005430e0",
+      "006a364b"
+    ],
+    [
+      "0056ab10",
+      "006a32fb"
+    ],
+    [
+      "005f5970",
+      "006a387a"
+    ],
+    [
+      "005f5970",
+      "006a38d2"
+    ],
+    [
+      "005f5970",
+      "006a391b"
+    ],
+    [
+      "005f5970",
+      "006a395f"
+    ],
+    [
+      "005f5970",
+      "006a39bd"
+    ],
+    [
+      "005f5970",
+      "006a3a33"
+    ],
+    [
+      "005f5970",
+      "006a3aec"
+    ],
+    [
+      "005f66e0",
+      "006a3896"
+    ],
+    [
+      "005f6ac0",
+      "006a39d9"
+    ],
+    [
+      "005f6db0",
+      "006a3a4f"
+    ],
+    [
+      "005f6de0",
+      "006a397b"
+    ],
+    [
+      "005f6de0",
+      "006a3b1a"
+    ],
+    [
+      "005f7640",
+      "006a38ee"
+    ],
+    [
+      "006476f0",
+      "006a3e58"
+    ],
+    [
+      "00647bf0",
+      "006a3e4d"
+    ],
+    [
+      "0064ea00",
+      "006a3fb2"
+    ],
+    [
+      "00652560",
+      "006a36d9"
+    ],
+    [
+      "00652560",
+      "006a3fc7"
+    ],
+    [
+      "00656f60",
+      "006a3f3e"
+    ],
+    [
+      "00656fc0",
+      "006a3e42"
+    ],
+    [
+      "00657130",
+      "006a3f37"
+    ],
+    [
+      "00657640",
+      "006a36d1"
+    ],
+    [
+      "006580e0",
+      "006a33a0"
+    ],
+    [
+      "00658bf0",
+      "006a3374"
+    ],
+    [
+      "00658fb0",
+      "006a338a"
+    ],
+    [
+      "00673230",
+      "006a3e61"
+    ],
+    [
+      "00673230",
+      "006a3e6a"
+    ],
+    [
+      "0068e240",
+      "006a3768"
+    ],
+    [
+      "006a2860",
+      "006a352d"
+    ],
+    [
+      "006a5ef0",
+      "006a3735"
+    ],
+    [
+      "006a5ef0",
+      "006a3821"
+    ],
+    [
+      "006a5ef0",
+      "006a3aa2"
+    ],
+    [
+      "006a5ef0",
+      "006a3ba9"
+    ],
+    [
+      "006a5ef0",
+      "006a3bf8"
+    ],
+    [
+      "006a5ef0",
+      "006a3cd9"
+    ],
+    [
+      "006a5ef0",
+      "006a3d2b"
+    ],
+    [
+      "006a5ef0",
+      "006a3f64"
+    ],
+    [
+      "006a6110",
+      "006a3ec2"
+    ],
+    [
+      "006a6c20",
+      "006a335d"
+    ],
+    [
+      "006b1ea0",
+      "006a3362"
+    ],
+    [
+      "006db780",
+      "006a3700"
+    ],
+    [
+      "006f89b0",
+      "006a3353"
+    ],
+    [
+      "006f92e0",
+      "006a3edf"
+    ],
+    [
+      "00718820",
+      "006a3fb9"
+    ],
+    [
+      "0071a930",
+      "006a3fa6"
+    ],
+    [
+      "00746660",
+      "006a3bc9"
+    ],
+    [
+      "007468b0",
+      "006a3cf9"
+    ],
+    [
+      "0074b490",
+      "006a3c43"
+    ],
+    [
+      "0074b490",
+      "006a3c94"
+    ],
+    [
+      "0074fbc0",
+      "006a3c5b"
+    ],
+    [
+      "0074fbe0",
+      "006a3cac"
+    ],
+    [
+      "00755c70",
+      "006a31ce"
+    ],
+    [
+      "00755c70",
+      "006a321f"
+    ],
+    [
+      "00755c70",
+      "006a3266"
+    ],
+    [
+      "00755c70",
+      "006a3b53"
+    ],
+    [
+      "00755c70",
+      "006a3f14"
+    ],
+    [
+      "0075c1d0",
+      "006a3b72"
+    ],
+    [
+      "0075c1f0",
+      "006a3237"
+    ],
+    [
+      "00762730",
+      "006a3282"
+    ],
+    [
+      "00774f90",
+      "006a33e1"
+    ],
+    [
+      "00774f90",
+      "006a343a"
+    ],
+    [
+      "00774f90",
+      "006a349f"
+    ],
+    [
+      "00774f90",
+      "006a3504"
+    ],
+    [
+      "00774f90",
+      "006a356d"
+    ],
+    [
+      "00774f90",
+      "006a35b7"
+    ],
+    [
+      "00774f90",
+      "006a3621"
+    ],
+    [
+      "00774f90",
+      "006a369b"
+    ],
+    [
+      "007762d0",
+      "006a3453"
+    ],
+    [
+      "007762d0",
+      "006a35d1"
+    ],
+    [
+      "007765d0",
+      "006a34be"
+    ],
+    [
+      "007765d0",
+      "006a3641"
+    ],
+    [
+      "00776c40",
+      "006a351d"
+    ],
+    [
+      "00776c40",
+      "006a36b5"
+    ],
+    [
+      "007ca520",
+      "006a316f"
+    ],
+    [
+      "007ccb50",
+      "006a384b"
+    ],
+    [
+      "007ccb50",
+      "006a3984"
+    ],
+    [
+      "007ccce0",
+      "006a328c"
+    ],
+    [
+      "007ccce0",
+      "006a330a"
+    ],
+    [
+      "007ccdd0",
+      "006a3e80"
+    ],
+    [
+      "007cce10",
+      "006a32b6"
+    ],
+    [
+      "007cce10",
+      "006a3334"
+    ],
+    [
+      "007cce10",
+      "006a3ed5"
+    ],
+    [
+      "007cd9e0",
+      "006a3465"
+    ],
+    [
+      "007cd9e0",
+      "006a35e7"
+    ],
+    [
+      "007cdb10",
+      "006a34ce"
+    ],
+    [
+      "007cdb10",
+      "006a3665"
+    ],
+    [
+      "00850764",
+      "006a3f46"
+    ],
+    [
+      "008508e3",
+      "006a3358"
+    ],
+    [
+      "00850901",
+      "006a3ee4"
+    ],
+    [
+      "0086fa6d",
+      "006a373f"
+    ],
+    [
+      "0086fa6d",
+      "006a382b"
+    ],
+    [
+      "0086fa6d",
+      "006a3aac"
+    ],
+    [
+      "0086fa6d",
+      "006a3bb3"
+    ],
+    [
+      "0086fa6d",
+      "006a3c02"
+    ],
+    [
+      "0086fa6d",
+      "006a3ce3"
+    ],
+    [
+      "0086fa6d",
+      "006a3d35"
+    ],
+    [
+      "0086fa6d",
+      "006a3f6e"
+    ],
+    [
+      "0086fed9",
+      "006a31b5"
+    ],
+    [
+      "0086fed9",
+      "006a3202"
+    ],
+    [
+      "0086fed9",
+      "006a324d"
+    ],
+    [
+      "0086fed9",
+      "006a33c4"
+    ],
+    [
+      "0086fed9",
+      "006a341d"
+    ],
+    [
+      "0086fed9",
+      "006a3485"
+    ],
+    [
+      "0086fed9",
+      "006a34e7"
+    ],
+    [
+      "0086fed9",
+      "006a3550"
+    ],
+    [
+      "0086fed9",
+      "006a359a"
+    ],
+    [
+      "0086fed9",
+      "006a3607"
+    ],
+    [
+      "0086fed9",
+      "006a367e"
+    ],
+    [
+      "0086fed9",
+      "006a3861"
+    ],
+    [
+      "0086fed9",
+      "006a38b9"
+    ],
+    [
+      "0086fed9",
+      "006a3902"
+    ],
+    [
+      "0086fed9",
+      "006a3946"
+    ],
+    [
+      "0086fed9",
+      "006a39a0"
+    ],
+    [
+      "0086fed9",
+      "006a3a16"
+    ],
+    [
+      "0086fed9",
+      "006a3acf"
+    ],
+    [
+      "0086fed9",
+      "006a3b36"
+    ],
+    [
+      "0086fed9",
+      "006a3c26"
+    ],
+    [
+      "0086fed9",
+      "006a3c77"
+    ],
+    [
+      "0086fed9",
+      "006a3d72"
+    ],
+    [
+      "0086fed9",
+      "006a3de8"
+    ],
+    [
+      "0086fed9",
+      "006a3ef7"
+    ],
+    [
+      "0086ff04",
+      "006a3d9b"
+    ],
+    [
+      "0086ff04",
+      "006a3e11"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

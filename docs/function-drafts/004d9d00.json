@@ -1,0 +1,46 @@
+{
+  "address": "004d9d00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004d9d00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "MD2 file to descriptor `+78`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   `00770800/004d9d00/00770aa0/00770ad0`, checks magic `1cd15d46`, and accepts",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    }
+  ],
+  "callers": [
+    [
+      "00460a10",
+      "00460ab7"
+    ],
+    [
+      "004a6e50",
+      "004a6e72"
+    ],
+    [
+      "004c1740",
+      "004c18c8"
+    ],
+    [
+      "004d6f20",
+      "004d6f53"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

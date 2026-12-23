@@ -1,0 +1,169 @@
+{
+  "address": "0062eb10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062eb10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_PathTo"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Hors zone : tentative de retour, pas garantie de retour",
+  "evidence": {
+    "saved": [
+      "ev_2f75418d966766888c1e0ea09c293c677066914d3e017ee721bf515089bc2076",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Hors zone : tentative de retour, pas garantie de retour",
+      "quote": "`0060a07d` teste la position courante (octets +5 et +7). Hors zone, `0060a088 → 0040af10 → 0062c720` tire deux coordonnées dans les bornes ordonnées inclusives, valide la grille et demande le type 1 (`0067f5b0`). La demande de trajet `0062c84e → 0062eb10` cible le centre de la case. Succès : sortie `0060a40c`. Après 30 essais infructueux, diagnostic `009d2ad8`, service `004071ee(30,0)` puis retour zéro : `0060a095` met le local +2c à 1. Le filtre des quatre candidats est alors évité si le flot rejoint `0060a1e1`. Ne pas confondre avec l’appel distinct à `0060a403` après épuisement des candidats.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 131,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062eb10` | `Research_PathTo` | likely | Set navigation target (entity slot + tile coords) |",
+      "alias": "Research_PathTo",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected follow-up dossier batch B retains 11 additional inventory-eligible non-thunk entries: `0062c900`, `0062d650`, `0062eb10`, `00638960`, `00638d10`, `00638d50`, `00639aa0`, `0064ed90`, `0065dac0`, `0065dae0`, and `00872f3d`. The plan is `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-plan-20261214.json`; its bundle manifest records 22 Evidence records, including 11 `analyze_function` dossiers, zero unknowns, and target SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`. Independent verification confirms 11 unique entries, nonempty pseudocode, the same Ghidra project fingerprint, and presence in the current full-Evidence scan. This is connected static REA work only; it assigns no gameplay semantics and proves no runtime execution. Bundle and manifest: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-20261214-r1/evidence.json` and `.../manifest.json`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 470,
+      "match": "adresse",
+      "heading": "0062c720 — Staff_FindPatrolTile",
+      "quote": "- Effets : Tire deux coordonnées, vérifie la grille et le type 1, demande 0062eb10 au centre de la case. Au plus 30 essais ; diagnostic 009d2ad8 puis 00638960 à l’échec. Vérification : tools/patrol_return_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "005d5130",
+      "005d51fc"
+    ],
+    [
+      "005d52a0",
+      "005d540a"
+    ],
+    [
+      "005d5f10",
+      "005d60ca"
+    ],
+    [
+      "00609f70",
+      "0060a547"
+    ],
+    [
+      "00628180",
+      "00628473"
+    ],
+    [
+      "00628180",
+      "006284fe"
+    ],
+    [
+      "00629ef0",
+      "0062a038"
+    ],
+    [
+      "0062a4c0",
+      "0062a615"
+    ],
+    [
+      "0062bba0",
+      "0062bc5c"
+    ],
+    [
+      "0062bba0",
+      "0062bf90"
+    ],
+    [
+      "0062c140",
+      "0062c1a7"
+    ],
+    [
+      "0062c720",
+      "0062c84e"
+    ],
+    [
+      "0062ca90",
+      "0062cbca"
+    ],
+    [
+      "0062d650",
+      "0062d765"
+    ],
+    [
+      "0062d810",
+      "0062d904"
+    ],
+    [
+      "0062dbc0",
+      "0062dc45"
+    ],
+    [
+      "0062e0e0",
+      "0062e198"
+    ],
+    [
+      "0062e240",
+      "0062e2cb"
+    ],
+    [
+      "0062e240",
+      "0062e36f"
+    ],
+    [
+      "0062eac0",
+      "0062eaec"
+    ]
+  ],
+  "callees": [
+    [
+      "0060b8e0",
+      "0062eb7e"
+    ],
+    [
+      "0060b8e0",
+      "0062ebca"
+    ],
+    [
+      "0060b8e0",
+      "0062ebe7"
+    ],
+    [
+      "0064fa30",
+      "0062eb3b"
+    ],
+    [
+      "0067f6d0",
+      "0062eb63"
+    ],
+    [
+      "0067f6d0",
+      "0062ebaf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

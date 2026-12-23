@@ -1,0 +1,74 @@
+{
+  "address": "006beae0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006beae0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "DisplayManager_EnsureInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `006beae0` | `DisplayManager_EnsureInit` (allocates `DAT_00b8f6a4` 0x790-byte DirectDraw/display manager and calls DirectDraw init) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "DisplayManager_EnsureInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "`FUN_006beae0` — display manager ensure/init",
+      "quote": "#### `FUN_006beae0` — display manager ensure/init",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004a0220",
+      "004a0259"
+    ],
+    [
+      "004a0220",
+      "004a0330"
+    ]
+  ],
+  "callees": [
+    [
+      "006bee10",
+      "006beb73"
+    ],
+    [
+      "006bfcc0",
+      "006beb8d"
+    ],
+    [
+      "006c9920",
+      "006bebad"
+    ],
+    [
+      "006c9920",
+      "006bebc3"
+    ],
+    [
+      "0086fece",
+      "006beb93"
+    ],
+    [
+      "0086fed9",
+      "006beaf6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

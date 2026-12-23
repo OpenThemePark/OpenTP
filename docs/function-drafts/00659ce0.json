@@ -1,0 +1,39 @@
+{
+  "address": "00659ce0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00659ce0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Godot presentation and regression checks",
+  "evidence": {
+    "local": [
+      "ev_a378ce3998c80b96d095e8ca78ca190d033f787aa4433c2c63e5bc244516bb98",
+      "tools/rea/particle-tick-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 205,
+      "match": "adresse",
+      "heading": "Godot presentation and regression checks",
+      "quote": "(00659ce0), allocation (00659e20), drag and gravity (0065b140), emitter",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "006598b0",
+      "00659b84"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

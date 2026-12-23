@@ -1,0 +1,6 @@
+[
+  {"id":"qpf-api-xrefs","tool":"find_xrefs_to_name","arguments":{"name":"QueryPerformanceFrequency"}},
+  {"id":"timer-global-xrefs","tool":"find_xrefs_to_name","arguments":{"name":"DAT_00c59a30"}},
+  {"id":"timer-global-offset-xrefs","tool":"find_xrefs_to_name","arguments":{"name":"DAT_00c59a34"}},
+  {"id":"park-release-name-xrefs","tool":"find_xrefs_to_name","arguments":{"name":"Screen_ParkRelease"}}
+]

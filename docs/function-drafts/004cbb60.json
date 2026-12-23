@@ -1,0 +1,43 @@
+{
+  "address": "004cbb60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004cbb60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Native placed-object animation attachment trace (2026-12-08)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 257,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "A separate bounded direct-PE disassembly checked `0x004cbb60` and `0x004df220` against this same `Game.exe`. `0x004df220` reads the selected descriptor's section table at `model + slot*12 + 0x20`, then the entry's pointer at `section*8 + 4`; it passes selected values to `0x0040bbb8` under a flag condition and to `0x00408576`, confirming descriptor/section request handling but not any HMP-column mapping. `0x004cbb60` scans twelve 12-byte groups from `object+0x1c`; for each, it compares a requested DWORD against records with 8-byte stride and key at `+4`, writes optional group/record/count outputs, then dispatches through the table at `0x004cbc60`. No call/dataflow evidence connects this helper to `arcade.hmp` or animation. The full HMP-column-to-section relation therefore remains unknown.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "- **Corrected REA provenance, exact-import check (2026-12-08).** The background batch `opentpi_arcade_hmp_native_07` had selected the repository's existing `OpenTP.gpr` in private-copy mode (project fingerprint `87ac662b...`); that project's analysis completeness was unknown, so its output is not treated as a fresh discovery. Repeated the focused `FUN_004a6e50`/`FUN_004c2e20` queries against the dedicated `OpenTPGhidraExact.gpr` project (fingerprint `a430a587...`), whose program subject matched `Game.exe` SHA-256 `6cfe1937...cb7d46b7`. The exact-project pseudocode for `FUN_004c2e20` shows a call to `FUN_004a6e50` only when `param_5 & 0x400`, passing the requested dimensions, HMP path, placement data and `param_5 & 0x800`; it then shares `owner+0xcc` with a secondary owner at `owner+0xd0`. This confirms the generic placed-object cache branch, not that the live Arcade instance sets that flag. Both Ghidra caller queries returned empty; their documented coverage excludes unresolved computed/indirect calls, so that is not evidence of no callers. Exact Arcade flag provenance and a distinct animation consumer remain open. Direct-PE checks of `0x004df220` confirm the slot/section table lookup, while `0x004cbb60` performs a 12-group/8-byte-record search; neither trace connects the three HMP columns to the two known Arcade sections. No runtime code was changed. This tranche's build/test baseline passed: build 0 warnings/0 errors; Files 1,765/1,765 and Simulation 914/914 tests, with no failures or skips. The final documentation state was checked with `git diff --check`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004a7120",
+      "004a728d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

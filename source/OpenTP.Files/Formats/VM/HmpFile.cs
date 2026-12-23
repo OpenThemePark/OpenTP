@@ -3,49 +3,29 @@ using System.Text;
 namespace OpenTP;
 
 /// <summary>
-/// HMP (animation Hitmap) — per-frame state lookup table for obstacle/ride M-file parts.
-///
-/// Binary layout (all fields little-endian):
-///   [0x00]  uint16 num_objects       — total mesh count (base + all M files)
-///   [0x02]  uint16 unknown           — 0xAB1E in known samples
-///   [0x04]  uint16 unknown2          — typically 5
-///   [0x06]  uint16 total_frames      — animation scale (100 in all known files)
-///   [0x08]  uint16 num_moving_parts  — number of animated M-suffix meshes / parts
-///   [0x0A]  uint16 unknown3
-///   [0x0C]  uint32[3] section_offsets — file offsets to section starts:
-///             section_offsets[0] = 48 always (0x30 = header end, constant)
-///             section_offsets[1] = file offset to transition/opening section
-///             section_offsets[2] = file offset to held/open section
-///   [0x18]  float[6] bounding_box   — min XYZ, max XYZ in model space
-///   [0x30]  idle per-frame table:     IdleFrameCount × NumMovingParts bytes
-///   [b1]    transition per-frame table: TransitionFrameCount × NumMovingParts bytes
-///   [b2]    held per-frame table:     HeldFrameCount × NumMovingParts bytes
-///
-/// Per-frame table layout (row-major):
-///   byte[stepIndex * NumMovingParts + partIndex]
-///   Value = MD2 animation frame index for that part at that state step (0..TotalFrames).
-///   Normalised fraction = value / TotalFrames (use to seek compact animation).
-///
-/// Animation state machine:
-///   IDLE     — loop idle table steps 0..IdleFrameCount-1
-///   OPENING  — play transition table once, steps 0..TransitionFrameCount-1
-///   HELD     — loop held table (or hold last step)
-///   CLOSING  — play transition table in reverse
+/// Parses the shared .hmp header and byte sections. The legacy table view below is
+/// not evidence that these bytes are animation: the original executable consumes
+/// matching headers as a terrain byte-cache. Use <see cref="IsNativeTerrainCacheFormat"/>
+/// to keep that established format out of animation playback.
 /// </summary>
 public sealed class HmpFile : BaseFormat
 {
-    /// <summary>Total mesh objects including base mesh.</summary>
+    /// <summary>Raw lower half of the first header DWORD; legacy parser name.</summary>
     public int NumObjects      { get; private set; }
-    /// <summary>Animation scale — 100 in all known files; byte values are [0..TotalFrames].</summary>
+    /// <summary>Raw upper half of the second header DWORD; legacy parser name.</summary>
     public int TotalFrames     { get; private set; }
-    /// <summary>Number of animated (M-suffix) mesh parts.</summary>
+    /// <summary>Header dimension at +8; legacy parser name.</summary>
     public int NumMovingParts  { get; private set; }
 
     /// <summary>
-    /// Raw section boundary values from the file header.
-    ///   [0] = 48 always (= 0x30 = header end)
-    ///   [1] = file offset to start of transition section
-    ///   [2] = file offset to start of held section
+    /// True when the original native cache signature, grid dimensions, section offsets,
+    /// and exact byte length agree with the terrain byte-cache layout.
+    /// </summary>
+    public bool IsNativeTerrainCacheFormat { get; private set; }
+
+    /// <summary>
+    /// Raw section offsets. In the native terrain-cache signature these delimit the
+    /// sample and mask regions; they are not animation state boundaries.
     /// </summary>
     public int[] SectionOffsets { get; private set; } = [];
 
@@ -56,21 +36,18 @@ public sealed class HmpFile : BaseFormat
 
     // ── Per-frame state tables ────────────────────────────────────────────────
 
-    /// <summary>
-    /// Idle state per-frame table (row-major, NumMovingParts bytes per step).
-    /// Index: stepIndex * NumMovingParts + partIndex → byte frame value.
-    /// </summary>
+    /// <summary>First raw byte section; legacy row/part interpretation is not native animation semantics.</summary>
     public byte[] IdleTable       { get; private set; } = [];
-    /// <summary>Per-frame table for the opening/closing transition.</summary>
+    /// <summary>Second raw byte section; legacy transition-table interpretation is unverified.</summary>
     public byte[] TransitionTable { get; private set; } = [];
-    /// <summary>Per-frame table for the fully-open held state.</summary>
+    /// <summary>Third raw byte section; legacy held-table interpretation is unverified.</summary>
     public byte[] HeldTable       { get; private set; } = [];
 
-    /// <summary>Number of steps in the idle loop.</summary>
+    /// <summary>Legacy row count derived from the first section, not a native animation count.</summary>
     public int IdleStepCount       { get; private set; }
-    /// <summary>Number of steps in the transition animation.</summary>
+    /// <summary>Legacy row count derived from the second section.</summary>
     public int TransitionStepCount { get; private set; }
-    /// <summary>Number of steps in the held state.</summary>
+    /// <summary>Legacy row count derived from the third section.</summary>
     public int HeldStepCount       { get; private set; }
 
     // ── Backwards-compat helpers (kept for callers that used FrameBoundaries) ──
@@ -79,33 +56,27 @@ public sealed class HmpFile : BaseFormat
 
     // ── Per-table accessors ───────────────────────────────────────────────────
 
-    /// <summary>
-    /// Returns the raw byte value for <paramref name="partIndex"/> at idle step
-    /// <paramref name="stepIndex"/>. Returns 0 if out of range.
-    /// </summary>
+    /// <summary>Returns a legacy raw byte from the first parsed section.</summary>
     public byte GetIdleFrame( int stepIndex, int partIndex )
         => GetTableByte( IdleTable, stepIndex, partIndex );
 
-    /// <summary>
-    /// Returns the normalised animation fraction [0..1] for the given idle step and part.
-    /// Divide the raw byte by <see cref="TotalFrames"/> (typically 100).
-    /// </summary>
+    /// <summary>Legacy normalization helper; not a native animation fraction.</summary>
     public float GetIdleFraction( int stepIndex, int partIndex )
         => TotalFrames > 0 ? GetIdleFrame( stepIndex, partIndex ) / (float)TotalFrames : 0f;
 
-    /// <summary>Returns the raw byte for a transition step.</summary>
+    /// <summary>Returns a legacy raw byte from the second parsed section.</summary>
     public byte GetTransitionFrame( int stepIndex, int partIndex )
         => GetTableByte( TransitionTable, stepIndex, partIndex );
 
-    /// <summary>Returns the normalised fraction for a transition step.</summary>
+    /// <summary>Legacy normalization helper; not a native animation fraction.</summary>
     public float GetTransitionFraction( int stepIndex, int partIndex )
         => TotalFrames > 0 ? GetTransitionFrame( stepIndex, partIndex ) / (float)TotalFrames : 0f;
 
-    /// <summary>Returns the raw byte for a held step.</summary>
+    /// <summary>Returns a legacy raw byte from the third parsed section.</summary>
     public byte GetHeldFrame( int stepIndex, int partIndex )
         => GetTableByte( HeldTable, stepIndex, partIndex );
 
-    /// <summary>Returns the normalised fraction for a held step.</summary>
+    /// <summary>Legacy normalization helper; not a native animation fraction.</summary>
     public float GetHeldFraction( int stepIndex, int partIndex )
         => TotalFrames > 0 ? GetHeldFrame( stepIndex, partIndex ) / (float)TotalFrames : 0f;
 
@@ -122,18 +93,28 @@ public sealed class HmpFile : BaseFormat
     {
         using var r = new BinaryReader( stream, Encoding.ASCII, leaveOpen: true );
 
-        NumObjects     = r.ReadUInt16();
-        r.ReadUInt16(); // unknown (0xAB1E)
-        r.ReadUInt16(); // unknown2 (typically 5)
-        TotalFrames    = r.ReadUInt16();
+        NumObjects = r.ReadUInt16();
+        ushort headerMarker = r.ReadUInt16();
+        ushort headerCode = r.ReadUInt16();
+        TotalFrames = r.ReadUInt16();
         NumMovingParts = r.ReadUInt16();
-        r.ReadUInt16(); // unknown3
+        ushort gridHeight = r.ReadUInt16();
+        uint headerWord0 = (uint)NumObjects | (uint)headerMarker << 16;
+        uint headerWord1 = (uint)headerCode | (uint)TotalFrames << 16;
 
         // Three section-offset values at [0x0C].
         var offsets = new int[3];
         for ( int i = 0; i < 3; i++ )
             offsets[i] = (int)r.ReadUInt32();
         SectionOffsets = offsets;
+
+        long cells = (long)NumMovingParts * gridHeight;
+        IsNativeTerrainCacheFormat =
+            headerWord0 == 0xab1e0003u && headerWord1 == 0x00640005u &&
+            cells > 0 && offsets[0] == 0x30 &&
+            offsets[1] == 0x30L + 25 * cells &&
+            offsets[2] == 0x30L + 26 * cells &&
+            stream.Length == 0x30L + 27 * cells;
 
         // Bounding box — 6 floats.
         float minX = r.ReadSingle(), minY = r.ReadSingle(), minZ = r.ReadSingle();

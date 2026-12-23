@@ -1,0 +1,15 @@
+{
+  "address": "006287a0",
+  "evidence_id": "ev_fef30c0e4dec450ea972bdc11589d201d81212d73b3f914ada0146f43fc4fb5a",
+  "name": "Staff_UpdateSpecialState",
+  "role": "Répartir les états spéciaux partagés du personnel, dont formation et gel.",
+  "callers": "005d1f4d, 005d2b43, 005d3da9, 005d5890.",
+  "inputs": "ECX employé ; état +1b4h, état sauvegardé +1b8h et tick.",
+  "outputs": "RET simple ; état ou progression selon branche.",
+  "effects": "Soustrait 4 puis utilise 00628b10/00628adc. État 8 vers 0062aa50. Le gel 0x0b et l’édition 0x0c ne sont pas interchangeables. Vérification : tools/staff_experience_caps_x86.py et docs/decompile/subsystem-staff-activity-history.md.",
+  "unknowns": [
+    "Contrats détaillés des autres états et reprise des métiers après gel."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,358 @@
+{
+  "address": "006ad3c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ad3c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RSE_EVENT_Dispatch"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 6,
+  "section": "RSE VM — Ride Script Engine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 841,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `006ad3c0` | `RSE_EVENT_Dispatch` (eventType 1–10 → positioned sound; see table in subsystem-rse.md) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "RSE_EVENT_Dispatch",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 50,
+      "match": "adresse",
+      "heading": "EVENT Opcode Handler (opcode 13)",
+      "quote": "call RSE_EVENT_Dispatch   ; 006ad3c0",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 55,
+      "match": "adresse",
+      "heading": "EVENT Dispatch Function",
+      "quote": "**`RSE_EVENT_Dispatch` @ `006ad3c0`** (confirmed)",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 312,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `006ad3c0` | `RSE_EVENT_Dispatch` | confirmed | eventType 1–10 → positioned sound playback |",
+      "alias": "RSE_EVENT_Dispatch",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 112,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "  - `FUN_006ad3c0` is a higher-level effect dispatcher that routes effect type `1` and `2` into the particle spawn APIs above, while effect types `3+` branch into sound spawning instead.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 281,
+      "match": "adresse",
+      "heading": "Unknowns",
+      "quote": "- The exact executable path that copies `CreateParticleEffect` / `DestroyParticleEffect` SAM keys into the runtime effect records consumed by `FUN_006ad3c0`",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/rse-scripts.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "- The `EVENT` opcode (13) exclusively triggers **positioned 3D sounds** via `RSE_EVENT_Dispatch` (`006ad3c0`). The three arguments are `(eventType, node, soundIndex)` where `eventType` selects the audio category bank (1=one-shot pool, 2=looping pool, 3–4=cat_rides/ambient secondary, 5=cat_rides primary, 6–10=cat_kids/staff/ambient/ui/entity), `node` is the spline node index for 3D positioning, and `soundIndex` is the asset ID within that bank. Previous notes that `EVENT 5` triggers dialog speech or `EVENT 2` advances camera path nodes were incorrect — both are sound cues whose timing happens to coincide with camera movement or speech in `Camera.RSE`. See `docs/decompile/subsystem-rse.md` for the full confirmed dispatch table.",
+      "alias": null,
+      "sha256": "673a426c2662920911248e7f7fb484af8275c3f74f28e46dea7d896982d04013"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 673,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- 2026-12-20 Park sound presentation. RSE_EVENT_Dispatch 0x006ad3c0 and docs/decompile/subsystem-rse.md identify category banks for EVENT 3–9. Implemented positional one-shots and a presentation observer for ADDOBJ audio, KILLOBJ and FADEOBJ. Science CAT_AMBIENT.ply and cat_ambientBANK.map route gate effects 126, 127 and 224 to archive 2 (RideHD.sdt), including gatesteam.mp2, gatecloseB.mp2 and nine spark variants. Fountain 76 and 158 share a slot. Cache decoded mono PCM and streams per level, use the existing ffmpeg dependency and GameOptions effects volume. Intro stays on its own path.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 681,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- 2026-12-20 Obstacle audio. The RSE_EVENT_Dispatch 0x006ad3c0 presentation mapping already emitted the cues. World-space MD2 roots remained at zero, placing the first Science bridge cue 617 units from the camera with a 320-unit cutoff. Anchor ParkSounds at the centroid of the authored SAM footprint on the terrain, adding footprint radius to the cutoff. Reconnect ObjectCue after VM replacement and clear voices before replay. These are presentation choices pending native spline source resolution. Verified 340 in-range voice starts across 12 obstacles, no audio cues from the two inter-park gates, all 14 menu presentations completed. tools/test_obstacle_sound.gd captured nonzero mixed audio for each bridge on both runs and checked Escape cleanup. Existing Science gate panning, cutoff and fountain checks passed. Synced both builds.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- HMP and RSE parsing, with runtime animation/VM integration paths present. The RSE `EVENT` opcode (13) is confirmed to be a **positioned 3D sound trigger only** — `RSE_EVENT_Dispatch` (`006ad3c0`) maps `eventType` 1–10 to audio category banks (`cat_rides`, `cat_ambient`, `cat_kids`, etc.) and plays the sound at the 3D position of the named spline node. Previous annotations that `EVENT 5` = speech trigger and `EVENT 2` = camera path movement were incorrect. See `docs/decompile/subsystem-rse.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006ada50",
+      "006ada6d"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "006ad43e"
+    ],
+    [
+      "0043c700",
+      "006ad4fa"
+    ],
+    [
+      "0043c700",
+      "006ad67b"
+    ],
+    [
+      "0043e550",
+      "006ad44c"
+    ],
+    [
+      "0043e550",
+      "006ad508"
+    ],
+    [
+      "0043e570",
+      "006ad682"
+    ],
+    [
+      "00652860",
+      "006ad5d7"
+    ],
+    [
+      "00652860",
+      "006ad637"
+    ],
+    [
+      "00652860",
+      "006ad6d9"
+    ],
+    [
+      "00652860",
+      "006ad739"
+    ],
+    [
+      "00652860",
+      "006ad799"
+    ],
+    [
+      "00652860",
+      "006ad7f8"
+    ],
+    [
+      "00652860",
+      "006ad858"
+    ],
+    [
+      "00652860",
+      "006ad8b4"
+    ],
+    [
+      "00659450",
+      "006ad575"
+    ],
+    [
+      "0065b6e0",
+      "006ad55e"
+    ],
+    [
+      "0065bd10",
+      "006ad486"
+    ],
+    [
+      "006acbd0",
+      "006ad3f0"
+    ],
+    [
+      "006acbd0",
+      "006ad4ac"
+    ],
+    [
+      "006acbd0",
+      "006ad59b"
+    ],
+    [
+      "006acbd0",
+      "006ad5fb"
+    ],
+    [
+      "006acbd0",
+      "006ad6a3"
+    ],
+    [
+      "006acbd0",
+      "006ad6fd"
+    ],
+    [
+      "006acbd0",
+      "006ad75d"
+    ],
+    [
+      "006acbd0",
+      "006ad7bd"
+    ],
+    [
+      "006acbd0",
+      "006ad81c"
+    ],
+    [
+      "006acbd0",
+      "006ad87c"
+    ],
+    [
+      "0086fab0",
+      "006ad45f"
+    ],
+    [
+      "0086fab0",
+      "006ad46f"
+    ],
+    [
+      "0086fab0",
+      "006ad47f"
+    ],
+    [
+      "0086fab0",
+      "006ad513"
+    ],
+    [
+      "0086fab0",
+      "006ad51d"
+    ],
+    [
+      "0086fab0",
+      "006ad527"
+    ],
+    [
+      "0086fab0",
+      "006ad537"
+    ],
+    [
+      "0086fab0",
+      "006ad547"
+    ],
+    [
+      "0086fab0",
+      "006ad557"
+    ],
+    [
+      "0086fab0",
+      "006ad5af"
+    ],
+    [
+      "0086fab0",
+      "006ad5b9"
+    ],
+    [
+      "0086fab0",
+      "006ad5c3"
+    ],
+    [
+      "0086fab0",
+      "006ad60f"
+    ],
+    [
+      "0086fab0",
+      "006ad619"
+    ],
+    [
+      "0086fab0",
+      "006ad623"
+    ],
+    [
+      "0086fab0",
+      "006ad6b7"
+    ],
+    [
+      "0086fab0",
+      "006ad6c1"
+    ],
+    [
+      "0086fab0",
+      "006ad6cb"
+    ],
+    [
+      "0086fab0",
+      "006ad711"
+    ],
+    [
+      "0086fab0",
+      "006ad71b"
+    ],
+    [
+      "0086fab0",
+      "006ad725"
+    ],
+    [
+      "0086fab0",
+      "006ad771"
+    ],
+    [
+      "0086fab0",
+      "006ad77b"
+    ],
+    [
+      "0086fab0",
+      "006ad785"
+    ],
+    [
+      "0086fab0",
+      "006ad7d1"
+    ],
+    [
+      "0086fab0",
+      "006ad7db"
+    ],
+    [
+      "0086fab0",
+      "006ad7e5"
+    ],
+    [
+      "0086fab0",
+      "006ad830"
+    ],
+    [
+      "0086fab0",
+      "006ad83a"
+    ],
+    [
+      "0086fab0",
+      "006ad844"
+    ],
+    [
+      "0086fab0",
+      "006ad88c"
+    ],
+    [
+      "0086fab0",
+      "006ad896"
+    ],
+    [
+      "0086fab0",
+      "006ad8a0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

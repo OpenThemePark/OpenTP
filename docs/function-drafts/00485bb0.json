@@ -1,0 +1,77 @@
+{
+  "address": "00485bb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00485bb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+  "evidence": {
+    "saved": [
+      "ev_c03b0e34273051371a665e74102e1806006cdb231e5bffb7397efc7b899b87b8",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Effet mesuré.** Sur 74,28 après pose, changer seulement le total de 3 à 0 fait passer 00485BB0 de 0 à 1 malgré le lien restant. La série 103 donne le même refus pour 1, 2 et 3 au statut 5. À zéro et avec les autres préconditions satisfaites, 005022A0 donne 0 au lieu de 31. Le visiteur synthétique seul en file passe de 14 à 6 avec la pensée 13 dans les cas de refus. Après abandon au statut 7, le refus persiste même à zéro. Aucun refus imputable au seul surplus dans ces deux cas. La portée en partie reste inconnue. Le service graphique du nouveau pylône est simulé. La branche de sortie forcée sur station déjà marquée est un contrôle distinct.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 173,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Conséquence isolée.** Après la lecture finale, les deux circuits sont au statut 5, hors sélection, sans lien. Le test 00485BB0 accepte le premier et refuse le second. Le visiteur synthétique seul en file reste en état 14 pour le premier. Pour le second il quitte la file, reçoit la pensée 13 et passe à l’état 6. Les deux anciens témoins de la série 103 ne permettaient pas cette conclusion. Le nettoyage est appelé directement dans le témoin principal. Le passage par 005E4790 exige une liaison préparée. La fréquence et le déclenchement dans une partie normale restent inconnus.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "005dfc90",
+      "005dfd27"
+    ],
+    [
+      "005e1a50",
+      "005e1b44"
+    ],
+    [
+      "005e1dc0",
+      "005e1eb4"
+    ],
+    [
+      "005e1ff0",
+      "005e20f9"
+    ],
+    [
+      "005e2910",
+      "005e2d24"
+    ],
+    [
+      "005e2910",
+      "005e2f11"
+    ],
+    [
+      "006176c0",
+      "00617b6a"
+    ]
+  ],
+  "callees": [
+    [
+      "00476ae0",
+      "00485bbc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

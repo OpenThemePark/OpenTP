@@ -1,0 +1,63 @@
+{
+  "address": "0087043a",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0087043a",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "crt_pre_winmain"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Pseudocode (Ghidra)",
+  "evidence": {
+    "siblings": [
+      "ev_978a48d9f024beca3cd746a81fc8e729e6770935f929dda7d735e88538b1d888",
+      "../OpenTPI-rea-clock-random-port/retained-source/followup/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 54,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra)",
+      "quote": "    FUN_0087043a();    // pre-WinMain init",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Entry / CRT",
+      "quote": "| `0087043a` | `crt_pre_winmain` | likely | [entry-winmain.md](entry-winmain.md) |",
+      "alias": "crt_pre_winmain",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "008746ec",
+      "00874791"
+    ]
+  ],
+  "callees": [
+    [
+      "0086f430",
+      "00870443"
+    ],
+    [
+      "0087055e",
+      "0087044f"
+    ],
+    [
+      "0087055e",
+      "0087045e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

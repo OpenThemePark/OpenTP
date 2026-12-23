@@ -1,0 +1,15 @@
+{
+  "address": "0047c690",
+  "evidence_id": "ev_e20e864ca1331149d427b0526a34821d971b647f6ac6a3eac3e2cb0ec5e8c94a",
+  "name": "Transmettre un changement de vitesse du véhicule",
+  "role": "Dans la mise à jour des attractions, filtre les demandes identiques ou interdites avant de recalculer une valeur liée à la vitesse. Le nom « caméra » de subsystem-ride.md reste une hypothèse.",
+  "callers": "006a6cf0 : à 006a6e29, ignore le cas où [véhicule+0xe0] est nul. Sinon, à 006a6e33..41, passe cet identifiant et la vitesse 16 bits étendue avec signe depuis +0xc0 via 0040504c.",
+  "inputs": "Un indice et une valeur. Le pointeur est lu à 00a14818 + 4 × indice. Le 4 indique la taille d’une case, pas le nombre de cases. Aucun contrôle de bornes local.",
+  "outputs": "Aucun retour exploité observé.",
+  "effects": "Si le pointeur est non nul, que la valeur demandée diffère du DWORD à objet+0x30 et que (00a03c94 est non nul ou le bit 0x8000 de [objet] est absent), appelle 0047e520(objet, valeur, 0) via 0040b6db. Aucune écriture directe. Avec le troisième argument nul, 0047e520 appelle 0048dd90. À 0047e53f..575, D=[objet+4], t=uint32(valeur) × float32(0,01) : le mot haut est mis à zéro avant FILD 64 bits, malgré le MOVSX initial. Écrit la valeur brute en +0x30 et D[+0x4c] × (1−t) + D[+0x50] × t en +0x34, sans bornage visible dans ce calcul. Appelle 00473c20 puis 0047c230 si le descripteur relu porte le bit 0x08.",
+  "unknowns": [
+    "Nature exacte de la cible, du champ +0x34 et du drapeau global ; bornes garanties par le producteur de l’identifiant ; domaine réel des vitesses."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

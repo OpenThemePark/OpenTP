@@ -1,0 +1,35 @@
+{
+  "result": {
+    "unknown_id": "unk_f86e1d5337fffdcc25ec6414906af6d8c47aee8541d4e5bb4e6fa915e649463c",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+    "question": "Which producer initializes the linked-block head at receiver+0x1c and the next-block pointer at block+8 consumed by 0x0089d8e0?",
+    "status": "open",
+    "severity": "medium",
+    "domain": "native-linked-block-layout",
+    "supporting_evidence_ids": [
+      "ev_09e256c23cde53f6057aa92afc8f751cdc22873c135485729e3a9f1c27e08230",
+      "ev_0eaaebc135ab3881c30ef37f940305fea6eb8f19ccb9d886e1d010e8763088bb",
+      "ev_4fe1bf54b0f7c9b1f88844cf9c2ad84bf043b28d5581f05ddec322bc97663d69",
+      "ev_ab361b752c8bcf91bacf03a56f41d1fbe39f5221d223088596072791c6687c4d",
+      "ev_e722237f3e3e66ae1e44f80657a025d8a97c678d427088ec6dc4d23bc5f4903a"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "derived",
+    "required_environment": null,
+    "recommended_probes": [
+      {
+        "operation": "trace-linked-block-writers",
+        "rationale": "Follow block allocation and insertion callers until concrete stores to receiver+0x1c and block+8 are attributed to an initializing callsite."
+      }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+      "ev_90ad2b653e556b287fcd7a02ee7e82a7d53d58157befd657ce0ca6b54db50146"
+    ],
+    "revision_digest": "96c4d699505cb11a68272ea450e128676cb87c91c8abd8d8964b8222b176a51f"
+  }
+}

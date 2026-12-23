@@ -1,0 +1,252 @@
+{
+  "address": "005bfd50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bfd50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 404,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005bfd50` | finance object save/load (`mBalance`, `mBatchBalance`, `mWithdrawalsEnabled`, `mAdmissionFee`, red-entry turn, yearly profit, 8×0x20-byte loans) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 142,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Finance object state and direct income/withdrawal transitions | confirmed as isolated ports | Ghidra `005bfd50`, `005c0760`, `005c07b0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "0064a230",
+      "0064b241"
+    ],
+    [
+      "0064bc00",
+      "0064d429"
+    ]
+  ],
+  "callees": [
+    [
+      "00441da0",
+      "005bfdb7"
+    ],
+    [
+      "00441da0",
+      "005bfe0a"
+    ],
+    [
+      "00441da0",
+      "005bfe5a"
+    ],
+    [
+      "00441da0",
+      "005bfeaa"
+    ],
+    [
+      "00441da0",
+      "005bfefd"
+    ],
+    [
+      "00441da0",
+      "005bff50"
+    ],
+    [
+      "00441da0",
+      "005bffa3"
+    ],
+    [
+      "00441da0",
+      "005bfffd"
+    ],
+    [
+      "00441da0",
+      "005c0046"
+    ],
+    [
+      "00441da0",
+      "005c008c"
+    ],
+    [
+      "00441da0",
+      "005c00d5"
+    ],
+    [
+      "00441da0",
+      "005c011e"
+    ],
+    [
+      "00441da0",
+      "005c0167"
+    ],
+    [
+      "00441da0",
+      "005c01b0"
+    ],
+    [
+      "00441da0",
+      "005c01f9"
+    ],
+    [
+      "00441da0",
+      "005c0273"
+    ],
+    [
+      "00441da0",
+      "005c02c7"
+    ],
+    [
+      "00441da0",
+      "005c0318"
+    ],
+    [
+      "00441da0",
+      "005c0369"
+    ],
+    [
+      "00441da0",
+      "005c03bd"
+    ],
+    [
+      "0045bca0",
+      "005c043b"
+    ],
+    [
+      "0045bca0",
+      "005c0466"
+    ],
+    [
+      "0045bca0",
+      "005c04da"
+    ],
+    [
+      "005c1340",
+      "005c047a"
+    ],
+    [
+      "005c1340",
+      "005c0491"
+    ],
+    [
+      "005c1340",
+      "005c04a8"
+    ],
+    [
+      "005c1340",
+      "005c04bf"
+    ],
+    [
+      "005c1340",
+      "005c04f5"
+    ],
+    [
+      "005c1340",
+      "005c0510"
+    ],
+    [
+      "005c13c0",
+      "005c0412"
+    ],
+    [
+      "00637230",
+      "005bfd6f"
+    ],
+    [
+      "007cc930",
+      "005c028f"
+    ],
+    [
+      "007cc930",
+      "005c02e0"
+    ],
+    [
+      "007cc930",
+      "005c0331"
+    ],
+    [
+      "007cc930",
+      "005c0385"
+    ],
+    [
+      "007cc930",
+      "005c03d9"
+    ],
+    [
+      "007cc960",
+      "005bfdd3"
+    ],
+    [
+      "007cc960",
+      "005bfe23"
+    ],
+    [
+      "007cc960",
+      "005bfe73"
+    ],
+    [
+      "007cc960",
+      "005bfec6"
+    ],
+    [
+      "007cc960",
+      "005bff19"
+    ],
+    [
+      "007cc960",
+      "005bff6c"
+    ],
+    [
+      "007cc960",
+      "005bffbf"
+    ],
+    [
+      "007cc960",
+      "005c0016"
+    ],
+    [
+      "007cc960",
+      "005c005c"
+    ],
+    [
+      "007cc960",
+      "005c00a5"
+    ],
+    [
+      "007cc960",
+      "005c00ee"
+    ],
+    [
+      "007cc960",
+      "005c0137"
+    ],
+    [
+      "007cc960",
+      "005c0180"
+    ],
+    [
+      "007cc960",
+      "005c01c9"
+    ],
+    [
+      "007cc960",
+      "005c0212"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,67 @@
+{
+  "address": "00622f80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00622f80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkTurn → GameTime calendar",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "ParkTurn → GameTime calendar",
+      "quote": "`0x004f82c0`, `0x00622f80`; month → `0x00563ad0`, `0x0053ec60`,",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006083d0",
+      "00608527"
+    ]
+  ],
+  "callees": [
+    [
+      "006229b0",
+      "00622fe8"
+    ],
+    [
+      "00623240",
+      "00622fa8"
+    ],
+    [
+      "00623240",
+      "0062302e"
+    ],
+    [
+      "00623360",
+      "0062305c"
+    ],
+    [
+      "00870d38",
+      "00622f8e"
+    ],
+    [
+      "00870d38",
+      "0062308a"
+    ],
+    [
+      "00870d38",
+      "006230f4"
+    ],
+    [
+      "00870d38",
+      "00623117"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

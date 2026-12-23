@@ -16,8 +16,8 @@ public interface IRseNativeAnimationRuntimeHost
 
     /// <summary>
     /// Original six cdecl argument words, in order: resolved model pointer,
-    /// animation ID, section index, flags (WAIT=0 / LOOP=1), binary32 speed bits,
-    /// channel (both opcodes use0). Return the full native EAX duration word.
+    /// animation ID, section index, flags (TRIGANIM/WAIT=0 / LOOP=1), binary32
+    /// speed bits, channel (these opcode forms use0). Return the full native EAX duration word.
     /// Caller owns real resources, queueing, timing and frame advancement; this
     /// request must not fabricate renderer parity or advance a frame per VM poll.
     /// </summary>

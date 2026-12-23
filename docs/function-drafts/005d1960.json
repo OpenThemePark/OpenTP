@@ -1,0 +1,84 @@
+{
+  "address": "005d1960",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d1960",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entertainer_UpdateTile"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 600,
+      "match": "adresse",
+      "heading": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+      "quote": "| `005d1960` | `Entertainer_UpdateTile` | 0 (happiness) | Remove from old tile, add to new tile on move |",
+      "alias": "Entertainer_UpdateTile",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 768,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d1960` | `Entertainer_UpdateTile` | confirmed | Entertainer tile move: remove old happiness effect, add new |",
+      "alias": "Entertainer_UpdateTile",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 606,
+      "match": "adresse",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "| `6` | Entertainer | `FUN_005d1960` + `FUN_005d1e20` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x06` | `0x005d1960` → `0x005d1e20` | `0x005d1ecd`, `0x005d1f23` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637651"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7500",
+      "005d19e8"
+    ],
+    [
+      "005d7530",
+      "005d19bf"
+    ],
+    [
+      "00609e20",
+      "005d196b"
+    ],
+    [
+      "00628050",
+      "005d19f0"
+    ],
+    [
+      "0062c900",
+      "005d19a7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

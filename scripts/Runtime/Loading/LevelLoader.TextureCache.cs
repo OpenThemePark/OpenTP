@@ -34,41 +34,26 @@ public partial class LevelLoader
 	/// <summary>
 	/// Loads all textures from a WAD — root and all known texture subdirs.
 	/// </summary>
-	private Dictionary<string, ImageTexture> LoadAllTexturesFromWad( string wadBase )
+	private Dictionary<string, ImageTexture> LoadAllTexturesFromWad( string wadBase, Dictionary<string, ImageTexture>? existing = null )
 	{
 		var cache = new Dictionary<string, ImageTexture>( System.StringComparer.OrdinalIgnoreCase );
 		foreach ( var sub in TextureSubdirs )
 		{
 			var dir = sub.Length == 0 ? wadBase : $"{wadBase}/{sub}";
-			foreach ( var kv in LoadTextureDir( dir ) )
+			foreach ( var kv in LoadTextureDir( dir, existing ) )
 				cache[kv.Key] = kv.Value;
 		}
 		return cache;
 	}
 
-	private Dictionary<string, ImageTexture> LoadTextureDir( string vfsDir )
+	private Dictionary<string, ImageTexture> LoadTextureDir( string vfsDir, Dictionary<string, ImageTexture>? existing = null )
 	{
 		var cache = new Dictionary<string, ImageTexture>( System.StringComparer.OrdinalIgnoreCase );
 
-		IEnumerable<string> files;
+		string[] files;
 		try { files = _fs.GetFiles( vfsDir ); }
 		catch { return cache; }
-
-		foreach ( var f in files )
-		{
-			var ext = System.IO.Path.GetExtension( f );
-			bool isFsh = ext.Equals( ".fsh", System.StringComparison.OrdinalIgnoreCase )
-					  || ext.Equals( ".wct", System.StringComparison.OrdinalIgnoreCase );
-			bool isRaster = ext.Equals( ".tga", System.StringComparison.OrdinalIgnoreCase )
-						 || ext.Equals( ".png", System.StringComparison.OrdinalIgnoreCase );
-			if ( !isFsh && !isRaster ) continue;
-
-			var name = System.IO.Path.GetFileNameWithoutExtension( f );
-			var tex  = isFsh ? TpiLoader.LoadTexture( f ) : TpiLoader.LoadTgaTexture( f );
-			if ( tex != null )
-				cache[name] = tex;
-		}
-		return cache;
+		return DecodeTextureBatch(files, existing);
 	}
 
 	// Resolves a WAD path case-insensitively (e.g. sharetex.wad → Sharetex.wad on Linux).

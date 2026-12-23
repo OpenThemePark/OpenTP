@@ -1,0 +1,118 @@
+{
+  "address": "00651a80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00651a80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_LoadCategory"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Renderer (`006****` / `0089****` cluster)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 809,
+      "match": "adresse",
+      "heading": "Renderer (`006****` / `0089****` cluster)",
+      "quote": "| `00651a80` | `Sound_LoadCategory` (resolves path, vtable+4 on DAT_00adf080) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Sound_LoadCategory",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `00651a80` | `Sound_LoadCategory` | confirmed | Resolves category path, vtable+4 on DAT_00adf080 to load into QSOUND |",
+      "alias": "Sound_LoadCategory",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00657290",
+      "006572bd"
+    ],
+    [
+      "006572e0",
+      "0065734c"
+    ],
+    [
+      "006572e0",
+      "0065735d"
+    ],
+    [
+      "00657550",
+      "0065757d"
+    ],
+    [
+      "00657550",
+      "00657591"
+    ],
+    [
+      "00657550",
+      "006575a5"
+    ],
+    [
+      "00657550",
+      "006575b9"
+    ],
+    [
+      "00657550",
+      "006575cd"
+    ],
+    [
+      "00657550",
+      "006575fe"
+    ],
+    [
+      "00657640",
+      "006576a5"
+    ],
+    [
+      "00657640",
+      "006576b9"
+    ],
+    [
+      "00657640",
+      "00657706"
+    ],
+    [
+      "00657640",
+      "0065775c"
+    ]
+  ],
+  "callees": [
+    [
+      "004506b0",
+      "00651acc"
+    ],
+    [
+      "007ccce0",
+      "00651ab4"
+    ],
+    [
+      "007ccdd0",
+      "00651a9e"
+    ],
+    [
+      "007cce10",
+      "00651adf"
+    ],
+    [
+      "007cce10",
+      "00651b29"
+    ],
+    [
+      "007cce10",
+      "00651b4d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

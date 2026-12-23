@@ -1,0 +1,52 @@
+{
+  "address": "005e8b20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e8b20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Public API and original data dependencies",
+  "evidence": {
+    "saved": [
+      "ev_5fc22c6d7cead8471e67e36f4bbe30dee1c4e380a9717d531d459edb9476622d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_0eb2281076bf543ac5eb037fcbb56517a644c51039633001ec659ae5bab27111",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x5e8b20.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Public API and original data dependencies",
+      "quote": "- `HasOriginOverride(objectAddress)`: `00401357 -> 005e8b20`, original ECX receiver, AL result.",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    }
+  ],
+  "callers": [
+    [
+      "004a8760",
+      "004a87db"
+    ],
+    [
+      "005557b0",
+      "00555a55"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e8b34"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

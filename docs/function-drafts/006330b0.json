@@ -1,0 +1,257 @@
+{
+  "address": "006330b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "StaffStrike_ConsiderAdvance",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "StaffStrike_ConsiderAdvance"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_5387efdb64196aaa5849d9bb4b65c520b0f19c465ee7844237122c56953c6def",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 464,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `006330b0` | `StaffStrike_ConsiderAdvance` (time/morale-dependent strike state machine and notifications) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "StaffStrike_ConsiderAdvance",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 322,
+      "match": "adresse",
+      "heading": "Monthly staff-strike cadence",
+      "quote": "state machine `StaffStrike_ConsiderAdvance` (`006330b0`) when record `+0x04` is zero,",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 325,
+      "match": "adresse",
+      "heading": "Monthly staff-strike cadence",
+      "quote": "proven end branch; the time/morale/RNG-dependent `006330b0` body remains external.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 575,
+      "match": "nom",
+      "heading": "Remaining Ghidra Work",
+      "quote": "- Port `Staff_ApplyMonthlySalaryEffects`, `StaffStrike_ConsiderAdvance`, and the remaining monthly receiver families before connecting the monthly bus.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 716,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "turn, then either enters the full strike transition function `006330b0` or ends an",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 167,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 199,
+      "match": "adresse",
+      "heading": "Next Gameplay Slice",
+      "quote": "5. Give employees their native movement, work states and animation, then the strike state machine `006330b0` and the salary effects `0062cda0`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Monthly staff-strike cadence corrected and ported in isolation**: `StaffEventManager_ReceiveMessage` event `0x0c` calls `StaffStrike_ProcessMonthly` (`00632c20`), not a security-level update. It processes six non-empty categories in Mechanic→Handyman→Guard→Entertainer→Researcher→Gardener order, suppresses duplicate ParkMap turns, and either calls `006330b0` or ends the active strike. The outer cadence is tested; the full strike-decision body remains disconnected.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00632c20",
+      "00632cb8"
+    ]
+  ],
+  "callees": [
+    [
+      "00435ca0",
+      "00633175"
+    ],
+    [
+      "00435ca0",
+      "00633246"
+    ],
+    [
+      "00435ca0",
+      "00633317"
+    ],
+    [
+      "00435ca0",
+      "006333e8"
+    ],
+    [
+      "00435ca0",
+      "006334e9"
+    ],
+    [
+      "00436dd0",
+      "006331dc"
+    ],
+    [
+      "00436dd0",
+      "006332ad"
+    ],
+    [
+      "00436dd0",
+      "0063337e"
+    ],
+    [
+      "00436dd0",
+      "00633440"
+    ],
+    [
+      "00436dd0",
+      "00633501"
+    ],
+    [
+      "00440830",
+      "006334fa"
+    ],
+    [
+      "004d15a0",
+      "006330e1"
+    ],
+    [
+      "004d15a0",
+      "0063315f"
+    ],
+    [
+      "004d15a0",
+      "006331ed"
+    ],
+    [
+      "004d15a0",
+      "006332be"
+    ],
+    [
+      "004d15a0",
+      "0063338f"
+    ],
+    [
+      "005394f0",
+      "00633427"
+    ],
+    [
+      "00608c70",
+      "006330fc"
+    ],
+    [
+      "00633740",
+      "0063312d"
+    ],
+    [
+      "006342b0",
+      "00633524"
+    ],
+    [
+      "00636b90",
+      "00633238"
+    ],
+    [
+      "00636b90",
+      "00633309"
+    ],
+    [
+      "00636b90",
+      "006333da"
+    ],
+    [
+      "00636b90",
+      "0063347d"
+    ],
+    [
+      "00636b90",
+      "006334db"
+    ],
+    [
+      "0064ea60",
+      "00633231"
+    ],
+    [
+      "0064ea60",
+      "00633302"
+    ],
+    [
+      "0064ea60",
+      "006333d3"
+    ],
+    [
+      "0064ea60",
+      "00633476"
+    ],
+    [
+      "0064ea60",
+      "006334d4"
+    ],
+    [
+      "0086fed9",
+      "00633196"
+    ],
+    [
+      "0086fed9",
+      "00633267"
+    ],
+    [
+      "0086fed9",
+      "00633338"
+    ],
+    [
+      "0086fed9",
+      "0063340a"
+    ],
+    [
+      "0086ff04",
+      "006331c2"
+    ],
+    [
+      "0086ff04",
+      "00633293"
+    ],
+    [
+      "0086ff04",
+      "00633364"
+    ],
+    [
+      "00871a30",
+      "00633112"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

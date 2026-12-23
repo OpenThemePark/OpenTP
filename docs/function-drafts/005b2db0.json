@@ -1,0 +1,363 @@
+{
+  "address": "005b2db0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_CountActiveSupportedEntityType",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_CountActiveSupportedEntityType"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_e03123d741b95d6086218ae69c04b6f467224a9484f48d61035cf7cc3bd87334",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 448,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005b2db0` | `ParkStatistics_CountActiveSupportedEntityType` (005b2de3..005b2e0e: +2 in 4–8 or 20, matches full DWORD argument and +3 is zero; returns count in EAX) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_CountActiveSupportedEntityType",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 493,
+      "match": "nom",
+      "heading": "ParkMap",
+      "quote": "| `0061bbd0` | `SAMPostBlock_Init` (after blocks: ch 0x11/0x27/0x21; checks entity count type-8 via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` + `ParkRating_ScoreByCategory`; park attraction tracker) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 535,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005b2db0` | `ParkStatistics_CountActiveSupportedEntityType` (walk entity slot list; count active slots of matching type byte; types 4/5/6/7/8/20 checked) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkStatistics_CountActiveSupportedEntityType",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 55,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005b2db0` | `ParkStatistics_CountActiveSupportedEntityType` | counts active entities for supported type codes 4–8 and `0x14` |",
+      "alias": "ParkStatistics_CountActiveSupportedEntityType",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 281,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "four, otherwise it calls `005b2db0(4)`. Three more components call `005b2db0` with",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 299,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_CountActiveSupportedEntityType` (`005b2db0`–`005b2e32`) performs a",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 346,
+      "match": "nom",
+      "heading": "13 subsystem blocks",
+      "quote": "1. `SAMPostBlock_Init` (`0061bbd0`) — **Park attraction tracker/rating**: ch 0x11/0x27/0x21; checks available entity count via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` (`0061c9e0`) to iterate ride-type table and compute 7-slot weighted percentages at +0x2478; calls `ParkRating_ScoreByCategory` (`0061cd80`) to find best-rated ride per category (6 categories × 0x10 bytes at +0x2484)",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 639,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Static alias reconciliation: 00755c70/00756e10 online manager, 00657550 audio categories, 005b2db0 restricted active count. No new reviewed contracts. Next: scheduler and clock aliases.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 111,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact fresh-scan active entity-type counter from `005b2db0`–`005b2e32`, including its restricted type set and full unsigned requested-type comparison.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Composite-score active entity-type counter | confirmed and ported as isolated core | `005b2db0`–`005b2e32` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005511b0",
+      "005511d5"
+    ],
+    [
+      "005511b0",
+      "005511fb"
+    ],
+    [
+      "00556300",
+      "0055634d"
+    ],
+    [
+      "00575570",
+      "005755c3"
+    ],
+    [
+      "005b81f0",
+      "005b84f6"
+    ],
+    [
+      "005b81f0",
+      "005b8508"
+    ],
+    [
+      "005b81f0",
+      "005b8516"
+    ],
+    [
+      "005b81f0",
+      "005b8528"
+    ],
+    [
+      "005b81f0",
+      "005b8536"
+    ],
+    [
+      "005b81f0",
+      "005b8548"
+    ],
+    [
+      "005b81f0",
+      "005b8556"
+    ],
+    [
+      "0061bbd0",
+      "0061bc01"
+    ],
+    [
+      "0071c6b0",
+      "0071c6f3"
+    ],
+    [
+      "0071c780",
+      "0071c7a2"
+    ],
+    [
+      "0071c930",
+      "0071c95a"
+    ],
+    [
+      "0071cae0",
+      "0071cb2c"
+    ],
+    [
+      "0071cae0",
+      "0071cb96"
+    ],
+    [
+      "0071cc00",
+      "0071cc7a"
+    ],
+    [
+      "0071cd10",
+      "0071cd48"
+    ],
+    [
+      "0071cde0",
+      "0071cea4"
+    ],
+    [
+      "0071cf10",
+      "0071cf59"
+    ],
+    [
+      "0071d480",
+      "0071d4fb"
+    ],
+    [
+      "0071d5b0",
+      "0071d628"
+    ],
+    [
+      "0071d6e0",
+      "0071d75b"
+    ],
+    [
+      "0071d810",
+      "0071d888"
+    ],
+    [
+      "0071d920",
+      "0071d94e"
+    ],
+    [
+      "0071d9b0",
+      "0071da2b"
+    ],
+    [
+      "0071db20",
+      "0071db9b"
+    ],
+    [
+      "0071dc50",
+      "0071dcc8"
+    ],
+    [
+      "0071e680",
+      "0071e6b7"
+    ],
+    [
+      "0071e830",
+      "0071e8a8"
+    ],
+    [
+      "0071e960",
+      "0071e98e"
+    ],
+    [
+      "0071ebc0",
+      "0071ebf7"
+    ],
+    [
+      "0071eff0",
+      "0071f027"
+    ],
+    [
+      "0071f440",
+      "0071f46f"
+    ],
+    [
+      "0071f780",
+      "0071f7d2"
+    ],
+    [
+      "0071f8a0",
+      "0071f8f2"
+    ],
+    [
+      "00720530",
+      "0072057e"
+    ],
+    [
+      "007205c0",
+      "0072060e"
+    ],
+    [
+      "00720650",
+      "0072069e"
+    ],
+    [
+      "007206e0",
+      "0072072e"
+    ],
+    [
+      "00720770",
+      "007207be"
+    ],
+    [
+      "007208e0",
+      "0072091c"
+    ],
+    [
+      "007209b0",
+      "007209ec"
+    ],
+    [
+      "00720a80",
+      "00720abc"
+    ],
+    [
+      "00720b50",
+      "00720b8c"
+    ],
+    [
+      "00720c20",
+      "00720c5c"
+    ],
+    [
+      "00723350",
+      "00723397"
+    ],
+    [
+      "00723470",
+      "00723484"
+    ],
+    [
+      "00723630",
+      "00723644"
+    ],
+    [
+      "00723810",
+      "00723847"
+    ],
+    [
+      "00724920",
+      "00724a0a"
+    ],
+    [
+      "00724e20",
+      "00724e3b"
+    ],
+    [
+      "00727720",
+      "0072773c"
+    ],
+    [
+      "007277a0",
+      "007277bc"
+    ],
+    [
+      "00727860",
+      "0072787c"
+    ],
+    [
+      "00727c90",
+      "00727cac"
+    ],
+    [
+      "00728370",
+      "007283f0"
+    ],
+    [
+      "00728440",
+      "007284cf"
+    ]
+  ],
+  "callees": [
+    [
+      "00649060",
+      "005b2dbf"
+    ],
+    [
+      "006490a0",
+      "005b2e1b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

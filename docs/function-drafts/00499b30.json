@@ -1,0 +1,122 @@
+{
+  "address": "00499b30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00499b30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Current State",
+  "evidence": {
+    "saved": [
+      "ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "concepts/rendering-order.md",
+      "line": 44,
+      "match": "adresse",
+      "heading": "Current State",
+      "quote": "- Model mesh composition follows every valid MD2 parent link with the complete parent matrix, resolving recursively so children inherit transforms even when their parent appears later in the mesh table; animated parent rotations therefore propagate to descendants. This matches the ordinary composition path of native `FUN_00499b30` → `FUN_004dbfc0`, not all native modes: node bit `0x20000000` enables output-table gating, and child bit `0x40000000` skips recursion. The [bounded Arabian audit](../decompile/arabian-hierarchy-night-followup.md) records raw asset flags and the still-unresolved loader/runtime flag writers. Detached-root and footprint anchoring remain separate Godot presentation adaptations.",
+      "alias": null,
+      "sha256": "b3cdb610f9a24f9effd929c863614dde9230c83da23632624cef2f57967d5ccd"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 39,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "- `00499b30`: `ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af`, durable `opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json` under `/home/bazzite/.hermes/cache/`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 53,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "| `00499f29..00499f6b` | Walk node+0c children through sibling+8. Child bit `0x40000000` skips that child's recursive invocation. Each visited child receives a **copy of all 16 accumulated matrix DWORDs** before `CALL 00499b30`. |",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Downstream geometry-preparation path, freshly traced with REA (2026-12-13).** In `FUN_004e0450`, let `iVar2 = *(int *)(param_1+8)`; it can call `thunk_FUN_00499ab0` after its optional normal-generation loop when `*(int *)(iVar2+0x28) != 0`, `((param3 & 8) == 0 || (*(byte *)(*(int *)(iVar2+4)+0x30) & 4) != 0)`, and `(*(uint *)(param_1+4) & 0x20000000) == 0`. `FUN_00499ab0` loads the root at `*(int *)(*(int *)(iVar2+4)+0x78)`, obtains a matrix through `FUN_004da200`, and passes the output table `*(int *)(*(int *)(iVar2+0x28)+4)` into recursive `FUN_00499b30`. In its node mode (`*node & 0x20000000`), `FUN_00499b30` reads positions/normals through the parent/root pointer in `node[1]`, at offsets `+0x60/+0x64`, transforms vertices, and copies a 16-DWORD block to the output pointer stored at `outputTable + (meshIndex-startIndex)*0x14 + 4`. In the opposite node-flag branch it calls `thunk_FUN_004dbfc0`; the separately analyzed helper composes a 4×4 transform matrix, not a draw submission. `FUN_00499b30` can call `FUN_004dffc0(node)` only when both `*node & 0x10000000` and `*node & 0x10000` are set. `FUN_0049a0a0` performs the observed weighted 3-vector arithmetic; `FUN_00499350` writes a transform record through its helper chain. These are intermediate mesh/vertex-preparation operations, **not** proof of a final draw.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Water node/target-record identity from the original asset bytes.** The extracted `water-Gates.MD2` is 23,136 bytes, SHA-256 `22a6db896463307f6141112122c2cd5b9bf9b4ef43f3a2cd543fb6e8877df88f` (seven independent extractions matched). Its primary count is 9, table pointer is `0x53b8`, and root pointer is `0x5958`; root `+0x0c` points back to `0x53b8`. Mesh 5 is at `0x56d8 = 0x53b8 + 5*0xa0`, has mesh index 5 at `+0x50`, and links to root `0x5958` at `+4`. Thus, for the loaded image layout, the node traversed by `FUN_00499b30` is the same primary record to which `FUN_004dc9f0` binds track target 5 and over which `FUN_004e0450` iterates. `FUN_00499b30` can pass that same node to `FUN_004dffc0` under its two flag gates; the raw node flags are `0x1`, which does not establish those runtime gates. The node's raw `+0x60/+0x64` pointers are `0xa90/0x26ec`, while its parent root's raw `+0x60/+0x64` values are `0x5458/0`; the mode branch reads through the latter. The target-record identity is therefore established, but the exact runtime parent-side vertex/normal dataflow into the transformed output is not. Reproducible parsed offsets and evidence links: `/home/bazzite/.hermes/cache/scratch/gates-water-node-tree-identity-01.json`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "New retained dossiers for the call-chain follow-up: `FUN_00499ab0` (`ev_5f3fff34304a7c63b68e256d417e4513c274553109c303dc0ddda28d13ff7ca3`), `FUN_00499b30` (`ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af`), `GameLoop_Update` (`ev_1bdba2e3ca154be48f85bcb045392c87d016b3e68f6b697bcb9081eee8d1b73d`), `FUN_006e0490` (`ev_1a0ad37c7e3418d13fb981eb87d97ea944d1494b18662fa289b80de5f9d72332`), `FUN_0049a0a0` (`ev_56d9afd307919e6aa79fecc12133702caca0cdec9cb4567a1c1944ef6dab9a4e`), and `FUN_00499350` (`ev_b393f2331200fa505587cac9a98f0409854232bff85d147df352d31870a3d50b`) under `/home/bazzite/.hermes/cache/scratch/gates-water-render-*/`. The newly traced `FUN_004dbfc0` matrix helper is retained as `ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a` in `/home/bazzite/.hermes/cache/scratch/gates-water-render-node-helper-01/evidence.json`. The batches used the original `Game.exe` SHA-256 above and exported Evidence with zero unknowns.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/progress-map.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Current snapshot (2026-12-14)",
+      "quote": "- Reconciliation detail: **309** canonical ledger entries are absent from the current full-Evidence scan; all are excluded from the conservative baseline, and there are zero scan-only addresses. Batches J–L recovered five of the six historically missing addresses (`00499ab0`, `00499b30`, `004e01e0`, `00499350`, `0049a0a0`); `006e0490` remains absent. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical ledger entries in total. The retained scan at `2026-12-14T16:11:12+01:00` counted 1,027 dossiers; the current count is lower by four, but the prior address set was not persisted. A stale task-list snapshot reported 992 ledger / 958 scan, 45 ledger-only and 11 scan-only; its timestamp and address sets are unavailable, so those per-address differences cannot be reconciled. The current scan is independently revalidated at 1,023 with zero scan-only.",
+      "alias": null,
+      "sha256": "def5be12b7f5104c010d32794175e9a59c645afb93e24179fd4365bfae02bdd4"
+    }
+  ],
+  "callers": [
+    [
+      "00499ab0",
+      "00499af7"
+    ],
+    [
+      "00499b30",
+      "00499f5e"
+    ]
+  ],
+  "callees": [
+    [
+      "00499350",
+      "00499ebe"
+    ],
+    [
+      "00499b30",
+      "00499f5e"
+    ],
+    [
+      "0049a0a0",
+      "00499e77"
+    ],
+    [
+      "004dbfc0",
+      "00499b88"
+    ],
+    [
+      "004dbfc0",
+      "00499f07"
+    ],
+    [
+      "004dffc0",
+      "00499f21"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

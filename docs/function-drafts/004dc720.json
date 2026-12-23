@@ -1,0 +1,34 @@
+{
+  "address": "004dc720",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dc720",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Routes (park transports)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/md2-models.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Routes (park transports)",
+      "quote": "- Track flag `0x400`: the node rotation is replaced by the curve tangent (`004e2670`, `004dc720`): local +Z follows the tangent, up is world up unless flag `0x8` keeps the node's. The fantasy, hallow, jungle and space bus, seaplane and ferry use it.",
+      "alias": null,
+      "sha256": "30be16d97cec902f6568092bbec746ac1845a700da37a463a5a0507ace8f9ba6"
+    }
+  ],
+  "callers": [
+    [
+      "004ddae0",
+      "004de3be"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

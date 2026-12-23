@@ -259,6 +259,41 @@ public sealed class MeshViewControl : Control
 			Math.Max( 1, (int)Bounds.Width ),
 			Math.Max( 1, (int)Bounds.Height ) );
 
+		RenderFrame( pixelSize );
+		context.DrawImage( _renderBitmap!, new Rect( Bounds.Size ) );
+		if ( _showWireframe )
+			DrawWireframe( context, meshKeyFilter: null, OutlinePen );
+		if ( !string.IsNullOrWhiteSpace( _selectedSceneMeshKey ) )
+			DrawWireframe( context, _selectedSceneMeshKey, AccentPen );
+		DrawCrosshair( context );
+	}
+
+	/// <summary>Render a static, centred preview; caller owns the returned bitmap.</summary>
+	public Bitmap RenderThumbnail( int size = 192 )
+	{
+		if ( size < 16 || size > 1024 ) throw new ArgumentOutOfRangeException( nameof( size ) );
+		if ( !_hasMesh ) throw new InvalidOperationException( "Model contains no renderable triangles." );
+		var camera = (_panX, _panY, _dist, _yaw, _pitch);
+		try
+		{
+			_panX = _panY = 0;
+			_dist = 2.2f;
+			_yaw = DefaultYaw;
+			_pitch = DefaultPitch;
+			RenderFrame( new PixelSize( size, size ) );
+			var result = _renderBitmap!;
+			_renderBitmap = null; // transfer ownership, no UI control retained by the cache
+			return result;
+		}
+		finally
+		{
+			(_panX, _panY, _dist, _yaw, _pitch) = camera;
+		}
+	}
+
+	private void RenderFrame( PixelSize pixelSize )
+	{
+		if ( _vertices == null || _triangles == null ) throw new InvalidOperationException( "No model loaded." );
 		// Reuse the render bitmap if the viewport size hasn't changed.
 		if ( _renderBitmap == null || _renderBitmapSize != pixelSize )
 		{
@@ -468,22 +503,27 @@ public sealed class MeshViewControl : Control
 									: cur_wA > 0f || cur_wB > 0f || cur_wC > 0f )
 									continue;
 
-								float depth = cur_d * invArea2;
-								int idx = rowBase + px;
-								if ( depth >= zBuf[idx] ) continue;
-								zBuf[idx] = depth;
-
 								uint pixelColor;
 								if ( hasTexture )
 								{
 									float u = cur_uX * invArea2;
 									float v = cur_uY * invArea2;
 									pixelColor = tex.SampleAndShade( u, v, shadeQ );
+									// MD2 foliage and similar cutout surfaces encode holes in
+									// the texture alpha. Discard them before touching depth, or
+									// the transparent texels become black opaque pixels and hide
+									// geometry behind the surface.
+									if ( (pixelColor >> 24) < 128u ) continue;
 								}
 								else
 								{
 									pixelColor = flatColor;
 								}
+
+								float depth = cur_d * invArea2;
+								int idx = rowBase + px;
+								if ( depth >= zBuf[idx] ) continue;
+								zBuf[idx] = depth;
 								pixels[idx] = pixelColor;
 							}
 						}
@@ -492,16 +532,6 @@ public sealed class MeshViewControl : Control
 			}
 		}
 
-		// Display the rasterised frame.
-		context.DrawImage( _renderBitmap, new Rect( Bounds.Size ) );
-
-		// ── Wireframe overlay (DrawingContext lines — cheap) ──────────────────
-		if ( _showWireframe )
-			DrawWireframe( context, meshKeyFilter: null, OutlinePen );
-		if ( !string.IsNullOrWhiteSpace( _selectedSceneMeshKey ) )
-			DrawWireframe( context, _selectedSceneMeshKey, AccentPen );
-
-		DrawCrosshair( context );
 	}
 
 	// ── Wireframe ─────────────────────────────────────────────────────────────
@@ -621,7 +651,8 @@ public sealed class MeshViewControl : Control
 
 	protected override void OnPointerWheelChanged( PointerWheelEventArgs e )
 	{
-		_dist = Math.Max( MinCameraDistance, _dist - (float)e.Delta.Y * 0.25f );
+		// Dolly with a proportional step: consistent sensitivity near and far, fixed FOV.
+		_dist = (float)Math.Clamp( _dist * Math.Exp( -e.Delta.Y * 0.1 ), MinCameraDistance, 50.0 );
 		InvalidateVisual();
 		e.Handled = true;
 	}
@@ -733,11 +764,12 @@ public sealed class MeshViewControl : Control
 
 			uint bgra = _pixels[ty * Width + tx];
 
-			// Modulate RGB channels by shade.  A=0xFF (fully opaque).
+			// Modulate RGB while preserving source alpha for the cutout test.
 			int b = (int)(bgra & 0xFFu) * shadeQ >> 8;
 			int g = (int)((bgra >> 8) & 0xFFu) * shadeQ >> 8;
 			int r = (int)((bgra >> 16) & 0xFFu) * shadeQ >> 8;
-			return 0xFF000000u | ((uint)r << 16) | ((uint)g << 8) | (uint)b;
+			uint a = bgra & 0xFF000000u;
+			return a | ((uint)r << 16) | ((uint)g << 8) | (uint)b;
 		}
 	}
 }

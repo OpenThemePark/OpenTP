@@ -1,0 +1,211 @@
+{
+  "address": "007a8090",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a8090",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native evidence for interpretation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "- `007a8090` parses ISLANDCAMERAPOSITION and stores its two floats to",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "00792160",
+      "007921f3"
+    ]
+  ],
+  "callees": [
+    [
+      "00770800",
+      "007a80e4"
+    ],
+    [
+      "00770aa0",
+      "007a8114"
+    ],
+    [
+      "00770ad0",
+      "007a811a"
+    ],
+    [
+      "00770b00",
+      "007a80f0"
+    ],
+    [
+      "00770b00",
+      "007a810a"
+    ],
+    [
+      "00770b80",
+      "007a80f6"
+    ],
+    [
+      "007a8630",
+      "007a8189"
+    ],
+    [
+      "007a8630",
+      "007a81f6"
+    ],
+    [
+      "007a8630",
+      "007a8263"
+    ],
+    [
+      "007a8630",
+      "007a82cd"
+    ],
+    [
+      "007a8630",
+      "007a833a"
+    ],
+    [
+      "007a8630",
+      "007a83a1"
+    ],
+    [
+      "007a8630",
+      "007a840f"
+    ],
+    [
+      "007a8630",
+      "007a8441"
+    ],
+    [
+      "007a8630",
+      "007a8475"
+    ],
+    [
+      "007cbb70",
+      "007a80fe"
+    ],
+    [
+      "007cbb90",
+      "007a84d4"
+    ],
+    [
+      "007ccc00",
+      "007a80ba"
+    ],
+    [
+      "007cce10",
+      "007a81a6"
+    ],
+    [
+      "007cce10",
+      "007a8216"
+    ],
+    [
+      "007cce10",
+      "007a827d"
+    ],
+    [
+      "007cce10",
+      "007a82ed"
+    ],
+    [
+      "007cce10",
+      "007a8354"
+    ],
+    [
+      "007cce10",
+      "007a83bb"
+    ],
+    [
+      "007cce10",
+      "007a842d"
+    ],
+    [
+      "007cce10",
+      "007a8461"
+    ],
+    [
+      "007cce10",
+      "007a8495"
+    ],
+    [
+      "007cce10",
+      "007a84eb"
+    ],
+    [
+      "0086f51b",
+      "007a841c"
+    ],
+    [
+      "0086f896",
+      "007a8196"
+    ],
+    [
+      "0086f896",
+      "007a8203"
+    ],
+    [
+      "0086f896",
+      "007a826d"
+    ],
+    [
+      "0086f896",
+      "007a82da"
+    ],
+    [
+      "0086f896",
+      "007a8344"
+    ],
+    [
+      "0086f896",
+      "007a83ab"
+    ],
+    [
+      "0086f896",
+      "007a844e"
+    ],
+    [
+      "0086f896",
+      "007a8482"
+    ],
+    [
+      "00871780",
+      "007a8159"
+    ],
+    [
+      "00871780",
+      "007a81c3"
+    ],
+    [
+      "00871780",
+      "007a8233"
+    ],
+    [
+      "00871780",
+      "007a829a"
+    ],
+    [
+      "00871780",
+      "007a830a"
+    ],
+    [
+      "00871780",
+      "007a8371"
+    ],
+    [
+      "00871780",
+      "007a83d8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

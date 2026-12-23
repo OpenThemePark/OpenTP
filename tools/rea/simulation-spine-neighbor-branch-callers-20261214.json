@@ -1,0 +1,12 @@
+[
+  {"id":"shared-neighbor-function-callers","tool":"procedure_callers","arguments":{"procedure":"0x005d7b60"}},
+  {"id":"shared-neighbor-incoming-refs","tool":"procedure_references","arguments":{"procedure":"0x005d7b60","direction":"incoming"}},
+  {"id":"shared-neighbor-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x005d7b60"}},
+  {"id":"adjacent-pair-function-callers","tool":"procedure_callers","arguments":{"procedure":"0x0063c630"}},
+  {"id":"adjacent-pair-incoming-refs","tool":"procedure_references","arguments":{"procedure":"0x0063c630","direction":"incoming"}},
+  {"id":"adjacent-pair-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0063c630"}},
+  {"id":"predicate-table-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x009d524c","length":4}},
+  {"id":"predicate-table-file-offset","tool":"address_to_file_offset","arguments":{"document":"Game.exe","address":"0x009d524c"}},
+  {"id":"pair-context-global-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x00aa0f48","length":4}},
+  {"id":"pair-context-global-file-offset","tool":"address_to_file_offset","arguments":{"document":"Game.exe","address":"0x00aa0f48"}}
+]

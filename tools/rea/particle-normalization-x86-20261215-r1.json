@@ -1,0 +1,29 @@
+{
+  "binary": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "unicorn": "2.1.4",
+  "cases": [
+    {
+      "original_sha256": "73d1992ae785640a38c6156f5f5c337c36e41868ada463a04ac32ed21fbdfc22",
+      "fixture_sha256": "2e3727d0af5911a6318d4f388ef8f8081fd84d8c56f26d0f7ce56a1252281ea9",
+      "table_sha256": "2bb424f31a3d5dd4aac6fb94f7eb53ffbd46ea190d0b89e385dcf05a81950f12",
+      "changed_offsets": [
+        0,
+        1,
+        162,
+        163,
+        33280,
+        33281,
+        33442,
+        33443,
+        33600,
+        33601,
+        33602,
+        33603,
+        35576,
+        35577,
+        35578,
+        35579
+      ]
+    }
+  ]
+}

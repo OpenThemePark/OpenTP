@@ -1,0 +1,198 @@
+{
+  "address": "00607f70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "GameTime_SaveLoad",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "GameTime_SaveLoad"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Simulation Ticks",
+  "evidence": {
+    "saved": [
+      "ev_23f15679f1647f49f01e56a5c12e88eaeb9e4a9aa72b621be5e1e5500c074f30",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 241,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `00607f70` | `GameTime_SaveLoad` (six fields persisted individually through ParkMap wrapper `005d6500` at +0x428) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "GameTime_SaveLoad",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Finance Object",
+      "quote": "confirmed by `GameTime_SaveLoad` (`00607f70`). `ParkMap_Init` constructs this 0x20-byte",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 126,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "`FUN_005d6500` calls `GameTime_SaveLoad` with `ECX=ParkMap+0x428` at `005d6537`–",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "GameTime sub-object (8 DWORDs)",
+      "quote": "with `ECX=this+8`, setting `mSessionStart`. `GameTime_SaveLoad` (`00607f70`) names and",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 96,
+      "match": "nom",
+      "heading": "GameTime sub-object (8 DWORDs)",
+      "quote": "The ParkMap archive wrapper `FUN_005d6500` calls `GameTime_SaveLoad` with",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 101,
+      "match": "nom",
+      "heading": "GameTime sub-object (8 DWORDs)",
+      "quote": "`0064c57d`, and calls it at `0064c581`. `GameTime_SaveLoad` reads",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 480,
+      "match": "nom",
+      "heading": "ParkMap",
+      "quote": "- `+0x428`: the 0x20-byte `GameTime` sub-object. `ParkMap_Init` sets `ECX=ParkMap+0x428` at `006474e7` before the `GameTime_Construct` thunk; the archive wrapper `FUN_005d6500` passes the same object to `GameTime_SaveLoad` at `005d6537`–`005d653d`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 359,
+      "match": "nom",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — cadence et horloge (2026-12-13).** Vérification ciblée du `Game.exe` exact (SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`) : `GameLoop_Update` (`006a4fd0`) ouvre le bloc gameplay si `(DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0`; `FUN_00497290` initialise les flags et la valeur de repli `0x000c0e15`, `FUN_004973a0` établit le bit d’activation/résolution, et `FUN_004d0960` le retire/rétablit à la désactivation/activation de fenêtre. La valeur chargeable vient de `dialog.tcf` : le loader utilise la chaîne `dialog.tcf` (`009aea58`), appelle le thunk `00406fe6 -> 0045b640` avec `ECX=00a101e0`, et `FUN_0045ae20` lit le premier DWORD vers `this+0xb8` (`DAT_00a10298`). Le contenu réel du DWORD de charge utile `dialog.tcf` reste inconnu. L’audit REA/Ghidra des références directes typées à `DAT_00a2ca84` trouve 83 références et 29 écritures, toutes mappées à 11 fonctions mères. Les deux stores de démarrage à `004972bc` (repli `0x000c0e15`) et `0049731f` (mot chargé depuis `dialog.tcf`) peuvent établir/remplacer le bit 0; les 27 autres préservent ce bit dans leurs dataflows. Aucune mutation post-démarrage n’apparaît parmi ces writers directs; les alias indirects et la complétude d’analyse Ghidra restent des limites explicites. Le DWORD réellement chargé est propre au fichier de configuration et demeure inconnu; aucune valeur « ordinaire » universelle n’est établie. Sur le chemin horloge, le tick de 31 ms atteint `Person_SimulationTick` seulement à l’opportunité 8-ticks avec budget disponible; cette fonction incrémente `ParkMap+0x1eab40` à `0064945d`, puis charge `ECX=0x00a6e158` à `00649485` et, à `0064948a`, appelle le thunk `00404b51` → `FUN_005beea0`, qui retourne le byte `[0x00a6e158+0x2e]`; seul le chemin zéro rejoint `GameTime_UpdateCalendar` après `FUN_005d65e0`, tandis qu'un byte non nul prend la branche anticipée. La sémantique du byte et ses writers ne sont pas établis. `GameTime_SaveLoad` sérialise les six champs séparément. `TpwsSaveFile.ParseClockChunk` expose le premier DWORD du chunk `Clock` (`KOLC`) comme `RawValue`; `LevelLoader` le stocke et le journalise, mais ne restaure ni les six champs natifs ni `mGameTick`. Le core `GameLoopFixedStepCore` et ses tests existaient déjà : exécution ciblée le 2026-12-13, **9/9 réussis**; aucune référence runtime à ce core dans `scripts/Runtime`. `LevelLoader._Process` appelle `_animationModule.Process(delta)`, puis `_clockModule.Advance(delta)`, qui conserve le ratio provisoire de cinq secondes par jour. Jalon de recherche/documentation seulement : pas de simulation runtime connectée ni de parité de cadence annoncée. Prochaine gate : tracer le producteur du temps fourni à `GameLoop_Update`, le lifecycle de l’appel de frame et le dispatch complet des événements calendar dans `Person_SimulationTick`; ensuite relier scheduler, ParkTurn, GameTime, RNG et sauvegarde uniquement avec leurs effets imbriqués prouvés — ne pas connecter `Person_SimulationTick` isolément. Garder `TPWS Clock.RawValue` opaque tant que son mapping aux champs natifs n’est pas prouvé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 361,
+      "match": "nom",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — RNG partagé et persistance (2026-12-13).** Les preuves natives ciblées montrent le DWORD RNG partagé à `ParkMap+0x1eab3c`, adjacent au ParkTurn `+0x1eab40`; `ParkMap_NextRandom` (`006493e0`) met à jour ce mot par LCG 32 bits puis ROR 13 et retourne la valeur absolue signée sans stocker cette absolue. Le chemin d’initialisation `00648070` stocke directement à `00648166` le résultat de `00872826`, dépendant de l’heure/date système et du fuseau : aucun seed fixe n’est prouvé. Les appels vérifiés par plusieurs sous-systèmes utilisent `[00aa1484]`, donc partagent le même état du ParkMap sélectionné; l’ordre exhaustif des tirages n’est pas établi. Le propriétaire Save/Load est maintenant prouvé : `FUN_0064a230` écrit et `FUN_0064bc00` restaure les cellules 4-octets `ParkMap+0x1eab3c` (`mRandomSeed`, appels archive `0064a769`–`0064a793` / `0064c0f2`–`0064c11d`) et `+0x1eab40` (`mGameTick`, `0064a4bd`–`0064a4e7` / `0064be19`–`0064be44`). `ParkMap_Init` passe `ECX=ParkMap+0x428` à `GameTime_Construct` (`006474e7`–`006474f1`); le wrapper `FUN_005d6500` sérialise ce sous-objet au même offset et les chemins save/load lui transmettent respectivement mode 1 et 0. `GameTime_SaveLoad` traite six champs séparément et quitte au premier échec; aucun rollback n’est visible dans cette méthode. Cela établit l’état natif et sa persistance, mais pas le mapping vers `TPWS save.Clock.RawValue`, ni une transaction atomique globale. Le core RNG existe, mais aucun service RNG/GameTime/ParkMap partagé et restauré n’est connecté au runtime. Prochaine gate : terminer la preuve des effets imbriqués et du séquencement RNG dans le callback complet; connecter l’état ParkMap/GameTime/RNG au scheduler sans callbacks factices, puis vérifier un scénario en Godot MCP. Le chunk `TPWS KOLC` reste opaque et ne doit pas restaurer l’heure avant mapping natif démontré.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "005d6500",
+      "005d653d"
+    ]
+  ],
+  "callees": [
+    [
+      "00441da0",
+      "00607faa"
+    ],
+    [
+      "00441da0",
+      "00607ff8"
+    ],
+    [
+      "00441da0",
+      "0060804a"
+    ],
+    [
+      "00441da0",
+      "00608097"
+    ],
+    [
+      "00441da0",
+      "006080e4"
+    ],
+    [
+      "00441da0",
+      "00608131"
+    ],
+    [
+      "00441da0",
+      "00608199"
+    ],
+    [
+      "00441da0",
+      "006081e8"
+    ],
+    [
+      "00441da0",
+      "0060823b"
+    ],
+    [
+      "0045bca0",
+      "00608287"
+    ],
+    [
+      "0045bca0",
+      "006082aa"
+    ],
+    [
+      "005c13c0",
+      "006082cd"
+    ],
+    [
+      "007cc930",
+      "006081b3"
+    ],
+    [
+      "007cc930",
+      "00608201"
+    ],
+    [
+      "007cc930",
+      "00608254"
+    ],
+    [
+      "007cc960",
+      "00607fc4"
+    ],
+    [
+      "007cc960",
+      "00608011"
+    ],
+    [
+      "007cc960",
+      "00608063"
+    ],
+    [
+      "007cc960",
+      "006080b0"
+    ],
+    [
+      "007cc960",
+      "006080fd"
+    ],
+    [
+      "007cc960",
+      "0060814a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

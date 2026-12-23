@@ -1,0 +1,107 @@
+{
+  "address": "00477870",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00477870",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coasters_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 654,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `00477870` | `Coasters_LoadSave` (write) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coasters_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 738,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `00477870` | `Coasters_LoadSave` | `SAOC` (=COAS) | confirmed |",
+      "alias": "Coasters_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00477870` | `Coasters_LoadSave` (write) | confirmed | Write coaster state to save stream |",
+      "alias": "Coasters_LoadSave",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "00441743"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "004778b1"
+    ],
+    [
+      "007cc960",
+      "004778e3"
+    ],
+    [
+      "007cc960",
+      "00477915"
+    ],
+    [
+      "007cc960",
+      "00477947"
+    ],
+    [
+      "007cc960",
+      "00477ab2"
+    ],
+    [
+      "007cc960",
+      "00477af4"
+    ],
+    [
+      "007cc960",
+      "00477b3f"
+    ],
+    [
+      "007cc960",
+      "00477cc9"
+    ],
+    [
+      "007cc960",
+      "00477d0e"
+    ],
+    [
+      "007cc960",
+      "00477dbe"
+    ],
+    [
+      "007cc960",
+      "00477e25"
+    ],
+    [
+      "007cc960",
+      "00477e55"
+    ],
+    [
+      "007cc960",
+      "00477e81"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

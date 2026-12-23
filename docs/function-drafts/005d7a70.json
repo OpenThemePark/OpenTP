@@ -1,0 +1,79 @@
+{
+  "address": "005d7a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d7a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "State-entry RNG frontier (2026-12-14, static REA)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 538,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`ParkMap_NextRandom` draw, passes `draw & 1` to `005d7a70`, then requests state 5 after `0060b7f0`.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 677,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- 2026-12-20 Mission perimeter preview. Game.exe 0x0074c050 loads the mission indexed by +0x105c. 0x005f0770 selects a showcase from +0x10e0 and +0x10d4/+0x10d0. 0x005f0940 checks +0x10dc then requests extents/extent.%03d. 0x00678b00 consumes 128×128 bytes, clears tile +0x0e bit 0x40 on eligible zero cells and refreshes paths and visuals. No such extents were found in this installation. Preserve that distinction. Only F1 and Trigger obstacle use the debug sandbox approximation. It overlays the cumulative orthogonal BoundaryClicks from the twelve LoadNewHoardings missions on the initial hoardings.map, anchored using the entrance B + (3,0) convention from 0x005d7a70 and 0x00677cf0. Exact edge cells remain unverified. No campaign or save writes, mission evaluation, rewards, physical fence replay or obstacle pose seeking on mission selection.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00503fd0",
+      "0050483b"
+    ],
+    [
+      "00503fd0",
+      "00504852"
+    ],
+    [
+      "005d3c60",
+      "005d3ccf"
+    ],
+    [
+      "005d4620",
+      "005d46ad"
+    ],
+    [
+      "005f6ac0",
+      "005f6af1"
+    ],
+    [
+      "00615b40",
+      "00615bcc"
+    ],
+    [
+      "00649c10",
+      "00649d34"
+    ],
+    [
+      "00649c10",
+      "00649da2"
+    ],
+    [
+      "00677cf0",
+      "00677d35"
+    ],
+    [
+      "00677cf0",
+      "00677d4c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

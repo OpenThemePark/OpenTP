@@ -1,0 +1,161 @@
+{
+  "address": "005d65e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d65e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UpdateSubobjectsEveryHundredTicks"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 7,
+  "section": "Connected Person suffix: layout replay completion",
+  "evidence": {
+    "saved": [
+      "ev_b4750742055c57e269ad25ff410ade5d6fc216987b073cbec1d111514d0f03d4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "The reachable suffix after `005d65e0` calls `0040832d → 0041d8c0`",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 243,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `005d65e0` | `UpdateSubobjectsEveryHundredTicks` (end of each turn: visitor arrival, staff pool, calendar; awards every 100 turns) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "UpdateSubobjectsEveryHundredTicks",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "Finance Object",
+      "quote": "`Person_SimulationTick` (`00649450`) and its tail helper `005d65e0` on the guarded",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 430,
+      "match": "adresse",
+      "heading": "Park clock and date",
+      "quote": "ends in `005d65e0`, which runs visitor arrival, the staff pool (`00631b40`) and",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 213,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "loop and returns before `FUN_005d65e0`; the byte's meaning and writer set remain",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 215,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "branch, the suffix calls `FUN_005d65e0` and then `FUN_0041d8c0`; the full Person",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 218,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "`FUN_005d65e0` calls `FUN_005bcb10`, then `FUN_00631b40`, then",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 455,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "`FUN_005d65e0` `ev_b4750742055c57e269ad25ff410ade5d6fc216987b073cbec1d111514d0f03d4`;",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 359,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — cadence et horloge (2026-12-13).** Vérification ciblée du `Game.exe` exact (SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`) : `GameLoop_Update` (`006a4fd0`) ouvre le bloc gameplay si `(DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0`; `FUN_00497290` initialise les flags et la valeur de repli `0x000c0e15`, `FUN_004973a0` établit le bit d’activation/résolution, et `FUN_004d0960` le retire/rétablit à la désactivation/activation de fenêtre. La valeur chargeable vient de `dialog.tcf` : le loader utilise la chaîne `dialog.tcf` (`009aea58`), appelle le thunk `00406fe6 -> 0045b640` avec `ECX=00a101e0`, et `FUN_0045ae20` lit le premier DWORD vers `this+0xb8` (`DAT_00a10298`). Le contenu réel du DWORD de charge utile `dialog.tcf` reste inconnu. L’audit REA/Ghidra des références directes typées à `DAT_00a2ca84` trouve 83 références et 29 écritures, toutes mappées à 11 fonctions mères. Les deux stores de démarrage à `004972bc` (repli `0x000c0e15`) et `0049731f` (mot chargé depuis `dialog.tcf`) peuvent établir/remplacer le bit 0; les 27 autres préservent ce bit dans leurs dataflows. Aucune mutation post-démarrage n’apparaît parmi ces writers directs; les alias indirects et la complétude d’analyse Ghidra restent des limites explicites. Le DWORD réellement chargé est propre au fichier de configuration et demeure inconnu; aucune valeur « ordinaire » universelle n’est établie. Sur le chemin horloge, le tick de 31 ms atteint `Person_SimulationTick` seulement à l’opportunité 8-ticks avec budget disponible; cette fonction incrémente `ParkMap+0x1eab40` à `0064945d`, puis charge `ECX=0x00a6e158` à `00649485` et, à `0064948a`, appelle le thunk `00404b51` → `FUN_005beea0`, qui retourne le byte `[0x00a6e158+0x2e]`; seul le chemin zéro rejoint `GameTime_UpdateCalendar` après `FUN_005d65e0`, tandis qu'un byte non nul prend la branche anticipée. La sémantique du byte et ses writers ne sont pas établis. `GameTime_SaveLoad` sérialise les six champs séparément. `TpwsSaveFile.ParseClockChunk` expose le premier DWORD du chunk `Clock` (`KOLC`) comme `RawValue`; `LevelLoader` le stocke et le journalise, mais ne restaure ni les six champs natifs ni `mGameTick`. Le core `GameLoopFixedStepCore` et ses tests existaient déjà : exécution ciblée le 2026-12-13, **9/9 réussis**; aucune référence runtime à ce core dans `scripts/Runtime`. `LevelLoader._Process` appelle `_animationModule.Process(delta)`, puis `_clockModule.Advance(delta)`, qui conserve le ratio provisoire de cinq secondes par jour. Jalon de recherche/documentation seulement : pas de simulation runtime connectée ni de parité de cadence annoncée. Prochaine gate : tracer le producteur du temps fourni à `GameLoop_Update`, le lifecycle de l’appel de frame et le dispatch complet des événements calendar dans `Person_SimulationTick`; ensuite relier scheduler, ParkTurn, GameTime, RNG et sauvegarde uniquement avec leurs effets imbriqués prouvés — ne pas connecter `Person_SimulationTick` isolément. Garder `TPWS Clock.RawValue` opaque tant que son mapping aux champs natifs n’est pas prouvé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — ParkTurn/calendrier partagé (2026-12-14, statique REA).** La voie de création `FUN_00428440` passe le pointeur du ParkMap nouvellement construit dans ECX à `0x00406230 → FUN_00647680`; cette fonction stocke le même pointeur dans `DAT_00ade6b0` à `0x00647683`. `GameTime_UpdateCalendar` lit `mGameTick` à `DAT_00ade6b0+0x1eab40`, le même compteur que `Person_SimulationTick` incrémente à `0x0064945d`. Il calcule la date à partir de `((mGameTick × mFunnySecsPerRealSec)/4) × 10 000 000` puis convertit le FILETIME; avec le scale constructeur `15 000`, chaque ParkTurn correspond à 3 750 secondes de jeu. Si huit pas de 31 ms arrivent régulièrement, le tour nominal vaut 248 ms et la journée dérivée 5,71392 s réelles — estimation arithmétique, non mesure runtime. La portée du calendrier est conditionnelle : dans le bloc `0x00649485`–`0x0064948a`, `Person_SimulationTick` charge `ECX=0x00a6e158` puis, à `0x0064948a`, appelle le thunk `0x00404b51` → `FUN_005beea0`, qui retourne le byte `[ECX+0x2e]`; seul le chemin zéro rejoint `FUN_005d65e0` et le calendrier. Signification/writers du byte non établis; le `%100` post-calendrier lit `*DAT_00aa131c`, dont l’alias vers le ParkMap courant reste inconnu. `FUN_006a5a90` contient un autre callsite Person (`0x006a5c18`), mais sa route d’activation n’est pas prouvée. **État :** preuve native statique consolidée; aucun code runtime connecté, `_Process` conserve l’horloge placeholder et `TPWS KOLC` reste sans mapping. Prochaine gate : fermer la signification/writers du byte et l’alias `DAT_00aa131c`, puis tracer l’ordre complet des sous-appels Person, des tirages RNG et de la sauvegarde/reprise avant tout raccord au scheduler Godot. Evidence REA : `GameLoop_Update` `ev_0e826a265b4996da4b6899bde7b0b464f3cb86d2dffc0d489a47a0728f5e8d44`; `Person_SimulationTick` `ev_071d1803b902627cc33664a7018d61b0ccecf24013c39f67d89281520b849c0c`; `FUN_005beea0` `ev_960c3daca2e3a9864c419e34a835fbc3606921f01b34646b96e1cdaa1c0024de`; `GameTime_UpdateCalendar` `ev_45789ac3533c74e0084cc0a24d94b159ac44757b19ef606900943b04c4cce4d0`; map alias `ev_977ceb92ba171c11e522c63db2ba61d12259c240f6abfda4432359a6d801ea50` / `ev_4f19343f48fc8223b0a28cb5b5aeeb28369bdd2ee3cf50976e96e11aca64aeed`. Dossiers REA : `/home/bazzite/.hermes/cache/opentpi-simulation-spine-clock-native-timer-20261213-r1/evidence.json`, `/home/bazzite/.hermes/cache/opentpi-simulation-spine-screen-main-loop-20261213-r1/evidence.json`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "- `tools/person_calendar_x86.py` executes 00649450 → 005d65e0 → 006083d0",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00649450",
+      "00649868"
+    ]
+  ],
+  "callees": [
+    [
+      "005bcb10",
+      "005d65e9"
+    ],
+    [
+      "00606b30",
+      "005d662a"
+    ],
+    [
+      "006083d0",
+      "005d65fb"
+    ],
+    [
+      "00631b40",
+      "005d65f0"
+    ],
+    [
+      "006a1c70",
+      "005d661a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

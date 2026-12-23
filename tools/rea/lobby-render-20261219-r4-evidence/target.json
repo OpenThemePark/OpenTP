@@ -1,0 +1,9 @@
+{
+  "result": {
+    "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+    "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+    "kind": "executable",
+    "format": "pe",
+    "architecture": "x86"
+  }
+}

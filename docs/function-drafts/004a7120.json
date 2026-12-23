@@ -1,0 +1,195 @@
+{
+  "address": "004a7120",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a7120",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Executable identity and retained evidence",
+  "evidence": {
+    "siblings": [
+      "ev_79a1f36e5473aea1855d14f829799f2bc4385cd59edf1419488c3b741ebe98a0",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4a7120.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 70,
+      "match": "adresse",
+      "heading": "Executable identity and retained evidence",
+      "quote": "| `004a7120` byte-cache generation and dimensions | `ev_79a1f36e5473aea1855d14f829799f2bc4385cd59edf1419488c3b741ebe98a0` |",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 122,
+      "match": "adresse",
+      "heading": "Resource to owner `+cc`",
+      "quote": "5. Failure or dimension mismatch takes `004a7120`, which constructs the cache",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Proven HMP data layout",
+      "quote": "`004a7120` allocates `27*width*depth` bytes and places the sections consecutively.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Genuinely remaining loader/integration gaps",
+      "quote": "2. If that owner has no accepted shipped cache, native `004a7120` plus",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  `FUN_004a6e50 -> FUN_004a7120 -> 0x0040b0b4 -> FUN_004de670`.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 241,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  `FUN_004a7120` is called from the HMP cache path and processes cache data, so",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "projects/filetools-native-evidence.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "HMP",
+      "quote": "  a basename. Generation `004a7120/004a7830` is not performed.",
+      "alias": null,
+      "sha256": "095f6acf499587f32e67e6a5b656e1616dfa3ba25389b4161a71ddb3cdbc266a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004a6e50",
+      "004a6f26"
+    ]
+  ],
+  "callees": [
+    [
+      "004a7830",
+      "004a73c3"
+    ],
+    [
+      "004a7830",
+      "004a753f"
+    ],
+    [
+      "004ac0e0",
+      "004a7140"
+    ],
+    [
+      "004ac4e0",
+      "004a76a8"
+    ],
+    [
+      "004b6df0",
+      "004a7179"
+    ],
+    [
+      "004b6df0",
+      "004a71b3"
+    ],
+    [
+      "004cbb60",
+      "004a728d"
+    ],
+    [
+      "004da200",
+      "004a7393"
+    ],
+    [
+      "004da200",
+      "004a750d"
+    ],
+    [
+      "004dc9a0",
+      "004a72af"
+    ],
+    [
+      "004dc9a0",
+      "004a7415"
+    ],
+    [
+      "004de670",
+      "004a7323"
+    ],
+    [
+      "004de730",
+      "004a73d6"
+    ],
+    [
+      "004de800",
+      "004a7468"
+    ],
+    [
+      "004decb0",
+      "004a72be"
+    ],
+    [
+      "004ded80",
+      "004a72cf"
+    ],
+    [
+      "004ded80",
+      "004a7426"
+    ],
+    [
+      "004def30",
+      "004a72fc"
+    ],
+    [
+      "004def30",
+      "004a7430"
+    ],
+    [
+      "004df220",
+      "004a72ef"
+    ],
+    [
+      "004e0680",
+      "004a7162"
+    ],
+    [
+      "0086fab0",
+      "004a732c"
+    ],
+    [
+      "0086fab0",
+      "004a75ff"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

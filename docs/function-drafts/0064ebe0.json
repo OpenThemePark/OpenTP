@@ -1,0 +1,324 @@
+{
+  "address": "0064ebe0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0064ebe0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Connected Person suffix: layout replay completion",
+  "evidence": {
+    "saved": [
+      "ev_db3d61dfc622a1bc185af282ac80d5208b9865d7ac0e58dee83bb0b8161923ca",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "- `0064ebe0`: `ev_db3d61dfc622a1bc185af282ac80d5208b9865d7ac0e58dee83bb0b8161923ca`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 99,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "`00401073 → 00479f70`, obtains an entity through `0064ebe0` with ECX=`[00aa1484]`,",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/person-replay-start-night-followup.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Startup order from 0041d800",
+      "quote": "| `0041d818..0041d823` | Call `0040ae2a → 0064ebe0` with ECX=`[00aa1484]`; set returned entity+11c to zero. |",
+      "alias": null,
+      "sha256": "64f518fda74245e38f4363898f72b3ddf3b332b4dd49aa48066debc93b91252d"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 163,
+      "match": "adresse",
+      "heading": "Per-employee payroll",
+      "quote": "The `0x0c` branch at `006265d8`–`00626615` reads wage `+0x214`, calls `0064ebe0`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 186,
+      "match": "adresse",
+      "heading": "Per-ride/stall monthly accounting",
+      "quote": "Only then does it call `0064ebe0(amount)`, `Finance_Withdraw(amount)`, and wrapping-add",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 407,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "The connected `00649450 → 0040832d → 0041d8c0` suffix includes an action/layout replay controller, not just visitor processing. Its handler-zero completion calls the RSE scheduler `006a6cf0` eight times before `WalkLinkedNodeRecordArrays` (entry `00479f70`) and publication to the entity selected by `0064ebe0`. The walker follows `00a14c28` via node+`0x18`, reads count/base at `+0xf4`/`+0x128`, and calls `00479e10` once per `0x80`-byte record through wrapper `00402261`; call sites are `0041d797`, `0041db8c`, and `0041dc57`. This maps traversal and several record effects, not complete node/record gameplay semantics or ordinary runtime execution; see the [record-walker and callback Evidence note](../../tools/rea/person-record-walker-20261215/REPORT.md). The callback first calls `ClearRecordDwords54to70` (`0047a310`), which conditionally dispatches on prior tail values and then zeros record dwords `+54..+70`; its `00657950` path (now labeled `DispatchWhenLookupNonzero`) conditionally calls the current `Sound_PlayAtPos` symbol when a lookup is nonzero. The target `Sound_PlayAtPos` (`00652860`) gates on the same two globals plus argument 3, builds a seven-dword local block, and calls the global object's vtable slot `+8`; the virtual method remains unresolved. On the third-argument-zero branch it calls `UpdateRecordSelectorAndValue68` (`0047a500`) with `(record,2,100)`; its helper chain `0040881e → CheckGlobalsAndDispatchVtableSlot0C` (`00652390`) → `DispatchThisPlus4VtableSlot0C` (`0089c860`) tests two globals before dispatching vtable slot `+0x0c`. Another caller, `FUN_0047a1e0`, reaches the shared `0040881e` wrapper twice under `DAT_00a03c94 == 0`, passing `(ESI+0x64, ESI+0x58, EBX)` and `(ESI+0x68, ESI+0x58, 0x64-EBX)`; each result replaces its corresponding field. The `00466720` result is tested by `GetGlobalDwordWhenFlag4AndGateNonzero`: it returns `DAT_00a145e8` only when bit `0x4` of byte `DAT_00a1465c` and `DAT_00a14518` are both nonzero, otherwise zero. The caller compares that result with the dword at `[ESI+0x34]+0x0c` and selects the triple at `ESI+0x3c` on equality or `ESI+0x48` otherwise. It converts the selected components to integers and passes them through `ConvertTripleAndCallTargetWhenGlobalsNonzero` (`00652c40`), which checks `DAT_00adf07c`/`DAT_00adf088`, converts the three integer arguments to floats, loads `ECX` from `DAT_00adf080`, and calls `0089c840` with the first argument and pointer to the local triple. The callee `DispatchThisPlus4VtableSlot14` (`0089c840`) loads `ECX` from `[ECX+4]` and dispatches vtable slot `+0x14` with its two arguments; the constructor path statically resolves this slot to `0089faa0` (vtable `00948c78`, slot cell `00948c8c`), now labeled `ProcessNonzeroArgumentViaThisPlus20`. `ProcessNonzeroArgumentViaThisPlus20` (`0089faa0`) loads the container from its receiver's `+0x20` and calls `DispatchFoundEntrySlot24AndCheckResult` (`0089d340`). Its constructor `InitializeObjectAndBlockContainer` (`0089f460`) allocates a `0x54`-byte container there; `InitializeLinkedBlockContainer` (`0089cd70`) initializes that container's critical section at `+4`, linked-block head at `+0x1c`, and container vtable `0x00948ca4`. `FindEntryByField2CUnderLock` (`0089d590`) uses `FindLinkedBlockEntryAtIndex` (`0089d8e0`): it masks the parameter to 16 bits, follows `/100` links at `+8`, and computes `block+0x0c+0x50*(value%100)`; it accepts the entry only when `entry+0x2c` equals the full parameter. `0089d340` dispatches on the returned entry's vtable slot `+0x24`; the specific live target is unknown; see the conditional entry-table mapping below. See the [REA mapping](../../tools/rea/person-record-walker-20261215/REPORT.md) and [raw Ghidra/Evidence readback](../../tools/rea/receiver-00adf080-slot14-20261215-evidence/GHIDRA_READBACK.md). The second getter caller, `ProcessLinkedNodeChainAndDispatchDwordD8` (`006b0d50`), tests the same getter result and, when nonzero, walks the linked structure rooted at `DAT_00b8c5c8` via first-DWORD links. It compares node `+0xc8` with the result, requires `+0x10 == 0` and `+0xd8 != 0`, and returns without dispatch if `+0xd8` is negative. Otherwise it calls `ProcessDwordOnChangeWhenGlobalsNonzero` (`006534c0`) through tail-jump thunk `00408283` with `+0xd8`; if the getter is zero, the root is null, or no node qualifies, it calls the same target with `DAT_00a02888`. `006534c0` returns unless `DAT_00adf07c`/`DAT_00adf088` are both nonzero and the input differs from `DAT_00ae01ac`; on that branch it stores the input, prepares local dwords `local_4 = param_1` and `local_8 = &PTR_LAB_0093ece0`, sets `ECX = DAT_00adf080`, and calls `0089c8b0` with pointers to those locals. The callback chain is now bounded: `0089c8b0 → 0089fc80` reads the supplied callback cell; for this caller, `local_8 = &PTR_LAB_0093ece0` and Ghidra MCP data resolves `[0x0093ece0] = 0x0089c970`, which calls `008a1650`. The callback target and its Evidence are documented in the [record-walker REA note](../../tools/rea/person-record-walker-20261215/REPORT.md); the initializer's sibling descriptor `&PTR_LAB_0093ece4` resolves to `0089c0f0`, which stores its incoming `ECX+4` dword through a nested receiver `+0x2c` and clears the dword through its first argument. The global, node-field, and fallback-value gameplay meanings remain unknown. A second caller, `FUN_005bd890`, also invokes the thunk with `DAT_00a02888` after calls at `00401b72` and `00404313`. These static effects do not prove normal-level activation. Timed modes still decrement controller+30 after completion; mode 1 conditionally applies an unsigned clamp to 2. The constructor-bound stream route is now identified: wrapper vtable 0093a0f0 forwards slot+8 to backend read 007f8dd0 and slot+10 to seek 007f8fb0 through backend vtable 00941a10. Completion `(0,2)` seeks to logical end; it does not free the stream. Thirteen original-instruction read/seek scenarios pass on admitted memory blocks. A [connected write/block follow-up](person-replay-write-night-followup.md) now executes `0040704a → 0041c580 → 007f8ea0 → 007f9050`, read-back and `007f8dc0 → 007f90e0` reclamation in ten scenarios: block headers/links are native-produced; initial backend fields and CRT heap responses remain admitted. Partial allocation failure preserves earlier bytes and returns their count. General reference-count/chaining behavior and complete replay remain unresolved; the connected single-reference destructor path is now executed as described above. See [stream binding, execution and teardown evidence](person-replay-stream-night-followup.md). See the [bounded native follow-up](arabian-hierarchy-night-followup.md#connected-person-suffix-layout-replay-completion) for exact receivers, branch addresses, complete parent Evidence IDs and the next unresolved reader boundary. No managed replay port or runtime execution is established.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0041d690",
+      "0041d6a0"
+    ],
+    [
+      "0041d730",
+      "0041d7a2"
+    ],
+    [
+      "0041d800",
+      "0041d81e"
+    ],
+    [
+      "0041d8c0",
+      "0041db97"
+    ],
+    [
+      "0041d8c0",
+      "0041dc62"
+    ],
+    [
+      "00474b60",
+      "00474d17"
+    ],
+    [
+      "00485d00",
+      "00485f5b"
+    ],
+    [
+      "0048b780",
+      "0048b925"
+    ],
+    [
+      "0048b780",
+      "0048b981"
+    ],
+    [
+      "00506280",
+      "005063ff"
+    ],
+    [
+      "005228e0",
+      "00522920"
+    ],
+    [
+      "005228e0",
+      "0052297b"
+    ],
+    [
+      "0052d030",
+      "0052d05d"
+    ],
+    [
+      "0053a7e0",
+      "0053a875"
+    ],
+    [
+      "0053a990",
+      "0053ab59"
+    ],
+    [
+      "00548e30",
+      "00548e47"
+    ],
+    [
+      "00548ea0",
+      "00548eab"
+    ],
+    [
+      "00548f10",
+      "00548f1b"
+    ],
+    [
+      "00549090",
+      "00549181"
+    ],
+    [
+      "00549300",
+      "0054932e"
+    ],
+    [
+      "00549300",
+      "0054934f"
+    ],
+    [
+      "00549750",
+      "00549778"
+    ],
+    [
+      "00556990",
+      "005569c0"
+    ],
+    [
+      "0057ce70",
+      "0057cea7"
+    ],
+    [
+      "0057fb10",
+      "0057fb39"
+    ],
+    [
+      "00595130",
+      "00595152"
+    ],
+    [
+      "005c4250",
+      "005c42a0"
+    ],
+    [
+      "005db1b0",
+      "005dbe35"
+    ],
+    [
+      "005de780",
+      "005de871"
+    ],
+    [
+      "005ded90",
+      "005df171"
+    ],
+    [
+      "005e2910",
+      "005e2a92"
+    ],
+    [
+      "005e5de0",
+      "005e5e19"
+    ],
+    [
+      "005eef60",
+      "005ef04c"
+    ],
+    [
+      "005eef60",
+      "005ef0be"
+    ],
+    [
+      "005eff00",
+      "005eff22"
+    ],
+    [
+      "005eff00",
+      "005eff32"
+    ],
+    [
+      "005eff00",
+      "005eff54"
+    ],
+    [
+      "005eff00",
+      "005eff64"
+    ],
+    [
+      "006157d0",
+      "00615827"
+    ],
+    [
+      "00615e90",
+      "00615fa0"
+    ],
+    [
+      "00615e90",
+      "00615fbc"
+    ],
+    [
+      "006265c0",
+      "006265eb"
+    ],
+    [
+      "00628c30",
+      "00628c40"
+    ],
+    [
+      "00629040",
+      "0062941c"
+    ],
+    [
+      "0065e170",
+      "0065e2a8"
+    ],
+    [
+      "00660d80",
+      "006630e9"
+    ],
+    [
+      "00666da0",
+      "00666e9e"
+    ],
+    [
+      "00666da0",
+      "00666fde"
+    ],
+    [
+      "0067cb70",
+      "0067cc11"
+    ],
+    [
+      "0067cb70",
+      "0067cd14"
+    ],
+    [
+      "0067e320",
+      "0067e612"
+    ],
+    [
+      "0067fde0",
+      "0068006f"
+    ],
+    [
+      "0067fde0",
+      "006800fc"
+    ],
+    [
+      "00682ee0",
+      "00682f74"
+    ],
+    [
+      "00682ee0",
+      "006830f0"
+    ],
+    [
+      "00683900",
+      "006840f5"
+    ],
+    [
+      "00685de0",
+      "00686150"
+    ],
+    [
+      "0071fba0",
+      "0071fba9"
+    ],
+    [
+      "0071fef0",
+      "0071ff2f"
+    ],
+    [
+      "00720080",
+      "007200a0"
+    ],
+    [
+      "00726260",
+      "00726269"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

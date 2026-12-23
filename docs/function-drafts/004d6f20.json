@@ -1,0 +1,202 @@
+{
+  "address": "004d6f20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004d6f20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MD2_Load"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Executable identity and retained evidence",
+  "evidence": {
+    "siblings": [
+      "ev_5617fcc6653ad7c029db23fe4626c53d14445c622ff5519cb3ad0efbf8a2e968",
+      "../OpenTPI-rea-animation-model-binding-next/0x4d6f20.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Executable identity and retained evidence",
+      "quote": "| `004d6f20` disk model relocation | `ev_5617fcc6653ad7c029db23fe4626c53d14445c622ff5519cb3ad0efbf8a2e968` |",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "2. `004c2080` loads the actual model buffer through `004d6f20`; the cached-model",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   `004d7830` path also calls `004d6f20`, then `004b6ee0`.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 92,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "3. `004d6f20` opens and reads immutable resource bytes via",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 533,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004d6f20` | `MD2_Load` (reads base.md2 blob, magic `0x1cd15d46`, patches self-relative pointers; terrain sub-obj at model+0x6c) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "MD2_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Delivered boundary",
+      "quote": "**descriptor graph projection** of `004d6f20` for 21 SHA-qualified original MD2",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "have their original nested resource graph relocated as in 004d6f20; this does",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "1. 004d6f20 loader/relocation and 004b6ee0 original primary wrapper.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Pointer origin and allocation ownership:** `FUN_004d6f20` (`ev_6ae0b97a3cb327f82570fbce4083c1b4f9ba29a7082330f78452603915c5a273`, `/home/bazzite/.hermes/cache/scratch/gates-mesh-target-buffer-init-01/evidence.json`) allocates one model image, stores its original allocation pointer at header `+0xb0`, relocates the primary record table at header `+0x70`, and walks records at stride `0xa0`. In that loop, `piVar6` points to each record `+8`; `piVar6[0x16]` is therefore record `+0x60` (`8 + 0x16*4`), and the loader rebases each nonzero file-relative offset by adding the image base. In the decoded Water `Gates.MD2`, record 5's `+0x60` value is `0xa90`, an in-image vertex-data offset; the parser reads this field as `VertexOffset` and reads four-lane X/Y/Z component planes, matching the decoder's writes. Thus the track mutates the original model-image vertex data, not a separately allocated per-mesh animation buffer. The explicit relocation loop is bounded by the 16-bit count at header `+0x44` (9 for this sample) and advances through exactly those primary-table records at stride `0xa0`; the root is at `table + 9*0xa0`, one record beyond that loop. Consequently this function's primary-record pass does not rebase the root record's `+0x60/+0x64` values (`0x5458/0` in the sample). That does not rule out a later fixup elsewhere, but no such runtime adjustment is established yet, so those root-side values cannot be treated as valid absolute buffer pointers on this evidence alone.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 159,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "The underlying on-disk representation is an `.md2` blob loaded verbatim by `004d6f20` on the",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 191,
+      "match": "adresse",
+      "heading": "Heightmap origin — `<level>\\Terrain\\base.md2`",
+      "quote": "          → FUN_004d6f20(path, flags)                // parse magic, patch pointers",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 207,
+      "match": "adresse",
+      "heading": "Heightmap origin — `<level>\\Terrain\\base.md2`",
+      "quote": "- All internal pointers stored as file-relative offsets; patched by `FUN_004d6f20`.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 804,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004d6f20` | `MD2_Load` | confirmed | Reads `base.md2` (magic `0x1cd15d46`), malloc-copies raw blob, patches all self-relative pointers; returns model struct with terrain sub-object at `+0x6c` |",
+      "alias": "MD2_Load",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004c2080",
+      "004c21a4"
+    ],
+    [
+      "004c2080",
+      "004c25eb"
+    ],
+    [
+      "004d7830",
+      "004d7846"
+    ],
+    [
+      "00508120",
+      "00508130"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6df0",
+      "004d6f60"
+    ],
+    [
+      "004b6e30",
+      "004d6fa3"
+    ],
+    [
+      "004b6e30",
+      "004d6fd6"
+    ],
+    [
+      "004b6e30",
+      "004d7642"
+    ],
+    [
+      "004d9d00",
+      "004d6f53"
+    ],
+    [
+      "006c8da0",
+      "004d7338"
+    ],
+    [
+      "00770800",
+      "004d6f40"
+    ],
+    [
+      "00770aa0",
+      "004d6f74"
+    ],
+    [
+      "00770ad0",
+      "004d6f7a"
+    ],
+    [
+      "008714e0",
+      "004d72d7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

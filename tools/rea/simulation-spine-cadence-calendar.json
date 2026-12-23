@@ -1,0 +1,13 @@
+[
+  {"id":"game-loop","tool":"analyze_function","arguments":{"procedure":"0x006a4fd0"}},
+  {"id":"game-loop-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a4fd0"}},
+  {"id":"game-loop-time-helper","tool":"analyze_function","arguments":{"procedure":"0x0040519b"}},
+  {"id":"time-source-leaf","tool":"analyze_function","arguments":{"procedure":"0x0041bde0"}},
+  {"id":"person-simulation","tool":"analyze_function","arguments":{"procedure":"0x00649450"}},
+  {"id":"person-callers","tool":"procedure_callers","arguments":{"procedure":"0x00649450"}},
+  {"id":"person-callees","tool":"procedure_callees","arguments":{"procedure":"0x00649450"}},
+  {"id":"calendar-wrapper","tool":"analyze_function","arguments":{"procedure":"0x005d65e0"}},
+  {"id":"calendar-update","tool":"analyze_function","arguments":{"procedure":"0x006083d0"}},
+  {"id":"calendar-callers","tool":"procedure_callers","arguments":{"procedure":"0x006083d0"}},
+  {"id":"calendar-callees","tool":"procedure_callees","arguments":{"procedure":"0x006083d0"}}
+]

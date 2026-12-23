@@ -1,0 +1,15 @@
+{
+  "address": "00652860",
+  "callers": "Météo à 00642420 via 00402dab. EBX mis à zéro à 00642239 ; tonnerre : (0, [00ae0118], 0x20, X, Y, Z). Autres sites : 0042f210 (0, [00ae0124], 0x5f), 0047a67a (0, [00ae0120], 0x0c), 00500e64 (0, [00ae0124], ID fourni à 00500e50, coordonnées nulles ; EAX transmis). 0050644d/0050650c/005068b6 : EBX mis à zéro à 005062ad, catégorie [00ae0124], IDs 0x1d/0xb7/0x1f.",
+  "effects": "Si 00adf07c, 00adf088 ou ID nul, aucun appel. Sinon prépare à ESP+0ch les sept DWORD : 0093ed3c, catégorie, ID, X/Y/Z convertis en float32 par FILD/FSTP, zéro. À 006528db, ECX=[00adf080], slot +8 reçoit séparément le premier argument puis le pointeur du descripteur. Pas de preuve de sortie sonore.",
+  "evidence_id": "ev_c3a8dec85a9189298ebb4ad41b29493fa28f2a100cebf34a44228571c2dda3d2",
+  "inputs": "Six DWORD sur pile, nettoyage appelant (+18h). Argument opaque, catégorie, ID, X/Y/Z signés. La météo convertit les flottants +5ch/+60h/+64h via 0086fab0.",
+  "name": "Sound_PlayAtPos",
+  "outputs": "EAX nul si bloqué ; sinon retour virtuel propagé sans transformation. RET simple.",
+  "review": "Astra",
+  "role": "Demander un son positionné à partir de coordonnées entières.",
+  "status": "partial",
+  "unknowns": [
+    "Rôle du premier argument hors du chemin météo et sens métier du résultat non nul."
+  ]
+}

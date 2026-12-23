@@ -55,6 +55,9 @@ public partial class ParkCamera : Camera3D
 	// ── Free cam state ────────────────────────────────────────────────────────
 
 	private bool  _freeCam;
+
+	/// <summary>True while the free camera (C) is on.</summary>
+	public bool IsFreeCam => _freeCam;
 	private float _freePitch;
 	private float _freeYaw;
 	private float _freeMoveSpeed = 40f;
@@ -92,11 +95,32 @@ public partial class ParkCamera : Camera3D
 	{
 		_target = new Vector3( worldPos.X, 0f, worldPos.Z );
 		UpdateTargetHeightFromTerrain();
-		// Also zoom in a bit if currently very far out
-		if ( _zoom > PitchFarZoomThreshold ) _zoom = PitchFarZoomThreshold;
+		if ( _zoom > 2.5f ) _zoom = 2.5f;
 	}
 
 	public float OrbitYaw => _orbitYaw;
+
+	private Transform3D? _heldView;
+
+	/// <summary>Holds a fixed viewpoint, without input, until released. The park view is kept.</summary>
+	public void HoldView( Vector3 from, Vector3 at )
+	{
+		_heldView = new Transform3D( Basis.LookingAt( at - from ), from );
+		_panning = false;
+	}
+
+	public void ReleaseView() => _heldView = null;
+
+	/// <summary>Smoothly turn to a yaw, optionally looking at a point, at the current zoom.</summary>
+	public void TurnTo( float yawRadians, Vector3? worldPos = null )
+	{
+		_orbitYaw = yawRadians;
+		if ( worldPos is not { } point )
+			return;
+		_target = new Vector3( point.X, 0f, point.Z );
+		UpdateTargetHeightFromTerrain();
+		ClampTarget();
+	}
 
 	public void RotateLeft90()
 		=> _orbitYaw = SnapYaw( _orbitYaw ) + Mathf.Pi / 2f;
@@ -154,13 +178,14 @@ public partial class ParkCamera : Camera3D
 
 	public override void _Input( InputEvent ev )
 	{
-		if ( IsMouseWheelOverDebugMenu( ev ) )
+		if ( _heldView != null || IsMouseWheelOverDebugMenu( ev ) )
 			return;
 
 		// ── C: toggle mode ────────────────────────────────────────────────────
 		if ( ev is InputEventKey key && key.Pressed && !key.Echo )
 		{
-			if ( key.Keycode == Key.C )
+			// Not while another view (camcorder, cinematic) is on screen.
+			if ( key.Keycode == Key.C && Current )
 			{
 				_freeCam = !_freeCam;
 				if ( _freeCam )
@@ -293,6 +318,12 @@ public partial class ParkCamera : Camera3D
 	public override void _Process( double delta )
 	{
 		ApplyFogState();
+
+		if ( _heldView is { } held )
+		{
+			Transform = held;
+			return;
+		}
 
 		// ── Free cam process ──────────────────────────────────────────────────
 		if ( _freeCam )

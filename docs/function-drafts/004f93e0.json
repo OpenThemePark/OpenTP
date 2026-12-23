@@ -1,0 +1,58 @@
+{
+  "address": "004f93e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004f93e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Global park-statistics rollover",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "Eligible entity types 5 and 4 are counted through `005b8690` then `004f93e0`, with",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "004f8e50",
+      "004f8e91"
+    ],
+    [
+      "004fa090",
+      "004fa12b"
+    ],
+    [
+      "004fb280",
+      "004fb311"
+    ],
+    [
+      "005b7860",
+      "005b789c"
+    ],
+    [
+      "005b81f0",
+      "005b83e3"
+    ],
+    [
+      "005b81f0",
+      "005b8449"
+    ],
+    [
+      "005b81f0",
+      "005b84b8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

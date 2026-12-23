@@ -1,0 +1,88 @@
+{
+  "address": "004dffc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dffc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Matrix inheritance: exact branch gates",
+  "evidence": {
+    "saved": [
+      "ev_2e0706467cfa58b6884d8c591c6a159c6a7562fc60adade8a61660bcea7d90d2",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 52,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "| `00499f12..00499f21` | Both node bits `0x10000000` and `0x10000` are required for `004042dc → 004dffc0`. This is a separate post-composition action. |",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- A focused Ghidra dossier for `FUN_004dffc0` (`ev_2e0706467cfa58b6884d8c591c6a159c6a7562fc60adade8a61660bcea7d90d2`, `/home/bazzite/.hermes/cache/scratch/gates-water-render-consumer-01/rea-run-01/evidence.json`) narrows the buffer consumer: it reads the target record's `+0x60` buffer, uses packed face indices to fetch three positions, calculates a normalized cross product, and writes that vector to a separate table referenced at target `+0x64`. `FUN_004e0450` calls it over primary mesh records only when the model-level `+0x30 & 4` bit is set. This establishes an intermediate geometry-derived read, not a copy of the deformed positions into the final render mesh. In the bounded Water load/bind sample the model bit is clear, and no full evaluator or renderer consumer has been proven.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Downstream geometry-preparation path, freshly traced with REA (2026-12-13).** In `FUN_004e0450`, let `iVar2 = *(int *)(param_1+8)`; it can call `thunk_FUN_00499ab0` after its optional normal-generation loop when `*(int *)(iVar2+0x28) != 0`, `((param3 & 8) == 0 || (*(byte *)(*(int *)(iVar2+4)+0x30) & 4) != 0)`, and `(*(uint *)(param_1+4) & 0x20000000) == 0`. `FUN_00499ab0` loads the root at `*(int *)(*(int *)(iVar2+4)+0x78)`, obtains a matrix through `FUN_004da200`, and passes the output table `*(int *)(*(int *)(iVar2+0x28)+4)` into recursive `FUN_00499b30`. In its node mode (`*node & 0x20000000`), `FUN_00499b30` reads positions/normals through the parent/root pointer in `node[1]`, at offsets `+0x60/+0x64`, transforms vertices, and copies a 16-DWORD block to the output pointer stored at `outputTable + (meshIndex-startIndex)*0x14 + 4`. In the opposite node-flag branch it calls `thunk_FUN_004dbfc0`; the separately analyzed helper composes a 4×4 transform matrix, not a draw submission. `FUN_00499b30` can call `FUN_004dffc0(node)` only when both `*node & 0x10000000` and `*node & 0x10000` are set. `FUN_0049a0a0` performs the observed weighted 3-vector arithmetic; `FUN_00499350` writes a transform record through its helper chain. These are intermediate mesh/vertex-preparation operations, **not** proof of a final draw.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Water node/target-record identity from the original asset bytes.** The extracted `water-Gates.MD2` is 23,136 bytes, SHA-256 `22a6db896463307f6141112122c2cd5b9bf9b4ef43f3a2cd543fb6e8877df88f` (seven independent extractions matched). Its primary count is 9, table pointer is `0x53b8`, and root pointer is `0x5958`; root `+0x0c` points back to `0x53b8`. Mesh 5 is at `0x56d8 = 0x53b8 + 5*0xa0`, has mesh index 5 at `+0x50`, and links to root `0x5958` at `+4`. Thus, for the loaded image layout, the node traversed by `FUN_00499b30` is the same primary record to which `FUN_004dc9f0` binds track target 5 and over which `FUN_004e0450` iterates. `FUN_00499b30` can pass that same node to `FUN_004dffc0` under its two flag gates; the raw node flags are `0x1`, which does not establish those runtime gates. The node's raw `+0x60/+0x64` pointers are `0xa90/0x26ec`, while its parent root's raw `+0x60/+0x64` values are `0x5458/0`; the mode branch reads through the latter. The target-record identity is therefore established, but the exact runtime parent-side vertex/normal dataflow into the transformed output is not. Reproducible parsed offsets and evidence links: `/home/bazzite/.hermes/cache/scratch/gates-water-node-tree-identity-01.json`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Adjacent generic model/vertex paths (not yet Water-specific).** `FUN_004c3710` sets `0x10000` on each primary record, sets `model+0x30 |= 0x40000`, then calls `FUN_004e01e0`; that helper calls `FUN_004dffc0` for every primary record at stride `0xa0` and clears `0x40000`. This is a model-initialization route distinct from `FUN_004e0450`'s optional `model+0x30 & 4` loop. One generic parent, `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), calls `FUN_004c3710` and later calls `FUN_004e0450` twice; the model selected by that path has not been matched to Gates. Separately, `FUN_004790c0` selects a primary/supplemental mesh record, writes interpolated four-lane position planes into its `+0x60` target buffer when `*record & 0x200` is clear, then calls `thunk_FUN_00499ab0` for the owning model. Its observed caller, `FUN_0047f220`, reaches it only when `(*(byte *)puVar12[1] & 1) != 0`. These show other native buffer-write/transform-preparation routes, but none is tied by current evidence to the Water Gates instance or to final draw submission. REA dossiers: `FUN_004c3710` `ev_4b3f94795c51ec870e64ab1b4dad9af41bf5e2f4d4ea7eac5e38974ce3b06bd0`, `FUN_004790c0` `ev_892e35f4838e52c1482aa3366b7da02fb212ea299d315e62392334cb91b86354`, and `FUN_0047f220` `ev_0a10444745ce7e861d88db3834f008196ec405ae1115fd361de296a37bffdff6` under `/home/bazzite/.hermes/cache/scratch/gates-water-adapter-callers-01/` and `/home/bazzite/.hermes/cache/scratch/gates-water-owner-writer-01/`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "00499b30",
+      "00499f21"
+    ],
+    [
+      "004e01e0",
+      "004e01f7"
+    ],
+    [
+      "004e0450",
+      "004e05b9"
+    ]
+  ],
+  "callees": [
+    [
+      "00870b9f",
+      "004e0118"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

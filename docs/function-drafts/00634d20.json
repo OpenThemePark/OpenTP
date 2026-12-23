@@ -1,0 +1,89 @@
+{
+  "address": "00634d20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00634d20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SecurityGuard_Recall"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 462,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00634d20` | `SecurityGuard_Recall` (recall guard to idle; clear assignment) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "SecurityGuard_Recall",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "005351c0",
+      "005353f3"
+    ],
+    [
+      "006323c0",
+      "006325bb"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "00634d29"
+    ],
+    [
+      "005f0190",
+      "00634dc4"
+    ],
+    [
+      "0062b9e0",
+      "00634d63"
+    ],
+    [
+      "0062b9e0",
+      "00634d6f"
+    ],
+    [
+      "0062b9e0",
+      "00634d8a"
+    ],
+    [
+      "0062ba00",
+      "00634d9d"
+    ],
+    [
+      "00634600",
+      "00634db2"
+    ],
+    [
+      "006348c0",
+      "00634e0b"
+    ],
+    [
+      "00634980",
+      "00634e20"
+    ],
+    [
+      "00634a40",
+      "00634e35"
+    ],
+    [
+      "00634b00",
+      "00634e4e"
+    ],
+    [
+      "0064ed00",
+      "00634dbd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

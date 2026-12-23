@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-existing-entry-allocation",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-allocate-caller-20261215-evidence/import-existing-entry-allocation.json"
+    },
+    {
+      "step": "add-entry-wrapper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_28981117af2eddf5cda39f9ffb778ae7c9ad28a79df77a074ab120c9f09d683d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-allocate-caller-20261215-evidence/add-entry-wrapper.json"
+    },
+    {
+      "step": "wrapper-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_7ad8d310b4f73b8fca46907d6655612f1ca2da196cf10c78a7d74b60fee3741c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-allocate-caller-20261215-evidence/wrapper-callers.json"
+    },
+    {
+      "step": "wrapper-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_3305099b69e2156f3577fae86d0890db12d3cb79936a07abb5bfd49a2f47d144",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-allocate-caller-20261215-evidence/wrapper-callees.json"
+    },
+    {
+      "step": "wrapper-references",
+      "tool": "procedure_references",
+      "evidence_id": "ev_5d4a91813884bf1abefa49afdbf8812d3dc69fe55e522338cff84f82671037b2",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-allocate-caller-20261215-evidence/wrapper-references.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-allocate-caller-20261215-evidence/evidence.json",
+      "bytes": 1115775,
+      "records": 51,
+      "unknowns": 0
+    }
+  }
+}

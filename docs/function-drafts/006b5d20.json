@@ -1,0 +1,49 @@
+{
+  "address": "006b5d20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5d20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Push"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Command/address contract",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 3 | `006a957b–006a95bd` | Require variable-tag input, read payload, Push via `00409471 → 006b5d20`, write return to context +48. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Implemented operations",
+      "quote": "| `006b5d20` | `Push` | First state-1 slot only; negative cursor rejects without considering later slots. Writes raw payload at `island+0xec+slot*0xe4+cursor*4`, increments cursor, updates attachments, increments aggregate `+0x48`. |",
+      "alias": "Push",
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0049a3d0",
+      "006b5de0"
+    ],
+    [
+      "0049a700",
+      "006b5dfc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

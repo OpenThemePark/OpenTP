@@ -1,0 +1,6 @@
+[
+  {"id":"outer-handler-entry","tool":"analyze_function","arguments":{"procedure":"0x0060b440"}},
+  {"id":"outer-handler-callers","tool":"procedure_callers","arguments":{"procedure":"0x0060b440"}},
+  {"id":"outer-handler-incoming","tool":"procedure_references","arguments":{"procedure":"0x0060b440","direction":"incoming"}},
+  {"id":"outer-handler-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0060b440"}}
+]

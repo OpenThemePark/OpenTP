@@ -4,7 +4,7 @@ summary: Original-instruction proof of the TOUR random thunk, map-owned rotated 
 kind: reference
 status: active
 audience: both
-last_verified: 2026-11-07
+last_verified: 2026-12-13
 source_paths:
   - OGData/Game.exe
   - source/OpenTP.Simulation/FlyingRides/FlyingRideRandomCore.cs
@@ -161,10 +161,11 @@ the seed store does not repair that value.
 This establishes an OS-clock-derived initialization path, **not a fixed default
 seed**. No historical OS timestamp, timezone configuration, or actual shipped
 session's initial raw seed was observed. The clock conversion and its timezone
-runtime helpers are not ported. The existing project describes save storage as
-`mRandomSeed`; this task does not independently reconstruct every save/load
-writer, construction path, map replacement, or reseeding path and adds no save
-integration. Boundary seeds in the tests are explicitly analyst-selected raw
+runtime helpers are not ported. The native ParkMap archive proves the four-byte
+cell at `ParkMap+0x1eab3c` is written under `mRandomSeed` by save-side
+`FUN_0064a230` (`0064a769`–`0064a793`) and restored by load-side `FUN_0064bc00`
+(`0064c0f2`–`0064c11d`). This proves field persistence, not the complete archive
+transaction or a TPWS runtime adapter. Boundary seeds in the tests are explicitly analyst-selected raw
 inputs, not claimed shipped gameplay seeds.
 
 ## Raw API

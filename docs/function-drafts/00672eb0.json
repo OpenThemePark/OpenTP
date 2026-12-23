@@ -1,0 +1,76 @@
+{
+  "address": "00672eb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00672eb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Loan offers and the loans screen (not connected)",
+  "evidence": {
+    "siblings": [
+      "ev_2a655909765481e7de02213477b88c3d9b06ac14b029b03cad8e399eb358eae2",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x672eb0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Loan offers and the loans screen (not connected)",
+      "quote": "reset (`00672eb0`) is not established. No loan can be taken in OpenTPI.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "004b0530",
+      "004b0629"
+    ]
+  ],
+  "callees": [
+    [
+      "0065cd80",
+      "00672fb4"
+    ],
+    [
+      "0065cfa0",
+      "00672fb9"
+    ],
+    [
+      "0065d200",
+      "00672fbe"
+    ],
+    [
+      "0065d480",
+      "00672fc3"
+    ],
+    [
+      "0065dae0",
+      "00672eb2"
+    ],
+    [
+      "006665e0",
+      "00672f72"
+    ],
+    [
+      "00677cf0",
+      "00672fdb"
+    ],
+    [
+      "0067f970",
+      "00672f3e"
+    ],
+    [
+      "006859a0",
+      "00672f52"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

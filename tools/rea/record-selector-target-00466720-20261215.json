@@ -1,0 +1,9 @@
+[
+  {"id":"fn00466720","tool":"analyze_function","arguments":{"procedure":"0x00466720","detail":"complete"}},
+  {"id":"wrapper00404b33","tool":"analyze_function","arguments":{"procedure":"0x00404b33","detail":"complete"}},
+  {"id":"callers00466720","tool":"procedure_callers","arguments":{"procedure":"0x00466720"}},
+  {"id":"callers00404b33","tool":"procedure_callers","arguments":{"procedure":"0x00404b33"}},
+  {"id":"callees00466720","tool":"procedure_callees","arguments":{"procedure":"0x00466720"}},
+  {"id":"callers0047a1e0","tool":"procedure_callers","arguments":{"procedure":"0x0047a1e0"}},
+  {"id":"callees0047a1e0","tool":"procedure_callees","arguments":{"procedure":"0x0047a1e0"}}
+]

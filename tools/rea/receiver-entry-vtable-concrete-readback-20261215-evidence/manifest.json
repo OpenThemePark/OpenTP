@@ -1,0 +1,69 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-entry-lifecycle",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/import-entry-lifecycle.json"
+    },
+    {
+      "step": "container-vtable-948ca4",
+      "tool": "read_bytes",
+      "evidence_id": "ev_f35daecbe7bb60391ade0324a4187ae0486bb77202d6a36731428095eb9e5165",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/container-vtable-948ca4.json"
+    },
+    {
+      "step": "entry-vtable-948e70",
+      "tool": "read_bytes",
+      "evidence_id": "ev_6f083bbfd7453427782a779896f54af7f77f51a95b0110e01b2a140994dc7b86",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/entry-vtable-948e70.json"
+    },
+    {
+      "step": "entry-vtable-948e18",
+      "tool": "read_bytes",
+      "evidence_id": "ev_db27d5ce762e938a1a191acabe66ae4c6cd6ce7d584a19b9ba9ffbd991beae74",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/entry-vtable-948e18.json"
+    },
+    {
+      "step": "entry-vtable-948dc0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_2ebc336e1c41740477b517a33abc7aefc052b8030c30531bec7cda2c3aba13c1",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/entry-vtable-948dc0.json"
+    },
+    {
+      "step": "entry-vtable-948d68",
+      "tool": "read_bytes",
+      "evidence_id": "ev_e83f8c6819220fd3791ea53d88c8f2b9ec5119d67db98d95e62f553c8fc81749",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/entry-vtable-948d68.json"
+    },
+    {
+      "step": "entry-vtable-948d10",
+      "tool": "read_bytes",
+      "evidence_id": "ev_f55503f014e112ce4a70e79e9f214fe0c51bb24c7d6416c3a63d808cb683dd1b",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/entry-vtable-948d10.json"
+    },
+    {
+      "step": "entry-vtable-948cb8",
+      "tool": "read_bytes",
+      "evidence_id": "ev_b2782a0ce9ccb8884da46611edc9d2640fddb42510234e7bf79e3a028418a3ff",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/entry-vtable-948cb8.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/evidence.json",
+      "bytes": 1380170,
+      "records": 72,
+      "unknowns": 0
+    }
+  }
+}

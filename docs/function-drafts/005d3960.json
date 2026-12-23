@@ -1,0 +1,61 @@
+{
+  "address": "005d3960",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d3960",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SecurityGuard_DispatchToPerp"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 460,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005d3960` | `SecurityGuard_DispatchToPerp` (set guard destination to prankster peep coords) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "SecurityGuard_DispatchToPerp",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00557f00",
+      "00557f37"
+    ],
+    [
+      "006323c0",
+      "006324e2"
+    ]
+  ],
+  "callees": [
+    [
+      "005d3e70",
+      "005d39da"
+    ],
+    [
+      "0060be90",
+      "005d398f"
+    ],
+    [
+      "0062b010",
+      "005d3965"
+    ],
+    [
+      "0062b3b0",
+      "005d3970"
+    ],
+    [
+      "0062eac0",
+      "005d39c6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

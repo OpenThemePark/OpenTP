@@ -1,0 +1,283 @@
+{
+  "address": "0065bd10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065bd10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Particle_Spawn"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 8,
+  "section": "Declared, unimplemented engine boundaries",
+  "evidence": {
+    "siblings": [
+      "ev_1edd6c6f972c3aa49ef8ac4b45fe5aaaacdc0e89e43f8ae1c76f4471665a5e8e",
+      "../OpenTPI-rea-resource-next/services/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `00659300` resource release and `0065bd10` creation, returning the raw handle.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 857,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `0065bd10` | `Particle_Spawn` (emitter of definition < 105; EVENT type 1, scape type 2) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "Particle_Spawn",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "EVENT Type Dispatch Table",
+      "quote": "| 1 | Particle pool | (pool allocation) | `Particle_Spawn` (`0065bd10`) | `0x100` | confirmed | One-shot; `param=node_idx`, `value=particle_idx`. Optional duration via `1000` sentinel. |",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `0065bd10` | `Particle_Spawn` | confirmed | Particle emitter spawn (eventType 1, scape type 2); see [particle-assets.md](../formats/particle-assets.md) |",
+      "alias": "Particle_Spawn",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Outer paths now executed, synthetic definition only.** `tools/particle_lifecycle_x86.py --outer` → `tools/rea/particle-outer-x86-20261215-r1.json`. Both `0065bd10` and `0065b6e0` admit index 7, pop owner 3 from `00af3958`, copy a 320-byte definition from `00ae0fa8 + 7*320` and preserve owner links `+d0/+d2` rather than definition sentinels 23/24. Return `12340003` combines initial serial `1234` and slot 3. Position `(33,-17,81)` becomes `(2,-2,5)` by arithmetic shift. The five-argument path overrides `+20/+d4` with 19; the seven-argument path uses `+b0=513` to scale `(7,-7,1024)` to `(3,-3,513)` at `+38/+3c/+40`, truncating toward zero. `0065bbe0` is a scaling helper, not the admission gate: with `+c0=0`, count `+60` of 6 at scale 512 or 3 at 1024 produces three original allocations. Both cases continue through direct pool exhaustion, two survivor passes, expiry and direct reuse. The owner itself is not retired here.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "With only a synthetic definition supplied after setup, first `0065bd10` returns `00010000`. Re-entering setup while enabled preserves mapped data and particle pool. Four original ticks warm up, update, drain and retire. Respawn returns `00020000`; the first handle now fails `0065c320`. Thus zero is **not** the initial serial on this path. This does not establish save restoration, other callers, normal game seeding or shipped definition loading.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 215,
+      "match": "adresse",
+      "heading": "Park scape (`scape.omp`)",
+      "quote": "| 2 | `0065bd10` | particle emitter of definition `value[1]` |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 218,
+      "match": "adresse",
+      "heading": "Park scape (`scape.omp`)",
+      "quote": "Positions are shifted right by 10 for sounds. `0065bd10` receives the raw values.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "Controlled reproduction: oracle venv `tools/particle_init_x86.py --plb OGData/Data/Particle/Tp2.plb`, receipt `tools/rea/particle-plb-x86-20261215-r1.json`. 131 reads consume all 35,704 original bytes. Footer DWORDs 33 and 1024 land at `00ae05f4/00ae05f8`. The complete runtime definition block matches the two payloads after `00658343..377` clears the first word of each primary, substitutes 1000 for zero word `+a2`, and clears each auxiliary first DWORD. `0065837d` calls reset via `0040265d`. Original `0065bd10` then creates one record for index 63 (`LaserRing`), handle `00010000`. This is a direct test selection, not evidence that a shipped level requests it. File open/read/close and heap responses are fixtures; `00658070` and the x87 conversion run in Unicorn with requested CW `027f`, not independently validated hardware arithmetic. No rendering claim.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 110,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "  - `FUN_0065bd10` and `FUN_0065b6e0` are generic particle-spawn entrypoints that accept a primary particle index `< 0x69`, seed a live emitter from the PLB-backed runtime definition store, and then call `FUN_00659e20` to allocate live particle instances.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 81,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Création externe des particules.** Les deux entrées `0065bd10` et `0065b6e0` sont exécutées sur définition synthétique : quatre parcours jusqu’à la réutilisation et dix rejets sans mutation des données. `0065bbe0` ajuste les quantités ; les entrées décident de l’admission. Le chargement PLB et la libération du propriétaire restent distincts. Relevé r5 inchangé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**PLB — r7.** 1 275/16 049 dossiers disponibles (7,9444 %), écart 6 750. Le chargeur x86 `006580e0` a consommé le vrai `Tp2.plb` et `0065bd10` a créé une particule pour l’index 63. Contrôle du bloc complet après normalisation. E/S et tas simulés, sans rendu Godot. Voir `docs/formats/particle-assets.md`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 336,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  0065a800 at 00659e2a, check r4 and 0065bd10 parent before requesting missing",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 343,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  initialization in retained 0065bd10 / 0065b6e0 before broadening. Local CPU only.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00503c70",
+      "00503d3a"
+    ],
+    [
+      "005d8c80",
+      "005d8ee7"
+    ],
+    [
+      "0060b700",
+      "0060b7b3"
+    ],
+    [
+      "006598b0",
+      "006599ab"
+    ],
+    [
+      "0065aa30",
+      "0065acbc"
+    ],
+    [
+      "0065b140",
+      "0065b1ef"
+    ],
+    [
+      "0065b6e0",
+      "0065ba80"
+    ],
+    [
+      "0065bd10",
+      "0065c123"
+    ],
+    [
+      "00693cf0",
+      "00693e37"
+    ],
+    [
+      "00695b70",
+      "00696350"
+    ],
+    [
+      "00697e90",
+      "0069803d"
+    ],
+    [
+      "0069a250",
+      "0069a2f8"
+    ],
+    [
+      "0069b5a0",
+      "0069b656"
+    ],
+    [
+      "0069b800",
+      "0069b886"
+    ],
+    [
+      "006a6110",
+      "006a6313"
+    ],
+    [
+      "006ace80",
+      "006acf83"
+    ],
+    [
+      "006ad120",
+      "006ad294"
+    ],
+    [
+      "006ad3c0",
+      "006ad486"
+    ],
+    [
+      "006adf70",
+      "006ae0ed"
+    ],
+    [
+      "006aec50",
+      "006af26f"
+    ],
+    [
+      "006af510",
+      "006af648"
+    ],
+    [
+      "006b07c0",
+      "006b08d2"
+    ],
+    [
+      "006b09f0",
+      "006b0ad6"
+    ],
+    [
+      "006b5ff0",
+      "006b6121"
+    ],
+    [
+      "006b5ff0",
+      "006b61a1"
+    ],
+    [
+      "006b5ff0",
+      "006b6221"
+    ],
+    [
+      "00716ed0",
+      "00717001"
+    ],
+    [
+      "007ba870",
+      "007ba8c2"
+    ]
+  ],
+  "callees": [
+    [
+      "00659e20",
+      "0065c016"
+    ],
+    [
+      "0065bbe0",
+      "0065be35"
+    ],
+    [
+      "0065bd10",
+      "0065c123"
+    ],
+    [
+      "0065c520",
+      "0065c090"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

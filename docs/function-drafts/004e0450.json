@@ -1,0 +1,245 @@
+{
+  "address": "004e0450",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e0450",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entity_AnimTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Additional owner-path evidence (2026-12-09)",
+  "evidence": {
+    "saved": [
+      "ev_5c028297124e8006b403e205f38cb14f9dbd6585c1d65460e4e8db0066e0c455",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_b3cc3ba079c1e46726cad2d76fa279a75499867ae7d715816d3cb8b0a0db4792",
+      "../OpenTPI-rea-animation-advance-next/rea-configured/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- `FUN_004e0450` is reached through thunk `0x0040a902`. Under its flag/state gate",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 226,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  shows the address calculation. `FUN_004e0450` later iterates the same base,",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- Fresh read-only REA/Ghidra 12.1.4 evidence for the exact PE SHA-256 above is retained at `/home/bazzite/.hermes/cache/scratch/arcade-compact-native-evidence-20261210/`: `FUN_004dfa30` `ev_72b5e88304726abae3b018ef9122f90ad8465254ede87aca6d14ec544c7eba06`; `FUN_004ddae0` `ev_f33156d3260a86ad64590149ac6e506a19fd455240feab938537f5f9248b9faf`; `FUN_004e0450` `ev_c55e2548fc5af67c697b8b1561e7e86ac2c997b635c0d3185e1a3415f2a6fdc9`; selector/request `FUN_004df220` `ev_af06deefc16a047ea5171cad1ab23189b19dd17c4cf9f12ff3dbddf6b5562ea3`. The retained caller queries returned empty lists; they do not prove there are no other callers or establish an Arcade owner binding.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "`0x004e0450`. The incoming-reference census in the existing repository Ghidra",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 262,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "`FUN_004e0450(owner,0,8)` when `owner+0x14` is nonzero and `(flags & 0x3000)==0`,",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- A focused Ghidra dossier for `FUN_004dffc0` (`ev_2e0706467cfa58b6884d8c591c6a159c6a7562fc60adade8a61660bcea7d90d2`, `/home/bazzite/.hermes/cache/scratch/gates-water-render-consumer-01/rea-run-01/evidence.json`) narrows the buffer consumer: it reads the target record's `+0x60` buffer, uses packed face indices to fetch three positions, calculates a normalized cross product, and writes that vector to a separate table referenced at target `+0x64`. `FUN_004e0450` calls it over primary mesh records only when the model-level `+0x30 & 4` bit is set. This establishes an intermediate geometry-derived read, not a copy of the deformed positions into the final render mesh. In the bounded Water load/bind sample the model bit is clear, and no full evaluator or renderer consumer has been proven.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Downstream geometry-preparation path, freshly traced with REA (2026-12-13).** In `FUN_004e0450`, let `iVar2 = *(int *)(param_1+8)`; it can call `thunk_FUN_00499ab0` after its optional normal-generation loop when `*(int *)(iVar2+0x28) != 0`, `((param3 & 8) == 0 || (*(byte *)(*(int *)(iVar2+4)+0x30) & 4) != 0)`, and `(*(uint *)(param_1+4) & 0x20000000) == 0`. `FUN_00499ab0` loads the root at `*(int *)(*(int *)(iVar2+4)+0x78)`, obtains a matrix through `FUN_004da200`, and passes the output table `*(int *)(*(int *)(iVar2+0x28)+4)` into recursive `FUN_00499b30`. In its node mode (`*node & 0x20000000`), `FUN_00499b30` reads positions/normals through the parent/root pointer in `node[1]`, at offsets `+0x60/+0x64`, transforms vertices, and copies a 16-DWORD block to the output pointer stored at `outputTable + (meshIndex-startIndex)*0x14 + 4`. In the opposite node-flag branch it calls `thunk_FUN_004dbfc0`; the separately analyzed helper composes a 4×4 transform matrix, not a draw submission. `FUN_00499b30` can call `FUN_004dffc0(node)` only when both `*node & 0x10000000` and `*node & 0x10000` are set. `FUN_0049a0a0` performs the observed weighted 3-vector arithmetic; `FUN_00499350` writes a transform record through its helper chain. These are intermediate mesh/vertex-preparation operations, **not** proof of a final draw.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Water node/target-record identity from the original asset bytes.** The extracted `water-Gates.MD2` is 23,136 bytes, SHA-256 `22a6db896463307f6141112122c2cd5b9bf9b4ef43f3a2cd543fb6e8877df88f` (seven independent extractions matched). Its primary count is 9, table pointer is `0x53b8`, and root pointer is `0x5958`; root `+0x0c` points back to `0x53b8`. Mesh 5 is at `0x56d8 = 0x53b8 + 5*0xa0`, has mesh index 5 at `+0x50`, and links to root `0x5958` at `+4`. Thus, for the loaded image layout, the node traversed by `FUN_00499b30` is the same primary record to which `FUN_004dc9f0` binds track target 5 and over which `FUN_004e0450` iterates. `FUN_00499b30` can pass that same node to `FUN_004dffc0` under its two flag gates; the raw node flags are `0x1`, which does not establish those runtime gates. The node's raw `+0x60/+0x64` pointers are `0xa90/0x26ec`, while its parent root's raw `+0x60/+0x64` values are `0x5458/0`; the mode branch reads through the latter. The target-record identity is therefore established, but the exact runtime parent-side vertex/normal dataflow into the transformed output is not. Reproducible parsed offsets and evidence links: `/home/bazzite/.hermes/cache/scratch/gates-water-node-tree-identity-01.json`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Adjacent generic model/vertex paths (not yet Water-specific).** `FUN_004c3710` sets `0x10000` on each primary record, sets `model+0x30 |= 0x40000`, then calls `FUN_004e01e0`; that helper calls `FUN_004dffc0` for every primary record at stride `0xa0` and clears `0x40000`. This is a model-initialization route distinct from `FUN_004e0450`'s optional `model+0x30 & 4` loop. One generic parent, `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), calls `FUN_004c3710` and later calls `FUN_004e0450` twice; the model selected by that path has not been matched to Gates. Separately, `FUN_004790c0` selects a primary/supplemental mesh record, writes interpolated four-lane position planes into its `+0x60` target buffer when `*record & 0x200` is clear, then calls `thunk_FUN_00499ab0` for the owning model. Its observed caller, `FUN_0047f220`, reaches it only when `(*(byte *)puVar12[1] & 1) != 0`. These show other native buffer-write/transform-preparation routes, but none is tied by current evidence to the Water Gates instance or to final draw submission. REA dossiers: `FUN_004c3710` `ev_4b3f94795c51ec870e64ab1b4dad9af41bf5e2f4d4ea7eac5e38974ce3b06bd0`, `FUN_004790c0` `ev_892e35f4838e52c1482aa3366b7da02fb212ea299d315e62392334cb91b86354`, and `FUN_0047f220` `ev_0a10444745ce7e861d88db3834f008196ec405ae1115fd361de296a37bffdff6` under `/home/bazzite/.hermes/cache/scratch/gates-water-adapter-callers-01/` and `/home/bazzite/.hermes/cache/scratch/gates-water-owner-writer-01/`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 281,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Caller-side output-table read (not a draw).** In `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), after calls to `FUN_004e0450`, the code follows the model owner's `+0x28` holder to its `+4` table pointer, reads an entry pointer at `table + 4 + param_2[0xb]*0x14`, then reads `entryPointer+0x34` if nonzero. This is a real downstream read of an output-table block in that generic path; the index's relation to Water mesh 5, the field's semantics, and any final renderer/API consumer remain unproved. The `FUN_00499ab0` call inside `FUN_004e0450` is still conditional.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 284,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "No production runtime fix is claimed here. The bounded Water sample's model-level `+0x30` value remains `0x21` (bit `0x4` clear), so it skips the `FUN_004e0450` normal-generation loop; the later transform call is separately gated and is not ruled out by that bit alone. The loaded-image identity between track target 5 and the tree's mesh-5 record is now established, correcting the earlier record-identity gap. Water's evaluator-time node flags, the parent-root `+0x60/+0x64` dataflow into transformed output, final draw/API submission, exact Water owner's array slot, and normal teardown invocation remain unresolved. Verify payload-to-surface mapping separately. Arabian's right-blade pose still requires a native pose comparison and remains unresolved.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 509,
+      "match": "adresse",
+      "heading": "Entity Animation Slot Layout",
+      "quote": "The entity animation tick `FUN_004e0450` (`Entity_AnimTick`):",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 579,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `004e0450` | `Entity_AnimTick` | likely | Per-entity animation frame advance + pylon dirty propagation |",
+      "alias": "Entity_AnimTick",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**État de la tranche :** pas de changement runtime ni de code de playback, car owner et record Arcade non identifiés; aucune modification de scheduler, timebase ou binding. Le saut reste non corrigé. Les dossiers REA/Ghidra 12.1.4 déjà conservés pour le `Game.exe` exact, complétés par un nouveau désassemblage x86 direct, précisent la portée : dans `FUN_004dfa30`, le facteur `0,03` n’est utilisé que dans la branche ordinaire quand le flag owner `+4 & 0x8000` est clair; le chemin où ce flag est actif résout un descripteur, itère ses records 0x40-octets et appelle `FUN_004ddae0`. Ce sampler, sous les flags record `0x1000/0x4000`, applique des pondérations à trois composantes, mais le désassemblage x86 confirme à haute confiance que les deux termes de chaque composante lisent le même record `R=base+12*(mappedIndex+edi)`: x `[R]` aux adresses `0x004ddbfc` et `0x004ddc07`, y `[R+4]`, z `[R+8]`. La branche d’accumulation exige aussi `(param_2+0x30)&4 != 0` et un compte non nul à `[esi+0x58]`; elle ne lit donc pas d’échantillon voisin distinct dans ce chemin, sans établir pour autant la sémantique complète de la fonction ni un lien à l’Arcade. Ce n’est pas une preuve de Slerp ni de consommation des quaternions compactes. Les requêtes d’appelants REA sont vides et ne constituent pas une preuve d’absence d’autres callers. Le fallback owner initial n’avait pas résolu `owner+0x0e`; la vérification direct-PE ultérieure de `FUN_004e0450` confirme que, dans cette update-path, `word [owner+0x0e]` est le compte, `[owner+0x10]` la base des records, et le pointeur avance par pas de `0x38` avant l’appel au thunk `0x004025e5 → 0x004dfa30`. Un désassemblage direct de `FUN_004df610` montre qu’il sélectionne aussi un canal via `[owner+0x10] + 0x38*arg6`; requête et avance parcourent donc la même liste de canaux pour un owner donné. Cela ne lie toujours aucun de ces records à l’Arcade ni aux sections `(5,0)/(5,1)`. La preuve est conservée dans `/home/bazzite/.hermes/cache/scratch/arcade-owner-request-channel-20261210.disasm`. Le scan `.text` n’a trouvé aucun `CALL`/`JMP` direct ni pointeur brut little-endian vers `0x004dfa30`; cette observation n’exclut pas les appels par thunk (celui-ci est vérifié). Les artefacts directs supplémentaires sont `/home/bazzite/.hermes/cache/scratch/arcade-owner-tick-path-20261210.disasm` et `/home/bazzite/.hermes/cache/scratch/arcade-owner-direct-caller-scan-20261210.txt`. Aucune analyse p-code fraîche n’a été produite car `GHIDRA_INSTALL_DIR` n’est pas configuré dans l’environnement de probe. Aucun lien Arcade owner→record→`arcadem1/2` ni correspondance `EndTimeMs=35` vers clés80/100 n’est établi; la timebase `AnimationTickMs` reste une hypothèse managée, pas un mapping natif. Le saut n’est donc pas corrigé. Prochaine gate : rattacher le propriétaire/record natif effectivement chargé pour l’Arcade aux descripteurs des sections0/1, puis seulement comparer interpolation et borne de piste; ne pas modifier scheduler, timebase ou binding sans ce lien.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche native — dispatch tick global (2026-12-09).** Le `Game.exe` exact contient dix CALL vers le thunk `0x0040a902 → 0x004e0450`. Une des routes est `GameLoop_Update → FUN_004a0a70(2)`; cette routine itère aussi une table globale de propriétaires (`DAT_00a327a8`, borne `DAT_00a31f04 + DAT_00a32144`) et appelle le tick natif pour les entrées admissibles. Les autres callsites utilisent plusieurs formes d’arguments et propriétaires globaux; aucun n’identifie l’instance Arcade. Cela resserre la prochaine enquête sur le rattachement du chargement Arabian à l’index propriétaire réel, mais ne justifie toujours aucun patch de scheduler/binding. Détails et limites dans `docs/decompile/native-animation-advance.md`; preuves retenues sous `/home/bazzite/.hermes/cache/scratch/opentpi_anim_tick_callsite_probe_20261209_a` à `_e`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "00465260",
+      "0046527e"
+    ],
+    [
+      "0046e880",
+      "0046ec57"
+    ],
+    [
+      "0046e880",
+      "0046ed48"
+    ],
+    [
+      "0046f460",
+      "0046f76a"
+    ],
+    [
+      "00471a40",
+      "00471b11"
+    ],
+    [
+      "00471a40",
+      "00471b4f"
+    ],
+    [
+      "004a0950",
+      "004a09f2"
+    ],
+    [
+      "004a0a70",
+      "004a0a92"
+    ],
+    [
+      "004a0a70",
+      "004a0b14"
+    ],
+    [
+      "004a0ba0",
+      "004a0bb8"
+    ]
+  ],
+  "callees": [
+    [
+      "00499ab0",
+      "004e05f8"
+    ],
+    [
+      "004de800",
+      "004e04ec"
+    ],
+    [
+      "004df610",
+      "004e048b"
+    ],
+    [
+      "004df880",
+      "004e046d"
+    ],
+    [
+      "004df880",
+      "004e049a"
+    ],
+    [
+      "004dfa30",
+      "004e0510"
+    ],
+    [
+      "004dffc0",
+      "004e05b9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

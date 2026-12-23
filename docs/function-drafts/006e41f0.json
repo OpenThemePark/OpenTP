@@ -1,0 +1,108 @@
+{
+  "address": "006e41f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006e41f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Placed objects on sloped ground",
+  "evidence": {
+    "saved": [
+      "ev_556561eec95e0b8b6f3c51ddc5090a72ac221fc5bdcdb74cd93a983899c59779",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- The footprint loop of `004c3710` then rewrites the occupied tiles (`flags & 6 | shape bits | 0x281`, which sets the cutout bit `0x1`), and `006e41f0` (called from `004c3710`, failure message \"Could not blend base for ride\") builds blended textures for them.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004c3710",
+      "004c3c54"
+    ]
+  ],
+  "callees": [
+    [
+      "006c9920",
+      "006e430d"
+    ],
+    [
+      "006c9920",
+      "006e4535"
+    ],
+    [
+      "006d4ac0",
+      "006e446e"
+    ],
+    [
+      "006da770",
+      "006e44a0"
+    ],
+    [
+      "006dac10",
+      "006e4551"
+    ],
+    [
+      "006dae10",
+      "006e43b5"
+    ],
+    [
+      "006e4710",
+      "006e42fc"
+    ],
+    [
+      "00702490",
+      "006e448a"
+    ],
+    [
+      "00706920",
+      "006e441f"
+    ],
+    [
+      "0086fece",
+      "006e4563"
+    ],
+    [
+      "0086fece",
+      "006e458a"
+    ],
+    [
+      "0086fed9",
+      "006e4270"
+    ],
+    [
+      "0086fed9",
+      "006e42b0"
+    ],
+    [
+      "0086fed9",
+      "006e43c2"
+    ],
+    [
+      "0086ff04",
+      "006e42d9"
+    ],
+    [
+      "0086ff04",
+      "006e43f2"
+    ],
+    [
+      "008701dd",
+      "006e4584"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

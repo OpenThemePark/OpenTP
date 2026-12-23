@@ -1,0 +1,401 @@
+{
+  "address": "00755c70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00755c70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "OnlineManager_Initialize"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Phase 2 — Game Loop",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 78,
+      "match": "adresse",
+      "heading": "Phase 2 — Game Loop",
+      "quote": "| `00755c70` | `OnlineManager_Initialize` (**not sound** — resets online manager sub-objects; strings: \"ONLINE_NEWS__Releasing\", \"ONLINE_FTPDOWNLOAD__Reseting\"; allocates `News`, `Upload`, FTP download handler) | confirmed | — |",
+      "alias": "OnlineManager_Initialize",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 786,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `00755c70` | `OnlineManager_Initialize` | confirmed | ECX receives allocated storage at `004b5beb`; see startup |",
+      "alias": "OnlineManager_Initialize",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 42,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| `00755c70` | `OnlineManager_Initialize` | Initializes allocated storage at `004b5bed`; NEWS/FTP strings `009e96e0`, `009e96bc` |",
+      "alias": "OnlineManager_Initialize",
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 639,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Static alias reconciliation: 00755c70/00756e10 online manager, 00657550 audio categories, 005b2db0 restricted active count. No new reviewed contracts. Next: scheduler and clock aliases.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Entity animation slot layout confirmed (stride 0x38 at `entity+0x10`, state `0xc` = idle, bit 2 = idle for GETANIM). Per-frame visual interpolation pipeline fully named: `Ride_PosInterp` (`0064e380`), `FlyingRide_PeepGroupInterp` (`006b50f0`), `Entity_PosInterp` (`0064e270`). Entity type byte confirmed: 1=peep, 3=ride/rider, 4–8/0x12/0x14=staff. `ParkScriptVM_SchedulerTick` (`004e3a70`) dispatches timed scripts on even simulation ticks. Corrected label error: `00755c70`/`00756e10` are `OnlineManager_Initialize`/`OnlineManager_UploadTick`, not sound functions.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5bed"
+    ],
+    [
+      "0050c030",
+      "0050c06e"
+    ],
+    [
+      "0050d390",
+      "0050d560"
+    ],
+    [
+      "0050d390",
+      "0050d6de"
+    ],
+    [
+      "0050d390",
+      "0050d764"
+    ],
+    [
+      "0050d9a0",
+      "0050dad9"
+    ],
+    [
+      "0056e640",
+      "0056e83e"
+    ],
+    [
+      "0056ff60",
+      "005700d0"
+    ],
+    [
+      "0056ff60",
+      "005701ff"
+    ],
+    [
+      "0056ff60",
+      "0057027f"
+    ],
+    [
+      "0056ff60",
+      "005702cb"
+    ],
+    [
+      "0056ff60",
+      "00570317"
+    ],
+    [
+      "0056ff60",
+      "00570376"
+    ],
+    [
+      "005717a0",
+      "005717f4"
+    ],
+    [
+      "0059eb60",
+      "0059ebdf"
+    ],
+    [
+      "0059eb60",
+      "0059ec1d"
+    ],
+    [
+      "005a45a0",
+      "005a46ff"
+    ],
+    [
+      "005a45a0",
+      "005a477f"
+    ],
+    [
+      "005a4940",
+      "005a4a31"
+    ],
+    [
+      "005a5690",
+      "005a5785"
+    ],
+    [
+      "005a5690",
+      "005a57f4"
+    ],
+    [
+      "005a5690",
+      "005a589d"
+    ],
+    [
+      "005a66f0",
+      "005a686c"
+    ],
+    [
+      "005ab1e0",
+      "005ab287"
+    ],
+    [
+      "005ab1e0",
+      "005ab2d4"
+    ],
+    [
+      "005ab1e0",
+      "005ab31c"
+    ],
+    [
+      "005ab1e0",
+      "005ab36e"
+    ],
+    [
+      "005f66e0",
+      "005f674e"
+    ],
+    [
+      "005f66e0",
+      "005f6843"
+    ],
+    [
+      "005f66e0",
+      "005f692d"
+    ],
+    [
+      "005f66e0",
+      "005f6962"
+    ],
+    [
+      "005f6ac0",
+      "005f6b3b"
+    ],
+    [
+      "006a3150",
+      "006a31ce"
+    ],
+    [
+      "006a3150",
+      "006a321f"
+    ],
+    [
+      "006a3150",
+      "006a3266"
+    ],
+    [
+      "006a3150",
+      "006a3b53"
+    ],
+    [
+      "006a3150",
+      "006a3f14"
+    ],
+    [
+      "00781b40",
+      "00781cc5"
+    ],
+    [
+      "00781b40",
+      "00781d4b"
+    ],
+    [
+      "00781b40",
+      "00781d9d"
+    ],
+    [
+      "00781b40",
+      "00781def"
+    ],
+    [
+      "00781b40",
+      "00781e53"
+    ],
+    [
+      "00792160",
+      "007922f1"
+    ],
+    [
+      "0079f080",
+      "0079f23d"
+    ],
+    [
+      "0079f080",
+      "0079f283"
+    ],
+    [
+      "007a78e0",
+      "007a795f"
+    ],
+    [
+      "007a78e0",
+      "007a7a23"
+    ]
+  ],
+  "callees": [
+    [
+      "00759170",
+      "0075604d"
+    ],
+    [
+      "0075c240",
+      "00755e6b"
+    ],
+    [
+      "0075c2e0",
+      "00755ea0"
+    ],
+    [
+      "0075c2e0",
+      "00755ed8"
+    ],
+    [
+      "0075c2e0",
+      "00755f10"
+    ],
+    [
+      "0075c2e0",
+      "00755f6f"
+    ],
+    [
+      "0075c2e0",
+      "00755fa7"
+    ],
+    [
+      "007621a0",
+      "00755fdd"
+    ],
+    [
+      "00762770",
+      "0075600a"
+    ],
+    [
+      "00762d90",
+      "00756037"
+    ],
+    [
+      "007635a0",
+      "007560ea"
+    ],
+    [
+      "007ccdd0",
+      "00755cc1"
+    ],
+    [
+      "007ccdd0",
+      "00755cf1"
+    ],
+    [
+      "007ccdd0",
+      "00755d01"
+    ],
+    [
+      "007ccdd0",
+      "00755d31"
+    ],
+    [
+      "007ccdd0",
+      "00755d5d"
+    ],
+    [
+      "007cdad0",
+      "00755c97"
+    ],
+    [
+      "007cdad0",
+      "00755ca7"
+    ],
+    [
+      "007cdad0",
+      "00755cb4"
+    ],
+    [
+      "007cdad0",
+      "00755cd1"
+    ],
+    [
+      "007cdad0",
+      "00755ce1"
+    ],
+    [
+      "007cdad0",
+      "00755d11"
+    ],
+    [
+      "007cdad0",
+      "00755d21"
+    ],
+    [
+      "007cdad0",
+      "00755f25"
+    ],
+    [
+      "0086fece",
+      "00755dcb"
+    ],
+    [
+      "0086fece",
+      "0075612a"
+    ],
+    [
+      "0086fed9",
+      "00755e52"
+    ],
+    [
+      "0086fed9",
+      "00755e87"
+    ],
+    [
+      "0086fed9",
+      "00755ebf"
+    ],
+    [
+      "0086fed9",
+      "00755ef7"
+    ],
+    [
+      "0086fed9",
+      "00755f56"
+    ],
+    [
+      "0086fed9",
+      "00755f8e"
+    ],
+    [
+      "0086fed9",
+      "00755fc6"
+    ],
+    [
+      "0086fed9",
+      "00755ff3"
+    ],
+    [
+      "0086fed9",
+      "00756020"
+    ],
+    [
+      "0086fed9",
+      "007560d3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

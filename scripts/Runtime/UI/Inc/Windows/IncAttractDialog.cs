@@ -63,6 +63,9 @@ public sealed partial class IncAttractDialog : Control
 
 	public event Action<IGameObject>? PlaceRequested;
 
+	/// <summary>Whether the park can pay for the object; a refusal keeps the catalogue open.</summary>
+	public Func<IGameObject, bool>? CanPlace { get; set; }
+
 	// ── Nested controls ──────────────────────────────────────────────────────
 
 	private sealed partial class ShapeFootprintControl : Control

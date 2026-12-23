@@ -1,0 +1,151 @@
+{
+  "address": "00850f0c",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00850f0c",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+  "evidence": {
+    "saved": [
+      "ev_6c33e57f5f182f360a99f7dc34ababc4bfd9ce101a9b52fdaeaf65e53b904622",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 856,
+      "match": "adresse",
+      "heading": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+      "quote": "| 3 | — | resize callback (FUN_00850f0c); conditionally calls FUN_0084aa8f |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "005115a0",
+      "005116c3"
+    ],
+    [
+      "00512680",
+      "00512a56"
+    ],
+    [
+      "005149f0",
+      "00514a80"
+    ],
+    [
+      "005149f0",
+      "00514dbe"
+    ],
+    [
+      "00515fe0",
+      "0051640b"
+    ],
+    [
+      "005170d0",
+      "005171e5"
+    ],
+    [
+      "005176d0",
+      "00517861"
+    ],
+    [
+      "0053ad70",
+      "0053aecb"
+    ],
+    [
+      "005544c0",
+      "005547d1"
+    ],
+    [
+      "00554cb0",
+      "00555172"
+    ],
+    [
+      "00558ec0",
+      "00558f9e"
+    ],
+    [
+      "0084deea",
+      "0084e07c"
+    ],
+    [
+      "0084ea0b",
+      "0084ec60"
+    ],
+    [
+      "00851323",
+      "0085137e"
+    ],
+    [
+      "00851323",
+      "008513ac"
+    ],
+    [
+      "00851323",
+      "008513ea"
+    ],
+    [
+      "00851323",
+      "00851418"
+    ],
+    [
+      "00851323",
+      "00851456"
+    ],
+    [
+      "00851323",
+      "00851484"
+    ],
+    [
+      "00851323",
+      "008514c5"
+    ],
+    [
+      "00851323",
+      "008514f3"
+    ],
+    [
+      "00851323",
+      "00851535"
+    ],
+    [
+      "008515f3",
+      "0085162f"
+    ],
+    [
+      "0085314e",
+      "00853172"
+    ],
+    [
+      "00855060",
+      "00855149"
+    ],
+    [
+      "0085516e",
+      "008551b3"
+    ],
+    [
+      "00856f6c",
+      "00856f90"
+    ],
+    [
+      "00858b85",
+      "008598d8"
+    ],
+    [
+      "00858b85",
+      "00859941"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

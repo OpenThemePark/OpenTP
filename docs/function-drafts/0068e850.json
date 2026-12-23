@@ -1,0 +1,52 @@
+{
+  "address": "0068e850",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0068e850",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Constructors and spawners",
+  "evidence": {
+    "saved": [
+      "ev_d35536d98cc3e0de9f90c9dba69637821d8b8d893b0b4d95fe9861a0d9549cca",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Constructors and spawners",
+      "quote": "`+0xbc` through `004045de → 0068e850` (`004e4792..004e47a7`).",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 429,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch E extends the direct callee frontier of batch-A/B/C/D dossiers through the resolved wrapper chain. It analyzes eight inventory-eligible non-thunk functions: `00471970` (parent `00486aa0`), `004b6df0` (`004cdfa0`), `004b6e30` (`004ce0b0`, refreshed historical ledger-only entry), `004cda60` (`004ce0b0`), `0052e1a0` (`0052fd60`), `005d91b0` and `005d9530` (`005e0a50`), and `0068e850` (`004e46a0`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-e-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-e-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 16 Evidence records, eight unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, the pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all eight. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004e46a0",
+      "004e47a2"
+    ],
+    [
+      "004e49a0",
+      "004e4a36"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

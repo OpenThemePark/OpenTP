@@ -1,0 +1,62 @@
+{
+  "address": "004a52c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a52c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Base_MapLoad"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 534,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004a52c0` | `Base_MapLoad` (opens `<level>\\Terrain\\Base.map` chunk \"MAP \"; writes per-tile byte flags — NOT heightmap) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Base_MapLoad",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 805,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004a52c0` | `Base_MapLoad` | confirmed | Opens `<level>\\Terrain\\Base.map` — chunk file (magic \"MAP \") containing per-tile byte flags; NOT the heightmap |",
+      "alias": "Base_MapLoad",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004b0530",
+      "004b0536"
+    ]
+  ],
+  "callees": [
+    [
+      "00435040",
+      "004a52c6"
+    ],
+    [
+      "00497880",
+      "004a52e4"
+    ],
+    [
+      "0064e650",
+      "004a52f9"
+    ],
+    [
+      "0086f844",
+      "004a52d6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

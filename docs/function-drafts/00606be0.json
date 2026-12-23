@@ -1,0 +1,163 @@
+{
+  "address": "00606be0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00606be0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Proven findings",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3163,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "**`ParkAwards_EvaluateCriteria` (`0x00606be0`)**",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00606b30",
+      "00606b6b"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "00606c12"
+    ],
+    [
+      "0042a3b0",
+      "00606c49"
+    ],
+    [
+      "0042a3b0",
+      "00606c8a"
+    ],
+    [
+      "0042a3b0",
+      "00606cb4"
+    ],
+    [
+      "0042a3b0",
+      "00606cee"
+    ],
+    [
+      "0042a3b0",
+      "00606d2a"
+    ],
+    [
+      "0042a3b0",
+      "00606d56"
+    ],
+    [
+      "0042a3b0",
+      "00606d84"
+    ],
+    [
+      "0042a3b0",
+      "00606d9e"
+    ],
+    [
+      "004d15a0",
+      "00606db2"
+    ],
+    [
+      "005b2f40",
+      "00606d1a"
+    ],
+    [
+      "005b3460",
+      "00606d08"
+    ],
+    [
+      "005b5680",
+      "00606ca4"
+    ],
+    [
+      "005b6d20",
+      "00606d46"
+    ],
+    [
+      "005b6fa0",
+      "00606d74"
+    ],
+    [
+      "005b7210",
+      "00606c02"
+    ],
+    [
+      "005b7380",
+      "00606c39"
+    ],
+    [
+      "005b80d0",
+      "00606c63"
+    ],
+    [
+      "005b8a70",
+      "00606cd2"
+    ],
+    [
+      "005b8d10",
+      "00606cdb"
+    ],
+    [
+      "005b8e70",
+      "00606c7a"
+    ],
+    [
+      "00606ec0",
+      "00606d99"
+    ],
+    [
+      "0064eac0",
+      "00606bec"
+    ],
+    [
+      "0074c760",
+      "00606c19"
+    ],
+    [
+      "0074c760",
+      "00606c50"
+    ],
+    [
+      "0074c760",
+      "00606c91"
+    ],
+    [
+      "0074c760",
+      "00606cbb"
+    ],
+    [
+      "0074c760",
+      "00606cf5"
+    ],
+    [
+      "0074c760",
+      "00606d31"
+    ],
+    [
+      "0074c760",
+      "00606d5d"
+    ],
+    [
+      "0074c760",
+      "00606d8b"
+    ],
+    [
+      "0074c860",
+      "00606da5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

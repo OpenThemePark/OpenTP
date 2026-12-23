@@ -1,0 +1,15 @@
+{
+  "address": "0062d810",
+  "evidence_id": "ev_1fe1546f92c5769e81de1e9a8d2ed7988407aa9879d8259ec8ab36c1398afadb",
+  "name": "Staff_DispatchWork",
+  "role": "Distribuer la recherche de travail selon le type.",
+  "callers": "0062ca5b, 0062ab3d, 00629c8d et 00629d51 via 0040c5ea.",
+  "inputs": "ECX employé ; type octet +2, état et +234h.",
+  "outputs": "RET simple ; mutations déléguées au métier.",
+  "effects": "Types 4/5/6/7/8/20 : mécanicien, entretien, animateur, garde, chercheur, jardinier. Après retour, contrôle +234h puis éventuellement catégorie 0062b010. États 0/1 sortent sans relance directe. Vérification : tools/patrol_drop_x86.py et tools/mechanic_zone_choice_x86.py.",
+  "unknowns": [
+    "Suite des catégories 2 et 7, effets complets des six métiers."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

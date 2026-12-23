@@ -1,0 +1,15 @@
+shader_type spatial;
+render_mode cull_disabled, unshaded;
+
+uniform sampler2D Color : source_color, filter_linear_mipmap, repeat_enable;
+
+#include "res://shaders/surface.gdshaderinc"
+uniform float AlphaRef = 0.5;
+
+// Alpha scissor keeps the surface in the opaque pass, with per-pixel depth.
+void fragment() {
+	vec4 col = texture(Color, surface_uv(UV, TIME));
+	ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness;
+	ALPHA = col.a * COLOR.a;
+	ALPHA_SCISSOR_THRESHOLD = AlphaRef;
+}

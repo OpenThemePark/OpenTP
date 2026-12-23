@@ -1,0 +1,179 @@
+{
+  "address": "0050afc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0050afc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_ShowPromptDialogA"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0050afc0` | `UI_ShowPromptDialogA` (localized modal prompt wrapper using string IDs `0x399/0x39a`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_ShowPromptDialogA",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 294,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `004f8d80` | `UI_ShowPromptDialogA_Wrapper` (thin wrapper around `0050afc0`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 41,
+      "match": "adresse",
+      "heading": "Lost park (`00649e60`)",
+      "quote": "| 2 | end screen `0050afc0` with UITEXT 921 (bankrupt) or 922 (sacked) | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 694,
+      "match": "adresse",
+      "heading": "Higher-level modal dialog helpers",
+      "quote": "The `0050afc0`–`0050b520` cluster appears to sit above the generic widget layer and below the",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 712,
+      "match": "adresse",
+      "heading": "`FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "quote": "#### `FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 725,
+      "match": "adresse",
+      "heading": "`FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "quote": "- `FUN_0050afc0` uses string ID `0x399` or `0x39a` depending on the boolean parameter.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 769,
+      "match": "adresse",
+      "heading": "Thin wrapper entry points",
+      "quote": "- The meaningful UI behavior for this cluster still lives in the `0050a210`, `0050afc0`, and",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004f8d80",
+      "004f8d8a"
+    ]
+  ],
+  "callees": [
+    [
+      "00431230",
+      "0050aff7"
+    ],
+    [
+      "004657f0",
+      "0050afd9"
+    ],
+    [
+      "004657f0",
+      "0050afe5"
+    ],
+    [
+      "004675a0",
+      "0050afc9"
+    ],
+    [
+      "004675a0",
+      "0050afde"
+    ],
+    [
+      "005027b0",
+      "0050b057"
+    ],
+    [
+      "0052fb80",
+      "0050b011"
+    ],
+    [
+      "0053a700",
+      "0050b02e"
+    ],
+    [
+      "0053ee30",
+      "0050b131"
+    ],
+    [
+      "005505c0",
+      "0050b018"
+    ],
+    [
+      "00550bd0",
+      "0050b00c"
+    ],
+    [
+      "00550cc0",
+      "0050b003"
+    ],
+    [
+      "005e5b20",
+      "0050aff2"
+    ],
+    [
+      "0084be91",
+      "0050b0a0"
+    ],
+    [
+      "0084c63f",
+      "0050b0ae"
+    ],
+    [
+      "0084c6b4",
+      "0050b13a"
+    ],
+    [
+      "0085049f",
+      "0050b045"
+    ],
+    [
+      "0085049f",
+      "0050b069"
+    ],
+    [
+      "0085049f",
+      "0050b07b"
+    ],
+    [
+      "008935a0",
+      "0050b0c6"
+    ],
+    [
+      "008935a0",
+      "0050b0f6"
+    ],
+    [
+      "00894590",
+      "0050b11f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

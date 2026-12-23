@@ -15,18 +15,24 @@ public static class TpiLoader
 	private static OpenTP.BaseFileSystem? _fs;
 	private const string MissingTexturePath = "generic/defaulttexture/NotFound.tga";
 
+	/// <summary>The mounted game data directory.</summary>
+	public static string DataPath { get; private set; } = "";
+
 	/// <summary>Mount the game data directory (contains .wad files and loose assets).</summary>
-	public static void Init( string dataPath )
+	public static void Init( string dataPath, System.Collections.Generic.IReadOnlySet<string>? disabledMods = null )
 	{
 		// Logger must be set before any parser is called — parsers call Log.Info() etc.
 		OpenTP.Common.GlobalNamespace.Log = new OpenTP.Logger();
 		OpenTP.Logger.OnLog = ( _, msg ) => GD.Print( $"[Parser] {msg}" );
 
-		_fs = new OpenTP.BaseFileSystem( dataPath );
+		DataPath = System.IO.Path.GetFullPath( dataPath );
+		_fs = new OpenTP.BaseFileSystem( dataPath, disabledMods );
 		_fs.RegisterArchiveHandler<OpenTP.WadArchive>( ".wad" );
 		OpenTP.Common.GlobalNamespace.FileSystem = _fs;
 		GD.Print( $"[TpiLoader] Mounted: {dataPath}" );
 		var fullDataPath = System.IO.Path.GetFullPath( dataPath );
+		TexturePack.Init( System.Linq.Enumerable.Where( _fs.MountedRoots,
+			root => !string.Equals( root, fullDataPath, System.StringComparison.OrdinalIgnoreCase ) ), _fs );
 		foreach ( var root in _fs.MountedRoots )
 		{
 			if ( string.Equals( root, fullDataPath, System.StringComparison.OrdinalIgnoreCase ) )
@@ -46,18 +52,15 @@ public static class TpiLoader
 			var resolvedPath = ResolveTexturePath( path );
 			var bytes = _fs.ReadAllBytes( resolvedPath );
 
-			if ( resolvedPath.EndsWith( ".png", System.StringComparison.OrdinalIgnoreCase ) || IsPng( bytes ) )
+			if ( resolvedPath.EndsWith( ".webp", System.StringComparison.OrdinalIgnoreCase ) ||
+				 resolvedPath.EndsWith( ".png", System.StringComparison.OrdinalIgnoreCase ) || IsPng( bytes ) )
 			{
-				var png = new Image();
-				png.LoadPngFromBuffer( bytes );
-				return ImageTexture.CreateFromImage( png );
+				return TexturePack.LoadReplacement( bytes );
 			}
 
 			if ( resolvedPath.EndsWith( ".tga", System.StringComparison.OrdinalIgnoreCase ) )
 			{
-				var tga = new Image();
-				tga.LoadTgaFromBuffer( bytes );
-				return ImageTexture.CreateFromImage( tga );
+				return LoadOriginalTga( resolvedPath, bytes );
 			}
 
 			OpenTP.TextureData data;
@@ -74,8 +77,10 @@ public static class TpiLoader
 				data = new OpenTP.TextureFile( new System.IO.MemoryStream( bytes ) ).Data;
 			}
 
-			var img = Image.CreateFromData( data.Width, data.Height, false, Image.Format.Rgba8, data.Data );
-			return ImageTexture.CreateFromImage( img );
+			var texture = TexturePack.Replace( resolvedPath, data.Width, data.Height, data.Data )
+				?? ImageTexture.CreateFromImage( Image.CreateFromData( data.Width, data.Height, false, Image.Format.Rgba8, data.Data ) );
+			SurfaceMaterials.Tag( texture, OpenTP.TextureAlpha.Classify( data.Data, bytes.AsSpan().StartsWith( "SHPI"u8 ) ) );
+			return texture;
 		}
 		catch ( System.Exception ex )
 		{
@@ -92,24 +97,36 @@ public static class TpiLoader
 		return _fs.FileExists( ResolveTexturePath( path ) );
 	}
 
-	/// <summary>Load a TGA/PNG image from the VFS as an ImageTexture.</summary>
+	/// <summary>Load a TGA/PNG/WebP image from the VFS as an ImageTexture.</summary>
 	public static ImageTexture? LoadTgaTexture( string path )
 	{
 		if ( _fs == null ) return null;
 		try
 		{
 			var bytes = _fs.ReadAllBytes( path );
-			var img = new Image();
 			if ( path.EndsWith( ".tga", System.StringComparison.OrdinalIgnoreCase ) )
-				img.LoadTgaFromBuffer( bytes );
-			else
-				img.LoadPngFromBuffer( bytes );
-			return ImageTexture.CreateFromImage( img );
+				return LoadOriginalTga( path, bytes );
+			return TexturePack.LoadReplacement( bytes );
 		}
 		catch
 		{
 			return TryLoadMissingTextureFallback( path );
 		}
+	}
+
+	private static ImageTexture LoadOriginalTga( string path, byte[] bytes )
+	{
+		var tga = new Image();
+		tga.LoadTgaFromBuffer( bytes );
+		if ( !TexturePack.Active ) return ImageTexture.CreateFromImage( tga );
+		var rgba = (Image)tga.Duplicate();
+		rgba.Convert( Image.Format.Rgba8 );
+		var pixels = rgba.GetData();
+		var replacement = TexturePack.Replace( path, rgba.GetWidth(), rgba.GetHeight(), pixels );
+		if ( replacement == null ) return ImageTexture.CreateFromImage( tga );
+		// The surface keeps the transparency rules of the original picture.
+		SurfaceMaterials.Tag( replacement, OpenTP.TextureAlpha.Classify( pixels, palette: false ) );
+		return replacement;
 	}
 
 	/// <summary>Load a TPC/FPC sprite sheet frame as an ImageTexture.</summary>
@@ -235,7 +252,7 @@ public static class TpiLoader
 		string directory = System.IO.Path.GetDirectoryName( normalized )?.Replace( '\\', '/' ) ?? string.Empty;
 		string stem = System.IO.Path.GetFileNameWithoutExtension( normalized );
 
-		foreach ( var candidateExtension in new[] { ".png", ".tga", extension, ".fsh", ".wct" } )
+		foreach ( var candidateExtension in new[] { ".webp", ".png", ".tga", extension, ".fsh", ".wct" } )
 		{
 			if ( string.IsNullOrEmpty( candidateExtension ) )
 				continue;

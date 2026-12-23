@@ -1,0 +1,273 @@
+{
+  "address": "00638160",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00638160",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "006491f0 — Retirer un nœud actif et le remettre en réserve",
+  "evidence": {
+    "local": [
+      "ev_98f3f2555926ccbf817173697311241eb2c4739d2aa83cfbaa672f5042194a76",
+      "tools/rea/ride-speed-release-20261217-r2-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/function-status.md",
+      "line": 510,
+      "match": "adresse",
+      "heading": "006491f0 — Retirer un nœud actif et le remettre en réserve",
+      "quote": "- Effets : Raccorde les voisins aux offsets +8 et +0c : si +8 est non nul, écrit son +0c avec l’autre voisin ; si +0c est non nul, écrit son +8 avec l’autre ; sinon, la tête 00aa116c reçoit le voisin +8. Efface ensuite les deux liens, empile le nœud via +10 sur 00ad39a4, appelle 00638160([nœud]) via 00401393, puis efface [nœud]. 00638160 → 0040cdfb → 007ca4e0 : si p est nul, aucun effet sur l’allocateur. Sinon décrémente le compteur global 00c59680 avant le contrôle, puis 00405605 → 007ca1e0 avec ECX=00c59650. Pour H=p−0x10, si ([H+4] & 0xff00) ≠ 0xca00, retour à 007ca294 sans réinsertion. Sinon marque [H+4]=0xaaaa, retire H de sa liste et le réinsère par adresse dans la liste des blocs libres (007ca204..23b). Fusionne avec le précédent puis le suivant si contigus et différents de la sentinelle ECX_initial+4, en récupérant 0x10 octets par en-tête absorbé (007ca23e..292). Il s’agit d’un réemploi interne, pas d’une restitution directe au système.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 419,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  Next: trace 00638160 -> 0040cdfb -> 007ca4e0 and 0047e520 against prior evidence.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006491f0",
+      "00649237"
+    ],
+    [
+      "00649310",
+      "0064937d"
+    ],
+    [
+      "00649e60",
+      "00649fde"
+    ],
+    [
+      "0064e160",
+      "0064e215"
+    ],
+    [
+      "00906f50",
+      "00906f54"
+    ],
+    [
+      "00906f5b",
+      "00906f5f"
+    ],
+    [
+      "00906f66",
+      "00906f6a"
+    ],
+    [
+      "00906f71",
+      "00906f75"
+    ],
+    [
+      "00906f7c",
+      "00906f80"
+    ],
+    [
+      "00906f87",
+      "00906f8b"
+    ],
+    [
+      "00909ed0",
+      "00909ed4"
+    ],
+    [
+      "00909edb",
+      "00909edf"
+    ],
+    [
+      "0090e5d0",
+      "0090e5d4"
+    ],
+    [
+      "0090ebe0",
+      "0090ebe4"
+    ],
+    [
+      "0090f280",
+      "0090f284"
+    ],
+    [
+      "0090f400",
+      "0090f404"
+    ],
+    [
+      "00910ec0",
+      "00910ec4"
+    ],
+    [
+      "00910ecb",
+      "00910ecf"
+    ],
+    [
+      "00910ef0",
+      "00910ef7"
+    ],
+    [
+      "00910efe",
+      "00910f05"
+    ],
+    [
+      "00910f0c",
+      "00910f13"
+    ],
+    [
+      "00910f1a",
+      "00910f21"
+    ],
+    [
+      "00910f28",
+      "00910f2f"
+    ],
+    [
+      "00910f36",
+      "00910f3d"
+    ],
+    [
+      "00910f44",
+      "00910f4b"
+    ],
+    [
+      "00910f52",
+      "00910f59"
+    ],
+    [
+      "00910f60",
+      "00910f67"
+    ],
+    [
+      "00910f6e",
+      "00910f75"
+    ],
+    [
+      "00910f7c",
+      "00910f83"
+    ],
+    [
+      "00910f8a",
+      "00910f91"
+    ],
+    [
+      "00910f98",
+      "00910f9f"
+    ],
+    [
+      "00910fa6",
+      "00910fad"
+    ],
+    [
+      "00910fb4",
+      "00910fbb"
+    ],
+    [
+      "00910fc2",
+      "00910fc9"
+    ],
+    [
+      "00910fd0",
+      "00910fd7"
+    ],
+    [
+      "00911050",
+      "00911054"
+    ],
+    [
+      "0091105b",
+      "0091105f"
+    ],
+    [
+      "00911066",
+      "0091106a"
+    ],
+    [
+      "00911090",
+      "00911094"
+    ],
+    [
+      "0091109b",
+      "0091109f"
+    ],
+    [
+      "009110a6",
+      "009110aa"
+    ],
+    [
+      "009110d0",
+      "009110d4"
+    ],
+    [
+      "00911120",
+      "00911127"
+    ],
+    [
+      "0091112e",
+      "00911135"
+    ],
+    [
+      "0091113c",
+      "00911143"
+    ],
+    [
+      "0091114a",
+      "00911151"
+    ],
+    [
+      "00911158",
+      "0091115f"
+    ],
+    [
+      "00911166",
+      "0091116d"
+    ],
+    [
+      "00911174",
+      "0091117b"
+    ],
+    [
+      "0091118d",
+      "00911194"
+    ],
+    [
+      "0091119b",
+      "009111a2"
+    ],
+    [
+      "009111a9",
+      "009111b0"
+    ],
+    [
+      "009111b7",
+      "009111be"
+    ],
+    [
+      "009111c5",
+      "009111cc"
+    ],
+    [
+      "009112ce",
+      "009112d2"
+    ],
+    [
+      "00911400",
+      "00911404"
+    ]
+  ],
+  "callees": [
+    [
+      "007ca4e0",
+      "00638165"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

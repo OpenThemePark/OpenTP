@@ -1,0 +1,283 @@
+{
+  "address": "00619ff0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00619ff0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Person_StateMachineTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Person struct layout (confirmed fields)",
+  "evidence": {
+    "saved": [
+      "ev_fe6b9390d3fe04315586f2e0e4ce796b78d45e93947d7dea860b59d938e3209a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 258,
+      "match": "adresse",
+      "heading": "Person struct layout (confirmed fields)",
+      "quote": "| `+0xe0` | int | Countdown timer (state 0x1a: decrements from 10 each tick; see `FUN_00619ff0` case 0x1a) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 342,
+      "match": "adresse",
+      "heading": "Key functions (Person AI)",
+      "quote": "| `00619ff0` | `Person_StateMachineTick` | confirmed | Type-1 (adult) AI state machine (≥30 states) |",
+      "alias": "Person_StateMachineTick",
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 354,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`Person_StateMachineTick` (`0x00619ff0`) calls that wrapper with immediate",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x01` | `0x00619b50` → `0x00619ff0` | `0x00619b50`: `0x00619e85`; `0x00619ff0`: `0x0061a09f`, `0x0061a0bb`, `0x0061a0c4`, `0x0061a193` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 288,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "`0x00619ff0`); alternate early-return handlers and the whole per-tick draw",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637603"
+    ]
+  ],
+  "callees": [
+    [
+      "004f9420",
+      "0061a22b"
+    ],
+    [
+      "004f9420",
+      "0061a2a0"
+    ],
+    [
+      "005d3b20",
+      "0061a35a"
+    ],
+    [
+      "005d79b0",
+      "0061a0b4"
+    ],
+    [
+      "005e0100",
+      "0061a253"
+    ],
+    [
+      "005e4630",
+      "0061a234"
+    ],
+    [
+      "00609f70",
+      "0061a1a2"
+    ],
+    [
+      "0060b3f0",
+      "0061a020"
+    ],
+    [
+      "0060b460",
+      "0061a027"
+    ],
+    [
+      "0060b460",
+      "0061a05e"
+    ],
+    [
+      "0060b460",
+      "0061a17b"
+    ],
+    [
+      "0060b460",
+      "0061a1dd"
+    ],
+    [
+      "0060b8e0",
+      "0061a0f4"
+    ],
+    [
+      "0060d0d0",
+      "0061a2e6"
+    ],
+    [
+      "0060fc40",
+      "0061a39b"
+    ],
+    [
+      "00614830",
+      "0061a010"
+    ],
+    [
+      "00614a40",
+      "0061a16d"
+    ],
+    [
+      "006159c0",
+      "0061a050"
+    ],
+    [
+      "00615a80",
+      "0061a10b"
+    ],
+    [
+      "00615b40",
+      "0061a135"
+    ],
+    [
+      "00615e90",
+      "0061a119"
+    ],
+    [
+      "00616100",
+      "0061a2bc"
+    ],
+    [
+      "006161c0",
+      "0061a2ae"
+    ],
+    [
+      "00616790",
+      "0061a127"
+    ],
+    [
+      "00616ac0",
+      "0061a1c1"
+    ],
+    [
+      "00616f10",
+      "0061a143"
+    ],
+    [
+      "00617140",
+      "0061a151"
+    ],
+    [
+      "00617440",
+      "0061a15f"
+    ],
+    [
+      "006176c0",
+      "0061a1cf"
+    ],
+    [
+      "00617f80",
+      "0061a211"
+    ],
+    [
+      "00618380",
+      "0061a26a"
+    ],
+    [
+      "00618620",
+      "0061a278"
+    ],
+    [
+      "00618790",
+      "0061a286"
+    ],
+    [
+      "0061a540",
+      "0061a038"
+    ],
+    [
+      "0061a540",
+      "0061a076"
+    ],
+    [
+      "0061a540",
+      "0061a0fd"
+    ],
+    [
+      "0061a540",
+      "0061a1b3"
+    ],
+    [
+      "0061a540",
+      "0061a1ea"
+    ],
+    [
+      "0061a540",
+      "0061a203"
+    ],
+    [
+      "0061a540",
+      "0061a25c"
+    ],
+    [
+      "0061a540",
+      "0061a30b"
+    ],
+    [
+      "006375c0",
+      "0061a248"
+    ],
+    [
+      "006375c0",
+      "0061a34e"
+    ],
+    [
+      "00637c40",
+      "0061a376"
+    ],
+    [
+      "006493e0",
+      "0061a09f"
+    ],
+    [
+      "006493e0",
+      "0061a0bb"
+    ],
+    [
+      "006493e0",
+      "0061a0c4"
+    ],
+    [
+      "006493e0",
+      "0061a193"
+    ],
+    [
+      "006501d0",
+      "0061a08a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

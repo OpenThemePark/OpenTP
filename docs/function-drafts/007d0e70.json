@@ -1,0 +1,54 @@
+{
+  "address": "007d0e70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007d0e70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "App_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Pseudocode (Ghidra, annotated)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra, annotated)",
+      "quote": "    FUN_007d0e70(hInstance);        // App/window class registration + creation",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 195,
+      "match": "adresse",
+      "heading": "Next: Decompile",
+      "quote": "1. `FUN_007d0e70` — App/window init (receives hInstance)",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 104,
+      "match": "adresse",
+      "heading": "App / Window",
+      "quote": "| `007d0e70` | `App_Init` (stores hInstance → `DAT_00c59e58`) | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "App_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b59ca"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

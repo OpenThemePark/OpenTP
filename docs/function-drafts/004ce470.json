@@ -1,0 +1,71 @@
+{
+  "address": "004ce470",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004ce470",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PlacedObject_ConformToTerrain"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_1ae8284d58c62d6db376e7784c3e3dc755c7c08f7b05f7c90fad7efa04373ee1",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004ce470` | `PlacedObject_ConformToTerrain` (applies the recorded vertices at placement) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "PlacedObject_ConformToTerrain",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 269,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- At placement, `004ce470` calls `004ce600` in apply mode: each recorded vertex gets `Y = terrain height at its XZ - object height + Y`. Meshes flagged `0x20000` are draped entirely. That flag comes from bit `0x10000` of the model's per-node table (`+0x7c`, count `+0x48`, 20 bytes per entry), translated by `00499720`.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00471a40",
+      "00471b7f"
+    ],
+    [
+      "00487c60",
+      "00487ff3"
+    ],
+    [
+      "004c3710",
+      "004c3a00"
+    ]
+  ],
+  "callees": [
+    [
+      "004ce600",
+      "004ce507"
+    ],
+    [
+      "004ce600",
+      "004ce56f"
+    ],
+    [
+      "004da200",
+      "004ce4ac"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

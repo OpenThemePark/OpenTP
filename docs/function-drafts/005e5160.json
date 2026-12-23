@@ -1,0 +1,227 @@
+{
+  "address": "005e5160",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e5160",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_SetState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `005e5160` | `Ride_SetState` (closed, condemned; sets `VAR_RIDECLOSED`) | probable | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_SetState",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 374,
+      "match": "adresse",
+      "heading": "Demolition",
+      "quote": "- object state `+0xa0` = 4 (condemned, set by `005e5160`) gives 0;",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- `005e5160(state)` stores the ride state at `+0xa0` (`1`, `2`, `4`) and sets script variable 6, `VAR_RIDECLOSED`.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005db1b0",
+      "005db7c1"
+    ],
+    [
+      "005e1dc0",
+      "005e1f5e"
+    ],
+    [
+      "005e3600",
+      "005e3647"
+    ],
+    [
+      "005e5960",
+      "005e59db"
+    ],
+    [
+      "005e5960",
+      "005e5a2b"
+    ]
+  ],
+  "callees": [
+    [
+      "00435690",
+      "005e549d"
+    ],
+    [
+      "00435710",
+      "005e5261"
+    ],
+    [
+      "00435790",
+      "005e5376"
+    ],
+    [
+      "00436dd0",
+      "005e53d1"
+    ],
+    [
+      "00436dd0",
+      "005e54fc"
+    ],
+    [
+      "004aa970",
+      "005e5245"
+    ],
+    [
+      "004aa970",
+      "005e535a"
+    ],
+    [
+      "004aa970",
+      "005e5481"
+    ],
+    [
+      "004d15a0",
+      "005e51a2"
+    ],
+    [
+      "004d15a0",
+      "005e51d7"
+    ],
+    [
+      "004d15a0",
+      "005e5213"
+    ],
+    [
+      "004d15a0",
+      "005e52eb"
+    ],
+    [
+      "004d15a0",
+      "005e5328"
+    ],
+    [
+      "004d15a0",
+      "005e5412"
+    ],
+    [
+      "004d15a0",
+      "005e544f"
+    ],
+    [
+      "005e3cc0",
+      "005e51ac"
+    ],
+    [
+      "005e3cc0",
+      "005e52c0"
+    ],
+    [
+      "005e3cc0",
+      "005e53e7"
+    ],
+    [
+      "006375c0",
+      "005e51b8"
+    ],
+    [
+      "006375c0",
+      "005e51eb"
+    ],
+    [
+      "006375c0",
+      "005e5254"
+    ],
+    [
+      "006375c0",
+      "005e52cc"
+    ],
+    [
+      "006375c0",
+      "005e52ff"
+    ],
+    [
+      "006375c0",
+      "005e5369"
+    ],
+    [
+      "006375c0",
+      "005e53f3"
+    ],
+    [
+      "006375c0",
+      "005e5426"
+    ],
+    [
+      "006375c0",
+      "005e5490"
+    ],
+    [
+      "006b0740",
+      "005e522a"
+    ],
+    [
+      "006b0740",
+      "005e533f"
+    ],
+    [
+      "006b0740",
+      "005e5466"
+    ],
+    [
+      "006b0780",
+      "005e5233"
+    ],
+    [
+      "006b0780",
+      "005e5348"
+    ],
+    [
+      "006b0780",
+      "005e546f"
+    ],
+    [
+      "0086fed9",
+      "005e527f"
+    ],
+    [
+      "0086fed9",
+      "005e5394"
+    ],
+    [
+      "0086fed9",
+      "005e54bb"
+    ],
+    [
+      "0086ff04",
+      "005e52a5"
+    ],
+    [
+      "0086ff04",
+      "005e53ba"
+    ],
+    [
+      "0086ff04",
+      "005e54e1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

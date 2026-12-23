@@ -1,0 +1,128 @@
+{
+  "address": "005da150",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005da150",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Mechanic_SetState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 566,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `005da150` | `Mechanic_SetState` (states 0x15=fix-ride approach, 0x16=pay-based work; param+0x5d4=pay value; else generic setter) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Mechanic_SetState",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 200,
+      "match": "adresse",
+      "heading": "Après refus : une destination aléatoire plutôt qu’un second choix immédiat",
+      "quote": "`005da537 → 005da539 → 0040baa0 → 00609f70` demande un déplacement au même employé. Si la réponse est non nulle, `005da546` demande l’état 1 ; sinon, diagnostic `009ce7cc` puis demande 0 à `005da564`. Les deux appels passent par `005da150 → 00628180`. `tools/mechanic_zone_choice_x86.py OGData/Game.exe --fallback` vérifie six cas (refus de zone ou trajet refusé pour 11 ou 12, deux réponses de mouvement) jusqu’au retour `0062d85d`, sans seconde sélection. `+5d8` garde la cible dans ce banc ; mouvement et application de l’état simulés, donc ni persistance réelle ni délai du prochain essai établis. Reçu `tools/rea/mechanic-fallback-20261218-r1.json`, identique en `-B/-OB`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 120,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005da3d0` | `Mechanic_FindWork` | confirmed | Find broken ride (`+0x5d8`=target slot); Advisor msg 0x43; navigate; state via `FUN_005da150` |",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "005da3d0 — Mechanic_FindWork",
+      "quote": "- Sorties : RET simple ; cible WORD +5d8h, demande d’état via 005da150.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "005d9a10",
+      "005d9a8d"
+    ],
+    [
+      "005d9b50",
+      "005d9bd8"
+    ],
+    [
+      "005d9cd0",
+      "005d9d1f"
+    ],
+    [
+      "005d9dd0",
+      "005d9e0c"
+    ],
+    [
+      "005da3d0",
+      "005da51d"
+    ],
+    [
+      "005da3d0",
+      "005da546"
+    ],
+    [
+      "005da3d0",
+      "005da564"
+    ],
+    [
+      "005da650",
+      "005da6e3"
+    ],
+    [
+      "0062ae80",
+      "0062aeee"
+    ],
+    [
+      "0062d9f0",
+      "0062da45"
+    ]
+  ],
+  "callees": [
+    [
+      "005d0f90",
+      "005da17a"
+    ],
+    [
+      "005d0f90",
+      "005da21f"
+    ],
+    [
+      "005df6d0",
+      "005da1af"
+    ],
+    [
+      "005e3b90",
+      "005da19d"
+    ],
+    [
+      "00628180",
+      "005da169"
+    ],
+    [
+      "0062e4c0",
+      "005da194"
+    ],
+    [
+      "0086fab0",
+      "005da1e2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

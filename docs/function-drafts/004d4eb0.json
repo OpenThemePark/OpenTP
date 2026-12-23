@@ -1,0 +1,156 @@
+{
+  "address": "004d4eb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004d4eb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 555,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `004d4eb0` | Staff placement handler (tile types 0, 1, 3, 9 and some buildings) | likely | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 771,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "- The placement handler `004d4eb0` accepts tile types 0, 1 (path), 3 and 9 (queue),",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff hiring pool and candidate placement | confirmed and connected; buildings as targets not active | `00631f30`, `00631b40`, `00630d10`, `006319e0`, `004d4eb0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004d15a0",
+      "004d51f3"
+    ],
+    [
+      "004d1fc0",
+      "004d4f00"
+    ],
+    [
+      "004d1fc0",
+      "004d4f6a"
+    ],
+    [
+      "004d2180",
+      "004d4f7b"
+    ],
+    [
+      "004d2480",
+      "004d51b9"
+    ],
+    [
+      "004d2480",
+      "004d51e1"
+    ],
+    [
+      "005d1380",
+      "004d5079"
+    ],
+    [
+      "005d2230",
+      "004d4fed"
+    ],
+    [
+      "005d3140",
+      "004d50bf"
+    ],
+    [
+      "005d48b0",
+      "004d5033"
+    ],
+    [
+      "005d9b50",
+      "004d50fe"
+    ],
+    [
+      "0061b070",
+      "004d513d"
+    ],
+    [
+      "00638120",
+      "004d4fba"
+    ],
+    [
+      "00638120",
+      "004d4ffc"
+    ],
+    [
+      "00638120",
+      "004d5042"
+    ],
+    [
+      "00638120",
+      "004d5088"
+    ],
+    [
+      "00638120",
+      "004d50cb"
+    ],
+    [
+      "00638120",
+      "004d510a"
+    ],
+    [
+      "0067eca0",
+      "004d4f10"
+    ],
+    [
+      "0067f5b0",
+      "004d4f3d"
+    ],
+    [
+      "0067f5d0",
+      "004d4f48"
+    ],
+    [
+      "0067f6d0",
+      "004d4f53"
+    ],
+    [
+      "0067f890",
+      "004d4f2e"
+    ],
+    [
+      "0067f920",
+      "004d4f1f"
+    ],
+    [
+      "0086fed9",
+      "004d514c"
+    ],
+    [
+      "0086fed9",
+      "004d517a"
+    ],
+    [
+      "0086fed9",
+      "004d5196"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

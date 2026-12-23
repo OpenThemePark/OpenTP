@@ -1,0 +1,85 @@
+{
+  "address": "0084ffb6",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0084ffb6",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "`FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+  "evidence": {
+    "saved": [
+      "ev_d39e6a17566c6fb07c9cbb94d716c799b53989d54023ec44fe9264e21c68ad39",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 573,
+      "match": "adresse",
+      "heading": "`FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "quote": "- Hashes the primitive stem with `FUN_0084ffb6(stem, 0x2f)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3121,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "**Blob asset bindings** (confirmed from `FUN_0084ffb6(name, 0x2f)` hash function + `ui.wad` strings):",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3184,
+      "match": "adresse",
+      "heading": "Unresolved",
+      "quote": "   (hash fn `FUN_0084ffb6(name, 0x2f)` confirmed). In `ui.wad`: `award.MD2` (the model) +",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0052cf20",
+      "0052cf94"
+    ],
+    [
+      "0052d030",
+      "0052d129"
+    ],
+    [
+      "0052ffc0",
+      "00530114"
+    ],
+    [
+      "00530220",
+      "005302fd"
+    ],
+    [
+      "0057c940",
+      "0057c9bc"
+    ],
+    [
+      "0057ca20",
+      "0057cd33"
+    ],
+    [
+      "00851e47",
+      "00851e71"
+    ],
+    [
+      "00851fbf",
+      "00851fe0"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

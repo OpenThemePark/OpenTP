@@ -1,0 +1,34 @@
+{
+  "address": "004e4e10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e4e10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Destruction and active lookup",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "Destruction and active lookup",
+      "quote": "`004e4e10` is not a destroy path: called through `0067a0d9`, it finds a live record only when",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    }
+  ],
+  "callers": [
+    [
+      "0067a040",
+      "0067a0d9"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

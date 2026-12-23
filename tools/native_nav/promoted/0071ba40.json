@@ -1,0 +1,41 @@
+{
+  "address": "0071ba40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_GetMaxQueuedCount",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_GetMaxQueuedCount"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_efa485dc616a3d2baaae9f319836138520bb6e421b1f00eedbeca37efe15bda2",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 556,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071ba40` | `Advisor_GetMaxQueuedCount` (returns descriptor byte at +0x20 after lookup) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_GetMaxQueuedCount",
+      "sha256": "8ad40abb6fe0b3c508bd380b66c0377a30985f98c9dcec419346f5b09886086a"
+    }
+  ],
+  "callers": [
+    [
+      "00718b40",
+      "00718d03"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

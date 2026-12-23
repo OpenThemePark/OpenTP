@@ -29,21 +29,26 @@ public partial class LevelLoader
 		var bindingMeshIndices = new List<int>();
 		var bindingLocalPositions = new List<System.Numerics.Vector3>();
 		var localMeshTransforms = NormalizeModelLocalTransforms( model.Meshes );
-		var playbackLocalMeshTransforms = OpenTP.ModelTransformComposer.BuildAnimationLocalTransforms( model.Meshes );
+		var playbackLocalMeshTransforms = (System.Numerics.Matrix4x4[])localMeshTransforms.Clone();
 		var inheritParentBasis = OpenTP.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
 		var sourceMeshNames = OpenTP.ModelTransformComposer.GetMeshNames( model.Meshes );
 		var meshParentIndices = model.Meshes.Select( mesh => mesh.ParentIndex ).ToArray();
-		LogModelTransformComposition( fileName, model.Meshes, sourceMeshNames, localMeshTransforms, inheritParentBasis, meshParentIndices );
+		LogModelTransformComposition( fileName, sourceMeshNames, inheritParentBasis, meshParentIndices );
 		var worldTransforms = ComposeModelMeshTransforms( localMeshTransforms, meshParentIndices, inheritParentBasis, meshes: model.Meshes );
 		ApplyTerrainBoundaryMeshCorrections( fileName, model, worldTransforms );
 		var sourceMeshTransforms = (System.Numerics.Matrix4x4[])worldTransforms.Clone();
 
+		bool advisorDialogue = parent.HasMeta( "advisor_dialogue" );
+		var wrappedTextures = new HashSet<string>( System.StringComparer.OrdinalIgnoreCase );
 		for ( int meshIndex = 0; meshIndex < model.Meshes.Count; meshIndex++ )
 		{
 			var mesh = model.Meshes[meshIndex];
 			if ( mesh.Vertices.Length == 0 || mesh.Indices == null || mesh.Indices.Length == 0 )
 				continue;
 
+			// Costumes share textures with the head and hands. Keep all vertex
+			// bindings for the motion tracks, but batch unused pieces separately.
+			int part = advisorDialogue ? AdvisorDialogue.PartId( sourceMeshNames[meshIndex] ) : 0;
 			var worldTransform = worldTransforms[meshIndex];
 
 			var vertexTextures = new string[mesh.Vertices.Length];
@@ -64,6 +69,11 @@ public partial class LevelLoader
 					textureName = $"Tex{textureIndex}";
 				}
 
+				if ( mesh.Materials != null && textureIndex < mesh.Materials.Length
+					&& ( mesh.Materials[textureIndex].Flags & 0x30 ) != 0 )
+					wrappedTextures.Add( textureName );
+
+				if ( part != 0 ) textureName += $"#{part}";
 				EnsureSurfaceBuffers(
 					textureName,
 					verticesByTexture,
@@ -134,7 +144,16 @@ public partial class LevelLoader
 				meshIndicesByTexture,
 				uvsByTexture,
 				normalsByTexture,
-				triangleIndicesByTexture );
+				triangleIndicesByTexture,
+				wrappedTextures.Contains( textureName ), advisorDialogue ? textureName.Split( '#' )[0] : textureName );
+
+			if ( advisorDialogue && textureName is "White" or "White#21" )
+			{
+				surface.UpdateNormals = true;
+				var color = surface.Material.GetShaderParameter( "Color" );
+				surface.Material.Shader = AdvisorGloveShader.Value;
+				surface.Material.SetShaderParameter( "Color", color );
+			}
 
 			combinedMesh.AddSurfaceFromArrays(
 				Mesh.PrimitiveType.Triangles,
@@ -186,6 +205,8 @@ public partial class LevelLoader
 			Instance = instance,
 			Mesh = combinedMesh,
 			Surfaces = surfaces.ToArray(),
+			Hierarchy = model.HierarchyNodes,
+			HelperRoutes = model.HelperRoutes,
 			SequentialBindings = bindings,
 			SourceMeshes = model.Meshes.ToArray(),
 			SourceMeshNames = sourceMeshNames,
@@ -195,30 +216,21 @@ public partial class LevelLoader
 			MeshParentIndices = meshParentIndices,
 			SourceMeshTransforms = sourceMeshTransforms,
 		};
+		foreach ( var (slot, names) in model.TextureSequences )
+		{
+			if ( !surfaceIndexByName.TryGetValue( names[0], out int surface ) ) continue;
+			spawned.Textures[slot] = new TextureSequence( surface,
+				names.Select( name => texCache.GetValueOrDefault( name ) ).ToArray() );
+		}
 		return true;
 	}
 
 	private static void LogModelTransformComposition(
 		string fileName,
-		IReadOnlyList<OpenTP.ModelFile.Mesh> meshes,
 		IReadOnlyList<string> meshNames,
-		IReadOnlyList<System.Numerics.Matrix4x4> normalizedLocalTransforms,
 		IReadOnlyList<bool> inheritParentBasis,
 		IReadOnlyList<int> meshParentIndices )
 	{
-		var sanitizedMeshes = new List<string>();
-		for ( int meshIndex = 0; meshIndex < meshes.Count && meshIndex < normalizedLocalTransforms.Count; meshIndex++ )
-		{
-			if ( !DidBasisChange( meshes[meshIndex].TransformMatrix, normalizedLocalTransforms[meshIndex] ) )
-				continue;
-
-			string meshName = meshIndex < meshNames.Count ? meshNames[meshIndex] : meshIndex.ToString();
-			sanitizedMeshes.Add( meshName );
-		}
-
-		if ( sanitizedMeshes.Count > 0 )
-			GD.Print( $"[LevelLoader] {fileName}: normalized local basis for {string.Join( ", ", sanitizedMeshes )}" );
-
 		var inheritLinks = new List<string>();
 		for ( int meshIndex = 0; meshIndex < inheritParentBasis.Count && meshIndex < meshParentIndices.Count; meshIndex++ )
 		{
@@ -231,20 +243,6 @@ public partial class LevelLoader
 
 			inheritLinks.Add( $"{meshNames[parentIndex]}->{meshNames[meshIndex]}" );
 		}
-	}
-
-	private static bool DidBasisChange( System.Numerics.Matrix4x4 original, System.Numerics.Matrix4x4 normalized )
-	{
-		const float Epsilon = 0.001f;
-		return MathF.Abs( original.M11 - normalized.M11 ) > Epsilon ||
-			   MathF.Abs( original.M12 - normalized.M12 ) > Epsilon ||
-			   MathF.Abs( original.M13 - normalized.M13 ) > Epsilon ||
-			   MathF.Abs( original.M21 - normalized.M21 ) > Epsilon ||
-			   MathF.Abs( original.M22 - normalized.M22 ) > Epsilon ||
-			   MathF.Abs( original.M23 - normalized.M23 ) > Epsilon ||
-			   MathF.Abs( original.M31 - normalized.M31 ) > Epsilon ||
-			   MathF.Abs( original.M32 - normalized.M32 ) > Epsilon ||
-			   MathF.Abs( original.M33 - normalized.M33 ) > Epsilon;
 	}
 
 	private static void EnsureSurfaceBuffers(
@@ -276,9 +274,10 @@ public partial class LevelLoader
 		Dictionary<string, List<int>> meshIndicesByTexture,
 		Dictionary<string, List<Vector2>> uvsByTexture,
 		Dictionary<string, List<Vector3>> normalsByTexture,
-		Dictionary<string, List<int>> triangleIndicesByTexture )
+		Dictionary<string, List<int>> triangleIndicesByTexture,
+		bool wrap, string materialName )
 	{
-		var material = CreateSurfaceMaterial( textureName, fileName, texCache );
+		var material = CreateSurfaceMaterial( materialName, fileName, texCache, wrap );
 		return new SurfaceAnimationBuffer
 		{
 			BaseVertices = verticesByTexture[textureName].ToArray(),
@@ -317,7 +316,7 @@ public partial class LevelLoader
 				continue;
 
 			// Terrain-authored park-boundary meshes already carry their intended world placement.
-			// Generic static-mesh cleanup and detached micro-root anchoring can pull them off the perimeter.
+			// Detached micro-root anchoring can pull them off the perimeter.
 			worldTransforms[meshIndex] = mesh.TransformMatrix;
 		}
 	}
@@ -344,7 +343,8 @@ public partial class LevelLoader
 	private ShaderMaterial CreateSurfaceMaterial(
 		string textureName,
 		string fileName,
-		Dictionary<string, ImageTexture> texCache )
+		Dictionary<string, ImageTexture> texCache,
+		bool wrap )
 	{
 		if ( IsThemeLakeWiggleSurface( textureName ) )
 		{
@@ -358,24 +358,18 @@ public partial class LevelLoader
 			return wiggleMaterial;
 		}
 
-		var material = new ShaderMaterial { Shader = TerrainShader };
-		material.SetShaderParameter( "HoverBrightness", 1.0f );
-		material.SetShaderParameter( "TileBrightness", 1.0f );
-		if ( texCache.TryGetValue( textureName, out var terrainTexture ) )
+		if ( !texCache.TryGetValue( textureName, out var terrainTexture ) )
 		{
-			material.SetShaderParameter( "Color", terrainTexture );
-		}
-		else
-		{
-			if ( textureName.Length > 0 )
+			if ( textureName.Length > 0 && ( OS.IsStdOutVerbose() || _reportedMissingTextures.Add( ( fileName, textureName ) ) ) )
 				GD.Print( $"[LevelLoader] MISS '{textureName}' in {fileName}" );
-			material.SetShaderParameter( "Color", TpiLoader.LoadMissingTexture() ?? MakeSolidColour( 200, 200, 200 ) );
+			terrainTexture = TpiLoader.LoadMissingTexture() ?? MakeSolidColour( 200, 200, 200 );
 		}
 
+		var material = SurfaceMaterials.Create( terrainTexture, wrap || IsScrollingTexture( textureName ) );
+		material.SetShaderParameter( "HoverBrightness", 1.0f );
+		material.SetShaderParameter( "TileBrightness", 1.0f );
 		if ( IsScrollingTexture( textureName ) )
 		{
-			material.Shader = WaterSurfaceShader;
-			material.SetShaderParameter( "HoverBrightness", 1.0f );
 			material.SetShaderParameter( "Scroll", textureName.Contains( "water3" )
 				? new Vector2( 0.4f, 0f )
 				: new Vector2( -2f, 0f ) );

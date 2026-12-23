@@ -1,0 +1,38 @@
+{
+  "address": "006b6430",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b6430",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Command/address contract",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 12 | `006a96e0–006a9707` | Decode scalar, write island +44 (`00404750 → 006b6430`). |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "Exact first missing movement service",
+      "quote": "  `006a96e0..006a9707 -> 006b6430`, mode `006b5ff0`, active `006b5f30`.",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,57 @@
+{
+  "address": "004e01e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e01e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+  "evidence": {
+    "saved": [
+      "ev_6be0c0c8547e585ef90876d2eca2233325100e76d05bd523de9a077e21c36f49",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Adjacent generic model/vertex paths (not yet Water-specific).** `FUN_004c3710` sets `0x10000` on each primary record, sets `model+0x30 |= 0x40000`, then calls `FUN_004e01e0`; that helper calls `FUN_004dffc0` for every primary record at stride `0xa0` and clears `0x40000`. This is a model-initialization route distinct from `FUN_004e0450`'s optional `model+0x30 & 4` loop. One generic parent, `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), calls `FUN_004c3710` and later calls `FUN_004e0450` twice; the model selected by that path has not been matched to Gates. Separately, `FUN_004790c0` selects a primary/supplemental mesh record, writes interpolated four-lane position planes into its `+0x60` target buffer when `*record & 0x200` is clear, then calls `thunk_FUN_00499ab0` for the owning model. Its observed caller, `FUN_0047f220`, reaches it only when `(*(byte *)puVar12[1] & 1) != 0`. These show other native buffer-write/transform-preparation routes, but none is tied by current evidence to the Water Gates instance or to final draw submission. REA dossiers: `FUN_004c3710` `ev_4b3f94795c51ec870e64ab1b4dad9af41bf5e2f4d4ea7eac5e38974ce3b06bd0`, `FUN_004790c0` `ev_892e35f4838e52c1482aa3366b7da02fb212ea299d315e62392334cb91b86354`, and `FUN_0047f220` `ev_0a10444745ce7e861d88db3834f008196ec405ae1115fd361de296a37bffdff6` under `/home/bazzite/.hermes/cache/scratch/gates-water-adapter-callers-01/` and `/home/bazzite/.hermes/cache/scratch/gates-water-owner-writer-01/`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/progress-map.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Current snapshot (2026-12-14)",
+      "quote": "- Reconciliation detail: **309** canonical ledger entries are absent from the current full-Evidence scan; all are excluded from the conservative baseline, and there are zero scan-only addresses. Batches J–L recovered five of the six historically missing addresses (`00499ab0`, `00499b30`, `004e01e0`, `00499350`, `0049a0a0`); `006e0490` remains absent. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical ledger entries in total. The retained scan at `2026-12-14T16:11:12+01:00` counted 1,027 dossiers; the current count is lower by four, but the prior address set was not persisted. A stale task-list snapshot reported 992 ledger / 958 scan, 45 ledger-only and 11 scan-only; its timestamp and address sets are unavailable, so those per-address differences cannot be reconciled. The current scan is independently revalidated at 1,023 with zero scan-only.",
+      "alias": null,
+      "sha256": "def5be12b7f5104c010d32794175e9a59c645afb93e24179fd4365bfae02bdd4"
+    }
+  ],
+  "callers": [
+    [
+      "004b8d20",
+      "004b8e30"
+    ],
+    [
+      "004c3710",
+      "004c3ffd"
+    ]
+  ],
+  "callees": [
+    [
+      "004dffc0",
+      "004e01f7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

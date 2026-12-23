@@ -1,0 +1,84 @@
+{
+  "address": "004c9b60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c9b60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Terrain_GetFootprintHeightRange"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_4addd4bbb386f9b9bb557dad72568a55619e94a9fb5615ae458aea40ef8f166c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 529,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004c9b60` | `Terrain_GetFootprintHeightRange` (min/max under ride footprint → avg height) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Terrain_GetFootprintHeightRange",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 266,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- Placement (`004c3710`) takes the height from `004c9b60`: (minimum + maximum) / 2 of the corner heights under the occupied footprint tiles.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 800,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004c9b60` | `Terrain_GetFootprintHeightRange` | confirmed | Finds min/max heights under ride footprint; returns average — used for ride placement Z |",
+      "alias": "Terrain_GetFootprintHeightRange",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004716f0",
+      "004717f2"
+    ],
+    [
+      "00475cf0",
+      "00475fc3"
+    ],
+    [
+      "004762f0",
+      "004764e6"
+    ],
+    [
+      "004c3710",
+      "004c3986"
+    ],
+    [
+      "004ca100",
+      "004ca19e"
+    ]
+  ],
+  "callees": [
+    [
+      "004aa2c0",
+      "004c9cb6"
+    ],
+    [
+      "004ce450",
+      "004c9c52"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,68 @@
+{
+  "address": "0047a980",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047a980",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "0047c230 — Marquer chaque élément d’une chaîne",
+  "evidence": {
+    "saved": [
+      "ev_9f2fec6f0a128b361a415d7db9bd48f387ee5aa29444445f505e3efd0a7a5f9d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/function-status.md",
+      "line": 120,
+      "match": "adresse",
+      "heading": "0047c230 — Marquer chaque élément d’une chaîne",
+      "quote": "- Effets : Si la liste est vide, retourne immédiatement. Sinon, à 0047c23f, appelle 0047a980(objet, élément) via 0040a993. Pose ensuite le bit 0x200000 à élément+0x08 et relit le lien +0x64 après l’appel (0047c253). Pas de lecture directe de +0x34.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 433,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  invokes 0047a980 and sets bit 0x200000 at node+8. No direct read of +34.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0047ac30",
+      "0047acf6"
+    ],
+    [
+      "0047ac30",
+      "0047ad00"
+    ],
+    [
+      "0047c1f0",
+      "0047c1fc"
+    ],
+    [
+      "0047c1f0",
+      "0047c20d"
+    ],
+    [
+      "0047c230",
+      "0047c23f"
+    ],
+    [
+      "0048e780",
+      "0048e78f"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

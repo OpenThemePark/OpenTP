@@ -1,0 +1,163 @@
+{
+  "address": "006b5000",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5000",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 7,
+  "section": "Actual reconstructed operations and assertions",
+  "evidence": {
+    "siblings": [
+      "ev_171e54d48179239fca7193a7dc67f8fba039989270c4ba7fa4ce6aede4dad3d0",
+      "../OpenTPI-rea-lifecycle-20261107-worker/cleanup.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-model-acceptance.md",
+      "line": 76,
+      "match": "adresse",
+      "heading": "Actual reconstructed operations and assertions",
+      "quote": "`AllocateSlot` (`006b2080`), and cleanup is actual `CleanupSlot` (`006b5000`).",
+      "alias": null,
+      "sha256": "d707b4153005e303d681d6fac6c978119c53825e90db107c7aa02e22c22f17fc"
+    },
+    {
+      "page": "decompile/flyingride-rea-domain.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Connected domain, not just isolated helpers",
+      "quote": "- Movement removal calls `CleanupSlot`, the port of `006b5000`.",
+      "alias": null,
+      "sha256": "e5eb6c922a47b7c9c7ca2cd38caa0936e32715cdf09ad550c7eb62e1f787113f"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "| `006b5000` | `ev_171e54d48179239fca7193a7dc67f8fba039989270c4ba7fa4ce6aede4dad3d0` | `CleanupSlot` |",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "Cleanup and destruction",
+      "quote": "`CleanupSlot` (`006b5000`) releases nonzero `slot+c4` through `00659300`, clears it,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 123,
+      "match": "adresse",
+      "heading": "State image and instruction order",
+      "quote": "| 9 | Cruise services; a near target writes state zero before calling `006b5000`. **The shared integrator still runs after removal**, using whatever image that callback leaves. |",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 164,
+      "match": "adresse",
+      "heading": "Required native boundaries",
+      "quote": "| Slot removal | `006b5000`, after writing state zero |",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 72,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `006b57b0`, `006b5000`: destruction and slot cleanup.",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Explicit fixtures and first missing boundaries",
+      "quote": "`006b1f40`, allocation `006b2080`, cleanup `006b5000`, destruction `006b57b0`,",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 74,
+      "match": "adresse",
+      "heading": "Header (island+0x00 to +0x5f)",
+      "quote": "| `[0x03]` | +0x0c | DWORD | Live owned-entry count: incremented by allocator `006b2080`, decremented by cleanup `006b5000`; gates allocation against `+0x00` |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x5c)",
+      "quote": "| +0xe0 | +0x13c | DWORD | Owned engine/render/effect handle; created/replaced during slot operation and released by `006b5000` |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "| 9 | `006b2f44` | Depart/despawn. On arrival sets `+0x80=0`, calls `006b5000`, releasing `+0xc4/+0xc0/+0xe0` and decrementing island live count. |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 392,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "block free, stateful sub-slots are frame-advanced and passed to `006b5000`, which releases and",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "006b25f0",
+      "006b3012"
+    ],
+    [
+      "006b57b0",
+      "006b5866"
+    ],
+    [
+      "006b58f0",
+      "006b59ce"
+    ],
+    [
+      "006b6720",
+      "006b67a9"
+    ]
+  ],
+  "callees": [
+    [
+      "004c46f0",
+      "006b5060"
+    ],
+    [
+      "00652cb0",
+      "006b509b"
+    ],
+    [
+      "00659300",
+      "006b502d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,99 @@
+{
+  "address": "0045b310",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0045b310",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Config_LoadGraphicsBlock"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Config System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "Config System",
+      "quote": "| `0045b310` | `Config_LoadGraphicsBlock` (defaults + file open + `Options_LoadGraphicsSettings`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Config_LoadGraphicsBlock",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1079,
+      "match": "adresse",
+      "heading": "`FUN_0045b310` / `FUN_0045b1d0` — config file load/save wrappers for graphics block",
+      "quote": "#### `FUN_0045b310` / `FUN_0045b1d0` — config file load/save wrappers for graphics block",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1081,
+      "match": "adresse",
+      "heading": "`FUN_0045b310` / `FUN_0045b1d0` — config file load/save wrappers for graphics block",
+      "quote": "- `FUN_0045b310`:",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5ab9"
+    ]
+  ],
+  "callees": [
+    [
+      "00423120",
+      "0045b31c"
+    ],
+    [
+      "00459520",
+      "0045b317"
+    ],
+    [
+      "0045aa10",
+      "0045b418"
+    ],
+    [
+      "004d15a0",
+      "0045b380"
+    ],
+    [
+      "007cc390",
+      "0045b367"
+    ],
+    [
+      "007cc440",
+      "0045b3d7"
+    ],
+    [
+      "007cc440",
+      "0045b3fc"
+    ],
+    [
+      "007cc440",
+      "0045b42b"
+    ],
+    [
+      "007cc440",
+      "0045b447"
+    ],
+    [
+      "007cc930",
+      "0045b3b0"
+    ],
+    [
+      "008733a0",
+      "0045b338"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

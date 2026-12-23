@@ -1,15 +1,22 @@
 using Godot;
+using OpenTP.Simulation.Finance;
 
 /// <summary>Top-left status area: happiness gauge + money label.</summary>
 public sealed partial class IncStatusWidget : Control
 {
 	private GameUiScale _scale;
+	private LevelLoader _loader = null!;
+	private Bf4Label _money = null!;
+	private GameLanguage _fontLanguage;
+	private int? _shownBalance;
 
-	public void Init( GameUiScale scale )
+	public void Init( GameUiScale scale, LevelLoader loader )
 	{
 		_scale      = scale;
+		_loader     = loader;
 		MouseFilter = MouseFilterEnum.Ignore;
 		Build();
+		RefreshBalance();
 	}
 
 	private void Build()
@@ -20,7 +27,7 @@ public sealed partial class IncStatusWidget : Control
 		OffsetRight  =  _scale.F( 220 );
 		OffsetTop    =  _scale.F( 6 );
 
-		var hbox = new HBoxContainer();
+		var hbox = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		hbox.SetAnchorsPreset( LayoutPreset.FullRect );
 		hbox.AddThemeConstantOverride( "separation", _scale.I( 10 ) );
 		AddChild( hbox );
@@ -40,19 +47,42 @@ public sealed partial class IncStatusWidget : Control
 		};
 		hbox.AddChild( gauge );
 
-		var money = new Label
+		// Same art scale as the gauge. The native size variant per resolution is not proven,
+		// nor is the shadow displacement; its colour and alpha are those of 0054af60.
+		_money = new Bf4Label
 		{
-			Text              = "§ 36187",
+			Name              = "Money",
+			PixelScale        = _scale.F( 0.75f ),
+			ShadowColour      = new Color( 0, 0, 0, MoneyDisplayCore.ShadowAlpha / 255f ),
+			ShadowOffset      = new Vector2( -4, 4 ),
 			SizeFlagsVertical = SizeFlags.ExpandFill,
-			VerticalAlignment = VerticalAlignment.Top,
-			AutowrapMode      = TextServer.AutowrapMode.Off,
+			MouseFilter       = MouseFilterEnum.Ignore,
 		};
-		money.AddThemeFontSizeOverride( "font_size", _scale.I( 46 ) );
-		money.AddThemeColorOverride( "font_color",         Colors.White );
-		money.AddThemeColorOverride( "font_shadow_color",  new Color( 0, 0, 0, 0.5f ) );
-		money.AddThemeConstantOverride( "shadow_offset_x",    -4 );
-		money.AddThemeConstantOverride( "shadow_offset_y",     4 );
-		money.AddThemeConstantOverride( "shadow_outline_size",  4 );
-		hbox.AddChild( money );
+		_fontLanguage = GameOptions.Language;
+		_money.SetFont( "CASHBIG", _fontLanguage );
+		hbox.AddChild( _money );
+	}
+
+	public override void _Process( double delta ) => RefreshBalance();
+
+	/// <summary>UI_RefreshBalanceLabel (0054af60): text and colour follow the account.</summary>
+	private void RefreshBalance()
+	{
+		if ( _fontLanguage != GameOptions.Language )
+		{
+			_fontLanguage = GameOptions.Language;
+			_money.SetFont( "CASHBIG", _fontLanguage );
+		}
+
+		int? balance = _loader.Finance?.Balance;
+		if ( balance == _shownBalance )
+			return;
+		_shownBalance = balance;
+		_money.Visible = balance != null;
+		if ( balance is not { } value )
+			return;
+
+		uint colour = MoneyDisplayCore.Colour( value );
+		_money.SetText( MoneyDisplayCore.Format( value ), new Color( colour << 8 | 0xff ) );
 	}
 }

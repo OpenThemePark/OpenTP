@@ -1,0 +1,158 @@
+{
+  "address": "006acbd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006acbd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RSE_LookupNodePosition"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 5,
+  "section": "RSE VM — Ride Script Engine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 842,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `006acbd0` | `RSE_LookupNodePosition` (resolves 3D pos+dir from ride asset spline node) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "RSE_LookupNodePosition",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 58,
+      "match": "adresse",
+      "heading": "EVENT Dispatch Function",
+      "quote": "1. Call `RSE_LookupNodePosition` (`006acbd0`) to resolve 3D world position (and optionally direction) from `ride_asset[node=param]`",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 313,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `006acbd0` | `RSE_LookupNodePosition` | confirmed | Resolves 3D pos (and optionally dir) from ride asset spline node |",
+      "alias": "RSE_LookupNodePosition",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "formats/md2-models.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Routes (park transports)",
+      "quote": "- Model node table: `u16` count at `+0x48`, 20-byte entries at `+0x7c` (`u32` type, `u32` number). `ADDOBJ` finds its node there (`006acbd0`, `0049a3d0`) and uses that node's animated matrix. For table index i, 00499720 uses ordinal u16(+0x46) + i. Below u16(+0x44) this selects a mesh at +0x70 (stride 0xa0), otherwise a helper at +0x74 (subtract mesh count, stride 0x58). Particle anchors now use this mapping. Sound routing was not changed.",
+      "alias": null,
+      "sha256": "30be16d97cec902f6568092bbec746ac1845a700da37a463a5a0507ace8f9ba6"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 211,
+      "match": "adresse",
+      "heading": "Godot presentation and regression checks",
+      "quote": "0049a3d0 checks the number and mask 0x100. 006acbd0 normalizes the third",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 674,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Presentation limits. Emitters follow the object origin, not individual native spline nodes (0x006acbd0). Godot attenuation, fade duration, sample choice and persistent replay are presentation choices. Native sound pool types 1/2, entity type 10, complex group transitions and exact native mixing remain unresolved. No gameplay state changes. tools/test_park_sound.gd captured stereo output from Gates opening and closing in Science, Arabian and Water. Channel dominance reversed with camera position and distant signal was zero. Confirmed Science spark and both placed fountain voices. Full wIntro passed 135 events with 7 effects loaded. 17 focused .NET tests passed. Headless sign texture and shutdown warnings persist. Repository and portable launcher updated. Audit series still paused.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006ad120",
+      "006ad185"
+    ],
+    [
+      "006ad120",
+      "006ad19f"
+    ],
+    [
+      "006ad120",
+      "006ad264"
+    ],
+    [
+      "006ad3c0",
+      "006ad3f0"
+    ],
+    [
+      "006ad3c0",
+      "006ad4ac"
+    ],
+    [
+      "006ad3c0",
+      "006ad59b"
+    ],
+    [
+      "006ad3c0",
+      "006ad5fb"
+    ],
+    [
+      "006ad3c0",
+      "006ad6a3"
+    ],
+    [
+      "006ad3c0",
+      "006ad6fd"
+    ],
+    [
+      "006ad3c0",
+      "006ad75d"
+    ],
+    [
+      "006ad3c0",
+      "006ad7bd"
+    ],
+    [
+      "006ad3c0",
+      "006ad81c"
+    ],
+    [
+      "006ad3c0",
+      "006ad87c"
+    ],
+    [
+      "006adf70",
+      "006ae0bd"
+    ],
+    [
+      "006adf70",
+      "006ae124"
+    ],
+    [
+      "006ae360",
+      "006ae388"
+    ],
+    [
+      "006ae360",
+      "006ae3a0"
+    ],
+    [
+      "006ae360",
+      "006ae42e"
+    ]
+  ],
+  "callees": [
+    [
+      "0049a3d0",
+      "006acc00"
+    ],
+    [
+      "004c9910",
+      "006acd66"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

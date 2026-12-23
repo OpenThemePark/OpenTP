@@ -55,6 +55,10 @@ public partial class MainWindow
 		{
 			switch ( extension )
 			{
+				case ".ttf":
+				case ".otf":
+					ShowFontPreview( data, node.Name );
+					break;
 				case ".fsh":
 				case ".wct":
 					ShowFshPreview( data, node.Name );

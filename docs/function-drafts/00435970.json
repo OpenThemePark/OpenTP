@@ -1,0 +1,48 @@
+{
+  "address": "00435970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Message_YearChanged_Construct",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_0dd3e9e6e93f2fe357c94b9f405a303d71cf33990d3c3f51d4386cdac4195631",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 426,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00435890`/`00435900`/`00435970` | day/month/year message constructors (`0x0b`/`0x0c`/`0x0d`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Calendar day/month/year transition dispatch | confirmed and ported as isolated core | `006083d0`; constructors `00435890`, `00435900`, `00435970`; broadcast `00436dd0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "006083d0",
+      "00608658"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

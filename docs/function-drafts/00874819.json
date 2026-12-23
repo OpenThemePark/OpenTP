@@ -1,0 +1,58 @@
+{
+  "address": "00874819",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00874819",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "crt_fatal_error"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Pseudocode (Ghidra)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra)",
+      "quote": "    FUN_008778c8(1);   // heap init — exits on failure (FUN_00874819(0x1c))",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 52,
+      "match": "adresse",
+      "heading": "Entry / CRT",
+      "quote": "| `00874819` | `crt_fatal_error` | likely | [entry-winmain.md](entry-winmain.md) |",
+      "alias": "crt_fatal_error",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "008746ec",
+      "00874751"
+    ],
+    [
+      "008746ec",
+      "00874762"
+    ]
+  ],
+  "callees": [
+    [
+      "0087f587",
+      "00874822"
+    ],
+    [
+      "0087f5c0",
+      "0087482b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

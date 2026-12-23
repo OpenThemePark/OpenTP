@@ -1,0 +1,7 @@
+[
+  {"id":"clock-save-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0040c7de"}},
+  {"id":"clock-save-load-call-owner","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x0043fe2a"}},
+  {"id":"clock-save-load-call-site","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x0043fe2a"}},
+  {"id":"savegame-load-function","tool":"analyze_function","arguments":{"procedure":"0x0043fad0"}},
+  {"id":"savegame-load-callers","tool":"procedure_callers","arguments":{"procedure":"0x0043fad0"}}
+]

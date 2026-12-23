@@ -1,0 +1,70 @@
+{
+  "address": "0065c320",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065c320",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_76dba6bbb55d3b064a0690510ab01bad068b11f122425c067b3711bea27f2353",
+      "tools/rea/particle-tick-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "`0065c320` checks nonzero handle, enabled global, low word below 120 and high word equal to the slot serial (`0065c320..350`). It does **not** check active membership. With the owner already free, handle `00000003` still passes while `00000000` and `00000078` fail. Thus a prior serial-zero handle can pass after retirement, and a serial wrapping from `ffff` to zero can match before respawn. This is a controlled comparison, not evidence of ordinary game seeding or a stale handle consumed by a live caller. No PLB loading, nested effects, Godot or rendering involved.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "With only a synthetic definition supplied after setup, first `0065bd10` returns `00010000`. Re-entering setup while enabled preserves mapped data and particle pool. Four original ticks warm up, update, drain and retire. Respawn returns `00020000`; the first handle now fails `0065c320`. Thus zero is **not** the initial serial on this path. This does not establish save restoration, other callers, normal game seeding or shipped definition loading.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 83,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Retrait et réutilisation du propriétaire.** 12 scénarios `--retire` traversent les deux entrées de création et le tick `006598b0`. Après expiration des dernières particules, le propriétaire est libéré au passage admissible suivant. `0065c320` accepte encore `00000003` sur l’emplacement libre 3 de série zéro : ne pas confondre comparaison de série et appartenance à la liste active. Données synthétiques, couverture r5 inchangée.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 353,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  inactive slot passes 0065c320; active-only negative control failed. See simulation",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006598b0",
+      "00659a01"
+    ],
+    [
+      "006598b0",
+      "00659ac7"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

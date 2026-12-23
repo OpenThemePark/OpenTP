@@ -1,0 +1,121 @@
+[
+  {
+    "id": "fn-0062ca10",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0062ca10"
+    }
+  },
+  {
+    "id": "fn-00629650",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00629650"
+    }
+  },
+  {
+    "id": "fn-00419b20",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00419b20"
+    }
+  },
+  {
+    "id": "fn-005daad0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x005daad0"
+    }
+  },
+  {
+    "id": "fn-005e9320",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x005e9320"
+    }
+  },
+  {
+    "id": "fn-0062c6b0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0062c6b0"
+    }
+  },
+  {
+    "id": "fn-006256a0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006256a0"
+    }
+  },
+  {
+    "id": "fn-005d28c0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x005d28c0"
+    }
+  },
+  {
+    "id": "fn-005d2dc0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x005d2dc0"
+    }
+  },
+  {
+    "id": "fn-00629b20",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00629b20"
+    }
+  },
+  {
+    "id": "fn-0062c720",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0062c720"
+    }
+  },
+  {
+    "id": "fn-0062c610",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0062c610"
+    }
+  },
+  {
+    "id": "fn-0062c490",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0062c490"
+    }
+  },
+  {
+    "id": "fn-00609f70",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00609f70"
+    }
+  },
+  {
+    "id": "fn-005e9230",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x005e9230"
+    }
+  },
+  {
+    "id": "fn-005e31b0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x005e31b0"
+    }
+  },
+  {
+    "id": "fn-006287a0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006287a0"
+    }
+  }
+]

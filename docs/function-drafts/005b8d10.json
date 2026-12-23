@@ -1,0 +1,51 @@
+{
+  "address": "005b8d10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005b8d10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Reader functions (callers of `MapEffect_GetPtr`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 611,
+      "match": "adresse",
+      "heading": "Reader functions (callers of `MapEffect_GetPtr`)",
+      "quote": "| `FUN_005b8d10` | Security: reads short[3] (security level); misbehaviour check |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00606be0",
+      "00606cdb"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7420",
+      "005b8d8a"
+    ],
+    [
+      "0067f590",
+      "005b8d56"
+    ],
+    [
+      "0067f660",
+      "005b8d61"
+    ],
+    [
+      "0067f690",
+      "005b8d6c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

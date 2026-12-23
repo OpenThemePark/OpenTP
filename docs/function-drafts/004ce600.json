@@ -1,0 +1,132 @@
+{
+  "address": "004ce600",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004ce600",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Mesh_ConformToTerrain"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_0ae2506eae6594406327ce4011e9df81bee16a94f35739b0f9a7a2b4002cadd8",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 349,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004ce600` | `Mesh_ConformToTerrain` (collect or apply, recursive over child meshes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Mesh_ConformToTerrain",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 268,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- When the object type is prepared, `004cf450` marks the footprint boundary edges (table `00a414dc`, 40 x 40) and calls `004ce600` in collect mode. It records base vertices that lie on those edges at model height 0: grid corners for the main pass (tolerance 0.01), any point on a grid line (tolerance 0.1) for mesh records flagged `0x40`. Model flag `+0x30 & 0x100` records every corner.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 269,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- At placement, `004ce470` calls `004ce600` in apply mode: each recorded vertex gets `Y = terrain height at its XZ - object height + Y`. Meshes flagged `0x20000` are draped entirely. That flag comes from bit `0x10000` of the model's per-node table (`+0x7c`, count `+0x48`, 20 bytes per entry), translated by `00499720`.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004ce470",
+      "004ce507"
+    ],
+    [
+      "004ce470",
+      "004ce56f"
+    ],
+    [
+      "004ce600",
+      "004cf0da"
+    ],
+    [
+      "004cf450",
+      "004cf6df"
+    ],
+    [
+      "004cf450",
+      "004cf812"
+    ]
+  ],
+  "callees": [
+    [
+      "004ce600",
+      "004cf0da"
+    ],
+    [
+      "004db4f0",
+      "004ce7d2"
+    ],
+    [
+      "004db4f0",
+      "004ced55"
+    ],
+    [
+      "004db9f0",
+      "004ce6db"
+    ],
+    [
+      "004dbfc0",
+      "004ce684"
+    ],
+    [
+      "0086fab0",
+      "004ce85b"
+    ],
+    [
+      "0086fab0",
+      "004ce868"
+    ],
+    [
+      "0086fab0",
+      "004ce8e6"
+    ],
+    [
+      "0086fab0",
+      "004ce8ff"
+    ],
+    [
+      "0086fab0",
+      "004ce929"
+    ],
+    [
+      "0086fab0",
+      "004cea3f"
+    ],
+    [
+      "0086fab0",
+      "004ceaa6"
+    ],
+    [
+      "00870692",
+      "004ce838"
+    ],
+    [
+      "00870692",
+      "004ce8c0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

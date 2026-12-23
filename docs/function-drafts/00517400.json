@@ -1,0 +1,79 @@
+{
+  "address": "00517400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00517400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_SetupTooltipWidget"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 297,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00517400` | `UI_SetupTooltipWidget` (sizes/positions tooltip, resolves `!tooltip`, installs runtime callback state) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_SetupTooltipWidget",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 555,
+      "match": "adresse",
+      "heading": "`FUN_00517400` — tooltip widget setup",
+      "quote": "#### `FUN_00517400` — tooltip widget setup",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1125,
+      "match": "adresse",
+      "heading": "Concrete archetype: tooltip and popup placement",
+      "quote": "- `0x00517400` computes tooltip box dimensions/placement from screen height",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00517b30",
+      "00517b35"
+    ]
+  ],
+  "callees": [
+    [
+      "00500de0",
+      "00517405"
+    ],
+    [
+      "0084b186",
+      "00517467"
+    ],
+    [
+      "0084be91",
+      "0051744e"
+    ],
+    [
+      "0084c63f",
+      "00517493"
+    ],
+    [
+      "0084c7ee",
+      "00517472"
+    ],
+    [
+      "00851fbf",
+      "0051745b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

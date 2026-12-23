@@ -1,0 +1,107 @@
+{
+  "address": "004a63f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a63f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_aea6e271b9404ac78957085f12d274c2506c435848e0bce32e814b384e8152d9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004a5e30",
+      "004a5ea2"
+    ],
+    [
+      "004a5e30",
+      "004a612c"
+    ],
+    [
+      "004a5e30",
+      "004a6199"
+    ],
+    [
+      "004a5e30",
+      "004a6203"
+    ],
+    [
+      "005b86c0",
+      "005b86e2"
+    ],
+    [
+      "005e4790",
+      "005e47dc"
+    ],
+    [
+      "006114b0",
+      "006114e2"
+    ],
+    [
+      "006114b0",
+      "00611506"
+    ],
+    [
+      "00629b20",
+      "00629c13"
+    ],
+    [
+      "00629b20",
+      "00629c2d"
+    ],
+    [
+      "00629b20",
+      "00629c52"
+    ],
+    [
+      "00629b20",
+      "00629d90"
+    ],
+    [
+      "00629b20",
+      "00629da5"
+    ],
+    [
+      "0062c720",
+      "0062c73c"
+    ],
+    [
+      "0062c720",
+      "0062c75c"
+    ],
+    [
+      "0062d650",
+      "0062d6b8"
+    ],
+    [
+      "0062d650",
+      "0062d6ce"
+    ],
+    [
+      "00637c40",
+      "00637d9d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

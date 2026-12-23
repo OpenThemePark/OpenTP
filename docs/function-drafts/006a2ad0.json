@@ -1,0 +1,145 @@
+{
+  "address": "006a2ad0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a2ad0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Park_AutoSaveIfNew"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 723,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `006a2ad0` | `Park_AutoSaveIfNew` (create initial save if file absent) | — | confirmed |",
+      "alias": "Park_AutoSaveIfNew",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006a4ee0",
+      "006a4f7b"
+    ]
+  ],
+  "callees": [
+    [
+      "0043ee20",
+      "006a2d34"
+    ],
+    [
+      "0045bf90",
+      "006a2c34"
+    ],
+    [
+      "0045bf90",
+      "006a2d1e"
+    ],
+    [
+      "006a2e60",
+      "006a2b9d"
+    ],
+    [
+      "0074b490",
+      "006a2b82"
+    ],
+    [
+      "0074b490",
+      "006a2be6"
+    ],
+    [
+      "00774f90",
+      "006a2b27"
+    ],
+    [
+      "00774f90",
+      "006a2c93"
+    ],
+    [
+      "00777900",
+      "006a2b42"
+    ],
+    [
+      "00777900",
+      "006a2cad"
+    ],
+    [
+      "007ccdd0",
+      "006a2c1d"
+    ],
+    [
+      "007ccdd0",
+      "006a2d07"
+    ],
+    [
+      "007cce10",
+      "006a2d41"
+    ],
+    [
+      "007cce10",
+      "006a2d69"
+    ],
+    [
+      "007cdad0",
+      "006a2c62"
+    ],
+    [
+      "007cdb10",
+      "006a2bbc"
+    ],
+    [
+      "007cdb10",
+      "006a2cce"
+    ],
+    [
+      "007cdb10",
+      "006a2d4f"
+    ],
+    [
+      "007cdb10",
+      "006a2d77"
+    ],
+    [
+      "007ce610",
+      "006a2aec"
+    ],
+    [
+      "007ce670",
+      "006a2d88"
+    ],
+    [
+      "007ce6b0",
+      "006a2d5b"
+    ],
+    [
+      "007cfdf0",
+      "006a2c4f"
+    ],
+    [
+      "0086fed9",
+      "006a2b10"
+    ],
+    [
+      "0086fed9",
+      "006a2b6b"
+    ],
+    [
+      "0086fed9",
+      "006a2bcf"
+    ],
+    [
+      "0086fed9",
+      "006a2c7c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

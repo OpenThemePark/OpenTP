@@ -1,0 +1,155 @@
+{
+  "address": "0050aa30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0050aa30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_CursorUpdate"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 265,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0050aa30` | `UI_CursorUpdate` (drain keyboard/mouse events, dispatch UI, render software cursor) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_CursorUpdate",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 305,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "4.  UI_CursorUpdate (0050aa30)      — process keyboard/mouse input, fire UI events, render software cursor",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 334,
+      "match": "adresse",
+      "heading": "UI_CursorUpdate — `0x0050aa30`",
+      "quote": "### UI_CursorUpdate — `0x0050aa30`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "006a3020",
+      "006a302a"
+    ],
+    [
+      "006a3070",
+      "006a3075"
+    ],
+    [
+      "006a30c0",
+      "006a30c5"
+    ],
+    [
+      "006a3100",
+      "006a3105"
+    ],
+    [
+      "006a4fd0",
+      "006a5257"
+    ],
+    [
+      "006a4fd0",
+      "006a5774"
+    ],
+    [
+      "006a5a90",
+      "006a5c53"
+    ],
+    [
+      "006a5a90",
+      "006a5d39"
+    ]
+  ],
+  "callees": [
+    [
+      "004f4060",
+      "0050aa90"
+    ],
+    [
+      "004f5000",
+      "0050aa30"
+    ],
+    [
+      "004f7b00",
+      "0050ab6c"
+    ],
+    [
+      "00571eb0",
+      "0050aa63"
+    ],
+    [
+      "005721e0",
+      "0050aa5a"
+    ],
+    [
+      "007cb870",
+      "0050ab51"
+    ],
+    [
+      "007cb950",
+      "0050aaef"
+    ],
+    [
+      "0084ffef",
+      "0050ab3e"
+    ],
+    [
+      "008503cc",
+      "0050aa83"
+    ],
+    [
+      "00850542",
+      "0050aa6d"
+    ],
+    [
+      "0085060b",
+      "0050ab5f"
+    ],
+    [
+      "0085064b",
+      "0050aa72"
+    ],
+    [
+      "0085066c",
+      "0050aa8b"
+    ],
+    [
+      "00850d5c",
+      "0050aaa9"
+    ],
+    [
+      "00853da2",
+      "0050aa35"
+    ],
+    [
+      "0085c5c6",
+      "0050aa40"
+    ],
+    [
+      "0085c5c6",
+      "0050aa50"
+    ],
+    [
+      "0086fa6d",
+      "0050aae7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

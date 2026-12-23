@@ -1,0 +1,49 @@
+{
+  "address": "006b5bc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5bc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Remove"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Implemented operations",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 31,
+      "match": "adresse",
+      "heading": "Implemented operations",
+      "quote": "| `006b5bc0` | `Remove` | First **positive cursor**, without a slot-state filter. Detaches, moves cursor toward zero, decrements aggregate, returns last payload. |",
+      "alias": "Remove",
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    }
+  ],
+  "callers": [
+    [
+      "006b5ff0",
+      "006b622d"
+    ],
+    [
+      "006b5ff0",
+      "006b623a"
+    ]
+  ],
+  "callees": [
+    [
+      "0049a3d0",
+      "006b5c49"
+    ],
+    [
+      "0049a820",
+      "006b5c64"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

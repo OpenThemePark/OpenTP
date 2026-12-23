@@ -4,7 +4,7 @@ summary: Overview of the primary implementation path built on Godot 4 and C# at 
 kind: project
 status: active
 audience: both
-last_verified: 2026-04-14
+last_verified: 2026-12-23
 source_paths:
   - OpenTP.csproj
   - scripts/App
@@ -83,6 +83,113 @@ Call via `Callable.From(Sync).CallDeferred()` in `_Ready()`. Godot does not prop
 | 5 | `down` | `d` | toggled down |
 
 The game's fixed UI camera shows only the state currently in frame. The runtime loader bakes all 6 into one combined `MeshInstance3D` with 6 surfaces. Use `LevelLoader.BuildUiButtonPreviewNode(stem)` to show only the normal state (surface named `b_{stem}`). Do not use `BuildUiMd2PreviewNode` for `b_` buttons.
+
+## Surface materials and placed objects
+
+- `SurfaceMaterials` creates every model, floor and path material. Change a surface's texture with `SurfaceMaterials.SetTexture` so the shader follows the alpha class ([Renderer Transparency](../decompile/subsystem-renderer.md)).
+- A placed object's script binds only to the clips of the placed instance, not to the template built on first use ([Animation System](../concepts/animation-system.md)).
+- A command-line run loads the last built assembly: run `dotnet build OpenTP.csproj` first.
+- An exported value saved as `null` in `scenes/main.tscn` becomes zero and can disable camera input.
+
+## Texture packs
+
+Every directory under `<data>/mods/` overlays the game data. Two replacements work:
+
+- By path: use the same virtual path and stem with a `.webp` or `.png` extension to replace one copy. For example, `levels/water/rides/snowtrac.wad/stexture/icewall1.webp` overrides that picture.
+- By content: `mods/<pack>/textures/**/<name>_<hash>.webp` or the equivalent `.png` replaces the picture wherever it is used, including the `stexture`, `sgtextur` and `spathtex` copies. `<hash>` comes from the original's size and pixels (`TexturePack.Key`).
+
+Within a pack, WebP takes priority over PNG for the same key. Keep original names and hashes when converting. Use lossless WebP with exact transparent RGB values (`cwebp -lossless -exact`) to preserve all channels. The exported reference images remain PNG.
+
+`tools/export_texture_pack.gd -- [pack]` writes every original picture under its pack name to `extracted/texture-pack-originals/`, with `index.html` to search by name, park or object. Given a pack name, it also moves that pack's by-path WebP and PNG files into `textures/` and keeps the old files in `_old/`.
+
+## Park scape
+
+Loading a park plays its terrain idle clips and spawns [scape.omp](../formats/scape-ambient.md): river, waterfall and sea sounds and the waterfall splashes. `tools/test_scape.gd -- <park>` checks that clips run, every sound with a sample starts and every particle emitter draws.
+
+## Object voices
+
+`ParkSoundEmitter` follows its object root. Some park features bake their placement into the MD2 vertices and keep the root at the origin (Science `install1`, `instal2`, `water`): on its first cue the emitter then moves to the centre of the object's meshes and widens its range by their half diagonal. Until native anchors are identified this is an approximation.
+
+## Frame budget
+
+The target is 60 frames per second. `tools/test_fps.gd -- <park|intro> <seconds>` prints the frame rate and every frame over 50 ms; `tools/test_catalog_preview.gd -- <park>` selects entries in the build menu and reports the longest frame. Both need rendering: run them on a virtual display (`gamescope --backend headless ... -- godot --display-driver x11 ...`), and `godot --headless` costs are not representative.
+
+- Animated meshes (`LevelLoader.MeshUpload.cs`): a pose rewrites only the surfaces that moved, in place. The mesh is rebuilt when its triangles change or the pose leaves its built bounds. The headless renderer drops region updates, so headless runs always rebuild.
+- Build menu preview: WAD reads stay on the main thread, textures and MD2 parsing run on workers, meshes spawn a few per frame (`PrepareCatalogPreviewAsync`); the preview stays black meanwhile. Cloning the finished template and reading back a new sign can still take 30-80 ms on the heaviest rides.
+- Signs (`SignTextRenderer`): the longest side is capped at 2048 pixels, finishing runs on a worker and the result is shared by every instance with the same content.
+- Music: the next track is converted by `ffmpeg` on a worker, in a per-process temporary directory.
+
+## Park sky
+
+`Rendering/ParkSky.cs` feeds `shaders/sky.gdshader` with the level's `sky/` pictures:
+`sky_rgb.tga` (dome seen from below), `sky_cyl.tga` (band on the horizon, fading upward
+through its alpha) and `sky.tga` (clouds, density in alpha). The way they are layered,
+the cloud drift, the dimming at night and in storms are OpenTPI choices; the native park
+sky draw has not been decompiled.
+
+Moons and planets follow `SkyObjects[n]` in the level's `Standard.sam`: `X Y Z` position,
+`Size`, `FrontFlag` (1 over the clouds, 0 behind them) and `Filename`. Reading `Y` as up,
+`Z` reversed in Godot and half of `Size` as the width at that distance is an interpretation;
+the native draw is not decompiled. Water's moon has no alpha: its black surround is cut out
+from the edges, and clouds are thinned over a moon behind them so that it shows.
+
+## First person view and free camera
+
+- The camcorder walks the real geometry: on entry `CamcorderCamera` bakes every visible
+  mesh into one static body on its own physics layer, and horizontal rays at knee and
+  chest height stop and slide the walker. Ground, floors and water are walked over.
+  A click on an attraction starts on the nearest free tile.
+- Walls, lakes and rivers stop the walker (`LevelLoader.Walk.cs`): base.map `0x01`
+  (walls, and the water park's river), `0x10` (lake) and the shipped `0x03` cells
+  (science and jungle's rivers). An opened bridge obstacle is crossed on the `,` cells
+  of its `Obstacle.AfterShape`.
+- Escape leaves the camcorder without opening the pause menu.
+- Leaving the camcorder or the free camera (C) returns to the selection tool.
+- `tools/test_camcorder.gd` checks walls, the bridge (closed, then opened), Escape and the
+  tool reset.
+
+## Title screen
+
+`scenes/main.tscn` starts on the level `menu` (`Runtime/Menu/MainMenu.cs`). It is
+OpenTPI's own screen, not a port of a native menu. It loads the lobby islands and
+draws them through one `SubViewport` per tile; the main 3D view is off meanwhile.
+
+- Campaign: Theme Park World (the [lobby](../decompile/lobby-rendering.md)) or
+  Theme Park Inc (choice of science, water, arabian). Neither saves progress yet.
+- Free play: any of the seven parks, no keys.
+- Multiplayer: disabled. Its tile shows the online lobby's globe
+  (`lobby.wad/globe/globe.MD2`, without the plane and pins), turning slowly.
+- Round buttons top right: Mods, Settings, Quit, and Back on sub pages.
+
+The pause menu and the lobby's back button return to it. `tools/launch_park.gd`
+(`--level <park|lobby|menu>`) still skips it. `tools/test_menu.gd` covers it.
+
+## Options
+
+`Runtime/UI/OptionsMenuDialog.cs` is shared by the title screen and the pause menu.
+Its rows edit a draft applied by Apply; a new display mode, monitor or window size
+reverts after 15 s unless kept. Values live in `user://opentp_options.cfg`
+(`App/GameOptions.cs`).
+
+Graphics: windowed, borderless or exclusive fullscreen; monitor; window size (16:9
+only, windowed only: Godot does not change the monitor's video mode); VSync; frame
+cap and readout; 3D render scale (50-200 %) with bilinear, FSR 1 or FSR 2.2; MSAA;
+FXAA or SMAA; texture filtering (pixels, bilinear, anisotropic 2-16x). Filtering
+rewrites the sampler hint of the surface shaders (`SurfaceMaterials.SetSampling`).
+An older file's `fullscreen` and `vsync` are still read; `quality_percent`, which
+never had an effect, is dropped.
+
+## Mods
+
+Each folder of `mods/` may carry a `mod.json`, all fields optional:
+
+```json
+{ "name": "...", "description": "...", "version": "1.0", "icon": "icon.png" }
+```
+
+The icon defaults to the folder's `icon.png`, else a question mark is drawn. The
+Mods page switches folders on or off from the next start. There is no online
+workshop.
 
 ## Current State
 

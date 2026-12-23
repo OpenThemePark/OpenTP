@@ -1,0 +1,104 @@
+{
+  "address": "007d8df0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007d8df0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "ParkTurn → GameTime calendar",
+  "evidence": {
+    "saved": [
+      "ev_102f40ff0fd1be5e887570bed92e6c221eb19e041a4c9561d574656f9c4a99f4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "ParkTurn → GameTime calendar",
+      "quote": "64-bit helpers, passes the delta through `FUN_007d8df0` for the funny-time origin,",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "  through 007d8df0, stopping on entry to 007d91e0 or actual alternate return.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "005c36d0",
+      "005c3b9c"
+    ],
+    [
+      "005c55a0",
+      "005c5634"
+    ],
+    [
+      "005c5680",
+      "005c57a2"
+    ],
+    [
+      "005c5860",
+      "005c58fb"
+    ],
+    [
+      "005c8140",
+      "005c82a1"
+    ],
+    [
+      "005c84c0",
+      "005c85f1"
+    ],
+    [
+      "005c84c0",
+      "005c86d5"
+    ],
+    [
+      "006083d0",
+      "00608433"
+    ],
+    [
+      "006083d0",
+      "0060861f"
+    ],
+    [
+      "00608860",
+      "006088ac"
+    ],
+    [
+      "00608860",
+      "00608921"
+    ],
+    [
+      "006089c0",
+      "00608a0c"
+    ],
+    [
+      "00608bb0",
+      "00608bfc"
+    ],
+    [
+      "00608c70",
+      "00608cbc"
+    ],
+    [
+      "00608dc0",
+      "00608e0c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

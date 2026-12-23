@@ -1,0 +1,75 @@
+{
+  "address": "004da8f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004da8f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Native evidence for interpretation",
+  "evidence": {
+    "saved": [
+      "ev_2d82b54a2da0e942238e20e6e28a2ffa0b51424312dbad89e4229645a958103c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 68,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "- Original `004da8f0..004da967` mixes X/Z as `X'=X*cos+Z*sin`,",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "0046fd30",
+      "0046fd8b"
+    ],
+    [
+      "0047ffb0",
+      "004800ee"
+    ],
+    [
+      "0049a8c0",
+      "0049a99e"
+    ],
+    [
+      "0049a8c0",
+      "0049aabd"
+    ],
+    [
+      "004aaae0",
+      "004aab8f"
+    ],
+    [
+      "004c9ed0",
+      "004ca062"
+    ],
+    [
+      "004dab70",
+      "004dac6c"
+    ],
+    [
+      "004dad50",
+      "004dadb6"
+    ],
+    [
+      "004db260",
+      "004db32c"
+    ],
+    [
+      "004db380",
+      "004db3cb"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

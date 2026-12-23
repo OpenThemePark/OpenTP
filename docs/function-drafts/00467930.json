@@ -1,0 +1,441 @@
+{
+  "address": "00467930",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00467930",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_Update"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 7,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_7ceef0825697250713ae348d0eee3b61c38acc7e06b9351852a4821b2549f6e8",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 333,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00467930` | `Camera_Update` (camera input + movement, 4 arrow keys, yaw, bounds, ATM/coaster-editor modes) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Camera_Update",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 13,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "3. **Input + free movement** — `Camera_Update` (`0x00467930`) handles arrow keys, yaw, bounds.",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 313,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "12. Camera_Update (00467930)        — camera input + movement + bounds check",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1402,
+      "match": "adresse",
+      "heading": "Camera_Update — `0x00467930`",
+      "quote": "### Camera_Update — `0x00467930`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 462,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "through `0040943a → 00467930` to `0040a358 → 005d7b60`. The state-2 helper",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 415,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "This path is conditional, not a claim that the predicate executes on every Person tick. `FUN_00615a80` consumes `FUN_0060b460`'s result: only a zero result reaches `FUN_0064fa30`; nonzero there requests state 3, otherwise it requests state 4. Original `E8 rel32` bytes now verify all 83 call sites to thunk `0040a358`, across eight parents: `00467930` (4), `005e0940` (1), `0063c630` (20), `0063f5d0` (16), `0063fb80` (2), `0063fe80` (5), `00640320` (31), and `00640cc0` (4). The wrapper frontier is also byte-checked: seven wrapper-entry `E9 rel32` jumps and 25 incoming transfers (24 CALLs, one JMP), with retained `procedure_references` and xref sets matching. A `GameLoop_Update` call site at `006a5313` reaches wrapper `0040943a → 00467930`, whose direct calls reach `0040a358 → 005d7b60`. The updated read-only acceptance is preserved at `scratch/simulation-spine-neighbor-callpath-acceptance-20261214.json`. This verifies a conditional static path, not execution of the routines or Godot behavior.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 369,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Milestone simulation-spine — chaîne Person→voisinage fermée statiquement (2026-12-14, REA + octets PE).** `FUN_00615a80` (état 2) appelle `0060b460` via `0040989a → 0060b440 → 004069f6`; la branche rejoint ensuite `0063dd20` via `00402eaa → 0063eef0 → 00401e1f`. À `0063de9b`, `0063dd20` appelle indirectement `[009d524c]`, dont la valeur file-backed `00405efc` atteint `0063f5d0`; `0063f5d0` atteint `005d7b60` par `0040a358`. Le résultat EAX de `0063f5d0` est testé à `0063dea4` : zéro pose le bit 0 du DWORD brut `receiver+0xb0`; non-zéro copie deux valeurs vers `receiver+0x08/+0x0c`. Ces effets sont byte-vérifiés sans nommer les champs. L’acceptance statique sur le `Game.exe` épinglé vérifie les **83 CALL E8 rel32** vers `0040a358` répartis sur huit fonctions, plus sept veneers-wrapper `E9` et 25 transferts entrants (24 CALL, 1 JMP). L’appel à `006a5313` relie `GameLoop_Update` à `0040943a → 00467930 → 0040a358 → 005d7b60`; route conditionnelle statique, pas trace d’exécution. Le dossier complet de `0063c630` est maintenant conservé; sa route sœur passe par le pointeur `0093eb2c` installé par `0063abe0`, mais l’identité et le propriétaire de la table, ainsi que son chemin runtime, restent non établis. Le stub statique à `0063abb0..0063abc5` charge `ECX=0x00aa0b98`, appelle `00401ab4 → 0063abe0`, puis `0086fa6d` après empilement de `0063ac30`; `0063abe0` écrit `0093eb2c` à `[EDX]`. Le site `0063abb5` n’appartient à aucune fonction Ghidra; le caller du stub, l’identité/lifetime de l’objet et l’invocation runtime de la table restent inconnus. La correction REA `00402a90 → 0063c630` est un `E9` (JMP), pas CALL. Les propriétaires/runtime de `DAT_00aa0f44/48`, le sens gameplay du booléen `005d7b60`, et les effets complets des callbacks restent inconnus. Rapport statique : `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-callsite-acceptance-20261214.json`; bundles REA décrits dans `docs/decompile/subsystem-simulation.md`. **Aucun port Person n’est raccordé à Godot; aucune acceptance runtime/gameplay n’a été exécutée.** Progress map REA, séparée du progrès gameplay : ledger cumulatif 1 332/16 049 = 8,299583 % (65 snapshots); dernier scan full-Evidence 1 023/16 049 = 6,374229 % au `2026-12-14T17:25:02+01:00`. Les lots A–M sont présents; M ajoute 60 nouveaux dossiers connectés et rafraîchit sept anciennes entrées du ledger. C, E, F, G, H, I, J, K, L et M en ont rafraîchi 60 au total. La réconciliation reste ouverte : 309 entrées du ledger manquent; aucun scan-only ne subsiste. J–L ont récupéré cinq des six adresses antérieurement manquantes; `006e0490` reste absent. Le scan de 16:11 comptait 1 027 dossiers, soit quatre de plus que le scan actuel; son adresse-set n’a pas été conservé. Un ancien snapshot de task list donnait 992/958, 45 ledger-only et 11 scan-only; timestamp et adresses ne sont pas disponibles, donc pas de réconciliation par adresse. La revalidation actuelle est 1 332/1 023, 309 ledger-only et aucun scan-only. L’archive pré-G de 710 dossiers et les lots G/H/I/J/K/L/M (plans, manifestes, Evidence copiés à l’identique) sont conservés sous `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` et les dossiers correspondants batch-G à batch-M. Le ledger cumulatif dépasse le seuil 8 % de 1 284, mais la base du scan frais reste à 261 dossiers de ce seuil. Ce sont des comptes d’inventaire, pas du progrès gameplay ni une couverture complète du binaire.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Static Person→neighbor call-chain milestone (2026-12-14):** The state-2 helper `00615a80` is now traced through `0060b460`, `0063dd20`'s file-backed indirect function-pointer call, `0063f5d0`, and the `005d7b60` neighbor gate. Original-byte acceptance now verifies all 83 `E8 rel32` calls to `0040a358` across eight callers, seven wrapper-entry `E9` jumps, and 25 incoming wrapper transfers. Site `006a5313` connects `GameLoop_Update` through `0040943a → 00467930 → 0040a358 → 005d7b60`. The `0063c630`/`0063f5d0` pair accounts for 36 calls within the total. Crucially, `0063dd20` consumes `0063f5d0`'s EAX: zero sets bit 0 of its raw receiver DWORD `+0xb0`; nonzero copies two computed values to receiver `+0x08/+0x0c`. The effects are byte-verified, but those field meanings are unknown. A separate table-like sibling route to `0063c630` is tied to pointer `0093eb2c`, which `0063abe0` installs. Original bytes at `0063abb0..0063abc5` show an initialization stub setting `ECX=0x00aa0b98`, calling `00401ab4→0063abe0`, then pushing `0x0063ac30` and calling `0x0086fa6d`; `0063abe0` writes `0x0093eb2c` to `[EDX]`. Callsite `0063abb5` has no containing Ghidra function, so the stub's caller, object identity/lifetime, and runtime dispatch remain unknown. Ghidra's call classification at `00402a90` was corrected against the original `E9` JMP bytes. This is a static code path, not an execution trace or Godot feature. The result of `005d7b60`, `DAT_00aa0f44`/`DAT_00aa0f48` ownership and runtime values, callback effects, and object-table invocation remain unresolved. Progress map, viewed separately from gameplay progress: canonical cumulative ledger 1,332/16,049 = 8.299583% (65 snapshots); latest full-Evidence scan 1,023/16,049 = 6.374229% at 2026-12-14T17:25:02+01:00. Batches A–M are present; batch M added 60 new directly connected dossiers and refreshed seven historical entries. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical entries total. Reconciliation remains open: 309 ledger entries are absent, zero scan-only. Batches J–L recovered five of six previously missing addresses; `006e0490` remains absent. The 16:11 scan had 1,027 dossiers, four more than the current scan; its address set was not persisted. A stale task-list snapshot reported 992/958 with 45 ledger-only and 11 scan-only, but its timestamp/address sets are unavailable; current revalidation is 1,332/1,023 with 309 ledger-only and zero scan-only. The pre-G 710-dossier archive and byte-identical batch-G/H/I/J/K/L/M plan/manifest/Evidence are preserved under `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` and the corresponding batch-G through batch-M archive folders. The cumulative ledger exceeds the 8% threshold of 1,284, but the conservative fresh-scan baseline remains 261 dossiers short. These are inventory counts, not gameplay progress or whole-binary coverage. See `docs/decompile/subsystem-simulation.md`, `docs/decompile/subsystem-peep.md`, and `docs/projects/roadmap-live-gameplay.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004890b0",
+      "0048939c"
+    ],
+    [
+      "006a4fd0",
+      "006a5313"
+    ],
+    [
+      "007982d0",
+      "0079830a"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b780",
+      "00467987"
+    ],
+    [
+      "00430a20",
+      "00467ac3"
+    ],
+    [
+      "00430a20",
+      "00467ad5"
+    ],
+    [
+      "00430a20",
+      "00467af3"
+    ],
+    [
+      "00430a20",
+      "00467b05"
+    ],
+    [
+      "00430a20",
+      "00467b22"
+    ],
+    [
+      "00430a20",
+      "00467b34"
+    ],
+    [
+      "00430a20",
+      "00467b52"
+    ],
+    [
+      "00430a20",
+      "00467b64"
+    ],
+    [
+      "00430a20",
+      "00467e35"
+    ],
+    [
+      "00430a20",
+      "00467e47"
+    ],
+    [
+      "00430a20",
+      "00467e59"
+    ],
+    [
+      "00430a20",
+      "00467e6b"
+    ],
+    [
+      "00430a20",
+      "00468335"
+    ],
+    [
+      "00430a20",
+      "0046834f"
+    ],
+    [
+      "00430a20",
+      "00468369"
+    ],
+    [
+      "00430a20",
+      "00468383"
+    ],
+    [
+      "004313d0",
+      "00469000"
+    ],
+    [
+      "0043c700",
+      "00468fe3"
+    ],
+    [
+      "004665b0",
+      "00468fc2"
+    ],
+    [
+      "00467840",
+      "00469665"
+    ],
+    [
+      "00469ee0",
+      "00468fb3"
+    ],
+    [
+      "00469f30",
+      "00468c49"
+    ],
+    [
+      "00469f30",
+      "00468d68"
+    ],
+    [
+      "00469f30",
+      "00468db9"
+    ],
+    [
+      "00469f30",
+      "00468dec"
+    ],
+    [
+      "00469f30",
+      "00468e5a"
+    ],
+    [
+      "00469f30",
+      "00468ebd"
+    ],
+    [
+      "00469f30",
+      "00468f79"
+    ],
+    [
+      "004a8120",
+      "0046919e"
+    ],
+    [
+      "004a8120",
+      "0046924f"
+    ],
+    [
+      "004da200",
+      "00469568"
+    ],
+    [
+      "004dab70",
+      "004695ae"
+    ],
+    [
+      "004dad50",
+      "0046960a"
+    ],
+    [
+      "004db380",
+      "004695dc"
+    ],
+    [
+      "004db380",
+      "004695f9"
+    ],
+    [
+      "004db9f0",
+      "00469700"
+    ],
+    [
+      "004dbfc0",
+      "004695c0"
+    ],
+    [
+      "00500a40",
+      "00467cee"
+    ],
+    [
+      "00500a40",
+      "004683cd"
+    ],
+    [
+      "00500a40",
+      "00468406"
+    ],
+    [
+      "00500a40",
+      "0046845c"
+    ],
+    [
+      "00509c20",
+      "004680f3"
+    ],
+    [
+      "00509c20",
+      "004681eb"
+    ],
+    [
+      "005d7b60",
+      "00468a9e"
+    ],
+    [
+      "005d7b60",
+      "00468aaf"
+    ],
+    [
+      "005d7b60",
+      "00468cbd"
+    ],
+    [
+      "005d7b60",
+      "00468cce"
+    ],
+    [
+      "005e5b20",
+      "00468fee"
+    ],
+    [
+      "0064ea00",
+      "0046901d"
+    ],
+    [
+      "006a1c70",
+      "00467d3a"
+    ],
+    [
+      "006a5ef0",
+      "00467eca"
+    ],
+    [
+      "006e0490",
+      "0046967c"
+    ],
+    [
+      "006e0490",
+      "004696ec"
+    ],
+    [
+      "00718820",
+      "00469024"
+    ],
+    [
+      "0071a930",
+      "00469011"
+    ],
+    [
+      "0084b60c",
+      "00467d75"
+    ],
+    [
+      "0084b8e6",
+      "00467d6e"
+    ],
+    [
+      "008508e3",
+      "004680f8"
+    ],
+    [
+      "00850901",
+      "00468112"
+    ],
+    [
+      "0085091f",
+      "0046812f"
+    ],
+    [
+      "00850c58",
+      "00467d84"
+    ],
+    [
+      "00850e60",
+      "00467d4e"
+    ],
+    [
+      "00850ef0",
+      "00467dc2"
+    ],
+    [
+      "00850fe3",
+      "00467da4"
+    ],
+    [
+      "0086fa6d",
+      "00467ed4"
+    ],
+    [
+      "0086fab0",
+      "0046811d"
+    ],
+    [
+      "0086fab0",
+      "00468129"
+    ],
+    [
+      "0086fab0",
+      "004688c0"
+    ],
+    [
+      "0086fab0",
+      "004688db"
+    ],
+    [
+      "0086fab0",
+      "00468b56"
+    ],
+    [
+      "0086fab0",
+      "00468baa"
+    ],
+    [
+      "0086fab0",
+      "00468be5"
+    ],
+    [
+      "0086fab0",
+      "00468f8d"
+    ],
+    [
+      "0086fab0",
+      "00468fa0"
+    ],
+    [
+      "0087066a",
+      "004679b2"
+    ],
+    [
+      "0087066a",
+      "0046968f"
+    ],
+    [
+      "0087066a",
+      "004696a6"
+    ],
+    [
+      "00870692",
+      "00468942"
+    ],
+    [
+      "00870692",
+      "00468964"
+    ],
+    [
+      "00870692",
+      "004689c2"
+    ],
+    [
+      "00870692",
+      "004689e4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,41 @@
+{
+  "address": "0071c340",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0071c340",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AdvisorScoring_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 742,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `0071c340` | `AdvisorScoring_LoadSave` | `CSDA` (=ADSC) | confirmed |",
+      "alias": "AdvisorScoring_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "00441954"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "0071c351"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

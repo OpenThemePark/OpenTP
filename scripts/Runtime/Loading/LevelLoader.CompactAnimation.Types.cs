@@ -12,6 +12,7 @@ public partial class LevelLoader
 		public required int[] Indices { get; init; }
 		public required Vector3[] BaseNormals { get; init; }
 		public required ShaderMaterial Material { get; init; }
+		public bool UpdateNormals { get; set; }
 	}
 
 	private readonly record struct CompactVertexBinding(
@@ -21,12 +22,18 @@ public partial class LevelLoader
 		System.Numerics.Vector3 LocalPosition,
 		System.Numerics.Matrix4x4 TransformMatrix );
 
+	private sealed record TextureSequence( int Surface, ImageTexture?[] Frames );
+	private sealed record TextureBinding( OpenTP.ModelFile.CompactTextureTrack Track, TextureSequence Sequence );
+
 	private sealed class SpawnedModelInfo
 	{
+		public Dictionary<int, TextureSequence> Textures { get; } = new();
 		public required MeshInstance3D Instance { get; init; }
 		public required ArrayMesh Mesh { get; init; }
 		public required SurfaceAnimationBuffer[] Surfaces { get; init; }
+		public required IReadOnlyList<OpenTP.ModelFile.HierarchyNodeInfo> Hierarchy { get; init; }
 		public required CompactVertexBinding[] SequentialBindings { get; init; }
+		public Dictionary<int, (OpenTP.ModelFile.PathSpline Route, System.Numerics.Matrix4x4 Frame)> HelperRoutes { get; init; } = new();
 		public required OpenTP.ModelFile.Mesh[] SourceMeshes { get; init; }
 		public required string[] SourceMeshNames { get; init; }
 		public required System.Numerics.Matrix4x4[] LocalMeshTransforms { get; init; }
@@ -56,6 +63,19 @@ public partial class LevelLoader
 
 	private sealed class CompactTerrainAnimationState
 	{
+		public RseParticles? RseEffects { get; set; }
+		/// <summary>Clips on other animation channels that share this mesh.</summary>
+		public List<CompactTerrainAnimationState>? Channels { get; set; }
+		public int[] UnkeyedMeshes { get; init; } = System.Array.Empty<int>();
+		public Dictionary<int, System.Numerics.Vector3>? InheritedPositions { get; set; }
+		public CompactCameraPath? CameraPath { get; set; }
+		public CompactDeformations? Deformations { get; init; }
+		public bool TextureOnly { get; init; }
+		public required TextureBinding[] Textures { get; init; }
+		public AdvisorPose? Advisor { get; init; }
+		public required CompactTranslations Translations { get; init; }
+		public (int Mesh, OpenTP.ModelFile.CompactVisibilityTrack Track)[] VisibilityTracks { get; init; } = System.Array.Empty<(int, OpenTP.ModelFile.CompactVisibilityTrack)>();
+		public (int Mesh, OpenTP.ModelFile.CompactPathTrack Track)[] RouteTracks { get; init; } = System.Array.Empty<(int, OpenTP.ModelFile.CompactPathTrack)>();
 		public required string AnimationFileName { get; init; }
 		public required MeshInstance3D Instance { get; init; }
 		public required ArrayMesh Mesh { get; init; }
@@ -118,6 +138,8 @@ public partial class LevelLoader
 	private readonly List<CompactTerrainAnimationState> _compactTerrainAnimations = new();
 	private readonly List<UnknownConstructAnimationState> _unknownConstructAnimations = new();
 	private readonly List<SpawnedModelInfo> _terrainModels = new();
+	// Only the park ground itself. _terrainModels also holds hoardings, gates, obstacles and features.
+	private readonly HashSet<MeshInstance3D> _groundInstances = new();
 	private readonly Dictionary<Vector2I, float> _terrainBrightnessByMapCoord = new();
 	private readonly HashSet<Vector2I> _parkLockManagedBrightnessTiles = new();
 	private float _terrainGlobalBrightnessFactor = 1.0f;
@@ -126,7 +148,7 @@ public partial class LevelLoader
 		string fileName,
 		OpenTP.ModelFile.CompactTransformPlaybackData playback,
 		int meshCount,
-		int[] meshParentIndices )
+		int[] meshParentIndices, IReadOnlyList<OpenTP.ModelFile.HierarchyNodeInfo> hierarchy )
 	{
 		var validTracks = new List<OpenTP.ModelFile.CompactTransformTrack>( playback.Tracks.Length );
 		int droppedTracks = 0;
@@ -134,7 +156,9 @@ public partial class LevelLoader
 
 		foreach ( var track in playback.Tracks )
 		{
-			int meshIndex = ResolveTransformTrackTargetMeshIndex( track, meshCount, meshParentIndices );
+			int node = track.SourceTargetMeshIndex & 0xffff;
+			// A known invisible helper must never rotate a mesh at the track ordinal.
+			int meshIndex = node < hierarchy.Count ? hierarchy[node].VisibleMeshIndex : ResolveTransformTrackTargetMeshIndex( track, meshCount, meshParentIndices );
 			if ( meshIndex < 0 || meshIndex >= meshCount )
 			{
 				droppedTracks++;
@@ -170,15 +194,9 @@ public partial class LevelLoader
 		int meshCount,
 		int[] meshParentIndices )
 	{
-		int fallbackMeshIndex = track.FallbackTargetMeshIndex;
-		if ( fallbackMeshIndex >= 0 && fallbackMeshIndex < meshCount )
-			return fallbackMeshIndex;
-
-		// Some companions only expose a sequential track id; keep using that when the raw
-		// header target is packed/out-of-range (for example multi-part bridge obstacles).
-		if ( track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount )
-			return track.TargetMeshIndex;
-
-		return -1;
+		return OpenTP.CompactTransformTargetResolver.ResolveBaseMeshIndex(
+			track.TargetMeshIndex,
+			track.FallbackTargetMeshIndex,
+			meshCount );
 	}
 }

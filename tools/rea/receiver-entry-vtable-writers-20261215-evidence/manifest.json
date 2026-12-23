@@ -1,0 +1,69 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "entry-lookup",
+      "tool": "analyze_function",
+      "evidence_id": "ev_4668b64f69390c953f058f4fa28104c9c24e67f9d935396b38a91872e5012bfc",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lookup.json"
+    },
+    {
+      "step": "lookup-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_12de8e4d57e817cfd132b162dc04e20593e19272d1403f16734971884910c21f",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/lookup-callers.json"
+    },
+    {
+      "step": "validator-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_f400ac82c36afbda70819f82e45e19a6167cbd2774a5e49ad2699cdeb366fe57",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/validator-callers.json"
+    },
+    {
+      "step": "container-ctor",
+      "tool": "analyze_function",
+      "evidence_id": "ev_581b5d2f6bede5d19e4345952cdeee256bcdfc3be70fc14b1f8c06d445828960",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/container-ctor.json"
+    },
+    {
+      "step": "ctor-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_1c407ffd1432f62d3adf710efb69a9499116f42010d63efa757ed553086b5566",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/ctor-callers.json"
+    },
+    {
+      "step": "related-ctor",
+      "tool": "analyze_function",
+      "evidence_id": "ev_57f89935d5e79a1ddb714749d14d65dd2577347a23430ea0c7494dd2b00f4cc1",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/related-ctor.json"
+    },
+    {
+      "step": "related-ctor-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_bc013643c243dcf7e3636f9e0ed2fed46ccfcf41ef8a0d10e175be63e8744f42",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/related-ctor-callers.json"
+    },
+    {
+      "step": "lookup-writers",
+      "tool": "procedure_references",
+      "evidence_id": "ev_32a6b73dc735133731b5ba12bd09170024abbe8d38f684b9cc64ba241d94eabe",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/lookup-writers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/evidence.json",
+      "bytes": 193618,
+      "records": 11,
+      "unknowns": 0
+    }
+  }
+}

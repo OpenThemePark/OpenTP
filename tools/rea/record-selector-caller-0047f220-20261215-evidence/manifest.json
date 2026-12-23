@@ -1,0 +1,39 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "caller-function",
+      "tool": "analyze_function",
+      "evidence_id": "ev_095344c45d50ac402fca19e8b00c3a6802ed77d4ebef466b7275ef41d446ba32",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-caller-0047f220-20261215-evidence/caller-function.json"
+    },
+    {
+      "step": "caller-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_e8378ee4b6cebec30ca062b49bbe4a698648497941286ea53bf670317016a2b8",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-caller-0047f220-20261215-evidence/caller-callers.json"
+    },
+    {
+      "step": "caller-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_aadf4b1bccab1bc565cf4c3e82956d14a0de32d806f1516fe6e0e01f1d421d8d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-caller-0047f220-20261215-evidence/caller-callees.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-caller-0047f220-20261215-evidence/evidence.json",
+      "bytes": 1683180,
+      "records": 3,
+      "unknowns": 0
+    }
+  }
+}

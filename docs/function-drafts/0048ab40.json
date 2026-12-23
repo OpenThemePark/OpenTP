@@ -1,0 +1,234 @@
+{
+  "address": "0048ab40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048ab40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_SetMode"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_e92b359a9f1f48ec510d42515bc15176361815b071d4a671a54808c01d05a9d8",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 327,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0048ab40` | `Camera_SetMode` (top-level mode setter: bitmask → mode word + SetConstrainMode) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_SetMode",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "State transitions",
+      "quote": "           → calls Camera_SetMode (0x0048ab40) with bitmask",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 486,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048ab40` | `Camera_SetMode` | confirmed | Top-level mode setter; maps bitmask → mode word + calls SetConstrainMode |",
+      "alias": "Camera_SetMode",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 427,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch D follows the direct callee frontier of batch-A/B/C dossiers, again resolving wrappers through the pinned `thunk_target` chain. It analyzes 26 new inventory-eligible non-thunk addresses: `0041d120`, `0041d1b0`, `00486aa0`, `0048af40`, `0041cd50`, `00472230`, `00473b90`, `00473bc0`, `004748c0`, `00480cb0`, `00486720`, `004877f0`, `00487830`, `00487880`, `00489940`, `0048afb0`, `0048aff0`, `0048d2f0`, `004cdfa0`, `004ce0b0`, `004e46a0`, `0052fd60`, `005d8260`, `005e0a50`, `0063e3a0`, and `0068e8d0`. Four candidates were independently referenced by two selected parents: `0041d120` (`00485d00`, `00486280`), `0041d1b0` (`00486060`, `00486480`), `00486aa0` (`00486970`, `00486bb0`), and `0048af40` (`0048ab40`, `0048b520`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 52 Evidence records, 26 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching Ghidra project fingerprint, eligible non-thunk entrypoints, and presence of all 26 dossiers in the current scan. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00486f30",
+      "004870e0"
+    ],
+    [
+      "00487270",
+      "004875d7"
+    ],
+    [
+      "00487270",
+      "0048760c"
+    ],
+    [
+      "00489e60",
+      "0048a049"
+    ],
+    [
+      "0048a790",
+      "0048a8ec"
+    ],
+    [
+      "0048a790",
+      "0048aa06"
+    ],
+    [
+      "0048b330",
+      "0048b353"
+    ],
+    [
+      "0048b330",
+      "0048b3a5"
+    ],
+    [
+      "0048b330",
+      "0048b3c1"
+    ],
+    [
+      "0048b330",
+      "0048b3cf"
+    ],
+    [
+      "0048c910",
+      "0048cad6"
+    ]
+  ],
+  "callees": [
+    [
+      "0041cd50",
+      "0048abd2"
+    ],
+    [
+      "0041cd50",
+      "0048ac56"
+    ],
+    [
+      "0041cd50",
+      "0048ad80"
+    ],
+    [
+      "004748c0",
+      "0048ac0f"
+    ],
+    [
+      "004748c0",
+      "0048ac7f"
+    ],
+    [
+      "004748c0",
+      "0048aca1"
+    ],
+    [
+      "004748c0",
+      "0048ada9"
+    ],
+    [
+      "004748c0",
+      "0048adcb"
+    ],
+    [
+      "00485690",
+      "0048ab87"
+    ],
+    [
+      "00485690",
+      "0048ac3a"
+    ],
+    [
+      "00485690",
+      "0048ad64"
+    ],
+    [
+      "00486720",
+      "0048ab6f"
+    ],
+    [
+      "00486720",
+      "0048ac22"
+    ],
+    [
+      "00486720",
+      "0048acb4"
+    ],
+    [
+      "00486720",
+      "0048acd1"
+    ],
+    [
+      "00486720",
+      "0048acee"
+    ],
+    [
+      "00486720",
+      "0048ad4c"
+    ],
+    [
+      "00486720",
+      "0048adee"
+    ],
+    [
+      "004877f0",
+      "0048adbc"
+    ],
+    [
+      "00487830",
+      "0048ac92"
+    ],
+    [
+      "00487880",
+      "0048ac70"
+    ],
+    [
+      "00487880",
+      "0048ad9a"
+    ],
+    [
+      "00489940",
+      "0048ae10"
+    ],
+    [
+      "0048af40",
+      "0048abac"
+    ],
+    [
+      "0048af40",
+      "0048ac67"
+    ],
+    [
+      "0048af40",
+      "0048ad91"
+    ],
+    [
+      "0048afb0",
+      "0048abf6"
+    ],
+    [
+      "0048aff0",
+      "0048ac4a"
+    ],
+    [
+      "0048aff0",
+      "0048ad74"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

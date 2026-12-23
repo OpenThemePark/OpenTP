@@ -3,18 +3,47 @@
     "tasks": [
         {
             "label": "build-filetools",
-            "command": "dotnet",
-            "type": "shell",
+            "type": "process",
+            "command": "${env:HOME}/.dotnet/dotnet",
             "args": [
                 "build",
-                "source/OpenTP.FileTools"
+                "source/OpenTP.FileTools/OpenTP.FileTools.csproj",
+                "--configuration",
+                "Debug",
+                "-p:EnableProjectDataOnBuild=false"
             ],
             "options": {
+                "cwd": "${workspaceFolder}",
                 "env": {
-                    "PATH": "/var/home/linuxbrew/.linuxbrew/Cellar/dotnet@8/8.0.124/bin:${env:PATH}"
+                    "PATH": "${env:HOME}/.dotnet:${env:PATH}"
                 }
             },
-            "problemMatcher": "$msCompile",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build-and-launch-filetools",
+            "type": "process",
+            "command": "${env:HOME}/.dotnet/dotnet",
+            "args": [
+                "run",
+                "--project",
+                "source/OpenTP.FileTools/OpenTP.FileTools.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--no-restore",
+                "--",
+                "--scale",
+                "1.5"
+            ],
+            "dependsOn": "build-filetools",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "${env:HOME}/.dotnet:${env:PATH}"
+                }
+            },
+            "problemMatcher": [],
             "group": {
                 "kind": "build",
                 "isDefault": true

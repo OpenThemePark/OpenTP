@@ -4,12 +4,13 @@ summary: SHA-bound idle request initialization and pending-request replacement, 
 kind: reference
 status: active
 audience: both
-last_verified: 2026-11-16
+last_verified: 2026-12-10
 source_paths:
   - OGData/Game.exe
   - source/OpenTP.Simulation/Animation/NativeAnimationRequestCore.cs
   - source/OpenTP.Simulation.Tests/NativeAnimationRequestCoreTests.cs
   - source/OpenTP.Files.Tests/RseNativeAnimationIntegrationTests.cs
+  - source/OpenTP.Files.Tests/RseNativeInstructionTests.cs
   - tools/native_animation_request_x86_oracle.py
 related:
   - rse-native-instruction-tick.md
@@ -22,14 +23,15 @@ related:
 `NativeAnimationRequestCore` is a bounded raw-image port of
 `004022a7 -> 004df610`, the idle-entry branch of `004df220`, and restart=1 in
 `00408576 -> 004decb0`. It admits a first request on an idle channel and subsequent
-pending-request replacement on an active channel. It does **not** consume that
-queue, advance animation time, render, or install a production RSE engine adapter.
-The managed WAIT17/LOOP18 dispatch is now connected to it in an explicit
-**test-only** `IRseNativeAnimationRuntimeHost`, using one live request/VM image.
-This is controlled acceptance, not ordinary-level activation.
+pending-request replacement on an active channel. The request core itself does not consume that queue, advance animation time, render, or install an adapter to the core; a separate legacy bridge exists below and bypasses this component.
+The actual VM has controlled TRIGANIM16/WAIT17/LOOP18 dispatch paths into this core
+through explicit **test-only** `IRseNativeAnimationRuntimeHost` fixtures. The existing
+full-image connected corpus covers WAIT/LOOP; a separate focused test connects
+TRIGANIM through request and section-core fixtures. This is not ordinary-level
+activation.
 
-The next required engine service is **`00409b79 -> 004defa0`**, reached by an
-ordinary WAIT/LOOP first request (flags0/1). The core exposes that exact call as a
+The next required engine service is **`00409b79 -> 004defa0`**, reached by
+ordinary TRIGANIM/WAIT/LOOP first requests (flags0/1). The core exposes that exact call as a
 required `Action<uint,uint>` in original argument order: **section descriptor,
 model/resource pointer from model+8**. The oracle replaces only this boundary with
 explicit live-image mutations. Supplying that fixture is not implementing the
@@ -38,8 +40,7 @@ callee. No busy boolean or frame-advance callback is invented.
 A separate active/immediate transition would require `0040bbb8 -> 004de800` and
 the carry/restart=0 branch of `004decb0`; it is explicitly rejected. Special
 animation IDs13/14, activation through `0040b186`, and queue consumption remain
-unimplemented. No animation-defect investigation, GUI, Godot, loader or
-`HmpAnimator` changes belong to this work.
+unimplemented. Those layers are outside this request-core component; the separate narrow Godot legacy bridge and its live acceptance are documented below.
 
 ## Identity and evidence
 
@@ -159,9 +160,18 @@ fixture; admissions use exceptions, not optimization-removable assertions.
 
 **Verified connection:** `RseNativeAnimationIntegrationTests` executes actual
 `RseMachine.ExecuteNativeInstruction` WAIT17/LOOP18 → explicit fixture host →
-committed `NativeAnimationRequestCore` → `00409b79 -> 004defa0` fixture callback.
-The Files test project already references Simulation and auto-includes the new
-source; no project reference or production adapter was added.
+committed `NativeAnimationRequestCore` → the declared `00409b79 -> 004defa0`
+section-boundary fixture. The Files test project already references Simulation and
+no production adapter to `NativeAnimationRequestCore` was added.
+
+A separate test connects `TRIGANIM16 → fixture host → NativeAnimationRequestCore →
+NativeAnimationSectionCore` on a synthetic raw model, and checks its returned-duration
+publication, deadline/sentinel, selected channel state, and request/attachment/clock
+order. It establishes a controlled cross-layer path, not a joined original-VM/request
+instruction oracle, shipped Arabian resource binding, or Godot pose/render result.
+The original opcode's complete context/variable image and ordered-boundary parity are
+covered separately by `RseNativeInstructionTests`; the request and section components
+retain their own SHA-bound executable corpora.
 
 The new, separately embedded corpus contains **7 scenarios /49 VM instruction
 entries /19 real request entries /7 section-application callbacks**. Original
@@ -219,3 +229,92 @@ The interpreter requires Unicorn2.1.4 and pefile2024.8.26; version mismatches an
 PE SHA mismatches are explicit failures. Only the new integration test, this
 document and the request oracle change in this acceptance increment; existing
 managed production source, project references, Godot adapters and loaders are untouched.
+
+## Native RSE context-to-owner lookup (2026-12-09)
+
+On the exact PE SHA above, `arcade.RSE` begins with `RSSE` (`52 53 53 45`),
+matching `FUN_006aec50`. `FUN_005de610` uses the object's 16-bit field at `+0x16`
+to resolve the `.rse` resource path. Separately, it calls the thunk
+`0x004080e9 -> FUN_006375c0` with `ECX=this`; the helper copies the object's
+first 16-bit word to the parser's key argument. The loader also passes a `0`/`1`
+mode selected by `DAT_00a03c94`. Thus the resource-path key and RSE context key
+are distinct fields.
+
+`FUN_00637100` initializes the first word through `FUN_00649270`: the latter
+allocates an entry from the free list rooted at `DAT_00ad39a4`, stores the object
+pointer in the 20-byte node pool at `DAT_00aa18b0`, links it under
+`DAT_00aa116c`, and writes the node's 16-bit runtime/list ID to an output word;
+`FUN_00637100` then copies that ID into object word zero. This is the key copied by
+`FUN_006375c0`; it is not the descriptor key at `+0x16`.
+
+`FUN_005db1b0` writes its second constructor argument to `+0x16`, initializes
+its other fields, then calls `FUN_005df740(0)` **before** `FUN_005de610`.
+`FUN_005df740` looks up the descriptor selected by `+0x16`; according to its
+`+0x3c` field it prepares one of two native owner configurations (`0x32f` or
+`0x361`) and calls `0x0040a63c -> FUN_004c3710`. That routine creates/registers
+the native owner record in the array anchored at `DAT_00a327a4` and returns its
+slot; `FUN_005df740` stores the result in object `+0x28` before the RSE is
+parsed. This establishes that `+0x28` is the owner's native slot for this
+constructor path, not the resource-path key.
+
+`FUN_006aec50` uses the runtime/list ID to get the object's pointer from
+`DAT_00aa18b0[key*5]`, reads that object's `+0x28` owner slot, and stores the
+slot in RSE context `+0xc8`. It queries `DAT_00a327a4[slot]` while building
+section-count metadata; opcode 16 later reads that same context slot and indexes
+`DAT_00a327a4` before calling `0x004022a7`. This statically establishes the
+generic RSE-instance -> owner-record route.
+
+Ghidra reports nine direct CALLs through the `FUN_005db1b0` tail-jump thunk
+across six callers. Several pass a descriptor lookup's first word as the
+`+0x16` resource key; `FUN_00669aa0` instead passes the low word of
+`DAT_00b17e90`. None of the observed callsites is yet tied to Arabian's
+`sideshow/arcade` instance. `arcade.sam` declares `Info.Id 3300`, but that does
+not identify the runtime/list ID, and its relation to the constructor's `+0x16`
+key remains unproved. The generic owner chain is now established, but the Arcade
+owner slot and its mapping to compact sections `arcadem1/arcadem2` are not.
+No RSE-triggered rendered transition has been validated; do not add a production
+host from this static route alone. Next, identify the Arcade descriptor passed
+to the constructor and trace its owner record to compact sections 0/1.
+
+## Candidate upstream model-loader route (2026-12-09)
+
+A focused exact-PE caller trace found seven CALLs from `FUN_0043cab0` to
+`thunk_FUN_0043d580` at `0x0043cb3a`, `0x0043cb73`, `0x0043cc27`,
+`0x0043cc5c`, `0x0043cc91`, `0x0043ccc6` and `0x0043ccfb`. Each lookup calls
+`FUN_00455910` with one of seven distinct global keys, then passes the returned
+entry and caller context to `FUN_0043d580`. That routine iterates eligible
+entries and invokes `FUN_0043d890`; the latter in turn calls the generic model
+loader `FUN_004c2e20` through its thunk. This corrects the earlier negative
+search for a direct `FUN_0043cab0 → FUN_0043d580` edge: the calls go through a
+five-byte thunk.
+
+The seven keys are initialized from these native category strings: `Rides`,
+`Upgrades`, `Shops`, `Sideshow`, `Features`, `Facilities` and `Obstacles`.
+Specifically, constructor code at `0x0043a710` initializes
+`DAT_00a0a588` from `0x009a7e54` (`"Sideshow"`), and the Sideshow lookup at
+`0x0043cc91` dispatches into `FUN_0043d580`. This positively identifies a
+category-level Sideshow → generic model-loader path compatible with the folder
+containing `arcade.sam`.
+
+It does not identify which Sideshow item is the Arabian Arcade. No evidence yet
+maps the selected list entry, its owner slot, or the RSE instance to
+`arcade.sam` `Info.Id 3300` or compact sections 0/1. Keep this category path
+separate from the established RSE-instance owner chain until the specific
+entry and runtime owner slot are tied together.
+
+## Current Godot runtime boundary (2026-12-10)
+
+The live wrapper constructs `RseMachine(RseData, _runtimeHost, TourHost)` with
+no `nativeServices`; `GodotRideVM._Process` therefore calls the legacy
+`RseMachine.Advance` path rather than `ExecuteNativeInstruction`. In that
+legacy dispatcher, `TRIGANIM` takes the last decoded operand as `direction` and
+passes it to `IRseRuntimeHost.TriggerAnimation`. The proven native handler
+instead treats operand 3 as a raw optional result destination and writes the
+returned duration there only when it is a tagged variable. This is a semantic
+mismatch in the current legacy route.
+
+The live `GodotRideVM` still constructs `RseMachine` without `nativeServices`, so ordinary execution uses legacy `RseMachine.Advance`, not `ExecuteNativeInstruction`. That legacy dispatcher interprets the last `TRIGANIM` operand as a scalar `direction`; the verified native handler instead treats operand 3 as a raw optional result destination and publishes request duration. The narrow bridge admits only `(5, section 0/1, direction 0, channel -1)` for `arabian/sideshow/arcade`, resolves `arcadem1/2.MD2`, and starts a one-shot compact clip through `LevelLoader`. Other selectors/paths are ignored. It bypasses `NativeAnimationRequestCore` and does not create the native owner/queue or map native request duration/owner clock. Compact transform playback now uses `AnimationTickMs` (33.3 ms in the live instance) instead of `FrameDurationMs`; the native 0.03 scale and live frame/render measurements support this scoped conversion, but exact owner-clock/key-time parity is not established.
+
+After explicit authorization, the main Godot process on port 9090 was restarted with the current build; direct RPC confirmed `CurrentLevel=arabian` and spawned the Arcade at `(24,43)`. A clean-cycle `tools/runtime_animation_rse_bridge_test.py` passed from m1/m2 `0/0`; m1 advanced `2→19→36→53→70→79` between 2.02 and 3.43 s, and m2 began progressing by 7.12 s. Mesh surfaces 10, 12–16 changed; steady-camera screenshots during m1 progress differed by 2,134 pixels above threshold 12 around the Arcade. This verifies normal-launch activation and a rendered pose after the cadence change, but not the complete native sequence. The trigger interval of roughly 4.9–5.1 s matches the script's literal waits (`WAIT 100`, `WAIT 2500`, `WAIT 300`, `WAIT 2000`; sum 4,900 ms). That accounts for the long gaps at the RSE-script level, but does not establish exact native WAITANIM/WAIT4ANIM parity.
+
+**Do not treat this as native wait/sequence parity.** The current legacy dispatcher routes both `WAITANIM(17)` and `WAIT4ANIM(46)` through the same `IsAnimationBusy` query. The original handler evidence distinguishes them: WAITANIM uses the `+a0` deadline/request-poll path; WAIT4ANIM reads `+a4` and rewinds by one. The compact transform timebase is now supported by a native-scale cross-check and live output, while exact owner clock, clip-end mapping and waits remain unresolved. The user's separate observation that tickets above the `atmdesk` counter rotate slowly in the original is retained as a second visual target, not a hardcoded animation; its `atmdeskm.MD2` sidecar is currently rejected by the parser. Next gate: decode that sidecar and identify the original activation path, while resolving the Arcade's owner/wait timing before broadening the bridge. Do not route it through HMP or claim the reported jump fully fixed.

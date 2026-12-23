@@ -77,6 +77,25 @@ public partial class LevelLoader
 		return nodes;
 	}
 
+	bool ILevelLoadInstallerHost.StartRseCompactAnimation( Node metadataNode )
+		=> _animationModule.StartRseCompactAnimation( metadataNode );
+
+	bool ILevelLoadInstallerHost.LoopRseCompactAnimation( Node metadataNode )
+		=> _animationModule.LoopRseCompactAnimation( metadataNode );
+
+	void ILevelLoadInstallerHost.FinishRseCompactAnimationLoop( Node metadataNode )
+		=> _animationModule.FinishRseCompactAnimationLoop( metadataNode );
+
+	bool ILevelLoadInstallerHost.IsRseCompactAnimationPlaying( Node metadataNode )
+		=> _animationModule.IsAnimationPlaying( metadataNode );
+
 	bool ILevelLoadInstallerHost.TryGetTerrainHeightAtWorldXZ( float worldX, float worldZ, out float worldY )
 		=> TryGetTerrainHeightAtWorldXZ( worldX, worldZ, out worldY );
+
+	Vector3 ILevelLoadInstallerHost.EngineOffsetsToLocalOrigin( int engineX, int engineY )
+	{
+		var position = OpenTP.Simulation.World.ParkMapTransform.EngineOffsetOrigin(
+			engineX, engineY, TileGrid.TileWorldSize );
+		return new Vector3( position.X, 0f, position.Z );
+	}
 }

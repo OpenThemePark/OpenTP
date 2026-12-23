@@ -1,0 +1,118 @@
+{
+  "address": "004a0510",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a0510",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Window_Create"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Phase 1 — Pre-init Startup Sequence",
+  "evidence": {
+    "saved": [
+      "ev_dd857292ae37705015f1562f58be0d0511d0f0552081d11afb810ac89c893b14",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Phase 1 — Pre-init Startup Sequence",
+      "quote": "| `004a0510` | `Window_Create` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "Window_Create",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Catch-up and gating details",
+      "quote": "- In the fallback configuration path, `FUN_00497290` initializes `DAT_00a2ca84` to `0x000c0e15` (bit 0 set); successful loading of `dialog.tcf` can replace it from `DAT_00a10298`. `FUN_00497290` opens the file named by the string at `0x009aea58`, then calls thunk `0x00406fe6 -> FUN_0045b640` at `0x004972d9` with `ECX=0x00a101e0`. The mode-0 path of `FUN_0045ae20` reads four bytes to `this+0xb8`, which is `DAT_00a10298`; `DAT_00a102b0` records successful loading. `FUN_004a0510` also uses bit 0 for fullscreen selection. The actual `dialog.tcf` payload value is not established.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Catch-up and gating details",
+      "quote": "- The existing Ghidra program reports 83 exact-address incoming references to `DAT_00a2ca84`, including 29 typed `WRITE` sites. The retained function dossiers map all 29 stores to 11 parents: `FUN_00423120` (`0x423407`, `0x423543`), `FUN_00497290` (`0x4972bc`, `0x49731f`), `FUN_0049fa20` (`0x49fa71`, `0x49fa8d`, `0x49faaa`, `0x49fac7`, `0x49fc9f`, `0x49fcc2`), `FUN_0049ffd0` (`0x4a0079`), `FUN_004a00e0` (`0x4a010a`, `0x4a016f`, `0x4a01b2`), `FUN_004a0510` (`0x4a07c8`), `FUN_004b00b0` (`0x4b00cd`, `0x4b00e9`), `FUN_004b0100` (`0x4b0112`), `FUN_006a5ef0` (`0x6a5f1e`, `0x6a5f45`, `0x6a5f74`, `0x6a5f93`), `FUN_006a5ff0` (`0x6a6011`, `0x6a602b`, `0x6a6046`, `0x6a605e`), and `FUN_006d5fd0` (`0x6d5fee`, `0x6d601c`, `0x6d603a`). The startup stores `0x004972bc` (fallback `0x000c0e15`) and `0x0049731f` (loaded config word) are the only ones that can set/replace bit 0; all other 27 preserve it. For example, `FUN_0049fa20` uses `AND 0xffbfffff` or `OR 0x00400000` at `0x49fcc2`, and `FUN_006d5fd0` changes bits 11–13 only. No post-startup mutation appears in this direct-xref set; computed-pointer aliases and Ghidra analysis omissions remain possible.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| 8 | `004a0510` | `Window_Create` | Create Win32 window + D3D init | confirmed |",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 152,
+      "match": "adresse",
+      "heading": "Window_Create — `0x004a0510`",
+      "quote": "## Window_Create — `0x004a0510`",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5ba8"
+    ]
+  ],
+  "callees": [
+    [
+      "00423f60",
+      "004a0660"
+    ],
+    [
+      "00423f60",
+      "004a06ce"
+    ],
+    [
+      "00459cc0",
+      "004a078e"
+    ],
+    [
+      "00459cc0",
+      "004a07a9"
+    ],
+    [
+      "00459d20",
+      "004a07e9"
+    ],
+    [
+      "0049fe70",
+      "004a066e"
+    ],
+    [
+      "0049ffd0",
+      "004a0650"
+    ],
+    [
+      "004a00e0",
+      "004a0680"
+    ],
+    [
+      "004a0220",
+      "004a06b9"
+    ],
+    [
+      "006e0980",
+      "004a0713"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,73 @@
+{
+  "address": "0056ab40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0056ab40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_SwitchToMode1"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `0056ab40` | `Renderer_SwitchToMode1` (called when GameMode!=3; forces mode 1 + reconfigures renderer) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Renderer_SwitchToMode1",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "005690a0",
+      "005692a6"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a340",
+      "0056ab72"
+    ],
+    [
+      "0042a360",
+      "0056ab92"
+    ],
+    [
+      "0050bf40",
+      "0056ab43"
+    ],
+    [
+      "0050bf40",
+      "0056ab51"
+    ],
+    [
+      "0050bf40",
+      "0056ab61"
+    ],
+    [
+      "005bebc0",
+      "0056aba9"
+    ],
+    [
+      "00776c40",
+      "0056ab68"
+    ],
+    [
+      "00777120",
+      "0056ab58"
+    ],
+    [
+      "0084baf3",
+      "0056ab9b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

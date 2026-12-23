@@ -1,0 +1,6 @@
+[
+  {"id":"screen-main-loop-owner-a","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x004b5c03"}},
+  {"id":"screen-main-loop-owner-b","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x004b5c37"}},
+  {"id":"screen-main-loop-call-a","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x004b5c03"}},
+  {"id":"screen-main-loop-call-b","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x004b5c37"}}
+]

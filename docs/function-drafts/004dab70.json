@@ -1,0 +1,72 @@
+{
+  "address": "004dab70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dab70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Native evidence for interpretation",
+  "evidence": {
+    "saved": [
+      "ev_ec8b9f6c43dd35127422d67501455270ccffe1ff3ecc759b3f81ed0a05d3c380",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 66,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "  setter `00797420`. That calls `004dab70` with axis-table index 2; original PE",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "00467930",
+      "004695ae"
+    ],
+    [
+      "00695b70",
+      "00696306"
+    ],
+    [
+      "00695b70",
+      "006963f1"
+    ],
+    [
+      "00695b70",
+      "006964dd"
+    ],
+    [
+      "006b50f0",
+      "006b5581"
+    ],
+    [
+      "00797420",
+      "0079743e"
+    ]
+  ],
+  "callees": [
+    [
+      "004da5c0",
+      "004daccf"
+    ],
+    [
+      "004da850",
+      "004dac06"
+    ],
+    [
+      "004da8f0",
+      "004dac6c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

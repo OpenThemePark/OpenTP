@@ -1,0 +1,5 @@
+[
+  {"id":"clock-save-container","tool":"analyze_function","arguments":{"procedure":"0x00441060"}},
+  {"id":"clock-save-container-callers","tool":"procedure_callers","arguments":{"procedure":"0x00441060"}},
+  {"id":"clock-save-method-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041b850"}}
+]

@@ -1,0 +1,48 @@
+{
+  "address": "004e7060",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e7060",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "`thunk_FUN_004e7060` / `thunk_FUN_004e74f0`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 776,
+      "match": "adresse",
+      "heading": "`thunk_FUN_004e7060` / `thunk_FUN_004e74f0`",
+      "quote": "- `004e7060` then installs vtable `0093b9a8`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 782,
+      "match": "adresse",
+      "heading": "`thunk_FUN_004e7060` / `thunk_FUN_004e74f0`",
+      "quote": "- `004e7060` is used by the generic primitive bundle path.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "005082d0",
+      "005086c1"
+    ]
+  ],
+  "callees": [
+    [
+      "004e6550",
+      "004e7068"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,169 @@
+{
+  "address": "005f5970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005f5970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Chat_Create"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 789,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `005f5970` | `Chat_Create` (0xf0c bytes, `DAT_00a9ea64`) | likely | todo |",
+      "alias": "Chat_Create",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004d5890",
+      "004d58ce"
+    ],
+    [
+      "005a0d90",
+      "005a0eb0"
+    ],
+    [
+      "005a0d90",
+      "005a0f09"
+    ],
+    [
+      "005a1320",
+      "005a1516"
+    ],
+    [
+      "005a32e0",
+      "005a33ab"
+    ],
+    [
+      "005a32e0",
+      "005a343f"
+    ],
+    [
+      "005a32e0",
+      "005a352b"
+    ],
+    [
+      "005a32e0",
+      "005a35db"
+    ],
+    [
+      "005a32e0",
+      "005a367d"
+    ],
+    [
+      "005a32e0",
+      "005a3711"
+    ],
+    [
+      "005a32e0",
+      "005a37ae"
+    ],
+    [
+      "005f5650",
+      "005f577f"
+    ],
+    [
+      "006a3150",
+      "006a387a"
+    ],
+    [
+      "006a3150",
+      "006a38d2"
+    ],
+    [
+      "006a3150",
+      "006a391b"
+    ],
+    [
+      "006a3150",
+      "006a395f"
+    ],
+    [
+      "006a3150",
+      "006a39bd"
+    ],
+    [
+      "006a3150",
+      "006a3a33"
+    ],
+    [
+      "006a3150",
+      "006a3aec"
+    ],
+    [
+      "006a4fd0",
+      "006a57fd"
+    ]
+  ],
+  "callees": [
+    [
+      "0041f340",
+      "005f59a9"
+    ],
+    [
+      "0041f340",
+      "005f5a75"
+    ],
+    [
+      "004b6850",
+      "005f5b41"
+    ],
+    [
+      "004b69c0",
+      "005f5b78"
+    ],
+    [
+      "004ee470",
+      "005f5aab"
+    ],
+    [
+      "005fc580",
+      "005f5a02"
+    ],
+    [
+      "005fe4e0",
+      "005f5b0e"
+    ],
+    [
+      "005fe4e0",
+      "005f5b17"
+    ],
+    [
+      "00604790",
+      "005f5a2b"
+    ],
+    [
+      "00777e00",
+      "005f59df"
+    ],
+    [
+      "00777e00",
+      "005f59ef"
+    ],
+    [
+      "0086fee7",
+      "005f5a9c"
+    ],
+    [
+      "0087016e",
+      "005f5a92"
+    ],
+    [
+      "00870d38",
+      "005f5a82"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

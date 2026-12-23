@@ -26,6 +26,66 @@ public sealed class RseNativeAnimationIntegrationTests
         foreach(var row in rows) Replay(row);
     }
 
+    [Fact]
+    public void NativeTriggerAnimationConnectsVmRequestCoreAndSectionApplication()
+    {
+        using var stream = new MemoryStream(Convert.FromBase64String(Fixture));
+        using var gzip = new System.IO.Compression.GZipStream(stream, System.IO.Compression.CompressionMode.Decompress);
+        using var document = JsonDocument.Parse(gzip);
+        var row = document.RootElement.GetProperty("cases")[0];
+        const uint address = 0x2000000;
+        byte[] bytes = new byte[0x10000];
+        for (int i = 0; i < bytes.Length; i++) bytes[i] = unchecked((byte)(i * 37 + row.GetProperty("fill").GetInt32()));
+        var image = new NativeAnimationRequestImage(address, bytes);
+        foreach (var cell in row.GetProperty("writes").EnumerateArray())
+            image.Write(address + cell[0].GetUInt32(), cell[1].GetUInt32());
+
+        uint[] words = [0x80000010, 5, 0, 0, 0x80000034];
+        uint code = address + 0x7000, contextAddress = address + 0x6000;
+        for (int i = 0; i < words.Length; i++) image.Write(code + (uint)i * 4, words[i]);
+        image.Write(contextAddress + 0x18, code);
+        image.Write(contextAddress + 0x50, (uint)words.Length);
+        image.Write(contextAddress + 0x8c, 4);
+        image.Write(contextAddress + 0x94, 9);
+        image.Write(contextAddress + 0x98, 9);
+        image.Write(contextAddress + 0xc0, 50);
+        image.Write(contextAddress + 0xc8, 7);
+
+        using var emptyMutations = JsonDocument.Parse("[]");
+        var calls = new List<string>();
+        var host = new FixtureHost(image, calls, emptyMutations.RootElement.Clone());
+        uint now = 1000;
+        uint Read(uint pointer) => pointer switch
+        {
+            0xa327c0 => address,
+            0xa327c4 => address + 0x5000,
+            _ => image.Read(pointer),
+        };
+        uint Clock() { calls.Add($"clock:{now}"); return now; }
+        var machine = new RseMachine(RseProgram.Decode(RseTestData.BuildFile(words, variableCount: 4), true));
+        var context = new RseNativeInstructionContext(contextAddress, Read, image.Write, Clock, true)
+        {
+            AnimationHost = host,
+        };
+
+        machine.ExecuteNativeInstruction(context);
+
+        Assert.Equal(4u, context.Read(0x3c));
+        Assert.StartsWith("request:4:", calls[0]);
+        Assert.StartsWith("attach:", calls[1]);
+        Assert.StartsWith("return:", calls[2]);
+        Assert.Equal("clock:1000", calls[3]);
+        uint requestDuration = uint.Parse(calls[2]["return:".Length..]);
+        uint expectedDuration = unchecked(requestDuration - 300);
+        if (unchecked((int)expectedDuration) < 300) expectedDuration = 300;
+        Assert.Equal(expectedDuration, context.Read(0x48));
+        Assert.Equal(unchecked(now + expectedDuration), context.Read(0xa4));
+        Assert.Equal(0xffffu, context.Read(0xa8));
+        uint state = image.Read(address + 0x10);
+        Assert.Equal(5u, image.Read(state + 4));
+        Assert.Equal(0u, image.Read(state + 8));
+    }
+
     private static void Replay(JsonElement row)
     {
         const uint address=0x2000000;
@@ -66,7 +126,8 @@ public sealed class RseNativeAnimationIntegrationTests
     {
         public void AdmitNativeAnimation(RseNativeInstructionContext context,RseOpcode opcode)
         {
-            if(opcode is not (RseOpcode.WAITANIM or RseOpcode.LOOPANIM)) throw new NotSupportedException("Fixture opcode");
+            if(opcode is not (RseOpcode.TRIGANIM or RseOpcode.WAITANIM or RseOpcode.LOOPANIM))
+                throw new NotSupportedException("Fixture opcode");
         }
         public uint RequestNativeAnimation(RseNativeInstructionContext context,uint model,int animationId,int sectionIndex,uint flags,uint speedBits,uint channel)
         {

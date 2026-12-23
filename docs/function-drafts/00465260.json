@@ -1,0 +1,74 @@
+{
+  "address": "00465260",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00465260",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Global tick callers (2026-12-09)",
+  "evidence": {
+    "siblings": [
+      "ev_b38b8285fa71760c57da7458eb4e358c90e0bc409c899e203a35e62c77979c00",
+      "../OpenTPI-rea-animation-advance-next/rea-readonly-callers/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 252,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "project maps them to `FUN_00465260` (1), `FUN_0046e880` (2), `FUN_0046f460`",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "13. UI_RenderLayer(0) (00465260)    — render UI layer 0",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 315,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "14. UI_RenderLayer(1) (00465260)    — render UI layer 1",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a5319"
+    ],
+    [
+      "006a4fd0",
+      "006a5324"
+    ],
+    [
+      "006a5a90",
+      "006a5ce8"
+    ],
+    [
+      "006a5a90",
+      "006a5cef"
+    ]
+  ],
+  "callees": [
+    [
+      "004e0450",
+      "0046527e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

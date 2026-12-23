@@ -1,0 +1,62 @@
+{
+  "address": "00658070",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00658070",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_cc6db9909f976247d8c592c8746ba8067d4d00f1f26742aa5c5256efc9a8712b",
+      "tools/rea/particle-services-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Initial series and pools, controlled setup.** `tools/particle_init_x86.py` → `tools/rea/particle-init-x86-20261215-r1.json`. REA `particle-init-20261215-r1-evidence` distinguishes `00658bf0` setup → `0040265d` → `00658d40` reset from `00658810` stream handling. Unicorn executes setup with explicit external responses at `00658070` (table pointer only) and `007cbb70` (two mapped heap blocks); no x87 table generation or allocator fidelity claimed. Capacity requests 1, 137 and 32768 yield 100, 137 and 32767 slots. Full byte comparisons verify 120 owners (stride 320), 20 secondary entries (104) and the configured particle pool (52), including forward/backward links and signed end sentinels. Both active heads start at −1, all three free heads at 0. `00658d60` sets ESI to 1; `00658d8a` stores SI to `00ae9b20`. Both serial words and particle RNG read back as 1.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "Controlled reproduction: oracle venv `tools/particle_init_x86.py --plb OGData/Data/Particle/Tp2.plb`, receipt `tools/rea/particle-plb-x86-20261215-r1.json`. 131 reads consume all 35,704 original bytes. Footer DWORDs 33 and 1024 land at `00ae05f4/00ae05f8`. The complete runtime definition block matches the two payloads after `00658343..377` clears the first word of each primary, substitutes 1000 for zero word `+a2`, and clears each auxiliary first DWORD. `0065837d` calls reset via `0040265d`. Original `0065bd10` then creates one record for index 63 (`LaserRing`), handle `00010000`. This is a direct test selection, not evidence that a shipped level requests it. File open/read/close and heap responses are fixtures; `00658070` and the x87 conversion run in Unicorn with requested CW `027f`, not independently validated hardware arithmetic. No rendering claim.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Stream boundary refinement.** Current `--plb` runs execute original `007cc930` and `007cc440` instead of replacing those wrappers. Open `004038a0 → 00770800` remains a fixture. The synthetic stream supplies virtual slot +8 (read count), +4 (close) and +0 (release with argument 1). `007cc944` reads the optional fifth argument after callee cleanup; `007cc950..95a` publishes equality between returned and requested counts through argument 1. The probe checks success for all 131 reads; a deliberately short result fails the harness, not a claim that the loader itself aborts. The same saved input, table and lifecycle receipts still match. Static parents `00658070`, `00658660`, `00770800` in particle-services bundle. Heap backend and physical file opening remain external.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "00658bf0",
+      "00658c48"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "0065809a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

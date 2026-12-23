@@ -1,0 +1,43 @@
+{
+  "address": "0087f0f7",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0087f0f7",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Pseudocode (Ghidra)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra)",
+      "quote": "    uVar3 = FUN_0087f0f7();  // nCmdShow from startup info",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    }
+  ],
+  "callers": [
+    [
+      "008746ec",
+      "008747a3"
+    ]
+  ],
+  "callees": [
+    [
+      "0087e5fd",
+      "0087f100"
+    ],
+    [
+      "008835d2",
+      "0087f122"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

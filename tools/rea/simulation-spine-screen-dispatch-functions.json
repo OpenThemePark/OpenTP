@@ -1,0 +1,6 @@
+[
+  {"id":"screen-function-dispatch-poll","tool":"analyze_function","arguments":{"procedure":"0x006a4e70"}},
+  {"id":"screen-function-dispatch-call","tool":"analyze_function","arguments":{"procedure":"0x006a4ee0"}},
+  {"id":"screen-function-dispatch-poll-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a4e70"}},
+  {"id":"screen-function-dispatch-call-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a4ee0"}}
+]

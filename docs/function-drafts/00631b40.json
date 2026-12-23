@@ -1,0 +1,129 @@
+{
+  "address": "00631b40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00631b40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 7,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 552,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00631b40` | Hiring pool update: candidate expiry and periodic refill | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 430,
+      "match": "adresse",
+      "heading": "Park clock and date",
+      "quote": "ends in `005d65e0`, which runs visitor arrival, the staff pool (`00631b40`) and",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 740,
+      "match": "adresse",
+      "heading": "Hiring pool",
+      "quote": "(`00631f30`). `00631b40` then maintains the 32 records (0x20 bytes each):",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 218,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "`FUN_005d65e0` calls `FUN_005bcb10`, then `FUN_00631b40`, then",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 179,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "  Status 0x11, empty lists/queue, fixture 005bcb10/00631b40. One injected global",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff hiring pool and candidate placement | confirmed and connected; buildings as targets not active | `00631f30`, `00631b40`, `00630d10`, `006319e0`, `004d4eb0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d65e0",
+      "005d65f0"
+    ]
+  ],
+  "callees": [
+    [
+      "00448da0",
+      "00631e31"
+    ],
+    [
+      "00448e10",
+      "00631b5a"
+    ],
+    [
+      "00448e10",
+      "00631bae"
+    ],
+    [
+      "004f82a0",
+      "00631b89"
+    ],
+    [
+      "00540e70",
+      "00631b76"
+    ],
+    [
+      "006302c0",
+      "00631e0a"
+    ],
+    [
+      "00631490",
+      "00631c07"
+    ],
+    [
+      "00631690",
+      "00631e28"
+    ],
+    [
+      "00631f00",
+      "00631df7"
+    ],
+    [
+      "006493e0",
+      "00631dc6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

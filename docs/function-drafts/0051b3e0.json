@@ -1,0 +1,75 @@
+{
+  "address": "0051b3e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0051b3e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "quote": "### Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 134,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "quote": "- It calls `0x8554e0(..., 0x0051b3e0, 0x0051b510)`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "00849c8d",
+      "0051b429"
+    ],
+    [
+      "0084be91",
+      "0051b458"
+    ],
+    [
+      "0084be91",
+      "0051b46d"
+    ],
+    [
+      "0084be91",
+      "0051b482"
+    ],
+    [
+      "0084be91",
+      "0051b497"
+    ],
+    [
+      "0084be91",
+      "0051b4ac"
+    ],
+    [
+      "0084c63f",
+      "0051b443"
+    ],
+    [
+      "0084c63f",
+      "0051b4b8"
+    ],
+    [
+      "0086fed9",
+      "0051b3fc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

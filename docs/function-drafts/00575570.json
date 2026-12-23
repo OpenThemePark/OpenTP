@@ -1,0 +1,483 @@
+{
+  "address": "00575570",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00575570",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ResearchScreen_Open"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 5,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 597,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `00575570` | `ResearchScreen_Open` (open Research Lab UI window; loads layout blob `DAT_009c2c24`; sets title via `UIText_GetString(0x11D)`; populates 6 category buttons with indices 0x11D–0x122/0x126) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "ResearchScreen_Open",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 410,
+      "match": "adresse",
+      "heading": "Ghidra follow-up: wider dispatcher branch resolutions",
+      "quote": "- `0x0054f69f` calls thunk `0x00407c7a -> 0x00575570`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00575570` | `ResearchScreen_Open` | confirmed | Opens the Research Lab UI window; loads layout blob at `DAT_009c2c24`; sets title and category buttons via `UIText_GetString` |",
+      "alias": "ResearchScreen_Open",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 255,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "`ResearchScreen_Open` (`00575570`). It can also reopen from its own window event handler",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 149,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **UITEXT string loader fully mapped**: `UIText_GetString` (`00500f60`) confirmed. Takes `(uint index, char unicode_flag)`; reads the global UITEXT table handle from `DAT_00a0d5fc`; calls `StringTable_GetEntry` (`008935a0`) which does bounds-check + pointer-array lookup at `this+0x0C`; converts MB→Unicode via `DAT_00a0d5e4` converter object into a static 0x3FFF-wchar buffer at `DAT_00a4e56c`. `Language_LoadAllTables` (`004468e0`) loads all 31 string tables at startup; UITEXT is table slot `+0x1C5` (table ID `0x3EF`). All 31 .str table names and IDs documented in `subsystem-research.md`. **Research Lab screen mapped**: `ResearchScreen_Open` (`00575570`) sets title widget `0x4658` via `UIText_GetString(0x11D=285)` (\"Research Lab\") and populates 6 category buttons with indices `0x11D–0x122` and `0x126`. Entry path: `Entity_OnClick` (`00503630`) → `entity.flags & 0x200` → open. 6 new functions named; subsystem-research.md updated.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Research Lab dialog implemented**: `IncResearchLabDialog` from `ResearchScreen_Open` (`0x00575570`) + event handler `FUN_00575ca0`. Full widget mapping confirmed from Ghidra: title `0x4658` (UIText 285), two project slots (containers `0x4653`/`0x465b`, edit buttons `0x4656`/`0x465e` UIText 286/287, cancel buttons `0x4661`/`0x465f` UIText 288/289), start-new button `0x4657` (UIText 290), work-rate slider `0x4659` with display bar `0x465a` (UIText 294), optional work-rate button `0x4660`. Uses `!window.MD2` backdrop + `!frame.MD2` per slot. Wired to `\"research_lab\"` command in `IncBuildLayer`. Data model exposed as nullable `Func<>`/`Action<>` stubs for future `ResearchManager` hookup.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/page-catalog.md",
+      "line": 22,
+      "match": "adresse",
+      "heading": "Canonical Pages",
+      "quote": "| [summary/current-state.md](current-state.md) | summary | active | 2026-12-23 | Cross-project implementation snapshot. UiText BFST parser + UiString constants added. Research Lab dialog implemented from ResearchScreen_Open (0x00575570). |",
+      "alias": null,
+      "sha256": "b3ba823619942dbee4c37e08dc6493bdb20ca30e882fa0df2782203ecc42d62a"
+    }
+  ],
+  "callers": [
+    [
+      "00503630",
+      "00503812"
+    ],
+    [
+      "005351c0",
+      "00535433"
+    ],
+    [
+      "00535bf0",
+      "00535d0b"
+    ],
+    [
+      "0054ee50",
+      "0054ee76"
+    ],
+    [
+      "005511b0",
+      "00551470"
+    ],
+    [
+      "005725a0",
+      "005726bf"
+    ],
+    [
+      "005725a0",
+      "00572763"
+    ],
+    [
+      "00573c00",
+      "00573c19"
+    ]
+  ],
+  "callees": [
+    [
+      "004f47f0",
+      "00575611"
+    ],
+    [
+      "00500de0",
+      "00575707"
+    ],
+    [
+      "00500de0",
+      "005757e0"
+    ],
+    [
+      "00500de0",
+      "00575886"
+    ],
+    [
+      "00500de0",
+      "00575947"
+    ],
+    [
+      "00500de0",
+      "005759ed"
+    ],
+    [
+      "00500de0",
+      "00575a9c"
+    ],
+    [
+      "00500f60",
+      "005755fd"
+    ],
+    [
+      "00500f60",
+      "00575683"
+    ],
+    [
+      "00500f60",
+      "0057573a"
+    ],
+    [
+      "00500f60",
+      "00575814"
+    ],
+    [
+      "00500f60",
+      "005758ba"
+    ],
+    [
+      "00500f60",
+      "0057597b"
+    ],
+    [
+      "00500f60",
+      "00575a21"
+    ],
+    [
+      "00500f60",
+      "00575ad0"
+    ],
+    [
+      "005013c0",
+      "00575651"
+    ],
+    [
+      "00501cd0",
+      "0057565a"
+    ],
+    [
+      "00501d50",
+      "00575692"
+    ],
+    [
+      "00503ad0",
+      "00575b0a"
+    ],
+    [
+      "0050de30",
+      "0057558c"
+    ],
+    [
+      "00512330",
+      "005756d1"
+    ],
+    [
+      "00512330",
+      "005757ad"
+    ],
+    [
+      "00512330",
+      "00575853"
+    ],
+    [
+      "00512330",
+      "00575914"
+    ],
+    [
+      "00512330",
+      "005759ba"
+    ],
+    [
+      "00512330",
+      "00575a69"
+    ],
+    [
+      "00576220",
+      "00575b00"
+    ],
+    [
+      "005b2db0",
+      "005755c3"
+    ],
+    [
+      "0064eac0",
+      "005755bc"
+    ],
+    [
+      "0064eb20",
+      "005755ac"
+    ],
+    [
+      "0064eb20",
+      "00575675"
+    ],
+    [
+      "0084a3e7",
+      "00575712"
+    ],
+    [
+      "0084a3e7",
+      "005757eb"
+    ],
+    [
+      "0084a3e7",
+      "00575891"
+    ],
+    [
+      "0084a3e7",
+      "00575952"
+    ],
+    [
+      "0084a3e7",
+      "005759f8"
+    ],
+    [
+      "0084a3e7",
+      "00575aa7"
+    ],
+    [
+      "0084a4d2",
+      "005756f1"
+    ],
+    [
+      "0084a4d2",
+      "005757ca"
+    ],
+    [
+      "0084a4d2",
+      "00575870"
+    ],
+    [
+      "0084a4d2",
+      "00575931"
+    ],
+    [
+      "0084a4d2",
+      "005759d7"
+    ],
+    [
+      "0084a4d2",
+      "00575a86"
+    ],
+    [
+      "0084a577",
+      "005756fe"
+    ],
+    [
+      "0084a577",
+      "005757d7"
+    ],
+    [
+      "0084a577",
+      "0057587d"
+    ],
+    [
+      "0084a577",
+      "0057593e"
+    ],
+    [
+      "0084a577",
+      "005759e4"
+    ],
+    [
+      "0084a577",
+      "00575a93"
+    ],
+    [
+      "0084a6bb",
+      "0057572f"
+    ],
+    [
+      "0084a6bb",
+      "00575808"
+    ],
+    [
+      "0084a6bb",
+      "005758ae"
+    ],
+    [
+      "0084a6bb",
+      "0057596f"
+    ],
+    [
+      "0084a6bb",
+      "00575a15"
+    ],
+    [
+      "0084a6bb",
+      "00575ac4"
+    ],
+    [
+      "0084b2de",
+      "005756e4"
+    ],
+    [
+      "0084b2de",
+      "005757bd"
+    ],
+    [
+      "0084b2de",
+      "00575863"
+    ],
+    [
+      "0084b2de",
+      "00575924"
+    ],
+    [
+      "0084b2de",
+      "005759ca"
+    ],
+    [
+      "0084b2de",
+      "00575a79"
+    ],
+    [
+      "0084b8e6",
+      "005756a7"
+    ],
+    [
+      "0084b8e6",
+      "005756ae"
+    ],
+    [
+      "0084b8e6",
+      "00575757"
+    ],
+    [
+      "0084b8e6",
+      "0057576b"
+    ],
+    [
+      "0084b8e6",
+      "00575785"
+    ],
+    [
+      "0084b8e6",
+      "0057582b"
+    ],
+    [
+      "0084b8e6",
+      "005758d2"
+    ],
+    [
+      "0084b8e6",
+      "005758ec"
+    ],
+    [
+      "0084b8e6",
+      "00575992"
+    ],
+    [
+      "0084b8e6",
+      "00575a39"
+    ],
+    [
+      "0084b8e6",
+      "00575ae8"
+    ],
+    [
+      "0084c63f",
+      "0057566a"
+    ],
+    [
+      "0084c63f",
+      "0057575e"
+    ],
+    [
+      "0084c63f",
+      "00575779"
+    ],
+    [
+      "0084c63f",
+      "005758e0"
+    ],
+    [
+      "0084d6d6",
+      "00575745"
+    ],
+    [
+      "0084d6d6",
+      "0057581f"
+    ],
+    [
+      "0084d6d6",
+      "005758c5"
+    ],
+    [
+      "0084d6d6",
+      "00575986"
+    ],
+    [
+      "0084d6d6",
+      "00575a2c"
+    ],
+    [
+      "0084d6d6",
+      "00575adb"
+    ],
+    [
+      "0084dea0",
+      "00575636"
+    ],
+    [
+      "0085dcad",
+      "00575af9"
+    ],
+    [
+      "0086fed9",
+      "005756ba"
+    ],
+    [
+      "0086fed9",
+      "00575791"
+    ],
+    [
+      "0086fed9",
+      "00575837"
+    ],
+    [
+      "0086fed9",
+      "005758f8"
+    ],
+    [
+      "0086fed9",
+      "0057599e"
+    ],
+    [
+      "0086fed9",
+      "00575a4d"
+    ],
+    [
+      "008934a0",
+      "005755e1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

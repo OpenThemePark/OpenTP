@@ -13,8 +13,7 @@ public partial class SkyBox : Node3D
 	private static readonly Shader UnlitShader =
 		GD.Load<Shader>( "res://shaders/unlit.gdshader" );
 
-	// Called by Main._Ready() after TpiLoader.Init() — same pattern as LevelLoader.
-	public override void _Ready() { }
+	private ShaderMaterial? _skyMaterial;
 
 	public override void _Process( double delta )
 	{
@@ -24,8 +23,15 @@ public partial class SkyBox : Node3D
 			GlobalPosition = cam.GlobalPosition;
 	}
 
-	public void Spawn()
+	public void Spawn( string levelName )
 	{
+		LevelName = levelName;
+		// The scene's sky already covers the background. A cube this large crosses the
+		// camera's far plane and showed up as white slabs in front of that sky.
+		var world = GetParent().GetNodeOrNull<WorldEnvironment>( "WorldEnvironment" );
+		if ( world?.Environment is { BackgroundMode: Godot.Environment.BGMode.Sky, Sky: not null } )
+			return;
+
 		// Try to load sky.tga from the level folder (loose TGA, not inside a WAD)
 		ImageTexture? tex = TryLoadSkyTexture();
 
@@ -38,6 +44,12 @@ public partial class SkyBox : Node3D
 			tex = ImageTexture.CreateFromImage( img );
 		}
 
+		if ( _skyMaterial != null )
+		{
+			_skyMaterial.SetShaderParameter( "Color", tex );
+			return;
+		}
+
 		var boxMesh = new BoxMesh
 		{
 			Size = Vector3.One * BoxSize,
@@ -45,6 +57,7 @@ public partial class SkyBox : Node3D
 
 		var mat = new ShaderMaterial { Shader = UnlitShader };
 		mat.SetShaderParameter( "Color", tex );
+		_skyMaterial = mat;
 
 		// Negative scale inverts the normals so we see the inside of the cube
 		var instance = new MeshInstance3D

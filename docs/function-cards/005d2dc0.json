@@ -1,0 +1,15 @@
+{
+  "address": "005d2dc0",
+  "evidence_id": "ev_2bfc5db6c94210857f0d5a58d11a6fb90bf1de24a177ddce3017bed2669d9355",
+  "name": "Gardener_SelectAndReservePlant",
+  "role": "Parcourir les plantes, retenir une candidature et publier la réservation.",
+  "callers": "005d2909 via 004031c5.",
+  "inputs": "ECX jardinier ; pointeur WORD sur pile ; tête ParkMap+1eab88h, lien +14h.",
+  "outputs": "EAX pointe vers le WORD rempli avec l’ID ou zéro ; RET 4.",
+  "effects": "Vérifie indicateur +43h, propriétaire, zone et distance. Demande accès 005e9320 puis trajet 0062eac0. 005d2fb6 appelle 005e3780 : propriétaire +72h et tick +74h. Un trajet refusé ne suffit pas à réserver. Vérification : tools/patrol_gardener_x86.py.",
+  "unknowns": [
+    "Comparaison de plusieurs plantes, conditions de portée et chemin réel non vérifiés."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

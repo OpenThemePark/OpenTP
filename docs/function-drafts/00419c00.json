@@ -1,0 +1,84 @@
+{
+  "address": "00419c00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00419c00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "siblings": [
+      "ev_826bf039a327d7313af65d2f7b292f5eb13e220b6da482a9619c399da29e369f",
+      "../OpenTPI-rea-identity-20261107/rea7/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 192,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`00419c00/00419cd0` into subobject `+0x04` (so object `+0x14c == subobject+0x148`). Precisely, it",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "0043d890",
+      "0043da76"
+    ],
+    [
+      "0043d890",
+      "0043db07"
+    ],
+    [
+      "0043d890",
+      "0043db75"
+    ],
+    [
+      "0043d890",
+      "0043dc81"
+    ],
+    [
+      "0043d890",
+      "0043deff"
+    ],
+    [
+      "0065d840",
+      "0065d96a"
+    ],
+    [
+      "00690fe0",
+      "0069100f"
+    ]
+  ],
+  "callees": [
+    [
+      "00419cd0",
+      "00419c85"
+    ],
+    [
+      "00423f60",
+      "00419c3d"
+    ],
+    [
+      "00423f60",
+      "00419c66"
+    ],
+    [
+      "007cbb70",
+      "00419c22"
+    ],
+    [
+      "007cbb90",
+      "00419c8d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

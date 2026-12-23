@@ -1,0 +1,276 @@
+{
+  "address": "00554cb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00554cb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Confirmed entry thunks into higher-level UI constructors",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 80,
+      "match": "adresse",
+      "heading": "Confirmed entry thunks into higher-level UI constructors",
+      "quote": "| `0x0040cbad` | `0x00554cb0` | Minimenus / contextual pop-up builder path |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 441,
+      "match": "adresse",
+      "heading": "Minimenus: `0x00554cb0`",
+      "quote": "### Minimenus: `0x00554cb0`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 445,
+      "match": "adresse",
+      "heading": "Minimenus: `0x00554cb0`",
+      "quote": "- `0x00554cb0` is reached through thunk `0x0040cbad`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 786,
+      "match": "adresse",
+      "heading": "Supporting overlays / non-screen UI packs",
+      "quote": "- Likewise, minimenus (`0x00554cb0`) are popup/context UI rather than a top-level screen family.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1133,
+      "match": "adresse",
+      "heading": "Concrete archetype: tooltip and popup placement",
+      "quote": "- `0x00554cb0` is the minimenu/context-popup builder path.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1261,
+      "match": "adresse",
+      "heading": "4. Modal/helper layers sit on top of the branch workspaces",
+      "quote": "- minimenu/context popup builder (`0x00554cb0`)",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00554c20",
+      "00554c3e"
+    ],
+    [
+      "00554c60",
+      "00554c8b"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b780",
+      "00555312"
+    ],
+    [
+      "004b9710",
+      "00554d5a"
+    ],
+    [
+      "00500de0",
+      "005551e5"
+    ],
+    [
+      "00500de0",
+      "005552e2"
+    ],
+    [
+      "00501460",
+      "00554dc5"
+    ],
+    [
+      "00501490",
+      "00554dcd"
+    ],
+    [
+      "005027b0",
+      "00555350"
+    ],
+    [
+      "00512330",
+      "005551c9"
+    ],
+    [
+      "00512330",
+      "005552c6"
+    ],
+    [
+      "005186d0",
+      "00554e6c"
+    ],
+    [
+      "005186d0",
+      "00554fd8"
+    ],
+    [
+      "005186d0",
+      "00555049"
+    ],
+    [
+      "00554110",
+      "00554d55"
+    ],
+    [
+      "005557b0",
+      "00554ce7"
+    ],
+    [
+      "0074b490",
+      "00554d2b"
+    ],
+    [
+      "0084a3e7",
+      "005551f0"
+    ],
+    [
+      "0084a3e7",
+      "005552ed"
+    ],
+    [
+      "0084ad1a",
+      "0055507a"
+    ],
+    [
+      "0084ad1a",
+      "00555182"
+    ],
+    [
+      "0084b2de",
+      "005551dc"
+    ],
+    [
+      "0084b2de",
+      "005552d9"
+    ],
+    [
+      "0084b544",
+      "00554dff"
+    ],
+    [
+      "0084b544",
+      "0055500d"
+    ],
+    [
+      "0084b8e6",
+      "00554f1e"
+    ],
+    [
+      "0084b8e6",
+      "00555192"
+    ],
+    [
+      "0084b8e6",
+      "0055520f"
+    ],
+    [
+      "0084baf3",
+      "00554e2c"
+    ],
+    [
+      "0084baf3",
+      "0055519c"
+    ],
+    [
+      "0084baf3",
+      "005552a1"
+    ],
+    [
+      "0084baf3",
+      "00555324"
+    ],
+    [
+      "0084d6d6",
+      "005551fc"
+    ],
+    [
+      "0084d6d6",
+      "005552f9"
+    ],
+    [
+      "0084dea0",
+      "00554dec"
+    ],
+    [
+      "008503cc",
+      "00555348"
+    ],
+    [
+      "00850c58",
+      "00554d6e"
+    ],
+    [
+      "00850e60",
+      "00554cd1"
+    ],
+    [
+      "00850ef0",
+      "00555364"
+    ],
+    [
+      "00850f0c",
+      "00555172"
+    ],
+    [
+      "00850f9e",
+      "00554e20"
+    ],
+    [
+      "0085b7fc",
+      "00555231"
+    ],
+    [
+      "0085b82f",
+      "00555251"
+    ],
+    [
+      "0085b862",
+      "00555271"
+    ],
+    [
+      "0085b895",
+      "00555291"
+    ],
+    [
+      "0086fed9",
+      "00554d11"
+    ],
+    [
+      "0086fed9",
+      "005551ae"
+    ],
+    [
+      "0086fed9",
+      "005552ab"
+    ],
+    [
+      "008934a0",
+      "00554f71"
+    ],
+    [
+      "008934a0",
+      "00554f90"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

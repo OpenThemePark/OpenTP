@@ -1,0 +1,18 @@
+[
+  {
+    "id": "global-adf080",
+    "tool": "xrefs",
+    "arguments": {
+      "document": "Game.exe",
+      "address": "0x00adf080"
+    }
+  },
+  {
+    "id": "global-adf088",
+    "tool": "xrefs",
+    "arguments": {
+      "document": "Game.exe",
+      "address": "0x00adf088"
+    }
+  }
+]

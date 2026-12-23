@@ -1,0 +1,134 @@
+{
+  "address": "0067cb70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067cb70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_SetType"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_b0f6d42c9e79911438cee19ba7c11c884864b64abc60cb711fa43466bb77b160",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 519,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0067cb70` | `Tile_SetType` (set tile+0x08, inc tile+0x20 if same type) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_SetType",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 349,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "| Path, queue tile | `Tile_SetType` (`0067cb70`) | `PathCell` or `QueueCell` per new tile; same type only adds occupancy; refused when `balance - cost < 0` |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 412,
+      "match": "adresse",
+      "heading": "Tile type codes at `+0x08`",
+      "quote": "| `1` | Path (`Tile_SetType`, `0067cb70`, debits `Costs.PathCell`) |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 782,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0067cb70` | `Tile_SetType` | confirmed | Sets tile+0x08 type; increments tile+0x20 counter if same type; path lookup via tile+0x10 |",
+      "alias": "Tile_SetType",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 168,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Object, path and queue purchase callers, resale | confirmed and connected | `005db1b0`, `0067cb70`, `005e7890`, `005e75f0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00647930",
+      "00647af8"
+    ],
+    [
+      "0067ad00",
+      "0067c45b"
+    ],
+    [
+      "0067fde0",
+      "0068019f"
+    ]
+  ],
+  "callees": [
+    [
+      "005c0740",
+      "0067cc18"
+    ],
+    [
+      "005c07b0",
+      "0067cd1b"
+    ],
+    [
+      "005d81f0",
+      "0067cc50"
+    ],
+    [
+      "005d8210",
+      "0067cc6e"
+    ],
+    [
+      "005d9560",
+      "0067ccb3"
+    ],
+    [
+      "005e0670",
+      "0067ccd8"
+    ],
+    [
+      "0064ebe0",
+      "0067cc11"
+    ],
+    [
+      "0064ebe0",
+      "0067cd14"
+    ],
+    [
+      "006747d0",
+      "0067cbbb"
+    ],
+    [
+      "00674810",
+      "0067cbd2"
+    ],
+    [
+      "0067e240",
+      "0067cb7f"
+    ],
+    [
+      "0067fde0",
+      "0067cbf0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

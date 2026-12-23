@@ -1,0 +1,10 @@
+[
+  {"id":"import-vtable-readback","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-concrete-readback-20261215-evidence/evidence.json"}},
+  {"id":"import-entry-allocation","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-allocator-dispatch-followup-20261215-evidence/evidence.json"}},
+  {"id":"import-entry-caller","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-population-caller-20261215-evidence/evidence.json"}},
+  {"id":"import-other-slot24-target","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/evidence.json"}},
+  {"id":"slot24-target-8a51c0","tool":"analyze_function","arguments":{"procedure":"0x008a51c0"}},
+  {"id":"slot24-target-callers","tool":"procedure_callers","arguments":{"procedure":"0x008a51c0"}},
+  {"id":"slot24-target-callees","tool":"procedure_callees","arguments":{"procedure":"0x008a51c0"}},
+  {"id":"slot24-target-refs","tool":"procedure_references","arguments":{"procedure":"0x008a51c0"}}
+]

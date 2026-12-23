@@ -1,0 +1,81 @@
+{
+  "address": "007ce720",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ce720",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Constructor → vtable → backend",
+  "evidence": {
+    "local": [
+      "ev_82f7cd8070b1ea357b49c4413001a43d6735771dcd10b27c1c8a006c545454e2",
+      "tools/rea/person-replay-stream-backend-20261215-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 40,
+      "match": "adresse",
+      "heading": "Constructor → vtable → backend",
+      "quote": "- `007ce720` binds a nonnull backend after `007f8be0`. Its optional old-backend",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 410,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  see particle-assets.md. Next: follow 00770800 object attachment to 007ce720",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "007ce7a0",
+      "007ce811"
+    ],
+    [
+      "007fac90",
+      "007fae70"
+    ],
+    [
+      "007fb1c0",
+      "007fb21d"
+    ],
+    [
+      "007fb2c0",
+      "007fb340"
+    ],
+    [
+      "007fb2c0",
+      "007fb50a"
+    ],
+    [
+      "007fb2c0",
+      "007fb795"
+    ],
+    [
+      "00812c80",
+      "00812d20"
+    ],
+    [
+      "00812c80",
+      "00812d28"
+    ]
+  ],
+  "callees": [
+    [
+      "007f8be0",
+      "007ce72e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

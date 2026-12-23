@@ -1,0 +1,86 @@
+{
+  "address": "0061bbd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061bbd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SAMPostBlock_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 493,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0061bbd0` | `SAMPostBlock_Init` (after blocks: ch 0x11/0x27/0x21; checks entity count type-8 via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` + `ParkRating_ScoreByCategory`; park attraction tracker) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "SAMPostBlock_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 346,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "1. `SAMPostBlock_Init` (`0061bbd0`) — **Park attraction tracker/rating**: ch 0x11/0x27/0x21; checks available entity count via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` (`0061c9e0`) to iterate ride-type table and compute 7-slot weighted percentages at +0x2478; calls `ParkRating_ScoreByCategory` (`0061cd80`) to find best-rated ride per category (6 categories × 0x10 bytes at +0x2484)",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "0064866c"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "0061bc29"
+    ],
+    [
+      "00436ac0",
+      "0061bc38"
+    ],
+    [
+      "00436ac0",
+      "0061bc47"
+    ],
+    [
+      "00440830",
+      "0061bc22"
+    ],
+    [
+      "00440830",
+      "0061bc31"
+    ],
+    [
+      "00440830",
+      "0061bc40"
+    ],
+    [
+      "005b2db0",
+      "0061bc01"
+    ],
+    [
+      "0061c9e0",
+      "0061bc13"
+    ],
+    [
+      "0061cd80",
+      "0061bc1a"
+    ],
+    [
+      "0064eac0",
+      "0061bbfa"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

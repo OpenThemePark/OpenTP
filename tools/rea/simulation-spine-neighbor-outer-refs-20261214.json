@@ -1,0 +1,10 @@
+[
+  {"id":"update-method-caller-references","tool":"procedure_references","arguments":{"procedure":"0x0063dd20","direction":"incoming"}},
+  {"id":"update-thunk-incoming-references","tool":"procedure_references","arguments":{"procedure":"0x0063eef0","direction":"incoming"}},
+  {"id":"update-thunk","tool":"analyze_function","arguments":{"procedure":"0x0063eef0"}},
+  {"id":"update-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x0063eef0"}},
+  {"id":"pair-flag-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00aa0f44"}},
+  {"id":"pair-context-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00aa0f48"}},
+  {"id":"predicate-pointer-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x009d524c"}},
+  {"id":"indirect-predicate-call-targets","tool":"resolve_native_call_targets","arguments":{"document":"Game.exe","address":"0x0063de9b"}}
+]

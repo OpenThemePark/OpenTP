@@ -1,0 +1,45 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "entry-0047a310",
+      "tool": "analyze_function",
+      "evidence_id": "ev_fb164a3fb2155e32293c65edd31d668a72be3c01e8add678d7cd1a771ada09e8",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-entry-0047a310-20261215-evidence/entry-0047a310.json"
+    },
+    {
+      "step": "entry-thunk-00403a8f",
+      "tool": "analyze_function",
+      "evidence_id": "ev_b43838f71723a13c00964acc5d8a746d57c9bc864cca482299973edb50ebfdf4",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-entry-0047a310-20261215-evidence/entry-thunk-00403a8f.json"
+    },
+    {
+      "step": "entry-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_0985ca732733886f493d4b0db8217d5535c1f08b7354713469091df15755021e",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-entry-0047a310-20261215-evidence/entry-callers.json"
+    },
+    {
+      "step": "entry-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_7252934efe9e54924e6215640ea95802d2281117b3a8c41d605619998968460b",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-entry-0047a310-20261215-evidence/entry-callees.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-entry-0047a310-20261215-evidence/evidence.json",
+      "bytes": 109706,
+      "records": 4,
+      "unknowns": 0
+    }
+  }
+}

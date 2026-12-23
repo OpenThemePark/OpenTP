@@ -1,0 +1,100 @@
+{
+  "address": "006a2860",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a2860",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Current Knowledge",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "- The `Tp2.plb` string is referenced from `FUN_006a3150`, and that same function calls `FUN_006a2860`, which references the weather textures above.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "- Decompilation of the authoritative project shows `FUN_006ea7c0` builds runtime sprite resources from those weather TGAs and stores them in a render object, while `FUN_006a27a0` and `FUN_006a2860` are higher-level setup helpers that register the same texture set with the particle/weather subsystem.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a352d"
+    ]
+  ],
+  "callees": [
+    [
+      "0042b060",
+      "006a2982"
+    ],
+    [
+      "00497880",
+      "006a28a9"
+    ],
+    [
+      "00497880",
+      "006a28c8"
+    ],
+    [
+      "00497880",
+      "006a28e7"
+    ],
+    [
+      "006ea740",
+      "006a28ba"
+    ],
+    [
+      "006ea740",
+      "006a28d9"
+    ],
+    [
+      "006ea740",
+      "006a28f8"
+    ],
+    [
+      "006fd3f0",
+      "006a290c"
+    ],
+    [
+      "00771420",
+      "006a2916"
+    ],
+    [
+      "007d0360",
+      "006a287f"
+    ],
+    [
+      "007d03c0",
+      "006a2996"
+    ],
+    [
+      "007d0490",
+      "006a295b"
+    ],
+    [
+      "007d05a0",
+      "006a2975"
+    ],
+    [
+      "007d0bf0",
+      "006a2928"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

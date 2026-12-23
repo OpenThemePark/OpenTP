@@ -1,0 +1,62 @@
+{
+  "address": "0089ed40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089ed40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Volume dispatch — conditional static evidence",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 185,
+      "match": "adresse",
+      "heading": "Volume dispatch — conditional static evidence",
+      "quote": "`00652560` (`Sound_SubmitMixerCommands`) checks `00adf07c` and `00adf088`. The setters at `00652240`, `00652270`, `006522a0` mark `00ae01c0` dirty and store DWORD settings. `00652614` invokes `0089c8b0` → `0089fc80` with descriptor `0093ed38`. Its slot 0 (`0089c650`) scales by float32 0.01; `008a0c70` stores the result in channel 1, then `0089ed40` dispatches `00948fe8` to `0089cce0`. It iterates records of stride 0x8c, computes a level via `008a2e90` and calls backend slot +80h at `0089cd2f`. For vtable `00950300` (store `008ba904`), this is `008bb670`: validates channel and level 0..127, looks up a WORD at `009fb620`, calls `QMIXER.DLL!QSWaveMixSetVolume` via `00c69154`. See `tools/audio_volume_route.py`. No live backend selection or audible output verified.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "0089e3a0",
+      "0089e4ab"
+    ],
+    [
+      "0089e530",
+      "0089e57b"
+    ],
+    [
+      "0089f600",
+      "0089f656"
+    ],
+    [
+      "008a0400",
+      "008a0475"
+    ],
+    [
+      "008a0500",
+      "008a0546"
+    ],
+    [
+      "008a0c70",
+      "008a0c94"
+    ],
+    [
+      "008a0d10",
+      "008a0d8b"
+    ],
+    [
+      "008ae4b0",
+      "008ae512"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

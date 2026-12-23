@@ -1,0 +1,131 @@
+{
+  "address": "0062c900",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062c900",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Staff_CalcRadius"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Effect spread system",
+  "evidence": {
+    "saved": [
+      "ev_c707e1be2607d73c67fc2e65f1c0959da6f5c07dbd2e759e82591a92d68681a6",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 575,
+      "match": "adresse",
+      "heading": "Effect spread system",
+      "quote": "`Staff_CalcRadius` (`0062c900`) computes the spread radius from salary level. Radius params per type:",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 588,
+      "match": "adresse",
+      "heading": "Accessor / spread functions",
+      "quote": "| `0062c900` | `Staff_CalcRadius` | Compute spread radius from salary (min/max params) |",
+      "alias": "Staff_CalcRadius",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected follow-up dossier batch B retains 11 additional inventory-eligible non-thunk entries: `0062c900`, `0062d650`, `0062eb10`, `00638960`, `00638d10`, `00638d50`, `00639aa0`, `0064ed90`, `0065dac0`, `0065dae0`, and `00872f3d`. The plan is `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-plan-20261214.json`; its bundle manifest records 22 Evidence records, including 11 `analyze_function` dossiers, zero unknowns, and target SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`. Independent verification confirms 11 unique entries, nonempty pseudocode, the same Ghidra project fingerprint, and presence in the current full-Evidence scan. This is connected static REA work only; it assigns no gameplay semantics and proves no runtime execution. Bundle and manifest: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-20261214-r1/evidence.json` and `.../manifest.json`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "005b36f0",
+      "005b373c"
+    ],
+    [
+      "005d11f0",
+      "005d1286"
+    ],
+    [
+      "005d1380",
+      "005d1422"
+    ],
+    [
+      "005d1500",
+      "005d155d"
+    ],
+    [
+      "005d1850",
+      "005d187d"
+    ],
+    [
+      "005d1960",
+      "005d19a7"
+    ],
+    [
+      "005d1a30",
+      "005d1ab4"
+    ],
+    [
+      "005d1ff0",
+      "005d200d"
+    ],
+    [
+      "005d2dc0",
+      "005d2ee5"
+    ],
+    [
+      "005d3230",
+      "005d328a"
+    ],
+    [
+      "005d3390",
+      "005d33bd"
+    ],
+    [
+      "005d3b40",
+      "005d3b87"
+    ],
+    [
+      "005d4790",
+      "005d47ad"
+    ],
+    [
+      "005d5000",
+      "005d507c"
+    ],
+    [
+      "005d52a0",
+      "005d530a"
+    ],
+    [
+      "005d5f10",
+      "005d6074"
+    ],
+    [
+      "005d6230",
+      "005d6356"
+    ],
+    [
+      "00628180",
+      "006281e0"
+    ],
+    [
+      "0062bba0",
+      "0062bde8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

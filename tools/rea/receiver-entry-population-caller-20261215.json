@@ -1,0 +1,6 @@
+[
+  {"id":"import-entry-population","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-allocator-dispatch-followup-20261215-evidence/evidence.json"}},
+  {"id":"population-caller-8a15f0","tool":"analyze_function","arguments":{"procedure":"0x008a15f0"}},
+  {"id":"population-caller-8a15f0-callees","tool":"procedure_callees","arguments":{"procedure":"0x008a15f0"}},
+  {"id":"population-caller-8a15f0-callers","tool":"procedure_callers","arguments":{"procedure":"0x008a15f0"}}
+]

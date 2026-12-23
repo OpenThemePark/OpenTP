@@ -189,8 +189,13 @@ public static class PlacementValidator
 		var seen = new HashSet<(int x, int y)>();
 		foreach ( var cell in cells )
 		{
-			int worldX = tileX + obj.MapOffsetY + (height - 1 - cell.Dy);
-			int worldY = tileY + obj.MapOffsetX + cell.Dx;
+			int column = obj.MapOffsetX + cell.Dx;
+			int row = obj.MapOffsetY + (height - 1 - cell.Dy);
+			// One turn is a quarter turn about the cursor tile, the way the model yaws.
+			for ( int turn = 0; turn < obj.PlacementTurns; turn++ )
+				(column, row) = (-row, column);
+			int worldX = tileX + row;
+			int worldY = tileY + column;
 			if ( seen.Add( (worldX, worldY) ) )
 				result.Add( new PlacedShapeCell( worldX, worldY, cell.Dx, cell.Dy, cell.Type ) );
 		}

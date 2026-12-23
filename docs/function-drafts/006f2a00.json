@@ -1,0 +1,57 @@
+{
+  "address": "006f2a00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006f2a00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ATM_FocusTick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006f2a00` | `ATM_FocusTick` (per-frame ATM input focus: GetFocus vs window handle; incr DAT_00be1880; vtable call if focused) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "ATM_FocusTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a5754"
+    ],
+    [
+      "006a5a90",
+      "006a5d1f"
+    ],
+    [
+      "006f84e0",
+      "006f8619"
+    ],
+    [
+      "006f84e0",
+      "006f8629"
+    ],
+    [
+      "006f99b0",
+      "006f9aa0"
+    ]
+  ],
+  "callees": [
+    [
+      "006c99f0",
+      "006f2a45"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,138 @@
+{
+  "address": "00489940",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00489940",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_SetConstrainMode"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_53aa62575c04e1e18b12aaa66731a465ef73e530856c22b25e9aa50c13e4acee",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 326,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00489940` | `Camera_SetConstrainMode` (dispatcher: flags&0x3f → mode Init fn, clears dirty bits) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_SetConstrainMode",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "State transitions",
+      "quote": "  param = 0x20/0x40/0x80/0x100/0x800 → Camera_SetConstrainMode (0x00489940)",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 485,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00489940` | `Camera_SetConstrainMode` | confirmed | Dispatcher: reads flags & 0x3f, calls appropriate Init fn, resets dirty bits |",
+      "alias": "Camera_SetConstrainMode",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 427,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch D follows the direct callee frontier of batch-A/B/C dossiers, again resolving wrappers through the pinned `thunk_target` chain. It analyzes 26 new inventory-eligible non-thunk addresses: `0041d120`, `0041d1b0`, `00486aa0`, `0048af40`, `0041cd50`, `00472230`, `00473b90`, `00473bc0`, `004748c0`, `00480cb0`, `00486720`, `004877f0`, `00487830`, `00487880`, `00489940`, `0048afb0`, `0048aff0`, `0048d2f0`, `004cdfa0`, `004ce0b0`, `004e46a0`, `0052fd60`, `005d8260`, `005e0a50`, `0063e3a0`, and `0068e8d0`. Four candidates were independently referenced by two selected parents: `0041d120` (`00485d00`, `00486280`), `0041d1b0` (`00486060`, `00486480`), `00486aa0` (`00486970`, `00486bb0`), and `0048af40` (`0048ab40`, `0048b520`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 52 Evidence records, 26 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching Ghidra project fingerprint, eligible non-thunk entrypoints, and presence of all 26 dossiers in the current scan. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 163,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Déclenchement.** Après la première reconstruction, sélectionner apcoast par 0046EF00, demander le mode 1 par 00489940 et viser la case 74,28 du dernier point. Sur le fragment de boucle testé, 0047AB81 décrémente le total de 2 à 1. Les deux ajouts en 0047B1C5 et 0047B204 le portent à 3 pour deux références observées. Les répétitions ne le font plus monter. La case vide 75,28 donne un total de 1 sans référence dans la prévisualisation.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0048ab40",
+      "0048ae10"
+    ],
+    [
+      "0052f570",
+      "0052f776"
+    ],
+    [
+      "0052f570",
+      "0052f7b7"
+    ],
+    [
+      "00660560",
+      "00660599"
+    ],
+    [
+      "00660d80",
+      "00663c53"
+    ]
+  ],
+  "callees": [
+    [
+      "00473c20",
+      "00489963"
+    ],
+    [
+      "00473c20",
+      "00489a96"
+    ],
+    [
+      "00485690",
+      "0048997f"
+    ],
+    [
+      "00485690",
+      "00489ae3"
+    ],
+    [
+      "00485d00",
+      "004899ae"
+    ],
+    [
+      "00486060",
+      "004899fb"
+    ],
+    [
+      "00486280",
+      "004899b8"
+    ],
+    [
+      "00486480",
+      "00489a05"
+    ],
+    [
+      "00486970",
+      "00489a0f"
+    ],
+    [
+      "00486bb0",
+      "00489a19"
+    ],
+    [
+      "004b9730",
+      "00489a29"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,261 @@
+{
+  "address": "004b5970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004b5970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "WinMain"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "`WinMain` — `0x004b5970`",
+  "evidence": {
+    "saved": [
+      "ev_12cf5b8d478c1af3a6a05c1a30f5660bb5b45d9b1faa535b8efb0908c290e420",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 84,
+      "match": "adresse",
+      "heading": "`WinMain` — `0x004b5970`",
+      "quote": "## `WinMain` — `0x004b5970`",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 42,
+      "match": "adresse",
+      "heading": "Entry / CRT",
+      "quote": "| `004b5970` | `WinMain` | confirmed | [entry-winmain.md](entry-winmain.md) |",
+      "alias": "WinMain",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "The outer Win32 loop `FUN_004b5970` drains pending messages and, on each eligible empty-queue pass, calls thunk `0x004092dc -> FUN_006a1e10` at `0x004b5c03`. `FUN_006a1e10` measures the timer interval and invokes `(*DAT_00b8ac34)()` at `0x006a1e95` only when `DAT_00b8c028 == 0`. The park-screen route stores thunk `0x00401514` (a jump to `Screen_ParkRelease` at `0x006a43a0`) in `DAT_00b8bc58` at `0x006a101b`; screen-transition functions copy that pointer into `DAT_00b8ac34`, and `Screen_ParkRelease` calls `GameLoop_Update` through thunk `0x004058bc` at `0x006a46be`. This establishes a callback per eligible main-loop pass on that route, not a strict one-callback-per-rendered-frame contract. The direct xref set also contains an exit-path callback site in `FUN_006a1ee0` and a site in `FUN_006a2ea0`; the latter had no direct incoming xrefs in the queried Ghidra set.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — source d’horloge et dispatcher natif (2026-12-13).** Sur le `Game.exe` épinglé (`6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`), la chaîne de `GameLoop_Update` (`0x006a4fd0`) atteint `FUN_007ccac0` via `FUN_0041bde0`/`FUN_0041b9d0`/`FUN_0041bc60`/`FUN_0041c150` et `0x007ccb50`. Le getter retourne des millisecondes par QueryPerformanceCounter normalisé, ancré au `timeGetTime` initial, avec repli `timeGetTime`; la routine d’initialisation et les offsets sont documentés dans `subsystem-simulation.md`. `FUN_004b5970` appelle `FUN_006a1e10` après vidage des messages sur chaque passe éligible; le callback d’écran actif mène à `Screen_ParkRelease`, puis à `GameLoop_Update`. Cela prouve une cadence par passe de boucle sur cette route, pas un alignement strict un-pour-un avec les frames rendues. Mode QPC effectivement actif, wrap 32-bit, autres dispatchs indirects et raccord runtime restent non vérifiés; aucun code runtime n’a été modifié.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "008746ec",
+      "008747c7"
+    ]
+  ],
+  "callees": [
+    [
+      "00423fb0",
+      "004b5cce"
+    ],
+    [
+      "00428d70",
+      "004b5b79"
+    ],
+    [
+      "0042a360",
+      "004b5a6b"
+    ],
+    [
+      "004468e0",
+      "004b5b5a"
+    ],
+    [
+      "004486b0",
+      "004b5b9e"
+    ],
+    [
+      "00448730",
+      "004b5cd8"
+    ],
+    [
+      "0045b310",
+      "004b5ab9"
+    ],
+    [
+      "00497290",
+      "004b5a94"
+    ],
+    [
+      "00497380",
+      "004b5b88"
+    ],
+    [
+      "004973a0",
+      "004b5b8d"
+    ],
+    [
+      "00497790",
+      "004b5c32"
+    ],
+    [
+      "00497a30",
+      "004b5ba3"
+    ],
+    [
+      "004a0510",
+      "004b5ba8"
+    ],
+    [
+      "004a0c40",
+      "004b5cc4"
+    ],
+    [
+      "004aaf90",
+      "004b5b80"
+    ],
+    [
+      "004b63d0",
+      "004b5a13"
+    ],
+    [
+      "004b6e60",
+      "004b5aa0"
+    ],
+    [
+      "004bd530",
+      "004b5989"
+    ],
+    [
+      "005f63b0",
+      "004b5cac"
+    ],
+    [
+      "00650c90",
+      "004b5c2d"
+    ],
+    [
+      "006a1400",
+      "004b5bbf"
+    ],
+    [
+      "006a1e10",
+      "004b5c03"
+    ],
+    [
+      "006a1ee0",
+      "004b5c37"
+    ],
+    [
+      "00755c70",
+      "004b5bed"
+    ],
+    [
+      "00756a80",
+      "004b5a7c"
+    ],
+    [
+      "00756e10",
+      "004b5bfe"
+    ],
+    [
+      "00768d20",
+      "004b59e9"
+    ],
+    [
+      "00768e90",
+      "004b59f3"
+    ],
+    [
+      "0076cb20",
+      "004b5a0b"
+    ],
+    [
+      "00771380",
+      "004b5a00"
+    ],
+    [
+      "00774f90",
+      "004b5a4f"
+    ],
+    [
+      "00774f90",
+      "004b5c59"
+    ],
+    [
+      "00774f90",
+      "004b5c8a"
+    ],
+    [
+      "00775060",
+      "004b5a24"
+    ],
+    [
+      "007753e0",
+      "004b5a5f"
+    ],
+    [
+      "00777120",
+      "004b5c9b"
+    ],
+    [
+      "007cbba0",
+      "004b59df"
+    ],
+    [
+      "007ccce0",
+      "004b5aae"
+    ],
+    [
+      "007cce10",
+      "004b5ac2"
+    ],
+    [
+      "007d0e70",
+      "004b59ca"
+    ],
+    [
+      "0086fece",
+      "004b5a2a"
+    ],
+    [
+      "0086fece",
+      "004b5a82"
+    ],
+    [
+      "0086fece",
+      "004b5cb2"
+    ],
+    [
+      "0086fed9",
+      "004b5a41"
+    ],
+    [
+      "0086fed9",
+      "004b5bdf"
+    ],
+    [
+      "0086fed9",
+      "004b5c4b"
+    ],
+    [
+      "0086fed9",
+      "004b5c7c"
+    ],
+    [
+      "00870fe3",
+      "004b59d9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,42 @@
+{
+  "address": "0085c5c6",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0085c5c6",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "UI_CursorUpdate — `0x0050aa30`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 341,
+      "match": "adresse",
+      "heading": "UI_CursorUpdate — `0x0050aa30`",
+      "quote": "3. Cache cursor object state (`DAT_00a4dab4/dc14 = FUN_0085c5c6()`)",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0050aa30",
+      "0050aa40"
+    ],
+    [
+      "0050aa30",
+      "0050aa50"
+    ],
+    [
+      "008507a5",
+      "008507b7"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

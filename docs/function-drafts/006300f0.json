@@ -1,0 +1,67 @@
+{
+  "address": "006300f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_GenerateUniqueName",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Staff_GenerateUniqueName"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Staff System",
+  "evidence": {
+    "saved": [
+      "ev_c248039d922c40559288106c360c95c9791e69ee88dba7263545599eef61d76b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 550,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `006300f0` | `Staff_GenerateUniqueName` (ParkMap RNG name index; retry while name exists, at most 15 retries) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Staff_GenerateUniqueName",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 732,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "generation (`Staff_GenerateUniqueName`, `006300f0`) consumes one ParkMap value and",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "006302c0",
+      "00630670"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15c0",
+      "00630122"
+    ],
+    [
+      "0062ffb0",
+      "00630136"
+    ],
+    [
+      "00631a30",
+      "00630147"
+    ],
+    [
+      "006493e0",
+      "0063010a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

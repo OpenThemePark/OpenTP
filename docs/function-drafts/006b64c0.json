@@ -1,0 +1,34 @@
+{
+  "address": "006b64c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b64c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Command/address contract",
+  "evidence": {
+    "siblings": [
+      "ev_fad3b6ed15c4eb26f5b25767db7db548031de1c2f1fbc94662b5faa12e402172",
+      "../OpenTPI-rea-script-worker-new/rea-corrected/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 100,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 16 | `006a97aa–006a97ef` | Require variable-tag destination; `00408715 → 006b64c0`: result 1 iff queue +48 !=0 OR completion +3c ==0 OR owner count +c !=1. Write destination, reload it, store context +48. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

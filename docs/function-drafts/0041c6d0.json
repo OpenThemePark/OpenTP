@@ -1,0 +1,105 @@
+{
+  "address": "0041c6d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041c6d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GActionRec_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 724,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `0041c6d0` | `GActionRec_LoadSave` (global action record; written first, no preceding marker) | — | confirmed |",
+      "alias": "GActionRec_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "0043fb56"
+    ],
+    [
+      "00441060",
+      "004410e5"
+    ]
+  ],
+  "callees": [
+    [
+      "0041ca80",
+      "0041c85e"
+    ],
+    [
+      "00441da0",
+      "0041c70d"
+    ],
+    [
+      "00441da0",
+      "0041c770"
+    ],
+    [
+      "00441da0",
+      "0041c871"
+    ],
+    [
+      "00441da0",
+      "0041c8d2"
+    ],
+    [
+      "007cc930",
+      "0041c88f"
+    ],
+    [
+      "007cc930",
+      "0041c8ec"
+    ],
+    [
+      "007cc930",
+      "0041c938"
+    ],
+    [
+      "007cc960",
+      "0041c72a"
+    ],
+    [
+      "007cc960",
+      "0041c78a"
+    ],
+    [
+      "007cc960",
+      "0041c7f9"
+    ],
+    [
+      "0086fece",
+      "0041c80c"
+    ],
+    [
+      "0086fece",
+      "0041c947"
+    ],
+    [
+      "0086fece",
+      "0041c976"
+    ],
+    [
+      "0086fed9",
+      "0041c7ba"
+    ],
+    [
+      "0086fed9",
+      "0041c91c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,129 @@
+{
+  "address": "00716950",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00716950",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AdvisorMusic_Stop"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Advisor Music Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `00716950` | `AdvisorMusic_Stop` | confirmed | Stops current sample, releases stream, clears state |",
+      "alias": "AdvisorMusic_Stop",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00718990",
+      "00718a3b"
+    ],
+    [
+      "00792fd0",
+      "00792fdf"
+    ],
+    [
+      "007930f0",
+      "00793106"
+    ],
+    [
+      "007931b0",
+      "007931bf"
+    ]
+  ],
+  "callees": [
+    [
+      "004650b0",
+      "007169c1"
+    ],
+    [
+      "004650b0",
+      "00716afd"
+    ],
+    [
+      "0054d4d0",
+      "007169a8"
+    ],
+    [
+      "0054d4d0",
+      "00716ae3"
+    ],
+    [
+      "00652860",
+      "00716a52"
+    ],
+    [
+      "00652860",
+      "00716a77"
+    ],
+    [
+      "00652860",
+      "00716a9f"
+    ],
+    [
+      "006529d0",
+      "00716992"
+    ],
+    [
+      "006529d0",
+      "00716acd"
+    ],
+    [
+      "00652a20",
+      "0071696f"
+    ],
+    [
+      "00652a20",
+      "00716aaa"
+    ],
+    [
+      "00652cb0",
+      "00716a06"
+    ],
+    [
+      "00652cb0",
+      "00716b42"
+    ],
+    [
+      "00656f60",
+      "007169ae"
+    ],
+    [
+      "00656f60",
+      "00716ae9"
+    ],
+    [
+      "007ba870",
+      "007169b6"
+    ],
+    [
+      "007ba870",
+      "00716af1"
+    ],
+    [
+      "0086ff86",
+      "007169da"
+    ],
+    [
+      "0086ff86",
+      "00716b16"
+    ],
+    [
+      "00870d38",
+      "00716a2c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -29,6 +29,10 @@ public static class SamLoader
 		var sf      = ReadObjectSettingsFile( vfsPath, rawText );
 		if ( sf == null ) return null;
 		var obj     = ParseObject( sf, category );
+		// SAMParser tokenizes quoted labels at spaces. Keep the complete display name.
+		var label = System.Text.RegularExpressions.Regex.Match(rawText,
+			@"(?im)^[ \t]*Info\.Name[ \t]+""([^""\r\n]+)""");
+		if (label.Success) obj.Name = label.Groups[1].Value;
 		obj.Shape    = ParseShapeBlock( rawText, "Info.Shape" );
 		obj.Hoarding = ParseShapeBlock( rawText, "Info.Hoarding" );
 		if ( obj.Obstacle != null )
@@ -96,52 +100,132 @@ public static class SamLoader
 		return ParseMission( sf );
 	}
 
-	/// <summary>Loads the exact Staff_InitSlot inputs from Data/levels/Standard.sam.</summary>
-	public static OpenTP.Simulation.Staff.StaffCandidateTuning LoadStaffCandidateTuning()
+	/// <summary>The moons and planets of a level (SkyObjects[n] in its Standard.sam).</summary>
+	public static List<TpiSkyObject> LoadSkyObjects( string level )
 	{
-		var defaults = OpenTP.Simulation.Staff.StaffCandidateTuning.OriginalStandard;
-		var sf = ReadSettingsFile( "levels/Standard.sam" );
-		if ( sf == null )
-			return defaults;
+		var objects = new List<TpiSkyObject>();
+		if ( ReadSettingsFile( $"levels/{level}/Standard.sam" ) is not { } sf )
+			return objects;
 
-		var experience = new Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>
+		for ( int i = 0; sf[$"SkyObjects[{i}].Filename"] is { } file; i++ )
 		{
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfHandymen", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfMechanics", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfEntertainers", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfGuards", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] = IntDef( sf, "StaffPoolInfo.AvgExperienceOfResearchers", defaults.AverageExperience[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] ),
-		};
-		// Staff_InitSlot type 5 deliberately reads the handyman average-experience global.
-		experience[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] = experience[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman];
-
-		var maximumWage = new Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>
-		{
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] = IntDef( sf, "Handyman.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] = IntDef( sf, "Gardener.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] = IntDef( sf, "Mechanic.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Mechanic] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] = IntDef( sf, "Entertainer.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Entertainer] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] = IntDef( sf, "Guard.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Guard] ),
-			[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] = IntDef( sf, "Researcher.MaxWage", defaults.MaximumExpectedWage[OpenTP.Simulation.Staff.SimulationStaffRole.Researcher] ),
-		};
-
-		var agencies = new List<OpenTP.Simulation.Staff.StaffAgencyTier>();
-		for ( int i = 0; i < defaults.Agencies.Count; i++ )
-		{
-			var fallback = defaults.Agencies[i];
-			agencies.Add( new OpenTP.Simulation.Staff.StaffAgencyTier(
-				IntDef( sf, $"StaffAgencies[{i}].RequiredPromotionLevel", fallback.RequiredPromotionLevel ),
-				IntDef( sf, $"StaffAgencies[{i}].InitialWageModifier", fallback.InitialWageModifier ),
-				IntDef( sf, $"StaffAgencies[{i}].InitialExperienceModifier", fallback.InitialExperienceModifier ) ) );
+			string key = $"SkyObjects[{i}].";
+			if ( file.Trim( '"' ).Length == 0 )
+				continue;
+			objects.Add( new TpiSkyObject(
+				new Godot.Vector3( Float( sf, key + "X" ), Float( sf, key + "Y" ), Float( sf, key + "Z" ) ),
+				Float( sf, key + "Size" ), Bool( sf, key + "FrontFlag" ), file.Trim( '"' ) ) );
 		}
 
-		return new OpenTP.Simulation.Staff.StaffCandidateTuning(
+		return objects;
+	}
+
+	/// <summary>
+	/// The bank account and construction cost settings of a park: Data/levels/Standard.sam, then
+	/// the park's Standard.sam on top (ParkMap_LoadSAM, Game.exe:00648070). The Easy_ variant is
+	/// only loaded in game mode 2, which no observed native path selects. Returns null when a
+	/// value is missing: no account is better than invented money.
+	/// </summary>
+	public static OpenTP.Simulation.Finance.ParkEconomyTuning? LoadEconomyTuning( string level )
+	{
+		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
+		if ( shared == null || park == null )
+			return null;
+
+		bool complete = true;
+		int Value( string key )
+		{
+			if ( int.TryParse( park[key] ?? shared[key], out int value ) )
+				return value;
+			Godot.GD.PushWarning( $"[SamLoader] {level}: missing economy setting {key}" );
+			complete = false;
+			return 0;
+		}
+
+		var loans = new OpenTP.Simulation.Finance.LoanOffer[OpenTP.Simulation.Finance.BankAccountCore.LoanCount];
+		for ( int i = 0; i < loans.Length; i++ )
+			loans[i] = new(
+				Value( $"LoanInfo[{i}].LoanAmount" ),
+				Value( $"LoanInfo[{i}].APRInPercent" ),
+				Value( $"LoanInfo[{i}].RepaymentPeriodInMonths" ),
+				Value( $"LoanInfo[{i}].Lendername" ) );
+
+		var tuning = new OpenTP.Simulation.Finance.ParkEconomyTuning(
+			Value( "BankAccountInfo.InitialCash" ),
+			Value( "BankAccountInfo.InitialAdmissionFee" ),
+			loans,
+			new OpenTP.Simulation.Finance.ConstructionCosts(
+				Value( "Costs.PathCell" ),
+				Value( "Costs.QueueCell" ),
+				Value( "Costs.MapCell" ),
+				Value( "Costs.KartTrackCell" ),
+				Value( "Costs.WaterTrackCell" ) ) );
+		return complete ? tuning : null;
+	}
+
+	/// <summary>The hiring settings of the Standard.sam files, or null when a key is missing.</summary>
+	public static (OpenTP.Simulation.Staff.StaffCandidateTuning Candidates, OpenTP.Simulation.Staff.StaffPoolTuning Pool)?
+		LoadStaffSettings( string level )
+	{
+		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
+		if ( shared == null || park == null )
+			return null;
+
+		bool complete = true;
+		int Value( string key )
+		{
+			if ( int.TryParse( park[key] ?? shared[key], out int value ) )
+				return value;
+			Godot.GD.PushWarning( $"[SamLoader] {level}: missing staff setting {key}" );
+			complete = false;
+			return 0;
+		}
+
+		var roles = System.Enum.GetValues<OpenTP.Simulation.Staff.SimulationStaffRole>();
+		string Plural( OpenTP.Simulation.Staff.SimulationStaffRole role )
+			=> role == OpenTP.Simulation.Staff.SimulationStaffRole.Handyman ? "Handymen" : role + "s";
+		// Gardeners have no key of their own for these; the pool reads the handyman figures.
+		System.Collections.Generic.Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int> PerRole( string prefix, string suffix, bool gardeners )
+		{
+			var values = new System.Collections.Generic.Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>();
+			foreach ( var role in roles )
+				values[role] = !gardeners && role == OpenTP.Simulation.Staff.SimulationStaffRole.Gardener
+					? 0 : Value( $"StaffPoolInfo.{prefix}{Plural( role )}{suffix}" );
+			return values;
+		}
+
+		var experience = PerRole( "AvgExperienceOf", "", gardeners: false );
+		// Staff_InitSlot type 5 reads the handyman average-experience global.
+		experience[OpenTP.Simulation.Staff.SimulationStaffRole.Gardener] = experience[OpenTP.Simulation.Staff.SimulationStaffRole.Handyman];
+
+		var maximumWage = new System.Collections.Generic.Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>();
+		foreach ( var role in roles )
+			maximumWage[role] = Value( $"{role}.MaxWage" );
+
+		var agencies = new System.Collections.Generic.List<OpenTP.Simulation.Staff.StaffAgencyTier>();
+		for ( int i = 0; i < 4; i++ )
+			agencies.Add( new OpenTP.Simulation.Staff.StaffAgencyTier(
+				Value( $"StaffAgencies[{i}].RequiredPromotionLevel" ),
+				Value( $"StaffAgencies[{i}].InitialWageModifier" ),
+				Value( $"StaffAgencies[{i}].InitialExperienceModifier" ) ) );
+
+		var candidates = new OpenTP.Simulation.Staff.StaffCandidateTuning(
 			experience,
 			maximumWage,
-			IntDef( sf, "StaffPoolInfo.AvgWageDifference", defaults.ExperienceVariation ),
-			IntDef( sf, "AllStaffConstants.MaxExperience", defaults.MaximumExperience ),
-			IntDef( sf, "StaffPoolInfo.StaffTimeoutTime", defaults.StaffTimeoutTime ),
-			agencies );
+			ExperienceVariation: Value( "StaffPoolInfo.AvgWageDifference" ),
+			MaximumExperience: Value( "AllStaffConstants.MaxExperience" ),
+			StaffTimeoutTime: Value( "StaffPoolInfo.StaffTimeoutTime" ),
+			Agencies: agencies );
+		var pool = new OpenTP.Simulation.Staff.StaffPoolTuning(
+			PerRole( "BeginningNumberOf", "", gardeners: false ),
+			PerRole( "Max", "", gardeners: true ),
+			PerRole( "Min", "InPool", gardeners: true ),
+			PerRole( "Max", "InPark", gardeners: true ),
+			Value( "StaffPoolInfo.TimeBetweenStaffUpdates" ),
+			Value( "StaffPoolInfo.MaxNumberOfStaffPerUpdate" ) );
+		return complete ? (candidates, pool) : null;
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────
@@ -176,6 +260,8 @@ public static class SamLoader
 		obj.OverwritePriority  = Int( sf, "Info.OverwritePriority" );
 		obj.MapOffsetX         = Int( sf, "Info.MapOffsetX" );
 		obj.MapOffsetY         = Int( sf, "Info.MapOffsetY" );
+		obj.HasEngineMapOffsetOverride = int.TryParse( sf["Info.EngineMapOffsetOverrideX"], out _ )
+			|| int.TryParse( sf["Info.EngineMapOffsetOverrideY"], out _ );
 		obj.EngineMapOffsetX   = Int( sf, "Info.EngineMapOffsetOverrideX" );
 		obj.EngineMapOffsetY   = Int( sf, "Info.EngineMapOffsetOverrideY" );
 		obj.FootprintWidth     = Int( sf, "Info.EngineFootprintWidthOverride" );
@@ -311,6 +397,11 @@ public static class SamLoader
 				RunningCost           = Int( sf, $"Upgrades[{i}].RunningCost" ),
 				InitDuration          = Int( sf, $"Upgrades[{i}].InitDuration" ),
 				RedLineDuration       = Int( sf, $"Upgrades[{i}].RedLineDuration" ),
+				ScrapValueByYear      = new[]
+				{
+					Int( sf, $"Upgrades[{i}].ScrapValueYear1" ), Int( sf, $"Upgrades[{i}].ScrapValueYear2" ),
+					Int( sf, $"Upgrades[{i}].ScrapValueYear3" ), Int( sf, $"Upgrades[{i}].ScrapValueYear4" ),
+				},
 			} );
 		}
 		return levels.ToArray();

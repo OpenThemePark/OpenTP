@@ -1,0 +1,271 @@
+{
+  "address": "0062bba0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062bba0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_UpdateFatigue"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 585,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `0062bba0` | `Research_UpdateFatigue` (shared for all staff: tiredness check; triggers strike; routes to rest area or research room) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Research_UpdateFatigue",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 116,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062bba0` | `Research_UpdateFatigue` | confirmed | Shared fatigue check for all staff types; if strike threshold exceeded → set `+0x1a0=1`, random walk; else → rest area (state 2) or research room (state 0x19) |",
+      "alias": "Research_UpdateFatigue",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 287,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "`0x005d4100`, `0x0062bba0`, `0x00609f70` and state helpers called by",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "005d1a30",
+      "005d1a35"
+    ],
+    [
+      "005d28c0",
+      "005d28c4"
+    ],
+    [
+      "005d3230",
+      "005d32fa"
+    ],
+    [
+      "005d3c10",
+      "005d3c13"
+    ],
+    [
+      "005d3c60",
+      "005d3d2d"
+    ],
+    [
+      "005d4060",
+      "005d409f"
+    ],
+    [
+      "005d52a0",
+      "005d52a8"
+    ],
+    [
+      "005da3d0",
+      "005da3d7"
+    ],
+    [
+      "0061aec0",
+      "0061af33"
+    ],
+    [
+      "0061b070",
+      "0061b0f1"
+    ],
+    [
+      "0061b280",
+      "0061b2bb"
+    ],
+    [
+      "0061b620",
+      "0061b677"
+    ],
+    [
+      "0061b820",
+      "0061b824"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "0062bbe4"
+    ],
+    [
+      "004d15a0",
+      "0062bc80"
+    ],
+    [
+      "004d15a0",
+      "0062bd3b"
+    ],
+    [
+      "004d15c0",
+      "0062bd03"
+    ],
+    [
+      "004d15c0",
+      "0062bd2c"
+    ],
+    [
+      "004d15c0",
+      "0062be76"
+    ],
+    [
+      "004d15c0",
+      "0062bf04"
+    ],
+    [
+      "004d15c0",
+      "0062bf22"
+    ],
+    [
+      "004d15c0",
+      "0062bfaa"
+    ],
+    [
+      "004d15c0",
+      "0062bfd0"
+    ],
+    [
+      "004f9420",
+      "0062be9a"
+    ],
+    [
+      "0060d0d0",
+      "0062bd64"
+    ],
+    [
+      "00628180",
+      "0062bc69"
+    ],
+    [
+      "00628180",
+      "0062bd17"
+    ],
+    [
+      "00628180",
+      "0062bd7d"
+    ],
+    [
+      "00628180",
+      "0062bf10"
+    ],
+    [
+      "00628180",
+      "0062bfbe"
+    ],
+    [
+      "00628180",
+      "0062bfdc"
+    ],
+    [
+      "0062af70",
+      "0062bbad"
+    ],
+    [
+      "0062b010",
+      "0062bd6b"
+    ],
+    [
+      "0062ba20",
+      "0062bcbc"
+    ],
+    [
+      "0062ba20",
+      "0062bf39"
+    ],
+    [
+      "0062c110",
+      "0062be6c"
+    ],
+    [
+      "0062c900",
+      "0062bde8"
+    ],
+    [
+      "0062eac0",
+      "0062bce9"
+    ],
+    [
+      "0062eac0",
+      "0062beef"
+    ],
+    [
+      "0062eb10",
+      "0062bc5c"
+    ],
+    [
+      "0062eb10",
+      "0062bf90"
+    ],
+    [
+      "00634210",
+      "0062bbbc"
+    ],
+    [
+      "00638960",
+      "0062bcb0"
+    ],
+    [
+      "00638960",
+      "0062be26"
+    ],
+    [
+      "006493e0",
+      "0062bbfc"
+    ],
+    [
+      "006493e0",
+      "0062bc1b"
+    ],
+    [
+      "006493e0",
+      "0062bc2a"
+    ],
+    [
+      "006493e0",
+      "0062bc47"
+    ],
+    [
+      "006493e0",
+      "0062bd49"
+    ],
+    [
+      "006493e0",
+      "0062be16"
+    ],
+    [
+      "0064e940",
+      "0062bbb5"
+    ],
+    [
+      "0064fa50",
+      "0062bbcf"
+    ],
+    [
+      "0086fab0",
+      "0062bc8e"
+    ],
+    [
+      "0086fab0",
+      "0062bdfd"
+    ],
+    [
+      "0086fab0",
+      "0062be49"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

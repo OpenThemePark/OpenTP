@@ -1,0 +1,232 @@
+{
+  "address": "007ce6b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ce6b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Teardown is a different operation",
+  "evidence": {
+    "local": [
+      "ev_745363ce8b90603d786452037dfc2c8c39323f2221002bddc4bea65a9895f993",
+      "tools/rea/person-replay-stream-operations-20261215-evidence-r2/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Teardown is a different operation",
+      "quote": "Ghidra `0041c600` calls wrapper slot+4 (007ce6b0) on +0c/+14/+1c when",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "Teardown is a different operation",
+      "quote": "restores base vtable 00941260 and tail-jumps to 007ce6b0, so companion backends",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "Teardown is a different operation",
+      "quote": "`007ce6b0` calls `007f8c00` for a nonnull backend, then clears wrapper+4.",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 291,
+      "match": "adresse",
+      "heading": "Screenshot system",
+      "quote": "- Captures frames via `FUN_007ce610()` / `FUN_007ce6b0()`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Base stream wrapper, controlled execution.** The current PLB probe reuses the constructor evidence from `person-replay-stream-night-followup.md`, not its derived controller vtable. `007ce610` initializes `00941260` and null +4. After attaching a synthetic backend, each of 131 reads goes through `007cc930 → [00941260+8] → 004026c1 → 0041c550`. The probe checks the wrapper receiver on entry and the distinct backend receiver and identical buffer/count at backend slot +4. `007cc440` calls real `007ce6b0`, then `007ce620`; the backend release is observed once before wrapper deletion with a cleared +4. External responses remain at open, backend read, `007f8c00` and `0086fece` (plus setup heap). This does not identify the physical PLB provider. All existing output receipts still match.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "0043d580",
+      "0043d6d0"
+    ],
+    [
+      "0043d580",
+      "0043d708"
+    ],
+    [
+      "0043d890",
+      "0043da87"
+    ],
+    [
+      "0043d890",
+      "0043db2c"
+    ],
+    [
+      "0043d890",
+      "0043db9a"
+    ],
+    [
+      "0043d890",
+      "0043dc92"
+    ],
+    [
+      "0043d890",
+      "0043dd17"
+    ],
+    [
+      "0043d890",
+      "0043de77"
+    ],
+    [
+      "0043d890",
+      "0043df65"
+    ],
+    [
+      "0043e340",
+      "0043e482"
+    ],
+    [
+      "0043ee20",
+      "0043efbc"
+    ],
+    [
+      "0043ee20",
+      "0043efff"
+    ],
+    [
+      "0043ee20",
+      "0043f053"
+    ],
+    [
+      "0043ee20",
+      "0043f11a"
+    ],
+    [
+      "0043ee20",
+      "0043f156"
+    ],
+    [
+      "0043ee20",
+      "0043f181"
+    ],
+    [
+      "0043f370",
+      "0043f415"
+    ],
+    [
+      "0043f370",
+      "0043f468"
+    ],
+    [
+      "0043f370",
+      "0043f49e"
+    ],
+    [
+      "0043f370",
+      "0043f4d4"
+    ],
+    [
+      "0043f370",
+      "0043f575"
+    ],
+    [
+      "0043f370",
+      "0043f617"
+    ],
+    [
+      "0043f370",
+      "0043f6ca"
+    ],
+    [
+      "0043f370",
+      "0043f6d3"
+    ],
+    [
+      "00491220",
+      "00491696"
+    ],
+    [
+      "00678d60",
+      "00678f50"
+    ],
+    [
+      "00679030",
+      "00679220"
+    ],
+    [
+      "006a2040",
+      "006a2075"
+    ],
+    [
+      "006a2040",
+      "006a20b9"
+    ],
+    [
+      "006a2ad0",
+      "006a2d5b"
+    ],
+    [
+      "006a4fd0",
+      "006a56e3"
+    ],
+    [
+      "006a4fd0",
+      "006a5726"
+    ],
+    [
+      "00758640",
+      "00758723"
+    ],
+    [
+      "00770bd0",
+      "00770c95"
+    ],
+    [
+      "007ce670",
+      "007ce676"
+    ],
+    [
+      "008a7b40",
+      "008a7bf2"
+    ],
+    [
+      "008a7d80",
+      "008a7def"
+    ],
+    [
+      "008a7d80",
+      "008a7e00"
+    ],
+    [
+      "008ae1d0",
+      "008ae473"
+    ]
+  ],
+  "callees": [
+    [
+      "007f8c00",
+      "007ce6ba"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

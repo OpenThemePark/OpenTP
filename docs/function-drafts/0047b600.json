@@ -1,0 +1,84 @@
+{
+  "address": "0047b600",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047b600",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "TPI-005 — Un croisement dépend de l’ordre des segments",
+  "evidence": {
+    "saved": [
+      "ev_b64622651c0b006beb5b883ff01dc83a7c23b1aa197d5c7ff533a4e083a11c1f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 123,
+      "match": "adresse",
+      "heading": "TPI-005 — Un croisement dépend de l’ordre des segments",
+      "quote": "**Preuves.** 0047AE10 et 0047B600. Tables `geometrie/distances.tsv` et `geometrie/ordre.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0047ae10",
+      "0047b15e"
+    ]
+  ],
+  "callees": [
+    [
+      "0047be60",
+      "0047bba6"
+    ],
+    [
+      "0047be60",
+      "0047bbbb"
+    ],
+    [
+      "0047be60",
+      "0047bbd3"
+    ],
+    [
+      "0047be60",
+      "0047bbeb"
+    ],
+    [
+      "0047be90",
+      "0047bb90"
+    ],
+    [
+      "0047be90",
+      "0047bb99"
+    ],
+    [
+      "0047bee0",
+      "0047bc44"
+    ],
+    [
+      "00870c60",
+      "0047bbab"
+    ],
+    [
+      "00870c60",
+      "0047bbc0"
+    ],
+    [
+      "00870c60",
+      "0047bbd8"
+    ],
+    [
+      "00870c60",
+      "0047bbf3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

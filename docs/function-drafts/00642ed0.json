@@ -1,0 +1,118 @@
+{
+  "address": "00642ed0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherSystem_SetEffectMode",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherSystem_SetEffectMode"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_e09e8760d12ad28967be2b05bdd83a4bf5d92935df6b13ba89cf900b730806e1",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 481,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00642ed0` | `WeatherSystem_SetEffectMode` (mode transition, intensity reset, ambient sound handle lifecycle) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherSystem_SetEffectMode",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Applying a descriptor (`00642a80`)",
+      "quote": "`WeatherEffectModeCore` separately ports `00642ed0`–`00642f70`. Mode 0 selects external",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 338,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00642ed0` | `WeatherSystem_SetEffectMode` | confirmed | Select rain/snow/normal presentation mode and manage ambient sound handle `+0x68` |",
+      "alias": "WeatherSystem_SetEffectMode",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 116,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact effect-mode state and ambient sound-handle lifecycle from `00642ed0`–`00642f70`, including mode-specific call order and the mode-2 intensity reset.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 156,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Weather effect-mode transition | confirmed and ported as isolated core | `00642ed0`–`00642f70`; presentation/audio service bodies remain explicit dependencies |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "006422b8"
+    ],
+    [
+      "00642a80",
+      "00642b0a"
+    ],
+    [
+      "00642a80",
+      "00642b93"
+    ],
+    [
+      "00642a80",
+      "00642c1f"
+    ],
+    [
+      "00642a80",
+      "00642c84"
+    ]
+  ],
+  "callees": [
+    [
+      "00652860",
+      "00642f64"
+    ],
+    [
+      "00652d00",
+      "00642f05"
+    ],
+    [
+      "00652d00",
+      "00642f2d"
+    ],
+    [
+      "006ea8b0",
+      "00642f20"
+    ],
+    [
+      "006ea8b0",
+      "00642f48"
+    ],
+    [
+      "006ea910",
+      "00642ef8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,115 @@
+{
+  "address": "00649e60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00649e60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Park_Lose"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Park end",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 387,
+      "match": "adresse",
+      "heading": "Park end",
+      "quote": "| `00649e60` | `Park_Lose` (park mode 4, game over screen, ride breakdowns, gates close) | confirmed | [park-end.md](park-end.md) |",
+      "alias": "Park_Lose",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 32,
+      "match": "adresse",
+      "heading": "Native triggers",
+      "quote": "| `00526960`, `00527420` | popup dismissal by message type: `0x5d` win (`0064a0b0`), `0x5e` bankrupt (`00649e60(0)`), `0x5f` dismissed (`00649e60(1)`) | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 36,
+      "match": "adresse",
+      "heading": "Lost park (`00649e60`)",
+      "quote": "## Lost park (`00649e60`)",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    }
+  ],
+  "callers": [
+    [
+      "00526960",
+      "005269d2"
+    ],
+    [
+      "00526960",
+      "00526a35"
+    ],
+    [
+      "00526960",
+      "00526a4b"
+    ],
+    [
+      "00526960",
+      "00526a99"
+    ],
+    [
+      "00527420",
+      "0052745f"
+    ],
+    [
+      "00527420",
+      "00527472"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00649f8c"
+    ],
+    [
+      "004f8d80",
+      "00649e9c"
+    ],
+    [
+      "005e4c00",
+      "00649ee9"
+    ],
+    [
+      "006375c0",
+      "00649ef5"
+    ],
+    [
+      "00638160",
+      "00649fde"
+    ],
+    [
+      "0064f640",
+      "0064a00a"
+    ],
+    [
+      "00657050",
+      "00649ff6"
+    ],
+    [
+      "00657130",
+      "00649ffd"
+    ],
+    [
+      "0068e220",
+      "00649ea1"
+    ],
+    [
+      "0086fece",
+      "00649f6d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

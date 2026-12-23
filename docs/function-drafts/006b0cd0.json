@@ -1,0 +1,200 @@
+{
+  "address": "006b0cd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b0cd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Required native boundaries",
+  "evidence": {
+    "saved": [
+      "ev_4bd579e1ef901200b1f4b1c57bd5ec567894f4f0da47036eda3ccb33a9e082f8",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_a0eb8be3370e6ca9e51b6ccda5ba302ff5a79f32b632a9e030ceb1b6350e5e47",
+      "../OpenTPI-rea-live-resource-binding-next/parents/0x006b0cd0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 161,
+      "match": "adresse",
+      "heading": "Required native boundaries",
+      "quote": "| Opaque selector lookup | `00409db3 → 006b0cd0(island[0x15],10)`, called even without a handle |",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 224,
+      "match": "adresse",
+      "heading": "Exact first missing movement service",
+      "quote": "MISSING-NATIVE-BINDING:ResolveResource:type=1193046:selector=10:00409db3->006b0cd0",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 229,
+      "match": "adresse",
+      "heading": "Exact first missing movement service",
+      "quote": "selector registry behind `006b0cd0(serial,10)` and its relationship to the",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/rse-native-context-registry.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Implemented boundary",
+      "quote": "- `Resolve(mainSerial, signedSelector)` ports `006b0cd0..006b0d27`: retain the list",
+      "alias": null,
+      "sha256": "75b7f692dc0149194868a0a3717ea7a527ca00bfcade367c6f98e497fb666383"
+    },
+    {
+      "page": "decompile/rse-native-context-registry.md",
+      "line": 96,
+      "match": "adresse",
+      "heading": "Original corpus results",
+      "quote": "`00409db3 -> 006b0cd0` thunk. It imports no sibling external probe. Original WAD",
+      "alias": null,
+      "sha256": "75b7f692dc0149194868a0a3717ea7a527ca00bfcade367c6f98e497fb666383"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 399,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006b0cd0` | `FUN_006b0cd0` | suspected | Ride list count or speed accessor |",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "00479e10",
+      "00479e6f"
+    ],
+    [
+      "00479e10",
+      "00479e7d"
+    ],
+    [
+      "00479e10",
+      "00479e8b"
+    ],
+    [
+      "00479e10",
+      "00479e99"
+    ],
+    [
+      "0047a430",
+      "0047a461"
+    ],
+    [
+      "0047a430",
+      "0047a477"
+    ],
+    [
+      "0047a430",
+      "0047a48e"
+    ],
+    [
+      "0047a430",
+      "0047a4a6"
+    ],
+    [
+      "00657950",
+      "0065795a"
+    ],
+    [
+      "00697e90",
+      "00698100"
+    ],
+    [
+      "00697e90",
+      "00698441"
+    ],
+    [
+      "00697e90",
+      "006989ac"
+    ],
+    [
+      "006b25f0",
+      "006b26ce"
+    ],
+    [
+      "006b25f0",
+      "006b26f8"
+    ],
+    [
+      "006b25f0",
+      "006b292b"
+    ],
+    [
+      "006b25f0",
+      "006b2955"
+    ],
+    [
+      "006b25f0",
+      "006b2a83"
+    ],
+    [
+      "006b25f0",
+      "006b2f65"
+    ],
+    [
+      "006b25f0",
+      "006b2f8f"
+    ],
+    [
+      "006b25f0",
+      "006b3036"
+    ],
+    [
+      "006b25f0",
+      "006b3163"
+    ],
+    [
+      "006b25f0",
+      "006b318d"
+    ],
+    [
+      "006b25f0",
+      "006b3291"
+    ],
+    [
+      "006b25f0",
+      "006b32bb"
+    ],
+    [
+      "006b25f0",
+      "006b3496"
+    ],
+    [
+      "006b25f0",
+      "006b34c0"
+    ],
+    [
+      "006b25f0",
+      "006b35bb"
+    ],
+    [
+      "006b25f0",
+      "006b35f6"
+    ],
+    [
+      "006b25f0",
+      "006b3611"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

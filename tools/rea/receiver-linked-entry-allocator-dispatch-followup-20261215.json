@@ -1,0 +1,15 @@
+[
+  {"id":"import-writer-candidates","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/evidence.json"}},
+  {"id":"index-lookup-or-create","tool":"analyze_function","arguments":{"procedure":"0x0089d6d0"}},
+  {"id":"index-lookup-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d6d0"}},
+  {"id":"index-lookup-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d6d0"}},
+  {"id":"entry-linker","tool":"analyze_function","arguments":{"procedure":"0x0089d690"}},
+  {"id":"entry-linker-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d690"}},
+  {"id":"entry-linker-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d690"}},
+  {"id":"block-allocator","tool":"analyze_function","arguments":{"procedure":"0x0089d710"}},
+  {"id":"block-allocator-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d710"}},
+  {"id":"linked-entry-candidate","tool":"analyze_function","arguments":{"procedure":"0x0089d6f0"}},
+  {"id":"linked-entry-candidate-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d6f0"}},
+  {"id":"record-delete-candidate","tool":"analyze_function","arguments":{"procedure":"0x0089d160"}},
+  {"id":"record-delete-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d160"}}
+]

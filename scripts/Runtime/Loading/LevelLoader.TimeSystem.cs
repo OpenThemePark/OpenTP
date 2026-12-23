@@ -1,9 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Time system for Theme Park Incorporated.
-/// 5 real seconds = 1 in-game day by default.
-/// Adjustable via GameSpeedMultiplier.
+/// Godot bridge for the in-game date/time display.
+/// The current 5-second/day advancement is a placeholder; native clock scheduling is not yet connected.
 /// </summary>
 public partial class LevelLoader
 {
@@ -25,8 +24,8 @@ public partial class LevelLoader
 	public float TotalGameTime => _clockModule.TotalGameTime;
 
 	/// <summary>
-	/// Gets the human-readable date string (e.g., "10 apr. 26").
-	/// Assumes the game starts on April 10, 2026.
+	/// Gets the human-readable date string.
+	/// Native GameTime_Construct seeds the default funny-time origin to 2000-01-01 (Game.exe:0x00607e90).
 	/// </summary>
 	public string CurrentDateString => _clockModule.CurrentDateString;
 

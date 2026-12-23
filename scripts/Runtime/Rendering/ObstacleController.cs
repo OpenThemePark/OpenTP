@@ -9,8 +9,8 @@ using Godot;
 /// Responsibilities:
 ///   - Holds a reference to the LevelLoader that owns the compact animation states.
 ///   - Exposes <see cref="ParkOpen"/> to trigger the gate/obstacle open animation.
-///   - Calls <see cref="LevelLoader.TriggerObstacleAnimation"/> on the rising edge of
-///     ParkOpen, which starts all RSE-controlled compact animations for this obstacle.
+///   - Calls the RSE open command when a script is attached, rather than starting every
+///     RSE-controlled compact-animation sidecar independently.
 ///
 /// Usage (from Main or other game logic):
 ///   obstacleNode.GetNode&lt;ObstacleController&gt;("ObstacleController").ParkOpen = true;
@@ -57,17 +57,12 @@ public partial class ObstacleController : Node
 		var parent = GetParent() as Node3D;
 		if ( parent == null ) return;
 
-		// If a GodotRideVM is attached, signal it via VAR_COMMAND (index 0).
+		// The RSE VM owns clip selection and sequencing. Never start every sidecar here.
 		var rseVm = parent.GetNodeOrNull<GodotRideVM>( $"{parent.Name}_rse" );
 		if ( rseVm != null )
 		{
-			bool triggered = false;
-			triggered |= rseVm.SetVar( "VAR_OBSTACLEFLAG", 0 );
-			triggered |= rseVm.SetVar( "VAR_STATUS", 0 );
-			triggered |= rseVm.SetVar( "VAR_COMMAND", 1 );
-			triggered |= rseVm.SetVar( "VAR_OBSTACLETRIG", 1 );
-			if ( !triggered )
-				rseVm.SetVar( 0, 1 );
+			if ( !rseVm.RequestOpen() )
+				GD.PushWarning( $"[ObstacleController] RSE object '{parent.Name}' has no open-command variables." );
 			return;
 		}
 

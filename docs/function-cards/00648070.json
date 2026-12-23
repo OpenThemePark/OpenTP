@@ -1,0 +1,15 @@
+{
+  "address": "00648070",
+  "evidence_id": "ev_ac5ccc00cc37f8fbe213e7707fb311b4bf2ef4aefa1c63bf4502da78f90381ba",
+  "name": "ParkMap_LoadSAM",
+  "role": "Orchestrer les paramètres globaux et les surcharges du niveau avant les blocs du parc.",
+  "callers": "0042852d via 00406438 ; appelant teste EAX à 00428532.",
+  "inputs": "ECX = ParkMap [00aa1484] ; pile : pointeur vers le chemin du niveau, utilisé à 00648214.",
+  "outputs": "EAX = statut local [ESP+18h] à 006488c3, zéro traité comme échec ; RET 4.",
+  "effects": "Sur schéma 00a01a60, demande Standard.sam option 0 à 00648207, puis fichier du niveau option 1 à 0064823e et complément conditionnel à 006482a8. Branche online séparée. Charge des sous-systèmes et modifie les champs de carte. 00648360 est une instruction interne. Vérification : docs/decompile/subsystem-parkmap.md et PE 00648070..006488de.",
+  "unknowns": [
+    "Ordre effectivement observé pour chaque niveau, fichiers absents et échecs partiels des sous-systèmes."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

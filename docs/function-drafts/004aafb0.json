@@ -1,0 +1,126 @@
+{
+  "address": "004aafb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004aafb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "MD2 file to descriptor `+78`",
+  "evidence": {
+    "saved": [
+      "ev_7f243976c69fbdb824bf24836082965c895c0a30de86ae710fb37c10db928fdf",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_b2737de9082e3568e4419269d1c15d5ff1faf6524f50175b2d1ecdd42c8c19e0",
+      "../OpenTPI-rea-animation-model-binding-next/0x4aafb0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 99,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "5. The previously retained `004aafb0` copy dossier",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Loader source: bounded evidence, not an asset guess",
+      "quote": "Retained subsystem evidence already identified `004aafb0` descriptor copying.",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Loader source: bounded evidence, not an asset guess",
+      "quote": "- `004aafb0` reads input wrapper `+4`, copies its 0xb8-byte descriptor into the",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 43,
+      "match": "adresse",
+      "heading": "Delivered boundary",
+      "quote": "00499720 owner-state allocator, 004aafb0 resource clone, or 004ac0e0 model/channel",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "6. Original 004ac0e0 -> 004aafb0 / 004abd00 full clone. Model+10 points at its",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 158,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004c3710 → 004ac0e0 → 004aafb0`; its `+0x48` is the record count and `+0x7c` the record pointer.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 183,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "relocated or redirected to a copied 0x58/0xa0-byte record by `004aafb0` (`004ab428–004ab47e`); the",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "004abf60",
+      "004abff5"
+    ],
+    [
+      "004ac0e0",
+      "004ac118"
+    ],
+    [
+      "004e6f70",
+      "004e6fbd"
+    ],
+    [
+      "004e73e0",
+      "004e7432"
+    ],
+    [
+      "004e77c0",
+      "004e7812"
+    ]
+  ],
+  "callees": [
+    [
+      "0049a220",
+      "004aba33"
+    ],
+    [
+      "0049a2b0",
+      "004aba18"
+    ],
+    [
+      "004b6df0",
+      "004ab235"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

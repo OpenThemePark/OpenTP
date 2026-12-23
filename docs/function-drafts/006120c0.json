@@ -1,0 +1,107 @@
+{
+  "address": "006120c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006120c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Verified Ghidra Pass",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "`Person`'s too-expensive admission path was also rechecked at `00617f80`: `006120c0` performs the affordability/price test; on rejection the person logs the event, leaves the queue, releases ride state, and transitions back to walking state 6.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00617f80",
+      "00617fbf"
+    ]
+  ],
+  "callees": [
+    [
+      "005aede0",
+      "006123a5"
+    ],
+    [
+      "005aede0",
+      "00612421"
+    ],
+    [
+      "005df6d0",
+      "006120e8"
+    ],
+    [
+      "005df6d0",
+      "00612106"
+    ],
+    [
+      "005df6d0",
+      "006122c6"
+    ],
+    [
+      "005e41d0",
+      "00612252"
+    ],
+    [
+      "005e41d0",
+      "00612269"
+    ],
+    [
+      "005e6200",
+      "006120cf"
+    ],
+    [
+      "005e6220",
+      "00612115"
+    ],
+    [
+      "005e74a0",
+      "00612122"
+    ],
+    [
+      "005e7b20",
+      "00612212"
+    ],
+    [
+      "0064eac0",
+      "0061239e"
+    ],
+    [
+      "0064eac0",
+      "0061241a"
+    ],
+    [
+      "0086fab0",
+      "0061214a"
+    ],
+    [
+      "0086fab0",
+      "0061217b"
+    ],
+    [
+      "0086fab0",
+      "006121a7"
+    ],
+    [
+      "0086fab0",
+      "006121d5"
+    ],
+    [
+      "0086fab0",
+      "00612232"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

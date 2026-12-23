@@ -1,0 +1,117 @@
+{
+  "address": "0048a790",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048a790",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_FollowEntity_Step"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "8. Function Table",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 493,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048a790` | `Camera_FollowEntity_Step` | likely | Advances entity-follow state; fires CameraSetMode bits when node flags match |",
+      "alias": "Camera_FollowEntity_Step",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "0041ddd0",
+      "0041de88"
+    ],
+    [
+      "00674ef0",
+      "00674f04"
+    ]
+  ],
+  "callees": [
+    [
+      "0041cd50",
+      "0048a7a8"
+    ],
+    [
+      "00486720",
+      "0048a8c1"
+    ],
+    [
+      "00486720",
+      "0048a9db"
+    ],
+    [
+      "0048a480",
+      "0048a880"
+    ],
+    [
+      "0048a480",
+      "0048a99a"
+    ],
+    [
+      "0048ab40",
+      "0048a8ec"
+    ],
+    [
+      "0048ab40",
+      "0048aa06"
+    ],
+    [
+      "0048b520",
+      "0048a89f"
+    ],
+    [
+      "0048b520",
+      "0048a92d"
+    ],
+    [
+      "0048b520",
+      "0048a9b9"
+    ],
+    [
+      "0048b520",
+      "0048aa47"
+    ],
+    [
+      "004f8bc0",
+      "0048a91c"
+    ],
+    [
+      "004f8bc0",
+      "0048a952"
+    ],
+    [
+      "004f8bc0",
+      "0048aa36"
+    ],
+    [
+      "004f8bc0",
+      "0048aa6c"
+    ],
+    [
+      "004f8be0",
+      "0048a90c"
+    ],
+    [
+      "004f8be0",
+      "0048a941"
+    ],
+    [
+      "004f8be0",
+      "0048aa26"
+    ],
+    [
+      "004f8be0",
+      "0048aa5b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

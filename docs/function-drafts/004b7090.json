@@ -1,0 +1,85 @@
+{
+  "address": "004b7090",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004b7090",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Relocation, cloning, and ownership",
+  "evidence": {
+    "saved": [
+      "ev_324ecd8fae66661248f3e8fb819f9024ee0aedffa49d37c0f82f17c782369046",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_4a1133e4bb066beae9bce5205961cc1f89924eb72e9c5b58c95742062b5acd52",
+      "../OpenTPI-rea-animation-model-binding-next/rea-1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "Backend registration/finalization callbacks 0049a220/0049a2b0/004b7090 remain",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 207,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "- Qualify actual 0049a220/0049a2b0 registration and 004b7090 -> 006e20b0/006e22c0",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "0045c2b0",
+      "0045c7e1"
+    ],
+    [
+      "004a4dd0",
+      "004a5109"
+    ],
+    [
+      "004abf60",
+      "004abfff"
+    ],
+    [
+      "004ac0e0",
+      "004ac35f"
+    ],
+    [
+      "004c2080",
+      "004c2963"
+    ],
+    [
+      "004e6550",
+      "004e65dd"
+    ]
+  ],
+  "callees": [
+    [
+      "006e20b0",
+      "004b70c9"
+    ],
+    [
+      "006e22c0",
+      "004b70e6"
+    ],
+    [
+      "0086fed9",
+      "004b70ad"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

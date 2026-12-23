@@ -24,7 +24,7 @@ public partial class IncHudOverlay : CanvasLayer
 
 		var statusWidget = new IncStatusWidget();
 		root.AddChild( statusWidget );
-		statusWidget.Init( scale );
+		statusWidget.Init( scale, context.Loader );
 
 		var compassWidget = new IncCompassWidget();
 		root.AddChild( compassWidget );

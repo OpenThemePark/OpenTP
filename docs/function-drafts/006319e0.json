@@ -1,0 +1,59 @@
+{
+  "address": "006319e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006319e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Staff_ClearCandidateSelection"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 554,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `006319e0` | `Staff_ClearCandidateSelection` (remove the placed candidate, keep a cancelled one) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Staff_ClearCandidateSelection",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 774,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "- `Staff_ClearCandidateSelection` (`006319e0`) removes the record once the employee is",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff hiring pool and candidate placement | confirmed and connected; buildings as targets not active | `00631f30`, `00631b40`, `00630d10`, `006319e0`, `004d4eb0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "004d4e40",
+      "004d4e72"
+    ]
+  ],
+  "callees": [
+    [
+      "004f82a0",
+      "006319ff"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

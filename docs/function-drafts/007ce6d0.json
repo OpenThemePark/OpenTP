@@ -1,0 +1,55 @@
+{
+  "address": "007ce6d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ce6d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Constructor → vtable → backend",
+  "evidence": {
+    "local": [
+      "ev_ed471dd2462670f6e1aaa61bb8694c978f5fb27147723c24919f2a81ae9c6694",
+      "tools/rea/person-replay-stream-operations-20261215-evidence-r2/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Constructor → vtable → backend",
+      "quote": "- Wrapper vtable+10 = `007ce6d0`: same null behavior, forward to backend",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    }
+  ],
+  "callers": [
+    [
+      "0043ee20",
+      "0043f03b"
+    ],
+    [
+      "0043ee20",
+      "0043f0ee"
+    ],
+    [
+      "0043f370",
+      "0043f507"
+    ],
+    [
+      "0043f370",
+      "0043f630"
+    ],
+    [
+      "007d6d10",
+      "007d6d65"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

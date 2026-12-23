@@ -1,0 +1,8 @@
+[
+  {"id":"block-lookup-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089d8e0","detail":"complete"}},
+  {"id":"block-lookup-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d8e0"}},
+  {"id":"block-lookup-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d8e0"}},
+  {"id":"container-ctor-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089cd70","detail":"complete"}},
+  {"id":"container-ctor-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089cd70"}},
+  {"id":"container-ctor-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089cd70"}}
+]

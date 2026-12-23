@@ -1,21 +1,58 @@
 using Godot;
+using OpenTP.Simulation.Animation;
 using System.Collections.Generic;
 using System.Linq;
 
 public partial class LevelLoader
 {
+	internal void BindRseParticles( IReadOnlyList<Node> nodes, RseParticles particles )
+	{
+		foreach ( var anim in _compactTerrainAnimations )
+			if ( nodes.Contains( anim.MetadataNode ) )
+				anim.RseEffects = particles;
+	}
+
+	/// <summary>Groups the clips that play on separate channels so they pose one mesh together.</summary>
+	internal void SetAnimationChannels( IEnumerable<Node> clips, Node? released )
+	{
+		var nodes = clips.ToHashSet();
+		var states = _compactTerrainAnimations.Where( state => nodes.Contains( state.MetadataNode ) && state.TransformPlayback != null ).ToList();
+		foreach ( var state in _compactTerrainAnimations )
+			if ( state.MetadataNode == released )
+				state.Channels = null;
+		foreach ( var state in states )
+			state.Channels = states.Where( other => other.Instance == state.Instance ).ToList();
+	}
+
 	public override void _Process( double delta )
 	{
 		_animationModule.Process( delta );
-		_clockModule.Advance( delta );
+		// Time only passes in a playable park.
+		if ( Finance != null )
+			_clockModule.Advance( delta );
+	}
+
+	private void SampleTextures( CompactTerrainAnimationState anim, int tick )
+	{
+		if ( !AnimatingTextures ) return;
+		foreach ( var binding in anim.Textures )
+		{
+			var sequence = binding.Sequence;
+			int index = binding.Track.Sample( tick );
+			if ( index >= sequence.Frames.Length || sequence.Frames[index] is not {} texture ) continue;
+			// Material ownership belongs to the instance, including placed copies.
+			var material = anim.Surfaces[sequence.Surface].Material;
+			if ( material.GetShaderParameter( "Color" ).AsGodotObject() != texture )
+				SurfaceMaterials.SetTexture( material, texture );
+		}
 	}
 
 	private int AdvanceTransformAnimationFrame( CompactTerrainAnimationState anim, bool shouldRebuild )
 	{
-		double tickRate = System.Math.Max( 0.1, anim.FrameDurationMs );
+		double tickRate = System.Math.Max( 0.1, AnimationTickMs );
 		double clipLen = System.Math.Max( 1, anim.TransformDurationTicks );
-		double rawTicks = anim.ElapsedMs / tickRate;
-		double clipDurationMs = clipLen * tickRate;
+		double rawTicks = CompactTransformTimebase.ElapsedMillisecondsToTicks( anim.ElapsedMs, tickRate );
+		double clipDurationMs = CompactTransformTimebase.TicksToMilliseconds( clipLen, tickRate );
 		double clipTicks;
 
 		if ( rawTicks >= clipLen )
@@ -23,11 +60,11 @@ public partial class LevelLoader
 			if ( anim.ShouldLoop )
 			{
 				anim.ElapsedMs %= clipDurationMs;
-				clipTicks = anim.ElapsedMs / tickRate;
+				clipTicks = CompactTransformTimebase.ElapsedMillisecondsToTicks( anim.ElapsedMs, tickRate );
 			}
 			else
 			{
-				clipTicks = clipLen - 0.001;
+				clipTicks = clipLen;
 				anim.HasCompleted = true;
 				anim.IsPlaying = false;
 			}
@@ -38,11 +75,13 @@ public partial class LevelLoader
 		}
 
 		bool poseChanged = System.Math.Abs( clipTicks - anim.CurrentTimeTicks ) > 0.0001;
+		bool finalPose = anim.HasCompleted && !anim.IsPlaying;
 		int frame0 = (int)clipTicks;
-		if ( shouldRebuild || poseChanged )
+		if ( poseChanged && ( shouldRebuild || finalPose ) )
 		{
 			RebuildTransformAnimatedMesh( anim, (float)clipTicks );
 			anim.CurrentTimeTicks = clipTicks;
+			anim.LastSeekFraction = -1f;
 			if ( shouldRebuild )
 				anim.RebuildElapsedMs = 0;
 		}
@@ -132,7 +171,7 @@ public partial class LevelLoader
 
 		// Merge playback-local transforms: start from base static locals, override each
 		// track-targeted index with the companion's playback-adjusted local transform.
-		var mergedLocalTransforms = (System.Numerics.Matrix4x4[])baseState.LocalMeshTransforms.Clone();
+		var mergedLocalTransforms = BuildPlaybackLocalTransforms( baseState );
 		foreach ( var (state, _) in parts )
 		{
 			foreach ( var track in state.TransformPlayback!.Tracks )
@@ -144,42 +183,39 @@ public partial class LevelLoader
 			}
 		}
 
+		foreach ( var (state, tick) in parts )
+		{
+			state.Translations.Apply( mergedLocalTransforms, tick );
+			ApplyRoutePoses( state, tick, mergedLocalTransforms, combinedRotations );
+			ApplyVisibility( state, tick );
+		}
+
 		var animatedMeshTransforms = ComposeModelMeshTransforms(
 			mergedLocalTransforms,
 			baseState.MeshParentIndices,
 			baseState.InheritParentBasis,
 			combinedRotations,
-			baseState.SourceMeshes );
+			parts.Any( part => part.State.Deformations?.HasPlacedRoot == true ) ? null : baseState.SourceMeshes );
+		baseState.RseEffects?.UpdateAnchors( animatedMeshTransforms );
 
-		baseState.Mesh.ClearSurfaces();
-		for ( int surfaceIndex = 0; surfaceIndex < baseState.Surfaces.Length; surfaceIndex++ )
-		{
-			var surface  = baseState.Surfaces[surfaceIndex];
-			var vertices = new Vector3[surface.BaseVertices.Length];
-
-			for ( int i = 0; i < vertices.Length; i++ )
+		UploadPose( baseState.Instance, baseState.Mesh, baseState.Surfaces, animatedMeshTransforms,
+			surface => parts.Any( part => part.State.Deformations?.Affects( surface ) == true ),
+			(surface, vertices) =>
 			{
-				int meshIndex = surface.SourceMeshIndices[i];
-				vertices[i] = ( meshIndex >= 0 && meshIndex < animatedMeshTransforms.Length )
-					? TransformModelPoint( surface.BaseLocalVertices[i], animatedMeshTransforms[meshIndex] )
-					: surface.BaseVertices[i];
-			}
-
-			var normals = CalculateSurfaceNormals( vertices, surface.Indices );
-			baseState.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,
-				BuildSurfaceArrays(
-					vertices,
-					surface.Uvs,
-					normals,
-					surface.Indices,
-					BuildTerrainVertexBrightnessColors( baseState.Instance, vertices ) ) );
-			baseState.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
-		}
+				var uvs = baseState.Surfaces[surface].Uvs;
+				foreach ( var (state, tick) in parts )
+				{
+					state.Deformations?.Apply( surface, tick, animatedMeshTransforms, vertices );
+					uvs = state.Deformations?.ApplyUvs( surface, tick, uvs ) ?? uvs;
+				}
+				return uvs;
+			} );
 
 		foreach ( var (state, timeTicks) in parts )
 		{
 			state.CurrentTimeTicks = timeTicks;
 			state.CurrentFrame = (int)timeTicks;
+			SampleTextures( state, state.CurrentFrame );
 		}
 	}
 
@@ -214,6 +250,7 @@ public partial class LevelLoader
 			anim.CurrentFrame = frameIndex;
 		}
 
+		SampleTextures( anim, anim.CurrentFrame );
 		anim.MetadataNode.SetMeta( "dbg_anim_current_frame", anim.CurrentFrame );
 	}
 
@@ -231,6 +268,7 @@ public partial class LevelLoader
 
 	private void RebuildAnimatedTerrainMesh( CompactTerrainAnimationState anim, float weight )
 	{
+		ForgetMeshUpload( anim.Mesh );
 		anim.Mesh.ClearSurfaces();
 		var animatedBySurface = anim.AnimatedSurfaces.ToDictionary( surface => surface.SurfaceIndex );
 
@@ -257,6 +295,8 @@ public partial class LevelLoader
 				vertices = surface.BaseVertices;
 				normals = surface.BaseNormals;
 			}
+			vertices = (Vector3[])vertices.Clone();
+			KeepGrounded( anim.Instance, surfaceIndex, vertices );
 
 			anim.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,
 				BuildSurfaceArrays(
@@ -271,49 +311,49 @@ public partial class LevelLoader
 
 	private void RebuildTransformAnimatedMesh( CompactTerrainAnimationState anim, float timeMs )
 	{
-		anim.Mesh.ClearSurfaces();
+		// A material-only clip must preserve the pose left by the preceding movement.
+		if ( anim.TextureOnly ) return;
+		if ( anim.Channels is { Count: > 1 } channels )
+		{
+			RebuildCombinedTransformAnimatedMesh( channels
+				.Select( state => ( state, state == anim ? timeMs : (float)System.Math.Max( 0, state.CurrentTimeTicks ) ) )
+				.ToList() );
+			return;
+		}
+		anim.MetadataNode.SetMeta( "dbg_anim_rebuild_time_ticks", timeMs );
 		var activeRotations = BuildTransformRotationMap( anim.TransformPlayback!, timeMs, anim.SourceMeshTransforms.Length );
 		var playbackLocalTransforms = BuildPlaybackLocalTransforms( anim );
-		var animatedMeshTransforms = ComposeModelMeshTransforms(
-			playbackLocalTransforms,
-			anim.MeshParentIndices,
-			anim.InheritParentBasis,
-			activeRotations,
-			anim.SourceMeshes );
+		anim.Translations.Apply( playbackLocalTransforms, timeMs );
+		anim.Advisor?.Apply( playbackLocalTransforms, activeRotations, timeMs );
+		ApplyRoutePoses( anim, timeMs, playbackLocalTransforms, activeRotations );
+		ApplyVisibility( anim, timeMs );
+		// The park ground's idle clip only moves UVs. Keep the loaded pose: composing
+		// it again loses the boundary hoarding placement (ApplyTerrainBoundaryMeshCorrections).
+		var animatedMeshTransforms = _groundInstances.Contains( anim.Instance )
+			? anim.SourceMeshTransforms
+			: ComposeModelMeshTransforms(
+				playbackLocalTransforms,
+				anim.MeshParentIndices,
+				anim.InheritParentBasis,
+				activeRotations,
+				anim.Deformations?.HasPlacedRoot == true ? null : anim.SourceMeshes );
+		anim.RseEffects?.UpdateAnchors( animatedMeshTransforms );
 
-		for ( int surfaceIndex = 0; surfaceIndex < anim.Surfaces.Length; surfaceIndex++ )
-		{
-			var surface = anim.Surfaces[surfaceIndex];
-			var vertices = new Vector3[surface.BaseVertices.Length];
-
-			for ( int i = 0; i < vertices.Length; i++ )
+		UploadPose( anim.Instance, anim.Mesh, anim.Surfaces, animatedMeshTransforms,
+			surface => anim.Deformations?.Affects( surface ) == true,
+			(surface, vertices) =>
 			{
-				int meshIndex = surface.SourceMeshIndices[i];
-				if ( meshIndex >= 0 && meshIndex < animatedMeshTransforms.Length )
-				{
-					vertices[i] = TransformModelPoint( surface.BaseLocalVertices[i], animatedMeshTransforms[meshIndex] );
-				}
-				else
-				{
-					vertices[i] = surface.BaseVertices[i];
-				}
-			}
-
-			var normals = CalculateSurfaceNormals( vertices, surface.Indices );
-			anim.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,
-				BuildSurfaceArrays(
-					vertices,
-					surface.Uvs,
-					normals,
-					surface.Indices,
-					BuildTerrainVertexBrightnessColors( anim.Instance, vertices ) ) );
-			anim.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
-		}
+				anim.Deformations?.Apply( surface, timeMs, animatedMeshTransforms, vertices );
+				return anim.Deformations?.ApplyUvs( surface, timeMs, anim.Surfaces[surface].Uvs ) ?? anim.Surfaces[surface].Uvs;
+			} );
 	}
 
 	private static System.Numerics.Matrix4x4[] BuildPlaybackLocalTransforms( CompactTerrainAnimationState anim )
 	{
 		var merged = (System.Numerics.Matrix4x4[])anim.LocalMeshTransforms.Clone();
+		if ( anim.InheritedPositions != null )
+			foreach ( var (mesh, position) in anim.InheritedPositions )
+				merged[mesh].Translation = position;
 		if ( anim.TransformPlayback == null )
 			return merged;
 

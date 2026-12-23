@@ -1,0 +1,89 @@
+{
+  "address": "005aec00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_ReceiveMessage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_ReceiveMessage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_6dde9a5e2cda7647a7fcd70374f2b23f551e9cd7db75439f8b92d3c34dc81b7c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 437,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005aec00` | `ParkStatistics_ReceiveMessage` (`0x0c` routes to global monthly rollover) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_ReceiveMessage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 44,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005aec00` | `ParkStatistics_ReceiveMessage` | routes message `0x0c` to the global statistics rollover |",
+      "alias": "ParkStatistics_ReceiveMessage",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 214,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_ReceiveMessage` (`005aec00`) handles message `0x0c` by calling",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global park-statistics monthly rollover | confirmed and ported as isolated core | `005aec00`, `005af220`–`005af634`, recent-sum helper `005bc4a0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00637970",
+      "00637a27"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005aec4e"
+    ],
+    [
+      "004d15a0",
+      "005aed2f"
+    ],
+    [
+      "005af220",
+      "005aec2e"
+    ],
+    [
+      "006089c0",
+      "005aecc5"
+    ],
+    [
+      "006089c0",
+      "005aed0a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

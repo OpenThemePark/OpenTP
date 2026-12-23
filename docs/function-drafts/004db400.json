@@ -1,0 +1,71 @@
+{
+  "address": "004db400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004db400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Anim_WriteTransform"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Simulation Ticks",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 249,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `004db400` | `Anim_WriteTransform` (write 3 float-triple direction vectors into stride-4 SOA bone transform: dst[0..2]/[4..6]/[8..10]) | confirmed | — |",
+      "alias": "Anim_WriteTransform",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 292,
+      "match": "adresse",
+      "heading": "Arabian quaternion application branch (2026-12-13)",
+      "quote": "- For ordinary quaternion tracks, `FUN_004ddae0` tests bit `0x4` at `modelState+0x30` (its argument 2), not at the per-mesh target pointer (argument 4). The set branch calls thunk `0x00404a89 -> FUN_004dceb0` at `0x004ddfd4`; the clear branch calls thunk `0x00406b5e -> FUN_004db400` at `0x004ddff1`. `FUN_004e14b0` samples/interpolates the quaternion and calls `FUN_004e0c30` to produce the 3×3 input.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 293,
+      "match": "adresse",
+      "heading": "Arabian quaternion application branch (2026-12-13)",
+      "quote": "- `FUN_004dceb0` combines the sampled 3×3 with the destination basis. `FUN_004db400` copies three 3-float groups into the destination slots at `0`, `4`, and `8`; these are distinct native behaviors. The loaded model-level `+0x30` value and the evaluator-time value for Arabian remain to be established; there is one model-level mode, not separate values per sword target.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 94,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Compact animation function cluster mapped**: `Anim_InterpolateTrack` (`004ddae0`) is the per-track vertex keyframe interpolator (SOA output, AABB update, sound/texture-swap flags). `Anim_InterpolateBones` (`004e1fa0`) is the bone keyframe interpolator (timestamp table lookup, 2-float output per bone). `Anim_WriteTransform` (`004db400`) writes 3 direction vectors into a stride-4 SOA bone transform; `Anim_NormalizeTransform` (`004dae20`) renormalizes them. `Math_Transform3x3_SOA` (`004dceb0`) applies a 3×3 matrix to a stride-4 SOA block in-place. `Entity_AnimPlay` (`00465440`) / `Entity_AnimStop` (`004653a0`) toggle bit 0x10 on WAD model animation sections. `Music_AnimSyncTick` (`00716e30`) is the per-frame music-animation sync hook; `Music_TrackAdvance` (`00715ed0`) dispatches QSOUND calls based on `DAT_00bef068` mode flags; `Music_SyncSceneryAnim` (`00715cf0`) triggers scenery animations on music cue change (ride-type IDs 0x31–0x38, cue dispatch table at `DAT_009dd1e4`/`009dd2a4`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0049b140",
+      "0049b5d5"
+    ],
+    [
+      "0049b810",
+      "0049bc49"
+    ],
+    [
+      "004ddae0",
+      "004ddff1"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

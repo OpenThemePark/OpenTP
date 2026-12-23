@@ -1,0 +1,96 @@
+{
+  "address": "004c44a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c44a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Save/Load Notes",
+  "evidence": {
+    "saved": [
+      "ev_404ee57fdf936820c1230f437f5c891ec6fd2dde0c97d21c5fa850e7750bc7d5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_e34f02c2c1c0d24a99f4cb1fde33f410d535fac10e3adc47f1f9b8ae03e24129",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4c44a0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 321,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "  reconstruction. Cross-section resource field `+0x0c` is recreated through `004c44a0`; geometry",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00473420",
+      "00473619"
+    ],
+    [
+      "004782e0",
+      "00478bb5"
+    ],
+    [
+      "005df740",
+      "005df7c6"
+    ],
+    [
+      "005df740",
+      "005df82f"
+    ],
+    [
+      "0065cea0",
+      "0065cf09"
+    ],
+    [
+      "0065d0d0",
+      "0065d158"
+    ],
+    [
+      "0065d330",
+      "0065d3b9"
+    ],
+    [
+      "006921a0",
+      "00692902"
+    ],
+    [
+      "006921a0",
+      "0069294a"
+    ],
+    [
+      "006b6b60",
+      "006b6bc6"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "004c451c"
+    ],
+    [
+      "00476ae0",
+      "004c454e"
+    ],
+    [
+      "00476ba0",
+      "004c4543"
+    ],
+    [
+      "00485690",
+      "004c4557"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

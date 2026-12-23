@@ -1,0 +1,88 @@
+{
+  "address": "0041b9d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041b9d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Native placed-object animation attachment trace (2026-12-08)",
+  "evidence": {
+    "saved": [
+      "ev_e89d9a26718d1792cce4e5cf471d37ae89fb037af7362a366f9fa21672a0bb3e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_e55b2c0480d41194fd9b539855d73858692bd380646f1ead383a966d12175bfa",
+      "../OpenTPI-rea-clock-random-port/retained-source/clock-fp/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 243,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- The handler next calls `0x0040519b` with `ECX=0x00a03bc0`. That helper chain reaches the accumulated clock (`0x0041bde0 → 0x0041b9d0 → 0x0041bc60 → 0x0041c150`); it computes an absolute tick candidate as `clock + trunc(duration / speedFactor)`, stores it at `context+0xa4`, and writes `-1` to `context+0xa8`. This is native timing behavior for `TRIGANIM`, not evidence that the HMP tracks drive it.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 244,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- **Fresh-import clock slice (2026-12-08).** REA imported the exact `Game.exe` SHA-256 above in `ephemeral-source-immutable` mode. Fresh Ghidra dossiers decompile `FUN_0041bde0`, `FUN_0041b9d0`, `FUN_0041bc60`, `FUN_0041c150`, `FUN_007ccb50` and `FUN_007ccac0`; direct PE disassembly confirms the intervening 5-byte unconditional-jump thunks. The handler's `0x0040519b` entry jumps to `0x0041b760 → 0x00402cc5 → 0x0041bde0`; `0x0041bde0` then reaches `0x0041b9d0` through thunk `0x0040b6a4`, `0x0041bc60` through thunk `0x00401c67`, and `0x0041c150` through thunk `0x0040b92e`. `FUN_0041bde0` adds the DWORD at `ECX+0x48` to `FUN_0041b9d0`; `FUN_0041b9d0` returns the cached DWORD at `ECX+0x3c` when `ECX+0x38` is nonzero, otherwise adds `ECX+0x44` to `FUN_0041bc60`; `FUN_0041bc60` returns `ECX+0x28 - ECX+0x2c` when `ECX+0x30` is nonzero, otherwise subtracts `ECX+0x2c` from `FUN_0041c150`. `FUN_0041c150` samples `FUN_007ccb50`, stores the sample at `ECX+0x10`, accumulates the unsigned delta times the double at `ECX+0x20` into the double at `ECX+0x18`, then calls `0x0086fab0`. `FUN_007ccb50` only calls `FUN_007ccac0`; that helper gates on `*ECX`, uses `QueryPerformanceCounter`, and on success returns the 32-bit result of `(QPC_now - pair_at_ECX+0x10) / dword_at_ECX+0x04 + dword_at_ECX+0x08`; if the gate is zero or QPC fails, it returns `timeGetTime()`. The 64-bit counter pair, divisor, offset, cache fields, and units are not semantically named by these functions alone. This verifies the clock-helper call chain but not a cause for the visible Arcade jump. Fresh pseudocode evidence is in `/home/bazzite/.hermes/cache/scratch/opentpi_fresh_ghidra_probe_20261208_y`, `_z`, `/home/bazzite/.hermes/cache/scratch/opentpi_fresh_ghidra_probe_20261208_a1`, `_b1`, `_a2`, and `_a3`; the `procedure_references`/`procedure_info` proof for the initial thunk is in `/home/bazzite/.hermes/cache/scratch/opentpi_fresh_thunk_inspect_20261208_b`. The direct jump instructions were also checked against `OGData/Game.exe` with `objdump`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 55,
+      "match": "adresse",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "`GameLoop_Update` obtains its timestamp through the timer abstraction: `0x0040519b -> FUN_0041b760 -> thunk 0x00402cc5 -> FUN_0041bde0`, then the timer methods `FUN_0041b9d0` / `FUN_0041bc60` / `FUN_0041c150` reach `0x007ccb50 -> FUN_007ccac0`. `FUN_007ccb50` loads `ECX=0x00c59a30` and tail-jumps to the getter. In `FUN_007ccac0`, a nonzero mode flag at `+0` plus a successful `QueryPerformanceCounter` selects QPC; the 64-bit count delta is divided by the positive divisor at `+4` (`IDIV` at `0x007ccb10`) and added to the `timeGetTime` base at `+8` (`0x007ccb12`). If either condition fails, it calls `timeGetTime` at `0x007ccb21`. Both routes therefore supply a 32-bit millisecond-valued clock to the 31-ms scheduler.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "- **Décompilation fraîche des horloges (2026-12-08).** REA a importé le binaire exact en mode `ephemeral-source-immutable` (dossiers liés au SHA-256 `6cfe1937...cb7d46b7`). Les pseudo-codes frais établissent les fonctions `0x0041bde0`, `0x0041b9d0`, `0x0041bc60`, `0x0041c150`, `0x007ccb50` et `0x007ccac0`; Ghidra a aussi confirmé les thunks, et `objdump` leurs sauts directs. Le chemin du handler est `0x0040519b → 0x0041b760 → 0x00402cc5 → 0x0041bde0 → 0x0040b6a4 → 0x0041b9d0 → 0x00401c67 → 0x0041bc60 → 0x0040b92e → 0x0041c150 → 0x007ccb50 → 0x007ccac0`. L’accumulateur et les sélecteurs de cache sont documentés dans `docs/decompile/native-animation-model-binding.md`; les champs du compteur restent sémantiquement non nommés et aucune cause du saut visuel n’est déduite. Dossiers retenus dans `/home/bazzite/.hermes/cache/scratch/opentpi_fresh_ghidra_probe_20261208_y`, `_z`, `_a1`, `_b1`, `_a2`, `_a3` et `/home/bazzite/.hermes/cache/scratch/opentpi_fresh_thunk_inspect_20261208_b`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — source d’horloge et dispatcher natif (2026-12-13).** Sur le `Game.exe` épinglé (`6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`), la chaîne de `GameLoop_Update` (`0x006a4fd0`) atteint `FUN_007ccac0` via `FUN_0041bde0`/`FUN_0041b9d0`/`FUN_0041bc60`/`FUN_0041c150` et `0x007ccb50`. Le getter retourne des millisecondes par QueryPerformanceCounter normalisé, ancré au `timeGetTime` initial, avec repli `timeGetTime`; la routine d’initialisation et les offsets sont documentés dans `subsystem-simulation.md`. `FUN_004b5970` appelle `FUN_006a1e10` après vidage des messages sur chaque passe éligible; le callback d’écran actif mène à `Screen_ParkRelease`, puis à `GameLoop_Update`. Cela prouve une cadence par passe de boucle sur cette route, pas un alignement strict un-pour-un avec les frames rendues. Mode QPC effectivement actif, wrap 32-bit, autres dispatchs indirects et raccord runtime restent non vérifiés; aucun code runtime n’a été modifié.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "0041bde0",
+      "0041bde3"
+    ],
+    [
+      "0041be00",
+      "0041be03"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bc60",
+      "0041b9e1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,4 @@
+[
+  {"id":"helper","tool":"analyze_function","arguments":{"procedure":"0x00657950"}},
+  {"id":"wrapper","tool":"analyze_function","arguments":{"procedure":"0x0040c572"}}
+]

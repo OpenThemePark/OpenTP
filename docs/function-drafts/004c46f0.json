@@ -1,0 +1,170 @@
+{
+  "address": "004c46f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c46f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Cleanup and destruction",
+  "evidence": {
+    "saved": [
+      "ev_d2241ba5b4353f1feb7e5e0334fa4e24c6f8801942344a532b1104d2d1014d77",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 116,
+      "match": "adresse",
+      "heading": "Cleanup and destruction",
+      "quote": "then calls `004c46f0` with `slot+c0` **even if zero**, clears that handle, decrements",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "- Release callbacks retain the distinct `00659300`, `004c46f0`, `00652cb0`",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 394,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "`+0xc0` through `00407108 → 004c46f0`, and releases owned engine/render/effect handle `+0xe0`",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "0046e880",
+      "0046ed78"
+    ],
+    [
+      "0046e880",
+      "0046ed92"
+    ],
+    [
+      "00473a70",
+      "00473a80"
+    ],
+    [
+      "00477460",
+      "0047752d"
+    ],
+    [
+      "00477660",
+      "00477717"
+    ],
+    [
+      "004b06b0",
+      "004b0723"
+    ],
+    [
+      "004cc920",
+      "004cc9fc"
+    ],
+    [
+      "00637c40",
+      "00637dcf"
+    ],
+    [
+      "00637fe0",
+      "00638023"
+    ],
+    [
+      "0064e530",
+      "0064e5ad"
+    ],
+    [
+      "0065ce60",
+      "0065ce70"
+    ],
+    [
+      "0065cf80",
+      "0065cf85"
+    ],
+    [
+      "0065d090",
+      "0065d0a5"
+    ],
+    [
+      "0065d1e0",
+      "0065d1e5"
+    ],
+    [
+      "0065d2f0",
+      "0065d300"
+    ],
+    [
+      "0065d460",
+      "0065d465"
+    ],
+    [
+      "0065d560",
+      "0065d570"
+    ],
+    [
+      "0065d6b0",
+      "0065d6b5"
+    ],
+    [
+      "0069b800",
+      "0069b89a"
+    ],
+    [
+      "0069b800",
+      "0069b8af"
+    ],
+    [
+      "006b5000",
+      "006b5060"
+    ],
+    [
+      "00796fb0",
+      "00796feb"
+    ]
+  ],
+  "callees": [
+    [
+      "004657f0",
+      "004c4748"
+    ],
+    [
+      "004666a0",
+      "004c473c"
+    ],
+    [
+      "00477460",
+      "004c4760"
+    ],
+    [
+      "004ac4e0",
+      "004c476a"
+    ],
+    [
+      "004cde40",
+      "004c4724"
+    ],
+    [
+      "004ce0b0",
+      "004c4757"
+    ],
+    [
+      "004d15a0",
+      "004c4711"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

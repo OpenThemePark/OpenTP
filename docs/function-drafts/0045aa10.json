@@ -1,0 +1,141 @@
+{
+  "address": "0045aa10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0045aa10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Options_LoadGraphicsSettings"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 205,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0045aa10` | `Options_LoadGraphicsSettings` (serialize graphics/audio settings: resolution, VideoCard, MovieVolume, SoundQuality) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Options_LoadGraphicsSettings",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1061,
+      "match": "adresse",
+      "heading": "`FUN_0045aa10` — graphics/audio settings block serialize",
+      "quote": "#### `FUN_0045aa10` — graphics/audio settings block serialize",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1085,
+      "match": "adresse",
+      "heading": "`FUN_0045b310` / `FUN_0045b1d0` — config file load/save wrappers for graphics block",
+      "quote": "  - passes the payload to `FUN_0045aa10(..., load=0, ...)`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1089,
+      "match": "adresse",
+      "heading": "`FUN_0045b310` / `FUN_0045b1d0` — config file load/save wrappers for graphics block",
+      "quote": "  - passes the stream to `FUN_0045aa10(..., load=1, ...)`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1101,
+      "match": "adresse",
+      "heading": "`FUN_004597c0` / `FUN_00459d80` — apply graphics config and detect renderer-impacting changes",
+      "quote": "  - persists the graphics block back through `FUN_0045aa10(..., save)`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004597c0",
+      "00459a0c"
+    ],
+    [
+      "0045b1d0",
+      "0045b286"
+    ],
+    [
+      "0045b310",
+      "0045b418"
+    ]
+  ],
+  "callees": [
+    [
+      "0045a040",
+      "0045ad3b"
+    ],
+    [
+      "0045b950",
+      "0045ad34"
+    ],
+    [
+      "0045baa0",
+      "0045acde"
+    ],
+    [
+      "0045bd20",
+      "0045acb4"
+    ],
+    [
+      "0045bda0",
+      "0045ad08"
+    ],
+    [
+      "007cc930",
+      "0045abde"
+    ],
+    [
+      "007cc930",
+      "0045ac22"
+    ],
+    [
+      "007cc930",
+      "0045ac79"
+    ],
+    [
+      "007cc960",
+      "0045aa47"
+    ],
+    [
+      "007cc960",
+      "0045aa89"
+    ],
+    [
+      "007cc960",
+      "0045aacb"
+    ],
+    [
+      "007cc960",
+      "0045ab0d"
+    ],
+    [
+      "007cc960",
+      "0045ab50"
+    ],
+    [
+      "007cc960",
+      "0045ab93"
+    ],
+    [
+      "0086f844",
+      "0045ac5f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

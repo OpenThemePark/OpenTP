@@ -1,0 +1,101 @@
+{
+  "address": "007d91e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007d91e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "ParkTurn → GameTime calendar",
+  "evidence": {
+    "saved": [
+      "ev_cc00e73c5b0a3125b63eb6ade3c9687fd4dc28e78de8cf351404feb0bcf5c63d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 239,
+      "match": "adresse",
+      "heading": "ParkTurn → GameTime calendar",
+      "quote": "then uses `FUN_007d91e0` to convert FILETIME to calendar fields. At the constructor's",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "  through 007d8df0, stopping on entry to 007d91e0 or actual alternate return.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 190,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "- Next: qualify 007d91e0 conversion success and failure separately, then check",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "005470c0",
+      "0054713d"
+    ],
+    [
+      "005472c0",
+      "005473de"
+    ],
+    [
+      "005472c0",
+      "00547537"
+    ],
+    [
+      "005dc430",
+      "005dc56e"
+    ],
+    [
+      "006083d0",
+      "00608466"
+    ],
+    [
+      "006083d0",
+      "00608640"
+    ],
+    [
+      "00608860",
+      "006088cd"
+    ],
+    [
+      "00608860",
+      "00608941"
+    ],
+    [
+      "006089c0",
+      "00608a42"
+    ],
+    [
+      "00608bb0",
+      "00608c1d"
+    ],
+    [
+      "00608c70",
+      "00608cda"
+    ],
+    [
+      "00608dc0",
+      "00608e2a"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

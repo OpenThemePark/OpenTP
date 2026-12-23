@@ -1,0 +1,87 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "context-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_1b52a9643a656d9315a7ea550cb0dd1c014b7d00a1c7fb83d26ab3fa3ace8734",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/context-analysis.json"
+    },
+    {
+      "step": "context-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_1a7d47509939de0569e88942ef58ffe3db7e8bb777b0e9557d8ff93dc9374041",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/context-callees.json"
+    },
+    {
+      "step": "constructor-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_5b5ffd528a6707f14db9f25cd96a23672bf35fb46b3c5813c204cbac367dc65d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/constructor-analysis.json"
+    },
+    {
+      "step": "constructor-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_91e61339b35e2158aada60c6e1f3b41671bd6c9b0d5f8e07170f99ddd13b3c3a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/constructor-callees.json"
+    },
+    {
+      "step": "wrapper-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_56aa240a94a7c1c493298da62a276592f9c4ca342f6d04d60c3959fc2b367db1",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/wrapper-analysis.json"
+    },
+    {
+      "step": "wrapper-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_ee75faef4ebc227302cd372f020175c384d6bbb9bed458f902148f20b8b4b07e",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/wrapper-callees.json"
+    },
+    {
+      "step": "slot14-method-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_85eef0e803bfd0fe2a3250a8c7b291215800951149d93a194dba33fd1329b6b3",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/slot14-method-analysis.json"
+    },
+    {
+      "step": "slot14-method-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_2cfff284f846607d6588293a776af70e23fce64be84932d89a1ac4e0215ae2bb",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/slot14-method-callees.json"
+    },
+    {
+      "step": "slot14-method-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_23acfbc0aaac8ce1f4f1f527ded2c57606f1adf60d19090c52be3fa1e661b566",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/slot14-method-callers.json"
+    },
+    {
+      "step": "slot14-direct-callee-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_8752327c10ca68cba1f4cd997e4e5bcc4de88c58289bd2623f634a1aba5b2acd",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/slot14-direct-callee-analysis.json"
+    },
+    {
+      "step": "slot14-direct-callee-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_6e0299b19bfc211c3df6a6eed823031619be66fedce34e5098383771ba8934d4",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/slot14-direct-callee-callees.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/evidence.json",
+      "bytes": 296722,
+      "records": 11,
+      "unknowns": 0
+    }
+  }
+}

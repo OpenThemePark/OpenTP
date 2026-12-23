@@ -1,0 +1,7 @@
+[
+ {"id":"backend-vtable","tool":"read_bytes","arguments":{"address":"0x00941a10","length":44}},
+ {"id":"backend-read","tool":"analyze_function","arguments":{"procedure":"0x007f8dd0","detail":"complete"}},
+ {"id":"backend-seek","tool":"analyze_function","arguments":{"procedure":"0x007f8fb0","detail":"complete"}},
+ {"id":"backend-close","tool":"analyze_function","arguments":{"procedure":"0x007f8dc0","detail":"complete"}},
+ {"id":"backend-delete","tool":"analyze_function","arguments":{"procedure":"0x007f8d50","detail":"complete"}}
+]

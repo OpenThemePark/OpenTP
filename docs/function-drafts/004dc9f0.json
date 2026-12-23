@@ -1,0 +1,75 @@
+{
+  "address": "004dc9f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dc9f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Canonical identity and evidence",
+  "evidence": {
+    "siblings": [
+      "ev_cedae873a157c974c1e25f27c8e73e452ffd617c43b9bcb19a6717ca3ed66d6b",
+      "../OpenTPI-rea-animation-model-binding-next/rea-4/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Canonical identity and evidence",
+      "quote": "- `004dc9f0`: `ev_cedae873a157c974c1e25f27c8e73e452ffd617c43b9bcb19a6717ca3ed66d6b`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 136,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "3. 004dcbd0 flag marking and 004dc9f0 source-primary node binding.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 205,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "- Execute immediate post-clone 004e0680 -> 004dc9f0 to rewrite section+3c to the",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 269,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- `FUN_004dc9f0` binds each compact track's `+0x14` target index to the primary mesh-state array (`model+0x70 + index*0xa0`) or, when the target is beyond the primary count, the supplemental array (`model+0x74 + (index-primaryCount)*0x58`). For Water, the decoded/extracted `Gates.MD2` member has primary count `+0x44 = 9`, table pointer `+0x70 = 0x53b8`, and mesh 5 record at file offset `0x56d8`; target 5 therefore takes the primary-array branch. The WAD-backed parser test `Water_ice_gate_track_exposes_its_native_deforming_vertex_count` passed (1/1), confirming `Meshes[5]` is `ice gate` (21 vertices). Native binding stores the selected state pointer at track `+0x3c` and marks target word 0 with `0x800`; this is an index-to-record binding, not by itself a render-buffer mapping.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Water node/target-record identity from the original asset bytes.** The extracted `water-Gates.MD2` is 23,136 bytes, SHA-256 `22a6db896463307f6141112122c2cd5b9bf9b4ef43f3a2cd543fb6e8877df88f` (seven independent extractions matched). Its primary count is 9, table pointer is `0x53b8`, and root pointer is `0x5958`; root `+0x0c` points back to `0x53b8`. Mesh 5 is at `0x56d8 = 0x53b8 + 5*0xa0`, has mesh index 5 at `+0x50`, and links to root `0x5958` at `+4`. Thus, for the loaded image layout, the node traversed by `FUN_00499b30` is the same primary record to which `FUN_004dc9f0` binds track target 5 and over which `FUN_004e0450` iterates. `FUN_00499b30` can pass that same node to `FUN_004dffc0` under its two flag gates; the raw node flags are `0x1`, which does not establish those runtime gates. The node's raw `+0x60/+0x64` pointers are `0xa90/0x26ec`, while its parent root's raw `+0x60/+0x64` values are `0x5458/0`; the mode branch reads through the latter. The target-record identity is therefore established, but the exact runtime parent-side vertex/normal dataflow into the transformed output is not. Reproducible parsed offsets and evidence links: `/home/bazzite/.hermes/cache/scratch/gates-water-node-tree-identity-01.json`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004e0680",
+      "004e0759"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

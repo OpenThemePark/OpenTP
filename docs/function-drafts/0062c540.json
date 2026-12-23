@@ -1,0 +1,55 @@
+{
+  "address": "0062c540",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062c540",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Hypothèse utilisateur : zone de travail d’un employé",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Hypothèse utilisateur : zone de travail d’un employé",
+      "quote": "`tools/patrol_corners_x86.py` : (3,7) et (9,12) donnent les indices 900 et 1546 par les deux méthodes. `0062c540` sur conteneur vide remet (0,0) et (127,127), puis les mêmes lecteurs donnent 1 et 16384. L’ordre antérieurement documenté échoue. Objet synthétique ; ni sélection à la souris ni déplacement exécutés. Reproduire : `set -o pipefail; ~/tools/opentpi-oracle-venv/bin/python -OB tools/patrol_corners_x86.py OGData/Game.exe | cmp - tools/rea/patrol-corners-20261217-r1.json`. Identique avec `-B`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [
+    [
+      "004d4860",
+      "004d48b4"
+    ],
+    [
+      "00557c60",
+      "00557c66"
+    ],
+    [
+      "005909d0",
+      "00590afa"
+    ],
+    [
+      "00629b20",
+      "00629cc5"
+    ]
+  ],
+  "callees": [
+    [
+      "0062f210",
+      "0062c58d"
+    ],
+    [
+      "0062f800",
+      "0062c57c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

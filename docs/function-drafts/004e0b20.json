@@ -1,0 +1,34 @@
+{
+  "address": "004e0b20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e0b20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Global advisor movement and debug selection",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Global advisor movement and debug selection",
+      "quote": "00465330 requests group 5, movement minus one. 004e0b20 computes integer milliseconds as ticks times 1000 divided by 30. 00715ab0 generates M14, gestures, M15. The duration table at 00715850 zeroes M14 only for planning. 00715bc0 reads 20-word rows from 009dd350. Global SP_0127 uses row 11 (14,11,1,12,1,15) and SP_0204 row 16 (14,11,9,15). Empty rows fall back to generation. Playback completion and channel advancement are separate in 00716ed0.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00715850",
+      "0071596f"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

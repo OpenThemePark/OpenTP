@@ -1,0 +1,47 @@
+{
+  "address": "00657b90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00657b90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Arabian Cliff — native particle packets",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 134,
+      "match": "adresse",
+      "heading": "Arabian Cliff — native particle packets",
+      "quote": "(00657b90) after each update (006598b0) with live particles. Follow slot 0 by",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "006e60c7 registers 00409f57 → 00657b90 at manager +0x94. 006e63d5",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "006908e0",
+      "00657e43"
+    ],
+    [
+      "007cbb70",
+      "00657c38"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,108 @@
+{
+  "address": "0046f460",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0046f460",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Global tick callers (2026-12-09)",
+  "evidence": {
+    "saved": [
+      "ev_6ad5cdd809f664e4fb1f1180d3c63b16fd129949ca06ff23a174f491c66d35ac",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 252,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "project maps them to `FUN_00465260` (1), `FUN_0046e880` (2), `FUN_0046f460`",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    }
+  ],
+  "callers": [
+    [
+      "00481b30",
+      "00481b96"
+    ]
+  ],
+  "callees": [
+    [
+      "0046f140",
+      "0046f753"
+    ],
+    [
+      "0046fb70",
+      "0046f713"
+    ],
+    [
+      "0046fbb0",
+      "0046f958"
+    ],
+    [
+      "0046fbf0",
+      "0046f8b6"
+    ],
+    [
+      "0046fc90",
+      "0046f885"
+    ],
+    [
+      "0046fc90",
+      "0046f89c"
+    ],
+    [
+      "0046fd30",
+      "0046f7d8"
+    ],
+    [
+      "0046fdc0",
+      "0046f574"
+    ],
+    [
+      "00470ad0",
+      "0046f9dc"
+    ],
+    [
+      "0047df70",
+      "0046f67e"
+    ],
+    [
+      "0047e190",
+      "0046f662"
+    ],
+    [
+      "00481150",
+      "0046f5dc"
+    ],
+    [
+      "004d15a0",
+      "0046f641"
+    ],
+    [
+      "004da490",
+      "0046f8a5"
+    ],
+    [
+      "004da4d0",
+      "0046f8bf"
+    ],
+    [
+      "004e0450",
+      "0046f76a"
+    ],
+    [
+      "00870692",
+      "0046f6a8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

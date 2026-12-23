@@ -1,0 +1,33 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "global-init-owner",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_52e53ca455b5bd3f7f1a7cba8f01a7f984ffc1481b4aac4e7796995e407f9430",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-vtables-resolve-20261215-evidence/global-init-owner.json"
+    },
+    {
+      "step": "global-exit-owner",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_dfd5f938d4cb6b62354dabee4a8c984d7953c88c70a07b0083d5b22caed652db",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-vtables-resolve-20261215-evidence/global-exit-owner.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-vtables-resolve-20261215-evidence/evidence.json",
+      "bytes": 7245,
+      "records": 2,
+      "unknowns": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {"id":"store-offset8-reg-disp8","tool":"search_bytes","arguments":{"pattern":"89 40 08","mask":"FF C0 FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset8-reg-sib-disp8","tool":"search_bytes","arguments":{"pattern":"89 44 00 08","mask":"FF C7 00 FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset8-imm-disp8","tool":"search_bytes","arguments":{"pattern":"C7 40 08 00 00 00 00","mask":"FF F8 FF 00 00 00 00","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset8-imm-sib-disp8","tool":"search_bytes","arguments":{"pattern":"C7 44 00 08 00 00 00 00","mask":"FF FF 00 FF 00 00 00 00","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset1c-reg-disp8","tool":"search_bytes","arguments":{"pattern":"89 40 1C","mask":"FF C0 FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset1c-reg-sib-disp8","tool":"search_bytes","arguments":{"pattern":"89 44 00 1C","mask":"FF C7 00 FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset1c-imm-disp8","tool":"search_bytes","arguments":{"pattern":"C7 40 1C 00 00 00 00","mask":"FF F8 FF 00 00 00 00","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset1c-imm-sib-disp8","tool":"search_bytes","arguments":{"pattern":"C7 44 00 1C 00 00 00 00","mask":"FF FF 00 FF 00 00 00 00","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset2c-reg-disp8","tool":"search_bytes","arguments":{"pattern":"89 40 2C","mask":"FF C0 FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset2c-reg-sib-disp8","tool":"search_bytes","arguments":{"pattern":"89 44 00 2C","mask":"FF C7 00 FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset2c-imm-disp8","tool":"search_bytes","arguments":{"pattern":"C7 40 2C 00 00 00 00","mask":"FF F8 FF 00 00 00 00","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"store-offset2c-imm-sib-disp8","tool":"search_bytes","arguments":{"pattern":"C7 44 00 2C 00 00 00 00","mask":"FF FF 00 FF 00 00 00 00","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"immediate-vtable-store-base","tool":"search_bytes","arguments":{"pattern":"C7 00 00 00 94 00","mask":"FF F8 00 00 FF FF","start":"0x0089c000","end":"0x008a5000","limit":1000}},
+  {"id":"immediate-vtable-store-sib","tool":"search_bytes","arguments":{"pattern":"C7 04 00 00 00 94 00","mask":"FF FF 00 00 00 FF FF","start":"0x0089c000","end":"0x008a5000","limit":1000}}
+]

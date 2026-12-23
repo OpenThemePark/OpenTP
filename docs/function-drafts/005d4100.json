@@ -1,0 +1,131 @@
+{
+  "address": "005d4100",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d4100",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 287,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "`0x005d4100`, `0x0062bba0`, `0x00609f70` and state helpers called by",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "005d3c60",
+      "005d3c84"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "005d4197"
+    ],
+    [
+      "004d15a0",
+      "005d4205"
+    ],
+    [
+      "004d15a0",
+      "005d42e0"
+    ],
+    [
+      "004d15a0",
+      "005d42ef"
+    ],
+    [
+      "005aee30",
+      "005d4243"
+    ],
+    [
+      "005aee30",
+      "005d431a"
+    ],
+    [
+      "005d0f90",
+      "005d421b"
+    ],
+    [
+      "005d3e70",
+      "005d42bb"
+    ],
+    [
+      "005d3e70",
+      "005d432c"
+    ],
+    [
+      "005d7970",
+      "005d4276"
+    ],
+    [
+      "005d7970",
+      "005d42a3"
+    ],
+    [
+      "0060b3f0",
+      "005d4211"
+    ],
+    [
+      "0060b3f0",
+      "005d4323"
+    ],
+    [
+      "0060b460",
+      "005d4141"
+    ],
+    [
+      "0060be90",
+      "005d4255"
+    ],
+    [
+      "00614560",
+      "005d42c2"
+    ],
+    [
+      "00614720",
+      "005d41eb"
+    ],
+    [
+      "0062b4d0",
+      "005d4106"
+    ],
+    [
+      "0062eac0",
+      "005d417d"
+    ],
+    [
+      "0062eac0",
+      "005d4281"
+    ],
+    [
+      "0062eac0",
+      "005d42ae"
+    ],
+    [
+      "006493e0",
+      "005d4260"
+    ],
+    [
+      "0064eac0",
+      "005d423c"
+    ],
+    [
+      "0064eac0",
+      "005d4313"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

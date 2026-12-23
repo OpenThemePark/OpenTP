@@ -1,0 +1,9 @@
+[
+  {
+    "id": "heading-axis",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x004dab70"
+    }
+  }
+]

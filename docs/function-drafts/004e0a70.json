@@ -1,0 +1,151 @@
+{
+  "address": "004e0a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e0a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Ordered state transitions",
+  "evidence": {
+    "saved": [
+      "ev_5b871cae1930aa31409646e9190a5ea53eed30d44c0b8d7427767217afa4606c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_5ddba6e1d3121eaad21ca874f35d9feb3817c337b5edb7d97746c3e23c78ce1e",
+      "../OpenTPI-rea-scheduler-asset-control-next/rea/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 82,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "5. A nonzero asset `+c8` calls `004e0a70` with resource table",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "Original-instruction differential verification",
+      "quote": "| `004e0a70` asset control | 18 | Fixture only |",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Connected acceptance and callback qualification",
+      "quote": "`004e0a70..004e0a99` with nonempty three-channel storage. Scheduler globals",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 3,
+      "match": "adresse",
+      "heading": "",
+      "quote": "summary: Original 0040299b to 004e0a70 channel-word broadcast, connected to an admitted raw-resource water scheduler opportunity.",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 21,
+      "match": "adresse",
+      "heading": "Exact action, not animation advancement",
+      "quote": "`0040299b` is a direct JMP to `004e0a70`. The complete callee",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 22,
+      "match": "adresse",
+      "heading": "Exact action, not animation advancement",
+      "quote": "`004e0a70..004e0a99` makes **no calls**. It broadcasts the supplied binary32",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 56,
+      "match": "adresse",
+      "heading": "Evidence",
+      "quote": "- `004e0a70`: `ev_5ddba6e1d3121eaad21ca874f35d9feb3817c337b5edb7d97746c3e23c78ce1e`.",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 88,
+      "match": "adresse",
+      "heading": "Connected immutable-water acceptance",
+      "quote": "then fails at `Unprovided scheduler service 004e0a70` before later setters.",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/rse-native-instruction-tick.md",
+      "line": 505,
+      "match": "adresse",
+      "heading": "Native animation boundary (16 / 17 / 18)",
+      "quote": "issue its existing `0040299b→004e0a70` speed boundary.",
+      "alias": null,
+      "sha256": "68bd8c118bdc473c3e1b5cdb3a91f26fdb575d1af7dbc32507075d4d37343354"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 77,
+      "match": "adresse",
+      "heading": "Original instruction contract",
+      "quote": "  dispatcher `006a73a0`, animation maintenance `004e0a70`, controller",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Immutable water acceptance and honest next boundary",
+      "quote": "**15**, publishing PC **18**; tick then reaches the missing `004e0a70` service",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "Immutable water acceptance and honest next boundary",
+      "quote": "and throws `Unprovided scheduler service 004e0a70`. That partial tick has not",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Immutable water acceptance and honest next boundary",
+      "quote": "request durations, and a registered `004e0a70` argument-capture fixture. The",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    }
+  ],
+  "callers": [
+    [
+      "006a6cf0",
+      "006a6ddb"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

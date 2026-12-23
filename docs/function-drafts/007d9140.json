@@ -1,0 +1,56 @@
+{
+  "address": "007d9140",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007d9140",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "GameTime sub-object (8 DWORDs)",
+  "evidence": {
+    "saved": [
+      "ev_00374ece115b40700cc4f12b273edf68e81920b449062352287a41354e3fed76",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "GameTime sub-object (8 DWORDs)",
+      "quote": "`GameTime_Construct` (`00607e90`) first calls `FUN_007d9140` with `ECX=this+0` and",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 330,
+      "match": "adresse",
+      "heading": "00607e90 — GameTime_Construct",
+      "quote": "- Effets : Efface les deux paires de DWORD. Appelle 007d9140 pour le 1er janvier 2000 à minuit à +0 puis pour la date locale de session à +8. Mois/jour/année précédents à +10h/+14h/+18h = 0/0xffffffff/0 ; échelle +1ch = 15000. Ne fait pas avancer le temps.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "005dc430",
+      "005dd68e"
+    ],
+    [
+      "00607e90",
+      "00607ec0"
+    ],
+    [
+      "00607e90",
+      "00607f2f"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

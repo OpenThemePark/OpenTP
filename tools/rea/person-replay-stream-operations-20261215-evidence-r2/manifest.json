@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "stream-read",
+      "tool": "analyze_function",
+      "evidence_id": "ev_effc02d10bbe1938722cba65180777285708cf38ea58005a51e59fea9ff29148",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-operations-20261215-evidence-r2/stream-read.json"
+    },
+    {
+      "step": "stream-seek",
+      "tool": "analyze_function",
+      "evidence_id": "ev_ed471dd2462670f6e1aaa61bb8694c978f5fb27147723c24919f2a81ae9c6694",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-operations-20261215-evidence-r2/stream-seek.json"
+    },
+    {
+      "step": "stream-close",
+      "tool": "analyze_function",
+      "evidence_id": "ev_745363ce8b90603d786452037dfc2c8c39323f2221002bddc4bea65a9895f993",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-operations-20261215-evidence-r2/stream-close.json"
+    },
+    {
+      "step": "controller-destructor",
+      "tool": "analyze_function",
+      "evidence_id": "ev_f3505c595b940e38789273f31bfb9532f5aefe149dc9da7722617f7dc450c026",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-operations-20261215-evidence-r2/controller-destructor.json"
+    },
+    {
+      "step": "stream-open",
+      "tool": "analyze_function",
+      "evidence_id": "ev_0b017069ebc244caba58fc2b453e295c81dd87e3eb6944613120cc4fef88ea55",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-operations-20261215-evidence-r2/stream-open.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-operations-20261215-evidence-r2/evidence.json",
+      "bytes": 260324,
+      "records": 5,
+      "unknowns": 0
+    }
+  }
+}

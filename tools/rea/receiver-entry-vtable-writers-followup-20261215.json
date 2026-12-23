@@ -1,0 +1,7 @@
+[
+  {"id":"block-helper","tool":"analyze_function","arguments":{"procedure":"0x0089dde0"}},
+  {"id":"block-helper-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089dde0"}},
+  {"id":"container-init","tool":"analyze_function","arguments":{"procedure":"0x0089f460"}},
+  {"id":"container-init-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089f460"}},
+  {"id":"allocation-head-refs","tool":"procedure_references","arguments":{"procedure":"0x0089cd70"}}
+]

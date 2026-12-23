@@ -1,0 +1,139 @@
+{
+  "address": "0055ea10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0055ea10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Options_PageBUpdateSliders"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 285,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0055ea10` | `Options_PageBUpdateSliders` (update four percentage-style sliders for IDs `0x17328..2b`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Options_PageBUpdateSliders",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1295,
+      "match": "adresse",
+      "heading": "`FUN_0055ea10` — options page B slider updater",
+      "quote": "#### `FUN_0055ea10` — options page B slider updater",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1095,
+      "match": "adresse",
+      "heading": "Concrete archetype: options dialog",
+      "quote": "- `0x0055ea10` → `Options_PageBUpdateSliders`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0055e5d0",
+      "0055e5ee"
+    ],
+    [
+      "0055fdd0",
+      "0056044e"
+    ],
+    [
+      "0055fdd0",
+      "00560496"
+    ],
+    [
+      "0055fdd0",
+      "005604de"
+    ],
+    [
+      "0055fdd0",
+      "00560528"
+    ]
+  ],
+  "callees": [
+    [
+      "0045b9a0",
+      "0055ea8c"
+    ],
+    [
+      "0045b9e0",
+      "0055eade"
+    ],
+    [
+      "0045ba00",
+      "0055eb2d"
+    ],
+    [
+      "0045ba40",
+      "0055ea3a"
+    ],
+    [
+      "00500f60",
+      "0055ea74"
+    ],
+    [
+      "00500f60",
+      "0055eac6"
+    ],
+    [
+      "00500f60",
+      "0055eb18"
+    ],
+    [
+      "00500f60",
+      "0055eb67"
+    ],
+    [
+      "0084b8e6",
+      "0055ea47"
+    ],
+    [
+      "0084b8e6",
+      "0055ea99"
+    ],
+    [
+      "0084b8e6",
+      "0055eaeb"
+    ],
+    [
+      "0084b8e6",
+      "0055eb3a"
+    ],
+    [
+      "0087016e",
+      "0055ea5f"
+    ],
+    [
+      "0087016e",
+      "0055eab1"
+    ],
+    [
+      "0087016e",
+      "0055eb03"
+    ],
+    [
+      "0087016e",
+      "0055eb52"
+    ],
+    [
+      "00871475",
+      "0055eb76"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,64 @@
+{
+  "address": "0067f780",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f780",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": {
+    "saved": [
+      "ev_2ca03b25322e538a147a7082d1816c90d7ff53a041cab8a334151c4ea668ab47",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The false `0067f600` result enters the `005d7d0d` fall-through in `FUN_005d7b60`. Its first three short-circuit calls use `ECX=ESI` and branch to a `true` return at `005d7ee9`: `0067eca0(0x40)` tests `(WORD[ECX+0x0e] & 0x40) != 0`; `0067f780` tests `DWORD[ECX+8] ∈ {2,5,7,8}`; `0067f590` tests `DWORD[ECX+8] == 2`. The later calls deliberately switch between ESI and EDI, so the same helper does not necessarily inspect the same record. `0067f5b0` tests `DWORD[ECX+8] == 1`, `0067f5d0` tests `DWORD[ECX+8] ∈ {3,9}`, `0067f6b0` tests `==4`, `0067f620` tests `==10`, `0067f600` tests `==9`, and `0067f6d0` tests `==0`. The additional helpers `0067f6f0` and `0067f750` are also call-free predicates elsewhere in this parent: respectively `(DWORD[ECX+8] == 0x1e && DWORD[ECX+0x24] == 0)` and `DWORD[ECX+8] ∈ {0x1e,0x20}`; they are not the first three fall-through checks.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 554,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  0040b109 → 0067f780 (static DWORD +8 in {2,5,7,8}) to both scans.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "004d5b80",
+      "004d5e7c"
+    ],
+    [
+      "00503fd0",
+      "0050446c"
+    ],
+    [
+      "005d7b60",
+      "005d7d20"
+    ],
+    [
+      "0065e170",
+      "0065f883"
+    ],
+    [
+      "0065e170",
+      "0065fac1"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

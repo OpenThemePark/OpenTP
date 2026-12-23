@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "entry-initialize",
+      "tool": "analyze_function",
+      "evidence_id": "ev_42a7f9c345dcb11fc362507a70bd041e944d4c2bcc0a9b848815bfff599244ae",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/entry-initialize.json"
+    },
+    {
+      "step": "entry-destroy",
+      "tool": "analyze_function",
+      "evidence_id": "ev_35f8e2f9adbc39cacca7f864dea5832b16105014b85931baacd975538c227568",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/entry-destroy.json"
+    },
+    {
+      "step": "entry-init-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_4c6524de8b8876f8f5a9e3336cf11f83d757edfe37c2025fd1a48ce1c0624ba0",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/entry-init-callers.json"
+    },
+    {
+      "step": "entry-init-refs",
+      "tool": "procedure_references",
+      "evidence_id": "ev_d0802e811de870728aed55fce043d6b293ad3ded2a413164ba70de3f46392e4c",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/entry-init-refs.json"
+    },
+    {
+      "step": "entry-destroy-refs",
+      "tool": "procedure_references",
+      "evidence_id": "ev_c5d2abab39633994925c65ea135a3857d924b83ae8c91ad47aaf8d2797dd5e6d",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/entry-destroy-refs.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/evidence.json",
+      "bytes": 68814,
+      "records": 7,
+      "unknowns": 0
+    }
+  }
+}

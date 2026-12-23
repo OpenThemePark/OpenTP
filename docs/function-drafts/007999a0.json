@@ -1,0 +1,85 @@
+{
+  "address": "007999a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007999a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "FlyingMesh_Construct"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 680,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007999a0` | `FlyingMesh_Construct` (flying mesh ctor; 0x5c-byte object; population = `(DAT_00a03aec × count) / 100`, at least 1; registers in `DAT_00c07da0` mesh manager) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": "FlyingMesh_Construct",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007999a0`, `00799cd0` | FLYINGMESH(dir, model, count, box x, y, z, speed): box centred 50 above the island | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Flying Mesh Object (0x5c bytes)",
+      "quote": "`FlyingMesh_Construct` (`007999a0`). Registered in `DAT_00c07da0` (mesh manager) on construction.",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 358,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `007999a0` | `FlyingMesh_Construct` | confirmed | Flying mesh constructor (`__thiscall`; 0x5c-byte object) |",
+      "alias": "FlyingMesh_Construct",
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **TOUR flight simulation and separate lobby visuals mapped**: Two separate systems, not a floating-island gameplay assumption. TOUR is source-mapped to High Flyer (1170), Pelican Airways (2170) and Flight Of The Phoenix (3170); ISLAND/FLYINGMESH records belong to the lobby. (1) **Historically named Island simulation struct** (0x122c bytes): allocated by `IslandSim_Create` (`006b1f40`), stored in `DAT_00b8ec28` (99-slot ptr array). Body = 20 peep sub-slots × 0xe4 bytes beginning at **island+0x5c**. The primary state is subslot+0x80 (physical +0xdc); asset reference is +0xc0, owned `0040a8fd` resource is +0xc4, snap/lerp flag +0xc8, and owned effect/controller handle +0xe0. `IslandSim_FreeAll` (`006b58f0`) cleans these through distinct release paths. `IslandSim_GetDistanceCost` (`006b4df0`) now has its in-bounds terrain branch resolved: truncate toward zero of `descriptorTripleMiddle + heightByte×100/255`, then ×300. `DAT_00a327a4_SetVector` (`00797140`) writes that triple through the same copied-descriptor `+0x78` chain; construction explicitly writes its middle component as zero. The `ISLAND(` parser copies registry `+0x1c/+0x44` to the first/third cells of a visual triple and the second trailing script float to its middle cell (`007a899d–007a89bf`). Allocation later reuses a separate numeric temporary, not the copied triple. Construction preserves the visual script float but forces the terrain descriptor middle member to zero (`007a3ed1`). Descriptor-copy relocation is confirmed, while the record type and original source are unresolved. (2) **Island visual entity** (0x74 bytes, `Island_Construct` `007a3e10`): script-driven sky colors (+0x64/0x68/0x6c), lightning/rain handles (+0x5c/0x60). Flying mesh = 0x5c bytes (`FlyingMesh_Construct` `007999a0`). See `docs/decompile/subsystem-flyingride.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "007a8700",
+      "007a8cd0"
+    ]
+  ],
+  "callees": [
+    [
+      "007ccdd0",
+      "007999c5"
+    ],
+    [
+      "007ccdd0",
+      "007999d5"
+    ],
+    [
+      "0086fed9",
+      "007999e7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,40 @@
+{
+  "address": "0047c330",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047c330",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_GetSplineByTag"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 666,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `0047c330` | `Coaster_GetSplineByTag` (find coaster by tag at `[0x09]`; return spline handle) | likely | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_GetSplineByTag",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 302,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0047c330` | `Coaster_GetSplineByTag` | likely | Walk list; find coaster by tag at `[0x09]` (+0x24); return spline handle `[0x05]` |",
+      "alias": "Coaster_GetSplineByTag",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

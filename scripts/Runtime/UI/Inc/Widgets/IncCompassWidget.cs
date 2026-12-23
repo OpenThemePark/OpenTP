@@ -5,7 +5,8 @@ public sealed partial class IncCompassWidget : Control
 {
 	private TextureRect _compassDisplay = null!;
 	private TextureRect _compassDirectionIndicator = null!;
-	private Label _dateLabel = null!;
+	private Bf4Label _dateLabel = null!;
+	private GameLanguage _fontLanguage;
 	private GameUiContext _context = null!;
 	private GameUiScale _scale;
 
@@ -22,7 +23,7 @@ public sealed partial class IncCompassWidget : Control
 		if ( _compassDirectionIndicator != null && _context.ParkCamera != null )
 			_compassDirectionIndicator.Rotation = -_context.ParkCamera.OrbitYaw;
 		if ( _dateLabel != null )
-			_dateLabel.Text = _context.Clock.CurrentDateString;
+			RefreshDate();
 	}
 
 	private void Build()
@@ -124,17 +125,35 @@ public sealed partial class IncCompassWidget : Control
 		box.SetAnchorsPreset( LayoutPreset.FullRect );
 		dateArea.AddChild( box );
 
-		_dateLabel = new Label
+		// Colour and (1,1) shadow of UI_RefreshDate (0054b410); the shadow colour is not read,
+		// nor which DATE size the original picks. Same art scale as the money label.
+		float pixel = _scale.F( 0.75f );
+		_dateLabel = new Bf4Label
 		{
-			Text = _context.Clock.CurrentDateString,
-			HorizontalAlignment = HorizontalAlignment.Right,
-			VerticalAlignment   = VerticalAlignment.Top,
-			OffsetLeft          = _scale.F( 8 ),
+			Name         = "Date",
+			PixelScale   = pixel,
+			ShadowColour = new Color( 0, 0, 0, OpenTP.Simulation.Finance.MoneyDisplayCore.ShadowAlpha / 255f ),
+			ShadowOffset = new Vector2( pixel, pixel ),
+			MouseFilter  = MouseFilterEnum.Ignore,
+			// Centred in the dark window of the datebox art.
+			AnchorLeft   = 0.335f, AnchorRight = 0.335f, AnchorTop = 0.45f, AnchorBottom = 0.45f,
+			GrowHorizontal = GrowDirection.Both,
+			GrowVertical   = GrowDirection.Both,
 		};
-		_dateLabel.SetAnchorsPreset( LayoutPreset.FullRect );
-		_dateLabel.AddThemeFontSizeOverride( "font_size", _scale.I( 12 ) );
-		_dateLabel.AddThemeColorOverride( "font_color", Colors.White );
+		_fontLanguage = GameOptions.Language;
+		_dateLabel.SetFont( "DATEBIG", _fontLanguage );
 		dateArea.AddChild( _dateLabel );
+		RefreshDate();
+	}
+
+	private void RefreshDate()
+	{
+		if ( _fontLanguage != GameOptions.Language )
+		{
+			_fontLanguage = GameOptions.Language;
+			_dateLabel.SetFont( "DATEBIG", _fontLanguage );
+		}
+		_dateLabel.SetText( _context.Clock.CurrentDateString, new Color( "e6e6ff" ) );
 	}
 
 	private void SetCompassTexture( string stem )

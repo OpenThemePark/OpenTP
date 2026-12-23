@@ -1,0 +1,69 @@
+{
+  "address": "00799cd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00799cd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 689,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `00799cd0` | `LobbyFlock_Update (gradual spawn)` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007999a0`, `00799cd0` | FLYINGMESH(dir, model, count, box x, y, z, speed): box centred 50 above the island | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 285,
+      "match": "adresse",
+      "heading": "Flying Mesh Object (0x5c bytes)",
+      "quote": "| `[0x02]` | +0x08 | INT | population: `clamp((DAT_00a03aec × param_2) / 100, 1, param_2)`; `00799cd0` spawns up to it ([lobby](lobby-rendering.md)) |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "0079a270",
+      "0079a282"
+    ]
+  ],
+  "callees": [
+    [
+      "00797040",
+      "00799d51"
+    ],
+    [
+      "00799230",
+      "00799d2e"
+    ],
+    [
+      "00799650",
+      "00799dae"
+    ],
+    [
+      "0086fed9",
+      "00799cfd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

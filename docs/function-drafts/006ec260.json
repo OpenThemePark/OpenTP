@@ -1,0 +1,93 @@
+{
+  "address": "006ec260",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ec260",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_RenderLightningBolt"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Renderer lightning queue consumer (`006ec4c0`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 231,
+      "match": "adresse",
+      "heading": "Renderer lightning queue consumer (`006ec4c0`)",
+      "quote": "`006ec260` boundary. When renderer `+0x04` is non-zero, the function first calls",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 242,
+      "match": "adresse",
+      "heading": "Renderer lightning queue consumer (`006ec4c0`)",
+      "quote": "into `+0xa19c`, and sets `+0xa1a0` to 4. It calls `006ec260(end, start)` and returns",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 276,
+      "match": "adresse",
+      "heading": "Lightning visual renderer",
+      "quote": "2. `006ec260` selects the optional frame UV rectangle, requests renderer state through",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 347,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006ec4c0` | `Renderer_ConsumeLightningQueue` | confirmed | Descending lifetime update, expiry compaction, visual-state setup, and `006ec260` dispatch |",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006ec260` | `Renderer_RenderLightningBolt` | confirmed | Renderer allocation, UV setup, recursive branch dispatch, terminal segment, flush and finish |",
+      "alias": "Renderer_RenderLightningBolt",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "006ec4c0",
+      "006ec624"
+    ]
+  ],
+  "callees": [
+    [
+      "006c1960",
+      "006ec2e6"
+    ],
+    [
+      "006c2110",
+      "006ec347"
+    ],
+    [
+      "006c2960",
+      "006ec33b"
+    ],
+    [
+      "006eaf60",
+      "006ec325"
+    ],
+    [
+      "006ebd10",
+      "006ec312"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

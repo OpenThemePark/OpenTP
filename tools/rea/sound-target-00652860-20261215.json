@@ -1,0 +1,6 @@
+[
+ {"id":"native-target","tool":"analyze_function","arguments":{"procedure":"0x00652860"}},
+ {"id":"target-callers","tool":"find_callers","arguments":{"procedure":"0x00652860"}},
+ {"id":"target-callees","tool":"find_callees","arguments":{"procedure":"0x00652860"}},
+ {"id":"thunk","tool":"analyze_function","arguments":{"procedure":"0x00402dab"}}
+]

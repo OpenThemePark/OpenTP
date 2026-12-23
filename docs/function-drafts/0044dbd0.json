@@ -1,0 +1,83 @@
+{
+  "address": "0044dbd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0044dbd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Vtable layout (same structure for all variants)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 161,
+      "match": "adresse",
+      "heading": "Vtable layout (same structure for all variants)",
+      "quote": "| 1 | `FUN_0044dbd0` | Init/configure (SEH, path builder, vtable at +0x18) |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 165,
+      "match": "adresse",
+      "heading": "Vtable layout (same structure for all variants)",
+      "quote": "| 5 | `FUN_0044dbd0` | (same as slot 1) |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0044d840",
+      "0044dc3b"
+    ],
+    [
+      "004504a0",
+      "0044dc54"
+    ],
+    [
+      "007ccc00",
+      "0044dc13"
+    ],
+    [
+      "007ccdd0",
+      "0044dbef"
+    ],
+    [
+      "007ccdd0",
+      "0044dc00"
+    ],
+    [
+      "007cce10",
+      "0044dc64"
+    ],
+    [
+      "007cce10",
+      "0044dc72"
+    ],
+    [
+      "007cce10",
+      "0044dc83"
+    ],
+    [
+      "007cce10",
+      "0044dca5"
+    ],
+    [
+      "007cce10",
+      "0044dcb3"
+    ],
+    [
+      "007cce10",
+      "0044dcc4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

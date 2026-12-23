@@ -1,0 +1,188 @@
+{
+  "address": "00503630",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00503630",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entity_OnClick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 598,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `00503630` | `Entity_OnClick` (entity click dispatch: type 3 → SAM mode branch → `entity.flags&0x200` → `ResearchScreen_Open`; type 1 → `Peep_OnClick`; type 3+SAM mode 3/5 multi-branch) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Entity_OnClick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00503630` | `Entity_OnClick` | confirmed | Entity click dispatcher: routes Research Lab entity (`flags&0x200`) → `ResearchScreen_Open` |",
+      "alias": "Entity_OnClick",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 254,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "The click path is: `Entity_OnClick` (`00503630`) → checks `entity.flags & 0x200` → calls",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 149,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **UITEXT string loader fully mapped**: `UIText_GetString` (`00500f60`) confirmed. Takes `(uint index, char unicode_flag)`; reads the global UITEXT table handle from `DAT_00a0d5fc`; calls `StringTable_GetEntry` (`008935a0`) which does bounds-check + pointer-array lookup at `this+0x0C`; converts MB→Unicode via `DAT_00a0d5e4` converter object into a static 0x3FFF-wchar buffer at `DAT_00a4e56c`. `Language_LoadAllTables` (`004468e0`) loads all 31 string tables at startup; UITEXT is table slot `+0x1C5` (table ID `0x3EF`). All 31 .str table names and IDs documented in `subsystem-research.md`. **Research Lab screen mapped**: `ResearchScreen_Open` (`00575570`) sets title widget `0x4658` via `UIText_GetString(0x11D=285)` (\"Research Lab\") and populates 6 category buttons with indices `0x11D–0x122` and `0x126`. Entry path: `Entity_OnClick` (`00503630`) → `entity.flags & 0x200` → open. 6 new functions named; subsystem-research.md updated.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00506280",
+      "0050651c"
+    ],
+    [
+      "0051d5a0",
+      "0051d61d"
+    ],
+    [
+      "0051d700",
+      "0051d767"
+    ],
+    [
+      "0058bcb0",
+      "0058c043"
+    ],
+    [
+      "00596610",
+      "005968e1"
+    ],
+    [
+      "007c3460",
+      "007c3cac"
+    ]
+  ],
+  "callees": [
+    [
+      "00527f40",
+      "0050383f"
+    ],
+    [
+      "00529520",
+      "005037e6"
+    ],
+    [
+      "0052cd60",
+      "00503691"
+    ],
+    [
+      "0053c260",
+      "0050384f"
+    ],
+    [
+      "005429e0",
+      "005037cd"
+    ],
+    [
+      "0056e180",
+      "005037a1"
+    ],
+    [
+      "00575570",
+      "00503812"
+    ],
+    [
+      "00580120",
+      "00503754"
+    ],
+    [
+      "00580120",
+      "0050377b"
+    ],
+    [
+      "00584730",
+      "005036c2"
+    ],
+    [
+      "00586120",
+      "005037b2"
+    ],
+    [
+      "005863e0",
+      "005036ee"
+    ],
+    [
+      "0058dfc0",
+      "005037fd"
+    ],
+    [
+      "00591210",
+      "0050387a"
+    ],
+    [
+      "00593ec0",
+      "00503828"
+    ],
+    [
+      "00596290",
+      "0050370a"
+    ],
+    [
+      "0059a6d0",
+      "00503891"
+    ],
+    [
+      "005df6d0",
+      "0050364e"
+    ],
+    [
+      "005df6d0",
+      "00503788"
+    ],
+    [
+      "005e4c90",
+      "0050371c"
+    ],
+    [
+      "005e4c90",
+      "0050372e"
+    ],
+    [
+      "005e7aa0",
+      "00503766"
+    ],
+    [
+      "005e81d0",
+      "005036cf"
+    ],
+    [
+      "006242f0",
+      "005036dc"
+    ],
+    [
+      "006a5ef0",
+      "0050366e"
+    ],
+    [
+      "0086fa6d",
+      "00503678"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

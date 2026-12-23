@@ -1,0 +1,91 @@
+{
+  "address": "0053f3b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0053f3b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Hire Staff screen and placement",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 767,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "- On the panel (`0053f3b0`), event `0x401` highlights a row and shows its sprite",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0053f6c0",
+      "0053f72e"
+    ]
+  ],
+  "callees": [
+    [
+      "004e3e90",
+      "0053f4a2"
+    ],
+    [
+      "005039f0",
+      "0053f42e"
+    ],
+    [
+      "005406d0",
+      "0053f493"
+    ],
+    [
+      "00540940",
+      "0053f483"
+    ],
+    [
+      "00540940",
+      "0053f545"
+    ],
+    [
+      "00540940",
+      "0053f573"
+    ],
+    [
+      "00540c60",
+      "0053f5c7"
+    ],
+    [
+      "00630d10",
+      "0053f412"
+    ],
+    [
+      "0084d7f9",
+      "0053f4c8"
+    ],
+    [
+      "0084d7f9",
+      "0053f5d3"
+    ],
+    [
+      "0084d7f9",
+      "0053f5f1"
+    ],
+    [
+      "0085049f",
+      "0053f424"
+    ],
+    [
+      "0085685e",
+      "0053f402"
+    ],
+    [
+      "0085685e",
+      "0053f5b8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

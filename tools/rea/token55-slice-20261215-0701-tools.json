@@ -1,0 +1,4406 @@
+[
+  {
+    "name": "read_bytes",
+    "title": "Read Bytes",
+    "description": "Read analyzed bytes from one provider-normalized virtual address. Ghidra reads initialized memory, which can include loader fixups; these bytes can differ from the original file. The hexadecimal payload reports the exact returned length; incomplete reads remain explicit and unsupported provider APIs return typed capability unavailability.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "document": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "subject": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "provider": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "analysis_profile": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "predicate_type": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "operation": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "parameters": {
+          "$ref": "#/$defs/__schema9"
+        },
+        "caller_input_path": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "caller_input_paths": {
+          "$ref": "#/$defs/__schema13"
+        },
+        "raw_result": {
+          "$ref": "#/$defs/__schema15"
+        },
+        "normalized_result": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "confidence": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "authority": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "environment": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "limitations": {
+          "$ref": "#/$defs/__schema25"
+        },
+        "relationship_coverage": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "locations": {
+          "$ref": "#/$defs/__schema38"
+        },
+        "evidence_links": {
+          "$ref": "#/$defs/__schema39"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "subject",
+        "provider",
+        "analysis_profile",
+        "predicate_type",
+        "operation",
+        "parameters",
+        "raw_result",
+        "normalized_result",
+        "confidence",
+        "authority",
+        "environment",
+        "limitations",
+        "relationship_coverage",
+        "locations",
+        "evidence_links"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "type": "string",
+          "pattern": "^ev_[a-f0-9]{64}$"
+        },
+        "__schema1": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/__schema3"
+                    },
+                    "local_path": {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "hopper",
+                        "analysis-database",
+                        "mach-o",
+                        "elf",
+                        "pe",
+                        "dos-mz",
+                        "dos-com",
+                        "zip",
+                        "ipa",
+                        "apk",
+                        "msix",
+                        "appx",
+                        "hap",
+                        "hsp",
+                        "app-pack",
+                        "asar",
+                        "ines",
+                        "godot-pck",
+                        "unityfs",
+                        "wxapkg",
+                        "uimage",
+                        "dmg",
+                        "pkg",
+                        "plist",
+                        "javascript",
+                        "source-map",
+                        "directory",
+                        "file",
+                        "unknown",
+                        "mach-o-universal",
+                        "javascript-bundle",
+                        "entitlements",
+                        "pyinstaller",
+                        "node-sea",
+                        "dotnet-bundle",
+                        "bun-standalone",
+                        "intel-hex",
+                        "srec",
+                        "esp-image",
+                        "uf2",
+                        "dfuse",
+                        "esp-flash-image",
+                        "fit"
+                      ]
+                    },
+                    "architecture": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "x86",
+                            "x86_64",
+                            "arm",
+                            "arm64",
+                            "arm64_32",
+                            "mips",
+                            "riscv",
+                            "powerpc",
+                            "hexagon"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "digest",
+                    "local_path",
+                    "format",
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/__schema3"
+                    },
+                    "local_path": {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    "format": {
+                      "type": "string",
+                      "const": "raw-binary"
+                    },
+                    "architecture": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "6502",
+                            "x86",
+                            "x86_64",
+                            "arm",
+                            "arm64",
+                            "arm64_32",
+                            "mips",
+                            "riscv",
+                            "powerpc",
+                            "m68k",
+                            "hexagon"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "digest",
+                    "local_path",
+                    "format",
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/__schema3"
+                    },
+                    "local_path": {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    "format": {
+                      "type": "string",
+                      "const": "gamecube-dol"
+                    },
+                    "architecture": {
+                      "type": "string",
+                      "const": "powerpc"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "digest",
+                    "local_path",
+                    "format",
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema2": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema3": {
+          "type": "object",
+          "properties": {
+            "sha256": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "__schema4": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "__schema5": {
+          "type": "string",
+          "pattern": "^[^\\x00]*$"
+        },
+        "__schema6": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "__schema7": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "$ref": "#/$defs/__schema8"
+                },
+                "parameters": {
+                  "$ref": "#/$defs/__schema9"
+                },
+                "digest": {
+                  "$ref": "#/$defs/__schema4"
+                }
+              },
+              "required": [
+                "provider",
+                "parameters",
+                "digest"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema8": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "__schema9": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "__schema10": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema11": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema12": {
+          "description": "Verbatim direct-request path; not part of semantic identity.",
+          "$ref": "#/$defs/__schema5"
+        },
+        "__schema13": {
+          "description": "Verbatim auxiliary input paths keyed by argument name; caller assertions outside semantic identity.",
+          "$ref": "#/$defs/__schema14"
+        },
+        "__schema14": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema5"
+          }
+        },
+        "__schema15": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema16": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "$ref": "#/$defs/__schema17"
+            },
+            "requested_bytes": {
+              "$ref": "#/$defs/__schema18"
+            },
+            "returned_bytes": {
+              "$ref": "#/$defs/__schema19"
+            },
+            "bytes_hex": {
+              "$ref": "#/$defs/__schema20"
+            },
+            "complete": {
+              "$ref": "#/$defs/__schema21"
+            }
+          },
+          "required": [
+            "address",
+            "requested_bytes",
+            "returned_bytes",
+            "bytes_hex",
+            "complete"
+          ],
+          "additionalProperties": false
+        },
+        "__schema17": {
+          "type": "string"
+        },
+        "__schema18": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema19": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema20": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{2})*$"
+        },
+        "__schema21": {
+          "type": "boolean"
+        },
+        "__schema22": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "derived",
+            "inferred"
+          ]
+        },
+        "__schema23": {
+          "type": "string",
+          "enum": [
+            "shipped-artifact",
+            "controlled-replay",
+            "historical-reference",
+            "external-service",
+            "analyst-inference"
+          ]
+        },
+        "__schema24": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "architecture": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "isolation": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "process",
+                    "container",
+                    "virtual-machine"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "platform",
+                "architecture",
+                "isolation"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema25": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "__schema26": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "complete"
+                    },
+                    "diagnostics": {
+                      "$ref": "#/$defs/__schema27"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "partial"
+                    },
+                    "limitations": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/__schema29"
+                      }
+                    },
+                    "limited_directions": {
+                      "$ref": "#/$defs/__schema30"
+                    },
+                    "diagnostics": {
+                      "$ref": "#/$defs/__schema27"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "limitations"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unknown"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "limited_directions": {
+                      "$ref": "#/$defs/__schema30"
+                    },
+                    "diagnostics": {
+                      "$ref": "#/$defs/__schema27"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema27": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema28"
+          }
+        },
+        "__schema28": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema29": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema30": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema31"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema32"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema33"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema34"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema35"
+                },
+                {
+                  "$ref": "#/$defs/__schema36"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema37"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "__schema31": {
+          "type": "string",
+          "const": "callers"
+        },
+        "__schema32": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema31"
+            }
+          ]
+        },
+        "__schema33": {
+          "type": "string",
+          "const": "callees"
+        },
+        "__schema34": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema33"
+            }
+          ]
+        },
+        "__schema35": {
+          "type": "string",
+          "const": "callers"
+        },
+        "__schema36": {
+          "type": "string",
+          "const": "callees"
+        },
+        "__schema37": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema35"
+            },
+            {
+              "$ref": "#/$defs/__schema36"
+            }
+          ]
+        },
+        "__schema38": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "address"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "address-range"
+                  },
+                  "start": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "end": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "artifact-path"
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "file-offset"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "offset"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "file-offset-range"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "__schema39": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ev_[a-f0-9]{64}$"
+          }
+        }
+      },
+      "$id": "urn:rea:tool-output:sha256:24b966af978c96c6a2eb7ec3d748820b783ab88177887d173d2f75a087a97cf4"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "analyze_function",
+    "title": "Analyze Function",
+    "description": "Build a dossier for one native function identified by symbol or provider-returned address. Returns identity with complete inclusive analyzed body ranges or explicit unknown, provider-specific pseudocode and assembly, comments, calls, references, referenced strings/names, local CFG blocks, and available native API boundary observations. Ghidra terminal-call assumptions that may cut the analyzed body are reported in limitations with available callee identities. Default detail summary returns a compact dossier (identity, pseudocode size, facet counts, value-flow availability) and retains the complete dossier Evidence in this session; page pseudocode, references, assembly, comments and value-flow through normalized_result.parent_evidence_id with inspect_analysis_view. detail complete returns the full dossier inline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "procedure": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "summary"
+          ],
+          "description": "summary (default) returns a compact dossier and retains the complete analyze_function Evidence in this session; page pseudocode, references and value-flow through normalized_result.parent_evidence_id with inspect_analysis_view. complete returns the full dossier inline."
+        }
+      },
+      "required": [
+        "procedure"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "subject": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "provider": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "analysis_profile": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "predicate_type": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "operation": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "parameters": {
+          "$ref": "#/$defs/__schema9"
+        },
+        "caller_input_path": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "caller_input_paths": {
+          "$ref": "#/$defs/__schema13"
+        },
+        "raw_result": {
+          "$ref": "#/$defs/__schema15"
+        },
+        "normalized_result": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "confidence": {
+          "$ref": "#/$defs/__schema66"
+        },
+        "authority": {
+          "$ref": "#/$defs/__schema67"
+        },
+        "environment": {
+          "$ref": "#/$defs/__schema68"
+        },
+        "limitations": {
+          "$ref": "#/$defs/__schema69"
+        },
+        "relationship_coverage": {
+          "$ref": "#/$defs/__schema70"
+        },
+        "locations": {
+          "$ref": "#/$defs/__schema82"
+        },
+        "evidence_links": {
+          "$ref": "#/$defs/__schema83"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "subject",
+        "provider",
+        "analysis_profile",
+        "predicate_type",
+        "operation",
+        "parameters",
+        "raw_result",
+        "normalized_result",
+        "confidence",
+        "authority",
+        "environment",
+        "limitations",
+        "relationship_coverage",
+        "locations",
+        "evidence_links"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "type": "string",
+          "pattern": "^ev_[a-f0-9]{64}$"
+        },
+        "__schema1": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/__schema3"
+                    },
+                    "local_path": {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "hopper",
+                        "analysis-database",
+                        "mach-o",
+                        "elf",
+                        "pe",
+                        "dos-mz",
+                        "dos-com",
+                        "zip",
+                        "ipa",
+                        "apk",
+                        "msix",
+                        "appx",
+                        "hap",
+                        "hsp",
+                        "app-pack",
+                        "asar",
+                        "ines",
+                        "godot-pck",
+                        "unityfs",
+                        "wxapkg",
+                        "uimage",
+                        "dmg",
+                        "pkg",
+                        "plist",
+                        "javascript",
+                        "source-map",
+                        "directory",
+                        "file",
+                        "unknown",
+                        "mach-o-universal",
+                        "javascript-bundle",
+                        "entitlements",
+                        "pyinstaller",
+                        "node-sea",
+                        "dotnet-bundle",
+                        "bun-standalone",
+                        "intel-hex",
+                        "srec",
+                        "esp-image",
+                        "uf2",
+                        "dfuse",
+                        "esp-flash-image",
+                        "fit"
+                      ]
+                    },
+                    "architecture": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "x86",
+                            "x86_64",
+                            "arm",
+                            "arm64",
+                            "arm64_32",
+                            "mips",
+                            "riscv",
+                            "powerpc",
+                            "hexagon"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "digest",
+                    "local_path",
+                    "format",
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/__schema3"
+                    },
+                    "local_path": {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    "format": {
+                      "type": "string",
+                      "const": "raw-binary"
+                    },
+                    "architecture": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "6502",
+                            "x86",
+                            "x86_64",
+                            "arm",
+                            "arm64",
+                            "arm64_32",
+                            "mips",
+                            "riscv",
+                            "powerpc",
+                            "m68k",
+                            "hexagon"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "digest",
+                    "local_path",
+                    "format",
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/__schema3"
+                    },
+                    "local_path": {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    "format": {
+                      "type": "string",
+                      "const": "gamecube-dol"
+                    },
+                    "architecture": {
+                      "type": "string",
+                      "const": "powerpc"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "digest",
+                    "local_path",
+                    "format",
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema2": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema3": {
+          "type": "object",
+          "properties": {
+            "sha256": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "__schema4": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "__schema5": {
+          "type": "string",
+          "pattern": "^[^\\x00]*$"
+        },
+        "__schema6": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "__schema7": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "$ref": "#/$defs/__schema8"
+                },
+                "parameters": {
+                  "$ref": "#/$defs/__schema9"
+                },
+                "digest": {
+                  "$ref": "#/$defs/__schema4"
+                }
+              },
+              "required": [
+                "provider",
+                "parameters",
+                "digest"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema8": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "__schema9": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "__schema10": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema11": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema12": {
+          "description": "Verbatim direct-request path; not part of semantic identity.",
+          "$ref": "#/$defs/__schema5"
+        },
+        "__schema13": {
+          "description": "Verbatim auxiliary input paths keyed by argument name; caller assertions outside semantic identity.",
+          "$ref": "#/$defs/__schema14"
+        },
+        "__schema14": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema5"
+          }
+        },
+        "__schema15": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema16": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "procedure": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "$ref": "#/$defs/__schema17"
+                    },
+                    "name": {
+                      "$ref": "#/$defs/__schema18"
+                    },
+                    "symbol": {
+                      "$ref": "#/$defs/__schema19"
+                    },
+                    "classification": {
+                      "$ref": "#/$defs/__schema20"
+                    },
+                    "body": {
+                      "$ref": "#/$defs/__schema21"
+                    },
+                    "signature": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "locals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "type": "string"
+                          },
+                          "provenance": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stack_displacement": {
+                            "description": "Observed signed stack byte displacement, encoded as decimal to preserve precision.",
+                            "$ref": "#/$defs/__schema30"
+                          }
+                        },
+                        "required": [
+                          "description",
+                          "provenance"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "name",
+                    "classification",
+                    "body",
+                    "signature",
+                    "locals"
+                  ],
+                  "additionalProperties": false
+                },
+                "pseudocode": {
+                  "type": "string"
+                },
+                "assembly": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "comments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "comment",
+                          "inline"
+                        ]
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "kind",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "callers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema31"
+                  }
+                },
+                "callees": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema31"
+                  }
+                },
+                "incoming_references": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema32"
+                  }
+                },
+                "outgoing_references": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema32"
+                  }
+                },
+                "unresolved_calls": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "referenced_strings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "provider_value": {
+                        "description": "Original provider display text, which may shorten the typed object.",
+                        "$ref": "#/$defs/__schema33"
+                      },
+                      "decoding": {
+                        "description": "When present, value retains native display text because typed bytes could not be decoded.",
+                        "$ref": "#/$defs/__schema22"
+                      },
+                      "string": {
+                        "type": "object",
+                        "properties": {
+                          "encoding": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "encoding_status": {
+                            "description": "Whether the provider declares the encoding or REA infers it from the typed bytes and native display. This does not establish the original source's intended encoding.",
+                            "$ref": "#/$defs/__schema34"
+                          },
+                          "termination": {
+                            "type": "string",
+                            "enum": [
+                              "missing",
+                              "present_or_not_required"
+                            ]
+                          },
+                          "byte_length": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "encoding",
+                          "termination",
+                          "byte_length"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "source_address": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "value",
+                      "source_address"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "referenced_names": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "source_address": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "value",
+                      "source_address"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "swift_string_literals": {
+                  "description": "Swift String literals decoded from constant register values. Absent when the provider does not decode them for this target.",
+                  "$ref": "#/$defs/__schema35"
+                },
+                "swift_string_literal_omissions": {
+                  "description": "Literal candidates omitted for capacity or unresolved control flow. Present exactly when swift_string_literals is present; empty when all examined use sites were classified.",
+                  "$ref": "#/$defs/__schema46"
+                },
+                "basic_blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "string"
+                      },
+                      "end": {
+                        "type": "string"
+                      },
+                      "successors": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end",
+                      "successors"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "native_api": {
+                  "anyOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "available": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "reason": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "residual_unknowns": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/$defs/__schema49"
+                              }
+                            }
+                          },
+                          "required": [
+                            "available",
+                            "reason",
+                            "residual_unknowns"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "available": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "provenance": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "signature_source": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "calling_convention": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "return_type": {
+                              "type": "object",
+                              "properties": {
+                                "ordinal": {
+                                  "type": "null"
+                                },
+                                "name": {
+                                  "type": "null"
+                                },
+                                "data_type": {
+                                  "$ref": "#/$defs/__schema50"
+                                },
+                                "size_bytes": {
+                                  "$ref": "#/$defs/__schema51"
+                                },
+                                "storage": {
+                                  "$ref": "#/$defs/__schema52"
+                                },
+                                "confidence": {
+                                  "$ref": "#/$defs/__schema53"
+                                },
+                                "evidence": {
+                                  "$ref": "#/$defs/__schema54"
+                                },
+                                "decompiler_artifacts": {
+                                  "$ref": "#/$defs/__schema56"
+                                },
+                                "role": {
+                                  "type": "string",
+                                  "const": "return"
+                                }
+                              },
+                              "required": [
+                                "ordinal",
+                                "name",
+                                "data_type",
+                                "size_bytes",
+                                "storage",
+                                "confidence",
+                                "evidence",
+                                "decompiler_artifacts",
+                                "role"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "parameters": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "ordinal": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "name": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "data_type": {
+                                    "$ref": "#/$defs/__schema50"
+                                  },
+                                  "size_bytes": {
+                                    "$ref": "#/$defs/__schema51"
+                                  },
+                                  "storage": {
+                                    "$ref": "#/$defs/__schema52"
+                                  },
+                                  "confidence": {
+                                    "$ref": "#/$defs/__schema53"
+                                  },
+                                  "evidence": {
+                                    "$ref": "#/$defs/__schema54"
+                                  },
+                                  "decompiler_artifacts": {
+                                    "$ref": "#/$defs/__schema56"
+                                  },
+                                  "role": {
+                                    "type": "string",
+                                    "const": "parameter"
+                                  }
+                                },
+                                "required": [
+                                  "ordinal",
+                                  "name",
+                                  "data_type",
+                                  "size_bytes",
+                                  "storage",
+                                  "confidence",
+                                  "evidence",
+                                  "decompiler_artifacts",
+                                  "role"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "jump_tables": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "dispatch_address": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "data_sources": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "address": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "provenance": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ghidra-decompiler-load-table",
+                                            "ghidra-dispatch-block-data-reference",
+                                            "ghidra-aarch64-byte-table",
+                                            "ghidra-aarch64-halfword-table"
+                                          ]
+                                        },
+                                        "entry_size_bytes": {
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "entry_count": {
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": 0,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "confidence": {
+                                          "$ref": "#/$defs/__schema53"
+                                        },
+                                        "evidence": {
+                                          "minItems": 1,
+                                          "type": "array",
+                                          "items": {
+                                            "$ref": "#/$defs/__schema55"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "address",
+                                        "provenance",
+                                        "entry_size_bytes",
+                                        "entry_count",
+                                        "confidence",
+                                        "evidence"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "mappings": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "case_value": {
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "target_address": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "confidence": {
+                                          "$ref": "#/$defs/__schema53"
+                                        },
+                                        "evidence": {
+                                          "minItems": 1,
+                                          "type": "array",
+                                          "items": {
+                                            "$ref": "#/$defs/__schema55"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "case_value",
+                                        "target_address",
+                                        "confidence",
+                                        "evidence"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "default_targets": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "target_address": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "confidence": {
+                                          "$ref": "#/$defs/__schema53"
+                                        },
+                                        "evidence": {
+                                          "minItems": 1,
+                                          "type": "array",
+                                          "items": {
+                                            "$ref": "#/$defs/__schema55"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "target_address",
+                                        "confidence",
+                                        "evidence"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "limitations": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "dispatch_address",
+                                  "data_sources",
+                                  "mappings",
+                                  "default_targets",
+                                  "limitations"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "pseudocode": {
+                              "type": "object",
+                              "properties": {
+                                "classification": {
+                                  "type": "string",
+                                  "const": "decompiler-generated-non-source"
+                                },
+                                "compilable": {
+                                  "type": "boolean",
+                                  "const": false
+                                }
+                              },
+                              "required": [
+                                "classification",
+                                "compilable"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "decompiler_artifacts": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "recovered-signature",
+                                  "register-and-stack-variables",
+                                  "compiler-generated-control-flow",
+                                  "pointer-arithmetic",
+                                  "pseudocode"
+                                ]
+                              }
+                            },
+                            "limitations": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "available",
+                            "provenance",
+                            "signature_source",
+                            "calling_convention",
+                            "return_type",
+                            "parameters",
+                            "jump_tables",
+                            "pseudocode",
+                            "decompiler_artifacts",
+                            "limitations"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "native_value_flow": {
+                  "anyOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "available": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "provenance": {
+                              "type": "string",
+                              "const": "ghidra-high-pcode"
+                            },
+                            "operations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "address": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "sequence": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "opcode": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "is_dead": {
+                                    "type": "boolean"
+                                  },
+                                  "block_membership": {
+                                    "type": "string",
+                                    "enum": [
+                                      "member",
+                                      "detached",
+                                      "unavailable"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "type": "array",
+                                    "items": {
+                                      "$ref": "#/$defs/__schema57"
+                                    }
+                                  },
+                                  "output": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "#/$defs/__schema57"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "address",
+                                  "sequence",
+                                  "opcode",
+                                  "is_dead",
+                                  "block_membership",
+                                  "inputs",
+                                  "output"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "def_use": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "definition": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "use": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "input_index": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "definition",
+                                  "use",
+                                  "input_index"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "effects": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "operation": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "memory_read",
+                                      "memory_write",
+                                      "conditional_branch",
+                                      "indirect_branch",
+                                      "direct_call",
+                                      "indirect_call"
+                                    ]
+                                  },
+                                  "operand_input": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "value_input": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "kind",
+                                  "operand_input",
+                                  "value_input"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "parameters": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "ordinal": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "data_type": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "ordinal",
+                                  "name",
+                                  "data_type"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "parameter_uses": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "ordinal": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "use": {
+                                    "type": "string"
+                                  },
+                                  "input_index": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "ordinal",
+                                  "use",
+                                  "input_index"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            },
+                            "omitted_operations_lower_bound": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "known_omitted_inputs": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "known_omitted_edges": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "limitations": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          },
+                          "required": [
+                            "available",
+                            "provenance",
+                            "operations",
+                            "def_use",
+                            "effects",
+                            "parameters",
+                            "parameter_uses",
+                            "truncated",
+                            "omitted_operations_lower_bound",
+                            "known_omitted_inputs",
+                            "known_omitted_edges",
+                            "limitations"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "available": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "reason": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "limitations": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          },
+                          "required": [
+                            "available",
+                            "reason",
+                            "limitations"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "facet_availability": {
+                  "$ref": "#/$defs/__schema58"
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "procedure",
+                "pseudocode",
+                "assembly",
+                "comments",
+                "callers",
+                "callees",
+                "incoming_references",
+                "outgoing_references",
+                "referenced_strings",
+                "referenced_names",
+                "basic_blocks",
+                "native_api",
+                "native_value_flow",
+                "limitations"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "summary"
+                },
+                "view": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "summary"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "parent_evidence_id": {
+                  "type": "string",
+                  "pattern": "^ev_[a-f0-9]{64}$"
+                },
+                "parent_operation": {
+                  "type": "string",
+                  "const": "analyze_function"
+                },
+                "parent_digest": {
+                  "$ref": "#/$defs/__schema4"
+                },
+                "view_digest": {
+                  "$ref": "#/$defs/__schema4"
+                },
+                "artifact": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Selected artifact path, or the canonical resource root when resource-only Evidence has no executable subject."
+                    },
+                    "sha256": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/__schema4"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "coverage": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "complete-within-view",
+                        "page",
+                        "empty"
+                      ]
+                    },
+                    "examined": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "next_offset": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "exhausted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "examined",
+                    "total",
+                    "next_offset",
+                    "exhausted"
+                  ],
+                  "additionalProperties": false
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "unknowns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "procedure_address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "procedure": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "address"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pseudocode": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "boolean",
+                          "description": "Provider facet_availability for pseudocode when declared; otherwise whether decompiled text is present. The flag is authoritative over raw length."
+                        },
+                        "code_units": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Pseudocode length in UTF-16 code units, the unit inspect_analysis_view pages pseudocode by."
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "code_units"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "value_flow": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "truncated": {
+                          "type": "boolean",
+                          "description": "True only when value-flow is available and the provider truncated it; false when value-flow is unavailable (see available)."
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "truncated"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "facet_availability": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/__schema58"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The provider's declared availability per facet, or null when it declared none. Unavailable facets name their reason here and in unknowns."
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "assembly": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "basic_blocks": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "comments": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "callers": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "callees": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "incoming_references": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "outgoing_references": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "unresolved_calls": {
+                          "$ref": "#/$defs/__schema62"
+                        },
+                        "referenced_strings": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "referenced_names": {
+                          "$ref": "#/$defs/__schema60"
+                        },
+                        "swift_string_literals": {
+                          "$ref": "#/$defs/__schema62"
+                        },
+                        "swift_string_literal_omissions": {
+                          "$ref": "#/$defs/__schema62"
+                        },
+                        "value_flow_operations": {
+                          "$ref": "#/$defs/__schema64"
+                        },
+                        "value_flow_def_use": {
+                          "$ref": "#/$defs/__schema64"
+                        },
+                        "value_flow_effects": {
+                          "$ref": "#/$defs/__schema64"
+                        },
+                        "value_flow_parameters": {
+                          "$ref": "#/$defs/__schema64"
+                        },
+                        "value_flow_parameter_uses": {
+                          "$ref": "#/$defs/__schema64"
+                        }
+                      },
+                      "required": [
+                        "assembly",
+                        "basic_blocks",
+                        "comments",
+                        "callers",
+                        "callees",
+                        "incoming_references",
+                        "outgoing_references",
+                        "unresolved_calls",
+                        "referenced_strings",
+                        "referenced_names",
+                        "swift_string_literals",
+                        "swift_string_literal_omissions",
+                        "value_flow_operations",
+                        "value_flow_def_use",
+                        "value_flow_effects",
+                        "value_flow_parameters",
+                        "value_flow_parameter_uses"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "limitation_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "procedure",
+                    "pseudocode",
+                    "value_flow",
+                    "facet_availability",
+                    "counts",
+                    "limitation_count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "kind",
+                "view",
+                "parent_evidence_id",
+                "parent_operation",
+                "parent_digest",
+                "view_digest",
+                "artifact",
+                "coverage",
+                "limitations",
+                "unknowns",
+                "procedure_address",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "__schema17": {
+          "type": "string"
+        },
+        "__schema18": {
+          "type": "string"
+        },
+        "__schema19": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "primary": {
+                  "type": "boolean"
+                },
+                "dynamic": {
+                  "type": "boolean"
+                },
+                "external": {
+                  "type": "boolean"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "analysis",
+                    "ai",
+                    "imported",
+                    "user_defined"
+                  ]
+                }
+              },
+              "required": [
+                "primary",
+                "dynamic",
+                "external",
+                "type",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema20": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "external": {
+                  "type": "boolean"
+                },
+                "thunk": {
+                  "type": "boolean"
+                },
+                "thunk_target": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "external",
+                "thunk",
+                "thunk_target",
+                "provenance"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema21": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/__schema22"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "available": {
+                  "$ref": "#/$defs/__schema23"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/__schema24"
+                },
+                "ranges": {
+                  "$ref": "#/$defs/__schema25"
+                },
+                "total_bytes": {
+                  "$ref": "#/$defs/__schema26"
+                },
+                "span_bytes": {
+                  "$ref": "#/$defs/__schema27"
+                },
+                "non_contiguous": {
+                  "$ref": "#/$defs/__schema28"
+                },
+                "contains_entry": {
+                  "$ref": "#/$defs/__schema29"
+                }
+              },
+              "required": [
+                "available",
+                "provenance",
+                "ranges",
+                "total_bytes",
+                "span_bytes",
+                "non_contiguous",
+                "contains_entry"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "__schema22": {
+          "type": "object",
+          "properties": {
+            "available": {
+              "type": "boolean",
+              "const": false
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "available",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "__schema23": {
+          "type": "boolean",
+          "const": true
+        },
+        "__schema24": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema25": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string",
+                "description": "Inclusive last address of this observed body range."
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "__schema26": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema27": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema28": {
+          "type": "boolean"
+        },
+        "__schema29": {
+          "type": "boolean"
+        },
+        "__schema30": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?\\d+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema31": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "$ref": "#/$defs/__schema17"
+            },
+            "name": {
+              "$ref": "#/$defs/__schema18"
+            },
+            "symbol": {
+              "$ref": "#/$defs/__schema19"
+            },
+            "classification": {
+              "$ref": "#/$defs/__schema20"
+            },
+            "body": {
+              "$ref": "#/$defs/__schema21"
+            }
+          },
+          "required": [
+            "address",
+            "name",
+            "classification",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        "__schema32": {
+          "type": "object",
+          "properties": {
+            "source_address": {
+              "type": "string"
+            },
+            "target_address": {
+              "type": "string"
+            },
+            "source_procedure": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema31"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target_procedure": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema31"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/__schema22"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "provenance": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "flow": {
+                      "type": "boolean"
+                    },
+                    "call": {
+                      "type": "boolean"
+                    },
+                    "jump": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "boolean"
+                    },
+                    "read": {
+                      "type": "boolean"
+                    },
+                    "write": {
+                      "type": "boolean"
+                    },
+                    "indirect": {
+                      "type": "boolean"
+                    },
+                    "computed": {
+                      "type": "boolean"
+                    },
+                    "conditional": {
+                      "type": "boolean"
+                    },
+                    "terminal": {
+                      "type": "boolean"
+                    },
+                    "primary": {
+                      "type": "boolean"
+                    },
+                    "operand_index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "external": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "provenance",
+                    "type",
+                    "flow",
+                    "call",
+                    "jump",
+                    "data",
+                    "read",
+                    "write",
+                    "indirect",
+                    "computed",
+                    "conditional",
+                    "terminal",
+                    "primary",
+                    "operand_index",
+                    "external"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "call": {
+              "type": "object",
+              "properties": {
+                "classification": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "unknown",
+                    "direct",
+                    "objective_c"
+                  ]
+                },
+                "provider_type": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "provenance": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "classification",
+                "provider_type",
+                "provenance"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "source_address",
+            "target_address",
+            "source_procedure",
+            "target_procedure",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "__schema33": {
+          "type": "string"
+        },
+        "__schema34": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "inferred"
+          ]
+        },
+        "__schema35": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source_address": {
+                    "$ref": "#/$defs/__schema36"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/__schema37"
+                  },
+                  "registers": {
+                    "$ref": "#/$defs/__schema38"
+                  },
+                  "words": {
+                    "$ref": "#/$defs/__schema42"
+                  },
+                  "representation": {
+                    "type": "string",
+                    "const": "small",
+                    "description": "The UTF-8 bytes are inside the two words."
+                  },
+                  "address": {
+                    "type": "null",
+                    "description": "A small literal has no storage of its own."
+                  }
+                },
+                "required": [
+                  "source_address",
+                  "value",
+                  "registers",
+                  "words",
+                  "representation",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "source_address": {
+                    "$ref": "#/$defs/__schema36"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/__schema37"
+                  },
+                  "registers": {
+                    "$ref": "#/$defs/__schema38"
+                  },
+                  "words": {
+                    "$ref": "#/$defs/__schema42"
+                  },
+                  "representation": {
+                    "type": "string",
+                    "const": "large",
+                    "description": "An immortal literal whose words hold its count and a pointer to its bytes."
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "Address of a large literal's bytes."
+                  }
+                },
+                "required": [
+                  "source_address",
+                  "value",
+                  "registers",
+                  "words",
+                  "representation",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "__schema36": {
+          "type": "string",
+          "description": "Instruction that consumes both words: a call, tail call, return, or paired store."
+        },
+        "__schema37": {
+          "type": "string",
+          "description": "Decoded UTF-8 text, including the canonical empty string."
+        },
+        "__schema38": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/__schema39"
+            },
+            {
+              "$ref": "#/$defs/__schema40"
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/__schema41"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "__schema39": {
+          "type": "string"
+        },
+        "__schema40": {
+          "type": "string"
+        },
+        "__schema41": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema39"
+            },
+            {
+              "$ref": "#/$defs/__schema40"
+            }
+          ]
+        },
+        "__schema42": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/__schema43"
+            },
+            {
+              "$ref": "#/$defs/__schema44"
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/__schema45"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Observed constant register values, in register order."
+        },
+        "__schema43": {
+          "type": "string"
+        },
+        "__schema44": {
+          "type": "string"
+        },
+        "__schema45": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema43"
+            },
+            {
+              "$ref": "#/$defs/__schema44"
+            }
+          ]
+        },
+        "__schema46": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source_address": {
+                    "$ref": "#/$defs/__schema36"
+                  },
+                  "byte_length": {
+                    "$ref": "#/$defs/__schema47"
+                  },
+                  "reason": {
+                    "$ref": "#/$defs/__schema48"
+                  },
+                  "registers": {
+                    "$ref": "#/$defs/__schema38"
+                  },
+                  "words": {
+                    "$ref": "#/$defs/__schema42"
+                  },
+                  "representation": {
+                    "type": "string",
+                    "const": "small"
+                  },
+                  "address": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "source_address",
+                  "byte_length",
+                  "reason",
+                  "registers",
+                  "words",
+                  "representation",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "source_address": {
+                    "$ref": "#/$defs/__schema36"
+                  },
+                  "byte_length": {
+                    "$ref": "#/$defs/__schema47"
+                  },
+                  "reason": {
+                    "$ref": "#/$defs/__schema48"
+                  },
+                  "registers": {
+                    "$ref": "#/$defs/__schema38"
+                  },
+                  "words": {
+                    "$ref": "#/$defs/__schema42"
+                  },
+                  "representation": {
+                    "type": "string",
+                    "const": "large"
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "Address of the literal's bytes."
+                  }
+                },
+                "required": [
+                  "source_address",
+                  "byte_length",
+                  "reason",
+                  "registers",
+                  "words",
+                  "representation",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "__schema47": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema48": {
+          "type": "string",
+          "enum": [
+            "capacity",
+            "unresolved_jump"
+          ],
+          "description": "Why this candidate is omitted: capacity stopped decoding, or an unresolved jump left its use unknown."
+        },
+        "__schema49": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema50": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema51": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema52": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema53": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "__schema54": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema55"
+          }
+        },
+        "__schema55": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "signature-source",
+                "decompiler-type",
+                "type-lock",
+                "calling-convention",
+                "jump-table"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "detail"
+          ],
+          "additionalProperties": false
+        },
+        "__schema56": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "recovered-signature",
+              "register-or-stack-storage",
+              "compiler-generated-variable"
+            ]
+          }
+        },
+        "__schema57": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "constant",
+                "address",
+                "register",
+                "unique",
+                "other"
+              ]
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "location": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "constant_hex": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "size_bytes",
+            "location",
+            "constant_hex"
+          ],
+          "additionalProperties": false
+        },
+        "__schema58": {
+          "type": "object",
+          "properties": {
+            "pseudocode": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "assembly": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "comments": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "callers": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "callees": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "references": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "strings_names": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "cfg": {
+              "$ref": "#/$defs/__schema59"
+            }
+          },
+          "additionalProperties": false
+        },
+        "__schema59": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "available": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "available"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "available": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "available",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "__schema60": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema61"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observed rows; null when facet_availability declares the facet unavailable, so no rows is not evidence of none."
+        },
+        "__schema61": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema62": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema63"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observed rows; null when the dossier did not record the facet (the native facet view reports it not recorded), so no rows is not evidence of none."
+        },
+        "__schema63": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema64": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema65"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observed rows; null when value_flow.available is false because native_value_flow was not recorded or the provider declared it unavailable (unknowns names which), so no rows is not evidence of none."
+        },
+        "__schema65": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "__schema66": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "derived",
+            "inferred"
+          ]
+        },
+        "__schema67": {
+          "type": "string",
+          "enum": [
+            "shipped-artifact",
+            "controlled-replay",
+            "historical-reference",
+            "external-service",
+            "analyst-inference"
+          ]
+        },
+        "__schema68": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "architecture": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "isolation": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "process",
+                    "container",
+                    "virtual-machine"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "platform",
+                "architecture",
+                "isolation"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema69": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "__schema70": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "complete"
+                    },
+                    "diagnostics": {
+                      "$ref": "#/$defs/__schema71"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "partial"
+                    },
+                    "limitations": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/__schema73"
+                      }
+                    },
+                    "limited_directions": {
+                      "$ref": "#/$defs/__schema74"
+                    },
+                    "diagnostics": {
+                      "$ref": "#/$defs/__schema71"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "limitations"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unknown"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "limited_directions": {
+                      "$ref": "#/$defs/__schema74"
+                    },
+                    "diagnostics": {
+                      "$ref": "#/$defs/__schema71"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "__schema71": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema72"
+          }
+        },
+        "__schema72": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema73": {
+          "type": "string",
+          "minLength": 1
+        },
+        "__schema74": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema75"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema76"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema77"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema78"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema79"
+                },
+                {
+                  "$ref": "#/$defs/__schema80"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema81"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "__schema75": {
+          "type": "string",
+          "const": "callers"
+        },
+        "__schema76": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema75"
+            }
+          ]
+        },
+        "__schema77": {
+          "type": "string",
+          "const": "callees"
+        },
+        "__schema78": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema77"
+            }
+          ]
+        },
+        "__schema79": {
+          "type": "string",
+          "const": "callers"
+        },
+        "__schema80": {
+          "type": "string",
+          "const": "callees"
+        },
+        "__schema81": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema79"
+            },
+            {
+              "$ref": "#/$defs/__schema80"
+            }
+          ]
+        },
+        "__schema82": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "address"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "address-range"
+                  },
+                  "start": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "end": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "artifact-path"
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "file-offset"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "offset"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "file-offset-range"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "__schema83": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ev_[a-f0-9]{64}$"
+          }
+        }
+      },
+      "$id": "urn:rea:tool-output:sha256:baab5f7ccff64a941fca4475bd4f495102d06022429e28a601919ed600c09028"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "open_binary",
+    "title": "Open Binary",
+    "description": "Open a local executable, application bundle, archive, JavaScript, source map, plist, or analysis database after validation. format=dos-com explicitly interprets 1..65280 headerless bytes as a DOS COM analysis image. format=raw-binary interprets headerless bytes with a required architecture and entry_point; file offset 0 maps at that address. Omission preserves header-based detection. provider_id selects one deep provider or deterministic auto selection; the binding remains stable until close or an explicit switch, with no failure fallback. Reopening the same target and profile retains its active database and metadata edits. An optional analysis snapshot is imported atomically and must match the binary identity, concrete provider, and canonical analysis profile exactly; importing into a session with metadata mutations requires closing and reopening it first. Switching targets preserves investigation records. A failed admitted open reports error.details.selection_at_failure, target_at_open_completion, and provider_id_at_open_completion. The target summary and provider id are the selected binary and bound provider when that attempt settled, or null when absent. Later calls can change the selection, so use binary_session for current state. Call close_binary to release engine resources; reset_investigation explicitly clears investigation records.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local filesystem path for the analysis target; relative paths are rejected."
+        },
+        "format": {
+          "type": "string",
+          "description": "Explicit interpretation: dos-com or raw-binary (headerless), gamecube-dol (GameCube/Wii DOL, never auto-detected), or esp-flash-image (an ESP flash dump read with flash_offset and partition_table_offset). Omission preserves header-based detection."
+        },
+        "architecture": {
+          "type": "string",
+          "description": "Caller-supplied CPU family. Required with format=raw-binary; rejected otherwise. format=gamecube-dol takes powerpc from the header, so it must be omitted."
+        },
+        "entry_point": {
+          "type": "string",
+          "description": "Caller-supplied load and entry address (0xhex). File offset 0 is mapped here. Required with format=raw-binary; rejected otherwise. Optional with format=gamecube-dol; must equal the DOL header entry."
+        },
+        "flash_offset": {
+          "type": "string",
+          "description": "Flash address (0xhex) of the dump's first byte, when it does not start at flash address 0. Only with format=esp-flash-image."
+        },
+        "partition_table_offset": {
+          "type": "string",
+          "description": "Flash address (0xhex, a multiple of 0x1000) of the partition table, which disables the table scan. Only with format=esp-flash-image."
+        },
+        "provider_id": {
+          "type": "string",
+          "description": "Exact deep-analysis provider ID, or automatic selection when omitted."
+        },
+        "snapshot_path": {
+          "type": "string",
+          "description": "Absolute local filesystem path for the analysis snapshot; relative paths are rejected."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Advertised in reduced form by the compact input schema profile; the server still validates complete canonical inputs.",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "$ref": "#/$defs/__schema3"
+                },
+                "format": {
+                  "type": "string",
+                  "const": "elf"
+                },
+                "architecture": {
+                  "type": "string",
+                  "enum": [
+                    "x86",
+                    "x86_64",
+                    "arm",
+                    "arm64",
+                    "mips",
+                    "riscv",
+                    "powerpc",
+                    "hexagon"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "$ref": "#/$defs/__schema3"
+                },
+                "format": {
+                  "type": "string",
+                  "const": "mach-o"
+                },
+                "architecture": {
+                  "type": "string",
+                  "enum": [
+                    "x86",
+                    "x86_64",
+                    "arm",
+                    "arm64",
+                    "arm64_32"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "$ref": "#/$defs/__schema3"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "mach-o-universal",
+                    "pe",
+                    "dos-mz",
+                    "dos-com"
+                  ]
+                },
+                "architecture": {
+                  "type": "string",
+                  "enum": [
+                    "x86",
+                    "x86_64",
+                    "arm",
+                    "arm64"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "$ref": "#/$defs/__schema3"
+                },
+                "format": {
+                  "type": "string",
+                  "const": "raw-binary"
+                },
+                "architecture": {
+                  "type": "string",
+                  "enum": [
+                    "6502",
+                    "x86",
+                    "x86_64",
+                    "arm",
+                    "arm64",
+                    "m68k"
+                  ]
+                },
+                "entry_point": {
+                  "description": "Canonical caller-selected address where raw file offset 0 is mapped and execution is seeded.",
+                  "$ref": "#/$defs/__schema4"
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture",
+                "entry_point"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "$ref": "#/$defs/__schema3"
+                },
+                "format": {
+                  "type": "string",
+                  "const": "gamecube-dol"
+                },
+                "architecture": {
+                  "type": "string",
+                  "const": "powerpc"
+                },
+                "entry_point": {
+                  "description": "Canonical entry address taken from the caller-selected DOL header.",
+                  "$ref": "#/$defs/__schema4"
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture",
+                "entry_point"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "database"
+                },
+                "format": {
+                  "type": "string",
+                  "const": "analysis-database"
+                },
+                "architecture": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "archive"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "zip",
+                    "ipa",
+                    "apk",
+                    "msix",
+                    "appx",
+                    "hap",
+                    "hsp",
+                    "app-pack",
+                    "asar",
+                    "ines",
+                    "godot-pck",
+                    "unityfs",
+                    "wxapkg",
+                    "uimage",
+                    "dmg",
+                    "pkg",
+                    "intel-hex",
+                    "srec",
+                    "esp-image",
+                    "uf2",
+                    "dfuse",
+                    "fit"
+                  ]
+                },
+                "architecture": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "archive"
+                },
+                "format": {
+                  "type": "string",
+                  "const": "esp-flash-image"
+                },
+                "architecture": {
+                  "type": "null"
+                },
+                "flash_offset": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/__schema5"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Caller-selected flash address of the dump's first byte; null reads it as flash address 0."
+                },
+                "partition_table_offset": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/__schema6"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Caller-selected partition table address; null tries 0x8000, then a scan."
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture",
+                "flash_offset",
+                "partition_table_offset"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "kind": {
+                  "type": "string",
+                  "const": "artifact"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "plist",
+                    "javascript",
+                    "source-map"
+                  ]
+                },
+                "architecture": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "kind",
+                "format",
+                "architecture"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "__schema1": {
+          "type": "string"
+        },
+        "__schema2": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "__schema3": {
+          "type": "string",
+          "const": "executable"
+        },
+        "__schema4": {
+          "type": "string",
+          "pattern": "^0x[0-9A-Fa-f]{1,16}$"
+        },
+        "__schema5": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "__schema6": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "$id": "urn:rea:tool-output:sha256:dd44d5acaa0a6e6e61dc397330e40d1c000f069b944fbf4ca125853625fc3662"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "close_binary",
+    "title": "Close Binary",
+    "description": "Drain earlier requests and release the active engine, replay cache and owned resources while retaining investigation Evidence references and complete Unknown history in memory. Optionally save a target-bound analysis snapshot before closing; resource-only sessions have no binary snapshot binding. Later requests wait for this transition. Existing files require overwrite; a failed snapshot save keeps the engine open. Metadata edits prevent snapshot saves until the engine is recreated. Use reset_investigation to clear records explicitly, optionally saving a complete cross-domain Evidence bundle for import in a new process. Closing does not automatically persist records.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "snapshot_path": {
+          "type": "string",
+          "minLength": 1,
+          "allOf": [
+            {
+              "pattern": "^[^\\x00]*$"
+            },
+            {
+              "pattern": "^\\/"
+            }
+          ]
+        },
+        "overwrite": {
+          "type": "boolean"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "primitive_entries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Retained eligible primitive query bindings."
+                },
+                "workflow_entries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Retained eligible composed workflow bindings."
+                },
+                "evidence_records": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "All retained Evidence records, including observations without replay bindings."
+                }
+              },
+              "required": [
+                "path",
+                "bytes",
+                "primitive_entries",
+                "workflow_entries",
+                "evidence_records"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "$id": "urn:rea:tool-output:sha256:8a32f576cedd988969146e42aca5272425f25e92c028d49091ce857dea07d12f"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "export_evidence_bundle",
+    "title": "Export Evidence Bundle",
+    "description": "Atomically write the session's deterministic Evidence bundle to the requested local path. Existing files require overwrite: true; records and manifests use canonical byte-stable ordering.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local filesystem path for the exported evidence bundle; relative paths are rejected."
+        },
+        "overwrite": {
+          "type": "boolean",
+          "description": "Whether an existing destination may be replaced."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Advertised in reduced form by the compact input schema profile; the server still validates complete canonical inputs.",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "records": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "unknowns": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "path",
+            "bytes",
+            "records",
+            "unknowns"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$id": "urn:rea:tool-output:sha256:8f25c6189cc54a6a9705844d3b51f53abe7d85c22aebe665040d2fade659c4ed"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "address": "00694370",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00694370",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Ordered state transitions",
+  "evidence": {
+    "saved": [
+      "ev_59ff2aa9dd6a0ede647dcf4a34ca345ebd7c473b0258d3e219d631556233afd3",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "   `00694370(entity+30, signedShort(+c0))` after ushort slot+ac and",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "Original-instruction differential verification",
+      "quote": "| `00694370` entity controller | 1 | Fixture only |",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 78,
+      "match": "adresse",
+      "heading": "Original instruction contract",
+      "quote": "  `0047c690`, entity controller `00694370`, effect position `00652c40`, context",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    }
+  ],
+  "callers": [
+    [
+      "006921a0",
+      "00692408"
+    ],
+    [
+      "00693810",
+      "006938f1"
+    ],
+    [
+      "00693810",
+      "00693960"
+    ],
+    [
+      "00693810",
+      "00693973"
+    ],
+    [
+      "00694be0",
+      "00695776"
+    ],
+    [
+      "006a6cf0",
+      "006a6e73"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

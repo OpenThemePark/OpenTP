@@ -1,0 +1,138 @@
+{
+  "address": "006b5e60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5e60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 8,
+  "section": "Command/address contract",
+  "evidence": {
+    "siblings": [
+      "ev_f7949d79348b609b66bdc8e46d1ed824eb6e0f725e956b3de874d3068cbd11b7",
+      "../OpenTPI-rea-navigation-verified/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 8 | `006a9630–006a9663` | Decode speed; wrap multiply by 1000 then existing speed core (`00408062 → 006b5e60`). No context-result write. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-speed-control.md",
+      "line": 22,
+      "match": "adresse",
+      "heading": "Exact implemented boundary",
+      "quote": "`FlyingRideControlCore.SetSpeed` ports `006b5e60–006b5eb7`:",
+      "alias": null,
+      "sha256": "e6d0d491025bcb871b1775347e94e8baba6f6d8932f2e297704aec236db9d7e3"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 54,
+      "match": "adresse",
+      "heading": "Evidence and recovery",
+      "quote": "- Original PE instructions at `006b5e60..006b5eb7` corroborate the speed setter;",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "   `006b5e60(owner, wrap32(variables[3]*1000))`. Then reload index `+9c` and",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 117,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "For `006b5e60` and `006b5ee0`, the callback is an ordered **entry notification /",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Original-instruction differential verification",
+      "quote": "| `006b5e60` owner speed | 13 | Original instructions |",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 62,
+      "match": "adresse",
+      "heading": "Original instruction contract",
+      "quote": "Original PE setter instructions: `006b5e60..006b5f10`. Game.exe SHA-256:",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Immutable water acceptance and honest next boundary",
+      "quote": "006b5e60 and 006b5ee0 writes in the actual owner object**, and the shared live",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/rse-native-tour-integration.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Evidence and controlled acceptance",
+      "quote": "tick sees that owner at its next actual engine boundary, **006b5e60(owner=1,",
+      "alias": null,
+      "sha256": "4deba6218f3ba4d6bb300b6477d42cd0ce681824c5f18631c3f22fcb7bcf31d7"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 213,
+      "match": "adresse",
+      "heading": "RSE `TOUR` Interface",
+      "quote": "5 control write, 8 speed setter `006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries,",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "`Ride_SimulationTick` — `0x006a6cf0`",
+      "quote": "3. FlyingRide controls: when context `+0x9c` is nonzero and signed context `+0x8c > 3`, `006a6e0a` forwards `[[context+0x1c]+0x0c] × 1000` (unchecked) to speed setter `006b5e60` through thunk `00408062`. This is not sound positioning; `+0x8c` is not proven to be a distance. The adjacent `006b5ee0` call requires separate semantic verification.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **FlyingRide speed control implemented in isolation via REA**: `FlyingRideControlCore` ports `006b5e60` and TOUR 8's post-decoder unchecked ×1000. REA disproved the old ceiling claim: division by 64 truncates toward zero. All 20 slot timers use signed upper-clamping. An additional 512 original-instruction executions match complete C# post-images, with invalid/null indices and overflow covered; the complete simulation suite now passes 468 tests (the initial speed-only lot passed 167). The optional RSE/Godot VM hook now reaches the core; real level services and scheduling are not activated. See `docs/decompile/flyingride-rea-speed-control.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a6cf0",
+      "006a6e0a"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

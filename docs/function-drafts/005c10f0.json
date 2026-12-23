@@ -1,0 +1,108 @@
+{
+  "address": "005c10f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Loan_PayOff",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Loan_PayOff"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_ac563785e3069e8e7f14eb448a3beca87d7ddd80e95ce43320a13ba01999fdd2",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 422,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c10f0` | `Loan_PayOff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Loan_PayOff",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 30,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005c10f0` | `Loan_PayOff` | checks cash, debits the bank balance, updates expenditure/debt, clears the loan slot |",
+      "alias": "Loan_PayOff",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 73,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "Confirmed fields from `AdmissionFee_Init`, `AdmissionFee_Set`, and `Loan_PayOff`:",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 90,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "`Loan_PayOff(index)` refuses a missing loan, calculates `(repayment_period - months_repaid) * monthly_repayment`, and compares balance and payoff as unsigned 32-bit values. It then performs the normal withdrawal-side updates, clears `loan_bought` and `months_repaid`, and adjusts `mProfitThisYear` using an unsigned division that removes rounded total interest.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact local fields and 32-bit transitions of the finance object from its save/load schema and functions `005c0760`, `005c07b0`, `005c0b10`, `005c0fc0`, `005c10f0`, and `005c1230`–`005c1300`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00548ea0",
+      "00548eb2"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "005c1111"
+    ],
+    [
+      "004d15a0",
+      "005c113c"
+    ],
+    [
+      "0064eac0",
+      "005c1186"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,80 @@
+{
+  "address": "0065cfa0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065cfa0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "KartRides_LoadAssets"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": {
+    "siblings": [
+      "ev_bfea58116999b02ea3739b4d7cbcedc349ee85903987f3d893fb19ff61163f64",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x65cfa0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 636,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `0065cfa0` | `KartRides_LoadAssets` (load go-kart mesh assets from `rides/gokarts/`; pointer table at `009d60ac`) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "KartRides_LoadAssets",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0065cfa0` | `KartRides_LoadAssets` | confirmed | Load go-kart mesh assets from `rides/gokarts/` |",
+      "alias": "KartRides_LoadAssets",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 228,
+      "match": "adresse",
+      "heading": "Named Kart functions",
+      "quote": "| `0065cfa0` | `KartRides_LoadAssets` | confirmed | Load kart sprite/sound assets |",
+      "alias": "KartRides_LoadAssets",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "00672eb0",
+      "00672fb9"
+    ]
+  ],
+  "callees": [
+    [
+      "00435040",
+      "0065cfba"
+    ],
+    [
+      "004c1740",
+      "0065cff8"
+    ],
+    [
+      "004c2e20",
+      "0065d032"
+    ],
+    [
+      "004d0680",
+      "0065d012"
+    ],
+    [
+      "0086f844",
+      "0065cfca"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

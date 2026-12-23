@@ -1,0 +1,374 @@
+{
+  "address": "008935a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008935a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "StringTable_GetEntry"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Text Resources",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Text Resources",
+      "quote": "| `008935a0` | `StringTable_GetEntry` (`__thiscall (ccStringTable*, uint index) -> char*`; bounds-check vs `this+0x8`; array at `*(this+0xC)`; entry format: `byte[0]=0x01` marker, `byte[1]=length`, then string data) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "StringTable_GetEntry",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 719,
+      "match": "adresse",
+      "heading": "`FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "quote": "- Resolve a localized string ID through `FUN_008935a0(...)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 149,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **UITEXT string loader fully mapped**: `UIText_GetString` (`00500f60`) confirmed. Takes `(uint index, char unicode_flag)`; reads the global UITEXT table handle from `DAT_00a0d5fc`; calls `StringTable_GetEntry` (`008935a0`) which does bounds-check + pointer-array lookup at `this+0x0C`; converts MB→Unicode via `DAT_00a0d5e4` converter object into a static 0x3FFF-wchar buffer at `DAT_00a4e56c`. `Language_LoadAllTables` (`004468e0`) loads all 31 string tables at startup; UITEXT is table slot `+0x1C5` (table ID `0x3EF`). All 31 .str table names and IDs documented in `subsystem-research.md`. **Research Lab screen mapped**: `ResearchScreen_Open` (`00575570`) sets title widget `0x4658` via `UIText_GetString(0x11D=285)` (\"Research Lab\") and populates 6 category buttons with indices `0x11D–0x122` and `0x126`. Entry path: `Entity_OnClick` (`00503630`) → `entity.flags & 0x200` → open. 6 new functions named; subsystem-research.md updated.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0042abc0",
+      "0042ac4d"
+    ],
+    [
+      "004f5000",
+      "004f512a"
+    ],
+    [
+      "00500f60",
+      "00500f6b"
+    ],
+    [
+      "005020f0",
+      "005020fb"
+    ],
+    [
+      "00502170",
+      "005021ee"
+    ],
+    [
+      "00502680",
+      "005026d0"
+    ],
+    [
+      "00502ff0",
+      "0050301e"
+    ],
+    [
+      "00503fd0",
+      "0050498e"
+    ],
+    [
+      "00503fd0",
+      "005049e0"
+    ],
+    [
+      "00503fd0",
+      "00504fd6"
+    ],
+    [
+      "00503fd0",
+      "00505129"
+    ],
+    [
+      "00503fd0",
+      "00505537"
+    ],
+    [
+      "0050afc0",
+      "0050b0c6"
+    ],
+    [
+      "0050afc0",
+      "0050b0f6"
+    ],
+    [
+      "0050b1c0",
+      "0050b1f2"
+    ],
+    [
+      "0050b1c0",
+      "0050b222"
+    ],
+    [
+      "0050b330",
+      "0050b422"
+    ],
+    [
+      "00516a20",
+      "00516a87"
+    ],
+    [
+      "00516db0",
+      "00516e24"
+    ],
+    [
+      "0051dbb0",
+      "0051dbef"
+    ],
+    [
+      "0051f2e0",
+      "0051f4ba"
+    ],
+    [
+      "0051f2e0",
+      "0051f79f"
+    ],
+    [
+      "0051fd50",
+      "0051fd9a"
+    ],
+    [
+      "0052ac00",
+      "0052ac99"
+    ],
+    [
+      "0052ac00",
+      "0052acdc"
+    ],
+    [
+      "0052b2c0",
+      "0052b33d"
+    ],
+    [
+      "0052b2c0",
+      "0052b36e"
+    ],
+    [
+      "0052b2c0",
+      "0052b39c"
+    ],
+    [
+      "0052b2c0",
+      "0052b3ca"
+    ],
+    [
+      "0052b2c0",
+      "0052b3f5"
+    ],
+    [
+      "0052b700",
+      "0052b77c"
+    ],
+    [
+      "0052b700",
+      "0052b7ad"
+    ],
+    [
+      "0052b700",
+      "0052b7db"
+    ],
+    [
+      "0052b700",
+      "0052b809"
+    ],
+    [
+      "0052b700",
+      "0052b834"
+    ],
+    [
+      "00549750",
+      "005497bf"
+    ],
+    [
+      "00549750",
+      "00549823"
+    ],
+    [
+      "0055c770",
+      "0055c7b4"
+    ],
+    [
+      "0055ca60",
+      "0055cb0a"
+    ],
+    [
+      "0055ca60",
+      "0055ce84"
+    ],
+    [
+      "0055d6d0",
+      "0055d7d3"
+    ],
+    [
+      "0055d6d0",
+      "0055d84f"
+    ],
+    [
+      "0055d6d0",
+      "0055d8cb"
+    ],
+    [
+      "0055e020",
+      "0055e063"
+    ],
+    [
+      "0055e020",
+      "0055e0bd"
+    ],
+    [
+      "0055e020",
+      "0055e108"
+    ],
+    [
+      "005728c0",
+      "00572ab6"
+    ],
+    [
+      "005728c0",
+      "00572b31"
+    ],
+    [
+      "00574ec0",
+      "00574fac"
+    ],
+    [
+      "00574ec0",
+      "00574fd4"
+    ],
+    [
+      "00574ec0",
+      "00575006"
+    ],
+    [
+      "00575180",
+      "00575262"
+    ],
+    [
+      "00575180",
+      "0057529d"
+    ],
+    [
+      "005765f0",
+      "005769aa"
+    ],
+    [
+      "0057a430",
+      "0057a6e9"
+    ],
+    [
+      "0057aaf0",
+      "0057ab37"
+    ],
+    [
+      "0057aaf0",
+      "0057ab6c"
+    ],
+    [
+      "0057aaf0",
+      "0057ab8a"
+    ],
+    [
+      "00580860",
+      "00580a80"
+    ],
+    [
+      "00581a90",
+      "00581eb7"
+    ],
+    [
+      "00582890",
+      "0058296a"
+    ],
+    [
+      "0058e420",
+      "0058e4ef"
+    ],
+    [
+      "005902e0",
+      "005904bb"
+    ],
+    [
+      "005908c0",
+      "00590965"
+    ],
+    [
+      "005922c0",
+      "00592382"
+    ],
+    [
+      "00592e50",
+      "00592f04"
+    ],
+    [
+      "00593310",
+      "0059339d"
+    ],
+    [
+      "005937d0",
+      "0059387f"
+    ],
+    [
+      "005937d0",
+      "005938af"
+    ],
+    [
+      "00599b80",
+      "00599e08"
+    ],
+    [
+      "00599b80",
+      "00599e79"
+    ],
+    [
+      "005cf0d0",
+      "005cf1f2"
+    ],
+    [
+      "005cf0d0",
+      "005cf29b"
+    ],
+    [
+      "005cf570",
+      "005cf589"
+    ],
+    [
+      "005cf630",
+      "005cf652"
+    ],
+    [
+      "005cf7f0",
+      "005cf814"
+    ],
+    [
+      "005e7530",
+      "005e7565"
+    ],
+    [
+      "005e7530",
+      "005e7578"
+    ],
+    [
+      "005e7530",
+      "005e758b"
+    ],
+    [
+      "005e7530",
+      "005e759e"
+    ],
+    [
+      "00740fa0",
+      "00740fed"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

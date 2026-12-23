@@ -4,7 +4,7 @@ summary: Weather entity (type 0xf) struct layout, intensity ramp, lightning/thun
 kind: reference
 status: active
 audience: both
-last_verified: 2026-09-21
+last_verified: 2026-12-23
 source_paths:
   - OGData/Game.exe
 related:
@@ -289,6 +289,17 @@ call path:
 
 The old hardware buffer allocator/index helper remains an explicit environment boundary.
 It is visual presentation only and is deliberately not connected to the Godot runtime.
+
+---
+
+## OpenTPI park weather
+
+`scripts/Runtime/Rendering/Weather/ParkWeather.cs` (`LevelLoader.SetWeather`)
+shows clear, rain, storm or snow over a park with OpenTPI's own particles, bolts,
+light and fog, plays rain (global ambient event 33) and thunder (event 32), and
+strikes every 4 to 11 s in a storm. It is presentation only: it is not driven by
+the native scheduler or simulation core above. The debug menu (Weather tab) calls
+it today; game events are to use the same call.
 
 ---
 

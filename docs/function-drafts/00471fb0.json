@@ -1,0 +1,43 @@
+{
+  "address": "00471fb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00471fb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 136,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`state+4 & 1`, it instead calls `00471fb0` for first-car subordinate resources and does not free a",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00481a70",
+      "00481aca"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6e30",
+      "00471fc9"
+    ],
+    [
+      "004b6e30",
+      "00471fd5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -7,6 +7,17 @@
 /// </summary>
 public class TpiObjectInfo
 {
+	/// <summary>Quarter turns given to this placement (0-3), about the cursor tile.</summary>
+	public int PlacementTurns { get; private set; }
+
+	/// <summary>The same object, turned for one placement.</summary>
+	public TpiObjectInfo Turned( int turns )
+	{
+		var copy = (TpiObjectInfo)MemberwiseClone();
+		copy.PlacementTurns = ( turns % 4 + 4 ) % 4;
+		return copy;
+	}
+
 	// ── Identity ─────────────────────────────────────────────────────────────
 	public int    Id           { get; set; }
 	public string Name         { get; set; } = "";
@@ -18,6 +29,7 @@ public class TpiObjectInfo
 	public string Hoarding           { get; set; } = ""; // ASCII-art 2D-map border template
 	public int    MapOffsetX         { get; set; }
 	public int    MapOffsetY         { get; set; }
+	public bool   HasEngineMapOffsetOverride { get; set; }
 	public int    EngineMapOffsetX   { get; set; }
 	public int    EngineMapOffsetY   { get; set; }
 	public int    FootprintWidth     { get; set; }  // EngineFootprintWidthOverride
@@ -214,6 +226,7 @@ public class TpiUpgradeLevel
 	public int RunningCost             { get; set; }
 	public int InitDuration            { get; set; }
 	public int RedLineDuration         { get; set; }
+	public int[] ScrapValueByYear      { get; set; } = new int[4]; // percent of the price given back
 }
 
 public class TpiBumperInfo
@@ -235,6 +248,10 @@ public class TpiStaffRequirement
 	public int StaffType { get; set; }  // 1=gardener, 3=mechanic, 5=guard
 	public int Ability   { get; set; }
 }
+
+/// <summary>A moon or planet: where it stands in the sky, its width at that distance, and
+/// whether it is drawn over the clouds.</summary>
+public sealed record TpiSkyObject( Godot.Vector3 Position, float Size, bool Front, string Filename );
 
 public class TpiObstacleData
 {

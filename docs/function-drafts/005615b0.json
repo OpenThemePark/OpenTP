@@ -1,0 +1,329 @@
+{
+  "address": "005615b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005615b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "OptionsDialog_Build"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 292,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `005615b0` | `OptionsDialog_Build` (create tab host, build three option pages, wire tab buttons `0x17363/64/65`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "OptionsDialog_Build",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1116,
+      "match": "adresse",
+      "heading": "Concrete options dialog structure",
+      "quote": "The options UI is no longer just inferred from config serialization. The `0055e4d0`–`005615b0`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1132,
+      "match": "adresse",
+      "heading": "Current OpenTP options-menu mapping",
+      "quote": "  (`FUN_005615b0` with tab IDs `0x17363`–`0x17365`).",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1179,
+      "match": "adresse",
+      "heading": "`FUN_005615b0` — options dialog shell / tab host",
+      "quote": "#### `FUN_005615b0` — options dialog shell / tab host",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1083,
+      "match": "adresse",
+      "heading": "Concrete archetype: options dialog",
+      "quote": "- `0x005615b0` → `OptionsDialog_Build`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00561b10",
+      "00561b15"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a170",
+      "005615f5"
+    ],
+    [
+      "00459bb0",
+      "005615d9"
+    ],
+    [
+      "00500de0",
+      "00561759"
+    ],
+    [
+      "00500de0",
+      "00561835"
+    ],
+    [
+      "00500de0",
+      "00561911"
+    ],
+    [
+      "00500f60",
+      "00561648"
+    ],
+    [
+      "00500f60",
+      "0056178d"
+    ],
+    [
+      "00500f60",
+      "00561869"
+    ],
+    [
+      "00500f60",
+      "00561945"
+    ],
+    [
+      "005013c0",
+      "00561620"
+    ],
+    [
+      "00501cd0",
+      "0056163d"
+    ],
+    [
+      "00501d50",
+      "00561656"
+    ],
+    [
+      "00512330",
+      "00561723"
+    ],
+    [
+      "00512330",
+      "00561802"
+    ],
+    [
+      "00512330",
+      "005618de"
+    ],
+    [
+      "0055f2c0",
+      "005616c9"
+    ],
+    [
+      "0055fdd0",
+      "005616d0"
+    ],
+    [
+      "00560720",
+      "005616d7"
+    ],
+    [
+      "00716bf0",
+      "00561618"
+    ],
+    [
+      "0084a3e7",
+      "00561764"
+    ],
+    [
+      "0084a3e7",
+      "00561840"
+    ],
+    [
+      "0084a3e7",
+      "0056191c"
+    ],
+    [
+      "0084a4d2",
+      "00561743"
+    ],
+    [
+      "0084a4d2",
+      "0056181f"
+    ],
+    [
+      "0084a4d2",
+      "005618fb"
+    ],
+    [
+      "0084a577",
+      "00561750"
+    ],
+    [
+      "0084a577",
+      "0056182c"
+    ],
+    [
+      "0084a577",
+      "00561908"
+    ],
+    [
+      "0084a6bb",
+      "00561781"
+    ],
+    [
+      "0084a6bb",
+      "0056185d"
+    ],
+    [
+      "0084a6bb",
+      "00561939"
+    ],
+    [
+      "0084b2de",
+      "00561736"
+    ],
+    [
+      "0084b2de",
+      "00561812"
+    ],
+    [
+      "0084b2de",
+      "005618ee"
+    ],
+    [
+      "0084b8e6",
+      "0056166a"
+    ],
+    [
+      "0084b8e6",
+      "00561682"
+    ],
+    [
+      "0084b8e6",
+      "00561689"
+    ],
+    [
+      "0084b8e6",
+      "0056169d"
+    ],
+    [
+      "0084b8e6",
+      "005616a4"
+    ],
+    [
+      "0084b8e6",
+      "005616b8"
+    ],
+    [
+      "0084b8e6",
+      "005616bf"
+    ],
+    [
+      "0084b8e6",
+      "005616eb"
+    ],
+    [
+      "0084b8e6",
+      "005616f2"
+    ],
+    [
+      "0084b8e6",
+      "00561700"
+    ],
+    [
+      "0084b8e6",
+      "005617da"
+    ],
+    [
+      "0084b8e6",
+      "005618b6"
+    ],
+    [
+      "0084baf3",
+      "005619a3"
+    ],
+    [
+      "0084baf3",
+      "005619b3"
+    ],
+    [
+      "0084c63f",
+      "00561671"
+    ],
+    [
+      "0084d6d6",
+      "00561798"
+    ],
+    [
+      "0084d6d6",
+      "00561874"
+    ],
+    [
+      "0084d6d6",
+      "00561950"
+    ],
+    [
+      "0084dea0",
+      "00561635"
+    ],
+    [
+      "00853ee1",
+      "00561600"
+    ],
+    [
+      "0085ad05",
+      "00561992"
+    ],
+    [
+      "0085b7fc",
+      "005617ce"
+    ],
+    [
+      "0085b7fc",
+      "005618aa"
+    ],
+    [
+      "0085b7fc",
+      "00561986"
+    ],
+    [
+      "0085b82f",
+      "005617b3"
+    ],
+    [
+      "0085b82f",
+      "0056188f"
+    ],
+    [
+      "0085b82f",
+      "0056196b"
+    ],
+    [
+      "0086fed9",
+      "0056170c"
+    ],
+    [
+      "0086fed9",
+      "005617e6"
+    ],
+    [
+      "0086fed9",
+      "005618c2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

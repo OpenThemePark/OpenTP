@@ -1,0 +1,111 @@
+{
+  "address": "00476be0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00476be0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "saved": [
+      "ev_dc9224553d90e1c13e0fe4ca668337c9499d1f1ceea1b65d01c65081bde74ecd",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 150,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`00476be0 → 00476e10` invokes cached construction once on a freshly zeroed coaster: it has a single",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`00476be0(templateId, assetId)`, which stores the asset ID at `coaster+0x10`. The load path matches",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "object and copies its arg-1 template ID to object `+0x04`; `00476be0` resolves that field against",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 255,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "**Série 132.** Correction de l’hypothèse de branche formulée en série 131. Le cinquième argument de 00476BE0, égal à 1, commande le passage par 00476C38. Le sixième vaut zéro et est écrit en 00476D09 dans le champ +40 décimal. Les deux créations depuis la lecture de SYSG vont jusqu’au retour. Les deux entités sont rattachées ensuite par 00476BC2 pendant la réactivation. Le bit 18 des modèles est fourni dans le banc.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "004c3710",
+      "004c3f53"
+    ]
+  ],
+  "callees": [
+    [
+      "00475570",
+      "00476d13"
+    ],
+    [
+      "00476e10",
+      "00476d6d"
+    ],
+    [
+      "00477120",
+      "00476d34"
+    ],
+    [
+      "0047c360",
+      "00476cbc"
+    ],
+    [
+      "0047c360",
+      "00476cd1"
+    ],
+    [
+      "0047d500",
+      "00476d45"
+    ],
+    [
+      "0047e520",
+      "00476d20"
+    ],
+    [
+      "004b6df0",
+      "00476be9"
+    ],
+    [
+      "004b6df0",
+      "00476cf5"
+    ],
+    [
+      "004b6e30",
+      "00476c28"
+    ],
+    [
+      "004cbd10",
+      "00476c17"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

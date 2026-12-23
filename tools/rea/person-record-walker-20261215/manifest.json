@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "record-walker",
+      "tool": "analyze_function",
+      "evidence_id": "ev_c5f6f5c3e497f4ed3dfc341a24ab407e8fabf946ec3470a37e9706acdbef5898",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/record-walker.json"
+    },
+    {
+      "step": "record-walker-thunk",
+      "tool": "analyze_function",
+      "evidence_id": "ev_bcbb3c9daaafffef161e0b223b8f7f69f018a1ca0d55664bd93a78617ad6eb42",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/record-walker-thunk.json"
+    },
+    {
+      "step": "record-walker-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_ce5a02d9a76750bdd5b4bd39f343271702d9ff1c900536e91d5705bfebc291d4",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/record-walker-callers.json"
+    },
+    {
+      "step": "record-walker-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_7b72afa426b498fcedcfe90a892629127b7e7586a1512fcd387544d6a4b96f79",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/record-walker-callees.json"
+    },
+    {
+      "step": "record-record-callback",
+      "tool": "analyze_function",
+      "evidence_id": "ev_dfcad86975e7ba4b45e78a5ae18860c5448d6fb9de50af65f4a358978b9b4b04",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/record-record-callback.json"
+    },
+    {
+      "step": "record-callback-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_134e75d272d58823e80201322dcc790c6cb96228681a9d3b59542b1e8aea365a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/record-callback-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-record-walker-20261215/evidence.json",
+      "bytes": 205377,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "address": "0041d800",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041d800",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Outcome",
+  "evidence": {
+    "local": [
+      "ev_cfa738459018901e59d28ec7a52fded1b59f31f7270e1c1b53964f17a829d2a7",
+      "tools/rea/person-replay-stream-night-20261215-evidence-r2/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-controller-night-followup.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Outcome",
+      "quote": "then `0041d800 → 0040832d → 0041d8c0` (startup/controller),",
+      "alias": null,
+      "sha256": "0082cb0470dcc967ba1b5c0020a7ee69d0c214464f99dc244fcc3fc902b21b46"
+    },
+    {
+      "page": "decompile/person-replay-controller-night-followup.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "Negative control and retained output",
+      "quote": "- `controller-disassembly.txt` — original PE range `0041d800..0041e5a0`.",
+      "alias": null,
+      "sha256": "0082cb0470dcc967ba1b5c0020a7ee69d0c214464f99dc244fcc3fc902b21b46"
+    },
+    {
+      "page": "decompile/person-replay-start-night-followup.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Scope and evidence",
+      "quote": "`e9 ae 15 01 00`, a JMP to `0041d800`. This is a conditional static caller,",
+      "alias": null,
+      "sha256": "64f518fda74245e38f4363898f72b3ddf3b332b4dd49aa48066debc93b91252d"
+    },
+    {
+      "page": "decompile/person-replay-start-night-followup.md",
+      "line": 45,
+      "match": "adresse",
+      "heading": "Startup order from 0041d800",
+      "quote": "## Startup order from 0041d800",
+      "alias": null,
+      "sha256": "64f518fda74245e38f4363898f72b3ddf3b332b4dd49aa48066debc93b91252d"
+    },
+    {
+      "page": "decompile/person-replay-start-night-followup.md",
+      "line": 82,
+      "match": "adresse",
+      "heading": "Original-instruction acceptance",
+      "quote": "the SHA-bound original PE, executes `0041d800`, and intercepts only the getter,",
+      "alias": null,
+      "sha256": "64f518fda74245e38f4363898f72b3ddf3b332b4dd49aa48066debc93b91252d"
+    },
+    {
+      "page": "decompile/person-replay-write-night-followup.md",
+      "line": 135,
+      "match": "adresse",
+      "heading": "Unknown ledger / next step",
+      "quote": "- Next bounded gameplay step: join `0041d800 → 0041d8c0` to these native-produced",
+      "alias": null,
+      "sha256": "d04a0e0ffd17da1ea5838f8d0fab3a9a618e4939a56e6dc57eed1fcdd2690e5f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 409,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "Startup of this controller is now bounded separately: `Game_InitGameMode` calls `0040c24d → 0041d800` with mode 0 on one conditional path. `0041d800` sets +24/+28, clears the selected entity's +11c, calls embedded stream slot+10 with `(0,0)`, and immediately enters `0041d8c0`; it does not initialize +30. Sixteen original-instruction startup cases passed with synthetic engine/stream boundaries, including full controller/entity image and call-order checks. This does not execute the replay reader or scheduler internals. See [startup evidence and admission limits](person-replay-start-night-followup.md).",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a3b89"
+    ]
+  ],
+  "callees": [
+    [
+      "0041d8c0",
+      "0041d87c"
+    ],
+    [
+      "004d15a0",
+      "0041d872"
+    ],
+    [
+      "0064ebe0",
+      "0041d81e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

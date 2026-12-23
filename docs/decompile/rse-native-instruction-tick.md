@@ -1,6 +1,6 @@
 ---
 title: Native RSE single-instruction tick seam
-summary: Opt-in actual-VM WAIT, control, arithmetic and shared clock/RNG bridge with original-instruction context, fault and ordered-call goldens.
+summary: Opt-in actual-VM TRIGANIM/WAIT, control, arithmetic and shared clock/RNG bridge with original-instruction context, fault and ordered-call goldens.
 kind: reference
 status: active
 audience: both
@@ -30,7 +30,7 @@ consumes RNG, exactly once per admitted execution (including zero bound or #DE).
 Normal levels/Godot activation are unchanged. This is controlled VM/tick parity,
 not a complete script runtime, shipped first-loop acceptance or whole-game parity.
 
-The prior25 handlers remain admitted. WAITANIM17 and LOOPANIM18 additionally require the explicit animation contract below (27 opcode IDs with distinct admission domains):
+The 27 previously admitted opcodes remain. TRIGANIM16 adds one independently admitted handler (28 total); all three animation opcodes require the explicit animation contract below:
 
 | ID | Handler | Effects besides word-PC advancement |
 |---|---|---|
@@ -40,6 +40,7 @@ The prior25 handlers remain admitted. WAITANIM17 and LOOPANIM18 additionally req
 | 5 SUB | `006a751c..006a75d4` | three operands; wrapping subtraction, result `+48`, optional destination |
 | 6 ENDSLICE | `006a7441` | remaining=0; preserve global |
 | 7 GETTIME | `006a75d5` | shared absolute clock → result `+48`, optional live destination |
+| 16 TRIGANIM | `006a7dbf..006a7ee7` | three operands; resolve model by `+c8` and slot table, request flags0/channel0, publish returned-duration result/optional variable, then clock-based `+a4` deadline and `+a8=ffff`; no yield or frame tick |
 | 17 WAITANIM | `006a7eee..006a8044` | two scalars; native animation request then unsigned `+a0` deadline/rewind3/yield; **not WAIT4ANIM46** |
 | 18 LOOPANIM | `006a8045..006a810d` | two scalars; cached packed animation/section `+a8`, loop request, clear `+a4`; no yield or frame tick |
 | 28 RAND | `006a8c47` | shared map draw, signed-low16 bound, result/destination after reduction |
@@ -179,9 +180,11 @@ Code/count/boundary validation remains mandatory. No arithmetic clock or RNG cal
 At normal return the native result refreshes `_conditionResult`, zero/sign flags,
 and native-service Result. Replay explicitly checks all these cells for positive,
 negative, zero, wrap, skipped-destination and fault cases. Native branch consumers are
-qualified below. At that earlier arithmetic milestone, animation, TOUR, sound/effect
-and repair producers still rejected. The later bounded NAME/SPAWNSOUND/TOUR admission
-is documented below; animation, effect and repair producers remain unsupported.
+qualified below. At the earlier arithmetic milestone, animation, TOUR, sound/effect
+and repair producers still rejected. NAME/SPAWNSOUND/TOUR admissions are documented
+below. TRIGANIM16 and WAITANIM17/LOOPANIM18 now have controlled instruction handlers,
+but no production animation adapter; WAIT4ANIM46, effects and repair producers remain
+unsupported.
 The callback fixture is WAIT expiry → ADD → SUB → DIV → MOD → ENDSLICE through the real
 raw tick, with a clock callback replacing variable storage; arithmetic itself makes
 no engine callbacks. Aliased-pointer/count probes are controlled memory fixtures,
@@ -451,14 +454,24 @@ outputs and embedded JSON agree. Report/logs/hashes and the seven-failure regres
 that motivated preserving the legacy TOUR decode contract:
 `/home/bazzite/Documents/repos/OpenTPI-rea-native-script-host-next/REPORT.md`.
 
-# Native animation boundary (17 / 18)
+# Native animation boundary (16 / 17 / 18)
 
-Both handlers consume exactly **two** operands: animation ID then section index.
-Native-only fixed arity retains full-width bit31 words; legacy and nativeTourMode
-contracts are unchanged. Exact tag40 reads low24 variable index; all other tags
-use signed low16. First scalar is read with PC at `entry+2`, second with PC at
-`entry+3`; **WAITANIM still reads both scalars on every pending poll**. Their values
-are not booleans, channels, frame counts, or a busy-query selector.
+TRIGANIM16 consumes **three** operand words after the opcode: animation ID,
+section index, then a raw optional result destination. The original handler fetches
+those words at `006a7dc4`, `006a7dff`, and `006a7e3a`; the third is retained in ESI
+and used by `006a7eaa..006a7eb6` only when tagged `0x40`. There is no fourth operand.
+A direct Unicorn replay of `[0x80000010,5,0,0x40000000,0x80000034]` against the
+SHA-pinned `Game.exe` produced request arguments `(id=5, section=0, flags=0,
+speed=0x3f800000, channel=0)` and variable0=`1100`, matching the focused managed
+vector. This one-off TRIGANIM vector is separate from the retained embedded corpus,
+whose 283 animation scenarios cover WAIT/LOOP. WAITANIM17 and LOOPANIM18 consume
+exactly **two** operands: animation ID then section index. Native-only fixed arity
+retains full-width bit31 words; legacy and nativeTourMode contracts are unchanged.
+For all scalar selectors, exact tag40 reads low24 variable index; all other tags use
+signed low16. The first and second scalar reads see word-PC `entry+2` and `entry+3`;
+TRIGANIM's third word is retained raw. **WAITANIM still reads both scalars on every
+pending poll.** Selectors are not booleans, channels, frame counts, or a busy-query
+selector.
 
 Require `context.AnimationHost : IRseNativeAnimationRuntimeHost` and explicit
 startup PC53/nearest admission before PC, binding or service effects. Passive
@@ -466,7 +479,7 @@ startup PC53/nearest admission before PC, binding or service effects. Passive
 legacy animation fallback, successful no-op callback or default renderer exists.
 The same live context accessors remain authoritative across callbacks.
 
-The original jump table `006ab5f0` maps17→`006a7eee`,18→`006a8045`,46→`006a8c00`.
+The original jump table `006ab5f0` maps16→`006a7dbf`,17→`006a7eee`,18→`006a8045`,46→`006a8c00`.
 `004022a7` tail-jumps to `004df610`; that callee indexes the last argument's
 56-byte channel state, animation-ID descriptors, and section-index records. Its
 six original cdecl arguments are preserved exactly:
@@ -474,7 +487,7 @@ six original cdecl arguments are preserved exactly:
 ```
 model = DWORD[00a327a4 + uint32(context+c8)*4]
 (animationId, sectionIndex, flags, float32SpeedBits, channel)
-flags: WAITANIM=0, LOOPANIM=1; channel=0
+flags: TRIGANIM=0, WAITANIM=0, LOOPANIM=1; channel=0
 speed = float(PC53(short(context+c0) * float32[0093ad04] + 0.5))
 ```
 
@@ -482,10 +495,14 @@ The factor is cached at dispatcher entry, before operands/callbacks. A nonzero
 asset index calls the boundary even when its table entry resolves to null; resource
 validity is the host's responsibility, not silently invented by Files. A zero
 asset index skips the request and gives native return0. Before a request, only the
-**low16** of context`+e4` is set to1000, preserving its adjacent high16. Native
-result`+48`, timer`+c4`, and callback changes are otherwise preserved; neither handler
-publishes a manufactured result. The outer tick alone decrements/reset budgets and
-can separately issue its existing `0040299b→004e0a70` speed boundary.
+**low16** of context`+e4` is set to1000, preserving its adjacent high16. TRIGANIM
+subtracts300 from request EAX with wrapping signed comparison/clamp to300, writes
+`+48`, optionally writes the raw tag40 destination, calls the shared clock, then
+converts the live `+48` through the native ftol helper and publishes wrapping deadline
+`+a4` plus sentinel `+a8=ffff`. It does not rewind or yield. For WAITANIM/LOOPANIM,
+native result`+48` and timer`+c4` are otherwise preserved; neither publishes a
+manufactured result. The outer tick alone decrements/reset budgets and can separately
+issue its existing `0040299b→004e0a70` speed boundary.
 
 **WAITANIM17**: after operand reads, if `+a0==0`, request once, subtract300 from
 returned EAX with uint32 wrapping, **zero-extend** that word to FILD QWORD, divide
@@ -513,18 +530,18 @@ On change, set low16`+e4=1000`, request loop flags1 when asset index is nonzero,
 then clear`+a4` and store the retained key to`+a8`, even if callbacks changed it.
 No deadline, result, budget change or frame advancement is invented.
 
-Verification extends the unchanged893 scenarios/960 entries and three retained
-registry connections with **283 animation scenarios /304 entries**, plus three
-new immutable shipped connections. Original SHA-bound dispatcher/tick/ftol executes
-under both normal Python and`-O`; full reports and embedded managed JSON agree.
-Managed comparison covers every f4 context byte, both variable images, peer contexts,
-ordered animation/clock/speed calls, callback mutations, full-width scalars, negative
-controls, return underflow, zero sentinel, cache carry/collisions, shared host with
-separate VMs, repeated pending polls and completion at budgets1/2.
-The source-handler reading and original-instruction oracle are separately retained
-cross-checks, not two handwritten expected implementations.
-External evidence, RED/GREEN logs, suites and limitations:
-`/home/bazzite/Documents/repos/OpenTPI-rea-native-animation-seam-next/REPORT.md`.
+The retained original-dispatch suite remains **893 scenarios /960 entries**,
+with **283 WAIT/LOOP animation scenarios /304 entries**, three registry connection
+scenarios and three animation connection scenarios. Its pinned `--verify-fixture`
+replay remains separate from the new TRIGANIM handler vector. `RseNativeInstructionTests`
+compares that opcode-16 vector's complete f4 context, variables and ordered
+request/clock boundaries against an execution of the SHA-pinned original instructions.
+`RseNativeAnimationIntegrationTests` also runs TRIGANIM through the actual VM →
+test-only request host → request core → section core on a synthetic raw model. That
+connected test is controlled integration, not an original combined VM/request golden
+or shipped Arabian resource binding. Normal full verification: build 0 warnings/0
+errors; Files 1,769 and Simulation 914 pass; no production host, actual renderer or
+visible animation is claimed.
 
 # Remaining first-loop boundary
 
@@ -543,4 +560,13 @@ REPAIREFFECT93, Arabian ADDOBJ8/KILLOBJ10, production native TOUR/animation adap
 real engine resource timing, external variable writers, effect ownership/cleanup
 and ordinary-level activation remain unresolved here.
 Arithmetic result publication and bounded conditional control flow remove concrete first-loop blockers; they do not
-make the full VM or normal-launch gameplay compatible.
+make the full VM or normal-launch gameplay compatible. TRIGANIM16 still has only a controlled
+single-instruction native handler and original-image parity vector; no production
+`IRseNativeAnimationRuntimeHost`/`NativeAnimationRequestCore` adapter or native queue is
+installed. Separately, a narrow **legacy Godot** bridge for Arabian Arcade request tuples
+`(5,0,operand3=0)` / `(5,1,operand3=0)` now starts the corresponding compact MD2 clips
+and has been exercised in a disposable clone via the direct API. That route does not
+execute the native handler or supply its duration/timebase. WAIT4ANIM46 and rendered
+sequence parity remain outside the native seam; the legacy dispatcher still maps it to
+a generic busy query. Do not conflate the controlled legacy route with native parity or
+ordinary-level activation.

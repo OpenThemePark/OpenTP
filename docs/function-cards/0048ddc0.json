@@ -1,0 +1,13 @@
+{
+  "address": "0048ddc0",
+  "evidence_id": "ev_fec0f8b2a563873e1d7564294a64f3457e2054e6179af3dadf33765f4aaa5466",
+  "name": "Transmettre la demande 0x45 puis marquer l’objet retrouvé",
+  "role": "Soumet la vitesse au filtre puis active le bit qui bloque les demandes suivantes lorsque 00a03c94 vaut zéro. Ce marquage ne certifie pas une modification de vitesse.",
+  "callers": "0041ddd0 à 0041e2f3 via 0040454d, après deux lectures complètes du code 0x45.",
+  "inputs": "Deux arguments sur la pile : indice puis valeur. Le lecteur les étend sans signe depuis 16 bits. Pas de contrôle local des bornes.",
+  "outputs": "EAX contient la case relue (pointeur ou zéro) à la sortie ; le répartiteur ignore cette valeur et renvoie 1.",
+  "effects": "0048ddcb appelle 0047c690 via 0040504c. Après son retour, 0048ddd0 recharge le pointeur à 00a14818 + 4 × indice. Si non nul, écrit le premier DWORD OR 0x8000, même pour un doublon ou si le bit était déjà présent. Voir tools/rea/token45-reader-x86-20261217-r1.json : frontière 0047e520 simulée, aucune validation du changement de vitesse réel.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

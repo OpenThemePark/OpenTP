@@ -1,0 +1,13 @@
+{
+  "address": "0048dd90",
+  "evidence_id": "ev_bb32f1302fe4a46ec4a5e48d9ca519947a524b0833ff0fc71c2e2174ce5bf0e4",
+  "name": "Préparer l’événement de vitesse 0x45",
+  "role": "Demande l’enregistrement de la valeur brute avec l’identifiant interne de l’objet, avant le calcul de la valeur dérivée.",
+  "callers": "0047e520 au site 0047e537 via 00402658 si le troisième argument de l’appelant est nul.",
+  "inputs": "Pointeur objet valide et valeur brute sur la pile. Lit le mot à objet+0x14, pas l’indice initial de la table.",
+  "outputs": "Aucun résultat dédié. L’appel ne garantit ni émission ni écriture physique.",
+  "effects": "0048dd99 charge seulement DX. Le haut de EDX reste inchangé. À 0048dda5, appelle 0041cf40 via 00407469 avec ECX=00a03c70 et trois arguments : 0x45, EDX et la valeur brute. Seuls les mots bas des deux derniers arguments sont présentés au flux si les gardes le permettent.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

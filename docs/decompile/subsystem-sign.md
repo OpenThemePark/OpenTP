@@ -4,9 +4,11 @@ summary: GDI-based ride name rendering into sign1.tga/sign2.tga texture slots, .
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-25
+last_verified: 2026-12-23
 source_paths:
   - OGData/Game.exe
+  - source/OpenTP.Files/Formats/Sign/SgnFile.Background.cs
+  - scripts/Runtime/Rendering/SignTextRenderer.cs
 related:
   - index.md
   - subsystem-ride.md
@@ -140,6 +142,34 @@ Material list base: `asset → [0x8] → [0x4] → at +0x50` (ptr to material ar
 | `0x8000` | Sign texture has been rendered (set on success) |
 
 Material name strings compared against `"sign1.tga"` and `"sign2.tga"`.
+
+---
+
+## Painted board inside `.sgn` (confirmed from shipped data)
+
+The two letter colour ramps start at `0x3a1` (12-byte header: width, height, 4;
+ARGB pixels). Many signs carry one more block after them, the board the letters
+are painted on. It is a `.wct` picture behind a 36-byte header:
+
+| Offset | Content |
+|---|---|
+| `0x00`, `0x04` | width, height (256x128, or 128x128) |
+| `0x08` | 4 (channel count) |
+| `0x0c`..`0x18` | float dequantisation scales for Y, Cb, Cr, A |
+| `0x1c`, `0x20` | colour and alpha chunk sizes |
+| `0x24` | the two `BILZ` chunks, half-scale WCT coding |
+
+Channels are stored blue first (checked against a screenshot of the Space gate).
+A sign split over `sign1`/`sign2` shows the left and right halves. All shipped
+`.sgn` files decode; the gates of jungle, hallow, space and fantasy, their
+`sign1` features, the lobby islands and a few rides have a board, most other
+signs do not.
+
+OpenTPI: `SgnFile.DecodeBackground`, composed under the lettering by
+`SignTextRenderer`. The native function that reads the block was not located.
+
+The island parks' gates are lettered with the lobby island's name: their gate ids
+are the same as the Theme Park Inc parks', whose names the sign table holds.
 
 ---
 

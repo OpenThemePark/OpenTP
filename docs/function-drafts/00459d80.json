@@ -1,0 +1,100 @@
+{
+  "address": "00459d80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00459d80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Config_ProbeGraphicsDeviceChange"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Config System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Config System",
+      "quote": "| `00459d80` | `Config_ProbeGraphicsDeviceChange` (probe selected device/mode and upgrade apply severity) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Config_ProbeGraphicsDeviceChange",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1022,
+      "match": "adresse",
+      "heading": "`FUN_004596e0` — compare config changes and raise apply/restart flags",
+      "quote": "- Calls `FUN_00459d80()` when the graphics-device selection changed.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1096,
+      "match": "adresse",
+      "heading": "`FUN_004597c0` / `FUN_00459d80` — apply graphics config and detect renderer-impacting changes",
+      "quote": "#### `FUN_004597c0` / `FUN_00459d80` — apply graphics config and detect renderer-impacting changes",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1103,
+      "match": "adresse",
+      "heading": "`FUN_004597c0` / `FUN_00459d80` — apply graphics config and detect renderer-impacting changes",
+      "quote": "- `FUN_00459d80`:",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004596e0",
+      "004596f6"
+    ]
+  ],
+  "callees": [
+    [
+      "00418f60",
+      "00459dab"
+    ],
+    [
+      "004191d0",
+      "00459e89"
+    ],
+    [
+      "004191d0",
+      "00459f64"
+    ],
+    [
+      "00419b20",
+      "00459e59"
+    ],
+    [
+      "007712a0",
+      "00459de9"
+    ],
+    [
+      "00771420",
+      "00459dd8"
+    ],
+    [
+      "007ccdd0",
+      "00459dbf"
+    ],
+    [
+      "007cce10",
+      "00459e6d"
+    ],
+    [
+      "007cce10",
+      "00459f48"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

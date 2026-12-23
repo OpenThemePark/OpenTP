@@ -1,0 +1,212 @@
+{
+  "address": "0043d580",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0043d580",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Native placed-object animation attachment trace (2026-12-08)",
+  "evidence": {
+    "siblings": [
+      "ev_fa8128c002d4476ca5e107b2f308feaf7264aa9614d2be5f31f395715b27ee83",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x43d580.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 247,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "(`DAT_00a0a588` / `0x0043cc91`) through `FUN_0043d580` and `FUN_0043d890`",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 285,
+      "match": "adresse",
+      "heading": "Candidate upstream model-loader route (2026-12-09)",
+      "quote": "entry and caller context to `FUN_0043d580`. That routine iterates eligible",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 288,
+      "match": "adresse",
+      "heading": "Candidate upstream model-loader route (2026-12-09)",
+      "quote": "search for a direct `FUN_0043cab0 → FUN_0043d580` edge: the calls go through a",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 295,
+      "match": "adresse",
+      "heading": "Candidate upstream model-loader route (2026-12-09)",
+      "quote": "`0x0043cc91` dispatches into `FUN_0043d580`. This positively identifies a",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "proven inline path string. `0043d580` builds it by querying children of the BSS pointer",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 180,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "(`DAT_00a0b128`, initialized at `00439a70`). The previously noted `0043cab0 → 0043d580` notation is",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "find-child helper, but no call to `0043d580`; a complete direct/indirect caller chain is unresolved.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 322,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA ciblée — route candidate du chargeur modèle (2026-12-09).** Sur le `Game.exe` exact, une lecture des références entrantes du thunk `0x00405df3 → FUN_0043d580` a identifié sept appels depuis `FUN_0043cab0` (`0x0043cb3a`, `0x0043cb73`, `0x0043cc27`, `0x0043cc5c`, `0x0043cc91`, `0x0043ccc6`, `0x0043ccfb`). `FUN_0043cab0` recherche sept entrées via `FUN_00455910`, puis délègue à `FUN_0043d580`; ce dernier parcourt les entrées admissibles et appelle `FUN_0043d890`, qui passe par le chargeur générique `FUN_004c2e20`. Les clés natives ont été identifiées dans le binaire comme `Rides`, `Upgrades`, `Shops`, `Sideshow`, `Features`, `Facilities` et `Obstacles`; plus précisément, le constructeur `0x0043a710` initialise `DAT_00a0a588` depuis la chaîne `Sideshow` (`0x009a7e54`), puis le lookup Sideshow à `0x0043cc91` appelle le loader générique. Cette route catégorie Sideshow est cohérente avec `arcade.sam`, mais n’identifie pas encore l’entrée Arcade ni son slot RSE. Elle corrige la recherche directe précédente : le lien passe par un thunk de cinq octets. Aucun changement runtime; le saut reste non corrigé. Preuves REA sous `/home/bazzite/.hermes/cache/scratch/opentpi_anim_tick_callsite_probe_20261209_ae` à `_ah`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "TPI-001 — Une lettre de trop dans le taux de revente",
+      "quote": "**Preuves.** 0043D580, 005E75F0, 005E7890 et 005DE82E. Dossiers `catalogue7`, `catalogue27/sources.tsv`, `economie13/seuils.tsv` et `economie13/objets.tsv`. Le taux et le crédit ont été contrôlés séparément de la suppression effective de l’objet.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0043cab0",
+      "0043cb3a"
+    ],
+    [
+      "0043cab0",
+      "0043cb73"
+    ],
+    [
+      "0043cab0",
+      "0043cc27"
+    ],
+    [
+      "0043cab0",
+      "0043cc5c"
+    ],
+    [
+      "0043cab0",
+      "0043cc91"
+    ],
+    [
+      "0043cab0",
+      "0043ccc6"
+    ],
+    [
+      "0043cab0",
+      "0043ccfb"
+    ]
+  ],
+  "callees": [
+    [
+      "0043d890",
+      "0043d6f3"
+    ],
+    [
+      "0044ec40",
+      "0043d6a1"
+    ],
+    [
+      "004508e0",
+      "0043d6e7"
+    ],
+    [
+      "00450d00",
+      "0043d6db"
+    ],
+    [
+      "004511e0",
+      "0043d6c3"
+    ],
+    [
+      "00770fb0",
+      "0043d62a"
+    ],
+    [
+      "007711b0",
+      "0043d63b"
+    ],
+    [
+      "007ccdd0",
+      "0043d5e2"
+    ],
+    [
+      "007ccdd0",
+      "0043d64f"
+    ],
+    [
+      "007cce10",
+      "0043d721"
+    ],
+    [
+      "007cce10",
+      "0043d754"
+    ],
+    [
+      "007cce10",
+      "0043d77d"
+    ],
+    [
+      "007cce10",
+      "0043d78e"
+    ],
+    [
+      "007ce610",
+      "0043d5d1"
+    ],
+    [
+      "007ce670",
+      "0043d765"
+    ],
+    [
+      "007ce670",
+      "0043d79f"
+    ],
+    [
+      "007ce6b0",
+      "0043d6d0"
+    ],
+    [
+      "007ce6b0",
+      "0043d708"
+    ],
+    [
+      "0086fed9",
+      "0043d67d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

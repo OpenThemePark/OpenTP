@@ -1,0 +1,83 @@
+{
+  "address": "005e1620",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e1620",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Status panels and script variables",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 372,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- The wall is also raised with picture 1 when a ride closes (`005e1620`, `005e1bf0`, `005e1cd0`, maintenance request `005e3400`), with picture 8 on an upgrade request (`005e3600`), and lowered when the ride reopens (`005e1dc0`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "00619980",
+      "00619ae2"
+    ]
+  ],
+  "callees": [
+    [
+      "00435b70",
+      "005e165a"
+    ],
+    [
+      "00436dd0",
+      "005e16b2"
+    ],
+    [
+      "004aa970",
+      "005e1752"
+    ],
+    [
+      "004d15a0",
+      "005e16e5"
+    ],
+    [
+      "004d15a0",
+      "005e1720"
+    ],
+    [
+      "006375c0",
+      "005e164d"
+    ],
+    [
+      "006375c0",
+      "005e16c6"
+    ],
+    [
+      "006375c0",
+      "005e16f7"
+    ],
+    [
+      "006b0740",
+      "005e1737"
+    ],
+    [
+      "006b0780",
+      "005e1740"
+    ],
+    [
+      "0086fed9",
+      "005e1675"
+    ],
+    [
+      "0086ff04",
+      "005e169b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

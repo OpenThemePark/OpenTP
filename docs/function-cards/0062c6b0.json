@@ -1,0 +1,13 @@
+{
+  "address": "0062c6b0",
+  "evidence_id": "ev_9efb1421cc6254bc41128c33b1641f58f382797bc193bd378c73f567e9fc753a",
+  "name": "Staff_IsObjectInPatrol",
+  "role": "Court-circuiter le contrôle des objets pour les deux sentinelles de carte complète.",
+  "callers": "Jardinier 005d2e4a et mécanicien 005da447 via 00401159.",
+  "inputs": "ECX employé, pointeur objet sur pile ; coins à partir de +24ch.",
+  "outputs": "AL booléen, ne pas interpréter le DWORD complet ; RET 4.",
+  "effects": "Calcule les deux indices sur 16 bits. Pour 1 puis 0x4000 dans cet ordre, AL=1 sans examiner l’objet. Sinon transmet l’objet à 006256a0 avec ECX déplacé de +24ch ; les effets du calcul d’accès restent possibles. Vérification : tools/mechanic_zone_choice_x86.py et tools/patrol_gardener_x86.py.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

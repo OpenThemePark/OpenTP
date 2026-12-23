@@ -1,0 +1,195 @@
+{
+  "address": "005ded90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Ride_ReceiveMessage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Ride_ReceiveMessage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_7e4f819392938b61a77cf448a5183700c58327238d7abdc9df9833680b6bd69c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 432,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005ded90` | `Ride_ReceiveMessage` (`0x0c`: monthly operating cost and statistics rollover, only once the object has been open) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Ride_ReceiveMessage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 41,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005ded90` | `Ride_ReceiveMessage` | ride/stall receiver; case `0x0c` computes and debits its monthly operating cost |",
+      "alias": "Ride_ReceiveMessage",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 351,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "| Monthly wage, running cost, loan instalment | `00628c30`, `005ded90`, `005c0b10` | see below |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 332,
+      "match": "nom",
+      "heading": "Monthly accounting and statistics history",
+      "quote": "On monthly message `0x0c`, `Ride_ReceiveMessage` (`005defff`–`005df19c`) reads the",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 104,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- Exact ride/stall monthly accounting order from `Ride_ReceiveMessage` (`005defff`–`005df19c`), including operational-state running-cost suppression, prior-history lookup, six 144-entry rollovers, finance debit, and wrapping ParkMap statistics.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 131,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Ride/stall monthly accounting ported in isolation**: `Ride_ReceiveMessage` (`005defff`–`005df19c`) suppresses entity `+0x84` running cost only in operational states 1/4, adds the prior 144-entry history value at statistics `+0x938`, rolls and clears the six long histories in exact order, withdraws the precomputed amount, then updates ParkMap `+0x20f28`. The core remains disconnected until every monthly receiver and bus lifecycle is reproduced.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00637970",
+      "00637998"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005dedd8"
+    ],
+    [
+      "0043c700",
+      "005deed9"
+    ],
+    [
+      "0043c700",
+      "005defa7"
+    ],
+    [
+      "004aa970",
+      "005deeb1"
+    ],
+    [
+      "004d15a0",
+      "005dee45"
+    ],
+    [
+      "004d15a0",
+      "005dee7f"
+    ],
+    [
+      "004d15a0",
+      "005def5f"
+    ],
+    [
+      "004d15a0",
+      "005defe3"
+    ],
+    [
+      "005ba700",
+      "005df159"
+    ],
+    [
+      "005c07b0",
+      "005df178"
+    ],
+    [
+      "005e1dc0",
+      "005def1a"
+    ],
+    [
+      "005e8f00",
+      "005deff2"
+    ],
+    [
+      "005eb090",
+      "005df02f"
+    ],
+    [
+      "005eb320",
+      "005df0b9"
+    ],
+    [
+      "005eb320",
+      "005df0d9"
+    ],
+    [
+      "005eb320",
+      "005df0f9"
+    ],
+    [
+      "005eb320",
+      "005df119"
+    ],
+    [
+      "005eb320",
+      "005df139"
+    ],
+    [
+      "00628180",
+      "005def80"
+    ],
+    [
+      "006375c0",
+      "005dee26"
+    ],
+    [
+      "006375c0",
+      "005dee57"
+    ],
+    [
+      "0064eac0",
+      "005df183"
+    ],
+    [
+      "0064eb80",
+      "005dedbe"
+    ],
+    [
+      "0064eb80",
+      "005deebf"
+    ],
+    [
+      "0064ebe0",
+      "005df171"
+    ],
+    [
+      "006b0740",
+      "005dee96"
+    ],
+    [
+      "006b0780",
+      "005dee9f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

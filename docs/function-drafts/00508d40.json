@@ -1,0 +1,94 @@
+{
+  "address": "00508d40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00508d40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_PrimitivePreloadFromHere2000"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `00508d40` | `UI_PrimitivePreloadFromHere2000` (walks `data\\\\ui\\\\here2000.txt`, loads generic/slider/delete primitive assets, returns failure count) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_PrimitivePreloadFromHere2000",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 793,
+      "match": "adresse",
+      "heading": "`FUN_00508d40` — UI primitive preload from `data\\\\ui\\\\here2000.txt`",
+      "quote": "#### `FUN_00508d40` — UI primitive preload from `data\\\\ui\\\\here2000.txt`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00509d80",
+      "00509f0d"
+    ]
+  ],
+  "callees": [
+    [
+      "0044d370",
+      "00508dca"
+    ],
+    [
+      "0044e140",
+      "00508db8"
+    ],
+    [
+      "0044e350",
+      "00508e8b"
+    ],
+    [
+      "00455910",
+      "00508d89"
+    ],
+    [
+      "004c1740",
+      "00508d71"
+    ],
+    [
+      "005082d0",
+      "00508df3"
+    ],
+    [
+      "00508860",
+      "00508e24"
+    ],
+    [
+      "00508a70",
+      "00508e72"
+    ],
+    [
+      "00508f20",
+      "00508dee"
+    ],
+    [
+      "00508f20",
+      "00508e1f"
+    ],
+    [
+      "00508f20",
+      "00508e66"
+    ],
+    [
+      "007ccc00",
+      "00508e44"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

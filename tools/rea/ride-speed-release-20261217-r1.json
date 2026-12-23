@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fn-0047c230",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0047c230"
+    }
+  },
+  {
+    "id": "fn-0048dd90",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0048dd90"
+    }
+  },
+  {
+    "id": "fn-0047e520",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0047e520"
+    }
+  },
+  {
+    "id": "fn-007ca1e0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007ca1e0"
+    }
+  },
+  {
+    "id": "fn-007ca4e0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007ca4e0"
+    }
+  },
+  {
+    "id": "fn-00638160",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00638160"
+    }
+  }
+]

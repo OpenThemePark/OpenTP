@@ -1,0 +1,62 @@
+{
+  "address": "00649270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00649270",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Native RSE context-to-owner lookup (2026-12-09)",
+  "evidence": {
+    "siblings": [
+      "ev_819d613f3e6e1b35c663f0a785c1e0b170298c0843af1a02683dd5300531b233",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x649270.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 243,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "`FUN_00637100` initializes the first word through `FUN_00649270`: the latter",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 506,
+      "match": "adresse",
+      "heading": "006491f0 — Retirer un nœud actif et le remettre en réserve",
+      "quote": "- Rôle : Raccorde les voisins et remet le nœud en tête de la liste libre. L’allocation inverse est documentée pour 00649270 dans docs/decompile/native-animation-request.md.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Nouvelle tranche native — instance RSE vers owner (2026-12-09).** Sur le `Game.exe` exact, `FUN_005de610` utilise l’objet `+0x16` pour résoudre le chemin `.rse`, mais passe séparément au parseur le premier mot de l’objet : le runtime/list ID attribué par `FUN_00637100`/`FUN_00649270` et copié par `FUN_006375c0`. Dans le constructeur `FUN_005db1b0`, `FUN_005df740(0)` s’exécute avant le parseur; selon le descripteur `+0x16`, il appelle `0x0040a63c → FUN_004c3710` (configuration `0x32f` ou `0x361`) et stocke le slot propriétaire retourné dans l’objet `+0x28`. `FUN_006aec50` résout ensuite le runtime/list ID via le pool de 20 octets `DAT_00aa18b0`, lit le pointeur d’objet puis son champ `+0x28`, et publie le slot dans le contexte RSE `+0xc8`; `TRIGANIM` réutilise ce slot dans `DAT_00a327a4`. La chaîne générique objet-RSE→owner natif est donc établie; restent l’identification du descripteur et du slot spécifiques à `sideshow/arcade`, puis le raccord de cet owner aux sections compactes `arcadem1/arcadem2`. Les neuf appels de création couvrant six routines ont été inspectés, sans attribution à l’objet Arabian. `arcade.sam` indique `Info.Id 3300`, mais cela ne prouve ni le runtime/list ID ni le descripteur `+0x16`. Aucun code runtime n’a été modifié; le saut n’est pas corrigé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "00637100",
+      "00637128"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "006492c7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

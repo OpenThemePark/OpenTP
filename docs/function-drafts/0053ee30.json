@@ -1,0 +1,127 @@
+{
+  "address": "0053ee30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0053ee30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_ShowLocalizedModalDialog"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 277,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0053ee30` | `UI_ShowLocalizedModalDialog` (destroy previous modal, size/center content, create 0x1a8 dialog skin, present localized popup content) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_ShowLocalizedModalDialog",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 697,
+      "match": "adresse",
+      "heading": "`FUN_0053ee30` — localized modal dialog presenter",
+      "quote": "#### `FUN_0053ee30` — localized modal dialog presenter",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1127,
+      "match": "adresse",
+      "heading": "Concrete archetype: tooltip and popup placement",
+      "quote": "- `0x0053ee30` is identified as `UI_ShowLocalizedModalDialog` and is described as:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0050afc0",
+      "0050b131"
+    ],
+    [
+      "0050b1c0",
+      "0050b25d"
+    ],
+    [
+      "0050b330",
+      "0050b45d"
+    ],
+    [
+      "0053f210",
+      "0053f238"
+    ],
+    [
+      "006a2620",
+      "006a2656"
+    ],
+    [
+      "006a26b0",
+      "006a2704"
+    ],
+    [
+      "006a2730",
+      "006a276d"
+    ]
+  ],
+  "callees": [
+    [
+      "004f4470",
+      "0053ee7a"
+    ],
+    [
+      "00500de0",
+      "0053ef76"
+    ],
+    [
+      "00515dc0",
+      "0053ef56"
+    ],
+    [
+      "005186d0",
+      "0053eeca"
+    ],
+    [
+      "0084a3e7",
+      "0053ef85"
+    ],
+    [
+      "0084a4d2",
+      "0053ef96"
+    ],
+    [
+      "0084b074",
+      "0053ef35"
+    ],
+    [
+      "0084b2de",
+      "0053ef6e"
+    ],
+    [
+      "0084c6b4",
+      "0053efae"
+    ],
+    [
+      "0084c7ee",
+      "0053ee8b"
+    ],
+    [
+      "0085049f",
+      "0053ee5e"
+    ],
+    [
+      "0086fed9",
+      "0053ef3f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

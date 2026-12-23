@@ -1,0 +1,78 @@
+{
+  "address": "0062a1c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062a1c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_AdvanceProgress"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 584,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `0062a1c0` | `Research_AdvanceProgress` (state 3: advance +0x230/+0x234/+0x238 with salary+tier bonuses; at 100.0 calls `Staff_DispatchWork`) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Research_AdvanceProgress",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062a1c0` | `Research_AdvanceProgress` | confirmed | State 3: advance `+0x230`, `+0x234`, `+0x238` with experience+tier terms; at 100.0 calls `Staff_DispatchWork` |",
+      "alias": "Research_AdvanceProgress",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "005d1e20",
+      "005d1f13"
+    ],
+    [
+      "005d2a60",
+      "005d2b31"
+    ],
+    [
+      "005d3c60",
+      "005d3d73"
+    ],
+    [
+      "005d5710",
+      "005d585c"
+    ],
+    [
+      "005da280",
+      "005da302"
+    ],
+    [
+      "0061b620",
+      "0061b735"
+    ]
+  ],
+  "callees": [
+    [
+      "0062c230",
+      "0062a34f"
+    ],
+    [
+      "0062d810",
+      "0062a356"
+    ],
+    [
+      "0086fab0",
+      "0062a344"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,175 @@
+{
+  "address": "00488230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00488230",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_PathFollow"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 310,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00488230` | `Camera_PathFollow` (per-frame X/Z tile-space constraint + ride-follow node advance; sine-table yaw rotation) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_PathFollow",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 12,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "2. **Path/ride follow** — `Camera_PathFollow` (`0x00488230`) applies target clamping and ride-board logic.",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 22,
+      "match": "adresse",
+      "heading": "1. Camera_PathFollow — Full Algorithm",
+      "quote": "**Address:** `0x00488230`  ",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 466,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00488230` | `Camera_PathFollow` | confirmed | Per-frame ride/path camera constraint update |",
+      "alias": "Camera_PathFollow",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 310,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "9.  Camera_PathFollow (00488230)    — track camera to ride/path splines",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1361,
+      "match": "adresse",
+      "heading": "Camera_PathFollow — `0x00488230`",
+      "quote": "### Camera_PathFollow — `0x00488230`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- `Camera_PathFollow` (`0x00488230`) fully decompiled: per-frame tile-space X/Z constraint clamping with optional sine-table yaw rotation, ride-entity path-node advancement, and audio delta accumulation. No spline in this function — world lerp is in `Camera_Update`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a52e3"
+    ],
+    [
+      "006a5a90",
+      "006a5cd6"
+    ]
+  ],
+  "callees": [
+    [
+      "004732d0",
+      "00488aeb"
+    ],
+    [
+      "00473c20",
+      "004889f0"
+    ],
+    [
+      "00473c20",
+      "00488afb"
+    ],
+    [
+      "00473c20",
+      "00488cc0"
+    ],
+    [
+      "00473d60",
+      "00488b89"
+    ],
+    [
+      "00480cb0",
+      "00488c92"
+    ],
+    [
+      "004857d0",
+      "004889bc"
+    ],
+    [
+      "00487c60",
+      "00488b55"
+    ],
+    [
+      "00488f80",
+      "00488b75"
+    ],
+    [
+      "004890b0",
+      "00488c32"
+    ],
+    [
+      "004894f0",
+      "004889e2"
+    ],
+    [
+      "004894f0",
+      "00488aa8"
+    ],
+    [
+      "00489560",
+      "00488ab6"
+    ],
+    [
+      "0048d2f0",
+      "00488c86"
+    ],
+    [
+      "004da4b0",
+      "00488462"
+    ],
+    [
+      "006748d0",
+      "00488bfb"
+    ],
+    [
+      "006748d0",
+      "00488ca4"
+    ],
+    [
+      "0086fab0",
+      "0048895a"
+    ],
+    [
+      "0086fab0",
+      "0048896d"
+    ],
+    [
+      "0086fab0",
+      "00488c67"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

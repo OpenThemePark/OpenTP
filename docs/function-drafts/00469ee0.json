@@ -1,0 +1,95 @@
+{
+  "address": "00469ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00469ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Explicit boundaries and incomplete integration",
+  "evidence": {
+    "saved": [
+      "ev_b379ab45cf55a919c5c1743f8a9b683bca5d41ba8aef69e3933ff16e9298c301",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_0be5102b8434c09c01e92de8e03ad524f5675b0a2e0e0b3e813119154ceacd5c",
+      "../OpenTPI-rea-navigation-evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-navigation.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Explicit boundaries and incomplete integration",
+      "quote": "inlined branches and `00469ee0`. A zero cell dimension retains the original",
+      "alias": null,
+      "sha256": "b341aba927eb6dc2f56faca9544815a66615fc5dba2a9ac30018840094ff3135"
+    }
+  ],
+  "callers": [
+    [
+      "00467930",
+      "00468fb3"
+    ],
+    [
+      "004a5e30",
+      "004a5f02"
+    ],
+    [
+      "004a5e30",
+      "004a5f6e"
+    ],
+    [
+      "004a5e30",
+      "004a5fda"
+    ],
+    [
+      "004a5e30",
+      "004a6048"
+    ],
+    [
+      "004a5e30",
+      "004a60b0"
+    ],
+    [
+      "004a5e30",
+      "004a6118"
+    ],
+    [
+      "004a5e30",
+      "004a6185"
+    ],
+    [
+      "004a5e30",
+      "004a61ef"
+    ],
+    [
+      "006b4310",
+      "006b46a8"
+    ],
+    [
+      "006b4310",
+      "006b4742"
+    ],
+    [
+      "006b4310",
+      "006b4a09"
+    ],
+    [
+      "006b4310",
+      "006b4acf"
+    ],
+    [
+      "006b4310",
+      "006b4b68"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

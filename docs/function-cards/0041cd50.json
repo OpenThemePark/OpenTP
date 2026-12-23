@@ -1,0 +1,13 @@
+{
+  "address": "0041cd50",
+  "evidence_id": "ev_d2001424b2e10379b9be549d6abee987d14da58e4a10877937216317148ee2f5",
+  "name": "Enregistrer un événement réduit à son code",
+  "role": "Présente un octet au flux principal, mais transmet le mot de 32 bits entier au diagnostic.",
+  "callers": "Via 00407e4b aux sites 00489c2a, 00489d12, 0048a7a8, 0048abd2, 0048ac56, 0048ad80, 0048d497 et 0048d528. À 0048d490, le code empilé est 0x37.",
+  "inputs": "ECX = enregistreur, un argument de pile à +4, malgré le prototype décompilé sans argument. RET 4.",
+  "outputs": "Aucun statut dédié : EAX du flux est remplacé avant le diagnostic.",
+  "effects": "Ne fait rien si [ECX+0x24] est non nul ou si [ECX] est nul. Sinon, 0041cd69 demande un octet depuis la pile via le slot +0x0c du sous-objet +0x0c, puis 0041cd78 appelle le diagnostic avec la valeur complète. Le reçu person-replay-constructor-probe-20261215/normal.json confirme 0x12345637 → octet 37 hexadécimal et valeur entière en trace.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

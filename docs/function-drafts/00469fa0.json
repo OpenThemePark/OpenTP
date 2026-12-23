@@ -1,0 +1,69 @@
+{
+  "address": "00469fa0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00469fa0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 737,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `00469fa0` | `Camera_LoadSave` | `EMAK` (=KAME) | confirmed |",
+      "alias": "Camera_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "004416c9"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "00469fb4"
+    ],
+    [
+      "007cc960",
+      "00469fdd"
+    ],
+    [
+      "007cc960",
+      "0046a006"
+    ],
+    [
+      "007cc960",
+      "0046a02f"
+    ],
+    [
+      "007cc960",
+      "0046a058"
+    ],
+    [
+      "007cc960",
+      "0046a081"
+    ],
+    [
+      "007cc960",
+      "0046a0aa"
+    ],
+    [
+      "007cc960",
+      "0046a0d3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

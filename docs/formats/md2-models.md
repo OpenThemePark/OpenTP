@@ -4,7 +4,7 @@ summary: Canonical documentation for Bullfrog's custom MD2 model family, includi
 kind: format
 status: active
 audience: both
-last_verified: 2026-04-21
+last_verified: 2026-12-22
 source_paths:
   - source/OpenTP.Files/Formats/Model/ModelFile.cs
   - source/OpenTP.Files/Formats/Model/ModelFile.CompactAnimation.cs
@@ -51,6 +51,41 @@ Theme Park Inc uses a Bullfrog custom `MD2` family for meshes and compact animat
   `uint32[width x depth]`.
 
 OpenTP now parses that terrain payload through `TerrainHeightField.cs` instead of deriving runtime floor height from the spawned terrain mesh.
+
+## Routes (park transports)
+
+Verified on `Game.exe` (`004ddae0`, `004e3010`, `004e24a0`) and on the bus, monorail, helicopter and seaplane assets.
+
+- Base model header `+0xAC`: spline table. Entry: `u32 flags` (bit 0 closed, bit 1 Bezier), `u16 pointCount`, `u16`, `u32 pointsOffset`, `u32 lengthsOffset`. Points are `float3` in model coordinates.
+- Animation track flag `0x200` without flag `0x1`: track `+0x24` points to `u32 start`, `u32 count`, `u32`, `u32 valuesOffset`. There is one `float` per tick: the percentage of the route.
+- Native parameter: `v = fmod(value + 1000, 100)`, then `p = segments × v / 100` when closed, else `(segments − 1) × v / 100`, with `segments = pointCount / 3`. Bezier segment `floor(p)` uses points `3i .. 3i+3`.
+- Water `busm2` ends at 100.21 and wraps through `fmod`.
+- A node follows a route only when its parent node has flag `0x8`. The parent's `u16` at `+0x52` selects the spline (`haunt` has one per cart). The point replaces the node translation in the parent's space, so the parent supplies the offset (480,170 in fantasy, hallow, jungle and space). Such a model takes no scene rotation.
+- The node keeps its last route pose after the clip ends, so an idle clip does not move the body.
+- Track flag `0x400`: the node rotation is replaced by the curve tangent (`004e2670`, `004dc720`): local +Z follows the tangent, up is world up unless flag `0x8` keeps the node's. The fantasy, hallow, jungle and space bus, seaplane and ferry use it.
+- Any model with a route and route tracks follows it: transports, and also the haunt, go-kart, belt and snake rides.
+- Model node table: `u16` count at `+0x48`, 20-byte entries at `+0x7c` (`u32` type, `u32` number). `ADDOBJ` finds its node there (`006acbd0`, `0049a3d0`) and uses that node's animated matrix. For table index i, 00499720 uses ordinal u16(+0x46) + i. Below u16(+0x44) this selects a mesh at +0x70 (stride 0xa0), otherwise a helper at +0x74 (subtract mesh count, stride 0x58). Particle anchors now use this mapping. Sound routing was not changed.
+- Not reproduced: non-Bezier splines, and the node-record spline index (`+0x52`). Each shipped transport model has one spline.
+
+## Node visibility
+
+Compact clips carry visibility keys on tracks with flag `0x20000`; see [Animation System](../concepts/animation-system.md). The runtime hides the mesh of the keyed node only; inheritance to child nodes is not established.
+
+## Position keys under invisible nodes
+
+Absolute position keys of a mesh under invisible nodes are relative to those nodes. The engine applies the same helper matrix that the parser folded into the static mesh transform (`Mesh` collapse in `ModelFile.cs`, exposed as `HierarchyNodeInfo.HelperFrame`), so a placement translation that the fold drops is dropped here too. Science `jacobd` holders sit under node 33 at (15, 2, 15). Across all shipped parks this moves 406 position tracks closer to their static pose and none further from it.
+
+## Texture coordinate keys
+
+Compact tracks with flag `0x10000` animate UVs (water, lava; `004DDAE0` calls `004E1FA0`). Track `+0x2c` points to `u32 count`, `u32 pairs`, `u32`, `u32 ticks`, `u32 values`. There is one entry per render vertex of the target node's mesh, in base-mesh order: `pairs` holds `u16 first`, `u16 keys`; `ticks` holds `u16` key times; `values` holds absolute `float2` UVs, interpolated linearly. In such a record `+0x2c` is not a morph descriptor. The additive mode of `004E1FA0`, used when blending, is not reproduced.
+
+A compact clip may have no tracks and no texture keys at all (`JunsprayI1`): it only lasts for the duration at block `+8`.
+
+## Material flags and uniform colour
+
+- Material flags `0x10` and `0x20` wrap the texture; without them the game clamps it (`006daaf0`). The rule and its Godot reproduction are in [Renderer Transparency](../decompile/subsystem-renderer.md).
+- Bit 0 of the last word of a mesh material batch gives the batch one uniform colour (`006ee050`).
+- Transparency is not a material property: the texture alpha decides it.
 
 ## Loader / Viewer Support
 

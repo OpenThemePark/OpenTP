@@ -1,0 +1,15 @@
+{
+  "address": "004748c0",
+  "evidence_id": "ev_b381452cfaea7cdde45a4421930314039f37d09138342005ba85d1dfae06c71e",
+  "name": "Calculer quatre bornes autour du nœud sélectionné",
+  "role": "Sélectionne un nœud, calcule une marge entière puis limite deux intervalles. Les bornes sont exposées par 00473c90.",
+  "callers": "Via 00403e4f, notamment le saut terminal 0048d4ec du code 55 et l’appel 0048764a dans 00487270.",
+  "inputs": "Objet 00a14c34, masque 2 à +0x3c, globale 00a25634 et pointeur 00a256a8. Suivant le mode, sélection à +0x60 de l’objet, par +0x68/+0x64 de la référence ou par parcours depuis +0x58 en ignorant le masque 0x2000. Le pointeur à nœud+0x100 donne les deux coordonnées +0xc/+0x10. Configuration via objet+4.",
+  "outputs": "Écrit dans l’ordre 00a17ec0, 00a14c94, 00a183e4, 00a14c20. Le relais 00473c90 les restitue dans l’ordre inverse des paires hautes et basses : 00a183e4, 00a14c20, 00a14c94, 00a17ec0.",
+  "effects": "Source DWORD non signée à configuration+0x268 si 00a25634 & 0x4040, sinon +0x148. Marge = racine carrée tronquée + 1. Calculs sur 32 bits et comparaisons signées. Plancher commun 00a2aa5c ; plafonds exclusifs 00a2aa5c+00a2abe4 et 00a2ab54+00a2ac44. Le reçu token55-downstream-20261215-0742-normal.json couvre 68 cas, dont le défaut sur liste vide à 0047492a.",
+  "unknowns": [
+    "Les deux intervalles indexent des cases ParkMap dans 0065e170 (bounds_cells_x86.py). Effet final du code 0x11f sur les cases admissibles à établir."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,7 @@
+[
+  {"id":"game-timer-read","tool":"analyze_function","arguments":{"procedure":"0x007ccb50"}},
+  {"id":"screen-callsite-owner","tool":"analyze_function","arguments":{"procedure":"0x00401514"}},
+  {"id":"screen-callsite-region","tool":"analyze_function","arguments":{"procedure":"0x00401510"}},
+  {"id":"game-loop-time-interface","tool":"analyze_function","arguments":{"procedure":"0x006a4fd0"}},
+  {"id":"timer-read-callers","tool":"procedure_callers","arguments":{"procedure":"0x007ccb50"}}
+]

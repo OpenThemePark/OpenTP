@@ -1,0 +1,208 @@
+{
+  "address": "004dfa30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dfa30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Outcome and limits",
+  "evidence": {
+    "saved": [
+      "ev_80995e2c438a72d06c3c7a1ed68c250717df9b0dd7532c2eb069f513a1533710",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_ef129ed7dabe7aa5d1cd055b0b3547ac92b6ab745ee11c55b7286a59ecb86282",
+      "../OpenTPI-rea-animation-advance-next/rea-configured/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 27,
+      "match": "adresse",
+      "heading": "Outcome and limits",
+      "quote": "path of `004025e5 JMP 004dfa30..004dfe94`. The original nine-argument managed API",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 221,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  `0x004025e5` is a five-byte `JMP 0x004dfa30`. This identifies `+0x0e` as a",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 227,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  count and stride before calling `FUN_004dfa30`. This establishes shared",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 229,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- `FUN_004dfa30` reaches the continuous evaluator through",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 234,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- `FUN_004dfa30` has distinct owner branches. When owner flag `+4 & 0x8000` is clear, its ordinary channel path publishes `(currentTick - startTick) * speed * 0.03`. When the flag is set, it resolves a descriptor by selectors, iterates the ushort count at descriptor `+0x12` through 0x40-byte records beginning at `+0x2c`, and calls `FUN_004ddae0` with each record's `+0x3c` field. At entry, `0x004ddae7–0x004ddaf9` compares record float `+0x20` against `+0x1c`: for ordered floats it continues at `+0x20 <= +0x1c` (equality included) and returns zero only at `+0x20 > +0x1c`; this does not identify `+0x1c` as MD2 `EndTimeMs` or bind it to Arcade. Under record flags `+4 & 0x1000` and `+4 & 0x4000`, the accumulation branch also requires `(param_2+0x30)&4 != 0` and a nonzero loop count at `[esi+0x58]`. The x86 instructions at `0x004ddbd6..0x004ddc30` show the two weighted inputs for each of the three float components use the same effective record base `R = base + 12*(mappedIndex + edi)`: `0x004ddbfc` reads `[R]` and `0x004ddc07` also reads `[R]`; the y/z terms likewise both read `[R+4]` and `[R+8]`. The coefficients are the fractional value and its complement, but no adjacent sample is read in this branch. This does not establish that the branch consumes Arcade compact MD2 tracks, nor that it is the user's jump path.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 235,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- Direct disassembly retained at `/home/bazzite/.hermes/cache/scratch/compact-sampler-004ddbd6-004ddc31.disasm` (SHA-256 `9d712be24f9856d96af905a2700535042094542d8e98d8e99ff2fe9d2f6506a8`), for the exact `Game.exe` SHA-256 above. The separate owner-binding fallback disassembly is `/home/bazzite/.hermes/cache/scratch/arcade-owner-probe-20261210.disasm`; that probe did not link the descriptor to the Arcade. A later direct-PE tick-path extraction at `/home/bazzite/.hermes/cache/scratch/arcade-owner-tick-path-20261210.disasm` (SHA-256 `5b686e550a449ba2e6e4e137ffd80269accb7dbffef3782b3fcbb4a5e54d7763`) verifies the `+0x0e` count, `+0x10` record base, 0x38 stride, and thunk call described above. A full `.text` scan found no direct `CALL`/`JMP` or raw little-endian pointer bytes to `0x004dfa30`; this is not evidence of no callers because the verified update path calls thunk `0x004025e5`, which jumps to that entry. Caller arguments and owner identity still do not identify an Arcade section. The REA worker could not start a fresh focused dossier because `GHIDRA_INSTALL_DIR` was unset; do not interpret this as evidence that the binding does not exist.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- Fresh read-only REA/Ghidra 12.1.4 evidence for the exact PE SHA-256 above is retained at `/home/bazzite/.hermes/cache/scratch/arcade-compact-native-evidence-20261210/`: `FUN_004dfa30` `ev_72b5e88304726abae3b018ef9122f90ad8465254ede87aca6d14ec544c7eba06`; `FUN_004ddae0` `ev_f33156d3260a86ad64590149ac6e506a19fd455240feab938537f5f9248b9faf`; `FUN_004e0450` `ev_c55e2548fc5af67c697b8b1561e7e86ac2c997b635c0d3185e1a3415f2a6fdc9`; selector/request `FUN_004df220` `ev_af06deefc16a047ea5171cad1ab23189b19dd17c4cf9f12ff3dbddf6b5562ea3`. The retained caller queries returned empty lists; they do not prove there are no other callers or establish an Arcade owner binding.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 232,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- The decompressed original data were parsed with the repository's `WadArchive`, `RseFile`, and `ModelFile` readers. `arcadem1.MD2` SHA-256 `2e69eb3e0c0cb0b3eecd872840c30154c83a7e73fe3a8d8aa68c179bf0b759bc` and `arcadem2.MD2` SHA-256 `a93c58626755f3c976028a1a1af11f559c1617aa807522acc33373532c339da7` each contain one transform track targeting source mesh 7; primary `arcade.MD2` SHA-256 `43eb917e9eb5dc74235b18c8d645ca7b74d08898e7fa441fcb34cf115d560ea1` has mesh 7 named `arm1`. A fresh parser probe reports `frameCount=20`, `FrameDurationMs=666/833`, `track.EndTimeMs=35`, and keys `[0,20,26,31,35,80]` / `[0,20,26,31,35,100]`; each terminal key rotation is exactly equal to the key at 35. A synthetic x86 request probe with a constructed descriptor yielded 1,166 ms for delta 35, numerically close to 35×33.3 ms = 1,165.5 ms; this is not an observation of the Arcade owner. Fresh REA/Ghidra analysis shows the `FUN_004dfa30` `0.03` formula is in a separate ordinary-channel branch, while the descriptor-owner branch calls a generic record evaluator. No evidence maps that timing branch, descriptor end, or evaluator records to these compact MD2 keys. The live route uses `AnimationTickMs` (about 33.3 ms) rather than `FrameDurationMs` (666/833 ms), producing observed playback at the configured multiplier; this remains a bounded runtime hypothesis, not a native cross-check. Parsed `EndTimeMs=35` versus duplicate terminal keys at 80/100 remains unresolved.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 270,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- `FUN_004dfa30` iterates the tracks and calls `FUN_004ddae0`. For the Water `0x1000` track, `FUN_004ddae0` tests the `0x1000`/`0x4000` bits and reaches `FUN_004dd680` when the vertex path is admitted. Water's payload has `payloadFlags & 2` and three 0x14-byte descriptors; `FUN_004dd680` selects descriptor index 2 for the `FUN_004dcfd0` vertex decoder. The shipped M1/M2 payload targets source mesh 5 (`ice gate`) and contains indices 0..6. The native decoder microprobe on that payload returned different Y values at keys 0 and 9 for all seven indices. That is function-level execution with a controlled buffer, not a full native animation or rendered-pose capture. In the retained Ghidra pseudocode, `FUN_004dd680` passes the target-state field at `+0x60` as `FUN_004dcfd0`'s destination. The decoder uses the packed vertex ID's upper bits to select a `0x30`-byte block and the low two bits to select one of four lanes, then writes three float component planes at offsets `+0`, `+0x10`, and `+0x20`. This establishes an in-place write to the model's file-backed vertex data; it does not establish final render submission.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 273,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Argument-offset correction from the original call sites:** `FUN_004dfa30` calls `FUN_004ddae0` with the model-state pointer as argument 2 and the per-mesh state from `track+0x3c` as argument 4. At `0x004dde4a–0x004dde71`, `FUN_004ddae0` reads `modelState+0x30 & 4` and pushes it as `FUN_004dd680`'s fifth argument; `FUN_004dd680` forwards that mode to `FUN_004dcfd0` for overwrite versus accumulation. This is **not** `targetState+0x30`. The new original-instruction regression `tools/test_native_animation_gate_mode_source_x86.py` uses opposite model/target sentinel bits and captures fifth arguments `0` then `4`, confirming which field the call site reads; it stops before executing the handler. A separate bounded load/bind oracle for Water `Gates.MD2` plus `GatesM1.MD2` measured the loaded model state's `+0x30` as `0x21` after binding (bit `0x4` clear); it did not run the full evaluator. Evidence: `/home/bazzite/.hermes/cache/scratch/gates-water-target-mode-native-01/output-02/water-gate-target-mode.json`. These sampled values are distinct from the mesh target's `+0x30` data and from the final rendered pose.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 248,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Borne temporelle et A/B (2026-12-07; diagnostic non définitif).** Le chemin natif `FUN_004df220` sélectionne un descripteur owner-local par deux sélecteurs; `FUN_004decb0` initialise la durée du channel avec `descriptor.end - descriptor.start` (0..35 pour les fichiers Arcade observés); `FUN_004dfa30` avance selon des branches owner distinctes; `FUN_004ddae0` a une garde sur les champs de canal `+0x1c/+0x20`, mais le désassemblage direct ultérieur montre que sa branche pondérée à trois composantes lit le même record source pour les deux termes, pas deux records adjacents. Cela ne résout ni la sémantique complète de la fonction ni son lien à l’Arcade. Le HMP live mappe actuellement ses fractions sur les timelines compactes 80/100 : row0 donne frames45/57, row1 47/73, au-delà de 35; l’essai API réel a mesuré 0 pixel changé sur la zone Arcade. En A/B, les mêmes fractions pré-scalées à `35/80` et `35/100` échantillonnent 19/19 puis20/25 et produisent 7 515 pixels différents dans le crop alors utilisé. Cette différence est un indice temporel, pas une preuve de parité : l’assertion live ultérieure, bornée à une zone plus propre, a échoué et n’a pas montré de mouvement du mesh Arcade. Le consommateur natif de l’HMP et le lien exact des descripteurs/meshes restent inconnus; le scaleur demeure expérimental et ne doit pas être qualifié de correctif.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**État de la tranche :** pas de changement runtime ni de code de playback, car owner et record Arcade non identifiés; aucune modification de scheduler, timebase ou binding. Le saut reste non corrigé. Les dossiers REA/Ghidra 12.1.4 déjà conservés pour le `Game.exe` exact, complétés par un nouveau désassemblage x86 direct, précisent la portée : dans `FUN_004dfa30`, le facteur `0,03` n’est utilisé que dans la branche ordinaire quand le flag owner `+4 & 0x8000` est clair; le chemin où ce flag est actif résout un descripteur, itère ses records 0x40-octets et appelle `FUN_004ddae0`. Ce sampler, sous les flags record `0x1000/0x4000`, applique des pondérations à trois composantes, mais le désassemblage x86 confirme à haute confiance que les deux termes de chaque composante lisent le même record `R=base+12*(mappedIndex+edi)`: x `[R]` aux adresses `0x004ddbfc` et `0x004ddc07`, y `[R+4]`, z `[R+8]`. La branche d’accumulation exige aussi `(param_2+0x30)&4 != 0` et un compte non nul à `[esi+0x58]`; elle ne lit donc pas d’échantillon voisin distinct dans ce chemin, sans établir pour autant la sémantique complète de la fonction ni un lien à l’Arcade. Ce n’est pas une preuve de Slerp ni de consommation des quaternions compactes. Les requêtes d’appelants REA sont vides et ne constituent pas une preuve d’absence d’autres callers. Le fallback owner initial n’avait pas résolu `owner+0x0e`; la vérification direct-PE ultérieure de `FUN_004e0450` confirme que, dans cette update-path, `word [owner+0x0e]` est le compte, `[owner+0x10]` la base des records, et le pointeur avance par pas de `0x38` avant l’appel au thunk `0x004025e5 → 0x004dfa30`. Un désassemblage direct de `FUN_004df610` montre qu’il sélectionne aussi un canal via `[owner+0x10] + 0x38*arg6`; requête et avance parcourent donc la même liste de canaux pour un owner donné. Cela ne lie toujours aucun de ces records à l’Arcade ni aux sections `(5,0)/(5,1)`. La preuve est conservée dans `/home/bazzite/.hermes/cache/scratch/arcade-owner-request-channel-20261210.disasm`. Le scan `.text` n’a trouvé aucun `CALL`/`JMP` direct ni pointeur brut little-endian vers `0x004dfa30`; cette observation n’exclut pas les appels par thunk (celui-ci est vérifié). Les artefacts directs supplémentaires sont `/home/bazzite/.hermes/cache/scratch/arcade-owner-tick-path-20261210.disasm` et `/home/bazzite/.hermes/cache/scratch/arcade-owner-direct-caller-scan-20261210.txt`. Aucune analyse p-code fraîche n’a été produite car `GHIDRA_INSTALL_DIR` n’est pas configuré dans l’environnement de probe. Aucun lien Arcade owner→record→`arcadem1/2` ni correspondance `EndTimeMs=35` vers clés80/100 n’est établi; la timebase `AnimationTickMs` reste une hypothèse managée, pas un mapping natif. Le saut n’est donc pas corrigé. Prochaine gate : rattacher le propriétaire/record natif effectivement chargé pour l’Arcade aux descripteurs des sections0/1, puis seulement comparer interpolation et borne de piste; ne pas modifier scheduler, timebase ou binding sans ce lien.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004e0450",
+      "004e0510"
+    ]
+  ],
+  "callees": [
+    [
+      "004b7340",
+      "004dfbf4"
+    ],
+    [
+      "004b7360",
+      "004dfc2f"
+    ],
+    [
+      "004b7440",
+      "004dfc1e"
+    ],
+    [
+      "004dce10",
+      "004dfafd"
+    ],
+    [
+      "004dce10",
+      "004dfe5f"
+    ],
+    [
+      "004ddae0",
+      "004dfac7"
+    ],
+    [
+      "004ddae0",
+      "004dfe2d"
+    ],
+    [
+      "004df220",
+      "004dfbeb"
+    ],
+    [
+      "004df220",
+      "004dfcad"
+    ],
+    [
+      "004df220",
+      "004dfccf"
+    ],
+    [
+      "004df220",
+      "004dfd00"
+    ],
+    [
+      "004df220",
+      "004dfe85"
+    ],
+    [
+      "0086fab0",
+      "004dfb5b"
+    ],
+    [
+      "0086fab0",
+      "004dfd9b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

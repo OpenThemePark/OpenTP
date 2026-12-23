@@ -1,0 +1,8 @@
+[
+ {"id":"wrapper","tool":"analyze_function","arguments":{"procedure":"0x0041c580","detail":"complete"}},
+ {"id":"allocate-block","tool":"analyze_function","arguments":{"procedure":"0x007f9050","detail":"complete"}},
+ {"id":"clear-blocks","tool":"analyze_function","arguments":{"procedure":"0x007f90e0","detail":"complete"}},
+ {"id":"backend-vtable","tool":"read_bytes","arguments":{"address":"0x00941a10","length":44}},
+ {"id":"constructor","tool":"read_bytes","arguments":{"address":"0x007f8ce0","length":128}},
+ {"id":"allocator-boundary","tool":"read_bytes","arguments":{"address":"0x0086fece","length":22}}
+]

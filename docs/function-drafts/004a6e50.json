@@ -1,0 +1,217 @@
+{
+  "address": "004a6e50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a6e50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 6,
+  "section": "Executable identity and retained evidence",
+  "evidence": {
+    "siblings": [
+      "ev_d303adfcc0afa035a064fff072f803f0070f46d5a22bff4c63cd4b331091c5b2",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4a6e50.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Executable identity and retained evidence",
+      "quote": "| `004a6e50` HMP load/accept/generate/attach | `ev_d303adfcc0afa035a064fff072f803f0070f46d5a22bff4c63cd4b331091c5b2` |",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "Resource to owner `+cc`",
+      "quote": "2. `004c327e` calls `004044d5 -> 004a6e50` with owner, requested width, requested",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 117,
+      "match": "adresse",
+      "heading": "Resource to owner `+cc`",
+      "quote": "3. `004a6e50` opens that resource in `rb`, allocates and reads it. At",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  `FUN_004a6e50 -> FUN_004a7120 -> 0x0040b0b4 -> FUN_004de670`.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 225,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- The same function calls `FUN_004a6e50` only under object flag `0x400`. The",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 233,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- `arcade.hmp` is not an animation-specific outlier: a format-aware scan of all shipped WADs extracted **866/866 HMP entries**, with zero unreadable/short entries. Every one matches native header DWORDs `0xab1e0003/0x00640005` and grid-derived bounds (`offset[0]=0x30`, `offset[1]=0x30+25*w*h`, `offset[2]=0x30+26*w*h`, length `0x30+27*w*h`). The 102 3×3 examples are 291 bytes. This corpus consistency plus `FUN_004a6e50`'s native cache consumer strongly identifies the structure as a terrain byte-cache; the parser's 75/3/3 table count is a reinterpretation of those cache sections.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 239,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- **Secondary feature target from the user's original-game observation (not a hardcoded instruction).** In `arabian/features/atmdesk.wad`, `atmdesk.sam` is ID 104/name `atmdesk`; `qickload.txt` lists `atmdesk.MD2` and `atmdeskm.MD2`. The base `atmdesk.MD2` parses as one static mesh `desk` (232 vertices; SHA-256 `bf60ebda63f1076f51a51b8ac99db35075a4bf158c06813c9e272d4983733b58`). The desk RSE is only `ENDSLICE` plus a branch back to word 2; it has no `TRIGANIM`. `LevelWadInstaller` also sets feature compact-animation autoplay false. The six-entry archive additionally includes `atmdesk.hmp` (696 bytes; SHA-256 `8b7444f09830ed7b988f1eba5027a0d72f04a8adbdf3656dded465b03d3c43a8`); its presence is not evidence of ticket motion. Existing native evidence separates the HMP byte-cache path (`FUN_004c2e20`/`FUN_004a6e50`) from the numbered companion enumeration (`FUN_004c2080`; `docs/decompile/subsystem-rse.md:143-155`). Since `atmdeskm.MD2` is unnumbered, its membership in that request-slot table is not established; no object owner or animation request is known. This establishes a parser/loader gap, not which mesh contains the user's observed spinning tickets or how the original triggers it. The similarly named `atm.wad` is a different object (`Info.Name=\"Lobby\"`). Preserve the user's observation—tickets above the counter rotate slowly in the original—as a second visual acceptance target; do not synthesize motion until the native sidecar and activation path are understood.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "Native animation-slot suffix table (slot ↔ section binding established)",
+      "quote": "This does **not** establish native timing/pose interpolation and composition across successive requests, nor an animation meaning for the three columns reported by the managed `HmpFile` parser. A separate native `.hmp` path is proven: `FUN_004c2e20` gates it on object flag `0x400`, and `FUN_004a6e50` consumes the file as a terrain byte-cache with fine/coarse/mask sections. That path does not exclude a second animation consumer, but none is established here. Do not equate section indices 0/1 with HMP idle/open labels or feed those columns to compact tracks without finding that consumer. Any runtime code that merges these two same-target section descriptors concurrently needs a native parity test before it is treated as correct.",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "projects/filetools-native-evidence.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "HMP",
+      "quote": "  load/relocation evidence is `004a6e50`; owner `+cc` attachment is `004a707f`.",
+      "alias": null,
+      "sha256": "095f6acf499587f32e67e6a5b656e1616dfa3ba25389b4161a71ddb3cdbc266a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 270,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "Le `HmpFile` gère les octets Arabian comme 3 colonnes/75-3-3 lignes, mais cette vue n’a pas de sémantique native démontrée. La ressource exacte (291 octets, dimensions 3×3, offsets 0x30/0x111/0x11a) correspond aussi au cache terrain consommé par `FUN_004a6e50` via `FUN_004c2e20` sous le flag `0x400`; le modèle principal a un mesh `3x3base`. Le chemin Arcade exact et un éventuel second consommateur d’animation restent à prouver. Le runtime attache néanmoins `HmpAnimator` et lie actuellement deux metadata nodes aux colonnes 0/1; ce raccord et la fusion de tracks sur la même cible restent des comportements managed non validés nativement. Aucun correctif runtime n’a été fait dans cette tranche; le scaleur HMP préexistant reste expérimental.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "- **Corrected REA provenance, exact-import check (2026-12-08).** The background batch `opentpi_arcade_hmp_native_07` had selected the repository's existing `OpenTP.gpr` in private-copy mode (project fingerprint `87ac662b...`); that project's analysis completeness was unknown, so its output is not treated as a fresh discovery. Repeated the focused `FUN_004a6e50`/`FUN_004c2e20` queries against the dedicated `OpenTPGhidraExact.gpr` project (fingerprint `a430a587...`), whose program subject matched `Game.exe` SHA-256 `6cfe1937...cb7d46b7`. The exact-project pseudocode for `FUN_004c2e20` shows a call to `FUN_004a6e50` only when `param_5 & 0x400`, passing the requested dimensions, HMP path, placement data and `param_5 & 0x800`; it then shares `owner+0xcc` with a secondary owner at `owner+0xd0`. This confirms the generic placed-object cache branch, not that the live Arcade instance sets that flag. Both Ghidra caller queries returned empty; their documented coverage excludes unresolved computed/indirect calls, so that is not evidence of no callers. Exact Arcade flag provenance and a distinct animation consumer remain open. Direct-PE checks of `0x004df220` confirm the slot/section table lookup, while `0x004cbb60` performs a 12-group/8-byte-record search; neither trace connects the three HMP columns to the two known Arcade sections. No runtime code was changed. This tranche's build/test baseline passed: build 0 warnings/0 errors; Files 1,765/1,765 and Simulation 914/914 tests, with no failures or skips. The final documentation state was checked with `git diff --check`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 276,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "- **Native loader call sites narrowed (2026-12-08, exact Game.exe).** SHA-256 verified as `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`. Direct PE scan found three calls to thunk `0x0040526d` inside `FUN_0043d890` (`0x0043dd8a`, `0x0043dde9`, `0x0043e022`) and eight outside it (`0x0046dd85`, `0x0046ddfc`, `0x0046e3cb`, `0x0065ce0e`, `0x0065d032`, `0x0065d292`, `0x0065d504`, `0x00796d5e`). `0x00401dd4` is a five-byte tail jump to `FUN_0043d890`; the full `.text` direct CALL/JMP scan finds `0x0043d6f3 CALL 0x00401dd4` and no other direct edge to either entry. At `0x0043d6f3`, `ECX` comes from `[ESP+0x18]` and the caller pushes `ESI`, `EDI`, `EBP` (callee entry stack args EBP, EDI, ESI); the branch is taken only after the nonzero-object/zero-result checks. This establishes a generic object/resource setup call, not Arabian object identity. At `FUN_004c2e20`, the HMP path is gated on raw fifth-stack-dword bit `0x400` at `0x004c31db`, dispatching through thunk `0x004044d5 → FUN_004a6e50`; a separate earlier bit test at `0x004c2eb4` tests incoming `0x4000` and sets an internal `0x400` flag, so those two bits must not be conflated. The two `FUN_0043d890` sites `0x0043dd8a/0x0043dde9` pass fifth dwords containing raw bit `0x400`; `0x0043e022` passes `0xc0` and does not. Outside, `0x0046dd85/0x0046ddfc` pass `0x01013405` (set); `0x0046e3cb` passes `0xc0` (clear); `0x0065ce0e` passes `0x00012423` or `0x00112423` (set); `0x0065d032/0x0065d292` pass `0x00010422` (set); `0x0065d504` passes `0x00000422` (set); `0x00796d5e` passes `0xc0` or `0x000040c0` (both clear for raw `0x400`). Thus six of the eight external call sites carry the cache bit, but none is tied to Arabian `sideshow/arcade`. Caller context excludes three routines with explicit non-Arcade resource paths: `0x0065d032`, `0x0065d292` and `0x0065d504` are associated with Gokarts, Wateride and hoarding. `0x0065ce0e` still uses an unidentified static record table; `0x0046dd85/0x0046ddfc` process optional child pointers whose identity is unknown. The native placement-to-call/object identity edge remains unresolved. No runtime source was changed.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche du 2026-12-08 — défaut de format HMP isolé et garde ajoutée.** Sonde WAD format-aware : **866 HMP sur 866** décodés, zéro illisible/court; tous portent `0xab1e0003/0x00640005` et suivent `0x30 + [25,26,27]×w×h`. Le corpus et `FUN_004a6e50` confirment un cache terrain, pas la table de frames supposée par `HmpFile`; le runtime Arabian précédent attachait quand même `HmpAnimator` et ses poses HMP écrasaient les seeks compacts. Ajout de `HmpFile.IsNativeTerrainCacheFormat`, d’un test positif/négatif et d’une garde qui saute `HmpAnimator` pour ce format mais conserve le VM RSE sans contrôleur d’animation. Build réussi avec **3 avertissements nullable** dans `MusicPlayer.cs` lignes 430–431 et `LevelLoader.MeshSpawning.cs` ligne 161 (aucun de ces fichiers n’a été modifié dans cette tranche); Files **1 767/1 767**, Simulation **914/914**, `git diff --check` réussi. L’animation correcte n’est pas encore rétablie : `TRIGANIM`/`LOOPANIM` sont maintenant explicitement sans backend pour ces caches. Il faut relier les requêtes natives aux poses compactes par slot/section et au chemin de progression/queue, puis valider l’image du mesh 7 en GUI/API. La mesure API avec le binaire actuellement lancé précède le changement; elle ne valide pas encore cette garde. Prochaine étape : recharger la nouvelle assembly, vérifier l’absence de `arcade_hmp`, puis faire ce backend natif sans réactiver le parseur HMP comme source d’animation.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004c2e20",
+      "004c327e"
+    ]
+  ],
+  "callees": [
+    [
+      "004a7120",
+      "004a6f26"
+    ],
+    [
+      "004b6df0",
+      "004a6e7c"
+    ],
+    [
+      "004b6df0",
+      "004a6f61"
+    ],
+    [
+      "004b6e30",
+      "004a6ea7"
+    ],
+    [
+      "004b6e30",
+      "004a6ee3"
+    ],
+    [
+      "004b6e30",
+      "004a703e"
+    ],
+    [
+      "004b6e30",
+      "004a7056"
+    ],
+    [
+      "004d15a0",
+      "004a7050"
+    ],
+    [
+      "004d9d00",
+      "004a6e72"
+    ],
+    [
+      "00770800",
+      "004a6e63"
+    ],
+    [
+      "00770aa0",
+      "004a6e8f"
+    ],
+    [
+      "00770ad0",
+      "004a6e9a"
+    ],
+    [
+      "00870317",
+      "004a7038"
+    ],
+    [
+      "00870427",
+      "004a7019"
+    ],
+    [
+      "00870d87",
+      "004a7030"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

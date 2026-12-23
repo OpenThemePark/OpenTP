@@ -1,0 +1,147 @@
+{
+  "address": "005c47d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005c47d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Objectives_CheckWorldWon"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Park end",
+  "evidence": {
+    "saved": [
+      "ev_dd26f575b7aefeb18904ca5d757b5c3fb41a63a7ffd96fd0de47313716f0c874",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 391,
+      "match": "adresse",
+      "heading": "Park end",
+      "quote": "| `005c47d0` | `Objectives_CheckWorldWon` (popup type 7 when the counter reaches 0) | confirmed | [park-end.md](park-end.md) |",
+      "alias": "Objectives_CheckWorldWon",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 31,
+      "match": "adresse",
+      "heading": "Native triggers",
+      "quote": "| `005c47d0` | opens popup type 7 (win) and advisor message `0x1a3` when the world objective counter `*DAT_00bfc484` reaches 0 (callers `005c7a2f`, `005c8851`, `005c8911`) | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    }
+  ],
+  "callers": [
+    [
+      "005c7930",
+      "005c7a2f"
+    ],
+    [
+      "005c8790",
+      "005c8851"
+    ],
+    [
+      "005c88f0",
+      "005c8911"
+    ]
+  ],
+  "callees": [
+    [
+      "004313d0",
+      "005c496b"
+    ],
+    [
+      "00435dc0",
+      "005c48ef"
+    ],
+    [
+      "00435e60",
+      "005c4957"
+    ],
+    [
+      "00435ea0",
+      "005c49aa"
+    ],
+    [
+      "00436dd0",
+      "005c494a"
+    ],
+    [
+      "00436dd0",
+      "005c4a05"
+    ],
+    [
+      "005cee50",
+      "005c48dd"
+    ],
+    [
+      "00621d30",
+      "005c4867"
+    ],
+    [
+      "0064ea00",
+      "005c4985"
+    ],
+    [
+      "0064ec70",
+      "005c487b"
+    ],
+    [
+      "00652860",
+      "005c4800"
+    ],
+    [
+      "00718820",
+      "005c498c"
+    ],
+    [
+      "0071a930",
+      "005c4979"
+    ],
+    [
+      "0074b490",
+      "005c4845"
+    ],
+    [
+      "0074b490",
+      "005c48a4"
+    ],
+    [
+      "0086fed9",
+      "005c482b"
+    ],
+    [
+      "0086fed9",
+      "005c488e"
+    ],
+    [
+      "0086fed9",
+      "005c48c1"
+    ],
+    [
+      "0086fed9",
+      "005c490d"
+    ],
+    [
+      "0086fed9",
+      "005c49c8"
+    ],
+    [
+      "0086ff04",
+      "005c4933"
+    ],
+    [
+      "0086ff04",
+      "005c49ee"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

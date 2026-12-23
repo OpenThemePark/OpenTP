@@ -1,0 +1,13 @@
+{
+  "address": "0065cc40",
+  "evidence_id": "ev_1eb19a49d79a17be31bfa5c9d52f06b33aa587e5167084c592cdbf291be9e7e9",
+  "name": "Lire l’octet de direction de case",
+  "role": "Fournit la direction brute, sans sélectionner le voisin.",
+  "callers": "Via 00408779 à 0062585e et 0062586d dans le filtre de zone 006256a0.",
+  "inputs": "ECX = case, aucun argument sur pile.",
+  "outputs": "AL = octet +0x0d ; les 24 bits hauts de EAX sont conservés. RET simple.",
+  "effects": "Aucune écriture ; la transformation éventuelle est effectuée chez l’appelant. Voir tools/tile_direction_write_x86.py.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

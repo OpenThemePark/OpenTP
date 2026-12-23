@@ -1,0 +1,1 @@
+{"cell": "0xa03cc0", "class07": 0, "class45_store": [[4310023, 4, 6]], "raw": "0x92000", "scope": "PE mapping then 0041c250..0041c419 exclusive; no other startup or later writes modeled", "section_offset": "0x93cc0", "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7", "virtual": "0x2f73a0"}

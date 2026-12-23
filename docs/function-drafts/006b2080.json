@@ -1,0 +1,209 @@
+{
+  "address": "006b2080",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b2080",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 11,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "siblings": [
+      "ev_fe78b71b29838d4e1a8650b1665b380d3d0645fff628b86bec4cb522d5274ffa",
+      "../OpenTPI-rea-identity-20261107/rea3/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 54,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- `006b2080 → 0043c700 → config+0x610 → 004c3710` instantiates that model.",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    },
+    {
+      "page": "decompile/flyingride-model-acceptance.md",
+      "line": 76,
+      "match": "adresse",
+      "heading": "Actual reconstructed operations and assertions",
+      "quote": "`AllocateSlot` (`006b2080`), and cleanup is actual `CleanupSlot` (`006b5000`).",
+      "alias": null,
+      "sha256": "d707b4153005e303d681d6fac6c978119c53825e90db107c7aa02e22c22f17fc"
+    },
+    {
+      "page": "decompile/flyingride-rea-domain.md",
+      "line": 26,
+      "match": "adresse",
+      "heading": "Connected domain, not just isolated helpers",
+      "quote": "  port of `006b2080`.",
+      "alias": null,
+      "sha256": "e5eb6c922a47b7c9c7ca2cd38caa0936e32715cdf09ad550c7eb62e1f787113f"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 45,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "| `006b2080` | `ev_fe78b71b29838d4e1a8650b1665b380d3d0645fff628b86bec4cb522d5274ffa` | `AllocateSlot` |",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 76,
+      "match": "adresse",
+      "heading": "Slot allocation: `006b2080`",
+      "quote": "## Slot allocation: `006b2080`",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 104,
+      "match": "adresse",
+      "heading": "State image and instruction order",
+      "quote": "`006b260f–006b2621` calls `006b2080` when the current-count cell at island",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 159,
+      "match": "adresse",
+      "heading": "Required native boundaries",
+      "quote": "| Population | `006b2080`, called before slot iteration |",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 23,
+      "match": "adresse",
+      "heading": "Result and scope",
+      "quote": "The `NextRandom` boundaries reached from `006b2080`, `006b25f0`, and",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-services-adapter.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Tests and verification",
+      "quote": "  `Populate` (`006b2080`), pinning native seed-1 stream positions 5, 10 and 15,",
+      "alias": null,
+      "sha256": "8b10f4ec87d642fd2d47d1259bfb5014df35ea4bff496e92cf292c40cd9eab4a"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `006b1f40`, `006b2080`: island creation and original five-call slot allocation.",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Explicit fixtures and first missing boundaries",
+      "quote": "`006b1f40`, allocation `006b2080`, cleanup `006b5000`, destruction `006b57b0`,",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/rse-native-tour-integration.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "Evidence and controlled acceptance",
+      "quote": "creation `006b1f40`, slot allocation `006b2080`, teardown `006b57b0`, and native",
+      "alias": null,
+      "sha256": "4deba6218f3ba4d6bb300b6477d42cd0ce681824c5f18631c3f22fcb7bcf31d7"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 74,
+      "match": "adresse",
+      "heading": "Header (island+0x00 to +0x5f)",
+      "quote": "| `[0x03]` | +0x0c | DWORD | Live owned-entry count: incremented by allocator `006b2080`, decremented by cleanup `006b5000`; gates allocation against `+0x00` |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "Spawn `006b2080` performs five LCG draws in order: countdown, axis, along-border coordinate,",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "006b1f40",
+      "006b200a"
+    ],
+    [
+      "006b25f0",
+      "006b2619"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "006b2334"
+    ],
+    [
+      "0049a3d0",
+      "006b2377"
+    ],
+    [
+      "004c3710",
+      "006b2340"
+    ],
+    [
+      "006493e0",
+      "006b20d0"
+    ],
+    [
+      "006493e0",
+      "006b2132"
+    ],
+    [
+      "006493e0",
+      "006b2146"
+    ],
+    [
+      "006493e0",
+      "006b2179"
+    ],
+    [
+      "006493e0",
+      "006b21a7"
+    ],
+    [
+      "006493e0",
+      "006b21da"
+    ],
+    [
+      "006493e0",
+      "006b22b8"
+    ],
+    [
+      "00657950",
+      "006b22a4"
+    ],
+    [
+      "006b2470",
+      "006b2357"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

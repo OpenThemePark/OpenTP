@@ -1,0 +1,61 @@
+{
+  "address": "00472a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00472a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 208,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "| `+0x00..+0x17` | 24 B | Copied dispatch/control header (`00472a70`); semantics not fully recovered |",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 212,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "| `+0x34..+0x44` | `CoasterCar*[5]` | Rebuilt by `00472a70`; `00471a40` iterates exactly `[0, +0x30)` |",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 215,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "multi-car state it calls `00472a70` to replace the first 0x48 bytes and rebuild this five-entry list,",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "004765e0",
+      "0047670b"
+    ],
+    [
+      "004765e0",
+      "004767dc"
+    ]
+  ],
+  "callees": [
+    [
+      "0046f140",
+      "00472bb5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

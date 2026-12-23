@@ -1,0 +1,5 @@
+[
+  {"id":"clock-save-dossier","tool":"analyze_function","arguments":{"procedure":"0x0041b850"}},
+  {"id":"clock-save-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041b850"}},
+  {"id":"clock-save-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0041b850"}}
+]

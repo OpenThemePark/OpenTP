@@ -1,0 +1,79 @@
+{
+  "address": "004a8120",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a8120",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Terrain_GetHeightEx"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_261620775e154e785e5e0dcaa88f3e6f94f147b8cbd37684a77675b048f0c046",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 526,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004a8120` | `Terrain_GetHeightEx` (as GetHeight + water flag + above-terrain param) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Terrain_GetHeightEx",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 797,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004a8120` | `Terrain_GetHeightEx` | confirmed | As above + water-tile check (`flags & 1`) and above-terrain flag |",
+      "alias": "Terrain_GetHeightEx",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004667a0",
+      "004667d7"
+    ],
+    [
+      "00467930",
+      "0046919e"
+    ],
+    [
+      "00467930",
+      "0046924f"
+    ],
+    [
+      "004cd080",
+      "004cd0d6"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "004a8208"
+    ],
+    [
+      "0086fab0",
+      "004a8286"
+    ],
+    [
+      "00870692",
+      "004a81e8"
+    ],
+    [
+      "00870692",
+      "004a826c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

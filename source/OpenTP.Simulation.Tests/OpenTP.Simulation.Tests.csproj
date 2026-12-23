@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../OpenTP.Simulation/OpenTP.Simulation.csproj" />
+    <ProjectReference Include="../../OpenTP.csproj" />
   </ItemGroup>
 
 </Project>

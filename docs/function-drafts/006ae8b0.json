@@ -1,0 +1,155 @@
+{
+  "address": "006ae8b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ae8b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_Remove"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "siblings": [
+      "ev_761a5130fda8ddb864ecd02f4d82bd24e41ab24cc1db4b947139cb6b43789b18",
+      "../OpenTPI-rea-live-resource-binding-next/rea-configured/eventmap-service.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 367,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `006ae8b0` | `Ride_Remove` (doubly-linked list removal; frees 9 heap ptrs + effect list + sound handles) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_Remove",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 392,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006ae8b0` | `Ride_Remove` | confirmed | Doubly-linked list removal; frees all heap sub-allocations |",
+      "alias": "Ride_Remove",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "006ae860",
+      "006ae875"
+    ],
+    [
+      "006af510",
+      "006af703"
+    ],
+    [
+      "006af510",
+      "006af735"
+    ],
+    [
+      "006af510",
+      "006af76e"
+    ],
+    [
+      "006afd90",
+      "006afdb0"
+    ]
+  ],
+  "callees": [
+    [
+      "0049a3d0",
+      "006ae951"
+    ],
+    [
+      "0049a3d0",
+      "006ae9cb"
+    ],
+    [
+      "0049a820",
+      "006ae970"
+    ],
+    [
+      "0049a820",
+      "006ae9ea"
+    ],
+    [
+      "00652cb0",
+      "006aeb02"
+    ],
+    [
+      "00652d00",
+      "006ae912"
+    ],
+    [
+      "00656f90",
+      "006ae8cd"
+    ],
+    [
+      "006593e0",
+      "006ae8f9"
+    ],
+    [
+      "006593e0",
+      "006aeae4"
+    ],
+    [
+      "006593e0",
+      "006aeaf4"
+    ],
+    [
+      "006b57b0",
+      "006ae8e4"
+    ],
+    [
+      "007ca4e0",
+      "006aea30"
+    ],
+    [
+      "007ca4e0",
+      "006aea40"
+    ],
+    [
+      "007ca4e0",
+      "006aea50"
+    ],
+    [
+      "007ca4e0",
+      "006aea60"
+    ],
+    [
+      "007ca4e0",
+      "006aea70"
+    ],
+    [
+      "007ca4e0",
+      "006aea80"
+    ],
+    [
+      "007ca4e0",
+      "006aea90"
+    ],
+    [
+      "007ca4e0",
+      "006aeaa0"
+    ],
+    [
+      "007ca4e0",
+      "006aeab0"
+    ],
+    [
+      "007ca4e0",
+      "006aeb3a"
+    ],
+    [
+      "007ca4e0",
+      "006aeb69"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

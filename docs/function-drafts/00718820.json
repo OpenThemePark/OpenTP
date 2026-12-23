@@ -1,0 +1,433 @@
+{
+  "address": "00718820",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_QueueMessage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_QueueMessage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_0307975970f704486221a3220b2ed7e1232ec7954e1df68a73481eedfc7c1633",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 613,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `00718820` | `Advisor_QueueMessage` (8 slots at obj+0x1c stride 0x18; strict higher-priority replacement; returns success without replacement on equal/lower priority) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_QueueMessage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 56,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00718820` | `Advisor_QueueMessage` | inserts into or replaces an entry in the eight-slot advisor queue |",
+      "alias": "Advisor_QueueMessage",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 534,
+      "match": "nom",
+      "heading": "Response descriptor table",
+      "quote": "`Advisor_QueueMessage` stores eight records at advisor object `+0x1c`, stride `0x18`:",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 577,
+      "match": "adresse",
+      "heading": "0071bca0 — Advisor_GetResponseType",
+      "quote": "- Appelants : 00718820 au site 0071885e ; 00718990 au site 007189d6",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 92,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact confirmed eight-slot insertion/replacement core from `Advisor_QueueMessage` (`00718820`) and `Advisor_FindReplacementSlot` (`00718e90`), including strict priority comparison and protected response types.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 170,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Advisor queue insertion/replacement core | confirmed and ported | Ghidra `00718820`, `00718e90` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Advisor system mapped**: `Advisor_LoadSAM` (`0071b6b0`) loads `data/advisor/advisor.sam`. `CAdvisor_ReceiveMessage` (`00719470`) dispatches messages 5/8/0xe/0x11/0x13/0x17. `Advisor_QueueMessage` (`00718820`) manages an 8-slot priority queue. `Advisor_BuildMessage` (`0071a930`) constructs the 0x18-byte message struct; `+0x10` is its comparison priority, not a speech handle. `Advisor_FindResponseDescriptor` (`0071b770`) searches `DAT_009de020`, whose descriptors have stride `0x38`; response ID is at `+0x04`, response type at `+0x08`, and the count is `DAT_009e7198`. `DAT_00a13ab4` is instead the stride-`0xb0` entity/WAD table used by animation and speech playback.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00467030",
+      "004671f0"
+    ],
+    [
+      "00467930",
+      "00469024"
+    ],
+    [
+      "004d5b80",
+      "004d5c88"
+    ],
+    [
+      "004d6160",
+      "004d624b"
+    ],
+    [
+      "004d6330",
+      "004d6698"
+    ],
+    [
+      "005039f0",
+      "00503a21"
+    ],
+    [
+      "00503a40",
+      "00503a95"
+    ],
+    [
+      "00506280",
+      "00506aa6"
+    ],
+    [
+      "0052bcd0",
+      "0052bdb2"
+    ],
+    [
+      "00543100",
+      "005431c0"
+    ],
+    [
+      "0054b780",
+      "0054b953"
+    ],
+    [
+      "0054d660",
+      "0054d6fe"
+    ],
+    [
+      "0054f1a0",
+      "0054f20f"
+    ],
+    [
+      "00553100",
+      "005531e4"
+    ],
+    [
+      "00556560",
+      "005565a1"
+    ],
+    [
+      "0055dcd0",
+      "0055dd22"
+    ],
+    [
+      "0056adb0",
+      "0056c2d5"
+    ],
+    [
+      "005c47d0",
+      "005c498c"
+    ],
+    [
+      "005d0400",
+      "005d0690"
+    ],
+    [
+      "005da3d0",
+      "005da4e9"
+    ],
+    [
+      "005daeb0",
+      "005daff3"
+    ],
+    [
+      "005e25b0",
+      "005e27e7"
+    ],
+    [
+      "005ef520",
+      "005ef7f5"
+    ],
+    [
+      "005f0770",
+      "005f0870"
+    ],
+    [
+      "005f0f50",
+      "005f0ff9"
+    ],
+    [
+      "005f0f50",
+      "005f10ed"
+    ],
+    [
+      "005f0f50",
+      "005f1183"
+    ],
+    [
+      "005f16c0",
+      "005f1706"
+    ],
+    [
+      "00616790",
+      "006168c0"
+    ],
+    [
+      "0061d750",
+      "0061d8d5"
+    ],
+    [
+      "00621300",
+      "00621a9d"
+    ],
+    [
+      "00623fb0",
+      "00624122"
+    ],
+    [
+      "00628ca0",
+      "00628daf"
+    ],
+    [
+      "0062aa50",
+      "0062aac8"
+    ],
+    [
+      "0062e7a0",
+      "0062e8b1"
+    ],
+    [
+      "00635d80",
+      "006360ae"
+    ],
+    [
+      "00635d80",
+      "006362c0"
+    ],
+    [
+      "00660d80",
+      "00664264"
+    ],
+    [
+      "00660d80",
+      "00664fea"
+    ],
+    [
+      "0066c390",
+      "0066c589"
+    ],
+    [
+      "0066c690",
+      "0066ca17"
+    ],
+    [
+      "00673230",
+      "0067388f"
+    ],
+    [
+      "00673b20",
+      "00674077"
+    ],
+    [
+      "006a3150",
+      "006a3fb9"
+    ],
+    [
+      "00718190",
+      "0071821a"
+    ],
+    [
+      "00718190",
+      "00718309"
+    ],
+    [
+      "00718ab0",
+      "00718b09"
+    ],
+    [
+      "007190a0",
+      "0071911e"
+    ],
+    [
+      "007190a0",
+      "00719149"
+    ],
+    [
+      "007190a0",
+      "00719174"
+    ],
+    [
+      "007190a0",
+      "0071919f"
+    ],
+    [
+      "00719270",
+      "007192ec"
+    ],
+    [
+      "00719470",
+      "007194b5"
+    ],
+    [
+      "00719470",
+      "0071950e"
+    ],
+    [
+      "00719470",
+      "00719555"
+    ],
+    [
+      "00719470",
+      "0071959c"
+    ],
+    [
+      "00719470",
+      "007195e2"
+    ],
+    [
+      "00719470",
+      "007196a9"
+    ],
+    [
+      "00719470",
+      "007196f3"
+    ],
+    [
+      "00719470",
+      "00719739"
+    ],
+    [
+      "00719470",
+      "00719783"
+    ],
+    [
+      "00719470",
+      "007199b9"
+    ],
+    [
+      "00719470",
+      "00719a7c"
+    ],
+    [
+      "00719470",
+      "00719b14"
+    ],
+    [
+      "00719470",
+      "00719bd3"
+    ],
+    [
+      "00719470",
+      "00719c6b"
+    ],
+    [
+      "00719470",
+      "00719db3"
+    ],
+    [
+      "00719470",
+      "00719e42"
+    ],
+    [
+      "00719470",
+      "00719f8a"
+    ],
+    [
+      "00719470",
+      "0071a019"
+    ],
+    [
+      "00719470",
+      "0071a097"
+    ],
+    [
+      "00719470",
+      "0071a134"
+    ],
+    [
+      "00719470",
+      "0071a1b1"
+    ],
+    [
+      "00719470",
+      "0071a267"
+    ],
+    [
+      "00719470",
+      "0071a2d7"
+    ],
+    [
+      "00719470",
+      "0071a36a"
+    ],
+    [
+      "00719470",
+      "0071a39c"
+    ],
+    [
+      "00719470",
+      "0071a3d8"
+    ]
+  ],
+  "callees": [
+    [
+      "00718b40",
+      "00718889"
+    ],
+    [
+      "00718e90",
+      "007188ae"
+    ],
+    [
+      "0071b6b0",
+      "00718846"
+    ],
+    [
+      "0071bca0",
+      "0071885e"
+    ],
+    [
+      "0086fa6d",
+      "00718850"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

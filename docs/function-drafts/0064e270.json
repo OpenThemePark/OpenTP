@@ -1,0 +1,89 @@
+{
+  "address": "0064e270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0064e270",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entity_PosInterp"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 268,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0064e270` | `Entity_PosInterp` (per-frame peep/staff visual interpolation; dispatch by entity type: 1/4–8/0x12/0x14 → peep interp, 3 → ride-rider interp) | likely | — |",
+      "alias": "Entity_PosInterp",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 309,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "8.  Entity_PosInterp (0064e270, frac=(cur−last_8tick)×scale3) — smooth peep/staff visual positions",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 524,
+      "match": "adresse",
+      "heading": "Per-Frame Visual Interpolation Pipeline",
+      "quote": "| `0064e270` | `Entity_PosInterp` | `(cur − last_8tick) × scale3` | Types 1/4/5/6/7/8/0x12/0x14 → peep interp; type 3 → ride-rider interp |",
+      "alias": "Entity_PosInterp",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 582,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `0064e270` | `Entity_PosInterp` | likely | Per-frame peep/staff visual position interpolation |",
+      "alias": "Entity_PosInterp",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Entity animation slot layout confirmed (stride 0x38 at `entity+0x10`, state `0xc` = idle, bit 2 = idle for GETANIM). Per-frame visual interpolation pipeline fully named: `Ride_PosInterp` (`0064e380`), `FlyingRide_PeepGroupInterp` (`006b50f0`), `Entity_PosInterp` (`0064e270`). Entity type byte confirmed: 1=peep, 3=ride/rider, 4–8/0x12/0x14=staff. `ParkScriptVM_SchedulerTick` (`004e3a70`) dispatches timed scripts on even simulation ticks. Corrected label error: `00755c70`/`00756e10` are `OnlineManager_Initialize`/`OnlineManager_UploadTick`, not sound functions.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a52de"
+    ],
+    [
+      "006a5a90",
+      "006a5cd1"
+    ]
+  ],
+  "callees": [
+    [
+      "005e4ae0",
+      "0064e2ea"
+    ],
+    [
+      "0060ae00",
+      "0064e2dc"
+    ],
+    [
+      "006375c0",
+      "0064e2f6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

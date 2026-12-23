@@ -1,0 +1,112 @@
+{
+  "address": "00851e47",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00851e47",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "`FUN_005082d0` — generic UI primitive bundle loader / widget style bootstrap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 534,
+      "match": "adresse",
+      "heading": "`FUN_005082d0` — generic UI primitive bundle loader / widget style bootstrap",
+      "quote": "- Calls `FUN_00851e47(newObj, *(...+0x54))`, suggesting the created runtime UI object is then",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 547,
+      "match": "adresse",
+      "heading": "`FUN_00508860` — slider widget creator",
+      "quote": "- Calls `FUN_00851e47(iVar4, s__slider_009b207c)`, directly tagging/associating the runtime object",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 567,
+      "match": "adresse",
+      "heading": "`FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "quote": "#### `FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 571,
+      "match": "adresse",
+      "heading": "`FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "quote": "`FUN_00851e47(int widgetObj, char* stem)`:",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 685,
+      "match": "adresse",
+      "heading": "`FUN_00508a70` — toolbar/delete-widget primitive helper",
+      "quote": "- Builds one or two `0x88` primitive objects and registers them through `FUN_00851e47(...)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 987,
+      "match": "adresse",
+      "heading": "Construction model supported by executable evidence",
+      "quote": "- Visual primitives are registered/resolved by stem (`FUN_00851e47` / `FUN_00851fbf`).",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "005082d0",
+      "005086e4"
+    ],
+    [
+      "00508860",
+      "0050899c"
+    ],
+    [
+      "00508a70",
+      "00508c08"
+    ],
+    [
+      "00508a70",
+      "00508c70"
+    ]
+  ],
+  "callees": [
+    [
+      "0084ffb6",
+      "00851e71"
+    ],
+    [
+      "008520d0",
+      "00851ee0"
+    ],
+    [
+      "0086fed9",
+      "00851ec6"
+    ],
+    [
+      "00870070",
+      "00851f04"
+    ],
+    [
+      "00875600",
+      "00851e5b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

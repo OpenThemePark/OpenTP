@@ -1,0 +1,147 @@
+{
+  "address": "004890b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004890b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_FinalizeRideMount"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_63c24386516858d1fe393c73fc5cf348676104260211995560046137a5162a39",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 312,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `004890b0` | `Camera_FinalizeRideMount` (post-mount finalization: sound, entity links) | likely | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_FinalizeRideMount",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 468,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x004890b0` | `Camera_FinalizeRideMount` | likely | Post-mount finalization; updates sound, entity links |",
+      "alias": "Camera_FinalizeRideMount",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "00488230",
+      "00488c32"
+    ],
+    [
+      "00489670",
+      "004896a2"
+    ],
+    [
+      "004896c0",
+      "004896ec"
+    ],
+    [
+      "00489710",
+      "0048974e"
+    ],
+    [
+      "00489780",
+      "004897b5"
+    ],
+    [
+      "004897d0",
+      "00489845"
+    ],
+    [
+      "00489870",
+      "004898d7"
+    ],
+    [
+      "0048ff00",
+      "004907d8"
+    ],
+    [
+      "0048ff00",
+      "00490812"
+    ],
+    [
+      "0048ff00",
+      "00490881"
+    ],
+    [
+      "00491de0",
+      "0049207c"
+    ],
+    [
+      "00491de0",
+      "004920b1"
+    ],
+    [
+      "00491de0",
+      "00492193"
+    ],
+    [
+      "00491de0",
+      "004921cb"
+    ]
+  ],
+  "callees": [
+    [
+      "00467930",
+      "0048939c"
+    ],
+    [
+      "0046f140",
+      "00489219"
+    ],
+    [
+      "00471a40",
+      "004893ea"
+    ],
+    [
+      "00473bf0",
+      "00489127"
+    ],
+    [
+      "00473c20",
+      "00489165"
+    ],
+    [
+      "00473c60",
+      "004893f7"
+    ],
+    [
+      "00480320",
+      "0048913d"
+    ],
+    [
+      "006df6c0",
+      "004891e0"
+    ],
+    [
+      "006df6c0",
+      "004893a1"
+    ],
+    [
+      "006e0ba0",
+      "004891f7"
+    ],
+    [
+      "006e0ba0",
+      "004893b8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

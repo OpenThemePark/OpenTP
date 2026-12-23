@@ -1,0 +1,50 @@
+{
+  "address": "004733a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004733a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_FindSegmentAtPos"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": {
+    "saved": [
+      "ev_6b69d7b065e4a429827fabae8703d816d20b9e933710bd10119258f5a2c251f4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 664,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `004733a0` | `Coaster_FindSegmentAtPos` (find segment at terrain-grid position; walk all coasters + segment lists) | likely | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_FindSegmentAtPos",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 300,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `004733a0` | `Coaster_FindSegmentAtPos` | likely | Find segment matching a terrain-grid position (world X + row×terrain_width); walk all coasters |",
+      "alias": "Coaster_FindSegmentAtPos",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "0048b780",
+      "0048b7e7"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

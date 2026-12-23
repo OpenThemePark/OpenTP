@@ -1,0 +1,13 @@
+{
+  "address": "005d7260",
+  "evidence_id": "ev_98a0ae022bf59570bf1a40b33657ad24dd299a09051c9c04b701107a8fc57130",
+  "name": "Vérifier deux coordonnées de la grille 128 × 128",
+  "role": "Accepte uniquement les positions dont les deux coordonnées sont comprises entre 0 et 127 inclus.",
+  "callers": "Notamment 0067f340 via 00407b67 aux sites 0067f39e, 0067f3f9, 0067f460 et 0067f4b7.",
+  "inputs": "Deux entiers signés de 32 bits sur la pile. Si le premier est négatif, le deuxième n’est pas lu.",
+  "outputs": "EAX = 1 si les deux entiers sont admissibles ; 0 sinon. RET simple.",
+  "effects": "Comparaisons signées JL puis JGE contre 0x80. Aucun accès au contenu des cases, aucune écriture de données ni correction des coordonnées.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

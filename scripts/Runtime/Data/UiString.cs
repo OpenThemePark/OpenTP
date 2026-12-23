@@ -39,7 +39,7 @@ public static class UiString
 	// ── Personnel file ────────────────────────────────────────────────────
 	public const int PersonnelFile       =  19; // "TPi\nPersonnel\nFile"
 	public const int NewPlayer           =  20; // "New\nPlayer"
-	public const int EnterPlayerName     =  764; // "Enter\nPlayer\nName"
+	public const int EnterPlayerName     =  764; // "Enter\nYour\nName"
 
 	// ── Player stats on personnel file ───────────────────────────────────
 	public const int MoneyColon          =  21; // "Money\n:"

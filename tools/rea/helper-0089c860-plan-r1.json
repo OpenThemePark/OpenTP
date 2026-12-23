@@ -1,0 +1,5 @@
+[
+  {"id":"native-target","tool":"analyze_function","arguments":{"procedure":"0x0089c860","detail":"complete"}},
+  {"id":"callers","tool":"procedure_callers","arguments":{"procedure":"0x0089c860"}},
+  {"id":"callees","tool":"procedure_callees","arguments":{"procedure":"0x0089c860"}}
+]

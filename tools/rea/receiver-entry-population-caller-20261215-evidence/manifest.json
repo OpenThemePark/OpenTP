@@ -1,0 +1,45 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-entry-population",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-population-caller-20261215-evidence/import-entry-population.json"
+    },
+    {
+      "step": "population-caller-8a15f0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_100980bbbed07898547edea568b6a3b7c056415ae48ea38b0f93eb6a8420f436",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-population-caller-20261215-evidence/population-caller-8a15f0.json"
+    },
+    {
+      "step": "population-caller-8a15f0-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_33bdfff26f535d310d00d07280ba99f9b0e703556480c4f30becb5e22c9c2bc6",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-population-caller-20261215-evidence/population-caller-8a15f0-callees.json"
+    },
+    {
+      "step": "population-caller-8a15f0-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_a4373783ca35a2e6266252881fb376beed7fb0d7c9acb3099423b642d77be726",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-population-caller-20261215-evidence/population-caller-8a15f0-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-population-caller-20261215-evidence/evidence.json",
+      "bytes": 1103375,
+      "records": 50,
+      "unknowns": 0
+    }
+  }
+}

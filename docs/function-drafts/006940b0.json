@@ -1,0 +1,66 @@
+{
+  "address": "006940b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006940b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Kart_StartBumpRide"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 642,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `006940b0` | `Kart_StartBumpRide` (transition state 1→2; kick peeps out of collider; start bump audio) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "Kart_StartBumpRide",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 134,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006940b0` | `Kart_StartBumpRide` | confirmed | Transition state 1→2; kick peeps out of collider; start bump audio |",
+      "alias": "Kart_StartBumpRide",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 232,
+      "match": "adresse",
+      "heading": "Named Kart functions",
+      "quote": "| `006940b0` | `Kart_StartBumpRide` | confirmed | Trigger collision/bump animation |",
+      "alias": "Kart_StartBumpRide",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004d15c0",
+      "006941da"
+    ],
+    [
+      "004df5d0",
+      "0069419b"
+    ],
+    [
+      "004df610",
+      "006941bf"
+    ],
+    [
+      "0069a710",
+      "0069416d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

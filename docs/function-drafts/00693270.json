@@ -1,0 +1,52 @@
+{
+  "address": "00693270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00693270",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 371,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `00693270` | `FUN_00693270` (peep AI init: sine table + GlobalAlloc collision buffers) | likely | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 786,
+      "match": "adresse",
+      "heading": "AI / Pathfinding Init",
+      "quote": "`FUN_00693270` (`006b1ea0` = `Math_InitSineTable` already named) initialises the peep AI system:",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "0064867b"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "00693292"
+    ],
+    [
+      "00870d38",
+      "0069334a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,41 @@
+{
+  "address": "005c1270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Loan_FindSmallestPayoff",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Loan_FindSmallestPayoff"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_50aad76234b18cb038bebe47430e1b340fa7a3fe001827759ea292b01fc5fc47",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 371,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c1270` | `Loan_FindSmallestPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Loan_FindSmallestPayoff",
+      "sha256": "8ad40abb6fe0b3c508bd380b66c0377a30985f98c9dcec419346f5b09886086a"
+    }
+  ],
+  "callers": [
+    [
+      "0071ff70",
+      "0071ffd8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

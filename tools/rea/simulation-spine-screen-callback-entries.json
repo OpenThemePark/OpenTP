@@ -1,0 +1,5 @@
+[
+  {"id":"screen-callback-entry-xrefs-a","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x006a1e10"}},
+  {"id":"screen-callback-entry-xrefs-b","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x006a2ea0"}},
+  {"id":"screen-transition-entry-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x006a1ee0"}}
+]

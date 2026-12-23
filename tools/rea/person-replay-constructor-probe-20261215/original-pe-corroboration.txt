@@ -1,0 +1,313 @@
+objdump -Mintel -D --start-address=0x4097aa --stop-address=0x4097af OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+004097aa <.text+0x87aa>:
+  4097aa:	e9 f1 2a 01 00       	jmp    0x41c2a0
+objdump -Mintel -D --start-address=0x41c2a0 --stop-address=0x41c4b2 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+0041c2a0 <.text+0x1b2a0>:
+  41c2a0:	6a ff                	push   0xffffffff
+  41c2a2:	68 8a 56 90 00       	push   0x90568a
+  41c2a7:	64 a1 00 00 00 00    	mov    eax,fs:0x0
+  41c2ad:	50                   	push   eax
+  41c2ae:	64 89 25 00 00 00 00 	mov    DWORD PTR fs:0x0,esp
+  41c2b5:	81 ec 8c 00 00 00    	sub    esp,0x8c
+  41c2bb:	53                   	push   ebx
+  41c2bc:	55                   	push   ebp
+  41c2bd:	56                   	push   esi
+  41c2be:	8b f1                	mov    esi,ecx
+  41c2c0:	57                   	push   edi
+  41c2c1:	89 74 24 18          	mov    DWORD PTR [esp+0x18],esi
+  41c2c5:	8d 6e 0c             	lea    ebp,[esi+0xc]
+  41c2c8:	8b cd                	mov    ecx,ebp
+  41c2ca:	e8 41 23 3b 00       	call   0x7ce610
+  41c2cf:	c7 45 00 f0 a0 93 00 	mov    DWORD PTR [ebp+0x0],0x93a0f0
+  41c2d6:	8d 7e 14             	lea    edi,[esi+0x14]
+  41c2d9:	c7 84 24 a4 00 00 00 	mov    DWORD PTR [esp+0xa4],0x0
+  41c2e0:	00 00 00 00 
+  41c2e4:	8b cf                	mov    ecx,edi
+  41c2e6:	e8 25 23 3b 00       	call   0x7ce610
+  41c2eb:	c7 07 f0 a0 93 00    	mov    DWORD PTR [edi],0x93a0f0
+  41c2f1:	bb 01 00 00 00       	mov    ebx,0x1
+  41c2f6:	8d 4e 1c             	lea    ecx,[esi+0x1c]
+  41c2f9:	88 9c 24 a4 00 00 00 	mov    BYTE PTR [esp+0xa4],bl
+  41c300:	e8 0b 23 3b 00       	call   0x7ce610
+  41c305:	c7 46 1c f0 a0 93 00 	mov    DWORD PTR [esi+0x1c],0x93a0f0
+  41c30c:	68 74 70 9a 00       	push   0x9a7074
+  41c311:	6a 02                	push   0x2
+  41c313:	c6 84 24 ac 00 00 00 	mov    BYTE PTR [esp+0xac],0x2
+  41c31a:	02 
+  41c31b:	c7 46 24 00 00 00 00 	mov    DWORD PTR [esi+0x24],0x0
+  41c322:	e8 1e 7b fe ff       	call   0x403e45
+  41c327:	b8 02 00 00 00       	mov    eax,0x2
+  41c32c:	83 c4 08             	add    esp,0x8
+  41c32f:	89 86 d4 00 00 00    	mov    DWORD PTR [esi+0xd4],eax
+  41c335:	89 86 e8 00 00 00    	mov    DWORD PTR [esi+0xe8],eax
+  41c33b:	b8 08 00 00 00       	mov    eax,0x8
+  41c340:	ba 04 00 00 00       	mov    edx,0x4
+  41c345:	89 86 10 01 00 00    	mov    DWORD PTR [esi+0x110],eax
+  41c34b:	89 86 14 01 00 00    	mov    DWORD PTR [esi+0x114],eax
+  41c351:	89 86 34 01 00 00    	mov    DWORD PTR [esi+0x134],eax
+  41c357:	89 86 38 01 00 00    	mov    DWORD PTR [esi+0x138],eax
+  41c35d:	b8 09 00 00 00       	mov    eax,0x9
+  41c362:	33 c9                	xor    ecx,ecx
+  41c364:	89 86 4c 01 00 00    	mov    DWORD PTR [esi+0x14c],eax
+  41c36a:	89 86 60 01 00 00    	mov    DWORD PTR [esi+0x160],eax
+  41c370:	b8 0a 00 00 00       	mov    eax,0xa
+  41c375:	89 5e 34             	mov    DWORD PTR [esi+0x34],ebx
+  41c378:	89 86 74 01 00 00    	mov    DWORD PTR [esi+0x174],eax
+  41c37e:	89 86 88 01 00 00    	mov    DWORD PTR [esi+0x188],eax
+  41c384:	89 96 18 01 00 00    	mov    DWORD PTR [esi+0x118],edx
+  41c38a:	89 96 1c 01 00 00    	mov    DWORD PTR [esi+0x11c],edx
+  41c390:	8d 44 24 14          	lea    eax,[esp+0x14]
+  41c394:	89 9e 98 00 00 00    	mov    DWORD PTR [esi+0x98],ebx
+  41c39a:	89 4e 70             	mov    DWORD PTR [esi+0x70],ecx
+  41c39d:	89 8e 84 00 00 00    	mov    DWORD PTR [esi+0x84],ecx
+  41c3a3:	ba 06 00 00 00       	mov    edx,0x6
+  41c3a8:	89 4e 04             	mov    DWORD PTR [esi+0x4],ecx
+  41c3ab:	68 00 02 00 00       	push   0x200
+  41c3b0:	c7 46 48 03 00 00 00 	mov    DWORD PTR [esi+0x48],0x3
+  41c3b7:	50                   	push   eax
+  41c3b8:	8b cd                	mov    ecx,ebp
+  41c3ba:	89 9e ac 00 00 00    	mov    DWORD PTR [esi+0xac],ebx
+  41c3c0:	89 9e c0 00 00 00    	mov    DWORD PTR [esi+0xc0],ebx
+  41c3c6:	89 5e 5c             	mov    DWORD PTR [esi+0x5c],ebx
+  41c3c9:	89 9e fc 00 00 00    	mov    DWORD PTR [esi+0xfc],ebx
+  41c3cf:	c7 86 20 01 00 00 05 	mov    DWORD PTR [esi+0x120],0x5
+  41c3d6:	00 00 00 
+  41c3d9:	c7 86 24 01 00 00 07 	mov    DWORD PTR [esi+0x124],0x7
+  41c3e0:	00 00 00 
+  41c3e3:	89 9e 28 01 00 00    	mov    DWORD PTR [esi+0x128],ebx
+  41c3e9:	89 9e 2c 01 00 00    	mov    DWORD PTR [esi+0x12c],ebx
+  41c3ef:	89 96 30 01 00 00    	mov    DWORD PTR [esi+0x130],edx
+  41c3f5:	89 9e 3c 01 00 00    	mov    DWORD PTR [esi+0x13c],ebx
+  41c3fb:	89 9e 40 01 00 00    	mov    DWORD PTR [esi+0x140],ebx
+  41c401:	89 9e 44 01 00 00    	mov    DWORD PTR [esi+0x144],ebx
+  41c407:	89 96 48 01 00 00    	mov    DWORD PTR [esi+0x148],edx
+  41c40d:	c7 86 d0 03 00 00 0b 	mov    DWORD PTR [esi+0x3d0],0xb
+  41c414:	00 00 00 
+  41c417:	89 1e                	mov    DWORD PTR [esi],ebx
+  41c419:	e8 82 23 3b 00       	call   0x7ce7a0
+  41c41e:	8d 4c 24 14          	lea    ecx,[esp+0x14]
+  41c422:	68 00 02 00 00       	push   0x200
+  41c427:	51                   	push   ecx
+  41c428:	8b cf                	mov    ecx,edi
+  41c42a:	e8 71 23 3b 00       	call   0x7ce7a0
+  41c42f:	68 00 02 00 00       	push   0x200
+  41c434:	8d 54 24 18          	lea    edx,[esp+0x18]
+  41c438:	52                   	push   edx
+  41c439:	8d 4e 1c             	lea    ecx,[esi+0x1c]
+  41c43c:	e8 5f 23 3b 00       	call   0x7ce7a0
+  41c441:	b9 20 00 00 00       	mov    ecx,0x20
+  41c446:	33 c0                	xor    eax,eax
+  41c448:	8d 7c 24 1c          	lea    edi,[esp+0x1c]
+  41c44c:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+  41c44e:	8b 46 24             	mov    eax,DWORD PTR [esi+0x24]
+  41c451:	33 ff                	xor    edi,edi
+  41c453:	3b c7                	cmp    eax,edi
+  41c455:	75 3d                	jne    0x41c494
+  41c457:	39 3e                	cmp    DWORD PTR [esi],edi
+  41c459:	74 39                	je     0x41c494
+  41c45b:	8b 45 00             	mov    eax,DWORD PTR [ebp+0x0]
+  41c45e:	8d 4c 24 13          	lea    ecx,[esp+0x13]
+  41c462:	53                   	push   ebx
+  41c463:	51                   	push   ecx
+  41c464:	8b cd                	mov    ecx,ebp
+  41c466:	c6 44 24 1b e7       	mov    BYTE PTR [esp+0x1b],0xe7
+  41c46b:	ff 50 0c             	call   DWORD PTR [eax+0xc]
+  41c46e:	8b 55 00             	mov    edx,DWORD PTR [ebp+0x0]
+  41c471:	8d 44 24 1c          	lea    eax,[esp+0x1c]
+  41c475:	68 80 00 00 00       	push   0x80
+  41c47a:	50                   	push   eax
+  41c47b:	8b cd                	mov    ecx,ebp
+  41c47d:	ff 52 0c             	call   DWORD PTR [edx+0xc]
+  41c480:	68 e7 00 00 00       	push   0xe7
+  41c485:	68 54 70 9a 00       	push   0x9a7054
+  41c48a:	6a 02                	push   0x2
+  41c48c:	e8 b4 79 fe ff       	call   0x403e45
+  41c491:	83 c4 0c             	add    esp,0xc
+  41c494:	8b 8c 24 9c 00 00 00 	mov    ecx,DWORD PTR [esp+0x9c]
+  41c49b:	89 7e 08             	mov    DWORD PTR [esi+0x8],edi
+  41c49e:	8b c6                	mov    eax,esi
+  41c4a0:	5f                   	pop    edi
+  41c4a1:	5e                   	pop    esi
+  41c4a2:	5d                   	pop    ebp
+  41c4a3:	5b                   	pop    ebx
+  41c4a4:	64 89 0d 00 00 00 00 	mov    DWORD PTR fs:0x0,ecx
+  41c4ab:	81 c4 98 00 00 00    	add    esp,0x98
+  41c4b1:	c3                   	ret
+objdump -Mintel -D --start-address=0x7ce610 --stop-address=0x7ce620 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007ce610 <.text+0x3cd610>:
+  7ce610:	8b c1                	mov    eax,ecx
+  7ce612:	c7 40 04 00 00 00 00 	mov    DWORD PTR [eax+0x4],0x0
+  7ce619:	c7 00 60 12 94 00    	mov    DWORD PTR [eax],0x941260
+  7ce61f:	c3                   	ret
+objdump -Mintel -D --start-address=0x7ce720 --stop-address=0x7ce748 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007ce720 <.text+0x3cd720>:
+  7ce720:	56                   	push   esi
+  7ce721:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
+  7ce725:	57                   	push   edi
+  7ce726:	8b f9                	mov    edi,ecx
+  7ce728:	85 f6                	test   esi,esi
+  7ce72a:	74 19                	je     0x7ce745
+  7ce72c:	8b ce                	mov    ecx,esi
+  7ce72e:	e8 ad a4 02 00       	call   0x7f8be0
+  7ce733:	8b 47 04             	mov    eax,DWORD PTR [edi+0x4]
+  7ce736:	85 c0                	test   eax,eax
+  7ce738:	74 08                	je     0x7ce742
+  7ce73a:	8b 16                	mov    edx,DWORD PTR [esi]
+  7ce73c:	50                   	push   eax
+  7ce73d:	8b ce                	mov    ecx,esi
+  7ce73f:	ff 52 28             	call   DWORD PTR [edx+0x28]
+  7ce742:	89 77 04             	mov    DWORD PTR [edi+0x4],esi
+  7ce745:	5f                   	pop    edi
+  7ce746:	5e                   	pop    esi
+  7ce747:	c2               	ret    0x4
+objdump -Mintel -D --start-address=0x7ce7a0 --stop-address=0x7ce832 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007ce7a0 <.text+0x3cd7a0>:
+  7ce7a0:	6a ff                	push   0xffffffff
+  7ce7a2:	68 7b 63 91 00       	push   0x91637b
+  7ce7a7:	64 a1 00 00 00 00    	mov    eax,fs:0x0
+  7ce7ad:	50                   	push   eax
+  7ce7ae:	64 89 25 00 00 00 00 	mov    DWORD PTR fs:0x0,esp
+  7ce7b5:	51                   	push   ecx
+  7ce7b6:	56                   	push   esi
+  7ce7b7:	8b f1                	mov    esi,ecx
+  7ce7b9:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
+  7ce7bc:	85 c0                	test   eax,eax
+  7ce7be:	74 1c                	je     0x7ce7dc
+  7ce7c0:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
+  7ce7c4:	5e                   	pop    esi
+  7ce7c5:	c7 00 ff ff ff ff    	mov    DWORD PTR [eax],0xffffffff
+  7ce7cb:	8b 4c 24 04          	mov    ecx,DWORD PTR [esp+0x4]
+  7ce7cf:	64 89 0d 00 00 00 00 	mov    DWORD PTR fs:0x0,ecx
+  7ce7d6:	83 c4 10             	add    esp,0x10
+  7ce7d9:	c2 08 00             	ret    0x8
+  7ce7dc:	6a 2c                	push   0x2c
+  7ce7de:	e8 f6 16 0a 00       	call   0x86fed9
+  7ce7e3:	83 c4 04             	add    esp,0x4
+  7ce7e6:	89 44 24 04          	mov    DWORD PTR [esp+0x4],eax
+  7ce7ea:	85 c0                	test   eax,eax
+  7ce7ec:	c7 44 24 10 00 00 00 	mov    DWORD PTR [esp+0x10],0x0
+  7ce7f3:	00 
+  7ce7f4:	74 0e                	je     0x7ce804
+  7ce7f6:	8b 4c 24 1c          	mov    ecx,DWORD PTR [esp+0x1c]
+  7ce7fa:	51                   	push   ecx
+  7ce7fb:	8b c8                	mov    ecx,eax
+  7ce7fd:	e8 de a4 02 00       	call   0x7f8ce0
+  7ce802:	eb 02                	jmp    0x7ce806
+  7ce804:	33 c0                	xor    eax,eax
+  7ce806:	50                   	push   eax
+  7ce807:	8b ce                	mov    ecx,esi
+  7ce809:	c7 44 24 14 ff ff ff 	mov    DWORD PTR [esp+0x14],0xffffffff
+  7ce810:	ff 
+  7ce811:	e8 0a ff ff ff       	call   0x7ce720
+  7ce816:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
+  7ce81a:	8b 4c 24 08          	mov    ecx,DWORD PTR [esp+0x8]
+  7ce81e:	5e                   	pop    esi
+  7ce81f:	c7 00 00 00 00 00    	mov    DWORD PTR [eax],0x0
+  7ce825:	64 89 0d 00 00 00 00 	mov    DWORD PTR fs:0x0,ecx
+  7ce82c:	83 c4 10             	add    esp,0x10
+  7ce82f:	c2 08 00             	ret    0x8
+objdump -Mintel -D --start-address=0x7f8b90 --stop-address=0x7f8ba1 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007f8b90 <.text+0x3f7b90>:
+  7f8b90:	8b c1                	mov    eax,ecx
+  7f8b92:	33 c9                	xor    ecx,ecx
+  7f8b94:	c7 00 e0 19 94 00    	mov    DWORD PTR [eax],0x9419e0
+  7f8b9a:	89 48 04             	mov    DWORD PTR [eax+0x4],ecx
+  7f8b9d:	89 48 08             	mov    DWORD PTR [eax+0x8],ecx
+  7f8ba0:	c3                   	ret
+objdump -Mintel -D --start-address=0x7f8be0 --stop-address=0x7f8beb OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007f8be0 <.text+0x3f7be0>:
+  7f8be0:	83 c1 08             	add    ecx,0x8
+  7f8be3:	51                   	push   ecx
+  7f8be4:	ff 15 a4 8e c6 00    	call   DWORD PTR ds:0xc68ea4
+  7f8bea:	c3                   	ret
+objdump -Mintel -D --start-address=0x7f8ce0 --stop-address=0x7f8d45 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007f8ce0 <.text+0x3f7ce0>:
+  7f8ce0:	6a ff                	push   0xffffffff
+  7f8ce2:	68 98 6a 91 00       	push   0x916a98
+  7f8ce7:	64 a1 00 00 00 00    	mov    eax,fs:0x0
+  7f8ced:	50                   	push   eax
+  7f8cee:	64 89 25 00 00 00 00 	mov    DWORD PTR fs:0x0,esp
+  7f8cf5:	51                   	push   ecx
+  7f8cf6:	56                   	push   esi
+  7f8cf7:	8b f1                	mov    esi,ecx
+  7f8cf9:	57                   	push   edi
+  7f8cfa:	89 74 24 08          	mov    DWORD PTR [esp+0x8],esi
+  7f8cfe:	e8 8d fe ff ff       	call   0x7f8b90
+  7f8d03:	33 ff                	xor    edi,edi
+  7f8d05:	8d 4e 28             	lea    ecx,[esi+0x28]
+  7f8d08:	89 7c 24 14          	mov    DWORD PTR [esp+0x14],edi
+  7f8d0c:	e8 0f c6 01 00       	call   0x815320
+  7f8d11:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+  7f8d15:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
+  7f8d19:	89 46 24             	mov    DWORD PTR [esi+0x24],eax
+  7f8d1c:	89 7e 0c             	mov    DWORD PTR [esi+0xc],edi
+  7f8d1f:	89 7e 10             	mov    DWORD PTR [esi+0x10],edi
+  7f8d22:	89 7e 14             	mov    DWORD PTR [esi+0x14],edi
+  7f8d25:	89 7e 18             	mov    DWORD PTR [esi+0x18],edi
+  7f8d28:	89 7e 1c             	mov    DWORD PTR [esi+0x1c],edi
+  7f8d2b:	89 7e 20             	mov    DWORD PTR [esi+0x20],edi
+  7f8d2e:	c7 06 10 1a 94 00    	mov    DWORD PTR [esi],0x941a10
+  7f8d34:	8b c6                	mov    eax,esi
+  7f8d36:	5f                   	pop    edi
+  7f8d37:	5e                   	pop    esi
+  7f8d38:	64 89 0d 00 00 00 00 	mov    DWORD PTR fs:0x0,ecx
+  7f8d3f:	83 c4 10             	add    esp,0x10
+  7f8d42:	c2 04 00             	ret    0x4
+objdump -Mintel -D --start-address=0x815320 --stop-address=0x815337 OGData/Game.exe
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+00815320 <.text+0x414320>:
+  815320:	56                   	push   esi
+  815321:	6a 00                	push   0x0
+  815323:	6a 01                	push   0x1
+  815325:	6a 01                	push   0x1
+  815327:	8b f1                	mov    esi,ecx
+  815329:	6a 00                	push   0x0
+  81532b:	ff 15 0c 8f c6 00    	call   DWORD PTR ds:0xc68f0c
+  815331:	89 06                	mov    DWORD PTR [esi],eax
+  815333:	8b c6                	mov    eax,esi
+  815335:	5e                   	pop    esi
+  815336:	c3                   	ret

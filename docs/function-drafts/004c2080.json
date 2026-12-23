@@ -1,0 +1,347 @@
+{
+  "address": "004c2080",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c2080",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 7,
+  "section": "Script-driven clips (all objects)",
+  "evidence": {
+    "siblings": [
+      "ev_70980da40a12dc4fb2b90f0f9ce6e2cb0ee54c96acda16b7831abd083dacc6ce",
+      "../OpenTPI-rea-animation-model-binding-next/0x4c2080.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "concepts/animation-system.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Script-driven clips (all objects)",
+      "quote": "- One rule names a clip for every RSE object: the animation id is the slot in the letter table `c d i l s m e u w b r o` (`Game.exe` `004C2080`, table `0093B20C`), then the section number, with the number optional for a lone section (`RseClips.FileNames`).",
+      "alias": null,
+      "sha256": "bab05b91530c5695b97ee16c59beae8ff3b9fa36c84c7af1ff4154536a98ba6d"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 66,
+      "match": "adresse",
+      "heading": "Executable identity and retained evidence",
+      "quote": "| `004c2080` model-to-owner construction | `ev_70980da40a12dc4fb2b90f0f9ce6e2cb0ee54c96acda16b7831abd083dacc6ce` |",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "1. `004c2e20` calls `004c1740` for resource search registration, then `004c2080`",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "2. `004c2080` loads the actual model buffer through `004d6f20`; the cached-model",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   buffer at wrapper `+4`; `004c2080` stores that wrapper in owner `+8`.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Exact raw-file offsets",
+      "quote": "`C,D,I,L,S,M,E,U,W,B,R,O`. Recovered 004c2080 probes numbered companions first,",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 202,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "- Replace injected template assembly by full 004c2080 construction; supply actual",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 222,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "  primary MD2 and calls `FUN_004c2080(param_2, flags, ...)` using the object's",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 231,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- `FUN_004c2080` scans the M slot's numbered companions in order (suffixes `m1`, then `m2`) and writes their descriptor pointers into the slot's 8-byte section table. `FUN_004df220` indexes that table using the first two native request selectors. For this asset the requests `(5,0)` and `(5,1)` therefore resolve to the `arcadem1` and `arcadem2` descriptors, respectively.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 239,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- **Secondary feature target from the user's original-game observation (not a hardcoded instruction).** In `arabian/features/atmdesk.wad`, `atmdesk.sam` is ID 104/name `atmdesk`; `qickload.txt` lists `atmdesk.MD2` and `atmdeskm.MD2`. The base `atmdesk.MD2` parses as one static mesh `desk` (232 vertices; SHA-256 `bf60ebda63f1076f51a51b8ac99db35075a4bf158c06813c9e272d4983733b58`). The desk RSE is only `ENDSLICE` plus a branch back to word 2; it has no `TRIGANIM`. `LevelWadInstaller` also sets feature compact-animation autoplay false. The six-entry archive additionally includes `atmdesk.hmp` (696 bytes; SHA-256 `8b7444f09830ed7b988f1eba5027a0d72f04a8adbdf3656dded465b03d3c43a8`); its presence is not evidence of ticket motion. Existing native evidence separates the HMP byte-cache path (`FUN_004c2e20`/`FUN_004a6e50`) from the numbered companion enumeration (`FUN_004c2080`; `docs/decompile/subsystem-rse.md:143-155`). Since `atmdeskm.MD2` is unnumbered, its membership in that request-slot table is not established; no object owner or animation request is known. This establishes a parser/loader gap, not which mesh contains the user's observed spinning tickets or how the original triggers it. The similarly named `atm.wad` is a different object (`Info.Name=\"Lobby\"`). Preserve the user's observation—tickets above the counter rotate slowly in the original—as a second visual acceptance target; do not synthesize motion until the native sidecar and activation path are understood.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Release paths:** `FUN_004b6f20` (`ev_f6831f3ae7f167a9114cf251bcb08e0558666ff9181f8a42948d59d7a3e4365f`, `/home/bazzite/.hermes/cache/scratch/gates-model-instance-prepare-08/evidence.json`) calls `GlobalFree` on the image's `+0xb0` allocation pointer. `FUN_004c4860` and `FUN_004c4c60` (`ev_d42c6aa9f8eb16235857b3098d951b85780b7a0de3a59b0ee6f2961d13e21541`, `ev_7b65acaca209b0b763982597c6152295588afc4ce65ac7f509521fce4f102530`; `/home/bazzite/.hermes/cache/scratch/gates-model-release-call-sites-02/evidence.json`) call this helper for each entry in an owner array at `+0xdc` with count `+0xa8`, then free the array. `FUN_004c2080` also has a failure cleanup at `0x4c260e–0x4c260f` (`PUSH EDI; CALL 0x402095 -> FUN_004b6f20`) when the loaded model's `+0x98` is zero. These establish the allocation/free mechanisms, but the exact Water owner's array slot and its normal teardown invocation remain untraced.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 160,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004c2080` template path. File offset `0x48` is the `u16` record count, while file offset `0x7c`",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 196,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "path through `004c1740/004c2080`; on success it appends the returned object to",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 189,
+      "match": "adresse",
+      "heading": "Heightmap origin — `<level>\\Terrain\\base.md2`",
+      "quote": "  → FUN_004c2080(\"Base\", …, &DAT_00a2a47c)          // locate + load base.md2",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Native animation-slot suffix table (slot ↔ section binding established)",
+      "quote": "**Source: memory table at `0x0093b20c`, `FUN_004c2080`, `FUN_004df220`, the Arcade WAD, and `arcade.RSE`.**",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Native animation-slot suffix table (slot ↔ section binding established)",
+      "quote": "`FUN_004c2080` iterates the 12-entry suffix table `C,D,I,L,S,M,E,U,W,B,R,O`. Its numbered-companion pass formats `<base><letter><n>.md2`, with `n` starting at 1, and records each present descriptor in that slot's 8-byte section-entry table in ascending section index. The request selector `FUN_004df220` indexes that owner-local table by the first operand (slot) and second operand (section index). The raw request layout is also documented in `native-animation-request.md`.",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 250,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- Le script `arcade.RSE` contient `TRIGANIM 5,0,0` et `TRIGANIM 5,1,0`. Nouveau lien natif : `FUN_004c2080` itère les suffixes et remplit le tableau de sections du slot M (ID 5); `FUN_004df220` sélectionne par slot + section. La WAD a `arcadem1.MD2` et `arcadem2.MD2`, sans `arcadem.MD2`; les deux entrées du slot M pointent donc respectivement sur ces deux compagnons. Leur unique track cible le mesh source 7; `arcade.MD2` mesh 7 est `arm1`. Ainsi les deux compagnons sont des alternatives de section pour une même cible, pas deux cibles mesh disjointes. La signification gameplay close/open des indices 0/1 et le raccord de l’HMP aux sections restent à prouver.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Dispatch natif TRIGANIM vérifié (Game.exe, 2026-12-07; asset binding affiné le 2026-12-08).** Le dispatch à `0x006a73a0` indexe la table `0x006ab5f0` par opcode; l’entrée 16 à `0x006ab630` pointe sur le handler `0x006a7dbf`. Son chemin transmet les sélecteurs au request core; la table de compagnons de `FUN_004c2080` et le choix de descripteur dans `FUN_004df220` établissent pour Arabian `(5,0)→arcadem1` et `(5,1)→arcadem2`. La troisième opérande est une destination optionnelle, alimentée par la durée si tag variable `0x40`; la durée est aussi publiée dans `context+0x48`. Le thunk `0x004022a7` saute à `0x004df610` et reçoit le facteur de vitesse du VM. Le code managed diverge : `RseMachine.TriggerAnimation` interprète l’opérande 3 comme `direction`, puis `GodotRideVM` ignore `animationId`. Pour ces appels Arcade la valeur est littérale zéro, donc cette divergence n’explique pas encore le saut. Le mapping slot/section est maintenant établi; l’équivalence du contrôleur HMP et des poses visibles ne l’est pas.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 268,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "La lecture ciblée de `OGData/Game.exe` et le parsing des données décompressées Arabian ont relié les RSE operand pairs aux compagnons du modèle. `FUN_004c2e20` appelle `FUN_004c2080` avec le basename/flags de l’objet placé; `FUN_004c2080` parcourt la table de suffixes et écrit les compagnons numérotés en sections ordonnées; `FUN_004df220` sélectionne le descripteur par slot et section. Le slot 5 (`M`) charge `arcadem1` en section 0 et `arcadem2` en section 1. Les deux fichiers possèdent un track vers mesh source 7; le mesh 7 de `arcade.MD2` est `arm1`. SHA et observations détaillées sont conservées dans `docs/decompile/native-animation-model-binding.md`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 357,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche inventaire ATM (2026-12-10, lecture seule).** Le WAD dispose de six entrées, dont `atmdesk.hmp` (696 octets), `atmdesk.MD2` (21 144 octets, mesh statique `desk`, 232 vertices), `atmdeskm.MD2` (256 octets, rejeté par le parseur courant), `atmdesk.sam`, `atmdesk.RSE` (84 octets, `ENDSLICE`/`BRANCH`, pas de trigger) et `qickload.txt`. La présence du HMP ne prouve pas une animation des billets : le loader natif a un chemin HMP distinct, tandis que `FUN_004c2080` énumère des compagnons MD2 numérotés (`<base><lettre><n>.md2`); `atmdeskm.MD2` n’est pas un compagnon numéroté de cette forme et son binding n’est pas établi. Le scan corpus récupéré ne cherchait que les noms SAM, pas la sémantique de toutes les ressources. Aucun patch de rotation n’est justifié. Les hachages des entrées observées et les octets du sidecar figurent dans `/home/bazzite/.hermes/cache/scratch/atm-ticket-sidecar-and-init-evidence-20261210-04.json`. **Prochaine gate :** inspecter le HMP/sidecar et retracer leur chemin d’activation sans les assimiler au slot `TRIGANIM` connu.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "00464e50",
+      "00464f50"
+    ],
+    [
+      "004a4dd0",
+      "004a4e46"
+    ],
+    [
+      "004a4dd0",
+      "004a4e66"
+    ],
+    [
+      "004c2e20",
+      "004c2fed"
+    ],
+    [
+      "004c2e20",
+      "004c3040"
+    ]
+  ],
+  "callees": [
+    [
+      "00497800",
+      "004c25c9"
+    ],
+    [
+      "00499720",
+      "004c29c0"
+    ],
+    [
+      "004b6df0",
+      "004c2462"
+    ],
+    [
+      "004b6df0",
+      "004c247f"
+    ],
+    [
+      "004b6df0",
+      "004c249c"
+    ],
+    [
+      "004b6df0",
+      "004c2730"
+    ],
+    [
+      "004b6f20",
+      "004c260f"
+    ],
+    [
+      "004b7090",
+      "004c2963"
+    ],
+    [
+      "004c1e20",
+      "004c2208"
+    ],
+    [
+      "004caae0",
+      "004c2847"
+    ],
+    [
+      "004d15e0",
+      "004c22fd"
+    ],
+    [
+      "004d6f20",
+      "004c21a4"
+    ],
+    [
+      "004d6f20",
+      "004c25eb"
+    ],
+    [
+      "004d7830",
+      "004c21fd"
+    ],
+    [
+      "004d7900",
+      "004c2932"
+    ],
+    [
+      "004d8760",
+      "004c2097"
+    ],
+    [
+      "004dcbd0",
+      "004c276c"
+    ],
+    [
+      "004df1f0",
+      "004c27d3"
+    ],
+    [
+      "004e0680",
+      "004c2952"
+    ],
+    [
+      "0086f844",
+      "004c20c6"
+    ],
+    [
+      "0086f844",
+      "004c20e0"
+    ],
+    [
+      "0086f844",
+      "004c2578"
+    ],
+    [
+      "0086f844",
+      "004c25a4"
+    ],
+    [
+      "00870d60",
+      "004c20f2"
+    ],
+    [
+      "00870d60",
+      "004c2174"
+    ],
+    [
+      "00870d60",
+      "004c2532"
+    ],
+    [
+      "008733a0",
+      "004c21b5"
+    ],
+    [
+      "008733a0",
+      "004c21c7"
+    ],
+    [
+      "008733a0",
+      "004c21d9"
+    ],
+    [
+      "008733a0",
+      "004c236c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,98 @@
+{
+  "address": "0087d975",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0087d975",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Evidence and reproducibility",
+  "evidence": {
+    "siblings": [
+      "ev_6b3c9bb460723ad49fe89c98f6459f72af1a40a2dd6ff403ac7e434b09319c56",
+      "../OpenTPI-rea-random-worker-new/conversion-rea/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Evidence and reproducibility",
+      "quote": "| `0087d975` clock conversion dossier | `ev_6b3c9bb460723ad49fe89c98f6459f72af1a40a2dd6ff403ac7e434b09319c56` | `conversion-rea/evidence.json` |",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Seeding: proven assignment, external clock policy",
+      "quote": "`0087d975`. It optionally writes the conversion result through its input",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 157,
+      "match": "adresse",
+      "heading": "Seeding: proven assignment, external clock policy",
+      "quote": "and `00648166` consumes it. `0087d975` contains year-range rejection and",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    }
+  ],
+  "callers": [
+    [
+      "00872826",
+      "008728ef"
+    ],
+    [
+      "00873bc3",
+      "00873cbe"
+    ],
+    [
+      "00873bc3",
+      "00873d3b"
+    ],
+    [
+      "00873bc3",
+      "00873da7"
+    ],
+    [
+      "00873bc3",
+      "00873e11"
+    ],
+    [
+      "0087411c",
+      "00874217"
+    ],
+    [
+      "0087411c",
+      "00874294"
+    ],
+    [
+      "0087411c",
+      "00874300"
+    ],
+    [
+      "0087411c",
+      "0087436e"
+    ]
+  ],
+  "callees": [
+    [
+      "0087da37",
+      "0087d9b4"
+    ],
+    [
+      "0087dd02",
+      "0087da1a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

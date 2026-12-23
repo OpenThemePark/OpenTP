@@ -1,0 +1,80 @@
+{
+  "address": "00520b90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00520b90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Constructor family: `0x0051ff90`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 161,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051ff90`",
+      "quote": "- It calls `0x8554e0(..., 0x00520b90, 0x00520d00)` and then enables multiple page/option indices.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051ff90`",
+      "quote": "- Its outer page builder at `0x00520b90` is not a pure fixed-layout clone of the peep/staff",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 206,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "  - dynamic page/count computation in `0x00520b90`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "00500de0",
+      "00520bb5"
+    ],
+    [
+      "00849c8d",
+      "00520c13"
+    ],
+    [
+      "0084be91",
+      "00520c3a"
+    ],
+    [
+      "0084be91",
+      "00520c4f"
+    ],
+    [
+      "0084be91",
+      "00520c64"
+    ],
+    [
+      "0084be91",
+      "00520c79"
+    ],
+    [
+      "0084be91",
+      "00520c8e"
+    ],
+    [
+      "0086fed9",
+      "00520be5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

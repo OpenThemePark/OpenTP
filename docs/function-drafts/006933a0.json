@@ -1,0 +1,75 @@
+{
+  "address": "006933a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006933a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "KartRides_Destroy"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 638,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `006933a0` | `KartRides_Destroy` (full teardown; sets all state=4; frees all allocs; zeros all kart globals) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "KartRides_Destroy",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006933a0` | `KartRides_Destroy` | confirmed | Full system teardown; frees all allocs, clears all globals |",
+      "alias": "KartRides_Destroy",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 226,
+      "match": "adresse",
+      "heading": "Named Kart functions",
+      "quote": "| `006933a0` | `KartRides_Destroy` | confirmed | Free all kart allocations |",
+      "alias": "KartRides_Destroy",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "00648b10",
+      "00648c26"
+    ]
+  ],
+  "callees": [
+    [
+      "00693230",
+      "0069347f"
+    ],
+    [
+      "00693b90",
+      "00693444"
+    ],
+    [
+      "00694b00",
+      "00693458"
+    ],
+    [
+      "00694b40",
+      "0069344c"
+    ],
+    [
+      "0069bfb0",
+      "00693452"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

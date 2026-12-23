@@ -1,0 +1,159 @@
+{
+  "address": "0066c690",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0066c690",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_PlacementValidate"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_0544ba9361e709f2cf5ced36ebbbe668d5d70fc1dbc643b518399e56a2d4c4f5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 522,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0066c690` | `Tile_PlacementValidate` (full path/ride validation over tile rect) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_PlacementValidate",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 785,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0066c690` | `Tile_PlacementValidate` | likely | Full path/ride placement validation over tile rect; calls `Tile_CanPlaceType` per tile |",
+      "alias": "Tile_PlacementValidate",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00476e10",
+      "00476f3b"
+    ],
+    [
+      "00660d80",
+      "0066336f"
+    ]
+  ],
+  "callees": [
+    [
+      "004313d0",
+      "0066c9f6"
+    ],
+    [
+      "004a5e30",
+      "0066cb4c"
+    ],
+    [
+      "005039f0",
+      "0066cb44"
+    ],
+    [
+      "005d7260",
+      "0066c7b8"
+    ],
+    [
+      "005d7260",
+      "0066c832"
+    ],
+    [
+      "005d7260",
+      "0066c8ad"
+    ],
+    [
+      "005d7260",
+      "0066c92c"
+    ],
+    [
+      "005d9560",
+      "0066ca44"
+    ],
+    [
+      "005e3c20",
+      "0066cb2f"
+    ],
+    [
+      "005e81d0",
+      "0066c97b"
+    ],
+    [
+      "005e81d0",
+      "0066c9d0"
+    ],
+    [
+      "00648c90",
+      "0066cb57"
+    ],
+    [
+      "0064ea00",
+      "0066ca10"
+    ],
+    [
+      "00650890",
+      "0066cb1e"
+    ],
+    [
+      "00666be0",
+      "0066c95b"
+    ],
+    [
+      "00666be0",
+      "0066c9b5"
+    ],
+    [
+      "00666da0",
+      "0066c988"
+    ],
+    [
+      "0066c390",
+      "0066c6ed"
+    ],
+    [
+      "0067eca0",
+      "0066c77a"
+    ],
+    [
+      "0067eca0",
+      "0066c7f4"
+    ],
+    [
+      "0067eca0",
+      "0066c873"
+    ],
+    [
+      "0067eca0",
+      "0066c8f2"
+    ],
+    [
+      "0067f5b0",
+      "0066cae3"
+    ],
+    [
+      "0067fde0",
+      "0066caf2"
+    ],
+    [
+      "00718820",
+      "0066ca17"
+    ],
+    [
+      "0071a930",
+      "0066ca04"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

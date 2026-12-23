@@ -1,0 +1,91 @@
+{
+  "address": "007ba870",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ba870",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Advisor Mixer Envelopes",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 337,
+      "match": "adresse",
+      "heading": "Advisor Mixer Envelopes",
+      "quote": "| `007ba870` | Reconciles mixer source voice count for a 0x54-byte group. `TrackAdvance` uses group 0 and requests `(count, profile)` `(2,0x31)`, `(3,0x31)`, `(0,0x2c)`, `(2,0x2c)`, or `(0,0)`. Profiles are internal IDs, not proven vendor/API handles. |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00715ed0",
+      "00716047"
+    ],
+    [
+      "00715ed0",
+      "007160c9"
+    ],
+    [
+      "00715ed0",
+      "0071610c"
+    ],
+    [
+      "00715ed0",
+      "0071611c"
+    ],
+    [
+      "00715ed0",
+      "00716127"
+    ],
+    [
+      "00715ed0",
+      "00716176"
+    ],
+    [
+      "00716230",
+      "007166ca"
+    ],
+    [
+      "00716950",
+      "007169b6"
+    ],
+    [
+      "00716950",
+      "00716af1"
+    ],
+    [
+      "00716bf0",
+      "00716c4e"
+    ],
+    [
+      "00716ed0",
+      "00716f91"
+    ],
+    [
+      "007bacc0",
+      "007bad17"
+    ],
+    [
+      "007bae30",
+      "007bae6d"
+    ]
+  ],
+  "callees": [
+    [
+      "00659300",
+      "007ba8fd"
+    ],
+    [
+      "0065bd10",
+      "007ba8c2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,92 @@
+{
+  "address": "00477460",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00477460",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "saved": [
+      "ev_4087275f755417bf9caed9e46f9edda036eaf919212383f7721908adb4020117",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "calls this path via `00477460`/`00477660`; individual runtime removal `0048a480` unlinks a car before",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "004c46f0",
+      "004c4760"
+    ]
+  ],
+  "callees": [
+    [
+      "0047c3b0",
+      "004775d0"
+    ],
+    [
+      "0047c3b0",
+      "004775dc"
+    ],
+    [
+      "0047d8f0",
+      "00477525"
+    ],
+    [
+      "0047de90",
+      "00477504"
+    ],
+    [
+      "00481a30",
+      "0047758a"
+    ],
+    [
+      "00481a70",
+      "00477590"
+    ],
+    [
+      "004b6e30",
+      "004774d7"
+    ],
+    [
+      "004b6e30",
+      "0047756c"
+    ],
+    [
+      "004b6e30",
+      "00477578"
+    ],
+    [
+      "004b6e30",
+      "00477584"
+    ],
+    [
+      "004b6e30",
+      "004775e2"
+    ],
+    [
+      "004c46f0",
+      "0047752d"
+    ],
+    [
+      "004cbdf0",
+      "004774ad"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,214 @@
+{
+  "address": "00718b40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_PassesQueueFilter",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_PassesQueueFilter"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_f75e0a035b59891954ee638c358eaed0510baaa6a130bff4a3a90ebd14368ce4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 614,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `00718b40` | `Advisor_PassesQueueFilter` (type-1, unsigned repeat-time, history, slap, duplicate-count, and descriptor +0x28/+0x2c gates) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_PassesQueueFilter",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00718b40` | `Advisor_PassesQueueFilter` | applies response-type, repeat-time, history, slap, duplicate-count, and descriptor gates |",
+      "alias": "Advisor_PassesQueueFilter",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 543,
+      "match": "adresse",
+      "heading": "Response descriptor table",
+      "quote": "Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branches in order:",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 578,
+      "match": "nom",
+      "heading": "Remaining Ghidra Work",
+      "quote": "- Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 567,
+      "match": "adresse",
+      "heading": "0071ba40 — Advisor_GetMaxQueuedCount",
+      "quote": "- Appelants : 00718b40 au site 00718d03",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 587,
+      "match": "adresse",
+      "heading": "0071c030 — Advisor_IsResponseType1",
+      "quote": "- Appelants : 00718b40 au site 00718b84",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact branch/comparison order of `Advisor_PassesQueueFilter` (`00718b40`): type-1 gate, unsigned repeat threshold, history flags, slap limit, response quota, and descriptor `+0x28/+0x2c` guard.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 171,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00718820",
+      "00718889"
+    ],
+    [
+      "0071c0b0",
+      "0071c221"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "00718b96"
+    ],
+    [
+      "00448e50",
+      "00718ba8"
+    ],
+    [
+      "00448ea0",
+      "00718bef"
+    ],
+    [
+      "0071b6b0",
+      "00718b6c"
+    ],
+    [
+      "0071b6b0",
+      "00718bca"
+    ],
+    [
+      "0071b6b0",
+      "00718c34"
+    ],
+    [
+      "0071b6b0",
+      "00718c88"
+    ],
+    [
+      "0071b6b0",
+      "00718ceb"
+    ],
+    [
+      "0071b6b0",
+      "00718d41"
+    ],
+    [
+      "0071b6b0",
+      "00718d7b"
+    ],
+    [
+      "0071b9c0",
+      "00718d93"
+    ],
+    [
+      "0071ba40",
+      "00718d03"
+    ],
+    [
+      "0071bac0",
+      "00718be6"
+    ],
+    [
+      "0071bb90",
+      "00718c4c"
+    ],
+    [
+      "0071bc20",
+      "00718d59"
+    ],
+    [
+      "0071bd20",
+      "00718ca4"
+    ],
+    [
+      "0071c030",
+      "00718b84"
+    ],
+    [
+      "0086fa6d",
+      "00718b76"
+    ],
+    [
+      "0086fa6d",
+      "00718bd4"
+    ],
+    [
+      "0086fa6d",
+      "00718c3e"
+    ],
+    [
+      "0086fa6d",
+      "00718c92"
+    ],
+    [
+      "0086fa6d",
+      "00718cf5"
+    ],
+    [
+      "0086fa6d",
+      "00718d4b"
+    ],
+    [
+      "0086fa6d",
+      "00718d85"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

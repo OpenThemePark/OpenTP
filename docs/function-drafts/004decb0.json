@@ -1,0 +1,128 @@
+{
+  "address": "004decb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004decb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 6,
+  "section": "Implemented gate, not entire animation completion",
+  "evidence": {
+    "saved": [
+      "ev_ea7752b894369a801d7630d1e07ebdd49122aba7de666921eb44d615a8bc1cb9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_83187e7141832b55057e27837bf246b14194969f08c26979510e8a42b97096cc",
+      "../OpenTPI-rea-animation-advance-next/rea-configured/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Implemented gate, not entire animation completion",
+      "quote": "ordinary active **004df220**, including restart0 **004decb0** and actual section",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Evidence and executable verification",
+      "quote": "-004decb0: `ev_83187e7141832b55057e27837bf246b14194969f08c26979510e8a42b97096cc`",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "  file discovery/root/quickload services and channel initialization 004decb0.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 25,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "`00408576 -> 004decb0`. It admits a first request on an idle channel and subsequent",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 41,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "the carry/restart=0 branch of `004decb0`; it is explicitly rejected. Special",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Identity and evidence",
+      "quote": "|00408576 / 004decb0|`ev_9a553864390a7a3174e87507b9c24f76fc3d408bdf92f362ae393abe697929ba`|",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 189,
+      "match": "adresse",
+      "heading": "Remaining dependency gates — do not close whole animation here",
+      "quote": "2. **Active replacement/carry:** 0040bbb8 → 004de800 and restart=0 of 004decb0,",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 248,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Borne temporelle et A/B (2026-12-07; diagnostic non définitif).** Le chemin natif `FUN_004df220` sélectionne un descripteur owner-local par deux sélecteurs; `FUN_004decb0` initialise la durée du channel avec `descriptor.end - descriptor.start` (0..35 pour les fichiers Arcade observés); `FUN_004dfa30` avance selon des branches owner distinctes; `FUN_004ddae0` a une garde sur les champs de canal `+0x1c/+0x20`, mais le désassemblage direct ultérieur montre que sa branche pondérée à trois composantes lit le même record source pour les deux termes, pas deux records adjacents. Cela ne résout ni la sémantique complète de la fonction ni son lien à l’Arcade. Le HMP live mappe actuellement ses fractions sur les timelines compactes 80/100 : row0 donne frames45/57, row1 47/73, au-delà de 35; l’essai API réel a mesuré 0 pixel changé sur la zone Arcade. En A/B, les mêmes fractions pré-scalées à `35/80` et `35/100` échantillonnent 19/19 puis20/25 et produisent 7 515 pixels différents dans le crop alors utilisé. Cette différence est un indice temporel, pas une preuve de parité : l’assertion live ultérieure, bornée à une zone plus propre, a échoué et n’a pas montré de mouvement du mesh Arcade. Le consommateur natif de l’HMP et le lien exact des descripteurs/meshes restent inconnus; le scaleur demeure expérimental et ne doit pas être qualifié de correctif.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 724,
+      "match": "adresse",
+      "heading": "2026-12-22 — Hallow and Fantasy entrance gates",
+      "quote": "Hallow Gates.RSE words 20/32 select M2/M1. Both MD2 sections at 0x210 span ticks 0–50 despite rotation keys at 422 and 600 (section bounds in 004df220 / 004decb0). ModelFile.CompactAnimation now exposes zero-based geometry durations without texture tracks. LevelLoader.CompactAnimation limits these two clips to the declared section. LevelLoader and GodotRideVM sample M1 at the closed endpoint on entry without issuing a command. Fantasy words 16/34 select slots 4/6, now bound to S/E for entrance gates. Existing WAIT 600/300 and sound events retained.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "004a7120",
+      "004a72be"
+    ],
+    [
+      "004df220",
+      "004df377"
+    ],
+    [
+      "004e0680",
+      "004e06b6"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "004ded24"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,67 @@
+{
+  "address": "004cb5c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004cb5c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideSign_BuildFontPath"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 376,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004cb5c0` | `RideSign_BuildFontPath` (build `<exedir>Data\\Fonts` path; separator-aware) | confirmed | [subsystem-sign.md](subsystem-sign.md) |",
+      "alias": "RideSign_BuildFontPath",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sign.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Data\\Fonts Directory",
+      "quote": "Fonts are loaded from `<exedir>Data\\Fonts`. `RideSign_BuildFontPath` (`004cb5c0`) constructs this path from the exe directory obtained via `thunk_FUN_00771380() + 8`, with separator detection (`\\\\` suffix check).",
+      "alias": null,
+      "sha256": "8abebdc39641a4ed009db675a575253ea3bda5ba54cf118e7986c6e0864be454"
+    },
+    {
+      "page": "decompile/subsystem-sign.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "`RideSign_BuildFontPath` (`004cb5c0`) — confirmed",
+      "quote": "### `RideSign_BuildFontPath` (`004cb5c0`) — confirmed",
+      "alias": null,
+      "sha256": "8abebdc39641a4ed009db675a575253ea3bda5ba54cf118e7986c6e0864be454"
+    }
+  ],
+  "callers": [
+    [
+      "004c2e20",
+      "004c32a5"
+    ]
+  ],
+  "callees": [
+    [
+      "00771380",
+      "004cb5c5"
+    ],
+    [
+      "0086f844",
+      "004cb5f6"
+    ],
+    [
+      "0086f844",
+      "004cb60e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

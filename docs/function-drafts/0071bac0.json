@@ -1,0 +1,59 @@
+{
+  "address": "0071bac0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_GetMessageGroupRepeatThreshold",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_GetMessageGroupRepeatThreshold"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_2ac788efb41118ea7e721106bf8c650dc7aa63c053e65bfd15ddcf9bcb72fdca",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 620,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071bac0` | `Advisor_GetMessageGroupRepeatThreshold` (selects authored MinTimeSameMessage1/2/3/X by response-history +0x10) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_GetMessageGroupRepeatThreshold",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `0071bac0` | `Advisor_GetMessageGroupRepeatThreshold` | selects one of the four timing values using history `+0x10` |",
+      "alias": "Advisor_GetMessageGroupRepeatThreshold",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 171,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00718b40",
+      "00718be6"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

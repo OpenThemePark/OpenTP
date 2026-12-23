@@ -1,0 +1,63 @@
+{
+  "address": "004e09a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e09a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entity_AnimSlotQuery"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 270,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `004e09a0` | `Entity_AnimSlotQuery` (read animation slot record at `entity+0x10 + slot×0x38`; returns state flags, writes slot[1]/slot[2] to out-ptrs) | confirmed | — |",
+      "alias": "Entity_AnimSlotQuery",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 488,
+      "match": "adresse",
+      "heading": "Entity Animation Slot Layout",
+      "quote": "Confirmed from `Entity_AnimIsComplete` (`004df880`) and `Entity_AnimSlotQuery` (`004e09a0`).",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 505,
+      "match": "adresse",
+      "heading": "Entity Animation Slot Layout",
+      "quote": "`Entity_AnimSlotQuery` (`004e09a0`): takes `(entity_ptr, &out_state2, &out_state3, slot_index)` — returns `slot[0]` (flags+state DWORD), writes `slot[1]` and `slot[2]` to the output pointers.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 578,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `004e09a0` | `Entity_AnimSlotQuery` | confirmed | Read entity animation slot state record |",
+      "alias": "Entity_AnimSlotQuery",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00697e90",
+      "00698bbd"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

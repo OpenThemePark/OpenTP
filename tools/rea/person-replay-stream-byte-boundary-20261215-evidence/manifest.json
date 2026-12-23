@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "backend-vtable",
+      "tool": "read_bytes",
+      "evidence_id": "ev_58618c091c73eea6f07abc73f8014ecff64d49b025a79370c71952f9f05fa18f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-byte-boundary-20261215-evidence/backend-vtable.json"
+    },
+    {
+      "step": "read-inventory",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_21ed333d9c4c778703152a29a651c616b8261167de98bac42180085ca5586794",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-byte-boundary-20261215-evidence/read-inventory.json"
+    },
+    {
+      "step": "seek-inventory",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_1bf26b2bea40fa16e9c4d48a6563379621ca6efb557a237e8a2021fff1c09728",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-byte-boundary-20261215-evidence/seek-inventory.json"
+    },
+    {
+      "step": "read-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_b1c3bb8d806e2fac3b537edd78d6f29dbbb708f46fa8ba105d302006177fa401",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-byte-boundary-20261215-evidence/read-bytes.json"
+    },
+    {
+      "step": "seek-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_a1026c1d23c134b54f3cbf2ce6f8ee95e2845a00f819a1d4ded4b35013adf159",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-byte-boundary-20261215-evidence/seek-bytes.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-stream-byte-boundary-20261215-evidence/evidence.json",
+      "bytes": 18319,
+      "records": 5,
+      "unknowns": 0
+    }
+  }
+}

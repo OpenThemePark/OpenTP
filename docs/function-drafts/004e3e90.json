@@ -1,0 +1,190 @@
+{
+  "address": "004e3e90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e3e90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Globals and lifecycle",
+  "evidence": {
+    "saved": [
+      "ev_94d2b2af4c924f8268f60a2b1afadc607db820b5a4b33d1735b96932bedeadd9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Globals and lifecycle",
+      "quote": "clears array/count globals. Normal record frees use per-slot kill `004e3e90`, scheduler state-4",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Destruction and active lookup",
+      "quote": "per-slot destroy API `004e3e90`. The latter clears a valid initialized slot and frees its record;",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0049a820",
+      "0049a854"
+    ],
+    [
+      "004d2ab0",
+      "004d2abb"
+    ],
+    [
+      "004d4c20",
+      "004d4c79"
+    ],
+    [
+      "004d4c20",
+      "004d4cb2"
+    ],
+    [
+      "004d4c20",
+      "004d4ceb"
+    ],
+    [
+      "004d4c20",
+      "004d4d20"
+    ],
+    [
+      "004d4c20",
+      "004d4d55"
+    ],
+    [
+      "004d4c20",
+      "004d4d8a"
+    ],
+    [
+      "004d4e40",
+      "004d4e4f"
+    ],
+    [
+      "004d53e0",
+      "004d5419"
+    ],
+    [
+      "004d56a0",
+      "004d56b0"
+    ],
+    [
+      "00502b60",
+      "00502ba1"
+    ],
+    [
+      "00502e20",
+      "00502e4b"
+    ],
+    [
+      "0053f3b0",
+      "0053f4a2"
+    ],
+    [
+      "0053f6c0",
+      "0053f769"
+    ],
+    [
+      "0053f840",
+      "0053fc50"
+    ],
+    [
+      "00540520",
+      "005405d5"
+    ],
+    [
+      "005407f0",
+      "005407fb"
+    ],
+    [
+      "00540c60",
+      "00540d48"
+    ],
+    [
+      "005d1000",
+      "005d100a"
+    ],
+    [
+      "005d1050",
+      "005d1056"
+    ],
+    [
+      "005d90d0",
+      "005d915e"
+    ],
+    [
+      "005de780",
+      "005deb4d"
+    ],
+    [
+      "005e2910",
+      "005e2972"
+    ],
+    [
+      "0060ac00",
+      "0060ac36"
+    ],
+    [
+      "0060cff0",
+      "0060d06f"
+    ],
+    [
+      "00614010",
+      "006140c6"
+    ],
+    [
+      "006142e0",
+      "006142f8"
+    ],
+    [
+      "0061a540",
+      "0061a7dc"
+    ],
+    [
+      "00638460",
+      "0063846b"
+    ],
+    [
+      "006388f0",
+      "00638928"
+    ],
+    [
+      "00638960",
+      "00638a0a"
+    ],
+    [
+      "00638d10",
+      "00638d1e"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb90",
+      "004e3ebe"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

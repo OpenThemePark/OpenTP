@@ -1,0 +1,113 @@
+{
+  "address": "004e3a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e3a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AnimScheduler_Tick",
+    "ParkScriptVM_SchedulerTick"
+  ],
+  "conflict": true,
+  "priority": 0,
+  "documents": 4,
+  "section": "Simulation Ticks",
+  "evidence": {
+    "local": [
+      "ev_5729202d70130b3f1c483aa2e940077d5225364c83c624f482013cf65f32d6d8",
+      "tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 239,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `004e3a70` | `AnimScheduler_Tick` (every-2-tick: walks slot array at `DAT_00a48684`, advances timed animation/sequence objects, frees expired slots via state==4) | likely | — |",
+      "alias": "AnimScheduler_Tick",
+      "sha256": "7de2aca65dcb656929d123628ffddbc68f56d498a014f158439fb3a83e22f0fb"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 44,
+      "match": "adresse",
+      "heading": "Scheduler and executor",
+      "quote": "`004e3a70` is the scheduler tick (the older `AnimScheduler_Tick` name is too narrow). Both fixed",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Scheduler and executor",
+      "quote": "`004031e3 → 004e3a70`.",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Tick Architecture",
+      "quote": "| 2 ticks | `AnimScheduler_Tick` | `004e3a70` | Timed animation/sequence scheduler (slot array `DAT_00a48684`) |",
+      "alias": null,
+      "sha256": "19a17780eec5f8f3c116430104b655ce44edb33530818cb221c1b8693dafbb85"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 542,
+      "match": "adresse",
+      "heading": "ParkScriptVM Scheduler (`004e3a70`)",
+      "quote": "## ParkScriptVM Scheduler (`004e3a70`)",
+      "alias": null,
+      "sha256": "19a17780eec5f8f3c116430104b655ce44edb33530818cb221c1b8693dafbb85"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 574,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `004e3a70` | `ParkScriptVM_SchedulerTick` | confirmed | Secondary park-script VM scheduler every 2 ticks; see [subsystem-parkscript-vm.md](subsystem-parkscript-vm.md) |",
+      "alias": "ParkScriptVM_SchedulerTick",
+      "sha256": "19a17780eec5f8f3c116430104b655ce44edb33530818cb221c1b8693dafbb85"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Entity animation slot layout confirmed (stride 0x38 at `entity+0x10`, state `0xc` = idle, bit 2 = idle for GETANIM). Per-frame visual interpolation pipeline fully named: `Ride_PosInterp` (`0064e380`), `FlyingRide_PeepGroupInterp` (`006b50f0`), `Entity_PosInterp` (`0064e270`). Entity type byte confirmed: 1=peep, 3=ride/rider, 4–8/0x12/0x14=staff. `AnimScheduler_Tick` (`004e3a70`) identified as every-2-tick timed sequence scheduler. Corrected label error: `00755c70`/`00756e10` are `OnlineManager_Initialize`/`OnlineManager_UploadTick`, not sound functions.",
+      "alias": null,
+      "sha256": "258982dae83d24e4f3d8e9c0fe0377fa172b587cf1d5dc6ccaa5efa015b86a01"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a50b3"
+    ],
+    [
+      "006a5a90",
+      "006a5be8"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bde0",
+      "004e3a8b"
+    ],
+    [
+      "004e3580",
+      "004e3af2"
+    ],
+    [
+      "007cbb90",
+      "004e3ae7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

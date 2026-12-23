@@ -1,0 +1,7 @@
+[
+  {"id":"entry-insertion-function","tool":"analyze_function","arguments":{"procedure":"0x0089d3b0"}},
+  {"id":"entry-insertion-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d3b0"}},
+  {"id":"entry-insertion-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d3b0"}},
+  {"id":"entry-insertion-refs","tool":"procedure_references","arguments":{"procedure":"0x0089d3b0"}},
+  {"id":"entry-initializer-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089dfe0"}}
+]

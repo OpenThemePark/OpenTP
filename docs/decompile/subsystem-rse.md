@@ -1,7 +1,16 @@
 ---
 title: RSE VM — Opcode Dispatch
+summary: Native RSE virtual-machine opcode dispatch, EVENT handling, and verified script semantics.
+kind: reference
 subsystem: rse
 status: confirmed
+audience: both
+last_verified: 2026-12-23
+source_paths:
+  - OGData/Game.exe
+related:
+  - native-animation-request.md
+  - native-animation-section.md
 session: 2026-04-25
 ---
 
@@ -16,7 +25,8 @@ Single-step executor for the Ride Script Engine (RSSE) VM. Called once per tick 
 - `param_1` = RSE context pointer (0xf4-byte struct, same layout as ride structs)
 - Reads the opcode word at `context[0x3c]` (program counter), advances PC
 - Opcodes are encoded as `0x80000000 | opcode_index`; valid range 0–0x69 (105 opcodes)
-- Dispatches via jump table at `DAT_006ab5f0` (110 entries × 4 bytes)
+- Dispatches with an indirect `JMP` through jump table at `DAT_006ab5f0` (110 entries × 4 bytes). Opcode handlers are labels within this shared executor frame, not necessarily standalone Ghidra procedures.
+- Table entry 16 at `006ab630` contains `0x006a7dbf` (`TRIGANIM`).
 - Opcode 13 label (EVENT) is at `006a7bbe` within the table-dispatched code
 
 Plate comment set in Ghidra.
@@ -54,8 +64,8 @@ Handles all 10 eventType values. All paths:
 
 | eventType | Sound category | Bank global | Func | Node flag | Confidence | Notes |
 |-----------|---------------|-------------|------|-----------|------------|-------|
-| 1 | General pool | (pool allocation) | `Sound_PlayPositional` (`0065bd10`) | `0x100` | confirmed | One-shot; `param=node_idx`, `value=sound_idx`. Optional duration via `1000` sentinel. |
-| 2 | General pool | (pool allocation) | `Sound_PlayPositionalLoop` (`0065b6e0`) | `0x100` | confirmed | Looping with velocity/direction; `param=node_idx`, `value=sound_idx`. |
+| 1 | Particle pool | (pool allocation) | `Particle_Spawn` (`0065bd10`) | `0x100` | confirmed | One-shot; `param=node_idx`, `value=particle_idx`. Optional duration via `1000` sentinel. |
+| 2 | Particle pool | (pool allocation) | `Particle_SpawnDirected` (`0065b6e0`) | `0x100` | confirmed | With velocity/direction; `param=node_idx`, `value=particle_idx`. |
 | 3 | `cat_rides` | `DAT_00ae0134` (secondary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Plays from rides bank; `param=node_idx`, `value=sound_idx`. |
 | 4 | `cat_ambient` | `DAT_00ae0130` (secondary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Plays from ambient bank. |
 | 5 | `cat_rides` | `DAT_00ae0120` (primary) | `Sound_PlayAtPos` (`00652860`) | `0x200` | confirmed | Primary rides bank. `EVENT 5, 1, 224` = play rides sound #224 at position of node 1. |
@@ -128,42 +138,42 @@ All offsets are byte offsets into the struct; `[N]` notation means DWORD at byte
 | `+0xe0` | ptr | **COAST coaster spline handle** (set by `COAST 8`) |
 | `+0xe6` | short | BUMP cached zone state (last-written zone param; avoids redundant calls) |
 
-## AnimId Suffix Table
+## Native animation-slot suffix table (slot ↔ section binding established)
 
-**Source: memory read at `0x0093b20c`** (confirmed session 8)
+**Source: memory table at `0x0093b20c`, `FUN_004c2080`, `FUN_004df220`, the Arcade WAD, and `arcade.RSE`.**
 
-`FUN_004c2080` (MD2 filename generator) walks this 12-entry × 8-byte table to map an RSE `animId` (the first operand of `TRIGANIM`, `WAITANIM`, `LOOPANIM`, etc.) to a single ASCII character suffix appended to the base asset name when loading the companion MD2 file.
+`FUN_004c2080` iterates the 12-entry suffix table `C,D,I,L,S,M,E,U,W,B,R,O`. Its numbered-companion pass formats `<base><letter><n>.md2`, with `n` starting at 1, and records each present descriptor in that slot's 8-byte section-entry table in ascending section index. The request selector `FUN_004df220` indexes that owner-local table by the first operand (slot) and second operand (section index). The raw request layout is also documented in `native-animation-request.md`.
 
-The asset lookup is: `<assetName><suffix>.MD2`, e.g. `fount` + `m` → `fountm.MD2`.
+This path is confirmed for the shipped Arabian Arcade:
 
-| animId | Suffix | ANIM_ constant (rsse_scriptdefs.h) | Meaning |
-|--------|--------|-----------------------------------|---------|
-| 0 | `C` | `ANIM_Create` | Construction/build scaffolding |
-| 1 | `D` | — | Unknown |
-| 2 | `I` | — | Unknown |
-| 3 | `L` | — | Unknown (e.g. `carpetl.MD2`) |
-| 4 | `S` | — | Unknown (e.g. `carpets.MD2`) |
-| 5 | `M` | `ANIM_Main` | Main operational animation (e.g. `fountm.MD2`) |
-| 6 | `E` | — | Unknown (e.g. `carpete.MD2`) |
-| 7 | `U` | — | Unknown |
-| 8 | `W` | — | Unknown |
-| 9 | `B` | `ANIM_Break` | Broken/fault state (e.g. `carpetb.MD2`) |
-| 10 | `R` | `ANIM_Repair` | Repair sequence (e.g. `carpetr.MD2`) |
-| 11 | `O` | — | Opening / unlock state for special locked rides |
+- Table slot 5 is letter `M`.
+- `arcade.RSE` contains raw `TRIGANIM` operands `(5,0,0)` and `(5,1,0)`.
+- The WAD contains numbered companions `arcadem1.MD2` and `arcadem2.MD2`; there is no unnumbered `arcadem.MD2`.
+- Their compact descriptors each have one track with source target mesh 7, and primary `arcade.MD2` mesh index 7 is named `arm1`.
+- Therefore, on the generic placed-object loader/request path, the selector pairs `(5,0)` and `(5,1)` select the two ordered M-slot descriptors sourced from `arcadem1` and `arcadem2`, respectively. Both target the same primary mesh. This proves their identity as two **section alternatives within slot M**, not two distinct simultaneous target meshes.
 
-`ANIM_Create`, `ANIM_Main`, `ANIM_Break`, `ANIM_Repair` are confirmed from `TestScript.wad/test.rss` which `#include`s `rsse_scriptdefs.h`. animId 11 (`-o`) is the animation that plays when a special ride (e.g. a premium attraction) is unlocked/opened for the first time; no matching constant name has been located in the available sources but the user-side behaviour is confirmed.
+This does **not** establish native timing/pose interpolation and composition across successive requests, nor an animation meaning for the three columns reported by the managed `HmpFile` parser. A separate native `.hmp` path is proven: `FUN_004c2e20` gates it on object flag `0x400`, and `FUN_004a6e50` consumes the file as a terrain byte-cache with fine/coarse/mask sections. That path does not exclude a second animation consumer, but none is established here. Do not equate section indices 0/1 with HMP idle/open labels or feed those columns to compact tracks without finding that consumer. Any runtime code that merges these two same-target section descriptors concurrently needs a native parity test before it is treated as correct.
 
-### Second Argument: HMP Section Selector
+| Slot | Suffix | Nearby source evidence |
+|---:|---|---|
+| 0 | `C` | `ANIM_Create` symbol in `TestScript.wad/test.rss` |
+| 1 | `D` | no proven label |
+| 2 | `I` | no proven label |
+| 3 | `L` | companion filename examples only |
+| 4 | `S` | companion filename examples only |
+| 5 | `M` | `ANIM_Main` symbol in `TestScript.wad/test.rss` |
+| 6 | `E` | companion filename examples only |
+| 7 | `U` | no proven label |
+| 8 | `W` | no proven label |
+| 9 | `B` | `ANIM_Break` symbol in `TestScript.wad/test.rss` |
+| 10 | `R` | `ANIM_Repair` symbol in `TestScript.wad/test.rss` |
+| 11 | `O` | no proven label |
 
-The second operand of `TRIGANIM` / `LOOPANIM` / `WAITANIM` selects which HMP section to drive:
+## TRIGANIM operand semantics (bounded to this request path)
 
-| Value | HMP section | Meaning |
-|-------|-------------|---------|
-| 0 | idle/close | Default loop; e.g. fountain not running |
-| 1 | open/transition | Triggered open; e.g. fountain starting |
-| 2 | held | Held-open state; e.g. fountain running at full |
+For this native placed-object path, operands 1 and 2 are the slot and section selectors described above. The third operand's optional duration/result behavior is described in the Arcade roadmap. This establishes the slot/section binding for the observed Arcade calls; it does not prove that the managed `HmpAnimator` state table is an equivalent native consumer or that sections 0/1 universally mean close/open/held.
 
-This is the same mapping used in `GodotRideVM.cs`: `segment 0 → TriggerClose`, `1 → TriggerOpen`, `2 → TriggerHeld`.
+`GodotRideVM` currently maps section 0 to `TriggerClose`, section 1 to `TriggerOpen`, and section 2 to `TriggerHeld`, while ignoring `animationId`. That is a managed policy; keep it separate from the native slot/section behavior until a vertical parity test ties it to the HMP columns and rendered pose.
 
 ## Opcode Semantics (decoded from jump table at `DAT_006ab5f0`)
 
@@ -225,8 +235,8 @@ in `RseMachine.cs`.
 | Opcode | ID | Handler | Semantics |
 |--------|----|---------|-----------|
 | `GETANIM` | 20 | `006a82b4` | `GETANIM [dest]` — calls `thunk_FUN_004e09a0(entity_table[context+0xc8], &result)` to read current animation frame state. If bit 2 of return is set, writes `-1` (no animation / idle). Otherwise writes the frame/state value to the optional dest variable. |
-| `TRIGANIMSPEED` | 21 | `006a832a` | Triggers an animation at a specified playback speed multiplier. |
-| `GETANIM_CH` | 27 | `006a8a0d` | Channel variant of GETANIM. |
+| `TRIGANIMSPEED` | 21 | `006a832a` | Triggers an animation at a specified playback speed multiplier. The runtime triggers the clip and does not apply the speed yet ([park end](park-end.md)). |
+| `GETANIM_CH` | 27 | `006a8a0d` | `GETANIM_CH [dest, channel]`. Channel variant of GETANIM. All `*_CH` opcodes (22–27) take the channel as the last operand. |
 
 ### Stack / Parameter Opcodes
 
@@ -305,8 +315,8 @@ in `RseMachine.cs`.
 | `006afd90` | `Ride_LoadSave` | confirmed | Save/restore RSE state from savegame stream |
 | `00657550` | `Sound_CategoryInit` | confirmed | Loads cat_rides/ambient/ui/kids/staff/speech handles |
 | `006576c0` | `Sound_Update` | confirmed | Per-frame sound update; loads secondary category handles |
-| `0065bd10` | `Sound_PlayPositional` | confirmed | One-shot 3D sound spawn (eventType 1) |
-| `0065b6e0` | `Sound_PlayPositionalLoop` | confirmed | Looping 3D sound spawn with velocity (eventType 2) |
+| `0065bd10` | `Particle_Spawn` | confirmed | Particle emitter spawn (eventType 1, scape type 2); see [particle-assets.md](../formats/particle-assets.md) |
+| `0065b6e0` | `Particle_SpawnDirected` | confirmed | Directed particle emitter spawn (eventType 2) |
 | `00652860` | `Sound_PlayAtPos` | confirmed | Positioned sound from category bank (eventTypes 3–10) |
 | `006a942d` | `RSE_op_TURBO` | confirmed | TURBO handler: sets context+0xb8 always-update byte |
 | `006a9464` | `RSE_op_TOUR` | confirmed | TOUR handler: IslandSim flying-ride control (16 sub-commands) |

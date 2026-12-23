@@ -1,0 +1,41 @@
+{
+  "address": "0071c030",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_IsResponseType1",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_IsResponseType1"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_f95ae603df35f5bb5ef5592a94eb7acdeab8eeee2c31a72480c2d0c54a930f0f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 563,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071c030` | `Advisor_IsResponseType1` (tests whether resolved response type is 1; queue uses this before filtering to save the special message) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_IsResponseType1",
+      "sha256": "8ad40abb6fe0b3c508bd380b66c0377a30985f98c9dcec419346f5b09886086a"
+    }
+  ],
+  "callers": [
+    [
+      "00718b40",
+      "00718b84"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

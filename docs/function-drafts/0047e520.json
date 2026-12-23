@@ -1,0 +1,164 @@
+{
+  "address": "0047e520",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047e520",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Émulation contrôlée du lecteur 0x45",
+  "evidence": {
+    "local": [
+      "ev_e171e8cdef8efa0651804741d54d93e73b491cb1e8783890f85f6b5db056ff7c",
+      "tools/rea/ride-speed-release-20261217-r2-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 27,
+      "match": "adresse",
+      "heading": "Émulation contrôlée du lecteur 0x45",
+      "quote": "`tools/token45_reader_x86.py` démarre à `0041e277`, classe déjà sélectionnée, et s’arrête aux épilogues. Les relais, `0048ddc0` et `0047c690` sont natifs. Flux, diagnostic et traitement `0047e520` sont simulés. L’indice du flux et la case préparée valent tous deux 7.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Émission puis relecture 0x45 en mémoire",
+      "quote": "`tools/token45_writer_x86.py` exécute `0048dd90 → 00407469 → 0041cf40` et présente au lecteur les seuls octets acceptés par un flux synthétique. Le récepteur et les trois adresses sources sur pile sont vérifiés. `0048ddaa` est un RET simple (ESP initial +4), distinct du RET 12 interne. Les diagnostics et le traitement final `0047e520` restent simulés.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Deux événements consécutifs : décalage reproduit",
+      "quote": "| Premier événement | Octets consommés | Argument transmis à 0047e520 | Reste |",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 266,
+      "match": "adresse",
+      "heading": "Pourquoi le code 0x3f n’est pas un deuxième réglage de vitesse",
+      "quote": "**Limite d’attribution** — `00487270` (`ev_36abacf39cb5701b27b4abc9534ff480679f9b6e40500ef51ee7bda2a79f0890`) lit bien un flottant `+0x34` à `004874a3` et le copie vers `[00a14c34]+0x118` à `004874ac`. Mais son pointeur source provient de la recherche indexée à `0048749b`. Rien ici ne prouve que cette adresse soit celle écrite par `0047e520`. Les listes ont des décalages communs, pas une identité d’objet démontrée.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 305,
+      "match": "adresse",
+      "heading": "Témoins r10",
+      "quote": "- `0047e520` : `ev_e171e8cdef8efa0651804741d54d93e73b491cb1e8783890f85f6b5db056ff7c`",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "00473c20 — Activer un ou deux indicateurs sur l’objet",
+      "quote": "- Appelants : 0047e520 via 00403436 à 0047e577, avec le paramètre 2 égal à 1.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 117,
+      "match": "adresse",
+      "heading": "0047c230 — Marquer chaque élément d’une chaîne",
+      "quote": "- Appelants : 0047e520 via 0040be1a à 0047e588 si [descripteur]&8.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "0047c690 — Transmettre un changement de vitesse du véhicule",
+      "quote": "- Effets : Si le pointeur est non nul, que la valeur demandée diffère du DWORD à objet+0x30 et que (00a03c94 est non nul ou le bit 0x8000 de [objet] est absent), appelle 0047e520(objet, valeur, 0) via 0040b6db. Aucune écriture directe. Avec le troisième argument nul, 0047e520 appelle 0048dd90. À 0047e53f..575, D=[objet+4], t=uint32(valeur) × float32(0,01) : le mot haut est mis à zéro avant FILD 64 bits, malgré le MOVSX initial. Écrit la valeur brute en +0x30 et D[+0x4c] × (1−t) + D[+0x50] × t en +0x34, sans bornage visible dans ce calcul. Appelle 00473c20 puis 0047c230 si le descripteur relu porte le bit 0x08.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 187,
+      "match": "adresse",
+      "heading": "0048dd90 — Préparer l’événement de vitesse 0x45",
+      "quote": "- Appelants : 0047e520 au site 0047e537 via 00402658 si le troisième argument de l’appelant est nul.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 200,
+      "match": "adresse",
+      "heading": "0048ddc0 — Transmettre la demande 0x45 puis marquer l’objet retrouvé",
+      "quote": "- Effets : 0048ddcb appelle 0047c690 via 0040504c. Après son retour, 0048ddd0 recharge le pointeur à 00a14818 + 4 × indice. Si non nul, écrit le premier DWORD OR 0x8000, même pour un doublon ou si le bit était déjà présent. Voir tools/rea/token45-reader-x86-20261217-r1.json : frontière 0047e520 simulée, aucune validation du changement de vitesse réel.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Priorité du 17 décembre 2026 — comprendre avant de porter",
+      "quote": "[Vitesse et enregistrement](../decompile/ride-speed-recorder.md) : le code 0x45 transporte la valeur brute sur deux octets. Lecteur 0x45 : huit cas x86 contrôlés, dont 0xffff transmis comme 65535 ; traitement 0047e520 simulé. Lecture depuis le répartiteur : six longueurs de préfixe testées avec classe produite par le constructeur natif émulé. Émission : sept cas x86, six relectures en mémoire ; un code manquant exclu. Les retours courts ne stoppent pas les demandes suivantes. Les relais de lecture et d’écriture transmettent les comptes partiels sans les corriger. Le contrôleur peut reboucler après succès si +0x30 vaut zéro ; reprise du backend mémoire démontrée dans quatre essais contrôlés (deux témoins, deux échecs CRT isolés), sans réparation de l’octet manquant. Deux séquences courtes consomment le code suivant comme octet haut ; suffixe 07 ensuite testé isolément : 1 ou 3 octets consommés selon la case initiale, EAX=1 dans les deux cas. Case 07 globale nulle au chargement et après le préfixe isolé. Deux traces de construction complète sur objet délocalisé conservent la valeur initiale ; aucun accès à +0x50 sur 16 démarrages et 18 cas contrôleur instrumentés, hors effets moteur injectés. Les mêmes 18 cas incluent désormais 60 passages natifs dans le gestionnaire 55, jusqu’à la frontière simulée 004748c0. Valeur en partie réelle non établie. Le code voisin 0x3f sélectionne deux positions de liste, malgré un retour omis par le décompilateur. Gestionnaire 0x3f vérifié sur 32 cas x86 contrôlés, hors traitement final 00487270. Analyse statique de ce dernier : il peut mémoriser une première sélection, annuler ou demander l’enregistrement de la paire. La renumérotation après retrait explique la correspondance conditionnelle entre numéro et position (0048a480). La routine et le bloc de renumérotation concordent sur cinq entrées x86 ; suppression complète non testée.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 419,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  Next: trace 00638160 -> 0040cdfb -> 007ca4e0 and 0047e520 against prior evidence.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 424,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  Next unresolved card: 0047c690 via 0047e520. No extra REA parent counted.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00476be0",
+      "00476d20"
+    ],
+    [
+      "0047c690",
+      "0047c6bf"
+    ]
+  ],
+  "callees": [
+    [
+      "00473c20",
+      "0047e577"
+    ],
+    [
+      "0047c230",
+      "0047e588"
+    ],
+    [
+      "0048dd90",
+      "0047e537"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

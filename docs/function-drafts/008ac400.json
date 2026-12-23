@@ -1,0 +1,72 @@
+{
+  "address": "008ac400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008ac400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Backend selection — `008ac400` / `Sound_SelectBackend` (working name)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Backend selection — `008ac400` / `Sound_SelectBackend` (working name)",
+      "quote": "### Backend selection — `008ac400` / `Sound_SelectBackend` (working name)",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 643,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Astra audio_select_x86: 10 controlled cases; 008ac400 keeps first backend for nonnegative status, QMIXER fallback only on negative. Backend investigation closed by user. Next: trace game-side music/SFX triggers, gains, transitions and stops to the existing audio engine boundary; no QMIXER recreation. No live hardware, Ghidra edit or card promotion.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0089e3a0",
+      "0089e447"
+    ],
+    [
+      "0089e530",
+      "0089e54d"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fed9",
+      "008ac41d"
+    ],
+    [
+      "0086fed9",
+      "008ac491"
+    ],
+    [
+      "008ac520",
+      "008ac48a"
+    ],
+    [
+      "008ac520",
+      "008ac4f1"
+    ],
+    [
+      "008ba8d0",
+      "008ac4ab"
+    ],
+    [
+      "008bba70",
+      "008ac43c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

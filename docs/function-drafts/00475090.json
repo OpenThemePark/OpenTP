@@ -1,0 +1,66 @@
+{
+  "address": "00475090",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00475090",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_ApplyOpen"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 294,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00475090` | `Coaster_ApplyOpen` | suspected | Apply \"is open\" state to coaster |",
+      "alias": "Coaster_ApplyOpen",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 165,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Portée.** Les paramètres de l’attraction, les modèles et le terrain viennent des données du jeu. Le curseur et l’entrée dans le fragment sont préparés. Le passage normal des modes 10 et 21 sans édition laisse le total à 2. La série 102 réactive 00475090 avec le repère du pylône. La source a cinq points et 64 échantillons, le dernier point de station étant reconstruit sans bloc propre.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "00474ff0",
+      "0047501f"
+    ],
+    [
+      "00475220",
+      "0047524f"
+    ],
+    [
+      "004782e0",
+      "004788fb"
+    ]
+  ],
+  "callees": [
+    [
+      "004716f0",
+      "00475185"
+    ],
+    [
+      "00473420",
+      "004751b7"
+    ],
+    [
+      "0049a3d0",
+      "0047511c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

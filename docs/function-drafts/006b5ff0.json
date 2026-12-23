@@ -1,0 +1,130 @@
+{
+  "address": "006b5ff0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5ff0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SetMode"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Result and scope",
+  "evidence": {
+    "siblings": [
+      "ev_3bf0498d4bb99a8f95f7a8c78334c7fed8c2171f13b7f8b6284c2910034cc27f",
+      "../OpenTPI-rea-random-worker-new/0x6b5ff0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Result and scope",
+      "quote": "`006b5ff0` call `0040a92f`, a five-byte unconditional jump to `006493e0`.",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Evidence and reproducibility",
+      "quote": "| `006b5ff0` mode consumer dossier | `ev_3bf0498d4bb99a8f95f7a8c78334c7fed8c2171f13b7f8b6284c2910034cc27f` | `0x6b5ff0.json` |",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 94,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 9 | `006a9664–006a968b` | Decode mode; existing SetMode (`0040a73b → 006b5ff0`), preserving ordered resource/animation/sound calls. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Implemented operations",
+      "quote": "| `006b5ff0` | `SetMode` | Stores any changed mode value, even outside 1..4. Repeating the current mode causes no writes or engine calls. |",
+      "alias": "SetMode",
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "Exact first missing movement service",
+      "quote": "  `006a96e0..006a9707 -> 006b6430`, mode `006b5ff0`, active `006b5f30`.",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 213,
+      "match": "adresse",
+      "heading": "RSE `TOUR` Interface",
+      "quote": "5 control write, 8 speed setter `006b5e60`, 9 mode setter `006b5ff0`, 10/11/15 queries,",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "006493e0",
+      "006b60be"
+    ],
+    [
+      "00652860",
+      "006b60a8"
+    ],
+    [
+      "00659300",
+      "006b60e8"
+    ],
+    [
+      "00659300",
+      "006b610a"
+    ],
+    [
+      "00659300",
+      "006b614e"
+    ],
+    [
+      "00659300",
+      "006b61ce"
+    ],
+    [
+      "0065bd10",
+      "006b6121"
+    ],
+    [
+      "0065bd10",
+      "006b61a1"
+    ],
+    [
+      "0065bd10",
+      "006b6221"
+    ],
+    [
+      "006b2470",
+      "006b6051"
+    ],
+    [
+      "006b5bc0",
+      "006b622d"
+    ],
+    [
+      "006b5bc0",
+      "006b623a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

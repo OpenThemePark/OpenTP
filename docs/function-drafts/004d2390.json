@@ -1,0 +1,38 @@
+{
+  "address": "004d2390",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004d2390",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-015 — Un chemin disparaît quand la file dépasse le budget",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 301,
+      "match": "adresse",
+      "heading": "TPI-015 — Un chemin disparaît quand la file dépasse le budget",
+      "quote": "**Série 126.** Le banc boucle126 reproduit un raccord sur case vide dans six essais sans forcer le cache ni injecter la dépense. La recherche débite 4 au pas 41 avant la livraison du relâchement. Le cache de 004D2390 reçoit X dans les deux mots. Si les coordonnées converties coïncident, le dernier aperçu peut rester celui du pas 1. Avec une caisse initiale de 28, le prix 25 devient inaccessible. Les masques deviennent 17 et 16 alors que le type de 7954 reste zéro. Les contrôles 25 et 26 inversent le résultat en modifiant seulement le second mot. Quatre poses payées sont distinguées des sept raccords à vide, dont un témoin forcé. La projection sur 7954, la levée du bit 40h et la caisse de départ sont préparées. Aucun accès de visiteur par ce raccord n’est établi.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "005070a0",
+      "005074f3"
+    ],
+    [
+      "005070a0",
+      "0050765c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

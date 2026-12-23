@@ -1,0 +1,8 @@
+[
+  {"id":"veneer-byte-offset","tool":"address_to_file_offset","arguments":{"document":"Game.exe","address":"0x00402a90"}},
+  {"id":"veneer-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x00402a90","length":20}},
+  {"id":"veneer-containing-procedure","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x00402a90"}},
+  {"id":"veneer-address-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00402a90"}},
+  {"id":"target-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0063c630"}},
+  {"id":"target-incoming-refs","tool":"procedure_references","arguments":{"procedure":"0x0063c630","direction":"incoming"}}
+]

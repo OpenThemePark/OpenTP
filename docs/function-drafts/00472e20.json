@@ -1,0 +1,85 @@
+{
+  "address": "00472e20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00472e20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "saved": [
+      "ev_ce2ce571632298ec68e921c4df8549383dba8a8c8a5e8ac0de17f62006eb4321",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`0x08`. `00473420` allocates each 0x104-byte car, links it into the coaster chain, then `00472e20`",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 316,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "  `004716f0`/`00473420`, so group arrays and active associations are rebuilt by `00472e20`.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00473420",
+      "00473810"
+    ],
+    [
+      "004762f0",
+      "0047649e"
+    ],
+    [
+      "00487c60",
+      "00487e68"
+    ],
+    [
+      "00487c60",
+      "00487ea0"
+    ],
+    [
+      "00487c60",
+      "00487f40"
+    ]
+  ],
+  "callees": [
+    [
+      "0046f140",
+      "0047307d"
+    ],
+    [
+      "00471a40",
+      "004731c2"
+    ],
+    [
+      "00472840",
+      "00473097"
+    ],
+    [
+      "00472840",
+      "00473136"
+    ],
+    [
+      "00472c90",
+      "004730d0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

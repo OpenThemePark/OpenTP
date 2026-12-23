@@ -1,0 +1,243 @@
+{
+  "address": "006375e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006375e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Person_TypeDispatch"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Person AI Object",
+  "evidence": {
+    "saved": [
+      "ev_58300ec55b2ad8dde1575eca010d41fcc94469c9f74051b44672fce2f1d63654",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Person AI Object",
+      "quote": "The Person object is what `FUN_006375e0` (type dispatch), `FUN_00619b50` (cell-effect tick), and",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "Person struct layout (confirmed fields)",
+      "quote": "| `+0x02` | byte | **Type code** — dispatched by `FUN_006375e0` (1=adult visitor, 3–8=other sub-types) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Key functions (Person AI)",
+      "quote": "| `006375e0` | `Person_TypeDispatch` | confirmed | Switch on person type (+2), calls per-type tick pair |",
+      "alias": "Person_TypeDispatch",
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 598,
+      "match": "adresse",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "All entity types (visitors, staff, rides, advisor) share the same entity base structure and are dispatched by `Person_TypeDispatch` (`006375e0`) on the type byte at `+0x02`.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 367,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — branche Person→RNG partagé (2026-12-14, statique REA).** `Person_TypeDispatch` (`0x006375e0`) switches on entity byte `+0x02`; the current direct-edge cross-match with thunk `0x0040a92f` identifies conditional shared-map-RNG callsites in handlers for types `0x01`, `0x04`–`0x08`, `0x0f` and `0x14`. The thunk reaches `ParkMap_NextRandom` (`0x006493e0`); the thunk has 64 direct caller functions, while this table covers only the immediate dispatcher handlers. The draws update ParkMap `+0x1eab3c`, persisted as `mRandomSeed`. Entry to this full dispatch path is gated by the zero result of `FUN_005beea0`, `FUN_006a1c70()!=0x11`, `DAT_00c65b80!=3`, ParkMap sub-mode not equal to 4, and active list-entry flags; meanings of the raw status values remain unproven. Callsite details and per-handler conditions are in `docs/decompile/subsystem-simulation.md`; no fixed draw count, whole-tick order, or Godot RNG integration is established. **État :** new direct call edges documented; nested RNG consumers and alternate-handler paths unresolved; runtime unchanged. Prochaine gate : trace the nested RNG-consuming state helpers and the nonzero-byte alternate path, then close ordered state/save-reload behavior before wiring the RNG/calendar cores to Godot. REA Evidence: `Person_TypeDispatch` `ev_58300ec55b2ad8dde1575eca010d41fcc94469c9f74051b44672fce2f1d63654`; thunk callers `ev_f78088df0a23bfd0c29173e99833e78794ebce14c92d96eae6209378fc2d07e`; handler dossiers `/home/bazzite/.hermes/cache/scratch/simulation-spine-person-rng-consumers-20261214-r1/evidence.json`; Weather `ev_5f0784e2dca7e64c276ffa98e99de3da7e129c906ed19d5bd4bb2bc42a2ada04`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00649450",
+      "006495c1"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00637844"
+    ],
+    [
+      "005c7930",
+      "00637767"
+    ],
+    [
+      "005d02f0",
+      "006377ed"
+    ],
+    [
+      "005d1960",
+      "00637651"
+    ],
+    [
+      "005d1e20",
+      "00637658"
+    ],
+    [
+      "005d2820",
+      "00637640"
+    ],
+    [
+      "005d2a60",
+      "00637647"
+    ],
+    [
+      "005d3b40",
+      "00637662"
+    ],
+    [
+      "005d3c60",
+      "00637669"
+    ],
+    [
+      "005d5000",
+      "0063762f"
+    ],
+    [
+      "005d5710",
+      "00637636"
+    ],
+    [
+      "005da280",
+      "00637625"
+    ],
+    [
+      "005e4790",
+      "0063760d"
+    ],
+    [
+      "005e4cb0",
+      "00637614"
+    ],
+    [
+      "005ef520",
+      "006377ac"
+    ],
+    [
+      "006066a0",
+      "0063782e"
+    ],
+    [
+      "006066e0",
+      "00637835"
+    ],
+    [
+      "00619b50",
+      "006375fc"
+    ],
+    [
+      "00619ff0",
+      "00637603"
+    ],
+    [
+      "0061b620",
+      "0063767a"
+    ],
+    [
+      "0061e980",
+      "00637718"
+    ],
+    [
+      "00628050",
+      "0063761e"
+    ],
+    [
+      "00628050",
+      "00637673"
+    ],
+    [
+      "006323a0",
+      "006376bf"
+    ],
+    [
+      "00635ab0",
+      "0063770e"
+    ],
+    [
+      "00642230",
+      "00637722"
+    ],
+    [
+      "006a5ef0",
+      "0063769f"
+    ],
+    [
+      "006a5ef0",
+      "006376e4"
+    ],
+    [
+      "006a5ef0",
+      "00637747"
+    ],
+    [
+      "006a5ef0",
+      "0063778c"
+    ],
+    [
+      "006a5ef0",
+      "006377d1"
+    ],
+    [
+      "006a5ef0",
+      "00637812"
+    ],
+    [
+      "00718190",
+      "00637704"
+    ],
+    [
+      "0086fa6d",
+      "006376a9"
+    ],
+    [
+      "0086fa6d",
+      "006376ee"
+    ],
+    [
+      "0086fa6d",
+      "00637751"
+    ],
+    [
+      "0086fa6d",
+      "00637796"
+    ],
+    [
+      "0086fa6d",
+      "006377db"
+    ],
+    [
+      "0086fa6d",
+      "0063781c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-public sealed class ParkTerrainRuntime : IParkTerrainRuntime
+public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 {
 	private const float PathTileLiftY = 0.08f;
 	private const byte ObjectFootprintTileValue = 0x02;
@@ -11,7 +11,6 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 	private const float UnlockedHoardingTileBrightness = 1.0f;
 
 	private readonly Node3D _sceneRoot;
-	private readonly Shader _terrainShader;
 	private readonly Dictionary<Vector2I, TerrainFloorTileInfo> _floorTilesByMapCoord = new();
 	private readonly Dictionary<Vector2I, MeshInstance3D> _pathTilesByMapCoord = new();
 	private readonly Dictionary<Vector2I, PlacedObjectInstance> _placedObjectsByAnchor = new();
@@ -50,10 +49,9 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		bool NearBoundary,
 		bool LockedHoarding );
 
-	public ParkTerrainRuntime( Node3D sceneRoot, Shader terrainShader )
+	public ParkTerrainRuntime( Node3D sceneRoot )
 	{
 		_sceneRoot = sceneRoot;
-		_terrainShader = terrainShader;
 	}
 
 	public Node3D SceneRoot => _sceneRoot;
@@ -67,6 +65,9 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		_placedObjectsByAnchor.Clear();
 		_placedObjectAnchorByMapCoord.Clear();
 		_pathTileStatesByMapCoord.Clear();
+		_queuesByRide.Clear();
+		_queuesByCell.Clear();
+		_queueNodesByMapCoord.Clear();
 		_lockedHoardingTiles.Clear();
 		_pathTextureTable = null;
 
@@ -107,10 +108,20 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 			ApplyHoardingTileVisual( coord );
 	}
 
+	internal void SetPreviewLocks( IEnumerable<Vector2I> cells, bool locked )
+	{
+		foreach ( var cell in cells )
+		{
+			if ( locked ) _lockedHoardingTiles.Add( cell );
+			else _lockedHoardingTiles.Remove( cell );
+			ApplyHoardingTileVisual( cell );
+		}
+	}
+
 	public void InitializePathTiles( Node3D parent )
 	{
 		_pathTilesByMapCoord.Clear();
-		_pathTextureTable = PathTextureTable.Load( _currentLevel, _terrainShader );
+		_pathTextureTable = PathTextureTable.Load( _currentLevel );
 
 		_pathTilesNode = new Node3D { Name = "paths" };
 		parent.AddChild( _pathTilesNode );
@@ -135,7 +146,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		{
 			if ( !_tileGrid.InBounds( coord.X, coord.Y ) )
 				return false;
-			if ( !IsTileOwnedForConstruction( coord ) )
+			if ( !IsTileOwnedForConstruction( coord ) || _queuesByCell.ContainsKey( coord ) )
 				return false;
 
 			byte value = _tileGrid.GetRaw( coord.X, coord.Y );
@@ -171,6 +182,11 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		var anchor = new Vector2I( tileX, tileY );
 		var footprint = BuildObjectFootprint( obj, tileX, tileY );
 		var instance = new PlacedObjectInstance( root, obj, anchor, footprint );
+		if ( _sceneRoot is LevelLoader level )
+			root.SetMeta( BuiltAtMeta, level.ParkTimeTicks );
+		var cells = new Godot.Collections.Array<Vector2I>();
+		foreach ( var coord in footprint ) cells.Add( coord );
+		root.SetMeta( "footprint", cells );
 		_placedObjectsByAnchor[anchor] = instance;
 		foreach ( var coord in footprint )
 			_placedObjectAnchorByMapCoord[coord] = anchor;
@@ -188,6 +204,25 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		return PlacePathTiles( placements );
 	}
 
+	/// <summary>
+	/// Free ground, paths and queues take an employee (FUN_004d4eb0 accepts tile types 0, 1, 3
+	/// and 9). The original also drops staff into some buildings; that is not implemented.
+	/// </summary>
+	public bool CanStandStaff( Vector2I coord )
+		=> _tileGrid != null && !_placedObjectAnchorByMapCoord.ContainsKey( coord ) &&
+		   ( _tileGrid.IsBuildable( coord.X, coord.Y ) || _tileGrid.IsPath( coord.X, coord.Y ) );
+
+	public int CountNewPathTiles( IReadOnlyList<Vector2I> coords )
+	{
+		if ( _tileGrid == null )
+			return 0;
+		var fresh = new HashSet<Vector2I>();
+		foreach ( var coord in coords )
+			if ( !_tileGrid.IsEntrance( coord.X, coord.Y ) && !_tileGrid.IsPath( coord.X, coord.Y ) )
+				fresh.Add( coord );
+		return fresh.Count;
+	}
+
 	public bool CanPlacePathTiles( IReadOnlyList<Vector2I> coords )
 	{
 		if ( _tileGrid == null || coords.Count == 0 )
@@ -197,7 +232,10 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		{
 			if ( !_tileGrid.InBounds( coord.X, coord.Y ) )
 				return false;
-			if ( !IsTileOwnedForConstruction( coord ) )
+			// The fixed path in front of the park gate: new paths run from it and onto it.
+			if ( _tileGrid.IsEntrance( coord.X, coord.Y ) )
+				continue;
+			if ( !IsTileOwnedForConstruction( coord ) || _queuesByCell.ContainsKey( coord ) )
 				return false;
 
 			byte value = _tileGrid.GetRaw( coord.X, coord.Y );
@@ -218,20 +256,18 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		foreach ( var placement in placements )
 		{
 			var coord = placement.Coord;
-			if ( !IsTileOwnedForConstruction( coord ) )
+			bool gatePath = _tileGrid.IsEntrance( coord.X, coord.Y );
+			if ( !gatePath && !IsTileOwnedForConstruction( coord ) || _queuesByCell.ContainsKey( coord ) )
 				continue;
-			bool alreadyPath = _tileGrid.IsPath( coord.X, coord.Y );
+			bool alreadyPath = gatePath || _tileGrid.IsPath( coord.X, coord.Y );
 			if ( _tileGrid.PlacePath( coord.X, coord.Y ) || alreadyPath )
 			{
 				if ( !alreadyPath )
 					placed++;
 
-				if ( placement.Kind == TerrainPathTileKind.Normal &&
-					 placement.ExtraConnections == TerrainPathConnectionFlags.None )
-				{
-					_pathTileStatesByMapCoord.Remove( coord );
-				}
-				else
+				// Drawing over an existing path keeps its link to a ride exit.
+				if ( placement.Kind != TerrainPathTileKind.Normal ||
+					 placement.ExtraConnections != TerrainPathConnectionFlags.None )
 				{
 					_pathTileStatesByMapCoord[coord] = new PathTileState( placement.Kind, placement.ExtraConnections );
 				}
@@ -258,6 +294,8 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		int objectTilesCleared = 0;
 		var dirty = new HashSet<Vector2I>();
 		var objectsToRemove = new HashSet<Vector2I>();
+		var removedObjectDetails = new List<DestroyedPlacedObject>();
+		var demolished = new List<DemolishedAttraction>();
 
 		for ( int y = minY; y <= maxY; y++ )
 		for ( int x = minX; x <= maxX; x++ )
@@ -269,42 +307,127 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 				continue;
 			}
 
+			if ( _queuesByCell.TryGetValue( coord, out var queue ) )
+			{
+				var ride = queue.Ride;
+				int cut = TruncateQueue( coord );
+				pathsRemoved += cut;
+				if ( cut > 0 && _placedObjectsByAnchor.TryGetValue( ride, out var owner ) )
+					demolished.Add( DescribeDemolition( owner, cut, objectRemoved: false ) );
+				continue;
+			}
+
 			if ( !_tileGrid.RemovePath( x, y ) )
 				continue;
 
 			_pathTileStatesByMapCoord.Remove( coord );
 			pathsRemoved++;
 			AddDirtyPathTileSet( dirty, coord );
+			ForgetQueuePath( coord );
 		}
 
 		foreach ( var anchor in objectsToRemove )
 		{
-			if ( !TryRemovePlacedObject( anchor, dirty, out int clearedTiles ) )
+			// The queue goes with the ride: count it before removal.
+			DemolishedAttraction? description = _placedObjectsByAnchor.TryGetValue( anchor, out var placed )
+				? DescribeDemolition( placed,
+					_queuesByRide.TryGetValue( anchor, out var chain ) ? chain.Cells.Count : 0, objectRemoved: true )
+				: null;
+			if ( !TryRemovePlacedObject( anchor, dirty, out int clearedTiles, out var removedObject ) )
 				continue;
+			if ( description is { } value )
+				demolished.Add( value );
 
 			objectsRemoved++;
 			objectTilesCleared += clearedTiles;
+			removedObjectDetails.Add( removedObject );
 		}
 
 		RefreshPathTiles( dirty );
-		return new DestroyPlacedContentResult( pathsRemoved, objectsRemoved, objectTilesCleared );
+		return new DestroyPlacedContentResult( pathsRemoved, objectsRemoved, objectTilesCleared,
+			removedObjectDetails, demolished );
+	}
+
+	private const string BuiltAtMeta = "built_at_ticks";
+
+	private DemolishedAttraction DescribeDemolition( PlacedObjectInstance placed, int queueCells, bool objectRemoved )
+	{
+		var root = placed.Root;
+		bool alive = GodotObject.IsInstanceValid( root );
+		return new DemolishedAttraction(
+			placed.Object,
+			alive && root.HasMeta( BuiltAtMeta ) ? root.GetMeta( BuiltAtMeta ).AsInt64() : null,
+			alive && _sceneRoot is LevelLoader loader && loader.GetRideStatus( root ) == RideStatus.Condemned,
+			queueCells,
+			objectRemoved );
+	}
+
+	/// <summary>Tiles a demolition of this rectangle also takes: whole attractions and their queues.</summary>
+	public IReadOnlyList<Vector2I> DemolitionExtras( Vector2I a, Vector2I b )
+	{
+		var extras = new List<Vector2I>();
+		var rides = new HashSet<Vector2I>();
+		for ( int y = Mathf.Min( a.Y, b.Y ); y <= Mathf.Max( a.Y, b.Y ); y++ )
+		for ( int x = Mathf.Min( a.X, b.X ); x <= Mathf.Max( a.X, b.X ); x++ )
+		{
+			var coord = new Vector2I( x, y );
+			if ( _placedObjectAnchorByMapCoord.TryGetValue( coord, out var anchor ) )
+			{
+				if ( !rides.Add( anchor ) || !_placedObjectsByAnchor.TryGetValue( anchor, out var placed ) )
+					continue;
+				extras.AddRange( placed.Footprint );
+				if ( _queuesByRide.TryGetValue( anchor, out var chain ) )
+					extras.AddRange( chain.Cells );
+			}
+			else if ( _queuesByCell.TryGetValue( coord, out var queue ) )
+			{
+				int from = Mathf.Max( 1, queue.Cells.IndexOf( coord ) ); // As TruncateQueue cuts it.
+				extras.AddRange( queue.Cells.GetRange( from, queue.Cells.Count - from ) );
+			}
+		}
+
+		return extras;
+	}
+
+	public bool IsWaterOrWall( Vector2I coord )
+		=> _tileGrid != null && ( !_tileGrid.InBounds( coord.X, coord.Y ) || _tileGrid.IsRiver( coord.X, coord.Y ) ||
+			_tileGrid.GetRaw( coord.X, coord.Y ) is 0x01 or 0x10 );
+
+	/// <summary>Height of the top of the attraction standing on a tile.</summary>
+	public bool TryGetObjectTop( Vector2I tile, out float worldY )
+	{
+		worldY = float.MinValue;
+		if ( !_placedObjectAnchorByMapCoord.TryGetValue( tile, out var anchor ) ||
+			!_placedObjectsByAnchor.TryGetValue( anchor, out var placed ) ||
+			!GodotObject.IsInstanceValid( placed.Root ) )
+			return false;
+
+		foreach ( var node in placed.Root.FindChildren( "*", nameof( MeshInstance3D ), true, false ) )
+			if ( node is MeshInstance3D { Mesh: not null } mesh && mesh.IsVisibleInTree() )
+				worldY = Mathf.Max( worldY, ( mesh.GlobalTransform * mesh.Mesh.GetAabb() ).End.Y );
+
+		return worldY > float.MinValue;
 	}
 
 	public bool CanPurchaseLandInRect( Vector2I a, Vector2I b )
+		=> CountPurchasableLandInRect( a, b ) > 0;
+
+	public int CountPurchasableLandInRect( Vector2I a, Vector2I b )
 	{
 		int minX = Mathf.Min( a.X, b.X );
 		int maxX = Mathf.Max( a.X, b.X );
 		int minY = Mathf.Min( a.Y, b.Y );
 		int maxY = Mathf.Max( a.Y, b.Y );
+		int purchasable = 0;
 
 		for ( int y = minY; y <= maxY; y++ )
 		for ( int x = minX; x <= maxX; x++ )
 		{
 			if ( _lockedHoardingTiles.Contains( new Vector2I( x, y ) ) )
-				return true;
+				purchasable++;
 		}
 
-		return false;
+		return purchasable;
 	}
 
 	public int PurchaseLandInRect( Vector2I a, Vector2I b )
@@ -351,12 +474,9 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 			return false;
 
 		const float tileSize = TileGrid.TileWorldSize;
-		int relativeTx = tx - _bbMinTx;
-		int relativeTy = ty - _bbMinTy;
-		var localCenter = new Vector3(
-			( relativeTy + 0.5f ) * tileSize,
-			floorTile.CenterY,
-			-( relativeTx + 0.5f ) * tileSize );
+		var tileCenter = OpenTP.Simulation.World.ParkMapTransform.TileCenter(
+			tx, ty, _bbMinTx, _bbMinTy, tileSize );
+		var localCenter = new Vector3( tileCenter.X, floorTile.CenterY, tileCenter.Z );
 
 		worldCenter = _sceneRoot.GlobalTransform * localCenter;
 		return true;
@@ -368,11 +488,18 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 			RefreshPathTileVisual( coord.X, coord.Y );
 	}
 
-	private bool TryRemovePlacedObject( Vector2I anchor, HashSet<Vector2I> dirty, out int clearedTiles )
+	private bool TryRemovePlacedObject(
+		Vector2I anchor,
+		HashSet<Vector2I> dirty,
+		out int clearedTiles,
+		out DestroyedPlacedObject removedObject )
 	{
 		clearedTiles = 0;
+		removedObject = default;
 		if ( _tileGrid == null || !_placedObjectsByAnchor.TryGetValue( anchor, out var instance ) )
 			return false;
+
+		removedObject = new DestroyedPlacedObject( instance.Root.GetInstanceId().ToString(), instance.Object );
 
 		foreach ( var coord in instance.Footprint )
 		{
@@ -385,8 +512,13 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		}
 
 		_placedObjectsByAnchor.Remove( anchor );
+		RemoveQueue( anchor );
 		if ( GodotObject.IsInstanceValid( instance.Root ) )
-			instance.Root.QueueFree();
+		{
+			if ( _sceneRoot is LevelLoader loader && instance.Root.IsInsideTree() )
+				loader.DemolishPlacedObject( instance.Root, instance.Object.DestroyParticleEffect, instance.Footprint.Count );
+			else instance.Root.QueueFree();
+		}
 
 		return true;
 	}
@@ -421,7 +553,8 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		if ( _pathTilesNode == null || _tileGrid == null || _pathTextureTable == null )
 			return;
 
-		if ( !_tileGrid.IsPath( tx, ty ) && !_tileGrid.IsEntrance( tx, ty ) )
+		RefreshQueueTile( coord );
+		if ( _queuesByCell.ContainsKey( coord ) || !_tileGrid.IsPath( tx, ty ) && !_tileGrid.IsEntrance( tx, ty ) )
 		{
 			if ( _pathTilesByMapCoord.TryGetValue( coord, out var oldTile ) && GodotObject.IsInstanceValid( oldTile ) )
 				oldTile.QueueFree();
@@ -471,6 +604,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		pathTile.SetSurfaceOverrideMaterial( 0, resolvedTexture.Material );
 		pathTile.SetMeta( "dbg_path_map_x", tx );
 		pathTile.SetMeta( "dbg_path_map_y", ty );
+		pathTile.SetMeta( "dbg_path_tile_value", _tileGrid.GetRaw( tx, ty ) );
 		pathTile.SetMeta( "dbg_path_texture_suffix", resolvedTexture.TextureSuffix );
 		pathTile.SetMeta( "dbg_path_rotation_turns", resolvedTexture.RotationTurns );
 	}
@@ -481,9 +615,6 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		bool west = HasPathConnection( tx, ty, TerrainPathConnectionFlags.West, pathState.ExtraConnections );
 		bool south = HasPathConnection( tx, ty, TerrainPathConnectionFlags.South, pathState.ExtraConnections );
 		bool east = HasPathConnection( tx, ty, TerrainPathConnectionFlags.East, pathState.ExtraConnections );
-
-		if ( pathState.Kind == TerrainPathTileKind.Queue )
-			return ResolveQueueVisualSelection( north, west, south, east, tx, ty, pathState.ExtraConnections );
 
 		bool nWest = IsPathConnectionTile( tx + 1, ty - 1 );
 		bool nEast = IsPathConnectionTile( tx - 1, ty - 1 );
@@ -573,58 +704,9 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 		return new PathVisualSelection( PathTextureFamily.Dark, 0 );
 	}
 
-	private PathVisualSelection ResolveQueueVisualSelection(
-		bool north,
-		bool west,
-		bool south,
-		bool east,
-		int tx,
-		int ty,
-		TerrainPathConnectionFlags extraConnections )
-	{
-		int countEdges =
-			( north ? 1 : 0 ) +
-			( east ? 1 : 0 ) +
-			( south ? 1 : 0 ) +
-			( west ? 1 : 0 );
-
-		bool hasRegularConnection =
-			( north && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.North, extraConnections ) ) ||
-			( west && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.West, extraConnections ) ) ||
-			( south && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.South, extraConnections ) ) ||
-			( east && IsRegularPathConnection( tx, ty, TerrainPathConnectionFlags.East, extraConnections ) );
-
-		if ( countEdges <= 1 )
-		{
-			if ( east ) return new PathVisualSelection( PathTextureFamily.QueueStub, 0 );
-			if ( south ) return new PathVisualSelection( PathTextureFamily.QueueStub, 1 );
-			if ( west ) return new PathVisualSelection( PathTextureFamily.QueueStub, 2 );
-			if ( north ) return new PathVisualSelection( PathTextureFamily.QueueStub, 3 );
-			return new PathVisualSelection( PathTextureFamily.QueueStub, 0 );
-		}
-
-		if ( countEdges == 2 )
-		{
-			if ( north && south ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 1 );
-			if ( east && west ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 0 );
-			if ( east && south ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 0 );
-			if ( south && west ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 1 );
-			if ( north && east ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 3 );
-			return new PathVisualSelection( PathTextureFamily.QueueCorner, 2 );
-		}
-
-		if ( north && south ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 1 );
-		if ( east && west ) return new PathVisualSelection( hasRegularConnection ? PathTextureFamily.QueuePathEnd : PathTextureFamily.QueueStraight, 0 );
-		if ( east && south ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 0 );
-		if ( south && west ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 1 );
-		if ( north && east ) return new PathVisualSelection( PathTextureFamily.QueueCorner, 3 );
-		return new PathVisualSelection( PathTextureFamily.QueueCorner, 2 );
-	}
-
 	private bool IsPathConnectionTile( int tx, int ty )
 	{
-		return _tileGrid != null &&
-			   ( _tileGrid.IsPath( tx, ty ) || _tileGrid.IsEntrance( tx, ty ) );
+		return IsNormalPath( new Vector2I( tx, ty ) );
 	}
 
 	private bool HasPathConnection( int tx, int ty, TerrainPathConnectionFlags direction, TerrainPathConnectionFlags extraConnections )
@@ -633,24 +715,10 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 			return true;
 
 		var neighbor = GetNeighborCoord( tx, ty, direction );
+		// A queue only opens onto the path at its far end.
+		if ( _queuesByCell.TryGetValue( neighbor, out var queue ) )
+			return queue.Path == new Vector2I( tx, ty ) && queue.Cells[^1] == neighbor;
 		return IsPathConnectionTile( neighbor.X, neighbor.Y );
-	}
-
-	private bool IsRegularPathConnection( int tx, int ty, TerrainPathConnectionFlags direction, TerrainPathConnectionFlags extraConnections )
-	{
-		if ( ( extraConnections & direction ) != 0 )
-			return false;
-
-		var neighbor = GetNeighborCoord( tx, ty, direction );
-		if ( _tileGrid == null )
-			return false;
-
-		if ( _tileGrid.IsEntrance( neighbor.X, neighbor.Y ) )
-			return true;
-		if ( !_tileGrid.IsPath( neighbor.X, neighbor.Y ) )
-			return false;
-
-		return GetPathTileState( neighbor ).Kind != TerrainPathTileKind.Queue;
 	}
 
 	private PathTileState GetPathTileState( Vector2I coord )
@@ -820,17 +888,15 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 	private sealed class PathTextureTable
 	{
 		private readonly string _levelName;
-		private readonly Shader _terrainShader;
 		private readonly ImageTexture?[] _textures = new ImageTexture?[22];
 		private readonly string?[] _textureNames = new string?[22];
 		private readonly ImageTexture?[] _queueTextures = new ImageTexture?[4];
 		private readonly string?[] _queueTextureNames = new string?[4];
 		private readonly Dictionary<long, ShaderMaterial> _materialCache = new();
 
-		private PathTextureTable( string levelName, Shader terrainShader )
+		private PathTextureTable( string levelName )
 		{
 			_levelName = levelName;
-			_terrainShader = terrainShader;
 		}
 
 		public ResolvedPathTexture ResolveTexture( PathVisualSelection selection, int tx, int ty )
@@ -864,7 +930,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 				selection.RotationTurns );
 		}
 
-		public static PathTextureTable? Load( string levelName, Shader terrainShader )
+		public static PathTextureTable? Load( string levelName )
 		{
 			if ( string.IsNullOrWhiteSpace( levelName ) )
 				return null;
@@ -886,7 +952,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 				return null;
 			}
 
-			var table = new PathTextureTable( levelName, terrainShader );
+			var table = new PathTextureTable( levelName );
 			for ( int index = 0; index < table._textures.Length; index++ )
 			{
 				if ( !entries.TryGetValue( index, out var fileName ) )
@@ -990,8 +1056,7 @@ public sealed class ParkTerrainRuntime : IParkTerrainRuntime
 
 		private ShaderMaterial CreatePathTileMaterial( ImageTexture texture )
 		{
-			var material = new ShaderMaterial { Shader = _terrainShader };
-			material.SetShaderParameter( "Color", texture );
+			var material = SurfaceMaterials.Create( texture );
 			material.SetShaderParameter( "RotateTexture180", false );
 			material.SetShaderParameter( "RotateQuarterTurns", 0 );
 			material.SetShaderParameter( "HoverBrightness", 1.0f );

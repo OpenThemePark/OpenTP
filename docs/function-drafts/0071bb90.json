@@ -1,0 +1,50 @@
+{
+  "address": "0071bb90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_MessageGroupSayOnlyOnce",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_MessageGroupSayOnlyOnce"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_9f1676401ed73c52a2c5ec476fb485d3ada116ce34abc4e218116f0bb8f8169f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 621,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071bb90` | `Advisor_MessageGroupSayOnlyOnce` (reads group +0x10 for the response descriptor type) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_MessageGroupSayOnlyOnce",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `0071bb90` | `Advisor_MessageGroupSayOnlyOnce` | reads the authored group field at group `+0x10` |",
+      "alias": "Advisor_MessageGroupSayOnlyOnce",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00718b40",
+      "00718c4c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

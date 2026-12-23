@@ -1,0 +1,191 @@
+[
+  {
+    "id": "fn-89d460",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d460"
+    }
+  },
+  {
+    "id": "fn-89d6f0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d6f0"
+    }
+  },
+  {
+    "id": "fn-8a1240",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a1240"
+    }
+  },
+  {
+    "id": "fn-8a2fa0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a2fa0"
+    }
+  },
+  {
+    "id": "fn-89d630",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d630"
+    }
+  },
+  {
+    "id": "fn-89d8e0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d8e0"
+    }
+  },
+  {
+    "id": "fn-89db40",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089db40"
+    }
+  },
+  {
+    "id": "fn-89d340",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d340"
+    }
+  },
+  {
+    "id": "fn-8a4f50",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a4f50"
+    }
+  },
+  {
+    "id": "fn-8a5400",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5400"
+    }
+  },
+  {
+    "id": "fn-8a54d0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a54d0"
+    }
+  },
+  {
+    "id": "fn-8a5830",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5830"
+    }
+  },
+  {
+    "id": "fn-8a5ad0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5ad0"
+    }
+  },
+  {
+    "id": "fn-8a5dc0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5dc0"
+    }
+  },
+  {
+    "id": "fn-8a5e40",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5e40"
+    }
+  },
+  {
+    "id": "fn-8a5f10",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5f10"
+    }
+  },
+  {
+    "id": "fn-89dfa0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089dfa0"
+    }
+  },
+  {
+    "id": "fn-8a5450",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5450"
+    }
+  },
+  {
+    "id": "fn-8a5520",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5520"
+    }
+  },
+  {
+    "id": "fn-8a5880",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5880"
+    }
+  },
+  {
+    "id": "fn-8a5a00",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5a00"
+    }
+  },
+  {
+    "id": "fn-8a5e10",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5e10"
+    }
+  },
+  {
+    "id": "fn-8a5ef0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5ef0"
+    }
+  },
+  {
+    "id": "fn-8a5f60",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a5f60"
+    }
+  },
+  {
+    "id": "parents-89d460",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089d460"
+    }
+  },
+  {
+    "id": "parents-89d340",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089d340"
+    }
+  },
+  {
+    "id": "parents-89d8e0",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089d8e0"
+    }
+  }
+]

@@ -1,0 +1,84 @@
+{
+  "address": "00459520",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00459520",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Config_InitDefaults"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Config System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Config System",
+      "quote": "| `00459520` | `Config_InitDefaults` (seed graphics/gameplay defaults, copy baseline block, honor safemode) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Config_InitDefaults",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1005,
+      "match": "adresse",
+      "heading": "`FUN_00459520` — initialize config/settings defaults",
+      "quote": "#### `FUN_00459520` — initialize config/settings defaults",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1021,
+      "match": "adresse",
+      "heading": "`FUN_004596e0` — compare config changes and raise apply/restart flags",
+      "quote": "- Compares current values against the shadow/original copy initialized by `FUN_00459520`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1082,
+      "match": "adresse",
+      "heading": "`FUN_0045b310` / `FUN_0045b1d0` — config file load/save wrappers for graphics block",
+      "quote": "  - initializes defaults via `FUN_00459520()`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004594e0",
+      "004594e3"
+    ],
+    [
+      "0045b310",
+      "0045b317"
+    ],
+    [
+      "004b63d0",
+      "004b646a"
+    ]
+  ],
+  "callees": [
+    [
+      "0045a040",
+      "00459612"
+    ],
+    [
+      "0086f844",
+      "0045954d"
+    ],
+    [
+      "008733a0",
+      "004595fb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

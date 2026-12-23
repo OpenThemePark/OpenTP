@@ -1,0 +1,43 @@
+{
+  "address": "0062d4e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062d4e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Counter accounting",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Counter accounting",
+      "quote": "Both `00628050` and `0062d4e0` call `FUN_00402b7b → 0062b010`, then route the returned code through",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    },
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Counter accounting",
+      "quote": "`0061b600`). Duplicate helper `0062d4e0` has no static inbound reference and is not a proven normal",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0062b010",
+      "0062d4e3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

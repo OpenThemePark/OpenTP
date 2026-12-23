@@ -1,0 +1,108 @@
+{
+  "address": "00894590",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00894590",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "StringTable_ConvertMBtoUnicode"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Text Resources",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 96,
+      "match": "adresse",
+      "heading": "Text Resources",
+      "quote": "| `00894590` | `StringTable_ConvertMBtoUnicode` (`__thiscall`; MB→Unicode conversion using converter object) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "StringTable_ConvertMBtoUnicode",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00500e80",
+      "00500ec2"
+    ],
+    [
+      "00500ef0",
+      "00500f32"
+    ],
+    [
+      "00500f60",
+      "00500fac"
+    ],
+    [
+      "00500fe0",
+      "0050106a"
+    ],
+    [
+      "005020f0",
+      "0050212f"
+    ],
+    [
+      "00502170",
+      "00502218"
+    ],
+    [
+      "00502680",
+      "00502707"
+    ],
+    [
+      "00502ff0",
+      "00503047"
+    ],
+    [
+      "00503fd0",
+      "00504fff"
+    ],
+    [
+      "00503fd0",
+      "00505152"
+    ],
+    [
+      "00503fd0",
+      "00505560"
+    ],
+    [
+      "0050afc0",
+      "0050b11f"
+    ],
+    [
+      "0050b1c0",
+      "0050b24b"
+    ],
+    [
+      "0050b330",
+      "0050b44b"
+    ],
+    [
+      "005cf0d0",
+      "005cf20e"
+    ],
+    [
+      "005cf0d0",
+      "005cf2b7"
+    ],
+    [
+      "005cf570",
+      "005cf59f"
+    ],
+    [
+      "005cf630",
+      "005cf668"
+    ],
+    [
+      "005cf7f0",
+      "005cf82a"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

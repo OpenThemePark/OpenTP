@@ -1,0 +1,52 @@
+{
+  "address": "005bc640",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bc640",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Structure",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 66,
+      "match": "adresse",
+      "heading": "Structure",
+      "quote": "| `FUN_005bc640` | `005bc640` | `+0x44c` | 0x10 | Small state sub-object (initial state = 5) |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 70,
+      "match": "adresse",
+      "heading": "Structure",
+      "quote": "sub-object uses `ECX=ESI+0x44c` at `006474f6` before thunk `004061c2 -> 005bc640`",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "State sub-object (4 DWORDs)",
+      "quote": "Initialised by `FUN_005bc640`:",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "006474c0",
+      "006474fc"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

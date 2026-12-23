@@ -1,0 +1,118 @@
+{
+  "address": "0055ed00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0055ed00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "OptionsDialog_HandleEvent"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0055ed00` | `OptionsDialog_HandleEvent` (top-level options dialog callback; control `0x17367` applies graphics settings) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "OptionsDialog_HandleEvent",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1212,
+      "match": "adresse",
+      "heading": "`FUN_0055ed00` — options dialog root event handler",
+      "quote": "#### `FUN_0055ed00` — options dialog root event handler",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0055e4a0",
+      "0055e4b9"
+    ]
+  ],
+  "callees": [
+    [
+      "0041c000",
+      "0055ed65"
+    ],
+    [
+      "0042a200",
+      "0055ee30"
+    ],
+    [
+      "00459660",
+      "0055edb6"
+    ],
+    [
+      "00459680",
+      "0055edcb"
+    ],
+    [
+      "004596a0",
+      "0055ede0"
+    ],
+    [
+      "004597c0",
+      "0055ed40"
+    ],
+    [
+      "00459b70",
+      "0055ed9b"
+    ],
+    [
+      "0045b9a0",
+      "0055edc1"
+    ],
+    [
+      "0045b9e0",
+      "0055edd6"
+    ],
+    [
+      "0045ba00",
+      "0055edeb"
+    ],
+    [
+      "0045ba40",
+      "0055edac"
+    ],
+    [
+      "00507fa0",
+      "0055ee5b"
+    ],
+    [
+      "0054d4d0",
+      "0055ed75"
+    ],
+    [
+      "0085049f",
+      "0055ed86"
+    ],
+    [
+      "0085049f",
+      "0055edf9"
+    ],
+    [
+      "00850cd5",
+      "0055ee4a"
+    ],
+    [
+      "00850cea",
+      "0055ee43"
+    ],
+    [
+      "00853ef0",
+      "0055ee35"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

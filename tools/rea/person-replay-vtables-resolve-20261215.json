@@ -1,0 +1,4 @@
+[
+ {"id":"global-init-owner","tool":"resolve_containing_procedure","arguments":{"address":"0x0041c250"}},
+ {"id":"global-exit-owner","tool":"resolve_containing_procedure","arguments":{"address":"0x0041c280"}}
+]

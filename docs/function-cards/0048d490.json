@@ -1,0 +1,15 @@
+{
+  "address": "0048d490",
+  "evidence_id": "ev_dd3a6680091c57edd46b5f7b7aee056f630896ab52270b8eeed8b6d3b7b95c0c",
+  "name": "Traiter le code 55 puis actualiser les paramètres de l’objet courant",
+  "role": "Demande l’enregistrement du code 55 avant de modifier les indicateurs de l’objet et de transférer le contrôle à 004748c0.",
+  "callers": "Deux sites directs via 00409aa7 : 0041de49 dans le répartiteur de relecture et 0041e7cd après le saut de table 0041e7c6.",
+  "inputs": "Pas d’argument explicite. Enregistreur global 00a03c70, objet relu dans 00a14c34 après la demande, indicateurs 00a2560c, 00a25640, 00a25634. Le premier accès à l’objet exige un pointeur valide.",
+  "outputs": "Pas de retour propre : saut terminal 0048d4ec → 00403e4f → 004748c0.",
+  "effects": "0041cd50 reçoit 0x37. Efface ensuite 0x2000 du premier DWORD de l’objet. Si 00a2560c et 00a25640 valent 2, que l’objet relu existe et que le premier octet de la structure pointée par objet+4 contient le masque 0x02, efface 0x4040 dans 00a25634. Sur le chemin normal, fixe ensuite 00a25640 à 0 et 00a2560c à 1. Voir tools/rea/token55-slice-20261215-0701-normal.json.",
+  "unknowns": [
+    "Signification en jeu des deux états et de la transition, au-delà des modifications observées."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,115 @@
+{
+  "address": "007a73c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a73c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "FlyingRides_LevelInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 677,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a73c0` | `FlyingRides_LevelInit` (sky/cloud setup; registers `FlyingRide_ParseScript` as load callback; called once per level) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": "FlyingRides_LevelInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 985,
+      "match": "adresse",
+      "heading": "Next Priority Queue",
+      "quote": "5. **FlyingRides SAM init path** — `FlyingRides_LevelInit` (`007a73c0`) is triggered per level; the top-level system init (type registration in SAM/TCF) is not yet traced. Not yet found as a function in Ghidra — may require `create_function` at that address first.",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "Godot adaptation and boundaries",
+      "quote": "Camera setup (`007a5ea0`, `007a73c0`) uses ambient `0x444444`, directional",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 355,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `007a73c0` | `FlyingRides_LevelInit` | confirmed | Sky/cloud setup; register `FlyingRide_ParseScript` as engine load callback |",
+      "alias": "FlyingRides_LevelInit",
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0050c030",
+      "007a749b"
+    ],
+    [
+      "0050c030",
+      "007a74bd"
+    ],
+    [
+      "0059bcc0",
+      "007a73e0"
+    ],
+    [
+      "00652560",
+      "007a7514"
+    ],
+    [
+      "00652860",
+      "007a74eb"
+    ],
+    [
+      "00652860",
+      "007a7509"
+    ],
+    [
+      "007576f0",
+      "007a74a2"
+    ],
+    [
+      "00761cb0",
+      "007a74c8"
+    ],
+    [
+      "007931b0",
+      "007a73db"
+    ],
+    [
+      "00797b00",
+      "007a740a"
+    ],
+    [
+      "00798920",
+      "007a741c"
+    ],
+    [
+      "00798a00",
+      "007a7439"
+    ],
+    [
+      "00798e40",
+      "007a7473"
+    ],
+    [
+      "00798e80",
+      "007a748d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

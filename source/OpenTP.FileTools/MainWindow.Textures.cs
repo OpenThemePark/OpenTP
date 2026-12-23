@@ -8,7 +8,7 @@ namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {
-	private static readonly string[] TextureDirectoryNames = { "textures", "stexture" };
+	private static readonly string[] TextureDirectoryNames = { "textures" };
 	private static readonly string[] TextureFileExtensions = { ".fsh", ".wct", ".tga", ".png", ".jpg", ".jpeg", ".bmp" };
 	private readonly Dictionary<string, Dictionary<string, MeshPreviewTextureLookup>> _sharedMeshPreviewTextureCaches = new( StringComparer.OrdinalIgnoreCase );
 

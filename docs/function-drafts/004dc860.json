@@ -1,0 +1,38 @@
+{
+  "address": "004dc860",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dc860",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Overview",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| 4 | `00497380` | `Memory_PreAlloc` | Pre-allocate 4KB heap via `FUN_004dc860(0x1000)` | likely |",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "00497380",
+      "00497385"
+    ],
+    [
+      "00497790",
+      "00497795"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

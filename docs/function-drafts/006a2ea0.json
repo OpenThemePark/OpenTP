@@ -1,0 +1,43 @@
+{
+  "address": "006a2ea0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a2ea0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Native process-clock source and callback cadence",
+  "evidence": {
+    "saved": [
+      "ev_c04c9b8d7f4a525dc7b343cadb5a2c517bd67639f78a4f67339382b6b61f26d4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "The outer Win32 loop `FUN_004b5970` drains pending messages and, on each eligible empty-queue pass, calls thunk `0x004092dc -> FUN_006a1e10` at `0x004b5c03`. `FUN_006a1e10` measures the timer interval and invokes `(*DAT_00b8ac34)()` at `0x006a1e95` only when `DAT_00b8c028 == 0`. The park-screen route stores thunk `0x00401514` (a jump to `Screen_ParkRelease` at `0x006a43a0`) in `DAT_00b8bc58` at `0x006a101b`; screen-transition functions copy that pointer into `DAT_00b8ac34`, and `Screen_ParkRelease` calls `GameLoop_Update` through thunk `0x004058bc` at `0x006a46be`. This establishes a callback per eligible main-loop pass on that route, not a strict one-callback-per-rendered-frame contract. The direct xref set also contains an exit-path callback site in `FUN_006a1ee0` and a site in `FUN_006a2ea0`; the latter had no direct incoming xrefs in the queried Ghidra set.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0041bde0",
+      "006a2ea8"
+    ],
+    [
+      "0041bde0",
+      "006a2ebf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

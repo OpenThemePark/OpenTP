@@ -1,0 +1,51 @@
+{
+  "address": "0062ea00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062ea00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Literal staff states",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 102,
+      "match": "adresse",
+      "heading": "Literal staff states",
+      "quote": "`FUN_0062ea00` indexes literal labels through `PTR_DAT_009d2278[state]`. Confirmed labels are:",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    }
+  ],
+  "callers": [
+    [
+      "005595a0",
+      "00559629"
+    ]
+  ],
+  "callees": [
+    [
+      "0086f844",
+      "0062ea1b"
+    ],
+    [
+      "0086f844",
+      "0062ea3b"
+    ],
+    [
+      "0086f844",
+      "0062ea64"
+    ],
+    [
+      "0086f844",
+      "0062ea7a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

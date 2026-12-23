@@ -1,0 +1,52 @@
+{
+  "address": "0048bc70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048bc70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_9c711768aeda887c4acf08e0d4140641dc00fb38c620b77c5952c4a80ceaad89",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 433,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch G follows the newly opened direct-call frontier from batch F and combines six high-fan-in callees: `0086fab0` (referenced by six retained parents), plus `0046ef00`, `00487270`, `0048bc70`, `0048c640`, and `004f8bc0` (each referenced by two). It also includes the directly connected Person-neighbor callee `005d92a0` and two historical ledger-only callers of `00870692`, `004793c0` and `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0048b780",
+      "0048baf8"
+    ],
+    [
+      "0048daa0",
+      "0048db5a"
+    ]
+  ],
+  "callees": [
+    [
+      "00473c20",
+      "0048bcec"
+    ],
+    [
+      "004b9730",
+      "0048bc7d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

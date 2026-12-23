@@ -1,0 +1,111 @@
+{
+  "address": "005de610",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005de610",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "siblings": [
+      "ev_79f4c3c67a3b58a0782dfbfdc0ebb367a2ae71f99840a532f2d7dccaefc635d2",
+      "../OpenTPI-rea-identity-20261107/rea6/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- `005de610` builds the RSE path and `006aec50` binds its ride context.",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 236,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "matching `FUN_006aec50`. `FUN_005de610` uses the object's 16-bit field at `+0x16`",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "its other fields, then calls `FUN_005df740(0)` **before** `FUN_005de610`.",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Nouvelle tranche native — instance RSE vers owner (2026-12-09).** Sur le `Game.exe` exact, `FUN_005de610` utilise l’objet `+0x16` pour résoudre le chemin `.rse`, mais passe séparément au parseur le premier mot de l’objet : le runtime/list ID attribué par `FUN_00637100`/`FUN_00649270` et copié par `FUN_006375c0`. Dans le constructeur `FUN_005db1b0`, `FUN_005df740(0)` s’exécute avant le parseur; selon le descripteur `+0x16`, il appelle `0x0040a63c → FUN_004c3710` (configuration `0x32f` ou `0x361`) et stocke le slot propriétaire retourné dans l’objet `+0x28`. `FUN_006aec50` résout ensuite le runtime/list ID via le pool de 20 octets `DAT_00aa18b0`, lit le pointeur d’objet puis son champ `+0x28`, et publie le slot dans le contexte RSE `+0xc8`; `TRIGANIM` réutilise ce slot dans `DAT_00a327a4`. La chaîne générique objet-RSE→owner natif est donc établie; restent l’identification du descripteur et du slot spécifiques à `sideshow/arcade`, puis le raccord de cet owner aux sections compactes `arcadem1/arcadem2`. Les neuf appels de création couvrant six routines ont été inspectés, sans attribution à l’objet Arabian. `arcade.sam` indique `Info.Id 3300`, mais cela ne prouve ni le runtime/list ID ni le descripteur `+0x16`. Aucun code runtime n’a été modifié; le saut n’est pas corrigé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "005db1b0",
+      "005db7d0"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005de666"
+    ],
+    [
+      "0043c780",
+      "005de64c"
+    ],
+    [
+      "00497880",
+      "005de692"
+    ],
+    [
+      "00497880",
+      "005de6ca"
+    ],
+    [
+      "004cbb10",
+      "005de716"
+    ],
+    [
+      "006375c0",
+      "005de6e6"
+    ],
+    [
+      "006375c0",
+      "005de6fa"
+    ],
+    [
+      "006aec50",
+      "005de704"
+    ],
+    [
+      "0086f844",
+      "005de62f"
+    ],
+    [
+      "0086f844",
+      "005de681"
+    ],
+    [
+      "0086f844",
+      "005de6af"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

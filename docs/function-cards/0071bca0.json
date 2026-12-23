@@ -1,0 +1,15 @@
+{
+  "address": "0071bca0",
+  "callers": "00718820 au site 0071885e ; 00718990 au site 007189d6",
+  "effects": "Table 009de020, pas 0x38, compte signé 009e7198. ID 0x285 ou compte non positif : repli. Arrêt immédiat au premier DWORD +0 égal à 2, avant comparaison de l’ID +4. Première égalité retenue. Aucune mutation. ",
+  "evidence_id": "ev_4d603a8dd77a74a0ab35d1df075dc2719201e6915d9d370e1442520870cacbb1",
+  "inputs": "Identifiant DWORD empilé ; RET 4.",
+  "name": "Advisor_GetResponseType",
+  "outputs": "EAX = DWORD +8 ou 10 au repli.",
+  "review": "Astra",
+  "role": "Lire le type de réponse du conseiller.",
+  "status": "partial",
+  "unknowns": [
+    "Interprétation des codes de réponse."
+  ]
+}

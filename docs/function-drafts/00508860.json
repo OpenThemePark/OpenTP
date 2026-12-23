@@ -1,0 +1,110 @@
+{
+  "address": "00508860",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00508860",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_CreateSliderWidget"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 273,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00508860` | `UI_CreateSliderWidget` (loads `!slider`, builds 0x88-byte slider runtime object) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_CreateSliderWidget",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 543,
+      "match": "adresse",
+      "heading": "`FUN_00508860` — slider widget creator",
+      "quote": "#### `FUN_00508860` — slider widget creator",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00508d40",
+      "00508e24"
+    ]
+  ],
+  "callees": [
+    [
+      "0045be90",
+      "005088e4"
+    ],
+    [
+      "004d7830",
+      "00508949"
+    ],
+    [
+      "004d8e50",
+      "0050895d"
+    ],
+    [
+      "004e74f0",
+      "00508982"
+    ],
+    [
+      "007ccc70",
+      "005088d0"
+    ],
+    [
+      "007ccce0",
+      "0050888f"
+    ],
+    [
+      "007ccce0",
+      "005088a6"
+    ],
+    [
+      "007ccdd0",
+      "00508917"
+    ],
+    [
+      "007cce10",
+      "005088f7"
+    ],
+    [
+      "007cce10",
+      "00508904"
+    ],
+    [
+      "007cce10",
+      "005089ac"
+    ],
+    [
+      "007cce10",
+      "005089ba"
+    ],
+    [
+      "007cce10",
+      "005089dc"
+    ],
+    [
+      "007cf5d0",
+      "005088c6"
+    ],
+    [
+      "00851e47",
+      "0050899c"
+    ],
+    [
+      "0086fed9",
+      "00508967"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

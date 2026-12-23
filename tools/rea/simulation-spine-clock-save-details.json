@@ -1,0 +1,8 @@
+[
+  {"id":"clock-loadsave-reader","tool":"analyze_function","arguments":{"procedure":"0x0041bd60"}},
+  {"id":"clock-loadsave-writer","tool":"analyze_function","arguments":{"procedure":"0x0041bc90"}},
+  {"id":"clock-loadsave-reader-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041bd60"}},
+  {"id":"clock-loadsave-writer-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041bc90"}},
+  {"id":"clock-loadsave-caller-site","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x0040c7de"}},
+  {"id":"clock-loadsave-caller-owner","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x0040c7de"}}
+]

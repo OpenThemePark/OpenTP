@@ -1,0 +1,51 @@
+{
+  "address": "0047d260",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047d260",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 249,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "Le quatrième train traite les réservations de 122 et 93 par 0047D260. Au départ 2153 le transfert aux places occupées est observé en 2265, en 2281 si cet appel est omis une fois et jamais dans le périmètre des huit appels omis. Ni 133 ni sa file ne sont rétablis par ce transfert. Le chargement initial reste composite. Les matrices des pylônes intermédiaires, le gestionnaire de vues, le clonage de maillages et plusieurs paramètres de marche sont contrôlés.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "00475900",
+      "00475bb8"
+    ]
+  ],
+  "callees": [
+    [
+      "0047cb70",
+      "0047d331"
+    ],
+    [
+      "0047cd70",
+      "0047d2d7"
+    ],
+    [
+      "0047cd70",
+      "0047d39d"
+    ],
+    [
+      "0047d0b0",
+      "0047d34b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

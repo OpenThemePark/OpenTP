@@ -1,0 +1,126 @@
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+004748c0 <.text+0x738c0>:
+  4748c0:	83 ec 08             	sub    esp,0x8
+  4748c3:	53                   	push   ebx
+  4748c4:	8b 1d 34 56 a2 00    	mov    ebx,DWORD PTR ds:0xa25634
+  4748ca:	55                   	push   ebp
+  4748cb:	8b 2d 34 4c a1 00    	mov    ebp,DWORD PTR ds:0xa14c34
+  4748d1:	56                   	push   esi
+  4748d2:	8b d3                	mov    edx,ebx
+  4748d4:	f6 45 3c 02          	test   BYTE PTR [ebp+0x3c],0x2
+  4748d8:	74 24                	je     0x4748fe
+  4748da:	81 e2 00 01 00 00    	and    edx,0x100
+  4748e0:	74 17                	je     0x4748f9
+  4748e2:	8b 0d a8 56 a2 00    	mov    ecx,DWORD PTR ds:0xa256a8
+  4748e8:	8b 41 68             	mov    eax,DWORD PTR [ecx+0x68]
+  4748eb:	f7 40 08 00 00 01 00 	test   DWORD PTR [eax+0x8],0x10000
+  4748f2:	74 36                	je     0x47492a
+  4748f4:	8b 41 64             	mov    eax,DWORD PTR [ecx+0x64]
+  4748f7:	eb 31                	jmp    0x47492a
+  4748f9:	8b 45 60             	mov    eax,DWORD PTR [ebp+0x60]
+  4748fc:	eb 2c                	jmp    0x47492a
+  4748fe:	81 e2 00 01 00 00    	and    edx,0x100
+  474904:	74 0a                	je     0x474910
+  474906:	a1 a8 56 a2 00       	mov    eax,ds:0xa256a8
+  47490b:	8b 40 68             	mov    eax,DWORD PTR [eax+0x68]
+  47490e:	eb 1a                	jmp    0x47492a
+  474910:	8b 45 58             	mov    eax,DWORD PTR [ebp+0x58]
+  474913:	85 c0                	test   eax,eax
+  474915:	74 11                	je     0x474928
+  474917:	b9 00 20 00 00       	mov    ecx,0x2000
+  47491c:	85 48 08             	test   DWORD PTR [eax+0x8],ecx
+  47491f:	74 09                	je     0x47492a
+  474921:	8b 40 68             	mov    eax,DWORD PTR [eax+0x68]
+  474924:	85 c0                	test   eax,eax
+  474926:	75 f4                	jne    0x47491c
+  474928:	33 c0                	xor    eax,eax
+  47492a:	8b 80 00 01 00 00    	mov    eax,DWORD PTR [eax+0x100]
+  474930:	57                   	push   edi
+  474931:	85 d2                	test   edx,edx
+  474933:	8b 70 0c             	mov    esi,DWORD PTR [eax+0xc]
+  474936:	8b 78 10             	mov    edi,DWORD PTR [eax+0x10]
+  474939:	74 14                	je     0x47494f
+  47493b:	f6 c7 40             	test   bh,0x40
+  47493e:	75 23                	jne    0x474963
+  474940:	f6 c3 40             	test   bl,0x40
+  474943:	75 1e                	jne    0x474963
+  474945:	8b 45 04             	mov    eax,DWORD PTR [ebp+0x4]
+  474948:	05 a8 00 00 00       	add    eax,0xa8
+  47494d:	eb 1c                	jmp    0x47496b
+  47494f:	f6 c7 40             	test   bh,0x40
+  474952:	75 0f                	jne    0x474963
+  474954:	f6 c3 40             	test   bl,0x40
+  474957:	75 0a                	jne    0x474963
+  474959:	8b 45 04             	mov    eax,DWORD PTR [ebp+0x4]
+  47495c:	05 a8 00 00 00       	add    eax,0xa8
+  474961:	eb 08                	jmp    0x47496b
+  474963:	8b 45 04             	mov    eax,DWORD PTR [ebp+0x4]
+  474966:	05 c8 01 00 00       	add    eax,0x1c8
+  47496b:	8b 88 a0 00 00 00    	mov    ecx,DWORD PTR [eax+0xa0]
+  474971:	c7 44 24 14 00 00 00 	mov    DWORD PTR [esp+0x14],0x0
+  474978:	00 
+  474979:	89 4c 24 10          	mov    DWORD PTR [esp+0x10],ecx
+  47497d:	df 6c 24 10          	fild   QWORD PTR [esp+0x10]
+  474981:	d9 fa                	fsqrt
+  474983:	e8 28 b1 3f 00       	call   0x86fab0
+  474988:	40                   	inc    eax
+  474989:	8b ce                	mov    ecx,esi
+  47498b:	8b d7                	mov    edx,edi
+  47498d:	2b c8                	sub    ecx,eax
+  47498f:	8d 1c 30             	lea    ebx,[eax+esi*1]
+  474992:	2b d0                	sub    edx,eax
+  474994:	8d 34 38             	lea    esi,[eax+edi*1]
+  474997:	a1 5c aa a2 00       	mov    eax,ds:0xa2aa5c
+  47499c:	3b c8                	cmp    ecx,eax
+  47499e:	7d 02                	jge    0x4749a2
+  4749a0:	8b c8                	mov    ecx,eax
+  4749a2:	3b d0                	cmp    edx,eax
+  4749a4:	7d 02                	jge    0x4749a8
+  4749a6:	8b d0                	mov    edx,eax
+  4749a8:	8b 3d e4 ab a2 00    	mov    edi,DWORD PTR ds:0xa2abe4
+  4749ae:	03 c7                	add    eax,edi
+  4749b0:	3b d8                	cmp    ebx,eax
+  4749b2:	7c 03                	jl     0x4749b7
+  4749b4:	8d 58 ff             	lea    ebx,[eax-0x1]
+  4749b7:	a1 54 ab a2 00       	mov    eax,ds:0xa2ab54
+  4749bc:	8b 3d 44 ac a2 00    	mov    edi,DWORD PTR ds:0xa2ac44
+  4749c2:	03 c7                	add    eax,edi
+  4749c4:	5f                   	pop    edi
+  4749c5:	3b f0                	cmp    esi,eax
+  4749c7:	7c 03                	jl     0x4749cc
+  4749c9:	8d 70 ff             	lea    esi,[eax-0x1]
+  4749cc:	89 35 c0 7e a1 00    	mov    DWORD PTR ds:0xa17ec0,esi
+  4749d2:	5e                   	pop    esi
+  4749d3:	89 1d 94 4c a1 00    	mov    DWORD PTR ds:0xa14c94,ebx
+  4749d9:	5d                   	pop    ebp
+  4749da:	89 0d e4 83 a1 00    	mov    DWORD PTR ds:0xa183e4,ecx
+  4749e0:	89 15 20 4c a1 00    	mov    DWORD PTR ds:0xa14c20,edx
+  4749e6:	5b                   	pop    ebx
+  4749e7:	83 c4 08             	add    esp,0x8
+  4749ea:	c3                   	ret
+
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+0086fab0 <.text+0x46eab0>:
+  86fab0:	55                   	push   ebp
+  86fab1:	8b ec                	mov    ebp,esp
+  86fab3:	83 c4 f4             	add    esp,0xfffffff4
+  86fab6:	9b d9 7d fe          	fstcw  WORD PTR [ebp-0x2]
+  86faba:	9b                   	fwait
+  86fabb:	66 8b 45 fe          	mov    ax,WORD PTR [ebp-0x2]
+  86fabf:	80 cc 0c             	or     ah,0xc
+  86fac2:	66 89 45 fc          	mov    WORD PTR [ebp-0x4],ax
+  86fac6:	d9 6d fc             	fldcw  WORD PTR [ebp-0x4]
+  86fac9:	df 7d f4             	fistp  QWORD PTR [ebp-0xc]
+  86facc:	d9 6d fe             	fldcw  WORD PTR [ebp-0x2]
+  86facf:	8b 45 f4             	mov    eax,DWORD PTR [ebp-0xc]
+  86fad2:	8b 55 f8             	mov    edx,DWORD PTR [ebp-0x8]
+  86fad5:	c9                   	leave
+  86fad6:	c3                   	ret

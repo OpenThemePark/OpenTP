@@ -1,0 +1,215 @@
+{
+  "address": "00430c20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00430c20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "13 subsystem blocks",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "3. Vehicle-type registration loop (`thunk_FUN_0043c6b0`/`thunk_FUN_0043c6d0` iterator): compares each SAM record's discriminator string at record `+0x4e4` to four **runtime-supplied discriminator pointers** in this strict order: `DAT_00ad40a0`, `DAT_00aa15f8`, `DAT_00aa1118`, `DAT_00aa14f0`. `FUN_00870578` returning zero is a match; the `if/else-if` chain admits at most one registration per record. A match allocates 0x148 bytes and calls the common constructor `005db1b0` with flag 1, the record's leading WORD, and two zero arguments. The first match stores the returned WORD at `ParkMap+0x1eab66`; the third at `+0x1eab70`; the second and fourth have no visible footer-handle store. All four globals are zero in the executable image and have no statically recoverable direct writer, so their names/type values remain unproven. The separate `\"coaster\"` literal at `009a7b4c` belongs to UI/config code (`00430c20`), not this registration path.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "006a1400",
+      "006a14ba"
+    ]
+  ],
+  "callees": [
+    [
+      "00430850",
+      "00430dcf"
+    ],
+    [
+      "00430850",
+      "00430e28"
+    ],
+    [
+      "00430850",
+      "00430e82"
+    ],
+    [
+      "00430850",
+      "00430ede"
+    ],
+    [
+      "00430850",
+      "00430f37"
+    ],
+    [
+      "00430b00",
+      "00430f5e"
+    ],
+    [
+      "00430b00",
+      "00430f6d"
+    ],
+    [
+      "00430b00",
+      "00430f7c"
+    ],
+    [
+      "00430b00",
+      "00430f8b"
+    ],
+    [
+      "00430b00",
+      "00430f9a"
+    ],
+    [
+      "00430b00",
+      "00430fa9"
+    ],
+    [
+      "00430b00",
+      "00430fb8"
+    ],
+    [
+      "00430b00",
+      "00430fc7"
+    ],
+    [
+      "00430b00",
+      "00430fd6"
+    ],
+    [
+      "00430b00",
+      "00430fe5"
+    ],
+    [
+      "00430b00",
+      "00430ff4"
+    ],
+    [
+      "00430b00",
+      "00431003"
+    ],
+    [
+      "00430b00",
+      "00431012"
+    ],
+    [
+      "00430b00",
+      "00431021"
+    ],
+    [
+      "00430b00",
+      "0043102f"
+    ],
+    [
+      "00430b00",
+      "0043103e"
+    ],
+    [
+      "00430b00",
+      "0043104d"
+    ],
+    [
+      "00430b00",
+      "0043105c"
+    ],
+    [
+      "00430b00",
+      "0043106b"
+    ],
+    [
+      "00430b00",
+      "0043107a"
+    ],
+    [
+      "00430b00",
+      "00431089"
+    ],
+    [
+      "00430b00",
+      "00431098"
+    ],
+    [
+      "00430b00",
+      "004310a7"
+    ],
+    [
+      "0086fed9",
+      "00430c25"
+    ],
+    [
+      "0086fed9",
+      "00430c6c"
+    ],
+    [
+      "0086fed9",
+      "00430ca9"
+    ],
+    [
+      "0086fed9",
+      "00430ce6"
+    ],
+    [
+      "0086fed9",
+      "00430d23"
+    ],
+    [
+      "0086fed9",
+      "00430d60"
+    ],
+    [
+      "00870070",
+      "00430c53"
+    ],
+    [
+      "00870070",
+      "00430c95"
+    ],
+    [
+      "00870070",
+      "00430cd2"
+    ],
+    [
+      "00870070",
+      "00430d0f"
+    ],
+    [
+      "00870070",
+      "00430d4c"
+    ],
+    [
+      "00870070",
+      "00430d89"
+    ],
+    [
+      "008934a0",
+      "00430db1"
+    ],
+    [
+      "008934a0",
+      "00430e08"
+    ],
+    [
+      "008934a0",
+      "00430e62"
+    ],
+    [
+      "008934a0",
+      "00430ec0"
+    ],
+    [
+      "008934a0",
+      "00430f17"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,64 @@
+{
+  "address": "005dae10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005dae10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Dépose et recherche de travail",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Dépose et recherche de travail",
+      "quote": "`00629b20` référence « Dropping staff member %d » à `00629b46`. Après une branche antérieure pouvant choisir l’état 7, le suffixe `00629bef` élargit la zone à `(0,0)–(127,127)` et ramène la longueur du vecteur +25c à zéro avant `0062d810`. Vérifié aux entrées `005da3d0` (mécanicien), `005d52a0` (agent d’entretien), `005d28c0` (jardinier). Les arguments employé et case empilés avant `00629c7f` sont consommés par `005dae10`, pas par le getter `0064e9a0`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 420,
+      "match": "adresse",
+      "heading": "00629b20 — Staff_HandleDrop",
+      "quote": "- Effets : Au suffixe 00629bef pour types 4,5,20, mémorise les coins, élargit à la carte et vide le vecteur avant 0062d810. Restaure les coins si premier indice différent de 1 ET dernier différent de 0x4000 ; sinon réinitialise. Traitement supplémentaire 005dae10 pour 4. Vérification : tools/patrol_drop_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "00629b20",
+      "00629c86"
+    ]
+  ],
+  "callees": [
+    [
+      "005e37b0",
+      "005dae72"
+    ],
+    [
+      "005e37f0",
+      "005dae65"
+    ],
+    [
+      "005e3950",
+      "005dae3f"
+    ],
+    [
+      "005e3b70",
+      "005dae4a"
+    ],
+    [
+      "005e3b90",
+      "005dae55"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

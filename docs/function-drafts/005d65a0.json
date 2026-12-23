@@ -1,0 +1,47 @@
+{
+  "address": "005d65a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d65a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Hiring pool",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 739,
+      "match": "adresse",
+      "heading": "Hiring pool",
+      "quote": "Loading a park reaches `005d65a0`, which calls `Staff_GenerateOpeningPool`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "006482ba"
+    ]
+  ],
+  "callees": [
+    [
+      "005bcad0",
+      "005d65a9"
+    ],
+    [
+      "00608860",
+      "005d65bb"
+    ],
+    [
+      "00630cb0",
+      "005d65b0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -4,7 +4,7 @@ summary: Canonical documentation for the SHPI texture container family used by F
 kind: format
 status: active
 audience: both
-last_verified: 2026-04-19
+last_verified: 2026-12-22
 source_paths:
   - source/OpenTP.Files/Formats/Image/TextureFile.cs
   - source/OpenTP.FileTools
@@ -44,6 +44,10 @@ related:
 - `FSH`/`SHPI` is the main maintained texture path for the runtime and FileTools.
 - Higher-level meaning for some texture families is still partly semantic rather than purely binary; decoding is stronger than documentation of every usage pattern.
 - `.wct` remains related but only partially understood in its original terrain role.
+
+## Alpha classes
+
+The game derives blending and alpha test from the decoded alpha: a 24-bit palette is opaque, any palette alpha below `0xF0` is translucent, and true-colour images are cut-out or translucent. `TextureAlpha.Classify` reproduces it; see [Renderer Transparency](../decompile/subsystem-renderer.md).
 
 ## Implemented
 

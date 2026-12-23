@@ -1,0 +1,114 @@
+{
+  "address": "004a8430",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a8430",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Terrain_GetHeight"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Result and limits",
+  "evidence": {
+    "saved": [
+      "ev_58e55d156c49275427f6180ace0944883b376d57d06ba1e5ccfb8b961827f245",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 40,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "The original `004a8430` fallback for the base landscape remains unimplemented.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 249,
+      "match": "adresse",
+      "heading": "Genuinely remaining loader/integration gaps",
+      "quote": "4. The distinct `base.MD2 +6c` float corner grid belongs to the `004a8430`",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 82,
+      "match": "adresse",
+      "heading": "Public API and original data dependencies",
+      "quote": "- `ReadFallbackHeightTruncated(float x,float z)`: `0040ade4 -> 004a8430` plus original",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 525,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004a8430` | `Terrain_GetHeight` (world X/Z → bilinear height from corner grid; diagonal-split) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Terrain_GetHeight",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 796,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004a8430` | `Terrain_GetHeight` | confirmed | Sample height at world (X,Z): cell lookup + diagonal triangle + bilinear interp |",
+      "alias": "Terrain_GetHeight",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004a68a0",
+      "004a68e6"
+    ],
+    [
+      "004a8760",
+      "004a89c5"
+    ],
+    [
+      "0060ab70",
+      "0060ab9c"
+    ],
+    [
+      "0060b700",
+      "0060b76c"
+    ],
+    [
+      "006896c0",
+      "006896d9"
+    ],
+    [
+      "00690400",
+      "006904e0"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "004a84dc"
+    ],
+    [
+      "0086fab0",
+      "004a8513"
+    ],
+    [
+      "00870692",
+      "004a84c4"
+    ],
+    [
+      "00870692",
+      "004a84fb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

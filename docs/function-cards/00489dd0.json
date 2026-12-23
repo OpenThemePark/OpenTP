@@ -1,0 +1,13 @@
+{
+  "address": "00489dd0",
+  "evidence_id": "ev_fef10f434a6fecff79d85d08e3ea03505acca5cd889b4896d99c022ce13bb6d9",
+  "name": "Renuméroter une chaîne à partir du nœud fourni",
+  "role": "Attribue des numéros consécutifs jusqu’au dernier nœud, en conservant le préfixe de la liste.",
+  "callers": "Sites directs vers le relais 00405808 : 004734fb (sous condition), 00475ef5, 00476062, 004762a7, 00476868 et 00476a4b.",
+  "inputs": "Un pointeur sur la pile. Nul : aucun traitement. Sinon, chaîne terminée par zéro, précédent à +0x68 et suivant à +0x64.",
+  "outputs": "Résultats en mémoire ; pas de valeur de retour dédiée.",
+  "effects": "Sans précédent, part de zéro ; sinon part du premier DWORD du précédent plus un modulo 2^32. Écrit à +0 le compteur entier et à +0x6c sa conversion flottante simple précision (FILD du qword étendu par zéro puis FSTP, pas une copie de bits). Incrémente modulo 2^32 par nœud. Ne modifie pas les liens. Voir 00489ddd..00489e02.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

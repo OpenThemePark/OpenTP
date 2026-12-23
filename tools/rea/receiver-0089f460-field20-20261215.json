@@ -1,0 +1,8 @@
+[
+  {"id":"ctor","tool":"analyze_function","arguments":{"procedure":"0x0089f460","detail":"complete"}},
+  {"id":"ctor-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089f460"}},
+  {"id":"ctor-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089f460"}},
+  {"id":"factory","tool":"analyze_function","arguments":{"procedure":"0x0089ca00","detail":"complete"}},
+  {"id":"consumer","tool":"analyze_function","arguments":{"procedure":"0x0089faa0","detail":"complete"}},
+  {"id":"consumer-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089faa0"}}
+]

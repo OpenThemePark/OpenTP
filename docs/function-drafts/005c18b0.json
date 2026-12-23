@@ -1,0 +1,180 @@
+{
+  "address": "005c18b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005c18b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_CoreSaveLoad"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 502,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005c18b0` | `Tile_CoreSaveLoad` (save/load core tile fields: mDirection/+0xd, mFlags/+0xe, mMeshInstance/+0x04, mNeighbours/+0x0c, mOverlapCounter/+0x20, mParentID/+0x10, mTileData/+0x14 12B, mType/+0x08, mHoardingNeighbours/+0x22) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_CoreSaveLoad",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 375,
+      "match": "adresse",
+      "heading": "Tile entry layout (stride 0x48 = 72 bytes)",
+      "quote": "Field names confirmed from `Tile_SaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad` (`005d8580`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 446,
+      "match": "adresse",
+      "heading": "Path node layout (stride 0x28 = 40 bytes)",
+      "quote": "Tiles and path nodes share a common header (+0x00–+0x23). `Tile_CoreSaveLoad` (`005c18b0`) handles",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 112,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Tile struct fully mapped** (stride 0x48): all fields named from `Tile_CoreSaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad` (`005d8580`): `mMeshInstance`/+0x04, `mType`/+0x08, `mNeighbours`/+0x0c, `mDirection`/+0x0d, `mFlags`/+0x0e, `mParentID`/+0x10, `mTileData`(12B)/+0x14, `mOverlapCounter`/+0x20, `mHoardingNeighbours`/+0x22, `mIsObstacle`/+0x24, `mWho`/+0x28, `mStatusFlags`/+0x2a, `mLitterScript`/+0x2c, `mLitter`/+0x30, `mLitterCollector`/+0x34, `mTimeMarkedForLitterCollection`/+0x38, secondary litter/burn script/+0x3c, `mPylonIndex`/+0x44. Path nodes share the same +0x00–+0x23 base header, with path-node-only `mSegmentNumber`/+0x24. See `docs/decompile/subsystem-parkmap.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d8580",
+      "005d859c"
+    ],
+    [
+      "00638fb0",
+      "00638fca"
+    ]
+  ],
+  "callees": [
+    [
+      "00441da0",
+      "005c18e5"
+    ],
+    [
+      "00441da0",
+      "005c1938"
+    ],
+    [
+      "00441da0",
+      "005c1987"
+    ],
+    [
+      "00441da0",
+      "005c19d6"
+    ],
+    [
+      "00441da0",
+      "005c1a25"
+    ],
+    [
+      "00441da0",
+      "005c1a74"
+    ],
+    [
+      "00441da0",
+      "005c1ac3"
+    ],
+    [
+      "00441da0",
+      "005c1b12"
+    ],
+    [
+      "00441da0",
+      "005c1b61"
+    ],
+    [
+      "00441da0",
+      "005c1bc6"
+    ],
+    [
+      "004463e0",
+      "005c1c17"
+    ],
+    [
+      "0045bba0",
+      "005c1c7d"
+    ],
+    [
+      "005bc560",
+      "005c1c5b"
+    ],
+    [
+      "005bc560",
+      "005c1d05"
+    ],
+    [
+      "005c13c0",
+      "005c1c39"
+    ],
+    [
+      "005c1e50",
+      "005c1c9f"
+    ],
+    [
+      "005c1ed0",
+      "005c1cc1"
+    ],
+    [
+      "005c1f50",
+      "005c1ce3"
+    ],
+    [
+      "007cc930",
+      "005c1be4"
+    ],
+    [
+      "007cc960",
+      "005c1903"
+    ],
+    [
+      "007cc960",
+      "005c1952"
+    ],
+    [
+      "007cc960",
+      "005c19a1"
+    ],
+    [
+      "007cc960",
+      "005c19f0"
+    ],
+    [
+      "007cc960",
+      "005c1a3f"
+    ],
+    [
+      "007cc960",
+      "005c1a8e"
+    ],
+    [
+      "007cc960",
+      "005c1add"
+    ],
+    [
+      "007cc960",
+      "005c1b2c"
+    ],
+    [
+      "007cc960",
+      "005c1b7b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

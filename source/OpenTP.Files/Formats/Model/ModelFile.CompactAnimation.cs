@@ -7,8 +7,53 @@ namespace OpenTP;
 
 public partial class ModelFile
 {
+	public sealed record CompactTextureTrack( int Slot, ushort[] Ticks, ushort[] Frames )
+	{
+		public int Sample( int tick )
+		{
+			int index = Array.BinarySearch( Ticks, (ushort)Math.Clamp( tick, 0, ushort.MaxValue ) );
+			return Frames[index >= 0 ? index : Math.Max( 0, ~index - 1 )];
+		}
+	}
+
+	// MD2 header +0x98 -> clip. +0x18 counts eight-byte texture
+	// descriptors at +0x30, each pointing to (tick, frame) ushort pairs.
+	private static CompactTextureTrack[] ReadTextureTracks( BinaryReader reader, uint block )
+	{
+		long length = reader.BaseStream.Length;
+		if ( !IsValidRange( block, 0x34, length ) ) return Array.Empty<CompactTextureTrack>();
+		int count = ReadUInt16At( reader, block + 0x18 );
+		uint table = ReadUInt32At( reader, block + 0x30 );
+		if ( count == 0 || table == 0 || table + 8L * count > block ) return Array.Empty<CompactTextureTrack>();
+		var tracks = new List<CompactTextureTrack>();
+		for ( int i = 0; i < count; i++ )
+		{
+			uint descriptor = table + (uint)i * 8;
+			int slot = ReadUInt16At( reader, descriptor );
+			int keys = ReadUInt16At( reader, descriptor + 2 );
+			uint offset = ReadUInt32At( reader, descriptor + 4 );
+			if ( keys == 0 || offset == 0 || offset + 4L * keys > table ) continue;
+			var ticks = new ushort[keys];
+			var frames = new ushort[keys];
+			reader.BaseStream.Position = offset;
+			bool ordered = true;
+			for ( int k = 0; k < keys; k++ )
+			{
+				ticks[k] = reader.ReadUInt16();
+				frames[k] = reader.ReadUInt16();
+				if ( k > 0 && ticks[k] <= ticks[k - 1] ) ordered = false;
+			}
+			if ( ordered ) tracks.Add( new CompactTextureTrack( slot, ticks, frames ) );
+		}
+		return tracks.ToArray();
+	}
+
 	public sealed class CompactAnimationData
 	{
+		public CompactTextureTrack[] TextureTracks { get; internal set; } = Array.Empty<CompactTextureTrack>();
+		public int DurationTicks { get; internal set; }
+		/// <summary>The clip has no tracks; it only lasts.</summary>
+		public bool IsHold { get; init; }
 		public int AnimationBlockOffset { get; init; }
 		public int SecondaryBlockOffset { get; init; }
 		public int DescriptorOffset { get; init; }
@@ -25,6 +70,86 @@ public partial class ModelFile
 		public ushort[] Scalars { get; init; } = Array.Empty<ushort>();
 		public CompactPlaybackData? Playback { get; init; }
 		public CompactTransformPlaybackData? TransformPlayback { get; init; }
+		public int[] UnkeyedNodes { get; init; } = Array.Empty<int>();
+		public CompactPositionTrack[] PositionTracks { get; init; } = Array.Empty<CompactPositionTrack>();
+		public CompactVertexAnimationTrack[] VertexAnimationTracks { get; init; } = Array.Empty<CompactVertexAnimationTrack>();
+		public CompactPathTrack[] PathTracks { get; init; } = Array.Empty<CompactPathTrack>();
+		public CompactVisibilityTrack[] VisibilityTracks { get; init; } = Array.Empty<CompactVisibilityTrack>();
+		public CompactUvTrack[] UvTracks { get; init; } = Array.Empty<CompactUvTrack>();
+	}
+
+	public sealed class CompactVertexAnimationTrack
+	{
+		public int TrackIndex { get; init; }
+		public int SourceTargetMeshIndex { get; init; }
+		public int NativeFlags { get; init; }
+		public int DeformingVertexCount { get; init; }
+		public byte[] PayloadBytes { get; init; } = Array.Empty<byte>();
+		public System.Numerics.Vector3 CoordinateOffset { get; init; }
+		public System.Numerics.Vector3 CoordinateScale { get; init; }
+		public ushort[] BaseIndices { get; init; } = Array.Empty<ushort>();
+		public System.Numerics.Vector3[] BasePositions { get; init; } = Array.Empty<System.Numerics.Vector3>();
+		public CompactVertexAnimationBlock[] DeformingBlocks { get; init; } = Array.Empty<CompactVertexAnimationBlock>();
+
+		public System.Numerics.Vector3[] SampleDeformingBlock( int blockIndex, int frameIndex, float interpolation )
+		{
+			var block = DeformingBlocks[blockIndex];
+			if ( frameIndex < 0 || frameIndex + 1 >= block.PackedFrames.Length )
+				throw new ArgumentOutOfRangeException( nameof( frameIndex ) );
+
+			var positions = new System.Numerics.Vector3[block.VertexIndices.Length];
+			float remaining = 1.0f - interpolation;
+			for ( int i = 0; i < positions.Length; i++ )
+			{
+				var first = DecodePackedPosition( block.PackedFrames[frameIndex][i] );
+				var second = DecodePackedPosition( block.PackedFrames[frameIndex + 1][i] );
+				positions[i] = first * remaining + second * interpolation;
+			}
+
+			return positions;
+		}
+
+		/// <summary>Samples the native descriptor using its adjacent ushort key times.</summary>
+		public System.Numerics.Vector3[] SampleDeformingBlockAtTime( int blockIndex, float time )
+		{
+			var block = DeformingBlocks[blockIndex];
+			var times = block.FrameTimes;
+			if ( times.Length < 2 )
+				throw new InvalidDataException( "Compact vertex animation requires at least two key times." );
+			if ( !float.IsFinite( time ) || time < times[0] || time > times[^1] )
+				throw new ArgumentOutOfRangeException( nameof( time ) );
+
+			int frameIndex = 0;
+			while ( frameIndex < times.Length - 2 && times[frameIndex + 1] < time )
+				frameIndex++;
+
+			float firstTime = times[frameIndex];
+			float nextTime = times[frameIndex + 1];
+			float interpolation = ( time - firstTime ) / ( nextTime - firstTime );
+			return SampleDeformingBlock( blockIndex, frameIndex, interpolation );
+		}
+
+		private System.Numerics.Vector3 DecodePackedPosition( int packed )
+			=> DecodePosition( packed, CoordinateOffset, CoordinateScale );
+
+		internal static System.Numerics.Vector3 DecodePosition( int packed, System.Numerics.Vector3 offset, System.Numerics.Vector3 scale )
+		{
+			static int SignExtend10( int value ) => (value << 22) >> 22;
+			int x = SignExtend10( packed );
+			int y = SignExtend10( packed >> 10 );
+			int z = SignExtend10( packed >> 20 );
+			return new System.Numerics.Vector3(
+				offset.X + x * scale.X,
+				offset.Y + y * scale.Y,
+				offset.Z + z * scale.Z );
+		}
+	}
+
+	public sealed class CompactVertexAnimationBlock
+	{
+		public ushort[] VertexIndices { get; init; } = Array.Empty<ushort>();
+		public ushort[] FrameTimes { get; init; } = Array.Empty<ushort>();
+		public int[][] PackedFrames { get; init; } = Array.Empty<int[]>();
 	}
 
 	public sealed class CompactPlaybackData
@@ -55,6 +180,46 @@ public partial class ModelFile
 
 	private bool TryReadCompactAnimation( BinaryReader reader )
 	{
+		bool decoded = TryReadCompactGeometry( reader );
+		if ( reader.BaseStream.Length < 0x9c ) return decoded;
+		uint block = ReadUInt32At( reader, 0x98 );
+		if ( block == 0 || !IsValidRange( block, 0x34, reader.BaseStream.Length ) ) return decoded;
+		var tracks = ReadTextureTracks( reader, block );
+		uint duration = ReadUInt32At( reader, block + 8 );
+		if ( duration == 0 || duration > int.MaxValue ) return decoded;
+		if ( tracks.Length == 0 )
+		{
+			// A clip may carry neither geometry nor texture keys, such as
+			// JunsprayI1: the script plays it to wait while the pose is kept.
+			if ( CompactAnimation == null && ReadUInt32At( reader, block + 0x2c ) == 0 && ReadUInt16At( reader, block + 0x18 ) == 0 )
+			{
+				CompactAnimation = new CompactAnimationData { AnimationBlockOffset = (int)block,
+					FrameCount = (int)ReadUInt32At( reader, block ), FrameDurationMs = (int)duration,
+					DurationTicks = (int)duration, IsHold = true };
+				TextureAnimationTiming = null;
+				return true;
+			}
+			// 004df220 / 004decb0 use section bounds (+4, +8). Preserve
+			// zero-based geometry sections even without a texture sequence.
+			if ( CompactAnimation != null && ReadUInt32At( reader, block + 4 ) == 0 )
+				CompactAnimation.DurationTicks = (int)duration;
+			return decoded;
+		}
+		if ( CompactAnimation == null )
+		{
+			// Texture-only clips have no secondary geometry block.
+			if ( ReadUInt32At( reader, block + 0x2c ) != 0 ) return decoded;
+			CompactAnimation = new CompactAnimationData { AnimationBlockOffset = (int)block,
+				FrameCount = (int)ReadUInt32At( reader, block ), FrameDurationMs = (int)duration };
+			TextureAnimationTiming = null;
+		}
+		CompactAnimation.TextureTracks = tracks;
+		CompactAnimation.DurationTicks = (int)duration;
+		return true;
+	}
+
+	private bool TryReadCompactGeometry( BinaryReader reader )
+	{
 		try
 		{
 			var stream = reader.BaseStream;
@@ -79,9 +244,14 @@ public partial class ModelFile
 			TextureAnimationTiming = new UnknownAnimationTiming { FrameCount = frameCount, FrameDurationMs = frameDurationMs };
 
 		uint descriptorOffset = ReadUInt32At( reader, secondaryBlockOffset + 0x2c );
-		if ( IsValidOffset( descriptorOffset, length ) )
+		// In a UV track record the same field is the UV descriptor, not a morph one.
+		if ( IsValidOffset( descriptorOffset, length ) && (ReadUInt32At( reader, secondaryBlockOffset + 4 ) & 0x10000) == 0 )
 		{
 			bool ok = TryReadMorphCompactAnimation( reader, length, animationBlockOffset, secondaryBlockOffset, descriptorOffset, frameCount, frameDurationMs );
+			// +0x2c can coexist with packed vertex tracks at +0x28. A
+			// descriptor alone does not guarantee a playable morph.
+			if ( ok && CompactAnimation?.Playback == null && (ReadUInt32At( reader, secondaryBlockOffset + 4 ) & 0x1000) != 0 )
+				TryReadTransformCompactAnimation( reader, length, animationBlockOffset, secondaryBlockOffset, frameCount, frameDurationMs );
 			if ( ok ) TextureAnimationTiming = null;
 			return ok;
 		}
@@ -186,16 +356,49 @@ public partial class ModelFile
 
 		int trackCount = trackSpan / 0x40;
 		var tracks = new List<CompactTransformTrack>( trackCount );
+		var vertexTracks = new List<CompactVertexAnimationTrack>();
+		var positions = new List<CompactPositionTrack>();
+		var unkeyed = new List<int>();
+		var paths = new List<CompactPathTrack>();
+		var visibility = new List<CompactVisibilityTrack>();
+		var uvs = new List<CompactUvTrack>();
 		for ( int i = 0; i < trackCount; i++ )
 		{
 			uint trackOffset = secondaryBlockOffset + (uint)(i * 0x40);
 			int trackIndex = checked( (int)ReadUInt32At( reader, trackOffset ) );
+			int nativeFlags = checked( (int)ReadUInt32At( reader, trackOffset + 0x04 ) );
 			int startTimeMs = checked( (int)ReadUInt32At( reader, trackOffset + 0x08 ) );
 			int endTimeMs = checked( (int)ReadUInt32At( reader, trackOffset + 0x0c ) );
-			int keyframeCount = checked( (int)ReadUInt32At( reader, trackOffset + 0x10 ) );
+			// +0x10 and +0x12 are separate rotation and scale key counts.
+			int keyframeCount = ReadUInt16At( reader, trackOffset + 0x10 );
 			int targetMeshIndex = checked( (int)ReadUInt32At( reader, trackOffset + 0x14 ) );
+			// A node record can carry only the auxiliary +0x30 table,
+			// without supplying a new transform or vertex stream.
+			if ( nativeFlags == 0x20000 && ReadUInt32At( reader, trackOffset + 0x30 ) != 0 )
+				unkeyed.Add( targetMeshIndex & 0xffff );
+			if ( (nativeFlags & 0x20000) != 0
+				&& ReadVisibilityTrack( reader, length, ReadUInt32At( reader, trackOffset + 0x30 ),
+					targetMeshIndex >>> 16, targetMeshIndex & 0xffff ) is {} shown )
+				visibility.Add( shown );
+			if ( (nativeFlags & 0x10000) != 0
+				&& ReadUvTrack( reader, length, ReadUInt32At( reader, trackOffset + 0x2c ), targetMeshIndex & 0xffff ) is {} uv )
+				uvs.Add( uv );
+			uint positionDescriptor = ReadUInt32At( reader, trackOffset + 0x18 );
+			if ( (nativeFlags & 1) != 0 && ReadPositionTrack( reader, length, positionDescriptor, targetMeshIndex & 0xffff ) is {} position )
+				positions.Add( position );
+			if ( (nativeFlags & 0x201) == 0x200
+				&& ReadPathTrack( reader, length, ReadUInt32At( reader, trackOffset + 0x24 ), targetMeshIndex & 0xffff ) is {} route )
+				paths.Add( route with { Orient = (nativeFlags & 0x400) != 0, KeepUp = (nativeFlags & 8) != 0 } );
 			int rotationOffset = checked( (int)ReadUInt32At( reader, trackOffset + 0x1c ) );
+			uint payloadOffset = ReadUInt32At( reader, trackOffset + 0x28 );
 
+			if ( (nativeFlags & 0x1000) != 0 && (nativeFlags & 0x4000) == 0
+				&& TryReadCompactVertexAnimationTrack(
+					reader, length, trackIndex, targetMeshIndex, nativeFlags, endTimeMs, payloadOffset ) is { } vertexTrack )
+				vertexTracks.Add( vertexTrack );
+
+			// FUN_004ddae0 handles the 0x1000 path and then independently processes
+			// the 0x8 rotation path; mixed flags such as Water's 0x1018 need both.
 			if ( keyframeCount <= 0 || !IsValidOffset( (uint)rotationOffset, length ) )
 				continue;
 
@@ -218,23 +421,22 @@ public partial class ModelFile
 				keyframes[k] = new CompactRotationKeyframe( (int)(packedTime & 0xffff), rotation );
 			}
 
-			// Preserve both ids.  In some companions the +0x14 field is the real base-mesh index
-			// (e.g. install1m.MD2 targets meshes 1..5), while in others it contains packed
-			// internal handles that are out of range (e.g. bridge companions).  Runtime picks
-			// the raw +0x14 target when it is valid, otherwise falls back to the sequential track id.
+			// Native FUN_004c2080 indexes primary-model node state with the record's +0x14
+			// value, not its sequential animation TrackIndex. Use that target when it maps
+			// to a base mesh; retain track order only as the existing Godot fallback.
 			tracks.Add( new CompactTransformTrack
 			{
 				TrackIndex = trackIndex,
 				SourceTargetMeshIndex = targetMeshIndex,
-				TargetMeshIndex = trackIndex,
-				FallbackTargetMeshIndex = targetMeshIndex,
+				TargetMeshIndex = targetMeshIndex,
+				FallbackTargetMeshIndex = trackIndex,
 				StartTimeMs = startTimeMs,
 				EndTimeMs = endTimeMs,
 				RotationKeyframes = keyframes,
 			} );
 		}
 
-		if ( tracks.Count == 0 )
+		if ( tracks.Count == 0 && vertexTracks.Count == 0 && positions.Count == 0 && paths.Count == 0 && visibility.Count == 0 && uvs.Count == 0 )
 			return false;
 
 		CompactAnimation = new CompactAnimationData
@@ -246,13 +448,206 @@ public partial class ModelFile
 			FrameDurationMs = frameDurationMs,
 			PlaybackScale16_16 = playbackScale,
 			SegmentCount = trackCount,
-			TransformPlayback = new CompactTransformPlaybackData
-			{
-				Tracks = tracks.ToArray(),
-			},
+			TransformPlayback = tracks.Count == 0
+				? null
+				: new CompactTransformPlaybackData { Tracks = tracks.ToArray() },
+			UnkeyedNodes = unkeyed.ToArray(),
+			PositionTracks = positions.ToArray(),
+			PathTracks = paths.ToArray(),
+			VisibilityTracks = visibility.ToArray(),
+			UvTracks = uvs.ToArray(),
+			VertexAnimationTracks = vertexTracks.ToArray(),
 		};
 
 		return true;
+	}
+
+	public sealed record CompactPositionTrack( int NodeIndex, int[] Times, System.Numerics.Vector3[] Points, bool Cubic )
+	{
+		public System.Numerics.Vector3 Sample( float tick )
+		{
+			int j = 0;
+			while ( j + 2 < Times.Length && Times[j + 1] <= tick ) j++;
+			float t = Math.Clamp( (tick - Times[j]) / (Times[j + 1] - Times[j]), 0f, 1f );
+			if ( !Cubic ) return System.Numerics.Vector3.Lerp( Points[j], Points[j + 1], t );
+			int k = j * 3;
+			float s = 1 - t;
+			return s*s*s*Points[k] + 3*s*s*t*Points[k+1] + 3*s*t*t*Points[k+2] + t*t*t*Points[k+3];
+		}
+	}
+
+	// Descriptor +4 packs the point and key counts. Cubic spans share an endpoint.
+	private static CompactPositionTrack? ReadPositionTrack( BinaryReader reader, long length, uint descriptor, int node )
+	{
+		if ( descriptor == 0 || !IsValidRange( descriptor, 16, length ) ) return null;
+		uint kind = ReadUInt32At( reader, descriptor );
+		if ( kind is not (18 or 24) ) return null;
+		int size = ReadUInt16At( reader, descriptor + 4 );
+		int count = ReadUInt16At( reader, descriptor + 6 );
+		bool cubic = kind == 18;
+		if ( count < 2 || size != (cubic ? 3 * count - 2 : count) ) return null;
+		uint xyz = ReadUInt32At( reader, descriptor + 8 ), keys = ReadUInt32At( reader, descriptor + 12 );
+		if ( !IsValidRange( xyz, 12L * size, length ) || !IsValidRange( keys, 4L * count, length ) )
+			return null;
+
+		var times = new int[count];
+		reader.BaseStream.Position = keys;
+		for ( int i = 0; i < count; i++ )
+		{
+			times[i] = reader.ReadInt32();
+			if ( times[i] < 0 || (i > 0 && times[i] <= times[i-1]) ) return null;
+		}
+		var points = new System.Numerics.Vector3[size];
+		reader.BaseStream.Position = xyz;
+		for ( int i = 0; i < size; i++ )
+		{
+			float x = reader.ReadSingle(), y = reader.ReadSingle(), z = reader.ReadSingle();
+			if ( !float.IsFinite( x ) || !float.IsFinite( y ) || !float.IsFinite( z ) ) return null;
+			points[i] = new( x, y, z );
+		}
+		return new CompactPositionTrack( node, times, points, cubic );
+	}
+
+	private static CompactVertexAnimationTrack? TryReadCompactVertexAnimationTrack(
+		BinaryReader reader,
+		long length,
+		int trackIndex,
+		int targetMeshIndex,
+		int nativeFlags,
+		int trackEndTime,
+		uint payloadOffset )
+	{
+		const int HeaderSize = 0x34;
+		const int DescriptorSize = 0x14;
+		if ( !IsValidRange( payloadOffset, HeaderSize, length ) )
+			return null;
+
+		ushort payloadFlags = ReadUInt16At( reader, payloadOffset );
+		int descriptorCount = ReadUInt16At( reader, payloadOffset + 0x02 );
+		uint descriptorOffset = ReadUInt32At( reader, payloadOffset + 0x0c );
+		if ( payloadFlags is not (1 or 3) || descriptorCount < (payloadFlags == 3 ? 3 : 2)
+			|| !IsValidRange( descriptorOffset, (long)descriptorCount * DescriptorSize, length ) )
+			return null;
+
+		var coordinateOffset = new System.Numerics.Vector3(
+			ReadSingleAt( reader, payloadOffset + 0x14 ),
+			ReadSingleAt( reader, payloadOffset + 0x18 ),
+			ReadSingleAt( reader, payloadOffset + 0x1c ) );
+		var coordinateScale = new System.Numerics.Vector3(
+			ReadSingleAt( reader, payloadOffset + 0x20 ),
+			ReadSingleAt( reader, payloadOffset + 0x24 ),
+			ReadSingleAt( reader, payloadOffset + 0x28 ) );
+		var deformingBlocks = new List<CompactVertexAnimationBlock>();
+		int deformingVertexCount = 0;
+		ushort[] baseIndices = Array.Empty<ushort>();
+		System.Numerics.Vector3[] basePositions = Array.Empty<System.Numerics.Vector3>();
+		for ( int descriptorIndex = 0; descriptorIndex < descriptorCount; descriptorIndex++ )
+		{
+			uint current = descriptorOffset + (uint)(descriptorIndex * DescriptorSize);
+			int vertexCount = ReadUInt16At( reader, current + 0x02 );
+			uint vertexIndexOffset = ReadUInt32At( reader, current + 0x04 );
+			uint frameTimeOffset = ReadUInt32At( reader, current + 0x08 );
+			uint packedFrameOffset = ReadUInt32At( reader, current + 0x0c );
+			// Slot zero carries bounds. Flag 2 adds a single-key base slot.
+			// Without it the first animated descriptor is already at index 1.
+			if ( descriptorIndex == 0 ) continue;
+			if ( vertexCount <= 0 || !IsValidRange( vertexIndexOffset, 2L * vertexCount, length ) )
+				return null;
+			if ( descriptorIndex == 1 && (payloadFlags & 2) != 0 )
+			{
+				if ( ReadUInt16At( reader, current ) != 1 || !IsValidRange( packedFrameOffset, 4L * vertexCount, length ) )
+					return null;
+				baseIndices = new ushort[vertexCount];
+				basePositions = new System.Numerics.Vector3[vertexCount];
+				for ( int k = 0; k < vertexCount; k++ )
+				{
+					baseIndices[k] = ReadUInt16At( reader, vertexIndexOffset + (uint)(2*k) );
+					basePositions[k] = CompactVertexAnimationTrack.DecodePosition(
+						unchecked((int)ReadUInt32At( reader, packedFrameOffset + (uint)(4*k) )), coordinateOffset, coordinateScale );
+				}
+				continue;
+			}
+			if ( !IsValidRange( frameTimeOffset, 4, length ) ) return null;
+			var frameTimes = ReadFrameTimesThroughEnd( reader, frameTimeOffset, trackEndTime, length );
+			if ( frameTimes == null || frameTimes.Length < 2
+				|| !IsValidRange( packedFrameOffset, (long)vertexCount * frameTimes.Length * sizeof( int ), length ) )
+				return null;
+
+			var vertexIndices = new ushort[vertexCount];
+			reader.BaseStream.Seek( vertexIndexOffset, SeekOrigin.Begin );
+			for ( int i = 0; i < vertexIndices.Length; i++ )
+				vertexIndices[i] = reader.ReadUInt16();
+
+			var packedFrames = new int[frameTimes.Length][];
+			for ( int frame = 0; frame < packedFrames.Length; frame++ )
+			{
+				packedFrames[frame] = new int[vertexCount];
+				for ( int vertex = 0; vertex < vertexCount; vertex++ )
+				{
+					uint packedOffset = packedFrameOffset + (uint)((frame * vertexCount + vertex) * sizeof( int ));
+					packedFrames[frame][vertex] = unchecked( (int)ReadUInt32At( reader, packedOffset ) );
+				}
+			}
+
+			deformingBlocks.Add( new CompactVertexAnimationBlock
+			{
+				VertexIndices = vertexIndices,
+				FrameTimes = frameTimes,
+				PackedFrames = packedFrames,
+			} );
+			deformingVertexCount = checked( deformingVertexCount + vertexCount );
+		}
+
+		if ( deformingBlocks.Count == 0 )
+			return null;
+
+		int tableBytes = checked( descriptorCount * DescriptorSize);
+		byte[] payloadBytes = new byte[HeaderSize + tableBytes];
+		reader.BaseStream.Seek( payloadOffset, SeekOrigin.Begin );
+		if ( reader.Read( payloadBytes, 0, HeaderSize ) != HeaderSize )
+			return null;
+		reader.BaseStream.Seek( descriptorOffset, SeekOrigin.Begin );
+		if ( reader.Read( payloadBytes, HeaderSize, tableBytes ) != tableBytes )
+			return null;
+
+		return new CompactVertexAnimationTrack
+		{
+			TrackIndex = trackIndex,
+			SourceTargetMeshIndex = targetMeshIndex,
+			NativeFlags = nativeFlags,
+			DeformingVertexCount = deformingVertexCount,
+			PayloadBytes = payloadBytes,
+			CoordinateOffset = coordinateOffset,
+			CoordinateScale = coordinateScale,
+			BaseIndices = baseIndices,
+			BasePositions = basePositions,
+			DeformingBlocks = deformingBlocks.ToArray(),
+		};
+	}
+
+	private static ushort[]? ReadFrameTimesThroughEnd( BinaryReader reader, uint offset, int endTime, long length )
+	{
+		if ( endTime <= 0 || endTime > ushort.MaxValue )
+			return null;
+
+		var times = new List<ushort>();
+		ushort previous = 0;
+		for ( int i = 0; i < 4096; i++ )
+		{
+			uint currentOffset = offset + (uint)(i * sizeof( ushort ));
+			if ( !IsValidRange( currentOffset, sizeof( ushort ), length ) )
+				return null;
+
+			ushort time = ReadUInt16At( reader, currentOffset );
+			if ( times.Count > 0 && time <= previous )
+				return null;
+			times.Add( time );
+			if ( time >= endTime )
+				return time == endTime ? times.ToArray() : null;
+			previous = time;
+		}
+
+		return null;
 	}
 
 	private static CompactPlaybackData? TryBuildPlaybackData( int frameCount, int totalAffectedVertices,
@@ -507,11 +902,26 @@ public partial class ModelFile
 		return steps.ToArray();
 	}
 
+	private static float ReadSingleAt( BinaryReader reader, uint offset )
+	{
+		reader.BaseStream.Seek( offset, SeekOrigin.Begin );
+		return reader.ReadSingle();
+	}
+
+	private static ushort ReadUInt16At( BinaryReader reader, uint offset )
+	{
+		reader.BaseStream.Seek( offset, SeekOrigin.Begin );
+		return reader.ReadUInt16();
+	}
+
 	private static uint ReadUInt32At( BinaryReader reader, uint offset )
 	{
 		reader.BaseStream.Seek( offset, SeekOrigin.Begin );
 		return reader.ReadUInt32();
 	}
+
+	private static bool IsValidRange( uint offset, long byteCount, long length )
+		=> offset > 0 && byteCount >= 0 && (ulong)offset + (ulong)byteCount <= (ulong)length;
 
 	private static bool IsValidOffset( uint offset, long length )
 		=> offset > 0 && offset <= length - sizeof( uint );

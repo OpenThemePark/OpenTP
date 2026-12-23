@@ -1,0 +1,168 @@
+{
+  "address": "0071bdc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_IsResponseModeAvailable",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_IsResponseModeAvailable"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_948689352738c14eb517bb4fd7cd6f6b4053ea02e2b7be444f5f200ce5928d5f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 625,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071bdc0` | `Advisor_IsResponseModeAvailable` (matches descriptor +0x0c against current game/scenario mode) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_IsResponseModeAvailable",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `0071bdc0` | `Advisor_IsResponseModeAvailable` | gates a descriptor through the current game/scenario mode |",
+      "alias": "Advisor_IsResponseModeAvailable",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 510,
+      "match": "adresse",
+      "heading": "Response descriptor table",
+      "quote": "| `+0x0c` | game/scenario-mode gate used by `0071bdc0` |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 551,
+      "match": "adresse",
+      "heading": "Response descriptor table",
+      "quote": "`AdvisorQueueCore` ports the confirmed insertion/replacement behavior, including the exact success result, type-8 protection, and special-message copy. `AdvisorQueueFilterCore` ports the exact filter branch/comparison order and the 0x14-byte response-history fields it reads. `AdvisorResponseModeFilterCore` preserves the branch and external-call order of `0071bdc0`. External timing/history producers, 664 score callbacks, scheduler state, and presentation remain disconnected. OpenTPI does not synthesize replacement prose.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 217,
+      "match": "adresse",
+      "heading": "005beee0 — ATM_IsActive",
+      "quote": "- Appelants : 00543100 au site 005431f2 ; 006a43a0 au site 006a43ab ; 006a4fd0 au site 006a530a ; 006a5a90 au site 006a5a96 ; 00718190 au site 00718239 ; 0071bdc0 au site 0071be78",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact game/scenario-mode branch and external-call order from `Advisor_IsResponseModeAvailable` (`0071bdc0`).",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 173,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Advisor mode availability | confirmed and ported as isolated core | Ghidra `0071bdc0`; external-call order tested |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "0071b7e0",
+      "0071b838"
+    ],
+    [
+      "0071b870",
+      "0071b8de"
+    ],
+    [
+      "0071c0b0",
+      "0071c11e"
+    ]
+  ],
+  "callees": [
+    [
+      "005beea0",
+      "0071be5c"
+    ],
+    [
+      "005beee0",
+      "0071be78"
+    ],
+    [
+      "005d0770",
+      "0071be9c"
+    ],
+    [
+      "005d0790",
+      "0071beb2"
+    ],
+    [
+      "005d07c0",
+      "0071bed2"
+    ],
+    [
+      "005d07f0",
+      "0071bef2"
+    ],
+    [
+      "0064ed60",
+      "0071be95"
+    ],
+    [
+      "0064ed60",
+      "0071beab"
+    ],
+    [
+      "0064ed60",
+      "0071becb"
+    ],
+    [
+      "0064ed60",
+      "0071beeb"
+    ],
+    [
+      "006a5ef0",
+      "0071be29"
+    ],
+    [
+      "006a5ef0",
+      "0071bf3b"
+    ],
+    [
+      "006a5ef0",
+      "0071bf7e"
+    ],
+    [
+      "0086fa6d",
+      "0071be33"
+    ],
+    [
+      "0086fa6d",
+      "0071bf45"
+    ],
+    [
+      "0086fa6d",
+      "0071bf88"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

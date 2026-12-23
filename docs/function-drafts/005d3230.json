@@ -1,0 +1,102 @@
+{
+  "address": "005d3230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d3230",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Guard_StartWork"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 602,
+      "match": "adresse",
+      "heading": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+      "quote": "| `005d3230` | `Guard_StartWork` | 3 (security) | Place guard; register security effect; entity+0x34=0xb; call `Guard_FindWork` |",
+      "alias": "Guard_StartWork",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 770,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d3230` | `Guard_StartWork` | confirmed | Place guard + add security MapEffect (type 3) + call Guard_FindWork |",
+      "alias": "Guard_StartWork",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005d30d0",
+      "005d3103"
+    ],
+    [
+      "005d3140",
+      "005d3189"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "005d32f3"
+    ],
+    [
+      "00440830",
+      "005d32ec"
+    ],
+    [
+      "005d1000",
+      "005d3268"
+    ],
+    [
+      "005d3e70",
+      "005d3321"
+    ],
+    [
+      "005d3e70",
+      "005d332d"
+    ],
+    [
+      "005d7500",
+      "005d32b6"
+    ],
+    [
+      "00609f70",
+      "005d3314"
+    ],
+    [
+      "0062bba0",
+      "005d32fa"
+    ],
+    [
+      "0062c900",
+      "005d328a"
+    ],
+    [
+      "00636b90",
+      "005d32e4"
+    ],
+    [
+      "0064ea60",
+      "005d32dd"
+    ],
+    [
+      "0064f180",
+      "005d3245"
+    ],
+    [
+      "006902f0",
+      "005d3253"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

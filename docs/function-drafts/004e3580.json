@@ -1,0 +1,43 @@
+{
+  "address": "004e3580",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e3580",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Scheduler and executor",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 50,
+      "match": "adresse",
+      "heading": "Scheduler and executor",
+      "quote": "scheduler frees it; otherwise it calls executor `004e3580`.",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 210,
+      "match": "adresse",
+      "heading": "004e3a70 — ParkScriptVM_SchedulerTick",
+      "quote": "- Effets : Remet la somme à zéro. Si actif, stocke le temps à 00a48690. Parcourt les indices 1 à borne exclue, borne relue après chaque tour. Ignore les cases vides et temps <= +7ch signé. Si +18h vaut 4, revérifie activation et indice, efface le pointeur puis libère via 007cbb90. Sinon appelle 0040bad7 → 004e3580, cumule EAX puis écrit temps global relu + délai +80h à +7ch. Un état 4 produit pendant cet appel ne libère pas immédiatement la case.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "004e3a70",
+      "004e3af2"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,163 @@
+{
+  "address": "007cf5d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cf5d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Per-category SFX load — `FUN_008a6af0`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "Per-category SFX load — `FUN_008a6af0`",
+      "quote": "  → FUN_007cf5d0(buf, entry_id)            // read entry",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "Per-category SFX load — `FUN_008a6af0`",
+      "quote": "  → FUN_007cf5d0(buf2, sfx_entry_id)       // read SFX.map entry",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "0043d890",
+      "0043d966"
+    ],
+    [
+      "0044d3b0",
+      "0044d3db"
+    ],
+    [
+      "0044d840",
+      "0044d8c5"
+    ],
+    [
+      "0044d840",
+      "0044d912"
+    ],
+    [
+      "0044d840",
+      "0044d98d"
+    ],
+    [
+      "0044d840",
+      "0044d9c7"
+    ],
+    [
+      "0044d840",
+      "0044da41"
+    ],
+    [
+      "0044d840",
+      "0044da84"
+    ],
+    [
+      "00450a20",
+      "00450a6a"
+    ],
+    [
+      "00450a20",
+      "00450a83"
+    ],
+    [
+      "0045bef0",
+      "0045bf4d"
+    ],
+    [
+      "005082d0",
+      "0050832e"
+    ],
+    [
+      "00508860",
+      "005088c6"
+    ],
+    [
+      "0068ea60",
+      "0068eb6f"
+    ],
+    [
+      "0068ea60",
+      "0068ed98"
+    ],
+    [
+      "00746000",
+      "007462a8"
+    ],
+    [
+      "007cfdf0",
+      "007cfea0"
+    ],
+    [
+      "007fac90",
+      "007fadb4"
+    ],
+    [
+      "00812970",
+      "00812b7b"
+    ],
+    [
+      "00824650",
+      "008246cc"
+    ],
+    [
+      "008248c0",
+      "0082490b"
+    ],
+    [
+      "008248c0",
+      "00824967"
+    ],
+    [
+      "00824be0",
+      "00824c7d"
+    ],
+    [
+      "00824be0",
+      "00824c9b"
+    ],
+    [
+      "00824be0",
+      "00824dcc"
+    ],
+    [
+      "00824be0",
+      "00824e73"
+    ],
+    [
+      "00831f60",
+      "00831ffd"
+    ],
+    [
+      "008a06b0",
+      "008a08de"
+    ],
+    [
+      "008a6af0",
+      "008a6b4d"
+    ],
+    [
+      "008a6af0",
+      "008a6bc2"
+    ],
+    [
+      "008a7180",
+      "008a721d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

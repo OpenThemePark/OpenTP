@@ -1,0 +1,131 @@
+{
+  "address": "0085854c",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0085854c",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "`FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+  "evidence": {
+    "saved": [
+      "ev_67f39cdc3728778330c197773ba1b4e4288d492c27563dc746c23e5eeb3daeac",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 659,
+      "match": "adresse",
+      "heading": "`FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+      "quote": "- Stores content dimensions through `FUN_0085854c(param_3, param_4 - 1)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00501e70",
+      "00501f63"
+    ],
+    [
+      "005115a0",
+      "00511817"
+    ],
+    [
+      "005115a0",
+      "005118d1"
+    ],
+    [
+      "00531670",
+      "00531814"
+    ],
+    [
+      "00531670",
+      "005318d8"
+    ],
+    [
+      "0053ad70",
+      "0053b030"
+    ],
+    [
+      "0053ad70",
+      "0053b0ea"
+    ],
+    [
+      "00548a70",
+      "00548b61"
+    ],
+    [
+      "00557380",
+      "0055750f"
+    ],
+    [
+      "00557380",
+      "005575cb"
+    ],
+    [
+      "0056adb0",
+      "0056c019"
+    ],
+    [
+      "0056e640",
+      "0056e75b"
+    ],
+    [
+      "005717a0",
+      "0057197c"
+    ],
+    [
+      "005717a0",
+      "00571a30"
+    ],
+    [
+      "005717a0",
+      "00571b13"
+    ],
+    [
+      "005914a0",
+      "0059166c"
+    ],
+    [
+      "00591750",
+      "005918d5"
+    ],
+    [
+      "0059d4b0",
+      "0059d4f7"
+    ],
+    [
+      "0059d4b0",
+      "0059d63a"
+    ],
+    [
+      "0059e690",
+      "0059e6e2"
+    ],
+    [
+      "0059e690",
+      "0059e821"
+    ],
+    [
+      "005a3b30",
+      "005a3c8b"
+    ],
+    [
+      "005a4940",
+      "005a49ee"
+    ],
+    [
+      "005aabf0",
+      "005aaca2"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

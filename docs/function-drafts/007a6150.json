@@ -1,0 +1,42 @@
+{
+  "address": "007a6150",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a6150",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native lobby logic",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 86,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a6150` | islands kept sorted by island id | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "007a7c60",
+      "007a6165"
+    ],
+    [
+      "007a7ce0",
+      "007a61b6"
+    ],
+    [
+      "007a7d60",
+      "007a61a6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

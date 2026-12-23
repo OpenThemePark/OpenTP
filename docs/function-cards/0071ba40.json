@@ -1,0 +1,15 @@
+{
+  "address": "0071ba40",
+  "callers": "00718b40 au site 00718d03",
+  "effects": "Table 009de020, pas 0x38, compte signé 009e7198. ID 0x285 ou compte non positif : repli. Arrêt immédiat au premier DWORD +0 égal à 2, avant comparaison de l’ID +4. Première égalité retenue. Aucune mutation. ",
+  "evidence_id": "ev_efa485dc616a3d2baaae9f319836138520bb6e421b1f00eedbeca37efe15bda2",
+  "inputs": "Identifiant DWORD empilé ; RET 4.",
+  "name": "Advisor_GetMaxQueuedCount",
+  "outputs": "AL = octet +20h ou zéro.",
+  "review": "Astra",
+  "role": "Lire la limite présumée de file du conseiller.",
+  "status": "partial",
+  "unknowns": [
+    "Interprétation exacte de la limite et de la sentinelle."
+  ]
+}

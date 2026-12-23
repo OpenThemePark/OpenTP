@@ -1,0 +1,93 @@
+{
+  "address": "00473a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00473a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "saved": [
+      "ev_ba86138a0aa5ee39b4bd57083d4bf63f6d7ae95c0b5dfec5d9df472999d695ea",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "entry in `state+0x34[0..+0x30)` through `00473a70` (no five-entry or null guard); if clear, it frees",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 141,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "calling `00473a70`; `state+0x18` is not released as owned state memory. Cached state nodes initially",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00481a70",
+      "00481aa0"
+    ],
+    [
+      "0048a480",
+      "0048a68a"
+    ]
+  ],
+  "callees": [
+    [
+      "004857b0",
+      "00473b30"
+    ],
+    [
+      "004858d0",
+      "00473b3a"
+    ],
+    [
+      "004b6e30",
+      "00473aa8"
+    ],
+    [
+      "004b6e30",
+      "00473ab7"
+    ],
+    [
+      "004b6e30",
+      "00473adb"
+    ],
+    [
+      "004b6e30",
+      "00473aea"
+    ],
+    [
+      "004b6e30",
+      "00473b04"
+    ],
+    [
+      "004b6e30",
+      "00473b13"
+    ],
+    [
+      "004b6e30",
+      "00473b43"
+    ],
+    [
+      "004c46f0",
+      "00473a80"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

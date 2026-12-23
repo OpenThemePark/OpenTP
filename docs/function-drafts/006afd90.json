@@ -1,0 +1,291 @@
+{
+  "address": "006afd90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006afd90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "RSE VM — Ride Script Engine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 854,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `006afd90` | `Ride_LoadSave` (save/restore RSE state from savegame stream) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "Ride_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 398,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006afd90` | `Ride_LoadSave` | confirmed | Save/restore RSE state from savegame stream |",
+      "alias": "Ride_LoadSave",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 315,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `006afd90` | `Ride_LoadSave` | confirmed | Save/restore RSE state from savegame stream |",
+      "alias": "Ride_LoadSave",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "0044016c"
+    ]
+  ],
+  "callees": [
+    [
+      "004c9910",
+      "006b0358"
+    ],
+    [
+      "004c9910",
+      "006b03c5"
+    ],
+    [
+      "004d15a0",
+      "006aff42"
+    ],
+    [
+      "004d15a0",
+      "006affd1"
+    ],
+    [
+      "004d15a0",
+      "006b0037"
+    ],
+    [
+      "004d15a0",
+      "006b00a0"
+    ],
+    [
+      "004d15a0",
+      "006b010c"
+    ],
+    [
+      "004d15a0",
+      "006b016a"
+    ],
+    [
+      "004d15a0",
+      "006b01cb"
+    ],
+    [
+      "004d15a0",
+      "006b023e"
+    ],
+    [
+      "004d15a0",
+      "006b029c"
+    ],
+    [
+      "004d15a0",
+      "006b0301"
+    ],
+    [
+      "004d15a0",
+      "006b04a2"
+    ],
+    [
+      "00653170",
+      "006b0411"
+    ],
+    [
+      "006ae8b0",
+      "006afdb0"
+    ],
+    [
+      "007ca490",
+      "006aff4c"
+    ],
+    [
+      "007ca490",
+      "006affde"
+    ],
+    [
+      "007ca490",
+      "006b0044"
+    ],
+    [
+      "007ca490",
+      "006b00ad"
+    ],
+    [
+      "007ca490",
+      "006b0119"
+    ],
+    [
+      "007ca490",
+      "006b0177"
+    ],
+    [
+      "007ca490",
+      "006b01d8"
+    ],
+    [
+      "007ca490",
+      "006b024b"
+    ],
+    [
+      "007ca490",
+      "006b02a9"
+    ],
+    [
+      "007ca490",
+      "006b030e"
+    ],
+    [
+      "007ca490",
+      "006b04a9"
+    ],
+    [
+      "007cc930",
+      "006afe4e"
+    ],
+    [
+      "007cc930",
+      "006afe73"
+    ],
+    [
+      "007cc930",
+      "006afe89"
+    ],
+    [
+      "007cc930",
+      "006afea2"
+    ],
+    [
+      "007cc930",
+      "006afeb5"
+    ],
+    [
+      "007cc930",
+      "006afecb"
+    ],
+    [
+      "007cc930",
+      "006afede"
+    ],
+    [
+      "007cc930",
+      "006afef1"
+    ],
+    [
+      "007cc930",
+      "006aff04"
+    ],
+    [
+      "007cc930",
+      "006aff1a"
+    ],
+    [
+      "007cc930",
+      "006affa0"
+    ],
+    [
+      "007cc930",
+      "006affbd"
+    ],
+    [
+      "007cc930",
+      "006afffa"
+    ],
+    [
+      "007cc930",
+      "006b001a"
+    ],
+    [
+      "007cc930",
+      "006b0060"
+    ],
+    [
+      "007cc930",
+      "006b0083"
+    ],
+    [
+      "007cc930",
+      "006b00c9"
+    ],
+    [
+      "007cc930",
+      "006b00ef"
+    ],
+    [
+      "007cc930",
+      "006b0134"
+    ],
+    [
+      "007cc930",
+      "006b014d"
+    ],
+    [
+      "007cc930",
+      "006b0195"
+    ],
+    [
+      "007cc930",
+      "006b01b5"
+    ],
+    [
+      "007cc930",
+      "006b01f6"
+    ],
+    [
+      "007cc930",
+      "006b021c"
+    ],
+    [
+      "007cc930",
+      "006b0269"
+    ],
+    [
+      "007cc930",
+      "006b027f"
+    ],
+    [
+      "007cc930",
+      "006b02c4"
+    ],
+    [
+      "007cc930",
+      "006b02e5"
+    ],
+    [
+      "007cc930",
+      "006b032d"
+    ],
+    [
+      "007cc930",
+      "006b043f"
+    ],
+    [
+      "007cc930",
+      "006b0467"
+    ],
+    [
+      "007cc930",
+      "006b047d"
+    ],
+    [
+      "007cc930",
+      "006b04f8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

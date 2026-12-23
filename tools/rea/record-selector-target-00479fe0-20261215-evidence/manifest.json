@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "native-target",
+      "tool": "analyze_function",
+      "evidence_id": "ev_6836a2b4809d79df55bbe4f1038964797c61c602ea965d9aa01ad90e0bd1db35",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/native-target.json"
+    },
+    {
+      "step": "wrapper0040aef2",
+      "tool": "analyze_function",
+      "evidence_id": "ev_462c8d5078835cd35f1606d4d5b3ee3d2644a457801a059c3bfdcb4e090fc25e",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/wrapper0040aef2.json"
+    },
+    {
+      "step": "callers-target",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_3aa2ad0597b1eedaf6f75d7c52aa72114be6542830420b700c1d09473ca665b9",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/callers-target.json"
+    },
+    {
+      "step": "callers-wrapper",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_bc0ed1d498bcb785cb81000f3c99c5ed99c387dceb6bbe7f48293eae9f1f3893",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/callers-wrapper.json"
+    },
+    {
+      "step": "callees-target",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_88fe0f8c3ef7059dfbc03493f07418ab2528d40ba24ea508147b568c05e52a44",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/callees-target.json"
+    },
+    {
+      "step": "callers-parent",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_df0515ff42ef5346e6f4f9a78f4065e3d898cca60031ce6fd281b953ae55c254",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/callers-parent.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-target-00479fe0-20261215-evidence/evidence.json",
+      "bytes": 261146,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

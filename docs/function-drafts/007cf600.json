@@ -1,0 +1,98 @@
+{
+  "address": "007cf600",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cf600",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "  → FUN_007cf600(...)                      // read path",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "0043d890",
+      "0043d8ff"
+    ],
+    [
+      "0043e340",
+      "0043e42d"
+    ],
+    [
+      "0044d840",
+      "0044d8f2"
+    ],
+    [
+      "0044d840",
+      "0044d932"
+    ],
+    [
+      "0044d840",
+      "0044da23"
+    ],
+    [
+      "0044d840",
+      "0044da66"
+    ],
+    [
+      "00450a20",
+      "00450aa1"
+    ],
+    [
+      "0045bef0",
+      "0045bf09"
+    ],
+    [
+      "007711b0",
+      "007711f2"
+    ],
+    [
+      "007712a0",
+      "007712cb"
+    ],
+    [
+      "007753e0",
+      "00775652"
+    ],
+    [
+      "007fac90",
+      "007fad82"
+    ],
+    [
+      "00824be0",
+      "00824c40"
+    ],
+    [
+      "00824be0",
+      "00824c5e"
+    ],
+    [
+      "00824be0",
+      "00824e51"
+    ],
+    [
+      "008a6af0",
+      "008a6b85"
+    ],
+    [
+      "008a6c60",
+      "008a6d99"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

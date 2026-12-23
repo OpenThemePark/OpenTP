@@ -1,0 +1,11 @@
+[
+  {"id":"state-update-direct-callers","tool":"procedure_callers","arguments":{"procedure":"0x0063dd20"}},
+  {"id":"state-update-thunk","tool":"analyze_function","arguments":{"procedure":"0x00401e1f"}},
+  {"id":"state-update-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x00401e1f"}},
+  {"id":"predicate-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x00405efc"}},
+  {"id":"predicate-function-callers","tool":"procedure_callers","arguments":{"procedure":"0x0063f5d0"}},
+  {"id":"predicate-pointer-symbol","tool":"address_name","arguments":{"document":"Game.exe","address":"0x009d524c"}},
+  {"id":"predicate-pointer-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x009d524c","length":4}},
+  {"id":"pair-flag-symbol","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00aa0f44"}},
+  {"id":"pair-flag-initial-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x00aa0f44","length":4}}
+]

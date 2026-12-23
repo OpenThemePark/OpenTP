@@ -1,0 +1,39 @@
+{
+  "address": "0085064b",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0085064b",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "UI_CursorUpdate — `0x0050aa30`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 346,
+      "match": "adresse",
+      "heading": "UI_CursorUpdate — `0x0050aa30`",
+      "quote": "7. `FUN_0085064b()` — sample current mouse button state",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0050aa30",
+      "0050aa72"
+    ]
+  ],
+  "callees": [
+    [
+      "0085c70d",
+      "0085065d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

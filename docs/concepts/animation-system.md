@@ -4,7 +4,7 @@ summary: Describes the current relationship between compact MD2 animation compan
 kind: concept
 status: active
 audience: both
-last_verified: 2026-04-20
+last_verified: 2026-12-22
 source_paths:
   - scripts/Runtime/Loading/LevelLoader.CompactAnimation.cs
   - scripts/Runtime/Loading/LevelLoader.MeshAnimationBinding.cs
@@ -61,7 +61,7 @@ Animation in the current runtime is a layered system:
 - Compact animation support exists and is split into parsing, math/types, and playback partials.
 - Transform-track playback now rebuilds mesh transforms through the same shared hierarchy rules used for base model spawning, including per-link parent-basis inheritance where mesh attachments are authored in parent-local space.
 - Transform-track looping and seek now use the authored track/keyframe timeline rather than the compact header duration when those differ.
-- Hidden helper-node transforms discovered in MD2 files are collapsed into visible mesh locals during parsing, and transform-track playback now uses those helper-collapsed local bases directly instead of the static-view sanitizer path.
+- Hidden helper-node transforms discovered in MD2 files are collapsed into visible mesh locals during parsing; static spawn and transform-track playback start from the same authored local matrices.
 - Supplemental animated companions now share the same attachment-placement rules as static companions, so sidecar models keep their authored local offset while still aligning to the host anchor mesh.
 - Feature loads now auto-start texture-swap animators by default, even when the asset only provides HMP state data.
 - Fixed level features now auto-play bound compact animations by default instead of entering the controller-driven idle-rest path on load.
@@ -80,7 +80,44 @@ Animation in the current runtime is a layered system:
 - HMP table parsing and runtime stepping.
 - RSE parsing with runtime VM support.
 
+- Route following for animated nodes (`LevelLoader.CompactRoutes.cs`), used by the park transports (bus, monorail, helicopter, seaplane, ferry). See [MD2 models](../formats/md2-models.md).
+- `TRIGANIM` publishes the clip length into its third operand when it is a variable, and `WAIT4ANIM` lets a looping clip finish its cycle.
+- `TransportAnimationLoop` is an animation test, not the original dispatcher. It answers the transport scripts after a fixed pause. Disable with `LevelLoader.TransportAnimationTest`. Check with `tools/test_transports.gd`.
+
+## Script-driven clips (all objects)
+
+- One rule names a clip for every RSE object: the animation id is the slot in the letter table `c d i l s m e u w b r o` (`Game.exe` `004C2080`, table `0093B20C`), then the section number, with the number optional for a lone section (`RseClips.FileNames`).
+- A loop request made while construction plays is queued behind it, as the game queues any non-immediate request (`006a8045`, [native animation request](../decompile/native-animation-request.md)); it never cuts the construction.
+- A placed object's script drives only the clips of the placed instance. The template built on the first placement registers clips of its own, which must not be counted with it.
+- `tools/test_construction.gd -- <park>` places rides, shops and sideshows without catalog preload and checks that construction is not cut.
+- A script that opens by waiting on construction (id `0`) waits for the clip its placement started and does not replay it at level load. A later request plays it.
+- Track flag `0x20000` is node visibility (`004DDAE0`): `u16` key count at track `+0x16`, `int16` keys at the pointer in `+0x30`. The last key whose absolute value is not after the tick wins; positive shows, zero or negative hides. The state persists across clips.
+- Special rides (`Info.IsSpecial`) stay unbuilt while `VAR_SPECIAL` is 0: their script loops clip `o`. The context-menu `Open` sets `VAR_SPECIAL`, and the script plays `c`. Which native action writes `VAR_SPECIAL` is not traced.
+- A script plays a clip's section `[0, duration]` (`+0x210`); later keys are not played.
+- A looping clip keeps the channel busy for the script, but does not block an engine-side open request.
+- The entrance gate's closed pose is the last pose of the clip its own script closes with (`RseClips.TryGetGateCloseClip`).
+- Animation channels: the channel is the last operand of every `*_CH` opcode (`TRIGANIM_CH id,section,duration,channel`; `LOOPANIM_CH id,section,channel`; `GETANIM_CH dest,channel`; `006A8503`, `006A877F`, `006A8A0D`). Channel-less requests are channel 0. Each channel holds one clip, and the clips on one mesh pose it together (jungle totem and hyenas).
+- `GETANIM` gives `-1` when the channel is idle and is also the condition result the next branch tests. The runtime reports `1` while playing; the native frame value is not reproduced.
+
+## Rotation keys under invisible nodes
+
+The parser folds an invisible ancestor's turn into the mesh matrix (`HelperFrame`). A rotation key replaces that matrix basis, so the turn is applied back after the key. Across the shipped WADs, 184 keyed tracks under a turned ancestor match the rest pose with `key * HelperFrame` and none with the key alone (12 undecided). Without it the water road sign lay flat and the ice cream shop sank upside down.
+
+## Obstacle cameras
+
+A clip camera's keys are relative to its parent node. The water swamp camera hangs under `Box01`, a mesh turned -90 degrees about X; without that frame it flew under the park on its side. Every other shipped obstacle camera has an identity parent.
+
+## Terrain clips
+
+`terrain.wad` ships the park ground as `base.MD2` plus an idle clip `basem.MD2` (science, jungle) or `basem1.MD2` (water). The loader takes `^base(m\d*)?\.md2$` from the archive and starts those clips at load: UV tracks move the rivers on the three parks and `waterfall01` on the water park. These clips keep the loaded mesh pose: composing it again moved the boundary hoardings placed by `ApplyTerrainBoundaryMeshCorrections`. The sounds and splashes of the same places come from [scape.omp](../formats/scape-ambient.md).
+
+## Arrival camera flight
+
+The native park opening (`005D0400`) plays the `Camera Path` object (`Info.IsCameraPath`, ids 1798, 2798, 3798 and 4798). Science, water and arabian ship it in `obstacles/Camera.wad`: an invisible node follows a spline of the base model for 500 ticks with its own rotation keys. No shipped park has id 4798; jungle `features/camera.wad` is a decorative security camera. The flight is off by default; `tools/launch_park.gd -- <park> --cameraIntro true` plays it (`LevelLoader.PlayArrivalCamera`), and Escape ends it. The native speed change and advisor message of `005D0400` are not reproduced.
+
 ## Missing
+
+- The original arrival and departure intervals of the park transports.
 
 - Exhaustive verification for every animation asset variant.
 - A canonical viewer/editor for compact animation state inspection.

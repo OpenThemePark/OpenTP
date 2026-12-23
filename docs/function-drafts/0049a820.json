@@ -1,0 +1,97 @@
+{
+  "address": "0049a820",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0049a820",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "External contracts and exact limits",
+  "evidence": {
+    "saved": [
+      "ev_9f3218f046392968bde6675ea9d4380390d14bfd2ea2491ce804b1394ddd2639",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "  `RemoveModelPart` resolves that table entry's `+8` for `0049a820`.",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 63,
+      "match": "adresse",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `0049a700` attach and `0049a820` detach, including original entity+8 resolution.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    }
+  ],
+  "callers": [
+    [
+      "0047cb70",
+      "0047cca9"
+    ],
+    [
+      "0047d8f0",
+      "0047d961"
+    ],
+    [
+      "006990a0",
+      "00699163"
+    ],
+    [
+      "0069b5a0",
+      "0069b5fc"
+    ],
+    [
+      "006ad120",
+      "006ad2e0"
+    ],
+    [
+      "006ae8b0",
+      "006ae970"
+    ],
+    [
+      "006ae8b0",
+      "006ae9ea"
+    ],
+    [
+      "006b57b0",
+      "006b5855"
+    ],
+    [
+      "006b58f0",
+      "006b59b9"
+    ],
+    [
+      "006b5a80",
+      "006b5b24"
+    ],
+    [
+      "006b5bc0",
+      "006b5c64"
+    ],
+    [
+      "006b6ac0",
+      "006b6b2e"
+    ]
+  ],
+  "callees": [
+    [
+      "004e3e90",
+      "0049a854"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

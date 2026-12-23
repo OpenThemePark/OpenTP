@@ -1,0 +1,121 @@
+{
+  "address": "005e3400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e3400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Status panels and script variables",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 372,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- The wall is also raised with picture 1 when a ride closes (`005e1620`, `005e1bf0`, `005e1cd0`, maintenance request `005e3400`), with picture 8 on an upgrade request (`005e3600`), and lowered when the ride reopens (`005e1dc0`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "TPI-004 — Bellows peut se déclarer ouvert dans un parc fermé",
+      "quote": "**Preuves.** Science 271e96, objets 40, 42 et 37. 005E3400, 005DA280 et 005E4CB0. Tables `parc89/bilan.tsv` et `cycle90/etats.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "**Observation à confirmer en partie.** Dans le banc king119, le visiteur 90 rejoint le tampon de l’attraction 36 au pas 809. Une demande d’entretien par 005E3400 est provoquée avant le premier appel de station. En 817, le changement de mode transfère le visiteur vers la sortie. Au pas 849 le solde passe de 470 à 450, les dépenses de 31 à 51, la caisse de 3 984 à 4 004 et les recettes des attractions de 410 à 430.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "005511b0",
+      "0055153f"
+    ],
+    [
+      "005562e0",
+      "005562e8"
+    ],
+    [
+      "005563f0",
+      "005563f8"
+    ],
+    [
+      "005d28c0",
+      "005d294f"
+    ],
+    [
+      "005da3d0",
+      "005da514"
+    ]
+  ],
+  "callees": [
+    [
+      "004aa970",
+      "005e34f6"
+    ],
+    [
+      "004d15a0",
+      "005e3440"
+    ],
+    [
+      "004d15a0",
+      "005e348a"
+    ],
+    [
+      "004d15a0",
+      "005e34c4"
+    ],
+    [
+      "004d15a0",
+      "005e352e"
+    ],
+    [
+      "005e1dc0",
+      "005e354f"
+    ],
+    [
+      "00628180",
+      "005e356d"
+    ],
+    [
+      "006375c0",
+      "005e3421"
+    ],
+    [
+      "006375c0",
+      "005e346b"
+    ],
+    [
+      "006375c0",
+      "005e349c"
+    ],
+    [
+      "006375c0",
+      "005e3510"
+    ],
+    [
+      "006b0740",
+      "005e34db"
+    ],
+    [
+      "006b0780",
+      "005e34e4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

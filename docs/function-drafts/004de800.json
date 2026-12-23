@@ -1,0 +1,86 @@
+{
+  "address": "004de800",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004de800",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Implemented gate, not entire animation completion",
+  "evidence": {
+    "saved": [
+      "ev_62e30fbeefe0f6d5557778fb43482d90c08c8c09068fbafda37008b7dc29a927",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_232aa71f9b020f167690a73bfe26706ca0a29e46459923d2d76dc092bf129a33",
+      "../OpenTPI-rea-animation-advance-next/rea-configured/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Implemented gate, not entire animation completion",
+      "quote": "`NativeAnimationCarryCore.Restore` implements **0040bbb8 → 004de800..004debb2**.",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Evidence and executable verification",
+      "quote": "-004de800: `ev_232aa71f9b020f167690a73bfe26706ca0a29e46459923d2d76dc092bf129a33`",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 40,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "A separate active/immediate transition would require `0040bbb8 -> 004de800` and",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 189,
+      "match": "adresse",
+      "heading": "Remaining dependency gates — do not close whole animation here",
+      "quote": "2. **Active replacement/carry:** 0040bbb8 → 004de800 and restart=0 of 004decb0,",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    }
+  ],
+  "callers": [
+    [
+      "004a0950",
+      "004a09a8"
+    ],
+    [
+      "004a7120",
+      "004a7468"
+    ],
+    [
+      "004df220",
+      "004df352"
+    ],
+    [
+      "004df220",
+      "004df3d6"
+    ],
+    [
+      "004e0450",
+      "004e04ec"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

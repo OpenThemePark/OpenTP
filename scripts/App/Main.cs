@@ -8,10 +8,15 @@ public partial class Main : Node3D
 	[Export( PropertyHint.Range, "100,300,1" )]
 	public int UiScalePercent { get; set; } = 200;
 
+	/// <summary>Play the park's camera flight on arrival (--cameraIntro true).</summary>
+	[Export]
+	public bool ArrivalCamera { get; set; }
+
 	private bool _musicPausedForWindowFocus;
 
 	public override void _Ready()
 	{
+		using var loading = new LoadingScreen( GetViewport() );
 		GameOptions.EnsureLoaded();
 
 		var window = GetWindow();
@@ -37,14 +42,14 @@ public partial class Main : Node3D
 			return;
 		}
 
-		TpiLoader.Init( dataPath );
+		TpiLoader.Init( dataPath, GameOptions.DisabledMods );
 		UiText.Load( GameOptions.Language );
 		GameOptions.Changed += () => UiText.Load( GameOptions.Language );
 
 		// All child nodes with VFS access must be driven from here,
 		// because Godot fires children's _Ready() before the parent's.
 		var loader = GetNode<LevelLoader>( "LevelLoader" );
-		loader.Load( loader.LevelName );
+		loader.LoadWithProgress( loader.LevelName, loading );
 
 		// Give the park camera its world-space bounds so it can constrain panning.
 		Camera3D? parkCamNode = null;
@@ -74,10 +79,10 @@ public partial class Main : Node3D
 		camcorderCamera.SetTerrainHeightSource( loader );
 		camcorderCamera.SetParkBounds( loader.ParkWorldBounds );
 
-		GetNode<SkyBox>( "SkyBox" ).Spawn();
-
 		// Pause controls: P for quick pause overlay, ESC for full pause menu.
-		AddChild( new PauseMenu() );
+		var pauseMenu = new PauseMenu();
+		AddChild( pauseMenu );
+		pauseMenu.Init( loader );
 
 		var animationDebugWindow = new AnimationDebugWindow();
 		AddChild( animationDebugWindow );
@@ -112,15 +117,12 @@ public partial class Main : Node3D
 			GameUiStyle );
 
 		// Debug overlay — F1 to show/hide.
-		var debugLightningSimulator = new DebugLightningSimulator();
-		AddChild( debugLightningSimulator );
-		var debugPrecipitationSimulator = new DebugPrecipitationSimulator();
-		AddChild( debugPrecipitationSimulator );
 		var debugMenu = new DebugMenu();
 		AddChild( debugMenu );
-		debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ), debugLightningSimulator, debugPrecipitationSimulator );
+		debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ) );
 
 		GameOptions.Apply( GetTree().Root );
+		loading.Draw( 100 );
 
 		// wIntro has a camera flyover intro sequence
 		if ( loader.LevelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
@@ -132,8 +134,8 @@ public partial class Main : Node3D
 			return;
 		}
 
-		if ( parkCamera != null && loader.TryGetShowcaseGameMode( out int gameMode ) )
-			loader.PlayShowcaseAnim( gameMode, parkCamera );
+		if ( ArrivalCamera )
+			loader.PlayArrivalCamera();
 	}
 
 	private T? FindFirstNodeOfType<T>( Node root ) where T : Node

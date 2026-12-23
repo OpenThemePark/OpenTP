@@ -1,0 +1,7 @@
+[
+  {"id":"entity-update-thunk","tool":"analyze_function","arguments":{"procedure":"0x004069f6"}},
+  {"id":"entity-update-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x004069f6"}},
+  {"id":"entity-update-thunk-incoming","tool":"procedure_references","arguments":{"procedure":"0x004069f6","direction":"incoming"}},
+  {"id":"entity-update-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x004069f6"}},
+  {"id":"outer-update-callers","tool":"procedure_callers","arguments":{"procedure":"0x0060b460"}}
+]

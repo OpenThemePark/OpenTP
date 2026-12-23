@@ -48,7 +48,7 @@ public sealed partial class IncBottomBar : Control
 		}),
 		new( "Staff", "giz_staff", new[]
 		{
-			new MenuItemDef( "Hire Staff" ),
+			new MenuItemDef( "Hire Staff", "staff_hire" ),
 			new MenuItemDef( "List All Staff" ),
 			new MenuItemDef( "Train Staff" ),
 			new MenuItemDef( "Locate Staff" ),

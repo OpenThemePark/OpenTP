@@ -1,0 +1,95 @@
+{
+  "address": "006e0490",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006e0490",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 5,
+  "section": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 282,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- `GameLoop_Update` also calls the same `FUN_00499ab0` adapter on one branch; its following `FUN_006e0490` body is only a 16-DWORD copy (`MOVSD.REP`), not evidence of a draw call. This is a separate caller path, not proof that the Water instance takes it.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "New retained dossiers for the call-chain follow-up: `FUN_00499ab0` (`ev_5f3fff34304a7c63b68e256d417e4513c274553109c303dc0ddda28d13ff7ca3`), `FUN_00499b30` (`ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af`), `GameLoop_Update` (`ev_1bdba2e3ca154be48f85bcb045392c87d016b3e68f6b697bcb9081eee8d1b73d`), `FUN_006e0490` (`ev_1a0ad37c7e3418d13fb981eb87d97ea944d1494b18662fa289b80de5f9d72332`), `FUN_0049a0a0` (`ev_56d9afd307919e6aa79fecc12133702caca0cdec9cb4567a1c1944ef6dab9a4e`), and `FUN_00499350` (`ev_b393f2331200fa505587cac9a98f0409854232bff85d147df352d31870a3d50b`) under `/home/bazzite/.hermes/cache/scratch/gates-water-render-*/`. The newly traced `FUN_004dbfc0` matrix helper is retained as `ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a` in `/home/bazzite/.hermes/cache/scratch/gates-water-render-node-helper-01/evidence.json`. The batches used the original `Game.exe` SHA-256 above and exported Evidence with zero unknowns.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/progress-map.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Current snapshot (2026-12-14)",
+      "quote": "- Reconciliation detail: **309** canonical ledger entries are absent from the current full-Evidence scan; all are excluded from the conservative baseline, and there are zero scan-only addresses. Batches J–L recovered five of the six historically missing addresses (`00499ab0`, `00499b30`, `004e01e0`, `00499350`, `0049a0a0`); `006e0490` remains absent. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical ledger entries in total. The retained scan at `2026-12-14T16:11:12+01:00` counted 1,027 dossiers; the current count is lower by four, but the prior address set was not persisted. A stale task-list snapshot reported 992 ledger / 958 scan, 45 ledger-only and 11 scan-only; its timestamp and address sets are unavailable, so those per-address differences cannot be reconciled. The current scan is independently revalidated at 1,023 with zero scan-only.",
+      "alias": null,
+      "sha256": "def5be12b7f5104c010d32794175e9a59c645afb93e24179fd4365bfae02bdd4"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 443,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Current cache reconciliation: the latest scan has 1,023 dossiers versus the 1,332-entry cumulative ledger (309 absent, zero scan-only). The prior scan snapshot at `2026-12-14T16:11:12+01:00` counted 1,027, but its address set was not retained; current is lower by four. A stale task-list snapshot reported 992 ledger / 958 scan, 45 ledger-only and 11 scan-only; its timestamp and address sets are unavailable, so no per-address reconciliation is possible. Current revalidation is 1,332/1,023 with 309 ledger-only and zero scan-only. Batches J–L recovered five of the six previously identified missing addresses; `006e0490` remains absent. A content-preserving base archive preserves the pre-G 710 currently available dossiers (732 original Evidence records): `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json` (SHA-256 `c637cfbef8ed4965fa708f6db258c47f86fa499e1f92d719f9204b598c54e63e`). It is complemented by the durable batch-G through batch-M packages above; the archives preserve accessible Evidence but do not recover the 309 missing ledger entries.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 369,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Milestone simulation-spine — chaîne Person→voisinage fermée statiquement (2026-12-14, REA + octets PE).** `FUN_00615a80` (état 2) appelle `0060b460` via `0040989a → 0060b440 → 004069f6`; la branche rejoint ensuite `0063dd20` via `00402eaa → 0063eef0 → 00401e1f`. À `0063de9b`, `0063dd20` appelle indirectement `[009d524c]`, dont la valeur file-backed `00405efc` atteint `0063f5d0`; `0063f5d0` atteint `005d7b60` par `0040a358`. Le résultat EAX de `0063f5d0` est testé à `0063dea4` : zéro pose le bit 0 du DWORD brut `receiver+0xb0`; non-zéro copie deux valeurs vers `receiver+0x08/+0x0c`. Ces effets sont byte-vérifiés sans nommer les champs. L’acceptance statique sur le `Game.exe` épinglé vérifie les **83 CALL E8 rel32** vers `0040a358` répartis sur huit fonctions, plus sept veneers-wrapper `E9` et 25 transferts entrants (24 CALL, 1 JMP). L’appel à `006a5313` relie `GameLoop_Update` à `0040943a → 00467930 → 0040a358 → 005d7b60`; route conditionnelle statique, pas trace d’exécution. Le dossier complet de `0063c630` est maintenant conservé; sa route sœur passe par le pointeur `0093eb2c` installé par `0063abe0`, mais l’identité et le propriétaire de la table, ainsi que son chemin runtime, restent non établis. Le stub statique à `0063abb0..0063abc5` charge `ECX=0x00aa0b98`, appelle `00401ab4 → 0063abe0`, puis `0086fa6d` après empilement de `0063ac30`; `0063abe0` écrit `0093eb2c` à `[EDX]`. Le site `0063abb5` n’appartient à aucune fonction Ghidra; le caller du stub, l’identité/lifetime de l’objet et l’invocation runtime de la table restent inconnus. La correction REA `00402a90 → 0063c630` est un `E9` (JMP), pas CALL. Les propriétaires/runtime de `DAT_00aa0f44/48`, le sens gameplay du booléen `005d7b60`, et les effets complets des callbacks restent inconnus. Rapport statique : `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-callsite-acceptance-20261214.json`; bundles REA décrits dans `docs/decompile/subsystem-simulation.md`. **Aucun port Person n’est raccordé à Godot; aucune acceptance runtime/gameplay n’a été exécutée.** Progress map REA, séparée du progrès gameplay : ledger cumulatif 1 332/16 049 = 8,299583 % (65 snapshots); dernier scan full-Evidence 1 023/16 049 = 6,374229 % au `2026-12-14T17:25:02+01:00`. Les lots A–M sont présents; M ajoute 60 nouveaux dossiers connectés et rafraîchit sept anciennes entrées du ledger. C, E, F, G, H, I, J, K, L et M en ont rafraîchi 60 au total. La réconciliation reste ouverte : 309 entrées du ledger manquent; aucun scan-only ne subsiste. J–L ont récupéré cinq des six adresses antérieurement manquantes; `006e0490` reste absent. Le scan de 16:11 comptait 1 027 dossiers, soit quatre de plus que le scan actuel; son adresse-set n’a pas été conservé. Un ancien snapshot de task list donnait 992/958, 45 ledger-only et 11 scan-only; timestamp et adresses ne sont pas disponibles, donc pas de réconciliation par adresse. La revalidation actuelle est 1 332/1 023, 309 ledger-only et aucun scan-only. L’archive pré-G de 710 dossiers et les lots G/H/I/J/K/L/M (plans, manifestes, Evidence copiés à l’identique) sont conservés sous `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` et les dossiers correspondants batch-G à batch-M. Le ledger cumulatif dépasse le seuil 8 % de 1 284, mais la base du scan frais reste à 261 dossiers de ce seuil. Ce sont des comptes d’inventaire, pas du progrès gameplay ni une couverture complète du binaire.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Static Person→neighbor call-chain milestone (2026-12-14):** The state-2 helper `00615a80` is now traced through `0060b460`, `0063dd20`'s file-backed indirect function-pointer call, `0063f5d0`, and the `005d7b60` neighbor gate. Original-byte acceptance now verifies all 83 `E8 rel32` calls to `0040a358` across eight callers, seven wrapper-entry `E9` jumps, and 25 incoming wrapper transfers. Site `006a5313` connects `GameLoop_Update` through `0040943a → 00467930 → 0040a358 → 005d7b60`. The `0063c630`/`0063f5d0` pair accounts for 36 calls within the total. Crucially, `0063dd20` consumes `0063f5d0`'s EAX: zero sets bit 0 of its raw receiver DWORD `+0xb0`; nonzero copies two computed values to receiver `+0x08/+0x0c`. The effects are byte-verified, but those field meanings are unknown. A separate table-like sibling route to `0063c630` is tied to pointer `0093eb2c`, which `0063abe0` installs. Original bytes at `0063abb0..0063abc5` show an initialization stub setting `ECX=0x00aa0b98`, calling `00401ab4→0063abe0`, then pushing `0x0063ac30` and calling `0x0086fa6d`; `0063abe0` writes `0x0093eb2c` to `[EDX]`. Callsite `0063abb5` has no containing Ghidra function, so the stub's caller, object identity/lifetime, and runtime dispatch remain unknown. Ghidra's call classification at `00402a90` was corrected against the original `E9` JMP bytes. This is a static code path, not an execution trace or Godot feature. The result of `005d7b60`, `DAT_00aa0f44`/`DAT_00aa0f48` ownership and runtime values, callback effects, and object-table invocation remain unresolved. Progress map, viewed separately from gameplay progress: canonical cumulative ledger 1,332/16,049 = 8.299583% (65 snapshots); latest full-Evidence scan 1,023/16,049 = 6.374229% at 2026-12-14T17:25:02+01:00. Batches A–M are present; batch M added 60 new directly connected dossiers and refreshed seven historical entries. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical entries total. Reconciliation remains open: 309 ledger entries are absent, zero scan-only. Batches J–L recovered five of six previously missing addresses; `006e0490` remains absent. The 16:11 scan had 1,027 dossiers, four more than the current scan; its address set was not persisted. A stale task-list snapshot reported 992/958 with 45 ledger-only and 11 scan-only, but its timestamp/address sets are unavailable; current revalidation is 1,332/1,023 with 309 ledger-only and zero scan-only. The pre-G 710-dossier archive and byte-identical batch-G/H/I/J/K/L/M plan/manifest/Evidence are preserved under `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` and the corresponding batch-G through batch-M archive folders. The cumulative ledger exceeds the 8% threshold of 1,284, but the conservative fresh-scan baseline remains 261 dossiers short. These are inventory counts, not gameplay progress or whole-binary coverage. See `docs/decompile/subsystem-simulation.md`, `docs/decompile/subsystem-peep.md`, and `docs/projects/roadmap-live-gameplay.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00466de0",
+      "00466eaa"
+    ],
+    [
+      "00467930",
+      "0046967c"
+    ],
+    [
+      "00467930",
+      "004696ec"
+    ],
+    [
+      "005bdb90",
+      "005be3ac"
+    ],
+    [
+      "006a4fd0",
+      "006a565f"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

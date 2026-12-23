@@ -18,6 +18,10 @@ related:
 
 `OpenTP.FileTools` is the active desktop inspection tool for archives, textures, models, maps, saves, sound, animation metadata, sign files, and particle libraries.
 
+## Font previews
+
+Select a `.ttf` or `.otf` on disk or inside a WAD to render its actual typeface without installing it. The preview includes family name, glyph count, alphabet, numbers, accents and sample text at 16/24/36/48 px, with the existing zoom and PNG export controls. Missing glyphs remain those of the source font (no system-font substitution). Real `fonts.wad` TTF entries are exercised by `tools/ModelThumbnailCheck`.
+
 ## Responsibilities
 
 - Browse the original game data and WAD contents.

@@ -1,0 +1,13 @@
+{
+  "address": "0067eca0",
+  "evidence_id": "ev_b4e03ddca1fa9698dec5d87155f637cc878048047c0857ac057d75d462a71160",
+  "name": "Tester les drapeaux d’une case par masque de 16 bits",
+  "role": "Renvoie 1 si au moins un bit commun existe entre le mot à ECX+0x0e et le masque fourni ; sinon renvoie 0.",
+  "callers": "Via 00408b2a, notamment 0065f874 et 0065fab2 : le masque 0x40 écarte la case en cas de résultat non nul. 0065f904 et 0065fb3d testent ensuite conditionnellement 0x20. La fonction ne fixe pas le sens métier de ces bits.",
+  "inputs": "ECX pointe vers les données lues à +0x0e. Un argument sur pile ; seuls ses 16 bits de poids faible sont comparés.",
+  "outputs": "EAX = 1 si ([ECX+0x0e] & masque16) != 0, sinon 0. RET 4 dépile l’argument.",
+  "effects": "Lecture d’un WORD à ECX+0x0e et d’un WORD d’argument. Aucun stockage. Le résultat est normalisé à 0 ou 1.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

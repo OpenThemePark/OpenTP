@@ -1,0 +1,7 @@
+[
+  {"id":"clock-object-init","tool":"analyze_function","arguments":{"procedure":"0x0041b930"}},
+  {"id":"clock-object-switch-mode","tool":"analyze_function","arguments":{"procedure":"0x0041b970"}},
+  {"id":"clock-object-read","tool":"analyze_function","arguments":{"procedure":"0x0041b9d0"}},
+  {"id":"clock-object-delta","tool":"analyze_function","arguments":{"procedure":"0x0041bc60"}},
+  {"id":"clock-object-accumulator","tool":"analyze_function","arguments":{"procedure":"0x0041c150"}}
+]

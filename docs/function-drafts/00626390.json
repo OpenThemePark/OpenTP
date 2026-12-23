@@ -1,0 +1,115 @@
+{
+  "address": "00626390",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_InitSharedState",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Per-employee payroll",
+  "evidence": {
+    "saved": [
+      "ev_506986a90a914e12ee7eb01911e1304ff7bf8923d1d464d286a6aa608dc1d040",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 159,
+      "match": "nom",
+      "heading": "Per-employee payroll",
+      "quote": "candidate's monthly wage and experience respectively. `Staff_InitSharedState`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 160,
+      "match": "adresse",
+      "heading": "Per-employee payroll",
+      "quote": "(`00626390`) subscribes every staff object to message `0x0c`. All six staff-type",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 706,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "`+0x210`. `Staff_InitSharedState` (`00626390`) subscribes the employee to monthly",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 144,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Per-employee payroll orchestration | confirmed and connected (salary effects not ported) | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00625f90",
+      "006260fd"
+    ],
+    [
+      "00626190",
+      "006262fb"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "006264b4"
+    ],
+    [
+      "00436ac0",
+      "006264c3"
+    ],
+    [
+      "00436ac0",
+      "006264d2"
+    ],
+    [
+      "00440830",
+      "006264ad"
+    ],
+    [
+      "00440830",
+      "006264bc"
+    ],
+    [
+      "00440830",
+      "006264cb"
+    ],
+    [
+      "005af1b0",
+      "006264e4"
+    ],
+    [
+      "006089c0",
+      "006263b4"
+    ],
+    [
+      "0060b3f0",
+      "0062644a"
+    ],
+    [
+      "0062ec80",
+      "00626442"
+    ],
+    [
+      "0064eac0",
+      "006264dd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

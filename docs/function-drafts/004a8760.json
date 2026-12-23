@@ -1,0 +1,428 @@
+{
+  "address": "004a8760",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a8760",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Proven HMP data layout",
+  "evidence": {
+    "saved": [
+      "ev_249351b81ddbc4e21f9b3c7d2b6ca217ee010469c205ed0cb8ffe0c8ebe828b6",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_8fecdbc762e9123a07db8027946cc63f4bdb6497d3f0136ed34083d14418e7b6",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4a8760.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "Proven HMP data layout",
+      "quote": "The existing sampler at `004a8760` reads unsigned byte",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-rea-navigation.md",
+      "line": 53,
+      "match": "adresse",
+      "heading": "Explicit boundaries and incomplete integration",
+      "quote": "3. Terrain height **after original `004a8760` → `__ftol` truncation**, before the",
+      "alias": null,
+      "sha256": "b341aba927eb6dc2f56faca9544815a66615fc5dba2a9ac30018840094ff3135"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 70,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `004a8760..004a89d4`: terrain owner/grid evaluation.",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Scope and admission",
+      "quote": "path through `004a8760..004a89d4`, followed by the caller's `0086fab0` conversion.",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "coordinates and queried through `FUN_00407c66(cellX, cellZ, 0)`, a thunk to `004a8760`. That routine",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "004b8d20",
+      "004b8d83"
+    ],
+    [
+      "004b8d20",
+      "004b8e0a"
+    ],
+    [
+      "0067ad00",
+      "0067ae19"
+    ],
+    [
+      "0067ad00",
+      "0067ae7a"
+    ],
+    [
+      "0067ad00",
+      "0067aeab"
+    ],
+    [
+      "0067ad00",
+      "0067b02f"
+    ],
+    [
+      "0067ad00",
+      "0067b08c"
+    ],
+    [
+      "0067ad00",
+      "0067b0bd"
+    ],
+    [
+      "0067ad00",
+      "0067b20e"
+    ],
+    [
+      "0067ad00",
+      "0067b26b"
+    ],
+    [
+      "0067ad00",
+      "0067b29c"
+    ],
+    [
+      "0067ad00",
+      "0067b3ed"
+    ],
+    [
+      "0067ad00",
+      "0067b44a"
+    ],
+    [
+      "0067ad00",
+      "0067b47b"
+    ],
+    [
+      "0067ad00",
+      "0067b5cc"
+    ],
+    [
+      "0067ad00",
+      "0067b629"
+    ],
+    [
+      "0067ad00",
+      "0067b65a"
+    ],
+    [
+      "0067ad00",
+      "0067b81e"
+    ],
+    [
+      "0067ad00",
+      "0067b87b"
+    ],
+    [
+      "0067ad00",
+      "0067b8ac"
+    ],
+    [
+      "0067ad00",
+      "0067b9c1"
+    ],
+    [
+      "0067ad00",
+      "0067ba1e"
+    ],
+    [
+      "0067ad00",
+      "0067ba4f"
+    ],
+    [
+      "0067ad00",
+      "0067bb64"
+    ],
+    [
+      "0067ad00",
+      "0067bbc1"
+    ],
+    [
+      "0067ad00",
+      "0067bbf2"
+    ],
+    [
+      "0067ad00",
+      "0067bd07"
+    ],
+    [
+      "0067ad00",
+      "0067bd64"
+    ],
+    [
+      "0067ad00",
+      "0067bd95"
+    ],
+    [
+      "006804d0",
+      "006804fe"
+    ],
+    [
+      "006804d0",
+      "0068053c"
+    ],
+    [
+      "006804d0",
+      "0068057c"
+    ],
+    [
+      "006804d0",
+      "00680617"
+    ],
+    [
+      "006804d0",
+      "00680653"
+    ],
+    [
+      "006804d0",
+      "00680695"
+    ],
+    [
+      "006804d0",
+      "00680728"
+    ],
+    [
+      "006804d0",
+      "00680764"
+    ],
+    [
+      "006804d0",
+      "006807a6"
+    ],
+    [
+      "006804d0",
+      "00680839"
+    ],
+    [
+      "006804d0",
+      "00680875"
+    ],
+    [
+      "006804d0",
+      "006808c0"
+    ],
+    [
+      "00680a10",
+      "00680aab"
+    ],
+    [
+      "00680a10",
+      "00680ae7"
+    ],
+    [
+      "00680a10",
+      "00680b29"
+    ],
+    [
+      "00680a10",
+      "00680cab"
+    ],
+    [
+      "00680a10",
+      "00680ce7"
+    ],
+    [
+      "00680a10",
+      "00680d29"
+    ],
+    [
+      "00680a10",
+      "00680e3d"
+    ],
+    [
+      "00680a10",
+      "00680e79"
+    ],
+    [
+      "00680a10",
+      "00680ebb"
+    ],
+    [
+      "00680a10",
+      "00680fcf"
+    ],
+    [
+      "00680a10",
+      "0068100b"
+    ],
+    [
+      "00680a10",
+      "0068104d"
+    ],
+    [
+      "00680a10",
+      "00681161"
+    ],
+    [
+      "00680a10",
+      "0068119d"
+    ],
+    [
+      "00680a10",
+      "006811df"
+    ],
+    [
+      "00680a10",
+      "0068135d"
+    ],
+    [
+      "00680a10",
+      "00681399"
+    ],
+    [
+      "00680a10",
+      "006813db"
+    ],
+    [
+      "00680a10",
+      "006814ec"
+    ],
+    [
+      "00680a10",
+      "00681528"
+    ],
+    [
+      "00680a10",
+      "0068156a"
+    ],
+    [
+      "00680a10",
+      "0068167b"
+    ],
+    [
+      "00680a10",
+      "006816b7"
+    ],
+    [
+      "00680a10",
+      "006816f9"
+    ],
+    [
+      "00680a10",
+      "0068180a"
+    ],
+    [
+      "00680a10",
+      "00681846"
+    ],
+    [
+      "00680a10",
+      "00681888"
+    ],
+    [
+      "006b25f0",
+      "006b2c80"
+    ],
+    [
+      "006b25f0",
+      "006b2d58"
+    ],
+    [
+      "006b25f0",
+      "006b2e35"
+    ],
+    [
+      "006b25f0",
+      "006b2f0d"
+    ],
+    [
+      "006b4310",
+      "006b452e"
+    ],
+    [
+      "006b4310",
+      "006b45f3"
+    ],
+    [
+      "006b4310",
+      "006b4753"
+    ],
+    [
+      "006b4310",
+      "006b495c"
+    ],
+    [
+      "006b4310",
+      "006b4a1a"
+    ],
+    [
+      "006b4310",
+      "006b4b79"
+    ],
+    [
+      "006b4df0",
+      "006b4f48"
+    ]
+  ],
+  "callees": [
+    [
+      "004a8430",
+      "004a89c5"
+    ],
+    [
+      "005df6d0",
+      "004a884a"
+    ],
+    [
+      "005df6d0",
+      "004a8860"
+    ],
+    [
+      "005e8b20",
+      "004a87db"
+    ],
+    [
+      "00666d20",
+      "004a87a7"
+    ],
+    [
+      "00666d20",
+      "004a8805"
+    ],
+    [
+      "00686dd0",
+      "004a8792"
+    ],
+    [
+      "0086fab0",
+      "004a8961"
+    ],
+    [
+      "0086fab0",
+      "004a897b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

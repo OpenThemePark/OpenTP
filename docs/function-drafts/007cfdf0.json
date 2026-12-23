@@ -1,0 +1,144 @@
+{
+  "address": "007cfdf0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cfdf0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Screenshot system",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 293,
+      "match": "adresse",
+      "heading": "Screenshot system",
+      "quote": "- Writes via `FUN_007cfdf0(&path, filename, 0x80000001)` (file open)",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "TPI-009 — Un refus de sauvegarde globale peut passer inaperçu",
+      "quote": "**Observation en émulation.** Sur 96 refus d’ouverture injectés en 007CFDF0, l’écrivain global 0074C8F0 renvoie zéro à chaque fois. Pourtant, le résultat de 00745720 vaut un dans les 48 cas où le dernier écrivain, celui du parc actif, est configuré pour réussir. Dans un banc distinct, les deux copies et les deux tentatives de secours échouent sans changer le résultat positif dans 30 essais.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0043ee20",
+      "0043f092"
+    ],
+    [
+      "0043f370",
+      "0043f3b8"
+    ],
+    [
+      "00491220",
+      "00491303"
+    ],
+    [
+      "00491220",
+      "004916b1"
+    ],
+    [
+      "00678d60",
+      "00678de1"
+    ],
+    [
+      "00679030",
+      "006790b1"
+    ],
+    [
+      "006a2040",
+      "006a20ab"
+    ],
+    [
+      "006a2ad0",
+      "006a2c4f"
+    ],
+    [
+      "006a4fd0",
+      "006a5719"
+    ],
+    [
+      "00758640",
+      "007586f1"
+    ],
+    [
+      "00770bd0",
+      "00770c80"
+    ],
+    [
+      "007cc390",
+      "007cc3f1"
+    ],
+    [
+      "008333f0",
+      "00833467"
+    ],
+    [
+      "008334b0",
+      "00833527"
+    ],
+    [
+      "008ae1d0",
+      "008ae248"
+    ]
+  ],
+  "callees": [
+    [
+      "007ccc70",
+      "007cfe85"
+    ],
+    [
+      "007ccce0",
+      "007cfe19"
+    ],
+    [
+      "007cce10",
+      "007cff52"
+    ],
+    [
+      "007cce10",
+      "007cff63"
+    ],
+    [
+      "007cf560",
+      "007cfe44"
+    ],
+    [
+      "007cf5d0",
+      "007cfea0"
+    ],
+    [
+      "007cf640",
+      "007cfe7b"
+    ],
+    [
+      "007d0360",
+      "007cfeb0"
+    ],
+    [
+      "007d03c0",
+      "007cff44"
+    ],
+    [
+      "007d04f0",
+      "007cff09"
+    ],
+    [
+      "007d0bf0",
+      "007cfed0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

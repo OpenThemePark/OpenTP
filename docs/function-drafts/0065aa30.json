@@ -1,0 +1,93 @@
+{
+  "address": "0065aa30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065aa30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_0101473217530800e3a1e7b5ad827ac89282416eef7ce7e40d524a18b096cb11",
+      "tools/rea/particle-tick-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "Static REA `tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json`, parent `006598b0`: `006598b0..cb` increments `00ae9b0c` only with the gate open and skips processing for signed result ≤ 1. `006598d2..f9` sign-extends the head, forms `5*index << 6`, loads the next word at `00ae9c04 + offset` and forms `ESI = 00ae9b34 + offset`. `00659bd0..d4` follows the saved nonnegative index. A negative head still reaches `0065aa30` and `0065b140` after admission, unlike the early gate exit. No execution or visible effect inferred.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "Static REA `tools/rea/particle-tick-20261215-r1-evidence/evidence.json`, parent `0065aa30`: the first tail call walks a **separate** list. At `0065aa3f..4c` a negative signed word at `00af3956` returns without entering the loop. `0065aa60..78` computes `index * 0x68` and saves the signed word at `00af3194 + offset` on the stack before mutation. When the word at `00af317e + offset` is zero, `0065aa7e..85` decrements the DWORD at `00af3180 + offset`. At `0065ad5b..65` the saved index, not a reread of the link, controls continuation. These addresses do not establish a time unit, a PLB field or a rendered effect. See `docs/formats/particle-assets.md` for the particle context.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Loaded LaserRing lifecycle.** Add `--cycle` to the PLB invocation above; receipt `tools/rea/particle-laserring-x86-20261215-r1.json`. In one emulated memory image, call `006598b0` directly after the index 63 spawn. Call 1 warms up. The first particle reaches remaining zero at call 18 and is removed at 19. The still-active owner emits again at 20 (`00659e20 → 0065a800` before `0065aa30 → 0065b140`), reusing slot 0. Remaining zero at 42 precedes removal at 43. Call 44 retires the owner through `00659d50`. The next direct spawn returns `00020000` and the prior handle fails. The test checks ordered events, counters and the partition of all 120 owner and 137 particle slots at every checkpoint. Call numbers are not rendered frames. Exact fixture only: shipped bytes, controlled coordinates, emulated x87, explicit I/O and heap responses, no normal-level activation or Godot rendering.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Particules — r3.** Les 14 sites CALL directs de `006598b0` mènent à 11 cibles distinctes après résolution des relais E9. Une cible déjà conservée, dix dossiers ajoutés. `tools/rea/retained-dossiers-20261215-r3.json` : **1 263/16 049 (7,8696 %)** disponibles, écart 6 762. Le cumul élargi de 1 527 inclut 264 entrées historiques sans témoin disponible. Détail statique du parcours `0065aa30` dans `subsystem-simulation.md`, sans validation en jeu.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 297,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  subsystem-simulation.md. No live execution. Next: follow 006598b0 calls 0065aa30",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 302,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  against r2; default fixed-step unchanged. Ten new REA parents; 0065aa30 signed",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006598b0",
+      "00659bdd"
+    ]
+  ],
+  "callees": [
+    [
+      "0065bd10",
+      "0065acbc"
+    ],
+    [
+      "0065c520",
+      "0065ac8a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

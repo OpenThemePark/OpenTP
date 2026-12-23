@@ -1,0 +1,7 @@
+[
+  {"id":"clock-system-source","tool":"analyze_function","arguments":{"procedure":"0x0041c150"}},
+  {"id":"clock-object-state-method","tool":"analyze_function","arguments":{"procedure":"0x0041b8d0"}},
+  {"id":"screen-dispatch-site","tool":"analyze_function","arguments":{"procedure":"0x00401510"}},
+  {"id":"screen-release-entry","tool":"procedure_callers","arguments":{"procedure":"0x006a43a0"}},
+  {"id":"screen-dispatch-callees","tool":"procedure_callees","arguments":{"procedure":"0x00401510"}}
+]

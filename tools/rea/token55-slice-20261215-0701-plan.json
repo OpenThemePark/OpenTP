@@ -1,0 +1,5 @@
+[
+ {"id":"handler","tool":"analyze_function","arguments":{"procedure":"0x0048d490","detail":"complete"}},
+ {"id":"downstream","tool":"analyze_function","arguments":{"procedure":"0x004748c0","detail":"complete"}},
+ {"id":"handler-bytes","tool":"read_bytes","arguments":{"address":"0x0048d490","length":97}}
+]

@@ -1,0 +1,291 @@
+{
+  "address": "00519d70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00519d70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Confirmed entry thunks into higher-level UI constructors",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 77,
+      "match": "adresse",
+      "heading": "Confirmed entry thunks into higher-level UI constructors",
+      "quote": "| `0x0040c55e` | `0x00519d70` | List/detail style screen with five sub-pages |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "Constructor family: `0x00519d70` -> `0x0051a420` / `0x0051a6b0`",
+      "quote": "### Constructor family: `0x00519d70` -> `0x0051a420` / `0x0051a6b0`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 105,
+      "match": "adresse",
+      "heading": "Constructor family: `0x00519d70` -> `0x0051a420` / `0x0051a6b0`",
+      "quote": "- `0x00519d70` seeds a screen object, stores it at `[esi+0xc]`, then calls:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "quote": "- `0x0051b090` has the same overall scaffold as `0x00519d70`, but stores a different mode value",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 197,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "- `0x00519d70` and `0x0051b090` are sibling constructors that share the same general dialog/list",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 208,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "- `0x00519d70` and `0x0051b090` are also selected side-by-side by a higher-level five-way branch",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 213,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "  - another branch calls `0x40c55e -> 0x00519d70`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "  - one branch calls `0x40c55e -> 0x00519d70`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 249,
+      "match": "adresse",
+      "heading": "BFST caption evidence",
+      "quote": "- `0x00519d70` exposes ride-facing headings:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 310,
+      "match": "adresse",
+      "heading": "BFST neighborhood evidence",
+      "quote": "- The two sibling five-page list constructors (`0x00519d70`, `0x0051b090`) now look even more like",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 475,
+      "match": "adresse",
+      "heading": "Attraction / business browser family",
+      "quote": "  - `0x00519d70`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 491,
+      "match": "adresse",
+      "heading": "Attraction / business browser family",
+      "quote": "- `0x00519d70` is the strongest recovered **ride-oriented** browser candidate.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 889,
+      "match": "adresse",
+      "heading": "Confirmed selector-strip pattern",
+      "quote": "- The recovered constructors `0x00519d70` and `0x0051b090` both enable page indices `1..5`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "005194d0",
+      "00519ac6"
+    ],
+    [
+      "0051d700",
+      "0051d7a7"
+    ]
+  ],
+  "callees": [
+    [
+      "004f8e50",
+      "00519e5a"
+    ],
+    [
+      "004f8e50",
+      "00519e69"
+    ],
+    [
+      "004f8e50",
+      "00519e89"
+    ],
+    [
+      "00500f60",
+      "00519ec8"
+    ],
+    [
+      "00500f60",
+      "00519eff"
+    ],
+    [
+      "00500f60",
+      "00519f36"
+    ],
+    [
+      "00500f60",
+      "00519f6d"
+    ],
+    [
+      "00500f60",
+      "00519fa4"
+    ],
+    [
+      "00500f60",
+      "00519fde"
+    ],
+    [
+      "00503090",
+      "00519ed2"
+    ],
+    [
+      "00503090",
+      "00519f09"
+    ],
+    [
+      "00503090",
+      "00519f40"
+    ],
+    [
+      "00503090",
+      "00519f77"
+    ],
+    [
+      "00503090",
+      "00519fae"
+    ],
+    [
+      "00503090",
+      "00519fe8"
+    ],
+    [
+      "0084b8e6",
+      "00519ea8"
+    ],
+    [
+      "0084b8e6",
+      "00519edf"
+    ],
+    [
+      "0084b8e6",
+      "00519f16"
+    ],
+    [
+      "0084b8e6",
+      "00519f4d"
+    ],
+    [
+      "0084b8e6",
+      "00519f84"
+    ],
+    [
+      "0084b8e6",
+      "00519fbb"
+    ],
+    [
+      "0084c63f",
+      "00519da6"
+    ],
+    [
+      "0084dea0",
+      "00519d90"
+    ],
+    [
+      "0085049f",
+      "00519d7e"
+    ],
+    [
+      "00851fbf",
+      "00519e0a"
+    ],
+    [
+      "008543d4",
+      "00519e96"
+    ],
+    [
+      "008549ce",
+      "00519e16"
+    ],
+    [
+      "00854e0a",
+      "00519e9e"
+    ],
+    [
+      "008551be",
+      "00519dc4"
+    ],
+    [
+      "008551be",
+      "00519dd0"
+    ],
+    [
+      "008551be",
+      "00519ddc"
+    ],
+    [
+      "008551be",
+      "00519de8"
+    ],
+    [
+      "008551be",
+      "00519df4"
+    ],
+    [
+      "008551be",
+      "00519e00"
+    ],
+    [
+      "008554e0",
+      "00519db8"
+    ],
+    [
+      "00857797",
+      "00519e24"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

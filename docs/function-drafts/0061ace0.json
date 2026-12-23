@@ -1,0 +1,72 @@
+{
+  "address": "0061ace0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061ace0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MapEffect_EntryInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 372,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `0061ace0` | `MapEffect_EntryInit` (Section C init: zero 5-short MapEffect entry) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "MapEffect_EntryInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 509,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0061ace0` | `MapEffect_EntryInit` (zero 10B / 5 shorts; Section C \"mpEffect\") | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "MapEffect_EntryInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 486,
+      "match": "adresse",
+      "heading": "Section C — MapEffect Array",
+      "quote": "Init: `MapEffect_EntryInit` (`0061ace0`) zeroes all 10 bytes.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 589,
+      "match": "adresse",
+      "heading": "Accessor / spread functions",
+      "quote": "| `0061ace0` | `MapEffect_EntryInit` | Zero all 5 shorts in one entry |",
+      "alias": "MapEffect_EntryInit",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 758,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0061ace0` | `MapEffect_EntryInit` | confirmed | Section C (MapEffect) per-entry init: zero 5 shorts (10 bytes) |",
+      "alias": "MapEffect_EntryInit",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005d6d40",
+      "005d6d66"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

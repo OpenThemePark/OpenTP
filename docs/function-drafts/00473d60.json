@@ -1,0 +1,116 @@
+{
+  "address": "00473d60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00473d60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_TryMoveTo"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 317,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00473d60` | `Camera_TryMoveTo` (validates camera movement to tile; range + capacity check) | likely | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_TryMoveTo",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 122,
+      "match": "adresse",
+      "heading": "Les deux parcours lisent les cases du parc",
+      "quote": "`tools/bounds_cells_x86.py` exécute les deux appels au lecteur de bornes, le calcul d’adresse et le premier filtre de drapeaux. Le prédicat `00473d60(colonne,ligne,0,0,0,0,0)` est simulé. S’il réussit, `0067eca0` teste le masque 0x40 du mot à +0x0e. Un bit présent écarte la case ; sinon on atteint `0040b109`, où le banc saute la suite. Sur carte synthétique : 8 scénarios, 18 positions, 8 tests du masque, 4 appels au filtre suivant. `(127,511)` est un contrôle artificiel du repli sur 16 bits, pas une position du parc. Pas de preuve de modification de la carte. Pas erroné de 64 octets rejeté.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 473,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00473d60` | `Camera_TryMoveTo` | likely | Validates and attempts camera movement to tile; range checks, capacity check |",
+      "alias": "Camera_TryMoveTo",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Priorité du 17 décembre 2026 — comprendre avant de porter",
+      "quote": "[Bornes après le code 55](../function-cards/004748c0.json) : calcul vérifié séparément, sortie suivie statiquement via `00473c90` jusqu’aux deux appels de `0065e170`. Deux parcours non signés à bornes hautes exclues vérifiés sur 18 cas x86 (corps sautés). Les deux parcours adressent les cases ParkMap de 72 octets. Distinguer la marge autour du nœud des coins individuels de patrouille (`0062c490`), sans liaison établie. Le filtre de déplacement du personnel `0062c610` accepte les deux bords, même si les coins sont inversés (14 scénarios). Hors zone, 30 essais maximum puis dérogation locale en cas d’échec (6 scénarios, trajet simulé). Dépose : zone étendue à toute la grille à l’entrée de trois recherches de travail (12 cas) ; choix de tâche vérifié séparément pour le jardinier : réservation hors zone après dépose si trajet simulé accepté (8 cas), traitement de la plante vérifié sur la même mémoire avec ticks injectés (4 cas), pas de marche ni retour observés. Mécanicien : un voisin intérieur peut rendre admissible une cible extérieure (6 cas, voisin et trajet simulés). Direction et voisin vérifiés séparément sur 24 cas natifs, dont un voisin diagonal admis. Écriture de direction en fin de recherche d’accès et relecture vérifiées séparément sur 50 cas, sans preuve de construction. `005e9320` complet sur carte synthétique : quatre voisins par position, distance au carré et première égalité conservée (40 cas). Mécanicien : départ tournant et égalités de `005daad0` sur 20 cas +a0h=1. Sélection puis contrôle de zone raccordés : 8 cas à distance égale ; 6 prolongements après refus vers mouvement aléatoire et demande d’état 1/0, sans nouvelle sélection directe. État appliqué nativement dans 12 variantes à seuil nul : tick copié à +23ch pour 1 → 0, pas 0 → 0. Relance du travail en état 0 : comparaison stricte du tick au seuil ajusté, 38 contrôles sur mémoire conservée. Deux salaires croisés avec cinq valeurs d’expérience : seul +210h change ce seuil. Liaison du descripteur `MaxExperience` à `00a02260` vérifiée, le parseur natif écrit 100000 depuis la ligne originale et 76543 depuis une variante en mémoire. Entrée corrigée à `00648070` : premier chargement option 0, compléments option 1. Chargement intégral non démontré. Formation état 8 : plafond inclusif contre plafond − 1 dans le suffixe 00629731, 20 cas synthétiques. Gain quotidien identifié avant historique : part travail + recherche, 72 cas sur six types. Test des drapeaux `0067eca0` vérifié sur 63 couples ; premier masque 0x40 vérifié dans les deux parcours ; prédicat 00473d60 simulé et suite à partir de 0040b109 non exécutée.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "00473d60",
+      "00474485"
+    ],
+    [
+      "00473d60",
+      "004744f4"
+    ],
+    [
+      "00475cf0",
+      "00475dd2"
+    ],
+    [
+      "00488230",
+      "00488b89"
+    ],
+    [
+      "0065e170",
+      "0065f6d7"
+    ],
+    [
+      "0065e170",
+      "0065f6f5"
+    ],
+    [
+      "0065e170",
+      "0065f791"
+    ],
+    [
+      "0065e170",
+      "0065f860"
+    ],
+    [
+      "0065e170",
+      "0065f9a7"
+    ],
+    [
+      "0065e170",
+      "0065fa9e"
+    ],
+    [
+      "00660560",
+      "0066068b"
+    ]
+  ],
+  "callees": [
+    [
+      "00473d60",
+      "00474485"
+    ],
+    [
+      "00473d60",
+      "004744f4"
+    ],
+    [
+      "00870c60",
+      "00474109"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

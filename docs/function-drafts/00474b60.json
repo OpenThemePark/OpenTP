@@ -1,0 +1,162 @@
+{
+  "address": "00474b60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00474b60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Save/Load Notes",
+  "evidence": {
+    "saved": [
+      "ev_cdd315d0b08da881ab5d1d8df0a17f68ba6bb9d9ec5bbf78bb511db00de90a71",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 315,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "  coaster's car, track, and spline from saved asset ID + pylon data; `00474b60` reaches",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 355,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "(`00474b60`, `0048b780`), object removal (`00666da0`), `Tile_SetTypeAndMarkSector`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 183,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Commande de pose, série 107.** Sur la case 74,28, le mode local 1 et l’outil 21 conduisent de 00660560 à la pose par 00474B60. Les outils 0 et 22 gardent l’aperçu. Le bloc de 268 octets est identique à celui des essais précédents. Les huit contrôles reproduisent les quatre paires de blocs finaux qui diffèrent à l’octet 44. La sélection du numéro d’outil et la clôture du calcul graphique restent préparées. Voir pose107/README.md, pose107/outils.tsv, pose107/decisions.tsv et pose107/blocs.tsv.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "004782e0",
+      "004785a2"
+    ],
+    [
+      "0048e270",
+      "0048e398"
+    ],
+    [
+      "0048e270",
+      "0048e3c8"
+    ],
+    [
+      "0048ff00",
+      "004904d0"
+    ],
+    [
+      "00490bf0",
+      "00490eeb"
+    ],
+    [
+      "00490bf0",
+      "00491005"
+    ],
+    [
+      "00491de0",
+      "00491f7a"
+    ],
+    [
+      "00660560",
+      "00660ab6"
+    ],
+    [
+      "00660560",
+      "00660b1b"
+    ]
+  ],
+  "callees": [
+    [
+      "0046f140",
+      "00474ca5"
+    ],
+    [
+      "004716f0",
+      "00474bed"
+    ],
+    [
+      "00472000",
+      "00474c1f"
+    ],
+    [
+      "004722d0",
+      "00474c47"
+    ],
+    [
+      "00473420",
+      "00474c93"
+    ],
+    [
+      "004748c0",
+      "00474e3e"
+    ],
+    [
+      "00481b10",
+      "00474cbc"
+    ],
+    [
+      "00486f30",
+      "00474e0b"
+    ],
+    [
+      "004871f0",
+      "00474ded"
+    ],
+    [
+      "00489e20",
+      "00474e39"
+    ],
+    [
+      "00489e60",
+      "00474d83"
+    ],
+    [
+      "0048d2f0",
+      "00474d05"
+    ],
+    [
+      "004d15a0",
+      "00474c30"
+    ],
+    [
+      "0052ee40",
+      "00474e13"
+    ],
+    [
+      "005c0740",
+      "00474d20"
+    ],
+    [
+      "005c07b0",
+      "00474d3a"
+    ],
+    [
+      "0064ebe0",
+      "00474d17"
+    ],
+    [
+      "0086fab0",
+      "00474d32"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

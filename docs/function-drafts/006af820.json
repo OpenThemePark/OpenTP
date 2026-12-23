@@ -1,0 +1,169 @@
+{
+  "address": "006af820",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006af820",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RSSE_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 736,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `006af820` | `RSSE_LoadSave` | `ESSR` (=RSSE) | confirmed |",
+      "alias": "RSSE_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "0044164f"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "006af840"
+    ],
+    [
+      "007cc960",
+      "006af85f"
+    ],
+    [
+      "007cc960",
+      "006af879"
+    ],
+    [
+      "007cc960",
+      "006af8a5"
+    ],
+    [
+      "007cc960",
+      "006af8bc"
+    ],
+    [
+      "007cc960",
+      "006af8d3"
+    ],
+    [
+      "007cc960",
+      "006af8ea"
+    ],
+    [
+      "007cc960",
+      "006af901"
+    ],
+    [
+      "007cc960",
+      "006af938"
+    ],
+    [
+      "007cc960",
+      "006af957"
+    ],
+    [
+      "007cc960",
+      "006af97c"
+    ],
+    [
+      "007cc960",
+      "006af99a"
+    ],
+    [
+      "007cc960",
+      "006af9b0"
+    ],
+    [
+      "007cc960",
+      "006af9ce"
+    ],
+    [
+      "007cc960",
+      "006af9eb"
+    ],
+    [
+      "007cc960",
+      "006afa0f"
+    ],
+    [
+      "007cc960",
+      "006afa2c"
+    ],
+    [
+      "007cc960",
+      "006afa4d"
+    ],
+    [
+      "007cc960",
+      "006afa6a"
+    ],
+    [
+      "007cc960",
+      "006afa8b"
+    ],
+    [
+      "007cc960",
+      "006afaa8"
+    ],
+    [
+      "007cc960",
+      "006afac9"
+    ],
+    [
+      "007cc960",
+      "006afae6"
+    ],
+    [
+      "007cc960",
+      "006afb04"
+    ],
+    [
+      "007cc960",
+      "006afb24"
+    ],
+    [
+      "007cc960",
+      "006afb45"
+    ],
+    [
+      "007cc960",
+      "006afb62"
+    ],
+    [
+      "007cc960",
+      "006afb88"
+    ],
+    [
+      "007cc960",
+      "006afba5"
+    ],
+    [
+      "007cc960",
+      "006afbc4"
+    ],
+    [
+      "007cc960",
+      "006afbfc"
+    ],
+    [
+      "007cc960",
+      "006afc1b"
+    ],
+    [
+      "007cc960",
+      "006afc38"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

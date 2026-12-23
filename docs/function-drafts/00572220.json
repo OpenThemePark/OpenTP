@@ -1,0 +1,95 @@
+{
+  "address": "00572220",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00572220",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "UI_CursorUpdate — `0x0050aa30`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 366,
+      "match": "adresse",
+      "heading": "UI_CursorUpdate — `0x0050aa30`",
+      "quote": "| `DAT_00a67324` | Screenshot countdown (set to 3 by `FUN_00572220`, decremented here) |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00507cc0",
+      "00507ddb"
+    ],
+    [
+      "00507ed0",
+      "00507f52"
+    ],
+    [
+      "0054b780",
+      "0054be04"
+    ],
+    [
+      "0054c010",
+      "0054c052"
+    ],
+    [
+      "00550a10",
+      "00550b30"
+    ],
+    [
+      "005a1320",
+      "005a1da5"
+    ],
+    [
+      "005a2b50",
+      "005a2c1f"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a170",
+      "0057226e"
+    ],
+    [
+      "00500e50",
+      "00572226"
+    ],
+    [
+      "005a0b50",
+      "0057227f"
+    ],
+    [
+      "006a5ef0",
+      "0057224b"
+    ],
+    [
+      "00716bf0",
+      "0057229c"
+    ],
+    [
+      "007bae30",
+      "00572296"
+    ],
+    [
+      "0084baf3",
+      "0057228c"
+    ],
+    [
+      "008508e3",
+      "00572291"
+    ],
+    [
+      "0086fa6d",
+      "00572255"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

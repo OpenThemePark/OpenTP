@@ -1,0 +1,63 @@
+{
+  "address": "007cbba0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cbba0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "App_SetWorkingDir"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Pseudocode (Ghidra, annotated)",
+  "evidence": {
+    "saved": [
+      "ev_e2b2b49691f0d05337d28e361588f33766c7e7a5ebb715b0d521ce39b5ebabcb",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra, annotated)",
+      "quote": "    FUN_007cbba0(exe_path);         // SetCurrentDirectory to exe dir",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "App / Window",
+      "quote": "| `007cbba0` | `App_SetWorkingDir` | suspected | todo |",
+      "alias": "App_SetWorkingDir",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b59df"
+    ],
+    [
+      "007cc160",
+      "007cc21c"
+    ]
+  ],
+  "callees": [
+    [
+      "0086f844",
+      "007cbbda"
+    ],
+    [
+      "0086f844",
+      "007cbbee"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

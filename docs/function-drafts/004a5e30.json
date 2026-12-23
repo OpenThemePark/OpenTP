@@ -1,0 +1,223 @@
+{
+  "address": "004a5e30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a5e30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Terrain_UpdatePathFlags"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_41e25276f44782ddd9ec619720e30a42f95ad132b69eacd2c9a9bc7c11cec5fc",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 527,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004a5e30` | `Terrain_UpdatePathFlags` (recalc path-connection bits full grid after tile change) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Terrain_UpdatePathFlags",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 798,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004a5e30` | `Terrain_UpdatePathFlags` | confirmed | Recalculates path-connection bits in flags array over full grid after tile change |",
+      "alias": "Terrain_UpdatePathFlags",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0043f900",
+      "0043fa1b"
+    ],
+    [
+      "00537740",
+      "0053785a"
+    ],
+    [
+      "005d0840",
+      "005d0a44"
+    ],
+    [
+      "005e8bd0",
+      "005e8df6"
+    ],
+    [
+      "005f0940",
+      "005f0dcb"
+    ],
+    [
+      "00647bf0",
+      "00647ed1"
+    ],
+    [
+      "00660d80",
+      "006632c6"
+    ],
+    [
+      "00666da0",
+      "006674e6"
+    ],
+    [
+      "0066c690",
+      "0066cb4c"
+    ],
+    [
+      "00677cf0",
+      "006780a7"
+    ],
+    [
+      "00679780",
+      "00679848"
+    ]
+  ],
+  "callees": [
+    [
+      "00469ee0",
+      "004a5f02"
+    ],
+    [
+      "00469ee0",
+      "004a5f6e"
+    ],
+    [
+      "00469ee0",
+      "004a5fda"
+    ],
+    [
+      "00469ee0",
+      "004a6048"
+    ],
+    [
+      "00469ee0",
+      "004a60b0"
+    ],
+    [
+      "00469ee0",
+      "004a6118"
+    ],
+    [
+      "00469ee0",
+      "004a6185"
+    ],
+    [
+      "00469ee0",
+      "004a61ef"
+    ],
+    [
+      "004a5680",
+      "004a629b"
+    ],
+    [
+      "004a5d50",
+      "004a62a2"
+    ],
+    [
+      "004a63f0",
+      "004a5ea2"
+    ],
+    [
+      "004a63f0",
+      "004a612c"
+    ],
+    [
+      "004a63f0",
+      "004a6199"
+    ],
+    [
+      "004a63f0",
+      "004a6203"
+    ],
+    [
+      "004da200",
+      "004a627d"
+    ],
+    [
+      "0067eca0",
+      "004a5ec9"
+    ],
+    [
+      "0067eca0",
+      "004a5ed9"
+    ],
+    [
+      "0067eca0",
+      "004a5f34"
+    ],
+    [
+      "0067eca0",
+      "004a5f44"
+    ],
+    [
+      "0067eca0",
+      "004a5fa0"
+    ],
+    [
+      "0067eca0",
+      "004a5fb0"
+    ],
+    [
+      "0067eca0",
+      "004a600b"
+    ],
+    [
+      "0067eca0",
+      "004a601b"
+    ],
+    [
+      "0067eca0",
+      "004a607a"
+    ],
+    [
+      "0067eca0",
+      "004a608a"
+    ],
+    [
+      "0067eca0",
+      "004a60e2"
+    ],
+    [
+      "0067eca0",
+      "004a60f2"
+    ],
+    [
+      "0067eca0",
+      "004a6154"
+    ],
+    [
+      "0067eca0",
+      "004a6166"
+    ],
+    [
+      "0067eca0",
+      "004a61c0"
+    ],
+    [
+      "0067eca0",
+      "004a61d0"
+    ],
+    [
+      "0067eca0",
+      "004a622a"
+    ],
+    [
+      "0067eca0",
+      "004a623a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

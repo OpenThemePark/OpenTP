@@ -1,0 +1,72 @@
+{
+  "address": "00651c00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00651c00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_InitDevice"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": {
+    "local": [
+      "ev_1b52a9643a656d9315a7ea550cb0dd1c014b7d00a1c7fb83d26ab3fa3ace8734",
+      "tools/rea/receiver-00adf080-slot14-20261215-evidence/context-analysis.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `00651c00` | `Sound_InitDevice` (calls 0089ca00 with output 00adf080; other duties unverified) | partial | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Sound_InitDevice",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 805,
+      "match": "adresse",
+      "heading": "Renderer (`006****` / `0089****` cluster)",
+      "quote": "| `00651c00` | `Sound_InitDevice` (audio wrapper setup; see subsystem-sound) | partial | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Sound_InitDevice",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 175,
+      "match": "adresse",
+      "heading": "Game_PostInit — `0x006a1400`",
+      "quote": "- `00651c00` initializes the sound wrapper; `00652240`, `00652270`, `006522a0` stage mixer settings. See subsystem-sound.md.",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "006a1400",
+      "006a1532"
+    ]
+  ],
+  "callees": [
+    [
+      "0089c8b0",
+      "00651c84"
+    ],
+    [
+      "0089c8b0",
+      "00651cd7"
+    ],
+    [
+      "0089ca00",
+      "00651c50"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

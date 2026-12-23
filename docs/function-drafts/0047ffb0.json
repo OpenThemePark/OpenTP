@@ -1,0 +1,60 @@
+{
+  "address": "0047ffb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047ffb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_6681b09d4d14b7ef14698c57b5f94c5fdd8a2c7767e2123684c0dcd44a6db91e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 435,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch H expands upstream from the two retained parents `0086fab0` and `00870692`: 16 previously absent callers are each referenced by both dossiers. It also analyzes the shared callee `00475570`, called by selected parents `00487270` and `0048cea0`, plus two historical ledger-only entries: `004790c0` is a caller of `004793c0` and a callee of `0047f220`, while `0047ffb0` is also a callee of `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-h-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-h-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/`. The bundle contains 38 Evidence records, 19 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all 19. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0047f220",
+      "0047fa5e"
+    ],
+    [
+      "0047f220",
+      "0047fa8a"
+    ]
+  ],
+  "callees": [
+    [
+      "004da200",
+      "0047ffd1"
+    ],
+    [
+      "004da5c0",
+      "0048008f"
+    ],
+    [
+      "004da850",
+      "00480030"
+    ],
+    [
+      "004da8f0",
+      "004800ee"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

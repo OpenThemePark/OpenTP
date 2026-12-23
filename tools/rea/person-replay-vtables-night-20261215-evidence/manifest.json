@@ -1,0 +1,27 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "controller-refs",
+      "tool": "xrefs",
+      "evidence_id": "ev_87b0dcc5b2adad871ad6ba3a46caa48fbc8ce8e9edaa5b5f525089524a776be6",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-vtables-night-20261215-evidence/controller-refs.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-vtables-night-20261215-evidence/evidence.json",
+      "bytes": 4195,
+      "records": 1,
+      "unknowns": 0
+    }
+  }
+}

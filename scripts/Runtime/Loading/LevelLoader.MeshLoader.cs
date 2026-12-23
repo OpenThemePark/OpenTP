@@ -4,6 +4,9 @@ using System.Linq;
 
 public partial class LevelLoader
 {
+	private readonly HashSet<(string File, string Texture)> _reportedMissingTextures = new();
+	private readonly HashSet<string> _reportedMeshErrors = new();
+
 	private void LoadWadMeshes(
 		string wadVfsBase,
 		Dictionary<string, ImageTexture> texCache,
@@ -22,24 +25,47 @@ public partial class LevelLoader
 		string[]? explicitMeshList = null,
 		List<SpawnedModelInfo>? spawnedModels = null )
 	{
+		foreach ( var _ in LoadWadMeshSteps( wadVfsBase, texCache, parent, label, baseOnly, rseControlled, autoPlayCompactAnimations, firstOnly, texAnimEnabled, wadTexNames, supplementalMeshNames, skipRideTemplateMeshes, runtimeWadStem, catalogMode, explicitMeshList, spawnedModels ) ) { }
+	}
+
+	/// <summary>One step per model file, so a preview can spread the work over frames.</summary>
+	private IEnumerable<int> LoadWadMeshSteps(
+		string wadVfsBase,
+		Dictionary<string, ImageTexture> texCache,
+		Node3D parent,
+		string label,
+		bool baseOnly = false,
+		bool rseControlled = false,
+		bool autoPlayCompactAnimations = false,
+		bool firstOnly = false,
+		bool texAnimEnabled = false,
+		System.Collections.Generic.HashSet<string>? wadTexNames = null,
+		string[]? supplementalMeshNames = null,
+		bool skipRideTemplateMeshes = false,
+		string? runtimeWadStem = null,
+		bool catalogMode = false,
+		string[]? explicitMeshList = null,
+		List<SpawnedModelInfo>? spawnedModels = null,
+		Dictionary<string, OpenTP.ModelFile>? parsedModels = null )
+	{
 		var qickloadPath = $"{wadVfsBase}/qickload.txt";
 		if ( explicitMeshList == null && !_fs.FileExists( qickloadPath ) )
 		{
 			GD.PrintErr( $"[LevelLoader] qickload.txt not found in {wadVfsBase}" );
-			return;
+			yield break;
 		}
 
 		var meshList = (explicitMeshList ?? _fs.ReadAllText( qickloadPath )
 				.Split( '\n', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries ))
 			.Where( entry => !entry.EndsWith( "newenv.MD2", System.StringComparison.OrdinalIgnoreCase ) )
-			.Where( entry => !baseOnly ||
-				System.IO.Path.GetFileName( entry ).Equals( "base.MD2", System.StringComparison.OrdinalIgnoreCase ) )
+			.Where( entry => !baseOnly || IsBaseTerrainEntry( System.IO.Path.GetFileName( entry ) ) )
 			.Take( firstOnly ? 1 : int.MaxValue )
 			.ToArray();
 		var meshStemHints = new HashSet<string>(
 			meshList.Select( file => System.IO.Path.GetFileNameWithoutExtension( file ) ?? string.Empty ),
 			System.StringComparer.OrdinalIgnoreCase );
 
+		var pairStems = new HashSet<string>( meshStemHints.Select( NormalizePreviewPairStem ), System.StringComparer.OrdinalIgnoreCase );
 		var meshByStem = new Dictionary<string, SpawnedModelInfo>( System.StringComparer.OrdinalIgnoreCase );
 		var pendingCompact = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.CompactAnimationData Anim)>>( System.StringComparer.OrdinalIgnoreCase );
 		var pendingUnknownConstruct = new Dictionary<string, List<(string FileName, OpenTP.ModelFile.UnknownConstructAnimationData Anim)>>( System.StringComparer.OrdinalIgnoreCase );
@@ -52,9 +78,11 @@ public partial class LevelLoader
 
 		foreach ( var fileName in meshList )
 		{
+			yield return 0;
 			var stem = System.IO.Path.GetFileNameWithoutExtension( fileName );
 
-			if ( ShouldSkipMeshEntry( stem, catalogMode, skipRideTemplateMeshes, runtimeWadStem ) )
+			if ( ShouldSkipMeshEntry( stem, catalogMode, skipRideTemplateMeshes ) ||
+			     (explicitMeshList == null && IsPairedPreview( stem, meshStemHints, pairStems )) )
 				continue;
 			
 			var path = $"{wadVfsBase}/{fileName}";
@@ -66,7 +94,9 @@ public partial class LevelLoader
 
 			try
 			{
-				var model = new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
+				var model = parsedModels != null && parsedModels.TryGetValue( path, out var parsed )
+					? parsed
+					: new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
 				if ( HandleCompactAnimationModel( model, fileName, stem, parent, meshByStem, meshStemHints, pendingCompact, animatedInstances, rseControlled, autoPlayCompactAnimations ) )
 				{
 					animated++;
@@ -99,7 +129,8 @@ public partial class LevelLoader
 			}
 			catch ( System.Exception ex )
 			{
-				GD.Print( $"[LevelLoader] Skipped {fileName}: {ex.Message}" );
+				if ( OS.IsStdOutVerbose() || ex is not System.IO.InvalidDataException || _reportedMeshErrors.Add( ex.Message ) )
+					GD.Print( $"[LevelLoader] Skipped {fileName}: {ex.Message}" );
 				failed++;
 			}
 		}
@@ -113,25 +144,13 @@ public partial class LevelLoader
 	private static bool ShouldSkipMeshEntry(
 		string stem,
 		bool catalogMode,
-		bool skipRideTemplateMeshes,
-		string? runtimeWadStem )
+		bool skipRideTemplateMeshes )
 	{
 		if ( catalogMode && stem.Contains( "trck", System.StringComparison.OrdinalIgnoreCase ) )
 			return true;
 
-		if ( !skipRideTemplateMeshes )
-			return false;
-
-		if ( stem.Contains( "trck", System.StringComparison.OrdinalIgnoreCase ) )
-			return true;
-		if ( stem.Contains( "pylon", System.StringComparison.OrdinalIgnoreCase ) )
-			return true;
-		if ( string.IsNullOrWhiteSpace( runtimeWadStem ) )
-			return false;
-
-		var previewStem = $"P{runtimeWadStem}";
-		return stem.Equals( previewStem, System.StringComparison.OrdinalIgnoreCase ) ||
-		       stem.StartsWith( previewStem, System.StringComparison.OrdinalIgnoreCase );
+		return skipRideTemplateMeshes && ( stem.Contains( "trck", System.StringComparison.OrdinalIgnoreCase ) ||
+			stem.Contains( "pylon", System.StringComparison.OrdinalIgnoreCase ) );
 	}
 
 	private void ResolveSupplementalMeshAnchors(
@@ -422,7 +441,11 @@ public partial class LevelLoader
 		bool autoPlayCompactAnimations )
 	{
 		bool alreadyBound = animatedInstances.Contains( spawned.Instance );
-		if ( alreadyBound && !rseControlled )
+		// Keep alternate preview clips available without starting multiple
+		// animations on a single mesh.
+		if ( alreadyBound && spawned.Instance.GetParent()?.GetMeta( "dbg_uses_catalog_clips", false ).AsBool() == true )
+			autoPlayCompactAnimations = false;
+		else if ( alreadyBound && !rseControlled )
 		{
 			const string error = "already has an animation (enable RSE VM for multi-state)";
 			AttachCompactAnimationMetadata( spawned.Instance, fileName, animation, status: "skipped-existing", error: error, baseStem: stem );
@@ -546,4 +569,9 @@ public partial class LevelLoader
 			GD.Print( $"[LevelLoader] UNRESOLVED construct stem '{baseStem}': no base mesh found in '{label}' for {deferred.Count} construct companion file(s)" );
 		}
 	}
+
+	// The terrain mesh and its own idle clips (basem.MD2, basem1.MD2: rivers, waterfalls).
+	private static bool IsBaseTerrainEntry( string fileName )
+		=> System.Text.RegularExpressions.Regex.IsMatch( fileName, @"^base(m\d*)?\.md2$",
+			System.Text.RegularExpressions.RegexOptions.IgnoreCase );
 }

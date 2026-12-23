@@ -1,0 +1,234 @@
+{
+  "address": "0074f4b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0074f4b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GMS_GetThemeInfo"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "GMS — Global player profile",
+  "evidence": {
+    "saved": [
+      "ev_1c704279f2ce9ea3fa634ebf8258f011e046306447655575a67dea1a80778ba3",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 756,
+      "match": "adresse",
+      "heading": "GMS — Global player profile",
+      "quote": "| `0074f4b0` | `GMS_GetThemeInfo` (get or create per-theme 0xf8-byte slot by theme index) | confirmed |",
+      "alias": "GMS_GetThemeInfo",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00503fd0",
+      "00504af7"
+    ],
+    [
+      "00506280",
+      "0050677e"
+    ],
+    [
+      "005216d0",
+      "005216e7"
+    ],
+    [
+      "005216d0",
+      "0052178e"
+    ],
+    [
+      "005216d0",
+      "00521828"
+    ],
+    [
+      "005580d0",
+      "005580ea"
+    ],
+    [
+      "0055a620",
+      "0055a63d"
+    ],
+    [
+      "0055c350",
+      "0055c370"
+    ],
+    [
+      "0055ca60",
+      "0055ca7b"
+    ],
+    [
+      "00574d00",
+      "00574d60"
+    ],
+    [
+      "00574d00",
+      "00574d70"
+    ],
+    [
+      "005c4250",
+      "005c4589"
+    ],
+    [
+      "005c4250",
+      "005c45a4"
+    ],
+    [
+      "005c4250",
+      "005c45f7"
+    ],
+    [
+      "005d1d30",
+      "005d1d55"
+    ],
+    [
+      "005eef60",
+      "005ef35c"
+    ],
+    [
+      "005eff00",
+      "005eff85"
+    ],
+    [
+      "005f00b0",
+      "005f00dd"
+    ],
+    [
+      "005f01d0",
+      "005f0266"
+    ],
+    [
+      "005f0600",
+      "005f0672"
+    ],
+    [
+      "005f0770",
+      "005f07b4"
+    ],
+    [
+      "006a4fd0",
+      "006a54bc"
+    ],
+    [
+      "00728280",
+      "007282ff"
+    ],
+    [
+      "007753e0",
+      "0077592c"
+    ],
+    [
+      "007753e0",
+      "00775983"
+    ],
+    [
+      "007753e0",
+      "007759e2"
+    ],
+    [
+      "007753e0",
+      "00775a3a"
+    ],
+    [
+      "007753e0",
+      "00775a99"
+    ],
+    [
+      "007753e0",
+      "00775af1"
+    ],
+    [
+      "00777120",
+      "007772a0"
+    ],
+    [
+      "00777120",
+      "00777301"
+    ],
+    [
+      "00777120",
+      "0077737f"
+    ],
+    [
+      "00777120",
+      "007773e1"
+    ],
+    [
+      "00777120",
+      "0077745f"
+    ],
+    [
+      "00777120",
+      "007774c1"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "0074f55b"
+    ],
+    [
+      "004d15a0",
+      "0074f58b"
+    ],
+    [
+      "0074fc80",
+      "0074f5b4"
+    ],
+    [
+      "007509c0",
+      "0074f537"
+    ],
+    [
+      "007509c0",
+      "0074f5fc"
+    ],
+    [
+      "00751020",
+      "0074f5e7"
+    ],
+    [
+      "007513d0",
+      "0074f56f"
+    ],
+    [
+      "007519a0",
+      "0074f4f9"
+    ],
+    [
+      "007ccc00",
+      "0074f5cd"
+    ],
+    [
+      "007ccce0",
+      "0074f4dd"
+    ],
+    [
+      "007cce10",
+      "0074f5f5"
+    ],
+    [
+      "007cce10",
+      "0074f615"
+    ],
+    [
+      "007cf1c0",
+      "0074f511"
+    ],
+    [
+      "0086fed9",
+      "0074f598"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

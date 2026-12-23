@@ -1,0 +1,198 @@
+{
+  "address": "0045a130",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0045a130",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Options_LoadGameplaySettings"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0045a130` | `Options_LoadGameplaySettings` (serialize gameplay/UI settings: AdvisorOn, TutorialOn, TooltipsOn, ConfirmDeleteOn, RMBScrollOn, AnimateMenus, GameSpeed, zoom, FPS clip, MusicEnabled, volumes) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Options_LoadGameplaySettings",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1034,
+      "match": "adresse",
+      "heading": "`FUN_0045a130` — gameplay/options settings block serialize",
+      "quote": "#### `FUN_0045a130` — gameplay/options settings block serialize",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0074d840",
+      "0074e076"
+    ],
+    [
+      "0074d840",
+      "0074eac5"
+    ]
+  ],
+  "callees": [
+    [
+      "0045a040",
+      "0045a824"
+    ],
+    [
+      "0045baa0",
+      "0045a5ee"
+    ],
+    [
+      "0045baa0",
+      "0045a612"
+    ],
+    [
+      "0045bb20",
+      "0045a636"
+    ],
+    [
+      "0045bb20",
+      "0045a65a"
+    ],
+    [
+      "0045bb20",
+      "0045a67e"
+    ],
+    [
+      "0045bb20",
+      "0045a6a2"
+    ],
+    [
+      "0045bb20",
+      "0045a6c6"
+    ],
+    [
+      "0045bb20",
+      "0045a6ea"
+    ],
+    [
+      "0045bb20",
+      "0045a70e"
+    ],
+    [
+      "0045bb20",
+      "0045a732"
+    ],
+    [
+      "0045bb20",
+      "0045a77a"
+    ],
+    [
+      "0045bba0",
+      "0045a756"
+    ],
+    [
+      "0045bc20",
+      "0045a79e"
+    ],
+    [
+      "0045bc20",
+      "0045a7c2"
+    ],
+    [
+      "0045bc20",
+      "0045a7e6"
+    ],
+    [
+      "0045bca0",
+      "0045a80a"
+    ],
+    [
+      "007cc930",
+      "0045a57e"
+    ],
+    [
+      "007cc930",
+      "0045a5ba"
+    ],
+    [
+      "007cc960",
+      "0045a161"
+    ],
+    [
+      "007cc960",
+      "0045a19d"
+    ],
+    [
+      "007cc960",
+      "0045a1d9"
+    ],
+    [
+      "007cc960",
+      "0045a215"
+    ],
+    [
+      "007cc960",
+      "0045a252"
+    ],
+    [
+      "007cc960",
+      "0045a28f"
+    ],
+    [
+      "007cc960",
+      "0045a2c7"
+    ],
+    [
+      "007cc960",
+      "0045a2ff"
+    ],
+    [
+      "007cc960",
+      "0045a337"
+    ],
+    [
+      "007cc960",
+      "0045a36f"
+    ],
+    [
+      "007cc960",
+      "0045a3a7"
+    ],
+    [
+      "007cc960",
+      "0045a3df"
+    ],
+    [
+      "007cc960",
+      "0045a418"
+    ],
+    [
+      "007cc960",
+      "0045a451"
+    ],
+    [
+      "007cc960",
+      "0045a48a"
+    ],
+    [
+      "007cc960",
+      "0045a4c4"
+    ],
+    [
+      "007cc960",
+      "0045a4fe"
+    ],
+    [
+      "007cc960",
+      "0045a538"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

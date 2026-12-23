@@ -1,0 +1,162 @@
+{
+  "address": "006b1f40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b1f40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "IslandSim_Create"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 11,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "siblings": [
+      "ev_b588512141e4d512f493d9c81f3263831bad7f86d7481306d4c84c7132ac818a",
+      "../OpenTPI-rea-clock-random-port/retained-source/dispatcher-parent-evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- `006a9548 → 0040941c → 006b1f40` creates the simulation; `006a9550`",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    },
+    {
+      "page": "decompile/flyingride-model-acceptance.md",
+      "line": 75,
+      "match": "adresse",
+      "heading": "Actual reconstructed operations and assertions",
+      "quote": "(native `006b1f40` / `006b57b0`). Additional population calls actual",
+      "alias": null,
+      "sha256": "d707b4153005e303d681d6fac6c978119c53825e90db107c7aa02e22c22f17fc"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 44,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "| `006b1f40` | `ev_b588512141e4d512f493d9c81f3263831bad7f86d7481306d4c84c7132ac818a` | `CreateIsland` |",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 52,
+      "match": "adresse",
+      "heading": "Construction: `006b1f40`",
+      "quote": "## Construction: `006b1f40`",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 88,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 1 | `006a947e–006a9560` | Decode mode, construct from context/asset callbacks, store returned owner to context +9c; leave +48 alone. `0040941c → 006b1f40`. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-services-adapter.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Tests and verification",
+      "quote": "- Actual script selector-1 creation (`006b1f40`) for two owners, then domain",
+      "alias": null,
+      "sha256": "8b10f4ec87d642fd2d47d1259bfb5014df35ea4bff496e92cf292c40cd9eab4a"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `006b1f40`, `006b2080`: island creation and original five-call slot allocation.",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Explicit fixtures and first missing boundaries",
+      "quote": "`006b1f40`, allocation `006b2080`, cleanup `006b5000`, destruction `006b57b0`,",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 698,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `006b1f40` | `IslandSim_Create` (alloc 0x122c-byte simulation struct; init header nav fields; zero 20 sub-slot active flags at stride 0xe4; store ptr in DAT_00b8ec28) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": "IslandSim_Create",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/rse-native-tour-integration.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "Evidence and controlled acceptance",
+      "quote": "creation `006b1f40`, slot allocation `006b2080`, teardown `006b57b0`, and native",
+      "alias": null,
+      "sha256": "4deba6218f3ba4d6bb300b6477d42cd0ce681824c5f18631c3f22fcb7bcf31d7"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Island Simulation Struct (0x122c bytes)",
+      "quote": "Allocated by `IslandSim_Create` (`006b1f40`) via `FUN_007cbb70(0x122c)`. Stored as a pointer in",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 207,
+      "match": "adresse",
+      "heading": "RSE `TOUR` Interface",
+      "quote": "creates an IslandSim via `006b1f40` and stores its **table index** in context `+0x9c`; creation",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 361,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006b1f40` | `IslandSim_Create` | confirmed | Allocate 0x122c-byte island simulation struct; init header + 20 sub-slot active flags; store in DAT_00b8ec28 |",
+      "alias": "IslandSim_Create",
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **TOUR flight simulation and separate lobby visuals mapped**: Two separate systems, not a floating-island gameplay assumption. TOUR is source-mapped to High Flyer (1170), Pelican Airways (2170) and Flight Of The Phoenix (3170); ISLAND/FLYINGMESH records belong to the lobby. (1) **Historically named Island simulation struct** (0x122c bytes): allocated by `IslandSim_Create` (`006b1f40`), stored in `DAT_00b8ec28` (99-slot ptr array). Body = 20 peep sub-slots × 0xe4 bytes beginning at **island+0x5c**. The primary state is subslot+0x80 (physical +0xdc); asset reference is +0xc0, owned `0040a8fd` resource is +0xc4, snap/lerp flag +0xc8, and owned effect/controller handle +0xe0. `IslandSim_FreeAll` (`006b58f0`) cleans these through distinct release paths. `IslandSim_GetDistanceCost` (`006b4df0`) now has its in-bounds terrain branch resolved: truncate toward zero of `descriptorTripleMiddle + heightByte×100/255`, then ×300. `DAT_00a327a4_SetVector` (`00797140`) writes that triple through the same copied-descriptor `+0x78` chain; construction explicitly writes its middle component as zero. The `ISLAND(` parser copies registry `+0x1c/+0x44` to the first/third cells of a visual triple and the second trailing script float to its middle cell (`007a899d–007a89bf`). Allocation later reuses a separate numeric temporary, not the copied triple. Construction preserves the visual script float but forces the terrain descriptor middle member to zero (`007a3ed1`). Descriptor-copy relocation is confirmed, while the record type and original source are unresolved. (2) **Island visual entity** (0x74 bytes, `Island_Construct` `007a3e10`): script-driven sky colors (+0x64/0x68/0x6c), lightning/rain handles (+0x5c/0x60). Flying mesh = 0x5c bytes (`FlyingMesh_Construct` `007999a0`). See `docs/decompile/subsystem-flyingride.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "006b2080",
+      "006b200a"
+    ],
+    [
+      "007cbb70",
+      "006b1f72"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

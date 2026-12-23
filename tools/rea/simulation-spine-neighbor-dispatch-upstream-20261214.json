@@ -1,0 +1,6 @@
+[
+  {"id":"next-dispatch-thunk","tool":"analyze_function","arguments":{"procedure":"0x0040989a"}},
+  {"id":"next-dispatch-callers","tool":"procedure_callers","arguments":{"procedure":"0x0040989a"}},
+  {"id":"next-dispatch-incoming","tool":"procedure_references","arguments":{"procedure":"0x0040989a","direction":"incoming"}},
+  {"id":"next-dispatch-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0040989a"}}
+]

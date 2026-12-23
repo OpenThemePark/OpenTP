@@ -1,0 +1,245 @@
+{
+  "address": "0049a3d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0049a3d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 9,
+  "section": "External contracts and exact limits",
+  "evidence": {
+    "saved": [
+      "ev_ef707e5e0ed525e2498b8c422991d7706683580f4c0362fe9cbf5eb7c5b3513f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 144,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "- `FindModelPart` resolves `DAT_00a327a4[model]` for `0049a3d0`;",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `0049a3d0(entity,0x80,ordinal)` attachment lookup; asset arguments in the C#",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`+0x68`. In `00476e10`, normal list creation depends on `0049a3d0(asset,0x400000,key)`: it linearly",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`+0x0c/+0x10` offsets across `count` records of stride `0x14`. Thus `0049a3d0` reads record flags",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 477,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value,",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 485,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`0049a3d0` follows `p -> DWORD[p+8] -> DWORD[that+4]`, reads",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 323,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "`00a327a4+4*argument`, calls `004080a8 -> 0049a3d0` with it, `0x1000`,",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/md2-models.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Routes (park transports)",
+      "quote": "- Model node table: `u16` count at `+0x48`, 20-byte entries at `+0x7c` (`u32` type, `u32` number). `ADDOBJ` finds its node there (`006acbd0`, `0049a3d0`) and uses that node's animated matrix. For table index i, 00499720 uses ordinal u16(+0x46) + i. Below u16(+0x44) this selects a mesh at +0x70 (stride 0xa0), otherwise a helper at +0x74 (subtract mesh count, stride 0x58). Particle anchors now use this mapping. Sound routing was not changed.",
+      "alias": null,
+      "sha256": "30be16d97cec902f6568092bbec746ac1845a700da37a463a5a0507ace8f9ba6"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 211,
+      "match": "adresse",
+      "heading": "Godot presentation and regression checks",
+      "quote": "0049a3d0 checks the number and mask 0x100. 006acbd0 normalizes the third",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 738,
+      "match": "adresse",
+      "heading": "2026-12-22 — Shared Godot particle renderer and model markers",
+      "quote": "RseParticles now uses ParticleSprite for authored RSE events and demolition. ParticleBrowser uses the same sprite bank, rendering and motion with ordinary standalone velocity. Replaced guessed helper names with 00499720 + 0049a3d0 marker binding. See docs/formats/particle-assets.md and docs/formats/md2-models.md. No game data, simulation, Advisor, launcher or Ghidra writes. The user changed other sources and the local build concurrently. Rebuilt a fresh isolated copy using current scripts and dependencies, leaving their local assembly in place.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 129,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person→ParkMap RNG path statically linked**: The full ordinary `Person_TypeDispatch` loop is reached only after `FUN_005beea0()==0`, and is additionally gated by the status returned from `FUN_006a1c70`, raw `DAT_00c65b80`, ParkMap sub-mode, and active list-entry flags; meanings of the raw status values remain unresolved. Immediate handler branches for entity types `0x01`, `0x04`–`0x08`, `0x0f`, and `0x14` contain conditional calls through thunk `0x0040a92f` to the shared `ParkMap_NextRandom` (`0x006493e0`), updating persisted `ParkMap+0x1eab3c` (`mRandomSeed`). The setter wrapper `0x004096e2` has 46 caller functions; the main state tick never directly requests state 3, but its state-2 helper `00615a80` conditionally does so after `0060b460()==0` and `0064fa30()!=0`. State-3 helper `00615b40` also contains a conditional direct RNG draw before requesting state 5. The state-3 setter first writes `person+0x20=3` through `00406a37 → 005d0f90` (no nested calls), then makes exactly one RNG call. `0060b460` is an effectful gate (nested calls, clears `+0x1b0`, and writes `+0x2c` before returning 0); `0064fa30` is a call-free DWORD read at map `+0x1eab44`. These are static paths, not observed execution; `0063e8d0` has flag, zero-denominator and signed scaled-quotient paths to `0x10000`; `0063dd20` mutates the subobject and invokes indirect callbacks before storing that helper’s result. `0063a690` is pair subtraction; `0063f5d0` decodes neighbor pairs and calls `005d7b60` for direction checks, with a possible `00aa0f44` write. `005d7b60` now establishes byte coordinates, a low-byte direction, a DWORD mode and separate source/neighbor record receivers (stride 0x48); outward boundaries return 1 and are rejected by the outer predicate. ECX receivers omitted in pseudocode distinguish apparently repeated getters. The new call-free leaves prove `0067f6b0` tests receiver DWORD+8==4 and `005c17b0` indexes a 0x28-byte table using receiver WORD+0; neither consumes RNG. The caller uses WORD[returned record+0x10] to construct a different receiver for `006855e0`. `006855e0` proves a call-free low-nibble test of receiver BYTE+0xe (EAX 0/1, no RNG). `004666e0` reads `DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value, `0x1000`, and `1`, then normalizes EAX. Field meanings and indirect callback effects remain unresolved. Whole-tick nested draw order/count and alternate-handler paths remain incomplete; no Godot RNG service is connected. See `docs/decompile/subsystem-simulation.md` and `docs/decompile/subsystem-peep.md`. Follow-up `0049a3d0` is a call-free record scan returning the first matching zero-based index or `0xffffffff`; `004666e0` therefore returns 0 only for index 0 and 1 for later matches or no match. No RNG is consumed by that nested scan; the mode-2 caller passes the first type-3 linked entity’s DWORD+0x28, not a tile/list index, and immediately inverts the result (`005d7d81..005d7d96`). Fresh instruction Evidence: `simulation-spine-edge-index-20261214-0722-r2`; mode-2 neighbor admission is now qualified: `0067f720` rejects BYTE+0xf bit 2 set with DWORD+0x24 zero; `0067f600` admits entity traversal for DWORD+8==9, otherwise falling through to `005d7d0d`. Both leaves are read-only and consume no RNG. Evidence: `simulation-spine-neighbor-gates-20261214-0755/evidence.json`. The direct fallback gates from `005d7d0d` are now documented; ownership of the global bases, gameplay meaning, other branches, and indirect callback effects remain unresolved.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004653a0",
+      "004653c2"
+    ],
+    [
+      "00465440",
+      "00465462"
+    ],
+    [
+      "004666e0",
+      "004666f3"
+    ],
+    [
+      "004668c0",
+      "0046695a"
+    ],
+    [
+      "004668c0",
+      "00466978"
+    ],
+    [
+      "004739a0",
+      "00473a17"
+    ],
+    [
+      "00475090",
+      "0047511c"
+    ],
+    [
+      "00476e10",
+      "00476e7f"
+    ],
+    [
+      "006921a0",
+      "00692b8a"
+    ],
+    [
+      "0069a250",
+      "0069a27d"
+    ],
+    [
+      "0069a710",
+      "0069a899"
+    ],
+    [
+      "0069a710",
+      "0069a8b3"
+    ],
+    [
+      "0069a710",
+      "0069ad59"
+    ],
+    [
+      "006a4fd0",
+      "006a5621"
+    ],
+    [
+      "006acbd0",
+      "006acc00"
+    ],
+    [
+      "006ad120",
+      "006ad2c1"
+    ],
+    [
+      "006ada50",
+      "006adad7"
+    ],
+    [
+      "006adbd0",
+      "006adc6a"
+    ],
+    [
+      "006adf70",
+      "006ae076"
+    ],
+    [
+      "006ae8b0",
+      "006ae951"
+    ],
+    [
+      "006ae8b0",
+      "006ae9cb"
+    ],
+    [
+      "006aec50",
+      "006af121"
+    ],
+    [
+      "006b2080",
+      "006b2377"
+    ],
+    [
+      "006b50f0",
+      "006b55a6"
+    ],
+    [
+      "006b57b0",
+      "006b5838"
+    ],
+    [
+      "006b58f0",
+      "006b599c"
+    ],
+    [
+      "006b5a80",
+      "006b5b09"
+    ],
+    [
+      "006b5bc0",
+      "006b5c49"
+    ],
+    [
+      "006b5d20",
+      "006b5de0"
+    ],
+    [
+      "006b6ac0",
+      "006b6b0f"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

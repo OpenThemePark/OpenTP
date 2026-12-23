@@ -1,0 +1,15 @@
+{
+  "address": "00629b20",
+  "evidence_id": "ev_24e00cd85a4603d637509d002f2ef1975cfdcee94bd5c22a15af218d0001d67e",
+  "name": "Staff_HandleDrop",
+  "role": "Traiter la dépose d’un employé puis réexaminer son travail.",
+  "callers": "006345db via 0040605f, issu notamment de 004d555c et 004d5736.",
+  "inputs": "ECX employé ; argument sur pile avec indice de case sur 16 bits.",
+  "outputs": "RET 4 ; effets sur la zone, le vecteur et le travail, pas de statut établi.",
+  "effects": "Au suffixe 00629bef pour types 4,5,20, mémorise les coins, élargit à la carte et vide le vecteur avant 0062d810. Restaure les coins si premier indice différent de 1 ET dernier différent de 0x4000 ; sinon réinitialise. Traitement supplémentaire 005dae10 pour 4. Vérification : tools/patrol_drop_x86.py.",
+  "unknowns": [
+    "Branche précoce état 7, reconstruction du vecteur et continuité complète depuis l’interface."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

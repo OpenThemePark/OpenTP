@@ -1,0 +1,102 @@
+{
+  "address": "006b5ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Exact implemented boundary",
+  "evidence": {
+    "siblings": [
+      "ev_48a82be4b327d06c5a5ccd2c28d4fd21784fa8ee7fe6794c209dd25267f0449f",
+      "../OpenTPI-rea-live-script-bridge-next/evidence-and-unknowns.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-speed-control.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Exact implemented boundary",
+      "quote": "`006b5ee0` call remains separately unresolved.",
+      "alias": null,
+      "sha256": "e6d0d491025bcb871b1775347e94e8baba6f6d8932f2e297704aec236db9d7e3"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "REA evidence",
+      "quote": "  control factor `006b5ee0`, and mode.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Evidence and recovery",
+      "quote": "  `006b5ee0`, including signed index guards and owner+50 division.",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "   signed short `+c0` for `006b5ee0`, even if the speed callback cleared the",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 117,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "For `006b5e60` and `006b5ee0`, the callback is an ordered **entry notification /",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 149,
+      "match": "adresse",
+      "heading": "Original-instruction differential verification",
+      "quote": "| `006b5ee0` owner control | 15 | Original instructions |",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Immutable water acceptance and honest next boundary",
+      "quote": "006b5e60 and 006b5ee0 writes in the actual owner object**, and the shared live",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "`Ride_SimulationTick` — `0x006a6cf0`",
+      "quote": "3. FlyingRide controls: when context `+0x9c` is nonzero and signed context `+0x8c > 3`, `006a6e0a` forwards `[[context+0x1c]+0x0c] × 1000` (unchecked) to speed setter `006b5e60` through thunk `00408062`. This is not sound positioning; `+0x8c` is not proven to be a distance. The adjacent `006b5ee0` call requires separate semantic verification.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "006a6cf0",
+      "006a6e21"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

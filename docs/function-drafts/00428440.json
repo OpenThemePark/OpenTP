@@ -1,0 +1,108 @@
+{
+  "address": "00428440",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00428440",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkMap_Create"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_1d1f957afe7929fdbe5924b452f7e0e376c00f963f852fb06d605bd11feb87c6",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 456,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00428440` | `ParkMap_Create` (alloc 0x1EAB90, init, PostInit → DAT_00aa1484) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkMap_Create",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "Allocated by `ParkMap_Create` (`00428440`), constructed by `ParkMap_Init` (`006474c0`),",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 709,
+      "match": "adresse",
+      "heading": "Simulation state words immediately before the footer",
+      "quote": "On the observed creation path, `FUN_00428440` stores the constructor result in",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 715,
+      "match": "adresse",
+      "heading": "Simulation state words immediately before the footer",
+      "quote": "have been exhausted. REA Evidence: `FUN_00428440` `ev_977ceb92ba171c11e522c63db2ba61d12259c240f6abfda4432359a6d801ea50`,",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 749,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `00428440` | `ParkMap_Create` | confirmed | Allocates 0x1EAB90 bytes, calls Init + PostInit, stores in `DAT_00aa1484` |",
+      "alias": "ParkMap_Create",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 229,
+      "match": "adresse",
+      "heading": "ParkTurn → GameTime calendar",
+      "quote": "On the observed map-creation path, `FUN_00428440` stores the constructor result in",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — ParkTurn/calendrier partagé (2026-12-14, statique REA).** La voie de création `FUN_00428440` passe le pointeur du ParkMap nouvellement construit dans ECX à `0x00406230 → FUN_00647680`; cette fonction stocke le même pointeur dans `DAT_00ade6b0` à `0x00647683`. `GameTime_UpdateCalendar` lit `mGameTick` à `DAT_00ade6b0+0x1eab40`, le même compteur que `Person_SimulationTick` incrémente à `0x0064945d`. Il calcule la date à partir de `((mGameTick × mFunnySecsPerRealSec)/4) × 10 000 000` puis convertit le FILETIME; avec le scale constructeur `15 000`, chaque ParkTurn correspond à 3 750 secondes de jeu. Si huit pas de 31 ms arrivent régulièrement, le tour nominal vaut 248 ms et la journée dérivée 5,71392 s réelles — estimation arithmétique, non mesure runtime. La portée du calendrier est conditionnelle : dans le bloc `0x00649485`–`0x0064948a`, `Person_SimulationTick` charge `ECX=0x00a6e158` puis, à `0x0064948a`, appelle le thunk `0x00404b51` → `FUN_005beea0`, qui retourne le byte `[ECX+0x2e]`; seul le chemin zéro rejoint `FUN_005d65e0` et le calendrier. Signification/writers du byte non établis; le `%100` post-calendrier lit `*DAT_00aa131c`, dont l’alias vers le ParkMap courant reste inconnu. `FUN_006a5a90` contient un autre callsite Person (`0x006a5c18`), mais sa route d’activation n’est pas prouvée. **État :** preuve native statique consolidée; aucun code runtime connecté, `_Process` conserve l’horloge placeholder et `TPWS KOLC` reste sans mapping. Prochaine gate : fermer la signification/writers du byte et l’alias `DAT_00aa131c`, puis tracer l’ordre complet des sous-appels Person, des tirages RNG et de la sauvegarde/reprise avant tout raccord au scheduler Godot. Evidence REA : `GameLoop_Update` `ev_0e826a265b4996da4b6899bde7b0b464f3cb86d2dffc0d489a47a0728f5e8d44`; `Person_SimulationTick` `ev_071d1803b902627cc33664a7018d61b0ccecf24013c39f67d89281520b849c0c`; `FUN_005beea0` `ev_960c3daca2e3a9864c419e34a835fbc3606921f01b34646b96e1cdaa1c0024de`; `GameTime_UpdateCalendar` `ev_45789ac3533c74e0084cc0a24d94b159ac44757b19ef606900943b04c4cce4d0`; map alias `ev_977ceb92ba171c11e522c63db2ba61d12259c240f6abfda4432359a6d801ea50` / `ev_4f19343f48fc8223b0a28cb5b5aeeb28369bdd2ee3cf50976e96e11aca64aeed`. Dossiers REA : `/home/bazzite/.hermes/cache/opentpi-simulation-spine-clock-native-timer-20261213-r1/evidence.json`, `/home/bazzite/.hermes/cache/opentpi-simulation-spine-screen-main-loop-20261213-r1/evidence.json`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a370a"
+    ]
+  ],
+  "callees": [
+    [
+      "006474c0",
+      "00428475"
+    ],
+    [
+      "00647680",
+      "004284a0"
+    ],
+    [
+      "0086fed9",
+      "0042845b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

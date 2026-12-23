@@ -1,0 +1,142 @@
+{
+  "address": "005d5630",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d5630",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Handyman_SetState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 567,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `005d5630` | `Handyman_SetState` (states 0xf/0x11/0x13=move+anim, 0x10/0x12/0x14=timer from ParkMap tick; else generic) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Handyman_SetState",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005d52a0` | `Handyman_FindWork` | confirmed | Find dirty loo (`+0x5da`) or burning bin (`+0x5dc`); state via `FUN_005d5630` |",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "005d4ad0",
+      "005d4b21"
+    ],
+    [
+      "005d4ad0",
+      "005d4b4f"
+    ],
+    [
+      "005d5130",
+      "005d5238"
+    ],
+    [
+      "005d52a0",
+      "005d52e2"
+    ],
+    [
+      "005d52a0",
+      "005d5445"
+    ],
+    [
+      "005d52a0",
+      "005d5515"
+    ],
+    [
+      "005d52a0",
+      "005d554e"
+    ],
+    [
+      "005d52a0",
+      "005d555e"
+    ],
+    [
+      "005d5710",
+      "005d57e8"
+    ],
+    [
+      "005d5710",
+      "005d584a"
+    ],
+    [
+      "005d59d0",
+      "005d5a56"
+    ],
+    [
+      "005d5c10",
+      "005d5c71"
+    ],
+    [
+      "005d5c10",
+      "005d5c8d"
+    ],
+    [
+      "005d5c10",
+      "005d5c9f"
+    ],
+    [
+      "005d5cf0",
+      "005d5d45"
+    ],
+    [
+      "005d5d70",
+      "005d5dd1"
+    ],
+    [
+      "005d5d70",
+      "005d5dec"
+    ],
+    [
+      "005d5d70",
+      "005d5dfd"
+    ],
+    [
+      "005d5e50",
+      "005d5ea2"
+    ],
+    [
+      "0062ae80",
+      "0062aec7"
+    ],
+    [
+      "0062d9f0",
+      "0062da1e"
+    ]
+  ],
+  "callees": [
+    [
+      "005d0f90",
+      "005d5655"
+    ],
+    [
+      "005d0f90",
+      "005d56a3"
+    ],
+    [
+      "0060b3f0",
+      "005d564b"
+    ],
+    [
+      "00628180",
+      "005d56b6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

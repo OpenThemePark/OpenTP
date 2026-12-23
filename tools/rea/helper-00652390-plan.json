@@ -1,0 +1,1 @@
+[{"id": "target", "tool": "analyze_function", "arguments": {"procedure": "0x00652390", "detail": "complete"}}, {"id": "callers", "tool": "procedure_callers", "arguments": {"procedure": "0x00652390"}}, {"id": "callees", "tool": "procedure_callees", "arguments": {"procedure": "0x00652390"}}]

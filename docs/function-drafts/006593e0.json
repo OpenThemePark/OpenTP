@@ -1,0 +1,46 @@
+{
+  "address": "006593e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006593e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ride Struct Layout (linked list nodes)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 82,
+      "match": "adresse",
+      "heading": "Ride Struct Layout (linked list nodes)",
+      "quote": "| `[0x33]` | +0xcc | DWORD | Sound loop handle (freed via `006593e0` on removal) |",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "006ace80",
+      "006acfa8"
+    ],
+    [
+      "006ae8b0",
+      "006ae8f9"
+    ],
+    [
+      "006ae8b0",
+      "006aeae4"
+    ],
+    [
+      "006ae8b0",
+      "006aeaf4"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

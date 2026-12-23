@@ -1,0 +1,102 @@
+{
+  "binary": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "unicorn": "2.1.4",
+  "cases": [
+    {
+      "values": [
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          5,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "b1bb6464500f899154bfa85b3fb27687d4653328df198f4bd2a9f1b5bb0e9fa1"
+    },
+    {
+      "values": [
+        1
+      ],
+      "disabled": false,
+      "unlinks": [],
+      "stop": "0x65b20a",
+      "data_pool_sha256": "91251a3f83883447d2e9766b6bb8d40cb6a249ee6c869c0703fbeacfa928d100"
+    },
+    {
+      "values": [
+        -1
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          5,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "fc76800c602b06d22cbc0551a5ae7811cb4430eb8e526e2ee6cb3176494c8e8c"
+    },
+    {
+      "values": [
+        -2147483648
+      ],
+      "disabled": false,
+      "unlinks": [],
+      "stop": "0x65b20a",
+      "data_pool_sha256": "ed6171ec8726beb9848c102f06955267485b66d9e92db6c729d5f824b10a7e44"
+    },
+    {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          5,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "025961a6ccc57ad983fe1e361a2f94038bbf41bdbd9d4cdf81612516c5630187"
+    },
+    {
+      "values": [
+        0,
+        1,
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          5,
+          3
+        ]
+      ],
+      "stop": "0x65b20a",
+      "data_pool_sha256": "e2af9642e637aae74022a76782e850ea8b1ef07e1bd4c0ce645a0481f1459eea"
+    },
+    {
+      "values": [
+        0,
+        0
+      ],
+      "disabled": true,
+      "unlinks": [],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "d1b6667f75339da07792ccf71bf6b4e74f60a65ba861016a713ab357149739d7"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "address": "0042a340",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0042a340",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameMode_Get"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "saved": [
+      "ev_326006cfb6e2f8adf43c4aac743dfae5816828a8366b534621e9414c27a88bb0",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 195,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0042a340` | `GameMode_Get` (`__fastcall`, reads field +0x14 = current mode) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "GameMode_Get",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 247,
+      "match": "adresse",
+      "heading": "ParkTurn → GameTime calendar",
+      "quote": "`0x0054a730` (month + 1), `0x00582780`; year → `0x0042a340`, `0x00621300`,",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0046a150",
+      "0046a3c5"
+    ],
+    [
+      "0048f110",
+      "0048f572"
+    ],
+    [
+      "0048ff00",
+      "004901ff"
+    ],
+    [
+      "004b02e0",
+      "004b034d"
+    ],
+    [
+      "004b02e0",
+      "004b0367"
+    ],
+    [
+      "004b0530",
+      "004b063b"
+    ],
+    [
+      "00521c90",
+      "005220ae"
+    ],
+    [
+      "00530220",
+      "00530435"
+    ],
+    [
+      "00530ce0",
+      "00530d28"
+    ],
+    [
+      "00538030",
+      "005384ed"
+    ],
+    [
+      "00561e60",
+      "00561e95"
+    ],
+    [
+      "0056ab40",
+      "0056ab72"
+    ],
+    [
+      "005bcd60",
+      "005bcd7a"
+    ],
+    [
+      "005bd890",
+      "005bd93e"
+    ],
+    [
+      "005bdb90",
+      "005be144"
+    ],
+    [
+      "005be810",
+      "005be84e"
+    ],
+    [
+      "005d0840",
+      "005d0a03"
+    ],
+    [
+      "005eef60",
+      "005eefcf"
+    ],
+    [
+      "005ef520",
+      "005efa2f"
+    ],
+    [
+      "006083d0",
+      "006086cf"
+    ],
+    [
+      "0061cbf0",
+      "0061cc41"
+    ],
+    [
+      "006a26b0",
+      "006a26c2"
+    ],
+    [
+      "006a3150",
+      "006a32d2"
+    ],
+    [
+      "006a3150",
+      "006a32ec"
+    ],
+    [
+      "006a3150",
+      "006a3407"
+    ],
+    [
+      "006a3150",
+      "006a3cb6"
+    ],
+    [
+      "006a43a0",
+      "006a43dd"
+    ],
+    [
+      "006a4ee0",
+      "006a4f71"
+    ],
+    [
+      "006a6110",
+      "006a638b"
+    ],
+    [
+      "0074c8f0",
+      "0074c9c1"
+    ],
+    [
+      "0074d110",
+      "0074d448"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

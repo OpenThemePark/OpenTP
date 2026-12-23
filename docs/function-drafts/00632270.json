@@ -1,0 +1,119 @@
+{
+  "address": "00632270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "StaffEventManager_Construct",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "StaffEventManager_Construct"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_8f73ec743081ca0dbb0539bf6e7dbc78365751232834ba33f0948b593937a2dd",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 457,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00632270` | `StaffEventManager_Construct` (staff strikes and guard/security events; subscribes 0xc/0xe/0x2a/0x2b/0x21/0x23/0x24) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "StaffEventManager_Construct",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 330,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 0 | `+0x1EAB4C` | `0x1AC` | `StaffEventManager_Construct` (`00632270`) | ch 9: staff strikes plus guard/security events; 7 subscriptions (0xc/0xe/0x2a/0x2b/0x21/0x23/0x24); six strike records at +0x15c |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "006482e3"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "006322d4"
+    ],
+    [
+      "00436ac0",
+      "006322e3"
+    ],
+    [
+      "00436ac0",
+      "006322f2"
+    ],
+    [
+      "00436ac0",
+      "00632301"
+    ],
+    [
+      "00436ac0",
+      "00632310"
+    ],
+    [
+      "00436ac0",
+      "0063231f"
+    ],
+    [
+      "00436ac0",
+      "0063232e"
+    ],
+    [
+      "00440830",
+      "006322cd"
+    ],
+    [
+      "00440830",
+      "006322dc"
+    ],
+    [
+      "00440830",
+      "006322eb"
+    ],
+    [
+      "00440830",
+      "006322fa"
+    ],
+    [
+      "00440830",
+      "00632309"
+    ],
+    [
+      "00440830",
+      "00632318"
+    ],
+    [
+      "00440830",
+      "00632327"
+    ],
+    [
+      "00634600",
+      "00632335"
+    ],
+    [
+      "00637100",
+      "00632283"
+    ],
+    [
+      "006394a0",
+      "0063228e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

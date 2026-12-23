@@ -1,0 +1,115 @@
+{
+  "address": "006a6110",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a6110",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Scape_Load"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 167,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a6110` | `Scape_Load` (`scape.omp` sounds and particles) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Scape_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 210,
+      "match": "adresse",
+      "heading": "Park scape (`scape.omp`)",
+      "quote": "`006a6110` reads `levels/<park>/scape.omp` ([layout](../formats/scape-ambient.md)) and dispatches each record:",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "formats/scape-ambient.md",
+      "line": 26,
+      "match": "adresse",
+      "heading": "File Location",
+      "quote": "`levels/<park>/scape.omp`, one per park and one for `wIntro` (no records). The native reader is `006a6110`, called from `Game_InitGameMode` with the `\\Scape.omp` name.",
+      "alias": null,
+      "sha256": "9dcd1da8c772e1751786dc630c2a2f2724e4e49c8a0604b261898d8dc2ff841b"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a3ec2"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a340",
+      "006a638b"
+    ],
+    [
+      "005bf380",
+      "006a639c"
+    ],
+    [
+      "00652860",
+      "006a62a1"
+    ],
+    [
+      "00652a90",
+      "006a637c"
+    ],
+    [
+      "00652a90",
+      "006a63f8"
+    ],
+    [
+      "006530e0",
+      "006a62f0"
+    ],
+    [
+      "0065bd10",
+      "006a6313"
+    ],
+    [
+      "007cc230",
+      "006a6127"
+    ],
+    [
+      "007cc440",
+      "006a6419"
+    ],
+    [
+      "007cc4f0",
+      "006a61e2"
+    ],
+    [
+      "007cc930",
+      "006a614a"
+    ],
+    [
+      "007cc930",
+      "006a6175"
+    ],
+    [
+      "007cc930",
+      "006a618d"
+    ],
+    [
+      "007cc930",
+      "006a61ce"
+    ],
+    [
+      "007cc930",
+      "006a61fc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

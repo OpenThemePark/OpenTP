@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "wrapper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_440c71f42795a862c44f06b42424adba2f67bc0451a3f47f85208eb2bf8aa974",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/wrapper.json"
+    },
+    {
+      "step": "allocate-block",
+      "tool": "analyze_function",
+      "evidence_id": "ev_699320f280c4a596ddcabaf555cbe8d287c0898787f781915e3d889bd3a7b706",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/allocate-block.json"
+    },
+    {
+      "step": "clear-blocks",
+      "tool": "analyze_function",
+      "evidence_id": "ev_f6138c199cbe4c4789c1cb17fa86933759d3a0fff3f63c41c289cca94b3b7dfc",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/clear-blocks.json"
+    },
+    {
+      "step": "backend-vtable",
+      "tool": "read_bytes",
+      "evidence_id": "ev_58618c091c73eea6f07abc73f8014ecff64d49b025a79370c71952f9f05fa18f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/backend-vtable.json"
+    },
+    {
+      "step": "constructor",
+      "tool": "read_bytes",
+      "evidence_id": "ev_ea7fb68954afd9537726b310b018055c437b3dd8592eef21a29a5e6e54533f60",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/constructor.json"
+    },
+    {
+      "step": "allocator-boundary",
+      "tool": "read_bytes",
+      "evidence_id": "ev_26afc7b3e4adee91630fb528551cb14706c8a2439dc9f853520b96f2416eba7d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/allocator-boundary.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-callees-20261215-evidence/evidence.json",
+      "bytes": 108814,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

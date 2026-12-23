@@ -1,0 +1,103 @@
+{
+  "address": "0057fb10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0057fb10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 412,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `0057fb10` | catalogue selection (refused with sound `0x1d` when the price is above the balance) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 359,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "The catalogue (`0057fb10`, `00595130`) hands an object out only when its price (cache",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004d2480",
+      "0057fc41"
+    ],
+    [
+      "004d2480",
+      "0057fc6d"
+    ],
+    [
+      "004d2cb0",
+      "0057fbdf"
+    ],
+    [
+      "004d4a20",
+      "0057fc30"
+    ],
+    [
+      "005039c0",
+      "0057fc9f"
+    ],
+    [
+      "0050f520",
+      "0057fc77"
+    ],
+    [
+      "005c0740",
+      "0057fb40"
+    ],
+    [
+      "005cfcf0",
+      "0057fbb2"
+    ],
+    [
+      "005df6d0",
+      "0057fb7b"
+    ],
+    [
+      "005e3600",
+      "0057fb53"
+    ],
+    [
+      "005e3600",
+      "0057fb9a"
+    ],
+    [
+      "0064ebe0",
+      "0057fb39"
+    ],
+    [
+      "006662d0",
+      "0057fc7e"
+    ],
+    [
+      "0086fed9",
+      "0057fbc2"
+    ],
+    [
+      "0086fed9",
+      "0057fbfd"
+    ],
+    [
+      "0086fed9",
+      "0057fc19"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

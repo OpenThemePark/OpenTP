@@ -1,0 +1,56 @@
+{
+  "address": "00630220",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00630220",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 557,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00630220` | Candidate experience as a percentage of `MaxExperience` | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 764,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "  `experience / MaxExperience * 100` (`00630220`, float `0093ac24`) scaled to 1024.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00540180",
+      "00540269"
+    ],
+    [
+      "00540180",
+      "005403ab"
+    ],
+    [
+      "00540940",
+      "00540a9f"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "00630242"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

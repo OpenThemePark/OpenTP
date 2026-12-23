@@ -1,0 +1,98 @@
+{
+  "address": "005eedd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005eedd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SAMBlock12_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 491,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005eedd0` | `SAMBlock12_Init` (**Park Entry/Gate** system: ch 0x15; 5 event queues ch 0x23–0x26/0x29; sets +0x1a=1; mode-gated `ParkEntrance_PostInit` at `005eef60`; 0x1c bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "SAMBlock12_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 342,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 12 | `+0x1EAB6C` | `0x1C` | `SAMBlock12_Init` (`005eedd0`) | ch 0x15: **Park Entry/Gate** — 5 event queues ch 0x23–0x26/0x29; sets +0x1a=1; mode-gated `ParkEntrance_PostInit` (`005eef60`) sets up 5 entrance configurations, creates World object `DAT_00bfc484` (0x4740B), fires event 0x1e3 |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "00648633"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "005eee47"
+    ],
+    [
+      "00436ac0",
+      "005eee06"
+    ],
+    [
+      "00436ac0",
+      "005eee15"
+    ],
+    [
+      "00436ac0",
+      "005eee24"
+    ],
+    [
+      "00436ac0",
+      "005eee33"
+    ],
+    [
+      "00436ac0",
+      "005eee42"
+    ],
+    [
+      "00440830",
+      "005eedff"
+    ],
+    [
+      "00440830",
+      "005eee0e"
+    ],
+    [
+      "00440830",
+      "005eee1d"
+    ],
+    [
+      "00440830",
+      "005eee2c"
+    ],
+    [
+      "00440830",
+      "005eee3b"
+    ],
+    [
+      "005eef60",
+      "005eee55"
+    ],
+    [
+      "00637100",
+      "005eede2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

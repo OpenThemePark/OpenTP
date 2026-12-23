@@ -1,0 +1,33 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "entry-slot24-target",
+      "tool": "analyze_function",
+      "evidence_id": "ev_8adf897360b10f0158e5a4b6e813a9715f0b35d696b19c83eefb5ef5be76d530",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/slot-target/entry-slot24-target.json"
+    },
+    {
+      "step": "entry-slot24-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_0bf8ad37ca8ac7e8f2a09ab3a5aa9a6885fe96a102e00aeee23dbcbb125fce4e",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/slot-target/entry-slot24-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/slot-target/evidence.json",
+      "bytes": 66424,
+      "records": 3,
+      "unknowns": 0
+    }
+  }
+}

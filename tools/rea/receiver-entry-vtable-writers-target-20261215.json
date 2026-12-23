@@ -1,0 +1,4 @@
+[
+  {"id":"entry-slot24-target","tool":"analyze_function","arguments":{"procedure":"0x008a31d0"}},
+  {"id":"entry-slot24-callers","tool":"procedure_callers","arguments":{"procedure":"0x008a31d0"}}
+]

@@ -1,0 +1,82 @@
+{
+  "address": "00436600",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00436600",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Message-bus ordering and monthly subscribers",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Message-bus ordering and monthly subscribers",
+      "quote": "16-bit entity identity into the selected red-black-tree set; comparator `00436600`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00436790",
+      "004367bf"
+    ],
+    [
+      "00436790",
+      "0043683e"
+    ],
+    [
+      "004368b0",
+      "004368e3"
+    ],
+    [
+      "00436ac0",
+      "00436b14"
+    ],
+    [
+      "00436ac0",
+      "00436b93"
+    ],
+    [
+      "00436c20",
+      "00436c6e"
+    ],
+    [
+      "00436cf0",
+      "00436d41"
+    ],
+    [
+      "004373f0",
+      "00437482"
+    ],
+    [
+      "004373f0",
+      "004374e1"
+    ],
+    [
+      "00437680",
+      "0043770d"
+    ],
+    [
+      "00437680",
+      "00437889"
+    ],
+    [
+      "00437e50",
+      "00437e6e"
+    ],
+    [
+      "00437fe0",
+      "00438041"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,88 @@
+{
+  "address": "00666d20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00666d20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Public API and original data dependencies",
+  "evidence": {
+    "saved": [
+      "ev_3120493e66cc321b1d9238a86959e03ebefef12c01c24419e63549095b961736",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_a1d1a382b129071ff43141b2ec3ec0e3f9250d744f112ceb55667f3de8d949e9",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x666d20.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 78,
+      "match": "adresse",
+      "heading": "Public API and original data dependencies",
+      "quote": "- `ReadCellObjectId(cellX,cellZ)`: `00407036 -> 00666d20`, returns the dereferenced ushort.",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    }
+  ],
+  "callers": [
+    [
+      "004a86d0",
+      "004a86f2"
+    ],
+    [
+      "004a8760",
+      "004a87a7"
+    ],
+    [
+      "004a8760",
+      "004a8805"
+    ],
+    [
+      "004d1e60",
+      "004d1eca"
+    ],
+    [
+      "004d5b80",
+      "004d5bdf"
+    ],
+    [
+      "00503fd0",
+      "00504155"
+    ],
+    [
+      "00503fd0",
+      "005043ad"
+    ],
+    [
+      "00503fd0",
+      "00504a32"
+    ],
+    [
+      "00503fd0",
+      "00504cd2"
+    ],
+    [
+      "00506280",
+      "0050639a"
+    ],
+    [
+      "005a1320",
+      "005a1676"
+    ]
+  ],
+  "callees": [
+    [
+      "00666be0",
+      "00666d73"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

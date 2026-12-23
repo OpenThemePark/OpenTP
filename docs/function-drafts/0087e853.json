@@ -1,0 +1,54 @@
+{
+  "address": "0087e853",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0087e853",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "crt_cleanup"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Pseudocode (Ghidra)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra)",
+      "quote": "    FUN_0087e853(...);     // atexit / cleanup",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Entry / CRT",
+      "quote": "| `0087e853` | `crt_cleanup` | likely | [entry-winmain.md](entry-winmain.md) |",
+      "alias": "crt_cleanup",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "008746ec",
+      "008747e1"
+    ]
+  ],
+  "callees": [
+    [
+      "00877571",
+      "0087e859"
+    ],
+    [
+      "0087e991",
+      "0087e866"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

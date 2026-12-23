@@ -1,0 +1,130 @@
+{
+  "address": "0071b7e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_ResolvePriority",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_ResolvePriority"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_27d678533e12a5a37b2955df916db1f696dfb6821da196c1ab4860dd14541f4b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 616,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071b7e0` | `Advisor_ResolvePriority` (validates response descriptor then calls its priority callback) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_ResolvePriority",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00718190",
+      "007182b0"
+    ],
+    [
+      "00719470",
+      "0071985c"
+    ],
+    [
+      "00719470",
+      "00719911"
+    ],
+    [
+      "00719470",
+      "00719993"
+    ],
+    [
+      "00719470",
+      "00719a44"
+    ],
+    [
+      "00719470",
+      "00719adc"
+    ],
+    [
+      "00719470",
+      "00719b9b"
+    ],
+    [
+      "00719470",
+      "00719c33"
+    ],
+    [
+      "00719470",
+      "00719cf2"
+    ],
+    [
+      "00719470",
+      "00719d7b"
+    ],
+    [
+      "00719470",
+      "00719e0a"
+    ],
+    [
+      "00719470",
+      "00719ec9"
+    ],
+    [
+      "00719470",
+      "00719f52"
+    ],
+    [
+      "00719470",
+      "00719fe1"
+    ],
+    [
+      "00719470",
+      "0071a071"
+    ],
+    [
+      "00719470",
+      "0071a10e"
+    ],
+    [
+      "00719470",
+      "0071a18b"
+    ],
+    [
+      "00719470",
+      "0071a232"
+    ],
+    [
+      "00719470",
+      "0071a29f"
+    ],
+    [
+      "00719470",
+      "0071a332"
+    ],
+    [
+      "0071a930",
+      "0071a98c"
+    ],
+    [
+      "0071b470",
+      "0071b4b0"
+    ]
+  ],
+  "callees": [
+    [
+      "0071bdc0",
+      "0071b838"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

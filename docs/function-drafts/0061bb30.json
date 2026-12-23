@@ -1,0 +1,81 @@
+{
+  "address": "0061bb30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061bb30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 473,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0061bb30` | `Research_Init` (**Research** system, block 5: 2×20-WORD sub-arrays at +0x24/+0x4c; 7-slot research-category pool at +0x2480; manages scientists/researchers, research rooms, ride/shop unlock) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Research_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 582,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `0061bb30` | `Research_Init` (block 5 in ParkMap_LoadSAM; alloc struct; 2×20-WORD item arrays at +0x24/+0x4c; 7-slot category pool at +0x2480) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Research_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 5 | `+0x1EAB56` | `0x2508` | `Research_Init` (`0061bb30`) | ch 0xe: **Research** system — 2×20-WORD sub-arrays at +0x24/0x4c; 7-slot research-category pool at +0x2480; manages scientists/researchers, research rooms, ride/shop unlock |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 21,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "types** (Mechanic, Handyman, Entertainer, Guard, Researcher, Gardener). `Research_Init` (`0061bb30`)",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0061bb30` | `Research_Init` | confirmed | Block 5 init: allocate struct; build 2×20-WORD item arrays at +0x24/+0x4c; 7-slot pool at +0x2480 |",
+      "alias": "Research_Init",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "00648447"
+    ]
+  ],
+  "callees": [
+    [
+      "00418f20",
+      "0061bb5b"
+    ],
+    [
+      "00637100",
+      "0061bb44"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

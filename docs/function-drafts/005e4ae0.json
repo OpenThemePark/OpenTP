@@ -1,0 +1,71 @@
+{
+  "address": "005e4ae0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e4ae0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_FlashUnconnectedQueue"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_b1475df0c4b5efbb157366281cf487759f73ac37be9be3537e09c4e71653d755",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 361,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `005e4ae0` | `Ride_FlashUnconnectedQueue` (square face past the queue end) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Ride_FlashUnconnectedQueue",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 294,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- Leaving the queue tool sets `m_bFlashUnconnectedExit` (ride `+0x12f`, set in `004d2d20`, saved by `005dc430`). While `005e0940` finds no connection, `005e4ae0` adds a square dynamic face (`00687970`) on the neighbour of queue cell ride `+0x48`. Faces of kind 1 are drawn for 7 counter steps and skipped for 2 (`00687753`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0064e270",
+      "0064e2ea"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e4b05"
+    ],
+    [
+      "005d92e0",
+      "005e4b53"
+    ],
+    [
+      "005e0940",
+      "005e4b1a"
+    ],
+    [
+      "0065cc40",
+      "005e4b4b"
+    ],
+    [
+      "00687970",
+      "005e4baf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,101 @@
+{
+  "address": "006b41f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b41f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Scope and implementation",
+  "evidence": {
+    "siblings": [
+      "ev_fee6a8f6049f8df5c06575a41eaadb59b4c98ecbf52b09615427f4ca1c620482",
+      "../OpenTPI-rea-flyingride-evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-navigation.md",
+      "line": 23,
+      "match": "adresse",
+      "heading": "Scope and implementation",
+      "quote": "- **Orbit/return navigation**: `AdvanceOrbitWaypoint`, original `006b41f0–006b42b5`.",
+      "alias": null,
+      "sha256": "b341aba927eb6dc2f56faca9544815a66615fc5dba2a9ac30018840094ff3135"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 68,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `006b4310`: state-3 waypoint planner; `006b41f0`: orbit waypoint selection.",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x5c)",
+      "quote": "| +0x88 | +0xe4 | DWORD | Four-way waypoint-cycle index (`(+1)&3` in `006b41f0`) |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "| 4 | `006b3270` | Cruise/exit. On arrival, leave flag with zero queue cursor (`+0x8c`) enters 9; otherwise deterministic helper `006b41f0` enters 8. |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 144,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "| 8 | `006b26ad` | Orbit/return. Updates `+0xe0`; may return to 4. Arrival runs `006b41f0`; one-shot gate `island+0x2c` then enters 5 or 6. |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "`006b41f0` is deterministic: it snapshots target to `+0x58/+0x5c/+0x60`, sets target Y",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **FlyingRide navigation implemented in isolation via REA**: `FlyingRideNavigationCore` ports orbit/return waypoint cycling (`006b41f0`) and the full state-3 loiter planner (`006b4310`), including dominant-axis selection, ordered retry probes, asymmetric negative-grid snapping, repeated endpoint terrain queries and signed overflow. A raw 0x122c-byte state preserves unknown cells. Tests compare 384 bounded original-x86 executions (128 orbit, 256 loiter) against full state-image hashes and ordered boundary calls. REA function dossiers, value-flow and call-path Evidence are retained; a proven shared RNG adapter now exists, while real terrain services and whole-game movement/Godot activation remain unimplemented. See `docs/decompile/flyingride-rea-navigation.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006b25f0",
+      "006b273d"
+    ],
+    [
+      "006b25f0",
+      "006b2796"
+    ],
+    [
+      "006b25f0",
+      "006b3468"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

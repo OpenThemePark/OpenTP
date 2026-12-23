@@ -1,0 +1,6 @@
+[
+  {"id":"clock-save-load-method","tool":"analyze_function","arguments":{"procedure":"0x0041b890"}},
+  {"id":"clock-save-load-method-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041b890"}},
+  {"id":"clock-load-method-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0041b890"}},
+  {"id":"clock-load-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0040c441"}}
+]

@@ -1,0 +1,131 @@
+{
+  "address": "0062f2b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062f2b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ring-buffer layout",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Ring-buffer layout",
+      "quote": "`FUN_0062f2b0`, the per-buffer SAM serializer, contains the literal labels `mCurrentEntry`,",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    }
+  ],
+  "callers": [
+    [
+      "006267c0",
+      "00627a63"
+    ],
+    [
+      "006267c0",
+      "00627a89"
+    ],
+    [
+      "006267c0",
+      "00627aaf"
+    ],
+    [
+      "006267c0",
+      "00627ad5"
+    ],
+    [
+      "006267c0",
+      "00627afb"
+    ],
+    [
+      "006267c0",
+      "00627b21"
+    ]
+  ],
+  "callees": [
+    [
+      "00441da0",
+      "0062f2ea"
+    ],
+    [
+      "00441da0",
+      "0062f33b"
+    ],
+    [
+      "00441da0",
+      "0062f390"
+    ],
+    [
+      "00441da0",
+      "0062f3e1"
+    ],
+    [
+      "00441da0",
+      "0062f43d"
+    ],
+    [
+      "00441da0",
+      "0062f4ae"
+    ],
+    [
+      "00441da0",
+      "0062f500"
+    ],
+    [
+      "00441da0",
+      "0062f556"
+    ],
+    [
+      "00441da0",
+      "0062f59f"
+    ],
+    [
+      "0045bc20",
+      "0062f5f2"
+    ],
+    [
+      "007cc930",
+      "0062f4cb"
+    ],
+    [
+      "007cc930",
+      "0062f520"
+    ],
+    [
+      "007cc930",
+      "0062f573"
+    ],
+    [
+      "007cc930",
+      "0062f5b5"
+    ],
+    [
+      "007cc960",
+      "0062f307"
+    ],
+    [
+      "007cc960",
+      "0062f35b"
+    ],
+    [
+      "007cc960",
+      "0062f3ad"
+    ],
+    [
+      "007cc960",
+      "0062f3f7"
+    ],
+    [
+      "007cc960",
+      "0062f454"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

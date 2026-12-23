@@ -1,0 +1,90 @@
+{
+  "address": "0042a360",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0042a360",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameMode_Set"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 196,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0042a360` | `GameMode_Set` (walks linked list, selects mode at index, vtable call) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "GameMode_Set",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 768,
+      "match": "adresse",
+      "heading": "Game Mode / Simulation (not yet decompiled)",
+      "quote": "| `0042a360` | `GameMode_Set` | confirmed | If +14h changes, follow +28h list via +4h and dispatch virtual +18h; both paths continue at 0042a386 |",
+      "alias": "GameMode_Set",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5a6b"
+    ],
+    [
+      "0056ab40",
+      "0056ab92"
+    ],
+    [
+      "006a3150",
+      "006a32e2"
+    ],
+    [
+      "006a3150",
+      "006a3528"
+    ],
+    [
+      "006a3150",
+      "006a36c1"
+    ],
+    [
+      "006a47b0",
+      "006a494d"
+    ],
+    [
+      "006a47b0",
+      "006a49d6"
+    ],
+    [
+      "006a47b0",
+      "006a4a3f"
+    ],
+    [
+      "0074c8f0",
+      "0074c9de"
+    ],
+    [
+      "0074d110",
+      "0074d465"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "0042a387"
+    ],
+    [
+      "0074f330",
+      "0042a38e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

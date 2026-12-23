@@ -1,0 +1,68 @@
+{
+  "address": "005bc4a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "IntegerStatHistory_SumRecent",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "IntegerStatHistory_SumRecent"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_9b24a545159c92fd29237ce704b9c2850b6af6c121752e613ddc46c6eb16d2d9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 439,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005bc4a0` | `IntegerStatHistory_SumRecent` (bounded recent signed-DWORD sum) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "IntegerStatHistory_SumRecent",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005bc4a0` | `IntegerStatHistory_SumRecent` | sums a bounded number of recent signed DWORD history entries through x87 |",
+      "alias": "IntegerStatHistory_SumRecent",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 226,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "Finally `IntegerStatHistory_SumRecent` (`005bc4a0`–`005bc523`) sums up to 50 recent",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global park-statistics monthly rollover | confirmed and ported as isolated core | `005aec00`, `005af220`–`005af634`, recent-sum helper `005bc4a0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005af220",
+      "005af593"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

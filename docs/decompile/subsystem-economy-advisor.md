@@ -4,7 +4,7 @@ summary: Ghidra-confirmed bank/admission/loan behavior, authored economy constan
 kind: reference
 status: active
 audience: both
-last_verified: 2026-09-13
+last_verified: 2026-12-23
 source_paths:
   - OGData/Game.exe
   - OGData/Data/levels/Standard.sam
@@ -118,6 +118,18 @@ February boundary is observed at turn 715 (1 February 2000 00:47:30). This integ
 operation order is ported in `GameTimeFunnyClockCore`; Win32 calendar-conversion
 failure semantics are deliberately still outside it.
 
+`GameTime_Construct` (`00607e90`) writes the FILETIME for 1 January 2000 to
+`mFunnyTimeStart` at `+0x00`. It separately calls `GetLocalTime()` and writes that
+converted value to `mSessionStart` at `+0x08`; these serialized names and offsets are
+confirmed by `GameTime_SaveLoad` (`00607f70`). `ParkMap_Init` constructs this 0x20-byte
+object at `ParkMap+0x428` (`006474e7`–`006474f1`). The ParkMap archive wrapper
+`FUN_005d6500` calls `GameTime_SaveLoad` with `ECX=ParkMap+0x428` at `005d6537`–
+`005d653d`; both the map save-side `FUN_0064a230` and load-side `FUN_0064bc00`
+route through that wrapper with write/load modes. The system-local timestamp is
+therefore not the funny-time origin. The constructor initializes
+`mFunnySecsPerRealSec` at `+0x1c` to 15,000. TPWS `save.Clock.RawValue` has not been
+mapped to this native object or its fields.
+
 ### Message-bus ordering and monthly subscribers
 
 `MessageBus_EnsureCreated` (`00440830`) creates 45 containers of stride `0x14`, one
@@ -177,8 +189,25 @@ the amount to the ParkMap statistic at `+0x20f28`.
 `RideStatistics_Construct` (`005e9dc0`) proves that these last six histories each
 contain 144 integer entries, start at current index `-1`, and use a one-byte wrap
 flag. Their lookup/append instructions are reproduced in `StatHistory144Core`,
-and the receiver branch in `RideMonthlyAccountingCore`. Both remain isolated from the
-live bus until the other monthly receiver families and entity lifecycle are ported.
+and the receiver branch in `RideMonthlyAccountingCore`.
+
+The receiver ignores every calendar message while entity byte `+0x12d` is zero.
+`ParkObject_ConstructType3` (`005db1b0`) clears it, then sets it at once for objects
+whose config `+0x600` is not 0 (for 1 and 2 only when the park is open). A ride gets it
+the first time it opens (`005e1dc0`). `+0x84` is config `+0x2b4`
+(`Upgrades[0].RunningCost`); no jungle object sets that key.
+
+### Connected monthly charges
+
+The runtime delivers the calendar messages to the finance object, the placed
+attractions and each employee. On `0x0c` the account closes the period (`005c0b10`,
+loan instalments only: none can be taken yet), every opened attraction that is neither
+shut nor condemned pays its running cost, and every employee pays its wage. `0x0d`
+clears the yearly profit. The order between debits has no visible effect, since
+`Finance_Withdraw` tests nothing. The runtime takes `Info.HasQueue` for the
+ride category: such an object pays only once its queue has been connected. Not
+connected: the `+0x938` history (nothing accrues it), the salary effects of
+`0062cda0`, the strike manager and the park statistics rollover.
 
 ### Global park-statistics rollover
 
@@ -295,6 +324,134 @@ or clearing `+0x04` and broadcasting the subtype-5 strike-ended message through
 `StaffStrike_End` (`006342b0`). `StaffStrikeMonthlyCore` ports this ordering and the
 proven end branch; the time/morale/RNG-dependent `006330b0` body remains external.
 
+## Account setup, spending and resale
+
+Read from `Game.exe` on 2026-12-23 and connected to the runtime.
+
+### Settings and account creation
+
+`ParkMap_LoadSAM` (`00648070`) reads `data\levels\Standard.sam`, then the park's
+`Standard.sam`, and only when the game mode at `00c65b80` is 2 the park's
+`Easy_Standard.sam` (prefix string object `00aa1068`). The observed callers of
+`SetExclusiveFlags_A2CA84` (`006a5ff0`) pass 0, 1 and 3, never 2, so the `Easy_` file is
+not loaded here. `AdmissionFee_Init` (`005bfb70`) then copies `00a020bc`
+(`InitialCash`) to `+0x14`, `00a020c0` (`InitialAdmissionFee`) to `+0x120`, sets
+withdrawals enabled, and fills the eight loans. A slot starts available only when
+`(uint)amount < 0x2711`.
+
+### Withdrawals and affordability
+
+`Finance_Withdraw` (`005c07b0`) never tests affordability; each caller does.
+
+| Spending | Native path | Rule |
+|---|---|---|
+| Attraction, shop, sideshow, feature | `ParkObject_ConstructType3` (`005db1b0`) | nothing when config `+0x5c` (`IsSpecial`) is 1 or `+0x4c` (`IsObstacle`) is 1, else `Upgrades[0].CostOfUpgrade` (`+0x2ac`), or the fifth argument when non-zero |
+| Path, queue tile | `Tile_SetType` (`0067cb70`) | `PathCell` or `QueueCell` per new tile; same type only adds occupancy; refused when `balance - cost < 0` |
+| Tiles placed with an object | `ParkMap_DispatchToolAction` (`00660d80`) | every footprint call runs with `00b13736` = 1: entrance queue tile and exit path are free |
+| Monthly wage, running cost, loan instalment | `00628c30`, `005ded90`, `005c0b10` | see below |
+| Upgrade | `Object_CompleteStaffRepair` (`005e2910`) | charged when the mechanic finishes; not connected |
+
+Other callers of `005c07b0` are research (`0061ff80`), coaster cars and track nodes
+(`00474b60`, `0048b780`), object removal (`00666da0`), `Tile_SetTypeAndMarkSector`
+(`00682ee0`, kart and water track cells) and `00629040` (not read). No withdrawal for
+hiring was found among them. Land purchase (`Costs.MapCell`) has not been traced.
+
+The catalogue (`0057fb10`, `00595130`) hands an object out only when its price (cache
+record `+4`, built by `005cfeb0` from `+0x2ac`) is not above the balance; otherwise it
+plays `cat_ui` sound `0x1d` (`blnl_error1`). The placement preview (`0065e170`,
+`0067e320`) accumulates the cost of the whole stroke in `00b1a2e4` and marks it invalid
+when `balance < cost`; a click on an invalid preview builds nothing. Spending the whole
+balance is allowed.
+
+### Demolition
+
+`ParkObject_CleanupOnRemoval` (`005de780`) credits `Ride_ComputeBaseCostRefund`
+(`005e7890`): `(uint)(rate * Upgrades[0].CostOfUpgrade) / 100`. The rate comes from
+`Ride_ComputeCalendarIndexedValue` (`005e75f0`):
+
+- an object with `UsageInfo.RequiresWatering` (object flag `0x1000` at `+0x42`) takes
+  it from its script context (not connected: such objects give nothing back);
+- object state `+0xa0` = 4 (condemned, set by `005e5160`) gives 0;
+- under one year (`0x11ed178c6c000` ticks): 100 when also under 30 days
+  (`0x1792f8648000`), with no recent use and level 0 `ScrapValueYear1` above 0,
+  otherwise `ScrapValueYear1`;
+- then `ScrapValueYear2`, `ScrapValueYear3`, and `ScrapValueYear4` of the current level.
+
+Removed path tiles refund nothing. A removed queue tile of a ride refunds
+`QueueCell * rate / 100` (`Tile_OccupancyDecrement`, `0067fde0`);
+`ParkMap_RemoveObjectAtCell` (`00666da0`) then withdraws that amount once for the free
+entrance tile when a whole queued ride is removed.
+
+### Money label
+
+`UI_RefreshBalanceLabel` (`0054af60`) prints `$ %d` (`009bbbb4`) or `-$ %d`
+(`009bbbc0`) with the absolute value. The colour index is `(balance + 999) / 1000`
+clamped to 0..5 in the table at `009bb558`: `ff0000`, `fa5a00`, `ffaf00`, `ffc800`,
+`ffff96`, `ffffff`; the shadow is black with alpha `0xbe`. Widget key `0x5e` beside it
+shows the accumulated placement cost in tool views 3, 4 and 8; its format is not read,
+so it is not drawn. The runtime draws the label with `Language/<language>/CASHBIG.bf4`;
+how the original picks among `CASHBIG`, `CASHMED` and `CASHSMALL` is not proven.
+
+### Bankruptcy condition
+
+After the instalments, `Finance_CloseAccountingPeriod` (`005c0b10`) broadcasts message
+`0x13` subtype 2 when the balance is negative and more than five whole 30-day periods
+have passed since `+0x128`, the turn of the last withdrawal that took the balance below
+zero. The elapsed time is `GameTime_ElapsedSinceTurn` (`00608d50`): turns times funny
+seconds per second, divided by four. It is zero when the last-balance field `+0x124` is
+not negative. Case `0x13` of the finance receiver ends the park unless ParkMap
+`+0x1eab78` is 4 or `0064a1d0` returns true.
+
+Connected: `BankruptcyCore` runs after the month close and calls `EndPark(Bankrupt)`
+once ([park end](park-end.md)). The native message popup (type 8) before the end screen is
+not reproduced. `tools/test_park_bankruptcy.gd` covers it.
+
+### Loan offers and the loans screen (not connected)
+
+- `Loan_RefreshAndCopyOffer` (`005c0ee0`) recomputes each offer's availability when it is
+  read: the amount must not exceed the park value minus the remaining repayments of the
+  active loans. The initial `amount < 10001` flag lasts only until then.
+- The park value (`005affb0`, cached 20 quarter-turns) adds a weight per map tile not
+  flagged `0x40` (types 0, 1, 2, 3, 9, 10: 2, 3, 1, 5, 6, 1; a path node adds 50) and, for
+  each object not condemned, its `CostOfUpgrade` levels scaled by its condition percent.
+- The screen (`00549900`, rows `00549750`) has two lists, available (UITEXT 403) and
+  outstanding (404). Taking asks for confirmation (421); repaying asks only when the
+  balance is strictly above the remaining amount, else shows 418/419.
+
+The runtime cannot yet tell the park value: how the map's status bytes (`005d83e0` writes
+them to tile `+0x2a`) become tile types and `0x40` flags after `005c9250` and the grid
+reset (`00672eb0`) is not established. No loan can be taken in OpenTPI.
+
+## Park clock and date
+
+`GameLoop_Update` (`006a4fd0`) catches up in steps of 31 ms of game-clock time (at most
+2000 ms) and, on every eighth step, calls `Person_SimulationTick` (`00649450`) at most three
+times a frame. Each call adds one to the ParkMap turn `+0x1eab40`, updates the entities and
+ends in `005d65e0`, which runs visitor arrival, the staff pool (`00631b40`) and
+`GameTime_UpdateCalendar` (`006083d0`), in that order. One turn is `15000 / 4 = 3750`
+calendar seconds, so a day is about 5.7 s of game-clock time.
+
+`GameTime_UpdateCalendar` broadcasts day `0x0b`, month `0x0c` and year `0x0d`. A new park
+starts with last day `-1`, month `0`, year `0`: the first turn reports a new day and year but
+no new month, so the first month end is 1 February 2000 (turn 715). `MessageBus_Broadcast`
+(`00436dd0`) delivers in ascending entity identity.
+
+The HUD date is written by `0054b410` into widget key `0x78` with `UITEXT` 956, whose
+argument segments read `{day}.{month}.{year}` in all five languages: the day number, the
+`MONTHS.str` name and `(year) % 100` as `%02d`. Colour `e6e6ff`, shadow displacement (1, 1).
+
+`Game_BeginPause` (`0042a170`) freezes both clocks. The speed slider (`DAT_00a10210`, 10 to
+400) sets the clock rate to `value * 0.0125`. Its default comes from `data/Config.sam`,
+which this installation does not contain.
+
+In the runtime, `ParkCalendarClock` owns the step, turn and calendar, and `ParkMessageBus`
+the delivery order. The existing "Game speed" option scales `Engine.TimeScale`; its 100 % is
+taken as the native rate 1.0 (slider 80), a choice, since the native default is unknown. The
+pause menu stops the clock. Which other native screens pause (callers of `0042a170`) is not
+identified, so no other panel pauses. Restored saves start on the opening date. Mail, the
+loan panel refresh and the shares game on calendar changes are not implemented. The `DATE`
+font size and shadow colour of the label are choices.
+
 ## Authored Economy Constants
 
 `Data/levels/Standard.sam` provides the default economy rather than requiring guessed values:
@@ -321,9 +478,10 @@ truncate_toward_zero(
 
 The constants are doubles at `0093ddf8` (`0.01`), `0093b858` (`1.0`),
 `0093dde8` (`1/12`), and `0093abd0` (`0.5`). `_CIpow` is called at `00871c00`,
-then MSVC `__ftol` at `0086fab0` forces truncation toward zero. A managed substitute
-is not yet connected because parity of the CRT pow implementation and its x87
-intermediates still needs golden verification.
+then MSVC `__ftol` at `0086fab0` forces truncation toward zero.
+`ParkEconomyTuning.MonthlyRepayment` uses double precision: the eight shipped results
+are at least 1e-6 away from a truncation boundary (tested), so the x87 intermediates
+cannot change them. Other authored values are not covered by that argument.
 
 ## Advisor Message and Queue
 

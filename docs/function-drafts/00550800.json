@@ -1,0 +1,75 @@
+{
+  "address": "00550800",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Weather_RenderRain",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Weather_RenderRain"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Weather Type Codes (`+0x70`)",
+  "evidence": {
+    "saved": [
+      "ev_8b5e856f7bbd861920325a0ccf7409280f0cdbdea11ac7f3e338b5073c7526cd",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Weather Type Codes (`+0x70`)",
+      "quote": "| 2 | Rain | `Weather_RenderRain` (`00550800`) |",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 341,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00550800` | `Weather_RenderRain` | confirmed | Enable emitter `0x52`, select config 1 / resource `0x158` |",
+      "alias": "Weather_RenderRain",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "006422da"
+    ],
+    [
+      "00642a80",
+      "00642d65"
+    ]
+  ],
+  "callees": [
+    [
+      "0084b4b9",
+      "00550827"
+    ],
+    [
+      "0084b8e6",
+      "0055080a"
+    ],
+    [
+      "0084b8e6",
+      "00550820"
+    ],
+    [
+      "0084b8e6",
+      "00550834"
+    ],
+    [
+      "0084baf3",
+      "00550811"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

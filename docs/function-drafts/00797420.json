@@ -1,0 +1,39 @@
+{
+  "address": "00797420",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00797420",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native evidence for interpretation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 66,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "  setter `00797420`. That calls `004dab70` with axis-table index 2; original PE",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "007a3e10",
+      "007a3f2b"
+    ]
+  ],
+  "callees": [
+    [
+      "004dab70",
+      "0079743e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

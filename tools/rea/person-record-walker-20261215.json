@@ -1,0 +1,8 @@
+[
+  {"id":"record-walker","tool":"analyze_function","arguments":{"procedure":"0x00479f70","detail":"complete"}},
+  {"id":"record-walker-thunk","tool":"analyze_function","arguments":{"procedure":"0x00401073","detail":"complete"}},
+  {"id":"record-walker-callers","tool":"procedure_callers","arguments":{"procedure":"0x00479f70"}},
+  {"id":"record-walker-callees","tool":"procedure_callees","arguments":{"procedure":"0x00479f70"}},
+  {"id":"record-record-callback","tool":"analyze_function","arguments":{"procedure":"0x00479e10","detail":"complete"}},
+  {"id":"record-callback-callers","tool":"procedure_callers","arguments":{"procedure":"0x00479e10"}}
+]

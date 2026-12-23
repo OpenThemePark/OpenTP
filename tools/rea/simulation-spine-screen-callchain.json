@@ -1,0 +1,8 @@
+[
+  {"id":"screen-callback-dispatch-a","tool":"analyze_function","arguments":{"procedure":"0x006a1e10"}},
+  {"id":"screen-callback-dispatch-b","tool":"analyze_function","arguments":{"procedure":"0x006a1ee0"}},
+  {"id":"screen-callback-dispatch-c","tool":"analyze_function","arguments":{"procedure":"0x006a2ea0"}},
+  {"id":"screen-callback-dispatch-a-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a1e10"}},
+  {"id":"screen-callback-dispatch-b-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a1ee0"}},
+  {"id":"screen-callback-dispatch-c-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a2ea0"}}
+]

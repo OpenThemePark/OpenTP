@@ -1,0 +1,13 @@
+{
+  "address": "00607e90",
+  "callers": "006474e7 prépare ECX ; 006474f1 appelle 00403a44 pendant la construction de ParkMap.",
+  "effects": "Efface les deux paires de DWORD. Appelle 007d9140 pour le 1er janvier 2000 à minuit à +0 puis pour la date locale de session à +8. Mois/jour/année précédents à +10h/+14h/+18h = 0/0xffffffff/0 ; échelle +1ch = 15000. Ne fait pas avancer le temps.",
+  "evidence_id": "ev_9f01d07bc1248d38c44d749eafa10c0e095f3543c30c033b979c47463ab84dff",
+  "inputs": "ECX = ParkMap+428h, huit DWORD ; aucune donnée empilée par l’appelant. Heure locale fournie via [00c68fe8].",
+  "name": "GameTime_Construct",
+  "outputs": "EAX = instance, RET simple à 00607f3c.",
+  "review": "Astra",
+  "role": "Initialiser les deux origines temporelles et la vitesse de l’horloge du parc.",
+  "status": "understood",
+  "unknowns": []
+}

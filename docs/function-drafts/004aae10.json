@@ -1,0 +1,62 @@
+{
+  "address": "004aae10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004aae10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Hoarding_Tick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 353,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004aae10` | `Hoarding_Tick` (progress by elapsed seconds) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Hoarding_Tick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 370,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- Time step (`004df810`): `DAT_00a485f0` is elapsed milliseconds times `0.001`, so a wall rises in 5 s and sinks in 3.3 s (`004aae10`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "004a0950",
+      "004a0a21"
+    ],
+    [
+      "004a0a70",
+      "004a0acd"
+    ],
+    [
+      "004a0a70",
+      "004a0b29"
+    ]
+  ],
+  "callees": [
+    [
+      "004aa740",
+      "004aaea7"
+    ],
+    [
+      "004aaae0",
+      "004aaed1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

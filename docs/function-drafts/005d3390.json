@@ -1,0 +1,70 @@
+{
+  "address": "005d3390",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d3390",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Guard_RemoveEffect"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 604,
+      "match": "adresse",
+      "heading": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+      "quote": "| `005d3390` | `Guard_RemoveEffect` | 3 (security) | Guard leaving: remove security effect from tile |",
+      "alias": "Guard_RemoveEffect",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 772,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d3390` | `Guard_RemoveEffect` | confirmed | Guard departure: remove security MapEffect from tile; clears patrol dest at entity+0x5d2 if arrived |",
+      "alias": "Guard_RemoveEffect",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00637c40",
+      "00637d32"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7530",
+      "005d33e0"
+    ],
+    [
+      "00609130",
+      "005d3438"
+    ],
+    [
+      "00609e20",
+      "005d33d3"
+    ],
+    [
+      "00614650",
+      "005d3428"
+    ],
+    [
+      "0062c900",
+      "005d33bd"
+    ],
+    [
+      "0064f1d0",
+      "005d339c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

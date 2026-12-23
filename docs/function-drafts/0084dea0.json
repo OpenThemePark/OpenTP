@@ -1,0 +1,374 @@
+{
+  "address": "0084dea0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0084dea0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+  "evidence": {
+    "saved": [
+      "ev_94ec2ba3db6e53210952413f389b6dca378f16d1c8eb15d159ae7e969e6f6a26",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 845,
+      "match": "adresse",
+      "heading": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+      "quote": "`UI_LoadLayoutBlob` (`0x0084dea0`) is the general entry point for deserializing a binary widget",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3063,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "- Dialog object created by `UI_LoadLayoutBlob(&DAT_009c0140, &LAB_004065f0)` (`0x0084dea0`):",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3190,
+      "match": "adresse",
+      "heading": "Unresolved",
+      "quote": "3. **No 3D SubViewport wrapper** (confirmed): `UI_LoadLayoutBlob` (`0x0084dea0`) is the layout blob",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "004f4470",
+      "004f44cd"
+    ],
+    [
+      "004f7330",
+      "004f735c"
+    ],
+    [
+      "0050a210",
+      "0050a4e4"
+    ],
+    [
+      "00510500",
+      "0051054b"
+    ],
+    [
+      "005115a0",
+      "00511619"
+    ],
+    [
+      "005194d0",
+      "00519528"
+    ],
+    [
+      "00519d70",
+      "00519d90"
+    ],
+    [
+      "0051a9c0",
+      "0051a9e0"
+    ],
+    [
+      "0051b090",
+      "0051b0b0"
+    ],
+    [
+      "0051b850",
+      "0051b870"
+    ],
+    [
+      "0051bc50",
+      "0051bc70"
+    ],
+    [
+      "0051e4a0",
+      "0051e4d9"
+    ],
+    [
+      "0051ff90",
+      "0051ffde"
+    ],
+    [
+      "00521c90",
+      "00521ce1"
+    ],
+    [
+      "00522fa0",
+      "00522fd3"
+    ],
+    [
+      "00525500",
+      "00525540"
+    ],
+    [
+      "00526cd0",
+      "00526d03"
+    ],
+    [
+      "00529960",
+      "005299e2"
+    ],
+    [
+      "0052d5a0",
+      "0052d5c1"
+    ],
+    [
+      "00531bc0",
+      "00531be8"
+    ],
+    [
+      "00535bf0",
+      "00535eb9"
+    ],
+    [
+      "0053a230",
+      "0053a24f"
+    ],
+    [
+      "0053a2b0",
+      "0053a2cf"
+    ],
+    [
+      "0053a510",
+      "0053a54e"
+    ],
+    [
+      "0053a990",
+      "0053a9cb"
+    ],
+    [
+      "0053ad70",
+      "0053ae19"
+    ],
+    [
+      "0053d840",
+      "0053d886"
+    ],
+    [
+      "0053f840",
+      "0053f8c9"
+    ],
+    [
+      "00541070",
+      "0054109b"
+    ],
+    [
+      "00542ed0",
+      "00542f7d"
+    ],
+    [
+      "00549900",
+      "0054997c"
+    ],
+    [
+      "0054d770",
+      "0054d7c8"
+    ],
+    [
+      "00551cf0",
+      "00551d4a"
+    ],
+    [
+      "00554cb0",
+      "00554dec"
+    ],
+    [
+      "00557380",
+      "005573b0"
+    ],
+    [
+      "00558ec0",
+      "00558f79"
+    ],
+    [
+      "00559c40",
+      "00559c90"
+    ],
+    [
+      "0055a7f0",
+      "0055a8a4"
+    ],
+    [
+      "005615b0",
+      "00561635"
+    ],
+    [
+      "00562500",
+      "00562538"
+    ],
+    [
+      "00563bb0",
+      "00563bfb"
+    ],
+    [
+      "00564cb0",
+      "00564ce2"
+    ],
+    [
+      "0056adb0",
+      "0056ae08"
+    ],
+    [
+      "0056e640",
+      "0056e669"
+    ],
+    [
+      "00570fe0",
+      "00571016"
+    ],
+    [
+      "005717a0",
+      "0057189d"
+    ],
+    [
+      "005728c0",
+      "00572943"
+    ],
+    [
+      "00574180",
+      "00574198"
+    ],
+    [
+      "00575180",
+      "00575355"
+    ],
+    [
+      "00575570",
+      "00575636"
+    ],
+    [
+      "00577840",
+      "00577878"
+    ],
+    [
+      "0057ac20",
+      "0057ac56"
+    ],
+    [
+      "00580e50",
+      "00580e6f"
+    ],
+    [
+      "00580ea0",
+      "00580f92"
+    ],
+    [
+      "00581a90",
+      "00581b82"
+    ],
+    [
+      "005877e0",
+      "00587824"
+    ],
+    [
+      "0058aa40",
+      "0058aa73"
+    ],
+    [
+      "0058c6c0",
+      "0058c6fb"
+    ],
+    [
+      "0058eb30",
+      "0058eb77"
+    ],
+    [
+      "005914a0",
+      "00591508"
+    ],
+    [
+      "00591750",
+      "00591778"
+    ],
+    [
+      "005922c0",
+      "00592368"
+    ],
+    [
+      "00593ec0",
+      "00593f14"
+    ],
+    [
+      "00595680",
+      "005956a1"
+    ],
+    [
+      "005971c0",
+      "005971fd"
+    ],
+    [
+      "00597a40",
+      "00597a71"
+    ],
+    [
+      "0059abb0",
+      "0059abde"
+    ],
+    [
+      "0059bcc0",
+      "0059bcfe"
+    ],
+    [
+      "0059c640",
+      "0059c65f"
+    ],
+    [
+      "0059cad0",
+      "0059cb06"
+    ],
+    [
+      "005a3b30",
+      "005a3b61"
+    ],
+    [
+      "005a3b30",
+      "005a3d2c"
+    ],
+    [
+      "005a3b30",
+      "005a3d75"
+    ],
+    [
+      "005a4940",
+      "005a4976"
+    ],
+    [
+      "005a5690",
+      "005a5719"
+    ],
+    [
+      "005a6bb0",
+      "005a6c05"
+    ],
+    [
+      "005ab6f0",
+      "005ab72f"
+    ],
+    [
+      "007c2080",
+      "007c2135"
+    ]
+  ],
+  "callees": [
+    [
+      "0084c63f",
+      "0084dedc"
+    ],
+    [
+      "0084deea",
+      "0084dec1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

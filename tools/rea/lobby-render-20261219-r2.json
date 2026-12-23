@@ -1,0 +1,6 @@
+[
+ {"id":"scene-object","tool":"analyze_function","arguments":{"procedure":"0x00797be0"}},
+ {"id":"island-postinit","tool":"analyze_function","arguments":{"procedure":"0x007a40a0"}},
+ {"id":"model-postinit","tool":"analyze_function","arguments":{"procedure":"0x00797040"}},
+ {"id":"model-heading","tool":"analyze_function","arguments":{"procedure":"0x00797420"}}
+]

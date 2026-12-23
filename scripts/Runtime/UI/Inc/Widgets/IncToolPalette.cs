@@ -19,6 +19,7 @@ public sealed partial class IncToolPalette : VBoxContainer
 		_cursorController = cursorController;
 		MouseFilter       = MouseFilterEnum.Ignore;
 		Build();
+		_cursorController.SelectionRestored += () => ShowSelected( TerrainCursorTool.Pointer );
 	}
 
 	private void Build()
@@ -42,6 +43,15 @@ public sealed partial class IncToolPalette : VBoxContainer
 		AddToolButton( group, TerrainCursorTool.Postcard, "tb_postcard",   "Postcard" );
 
 		SelectTool( TerrainCursorTool.Pointer, playSound: false );
+	}
+
+	// Delete on the keyboard picks up the demolition tool.
+	public override void _UnhandledKeyInput( InputEvent ev )
+	{
+		if ( ev is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Delete } || !IsVisibleInTree() )
+			return;
+		SelectTool( TerrainCursorTool.Delete, playSound: true );
+		GetViewport()?.SetInputAsHandled();
 	}
 
 	private void AddToolButton(
@@ -85,6 +95,11 @@ public sealed partial class IncToolPalette : VBoxContainer
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Toggle );
 
 		_cursorController.SetTool( tool );
+		ShowSelected( tool );
+	}
+
+	private void ShowSelected( TerrainCursorTool tool )
+	{
 		foreach ( var (t, btn) in _toolButtons )
 			btn.ButtonPressed = t == tool;
 	}

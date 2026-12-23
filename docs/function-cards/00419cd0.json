@@ -1,0 +1,15 @@
+{
+  "address": "00419cd0",
+  "evidence_id": "ev_2b609e57e989cf7d5b92e21de0533bc41e761b9784362ff95ae034e0097e8778",
+  "name": "SAM_ParseBuffer",
+  "role": "Interpréter un tampon SAM modifiable avec les liaisons du schéma courant.",
+  "callers": "00419baf et 00419c85 via 0040a5ce.",
+  "inputs": "ECX schéma ; pile : nom de source, tampon terminé par NUL, option de réinitialisation.",
+  "outputs": "EAX = statut (1 sur les deux lignes valides testées) ; RET 12.",
+  "effects": "Option nulle : appelle 00419830(0). Retire les CR en place. Pour la clé MaxExperience, 0041a256 écrit un DWORD à la destination liée : 100000 sur la ligne 518 de Standard.sam, 76543 sur la variante. Aucun voisin modifié dans ces essais. Vérification : tools/staff_sam_value_x86.py, option 1.",
+  "unknowns": [
+    "Grammaire complète, diagnostics, option 0 et cumul des surcharges non testés de bout en bout."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

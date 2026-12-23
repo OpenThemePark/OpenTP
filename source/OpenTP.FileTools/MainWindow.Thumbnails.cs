@@ -18,6 +18,22 @@ namespace OpenTP.FileTools;
 
 public partial class MainWindow
 {
+	private double _thumbnailSize = 96;
+
+	private void OnThumbnailSizeChanged( object? sender, Avalonia.Controls.Primitives.RangeBaseValueChangedEventArgs e )
+	{
+		_thumbnailSize = Math.Clamp( e.NewValue, 48, 192 );
+		if ( ThumbnailPanel == null ) return; // XAML can raise this before the panel exists.
+		foreach ( var button in ThumbnailPanel.Children.OfType<Button>() )
+		{
+			if ( button.Content is not StackPanel content || content.Children.Count == 0 ) continue;
+			button.Width = _thumbnailSize + 12;
+			button.Height = _thumbnailSize + (content.Children.Count > 2 ? 52 : 32);
+			content.Children[0].Width = _thumbnailSize;
+			content.Children[0].Height = _thumbnailSize;
+		}
+	}
+
 	private const int MaxConcurrentThumbnailLoads = 4;
 	private static readonly SemaphoreSlim ThumbnailLoadSemaphore = new( MaxConcurrentThumbnailLoads, MaxConcurrentThumbnailLoads );
 	private readonly Dictionary<string, Bitmap> _thumbnailBitmapCache = new( StringComparer.Ordinal );
@@ -28,10 +44,11 @@ public partial class MainWindow
 	private void SetupContextMenus()
 	{
 		FileTree.ContextMenu = BuildContextMenu();
-		ThumbnailPanel.ContextMenu = BuildContextMenu();
+		ThumbnailPanel.ContextMenu = BuildContextMenu( true );
+		ThumbnailScroll.ContextMenu = BuildContextMenu( true );
 	}
 
-	private ContextMenu BuildContextMenu()
+	private ContextMenu BuildContextMenu( bool thumbnailMenu = false )
 	{
 		var extract = new MenuItem { Header = "Extract Selected…" };
 		extract.Click += async (_, __) =>
@@ -59,7 +76,31 @@ public partial class MainWindow
 		var packFolder = new MenuItem { Header = "Pack Folder to WAD…" };
 		packFolder.Click += (_, __) => OnRepackFolderAsWadClicked( _, __ );
 
-		return new ContextMenu { ItemsSource = new object[] { extract, extractArchive, packFolder } };
+		var items = new List<object> { extract, extractArchive, packFolder };
+		if ( thumbnailMenu )
+		{
+			var byName = new MenuItem { Header = "Nom" };
+			var byType = new MenuItem { Header = "Type" };
+			byName.Click += (_, __) => { _sortThumbnailsByType = false; SortThumbnailTiles(); };
+			byType.Click += (_, __) => { _sortThumbnailsByType = true; SortThumbnailTiles(); };
+			items.Add( new Separator() );
+			items.Add( new MenuItem { Header = "Trier par", ItemsSource = new[] { byName, byType } } );
+		}
+		return new ContextMenu { ItemsSource = items };
+	}
+
+	private bool _sortThumbnailsByType;
+
+	private void SortThumbnailTiles()
+	{
+		// Reorder existing controls: keep decoded images and pending load identities intact.
+		var tiles = ThumbnailPanel.Children.OfType<Button>()
+			.OrderBy( b => ((TreeNodeVM)b.Tag!).Kind is NodeKind.Folder or NodeKind.WadFolder ? 0 : 1 )
+			.ThenBy( b => _sortThumbnailsByType ? Path.GetExtension( ((TreeNodeVM)b.Tag!).Name ) : string.Empty, StringComparer.OrdinalIgnoreCase )
+			.ThenBy( b => ((TreeNodeVM)b.Tag!).Name, StringComparer.OrdinalIgnoreCase )
+			.ToArray();
+		ThumbnailPanel.Children.Clear();
+		foreach ( var tile in tiles ) ThumbnailPanel.Children.Add( tile );
 	}
 
 	private TreeNodeVM? GetSelectedNode()
@@ -89,6 +130,7 @@ public partial class MainWindow
 			return;
 		}
 
+		if ( thumbnailRequestId != _thumbnailRequestId ) return;
 		ClearThumbnailPanelImages();
 		ThumbnailPanel.Children.Clear();
 
@@ -102,8 +144,9 @@ public partial class MainWindow
 			ThumbnailPanel.Children.Add( tile );
 		}
 
+		SortThumbnailTiles();
 		ThumbnailCount.Text = $"{children.Count} item(s)";
-		foreach ( var fileNode in children.Where( child => child.Kind is NodeKind.File or NodeKind.WadFile ) )
+		foreach ( var fileNode in children.Where( child => child.Kind is NodeKind.File or NodeKind.WadFile or NodeKind.WadArchive ) )
 			_ = LoadThumbnailImageAsync( fileNode, thumbnailRequestId );
 	}
 
@@ -115,6 +158,7 @@ public partial class MainWindow
 			: BuildBadgeSurface( badgeKey, ThemeFolderStyle( node ) );
 		var button = BuildBaseTile( GetTileTitle( node ), null, badge );
 		button.Tag = node;
+		button.Name = GetThumbnailKey( node );
 		button.Background = Brushes.Transparent;
 		button.BorderBrush = Brushes.Transparent;
 		button.BorderThickness = new Thickness( 0 );
@@ -126,7 +170,7 @@ public partial class MainWindow
 
 	private Button BuildFileTile( TreeNodeVM node )
 	{
-		bool thumbnailable = IsTextureFile( node.Name );
+		bool thumbnailable = IsTextureFile( node.Name ) || IsModelThumbnailNode( node );
 		var badgeSub = thumbnailable ? null : GetTileBadgeSubtitle( node );
 		var badge = BuildBadgeSurfaceOrPlaceholder(
 			thumbnailable ? null : GetTileBadgeLabel( node ),
@@ -141,7 +185,9 @@ public partial class MainWindow
 
 	private string GetThumbnailKey( TreeNodeVM node )
 	{
-		return $"thumb_{Math.Abs( StringComparer.OrdinalIgnoreCase.GetHashCode( node.Name + (node.InternalPath ?? node.FullPath ?? string.Empty) ) ):X8}";
+		// Internal paths repeat across WADs: include the archive identity.
+		var identity = $"{node.Kind}|{node.WadDiskPath ?? node.FullPath}|{node.InternalPath}|{node.Name}";
+		return "thumb_" + Convert.ToHexString( System.Security.Cryptography.SHA256.HashData( System.Text.Encoding.UTF8.GetBytes( identity ) ) );
 	}
 
 	private void UpdateThumbnailBreadcrumb( TreeNodeVM node )
@@ -205,7 +251,7 @@ public partial class MainWindow
 	private Button BuildBaseTile( string title, string? subtitle, Control badge )
 	{
 		var content = new StackPanel { Spacing = 6 };
-		content.Children.Add( badge );
+		content.Children.Add( new Viewbox { Width = _thumbnailSize, Height = _thumbnailSize, Stretch = Stretch.Uniform, Child = badge } );
 		content.Children.Add( new TextBlock
 		{
 			Text = title,
@@ -226,8 +272,8 @@ public partial class MainWindow
 
 		return new Button
 		{
-			Width = 108,
-			Height = string.IsNullOrWhiteSpace( subtitle ) ? 128 : 148,
+			Width = _thumbnailSize + 12,
+			Height = _thumbnailSize + (string.IsNullOrWhiteSpace( subtitle ) ? 32 : 52),
 			Margin = new Thickness( 4 ),
 			Padding = new Thickness( 6 ),
 			Content = content,
@@ -251,17 +297,18 @@ public partial class MainWindow
 
 	private async Task LoadThumbnailImageAsync( TreeNodeVM node, int thumbnailRequestId )
 	{
-		if ( !IsTextureFile( node.Name ) )
+		bool modelThumbnail = IsModelThumbnailNode( node );
+		if ( !IsTextureFile( node.Name ) && !modelThumbnail )
 			return;
 
 		string key = GetThumbnailKey( node );
-		if ( TryGetCachedThumbnailBitmap( key, out var cachedBitmap ) )
+		if ( !modelThumbnail && TryGetCachedThumbnailBitmap( key, out var cachedBitmap ) )
 		{
 			await ApplyThumbnailBitmapAsync( key, cachedBitmap, thumbnailRequestId );
 			return;
 		}
 
-		if ( IsThumbnailMarkedFailed( key ) )
+		if ( !modelThumbnail && IsThumbnailMarkedFailed( key ) )
 			return;
 
 		Bitmap? bitmap = null;
@@ -273,8 +320,17 @@ public partial class MainWindow
 				if ( thumbnailRequestId != _thumbnailRequestId || _thumbnailCurrentNode == null || (node.Parent != null && !NodeMatches( _thumbnailCurrentNode, node.Parent )) )
 					return;
 
-				bitmap = await Task.Run( () =>
+				bitmap = await Task.Run( async () =>
 				{
+					if ( modelThumbnail )
+					{
+						string cachePath = GetModelThumbnailCachePath( node );
+						if ( TryGetCachedThumbnailBitmap( cachePath, out var cachedModel ) ) return cachedModel;
+						if ( IsThumbnailMarkedFailed( cachePath ) ) return null;
+						var model = await LoadModelThumbnailAsync( node, cachePath );
+						if ( model == null ) { MarkThumbnailFailed( cachePath ); return null; }
+						return CacheThumbnailBitmap( cachePath, model );
+					}
 					byte[] data;
 					if ( node.Kind == NodeKind.WadFile )
 					{
@@ -303,7 +359,7 @@ public partial class MainWindow
 				return;
 			}
 
-			bitmap = CacheThumbnailBitmap( key, bitmap );
+			if ( !modelThumbnail ) bitmap = CacheThumbnailBitmap( key, bitmap );
 
 			await ApplyThumbnailBitmapAsync( key, bitmap, thumbnailRequestId );
 		}
@@ -319,7 +375,7 @@ public partial class MainWindow
 		{
 			if ( button.Content is not StackPanel content || content.Children.Count == 0 )
 				continue;
-			if ( content.Children[0] is not Border border || border.Child is not Image image )
+			if ( content.Children[0] is not Viewbox { Child: Border border } || border.Child is not Image image )
 				continue;
 			image.Source = null;
 			border.Child = null;
@@ -337,7 +393,8 @@ public partial class MainWindow
 			if ( button?.Content is not StackPanel content || content.Children.Count == 0 )
 				return;
 
-			content.Children[0] = new Border
+			if ( content.Children[0] is not Viewbox surface ) return;
+			surface.Child = new Border
 			{
 				Width = 96,
 				Height = 96,

@@ -1,0 +1,73 @@
+{
+  "address": "00423fb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00423fb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Memory_Teardown"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Mode / Simulation (not yet decompiled)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 771,
+      "match": "adresse",
+      "heading": "Game Mode / Simulation (not yet decompiled)",
+      "quote": "| `00423fb0` | `Memory_Teardown` | suspected | todo |",
+      "alias": "Memory_Teardown",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00423fb0",
+      "004240b4"
+    ],
+    [
+      "004244d0",
+      "00424514"
+    ],
+    [
+      "004b5970",
+      "004b5cce"
+    ],
+    [
+      "006a1400",
+      "006a149f"
+    ]
+  ],
+  "callees": [
+    [
+      "00423fb0",
+      "004240b4"
+    ],
+    [
+      "00424540",
+      "0042409d"
+    ],
+    [
+      "006c99c0",
+      "0042407b"
+    ],
+    [
+      "006c99c0",
+      "00424091"
+    ],
+    [
+      "0087016e",
+      "004242e1"
+    ],
+    [
+      "008934a0",
+      "004242bf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

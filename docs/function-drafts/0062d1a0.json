@@ -1,0 +1,61 @@
+{
+  "address": "0062d1a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062d1a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Expérience quotidienne : travail et recherche avant l’historique",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 232,
+      "match": "adresse",
+      "heading": "Expérience quotidienne : travail et recherche avant l’historique",
+      "quote": "Le message journalier 0x0b passe par `006265c0 → 00626626 → 0040cee6 → 00628ca0` (r11 `ev_bffdb7f32e4a5ea8242330fb41bb4c2b4f4840fc228b044b533db75e0c7f8ec4`). `00628cbd → 00406da7 → 00629650` précède le contrôle de +26ch et la mise en historique `0062662d → 0062d1a0`. La fraction stockée en simple précision est (travail + recherche) / total des sept compteurs. Les autres activités ne contribuent qu’au dénominateur. Pour les valeurs positives testées, le taux du métier multiplié par cette fraction est tronqué. Si ce premier gain est non nul, la contribution de `00a02428 + 36 × indice` pondérée par la même fraction peut s’ajouter. Les types 5 et 20 utilisent la même adresse de taux. Le plafond moins un s’applique même sans gain : 100 → 99 sur patrouille seule avec plafond fictif 100.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Update and reset behavior",
+      "quote": "`FUN_0062d1a0` sums the seven staff tick counters at `staff+0x280..+0x298`, writes the six",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 370,
+      "match": "adresse",
+      "heading": "006265c0 — Staff_ReceiveBaseMessage",
+      "quote": "- Effets : 0x0b : 00628ca0 puis historique 0062d1a0. 0x0c : lit le salaire +214h, débite et cumule à +1fa58h des statistiques avant les effets mensuels. Ne pas confondre avec l’expérience +210h. Vérification : tools/staff_work_gain_x86.py et docs/decompile/subsystem-peep.md.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 400,
+      "match": "adresse",
+      "heading": "00628ca0 — Staff_ProcessDailyActivity",
+      "quote": "- Effets : Appelle systématiquement 00629650 à 00628cbd, puis teste +26ch. Retour direct si non positif. La collecte 0062d1a0 est un appel distinct à 0062662d. Vérification : tools/staff_work_gain_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "006265c0",
+      "0062662d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

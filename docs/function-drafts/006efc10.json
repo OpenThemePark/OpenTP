@@ -1,0 +1,54 @@
+{
+  "address": "006efc10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006efc10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Mesh_BuildStateWord"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 969,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `006efc10` | `Mesh_BuildStateWord` | confirmed | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Mesh_BuildStateWord",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "State word",
+      "quote": "`006efc10` adds the mesh bits: mesh node flag `0x2` turns depth write off.",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    }
+  ],
+  "callers": [
+    [
+      "006efd40",
+      "006efddf"
+    ],
+    [
+      "006f04b0",
+      "006f0576"
+    ]
+  ],
+  "callees": [
+    [
+      "00706630",
+      "006efcb0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

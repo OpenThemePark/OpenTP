@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using OpenTP.Simulation.Staff;
+using OpenTP.Simulation.Timing;
+
+/// <summary>An employee standing in the park. Movement and duties are not implemented.</summary>
+public sealed record StaffMember(
+	ushort EntityId,
+	SimulationStaffRole Role,
+	string Name,
+	int MonthlyWage,
+	int Experience,
+	int AgencyTier,
+	int SpriteVariant,
+	Vector2I Tile,
+	Node3D Node );
+
+/// <summary>The hiring pool and the employees of the loaded park.</summary>
+public sealed class ParkStaff : IStaffPoolPark
+{
+	private readonly List<StaffMember> _members = new();
+	private readonly Dictionary<SimulationStaffRole, string[]> _sprites = new();
+	private readonly int _maximumExperience;
+	private ushort _nextEntityId = ParkFinance.FirstStaffEntityId;
+	private readonly ParkFinance _finance;
+	private readonly ParkMessageBus _messages;
+
+	public ParkStaff( string parkName, StaffCandidateTuning candidates, StaffPoolTuning pool, uint seed,
+		ParkFinance finance, ParkMessageBus messages )
+	{
+		_finance = finance;
+		_messages = messages;
+		_maximumExperience = candidates.MaximumExperience;
+		foreach ( var role in System.Enum.GetValues<SimulationStaffRole>() )
+			_sprites[role] = SpriteSheets( parkName, role );
+		// Both native seeds come from the clock of the machine.
+		Pool = new StaffCandidatePool( candidates, pool, this, new MsvcRandom( seed ), new ParkMapRandom( seed ) );
+		Pool.GenerateOpeningPool( 0 );
+	}
+
+	public StaffCandidatePool Pool { get; }
+	public IReadOnlyList<StaffMember> Members => _members;
+
+	/// <summary>Candidate highlighted by the open hire screen, or -1.</summary>
+	public int HighlightedSlot { get; set; } = -1;
+
+	/// <summary>ParkMap statistic +0x1fa58: wages paid since the park opened.</summary>
+	public StaffMonthlyPayrollState Payroll { get; } = new();
+
+	/// <summary>00630220: experience as a whole percentage of AllStaffConstants.MaxExperience.</summary>
+	public int ExperiencePercent( int experience ) => (int)( experience * 100L / _maximumExperience );
+
+	public void Update( uint turn ) => Pool.Update( turn, HighlightedSlot );
+
+	/// <summary>The sprite sheet of a candidate, or null when the park ships none for this role.</summary>
+	public string? SpritePath( StaffCandidate candidate )
+	{
+		var sheets = _sprites[candidate.Role];
+		return candidate.SpriteVariant < sheets.Length ? sheets[candidate.SpriteVariant] : null;
+	}
+
+	public StaffMember Hire( StaffPoolSlot slot, Vector2I tile, Node3D node )
+	{
+		var candidate = slot.Candidate;
+		var member = new StaffMember( _nextEntityId++, candidate.Role, Pool.NameOf( slot ),
+			candidate.MonthlyWage, candidate.Experience, candidate.AgencyTier, candidate.SpriteVariant, tile, node );
+		_members.Add( member );
+		_messages.Register( new Wage( this, member ) );
+		Pool.ClearSelection( placed: true );
+		return member;
+	}
+
+	public int HiredCount( SimulationStaffRole role ) => _members.Count( member => member.Role == role );
+
+	public int SpriteVariantCount( SimulationStaffRole role ) => _sprites[role].Length;
+
+	public string Name( SimulationStaffRole role, int index ) => UiText.StaffName( role.ToString().ToUpperInvariant(), index );
+
+	public bool IsHiredName( string name ) => _members.Any( member => member.Name == name );
+
+	// Every employee subscribes to the month change (00626390) and pays itself (006265c0).
+	private sealed class Wage( ParkStaff staff, StaffMember member ) : IParkMessageReceiver, IStaffMonthlyPayrollEnvironment
+	{
+		public ushort EntityId => member.EntityId;
+
+		public void ReceiveParkMessage( int messageCode, GameTimeCalendarFields date )
+		{
+			if ( messageCode == 0x0c )
+				StaffMonthlyPayrollCore.ProcessMonthChanged( staff.Payroll, member.MonthlyWage, this );
+		}
+
+		// 0064ebe0 only fetches the bank account.
+		public void Call0064ebe0( int monthlyWage ) { }
+
+		public void FinanceWithdraw( int monthlyWage ) => staff._finance.Withdraw( monthlyWage );
+
+		// 0062cda0 changes morale values that no ported behaviour reads yet.
+		public void ApplyMonthlySalaryEffects0062cda0() { }
+	}
+
+	private static string[] SpriteSheets( string parkName, SimulationStaffRole role )
+	{
+		const string root = "esprites.wad";
+		string? generic = role switch
+		{
+			SimulationStaffRole.Handyman => "Handymen/Spr_ha",
+			SimulationStaffRole.Mechanic => "Mechanics/Spr_om",
+			SimulationStaffRole.Guard => "Guards/Spr_gu",
+			SimulationStaffRole.Researcher => "Researchers/Spr_re",
+			SimulationStaffRole.Gardener => "Gardeners/Spr_gd",
+			_ => null,
+		};
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		if ( generic != null )
+			return fs.FileExists( $"{root}/Generic/{generic}.tpc" ) ? new[] { $"{root}/Generic/{generic}.tpc" } : System.Array.Empty<string>();
+
+		// Entertainers are dressed for their park; esprites.wad has none for some parks.
+		var names = parkName.ToLowerInvariant() switch
+		{
+			"arabian" => new[] { "Arabian/Entertainers/Spr_ge", "Arabian/Entertainers/SPR_PH" },
+			"science" => new[] { "Science/Entertainers/SPR_BU", "Science/Entertainers/SPR_SP" },
+			"water" => new[] { "Water/Entertainers/SPR_FS", "Water/Entertainers/SPR_PG" },
+			"wintro" => new[] { "wIntro/Entertainers/SPR_BU", "wIntro/Entertainers/SPR_SP" },
+			_ => System.Array.Empty<string>(),
+		};
+		return names.Select( name => $"{root}/{name}.tpc" ).Where( fs.FileExists ).ToArray();
+	}
+}

@@ -1,0 +1,76 @@
+{
+  "address": "005cfeb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005cfeb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideRating_BuildCache"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 538,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005cfeb0` | `RideRating_BuildCache` (iterate all SAM ride objects; write compact record per ride into Section D: ride ID, excitement, intensity, nausea, has-track, sentinel −1s; 0x24-byte stride × 150 entries) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "RideRating_BuildCache",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 360,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "record `+4`, built by `005cfeb0` from `+0x2ac`) is not above the balance; otherwise it",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 659,
+      "match": "adresse",
+      "heading": "Section D — Ride Rating Summary Cache",
+      "quote": "**Purpose:** Compact ride rating lookup table. Built by `RideRating_BuildCache` (`005cfeb0`),",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 111,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Ride struct is now nearly fully mapped (prev ptr doubly-linked, trigger/waypoint segment array at +0x2c, sound handles at +0xcc/0xd0/0xd4); `Ride_Remove`, `Ride_FindById`, `Ride_UpdateTriggers`, and `Ride_DeactivateById` confirmed. All 13 SAM block handlers fully identified by role: **StaffEventManager** (SAMBlock1, ch 9 — staff strikes plus guard/security dispatch), **MusicSystem** (SAMBlock2), **RideTypeTable** (SAMBlock3), **PlacedEntities** (SAMBlock4), **Research** (SAMBlock6, ch 0xe — manages scientists/researchers, ride-unlock; \"Too tired to research\" staff AI), **RidePhysics** (SAMBlock7), **AdmissionFee** (SAMBlock8), **EventSystem** (SAMBlock9), **Challenges** (SAMBlock10, loads `data/challenges.sam`, 10 slots × 0x90B), **ShowcaseAnim** (SAMBlock11, ch 0x16 — plays featured-ride animation when park opens, game modes 0–3), **ParkEntry/Gate** (SAMBlock12). **Section D** at ParkMap+0x1E9618 is the Ride Rating Summary Cache: 150 entries × 0x24 bytes, built by `RideRating_BuildCache` (`005cfeb0`), storing ride ID + excitement/intensity/nausea ratings + has-track bool per ride. See `docs/decompile/subsystem-ride.md` and `subsystem-parkmap.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0043f900",
+      "0043f93a"
+    ],
+    [
+      "005cfde0",
+      "005cfdf0"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c6b0",
+      "005cfeb9"
+    ],
+    [
+      "0043c6d0",
+      "005cff69"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

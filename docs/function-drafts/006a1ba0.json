@@ -1,0 +1,82 @@
+{
+  "address": "006a1ba0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a1ba0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-015 — Un chemin disparaît quand la file dépasse le budget",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "TPI-015 — Un chemin disparaît quand la file dépasse le budget",
+      "quote": "**Série 127.** Le banc projection127 utilise les messages de souris et la projection du jeu. Sans injecter la case visée, les positions (350,350) et (350,351) donnent toutes deux 7954. Seule la première laisse le raccord à vide dans les deux essais appariés. La visée 7826 puis 7954 est également obtenue par déplacement sans clic. Les 21 essais donnent six raccords à vide sans intervention sur le cache, un avec modification du cache et deux poses payées. La caméra, le budget initial, la levée de la restriction de case et la cadence de projection restent fournis. Le préfixe 006A1BA0 s’arrête avant 006A1BF7. Aucun trajet par ce raccord ni aucune reproduction en partie interactive démontrés.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004353e0",
+      "006a1bf7"
+    ],
+    [
+      "004a0a70",
+      "006a1ba2"
+    ],
+    [
+      "004a0ba0",
+      "006a1c15"
+    ],
+    [
+      "004a0ce0",
+      "006a1bef"
+    ],
+    [
+      "004b7ba0",
+      "006a1bdb"
+    ],
+    [
+      "004b95b0",
+      "006a1be5"
+    ],
+    [
+      "004cddc0",
+      "006a1c06"
+    ],
+    [
+      "004ce310",
+      "006a1c01"
+    ],
+    [
+      "004d1d60",
+      "006a1c10"
+    ],
+    [
+      "004d1e60",
+      "006a1c2e"
+    ],
+    [
+      "004e3b80",
+      "006a1c24"
+    ],
+    [
+      "005beea0",
+      "006a1bc1"
+    ],
+    [
+      "00687420",
+      "006a1bfc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

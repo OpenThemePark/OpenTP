@@ -1,0 +1,15 @@
+{
+  "address": "005d28c0",
+  "evidence_id": "ev_3dc796beeef726c3f955a98e2eda752a23f25be36e64076f1faf3349fc9f0287",
+  "name": "Gardener_FindWork",
+  "role": "Demander une plante puis décider entre tâche et déplacement de repli.",
+  "callers": "0062d810 via 0040b992 ; également 005d21d0 et 005d2309.",
+  "inputs": "ECX jardinier type 20 ; position, état, zone, monde.",
+  "outputs": "RET simple ; cible WORD +5d8h, état +1b4h.",
+  "effects": "005d2909 appelle 005d2dc0. Copie son ID à 005d2914 ; dans la configuration à proximité retenue, écrit 0x1f et fait placer 15 à +20h. Ne réalise pas à lui seul l’arrosage. Vérification : tools/patrol_gardener_x86.py.",
+  "unknowns": [
+    "Fatigue, branches de marche et choix alternatifs à distance."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

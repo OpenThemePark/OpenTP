@@ -1,0 +1,70 @@
+{
+  "address": "005d7420",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d7420",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MapEffect_GetPtr"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Accessor / spread functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 584,
+      "match": "adresse",
+      "heading": "Accessor / spread functions",
+      "quote": "| `005d7420` | `MapEffect_GetPtr` | Compute section C entry address from tile index (`base + 0x1C1564 + index * 10`) |",
+      "alias": "MapEffect_GetPtr",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 761,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d7420` | `MapEffect_GetPtr` | confirmed | Compute section C cell address from tile index |",
+      "alias": "MapEffect_GetPtr",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005b8d10",
+      "005b8d8a"
+    ],
+    [
+      "006101e0",
+      "006104a4"
+    ],
+    [
+      "00619b50",
+      "00619bc7"
+    ],
+    [
+      "006323c0",
+      "00632454"
+    ],
+    [
+      "007c9b80",
+      "007c9d55"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

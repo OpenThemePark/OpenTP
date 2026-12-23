@@ -1,0 +1,304 @@
+{
+  "address": "00872d9d",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "_malloc",
+  "source": "ANALYSIS",
+  "comment": "Library Function - Single Match\n _malloc\n\nLibrary: Visual Studio 2003 Release",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Construction: `006b1f40`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 57,
+      "match": "nom",
+      "heading": "Construction: `006b1f40`",
+      "quote": "wrapper `007cbb70` calls `_malloc`, not a clearing allocator. Consequently,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-numeric.md",
+      "line": 64,
+      "match": "nom",
+      "heading": "Target and retained REA evidence",
+      "quote": "| `rea-final/allocator.json`, `ev_75312b2ec5df87f4dbd2c8d1136478ce47b6eda1ad7c9fd7511c5e9b9892051a` | `007cbb70` forwards nonzero allocation size to `_malloc`; oracle substitutes only allocation storage. |",
+      "alias": null,
+      "sha256": "3b5130746a59380f298af99d2a46a46f0890df289e4ecb489a3ca9a0e7d045dc"
+    }
+  ],
+  "callers": [
+    [
+      "006b73f0",
+      "006b740f"
+    ],
+    [
+      "00716230",
+      "007165a1"
+    ],
+    [
+      "00717460",
+      "0071752a"
+    ],
+    [
+      "0078cd40",
+      "0078cd62"
+    ],
+    [
+      "0078d190",
+      "0078d337"
+    ],
+    [
+      "007b16f0",
+      "007b1706"
+    ],
+    [
+      "007ca520",
+      "007ca531"
+    ],
+    [
+      "007cbb70",
+      "007cbb7a"
+    ],
+    [
+      "0082be30",
+      "0082be4d"
+    ],
+    [
+      "0082bea0",
+      "0082beb3"
+    ],
+    [
+      "008336f0",
+      "008336f5"
+    ],
+    [
+      "00833710",
+      "00833715"
+    ],
+    [
+      "00841650",
+      "00841657"
+    ],
+    [
+      "00841672",
+      "00841679"
+    ],
+    [
+      "00862b40",
+      "00862bc7"
+    ],
+    [
+      "00864450",
+      "008645b4"
+    ],
+    [
+      "00869da0",
+      "00869ec8"
+    ],
+    [
+      "00869da0",
+      "00869eee"
+    ],
+    [
+      "00869da0",
+      "00869f6a"
+    ],
+    [
+      "0086a260",
+      "0086a2ec"
+    ],
+    [
+      "0086a260",
+      "0086a2fb"
+    ],
+    [
+      "0086a260",
+      "0086a312"
+    ],
+    [
+      "0086a260",
+      "0086a32f"
+    ],
+    [
+      "0086dce0",
+      "0086dcfa"
+    ],
+    [
+      "0086dd20",
+      "0086dd3a"
+    ],
+    [
+      "00871033",
+      "008710c6"
+    ],
+    [
+      "00872432",
+      "008724a2"
+    ],
+    [
+      "008752fe",
+      "00875351"
+    ],
+    [
+      "0087686a",
+      "00876899"
+    ],
+    [
+      "008792c8",
+      "008792e3"
+    ],
+    [
+      "00879ea1",
+      "00879f06"
+    ],
+    [
+      "0087a1af",
+      "0087a1ef"
+    ],
+    [
+      "0087a2ca",
+      "0087a2df"
+    ],
+    [
+      "0087d1a5",
+      "0087d1b3"
+    ],
+    [
+      "0087d1a5",
+      "0087d247"
+    ],
+    [
+      "0087d3b5",
+      "0087d3c0"
+    ],
+    [
+      "0087da7b",
+      "0087dbef"
+    ],
+    [
+      "0087e00f",
+      "0087e034"
+    ],
+    [
+      "0087e119",
+      "0087e169"
+    ],
+    [
+      "0087ee8c",
+      "0087eead"
+    ],
+    [
+      "0087f14f",
+      "0087f189"
+    ],
+    [
+      "0087f14f",
+      "0087f1be"
+    ],
+    [
+      "0087f208",
+      "0087f25e"
+    ],
+    [
+      "0087f455",
+      "0087f4f1"
+    ],
+    [
+      "0087f455",
+      "0087f558"
+    ],
+    [
+      "008806ad",
+      "008806d9"
+    ],
+    [
+      "00880761",
+      "00880772"
+    ],
+    [
+      "00881ac9",
+      "00881b93"
+    ],
+    [
+      "0088283e",
+      "0088288c"
+    ],
+    [
+      "0088283e",
+      "00882897"
+    ],
+    [
+      "0088283e",
+      "008828a4"
+    ],
+    [
+      "0088283e",
+      "008828ad"
+    ],
+    [
+      "008839a7",
+      "00883a1d"
+    ],
+    [
+      "008839a7",
+      "00883a38"
+    ],
+    [
+      "008839a7",
+      "00883aec"
+    ],
+    [
+      "00883b86",
+      "00883bb2"
+    ],
+    [
+      "00883d6b",
+      "00883dd7"
+    ],
+    [
+      "008847f0",
+      "0088482d"
+    ],
+    [
+      "0088487f",
+      "008848c2"
+    ],
+    [
+      "00884914",
+      "008849e3"
+    ],
+    [
+      "008853f8",
+      "00885457"
+    ],
+    [
+      "008853f8",
+      "00885482"
+    ],
+    [
+      "00887823",
+      "008878e7"
+    ],
+    [
+      "0088a02a",
+      "0088a07c"
+    ],
+    [
+      "008c0afb",
+      "008c0bda"
+    ]
+  ],
+  "callees": [
+    [
+      "00872daf",
+      "00872da7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

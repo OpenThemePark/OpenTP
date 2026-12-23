@@ -1,0 +1,13 @@
+{
+  "address": "0062c490",
+  "evidence_id": "ev_baabfc625ce46e102eecc2c8bb8480520d6615d2dbc0712955a7d64c8d778014",
+  "name": "Staff_GetPatrolCorners",
+  "role": "Convertir les deux coins en indices de carte, dans leur ordre de stockage.",
+  "callers": "004d4946, 0058bb64, 005b8797 et 005b8914.",
+  "inputs": "ECX employé ; pile : deux pointeurs WORD. Couples DWORD (+24ch,+250h), (+254h,+258h).",
+  "outputs": "Deux sorties WORD ; RET 8.",
+  "effects": "Chaque indice vaut (128 × ligne + colonne + 1) modulo 65536. Écrit les deux sorties sans normaliser les coins ni modifier le rectangle. Vérification : tools/patrol_corners_x86.py.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

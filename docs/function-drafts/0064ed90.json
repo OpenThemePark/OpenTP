@@ -1,0 +1,79 @@
+{
+  "address": "0064ed90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0064ed90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_65902a3b5b99a9ea60354c29d7b04b1c3ffa944285c7a825d1b53b0ea9cc6afa",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected follow-up dossier batch B retains 11 additional inventory-eligible non-thunk entries: `0062c900`, `0062d650`, `0062eb10`, `00638960`, `00638d10`, `00638d50`, `00639aa0`, `0064ed90`, `0065dac0`, `0065dae0`, and `00872f3d`. The plan is `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-plan-20261214.json`; its bundle manifest records 22 Evidence records, including 11 `analyze_function` dossiers, zero unknowns, and target SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`. Independent verification confirms 11 unique entries, nonempty pseudocode, the same Ghidra project fingerprint, and presence in the current full-Evidence scan. This is connected static REA work only; it assigns no gameplay semantics and proves no runtime execution. Bundle and manifest: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-20261214-r1/evidence.json` and `.../manifest.json`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00558050",
+      "0055805a"
+    ],
+    [
+      "00580550",
+      "00580581"
+    ],
+    [
+      "00580860",
+      "005809fd"
+    ],
+    [
+      "00580860",
+      "00580a59"
+    ],
+    [
+      "00580ea0",
+      "00580eae"
+    ],
+    [
+      "00592e50",
+      "00592ee9"
+    ],
+    [
+      "00628180",
+      "0062849a"
+    ],
+    [
+      "00629b20",
+      "00629b5c"
+    ],
+    [
+      "0062a7c0",
+      "0062a7ef"
+    ],
+    [
+      "0062ab90",
+      "0062acdc"
+    ],
+    [
+      "0062e7a0",
+      "0062e7f9"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

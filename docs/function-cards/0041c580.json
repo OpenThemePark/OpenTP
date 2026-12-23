@@ -1,0 +1,13 @@
+{
+  "address": "0041c580",
+  "evidence_id": "ev_440c71f42795a862c44f06b42424adba2f67bc0451a3f47f85208eb2bf8aa974",
+  "name": "Relayer une demande de écriture au flux associé",
+  "role": "Vérifie la présence du flux sous-jacent et lui délègue la écriture sans boucle de reprise.",
+  "callers": "0041cf40 aux sites 0041cf65, 0041cf73 et 0041cf81 si la table est 0093a0f0 : slot +0x0c via 0040704a.",
+  "inputs": "ECX pointe sur le wrapper ; [ECX+4] est le flux sous-jacent. Deux arguments sur la pile : tampon source puis nombre d’octets.",
+  "outputs": "EAX vaut 0xffffffff en l’absence de flux. Sinon le résultat du flux est transmis tel quel, y compris un compte partiel. RET 8 dans les deux cas.",
+  "effects": "0041c599 appelle le slot +8 ; avec la table 00941a10, cible 007f8ea0. Le relais remplace ECX par le pointeur du flux et conserve l’ordre des arguments. Il ne copie pas lui-même les données et ne modifie pas directement le curseur.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

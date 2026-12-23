@@ -1,0 +1,519 @@
+{
+  "evidence_id": "ev_43beff199d44636356b17e04475cf4217b74def69b07a6e0b909e55f02f622e6",
+  "subject": {
+    "name": "Game.exe",
+    "digest": {
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7"
+    },
+    "local_path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+    "format": "pe",
+    "architecture": "x86"
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "parameters": {
+      "target_kind": "executable",
+      "target_format": "pe",
+      "architecture": "x86",
+      "import_mode": "existing-project-private-copy-v1",
+      "annotation_policy": "read-only-existing-project-v1",
+      "byte_search_boundary": "contiguous-eligible-initialized-blocks-v1",
+      "load_image_observations": "source-mappings-entry-context-relocation-symbol-v3",
+      "function_body_evidence": "complete-inclusive-ranges-v1",
+      "function_references": "complete-body-and-entry-reference-manager-v3",
+      "call_relationship_coverage": "function-body-call-coverage-v5",
+      "function_dossier_coverage": "observed-facets-and-call-relationships-v1",
+      "string_inventory_evidence": "defined-data-coverage-v1",
+      "data_type_observations": "bit-field-base-and-lookup-v1",
+      "location_resolution": "explicit-address-exact-entry-symbol-first-v3",
+      "procedure_search": "primary-and-exact-entry-symbol-names-v1",
+      "procedure_file_offset_resolution": "address-first-unique-target-source-mapping-v2",
+      "instruction_flow_evidence": "decoded-return-pcode-v1",
+      "instruction_status": "unlisted-address-without-decode-v1",
+      "instruction_references": "exact-address-incoming-without-synthetic-entry-v3",
+      "function_boundary_observations": "ghidra-function-boundary-limitations-v4",
+      "existing_project": {
+        "configured_path": "/home/bazzite/Documents/OpenTP-ghidra-12.1.4/OpenTP-12.1.4.gpr",
+        "project_path": "/var/home/bazzite/Documents/OpenTP-ghidra-12.1.4",
+        "project_name": "OpenTP-12.1.4",
+        "program_name": "Game.exe",
+        "sha256": "46f7e796a493b3fb7cadd4a3e80d68f16446951f866a66a32cf3a78ce8b115c7"
+      },
+      "original_analysis": {
+        "completeness": "unknown",
+        "settings": "unknown"
+      },
+      "no_return_repair": "disabled-existing-project",
+      "process_launch": "inspected-jvm-launch-support-v1"
+    },
+    "digest": "cff47527aba5be46df0f83b99bb5880f2aeb006ff188742cfb5fcf6ea6ad6914"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "search_bytes",
+  "parameters": {
+    "pattern": "C7 00 00 00 94 00",
+    "mask": "FF F8 00 00 FF FF",
+    "start": "0x0089c000",
+    "end": "0x008a5000",
+    "limit": 1000
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "matches": [
+      {
+        "address": "0x89c796",
+        "segment": ".text",
+        "file_offset": 4835222,
+        "procedure": {
+          "address": "0x89c790",
+          "name": "FUN_0089c790"
+        }
+      },
+      {
+        "address": "0x89ca3c",
+        "segment": ".text",
+        "file_offset": 4835900,
+        "procedure": {
+          "address": "0x89ca00",
+          "name": "FUN_0089ca00"
+        }
+      },
+      {
+        "address": "0x89cad6",
+        "segment": ".text",
+        "file_offset": 4836054,
+        "procedure": {
+          "address": "0x89cac0",
+          "name": "FUN_0089cac0"
+        }
+      },
+      {
+        "address": "0x89ce14",
+        "segment": ".text",
+        "file_offset": 4836884,
+        "procedure": {
+          "address": "0x89cd70",
+          "name": "InitializeLinkedBlockContainer"
+        }
+      },
+      {
+        "address": "0x89ceae",
+        "segment": ".text",
+        "file_offset": 4837038,
+        "procedure": {
+          "address": "0x89ce90",
+          "name": "FUN_0089ce90"
+        }
+      },
+      {
+        "address": "0x89d87e",
+        "segment": ".text",
+        "file_offset": 4839550,
+        "procedure": {
+          "address": "0x89d850",
+          "name": "FUN_0089d850"
+        }
+      },
+      {
+        "address": "0x89dcca",
+        "segment": ".text",
+        "file_offset": 4840650,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89dcd9",
+        "segment": ".text",
+        "file_offset": 4840665,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89dce8",
+        "segment": ".text",
+        "file_offset": 4840680,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89dd02",
+        "segment": ".text",
+        "file_offset": 4840706,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89dd1b",
+        "segment": ".text",
+        "file_offset": 4840731,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89dd34",
+        "segment": ".text",
+        "file_offset": 4840756,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89dd44",
+        "segment": ".text",
+        "file_offset": 4840772,
+        "procedure": {
+          "address": "0x89db40",
+          "name": "FUN_0089db40"
+        }
+      },
+      {
+        "address": "0x89df69",
+        "segment": ".text",
+        "file_offset": 4841321,
+        "procedure": null
+      },
+      {
+        "address": "0x89df80",
+        "segment": ".text",
+        "file_offset": 4841344,
+        "procedure": {
+          "address": "0x89df80",
+          "name": "FUN_0089df80"
+        }
+      },
+      {
+        "address": "0x89dfa8",
+        "segment": ".text",
+        "file_offset": 4841384,
+        "procedure": {
+          "address": "0x89dfa0",
+          "name": "FUN_0089dfa0"
+        }
+      },
+      {
+        "address": "0x89dfe8",
+        "segment": ".text",
+        "file_offset": 4841448,
+        "procedure": {
+          "address": "0x89dfe0",
+          "name": "InitializeObjectWithVtable948EC8"
+        }
+      },
+      {
+        "address": "0x89e000",
+        "segment": ".text",
+        "file_offset": 4841472,
+        "procedure": {
+          "address": "0x89e000",
+          "name": "FUN_0089e000"
+        }
+      },
+      {
+        "address": "0x89e050",
+        "segment": ".text",
+        "file_offset": 4841552,
+        "procedure": {
+          "address": "0x89e050",
+          "name": "FUN_0089e050"
+        }
+      },
+      {
+        "address": "0x89e090",
+        "segment": ".text",
+        "file_offset": 4841616,
+        "procedure": {
+          "address": "0x89e090",
+          "name": "FUN_0089e090"
+        }
+      },
+      {
+        "address": "0x89e160",
+        "segment": ".text",
+        "file_offset": 4841824,
+        "procedure": {
+          "address": "0x89e160",
+          "name": "FUN_0089e160"
+        }
+      },
+      {
+        "address": "0x89e200",
+        "segment": ".text",
+        "file_offset": 4841984,
+        "procedure": {
+          "address": "0x89e200",
+          "name": "FUN_0089e200"
+        }
+      },
+      {
+        "address": "0x89e269",
+        "segment": ".text",
+        "file_offset": 4842089,
+        "procedure": {
+          "address": "0x89e220",
+          "name": "FUN_0089e220"
+        }
+      },
+      {
+        "address": "0x89e2bd",
+        "segment": ".text",
+        "file_offset": 4842173,
+        "procedure": {
+          "address": "0x89e2a0",
+          "name": "FUN_0089e2a0"
+        }
+      },
+      {
+        "address": "0x89e2e7",
+        "segment": ".text",
+        "file_offset": 4842215,
+        "procedure": {
+          "address": "0x89e2a0",
+          "name": "FUN_0089e2a0"
+        }
+      },
+      {
+        "address": "0x89f4cd",
+        "segment": ".text",
+        "file_offset": 4846797,
+        "procedure": {
+          "address": "0x89f460",
+          "name": "InitializeObjectAndBlockContainer"
+        }
+      },
+      {
+        "address": "0x89fefd",
+        "segment": ".text",
+        "file_offset": 4849405,
+        "procedure": {
+          "address": "0x89fee0",
+          "name": "FUN_0089fee0"
+        }
+      },
+      {
+        "address": "0x8a025c",
+        "segment": ".text",
+        "file_offset": 4850268,
+        "procedure": {
+          "address": "0x8a0200",
+          "name": "FUN_008a0200"
+        }
+      },
+      {
+        "address": "0x8a1058",
+        "segment": ".text",
+        "file_offset": 4853848,
+        "procedure": {
+          "address": "0x8a1040",
+          "name": "FUN_008a1040"
+        }
+      },
+      {
+        "address": "0x8a129b",
+        "segment": ".text",
+        "file_offset": 4854427,
+        "procedure": {
+          "address": "0x8a1250",
+          "name": "FUN_008a1250"
+        }
+      },
+      {
+        "address": "0x8a145d",
+        "segment": ".text",
+        "file_offset": 4854877,
+        "procedure": {
+          "address": "0x8a1440",
+          "name": "FUN_008a1440"
+        }
+      },
+      {
+        "address": "0x8a1477",
+        "segment": ".text",
+        "file_offset": 4854903,
+        "procedure": {
+          "address": "0x8a1440",
+          "name": "FUN_008a1440"
+        }
+      },
+      {
+        "address": "0x8a1a24",
+        "segment": ".text",
+        "file_offset": 4856356,
+        "procedure": {
+          "address": "0x8a1900",
+          "name": "FUN_008a1900"
+        }
+      },
+      {
+        "address": "0x8a1d42",
+        "segment": ".text",
+        "file_offset": 4857154,
+        "procedure": {
+          "address": "0x8a1ab0",
+          "name": "FUN_008a1ab0"
+        }
+      },
+      {
+        "address": "0x8a1da0",
+        "segment": ".text",
+        "file_offset": 4857248,
+        "procedure": {
+          "address": "0x8a1ab0",
+          "name": "FUN_008a1ab0"
+        }
+      },
+      {
+        "address": "0x8a1e98",
+        "segment": ".text",
+        "file_offset": 4857496,
+        "procedure": {
+          "address": "0x8a1e60",
+          "name": "FUN_008a1e60"
+        }
+      },
+      {
+        "address": "0x8a1ff0",
+        "segment": ".text",
+        "file_offset": 4857840,
+        "procedure": {
+          "address": "0x8a1ff0",
+          "name": "FUN_008a1ff0"
+        }
+      },
+      {
+        "address": "0x8a2019",
+        "segment": ".text",
+        "file_offset": 4857881,
+        "procedure": null
+      },
+      {
+        "address": "0x8a2140",
+        "segment": ".text",
+        "file_offset": 4858176,
+        "procedure": {
+          "address": "0x8a2140",
+          "name": "FUN_008a2140"
+        }
+      },
+      {
+        "address": "0x8a255d",
+        "segment": ".text",
+        "file_offset": 4859229,
+        "procedure": {
+          "address": "0x8a2540",
+          "name": "FUN_008a2540"
+        }
+      },
+      {
+        "address": "0x8a2599",
+        "segment": ".text",
+        "file_offset": 4859289,
+        "procedure": {
+          "address": "0x8a2540",
+          "name": "FUN_008a2540"
+        }
+      },
+      {
+        "address": "0x8a25b0",
+        "segment": ".text",
+        "file_offset": 4859312,
+        "procedure": {
+          "address": "0x8a25b0",
+          "name": "FUN_008a25b0"
+        }
+      },
+      {
+        "address": "0x8a26b0",
+        "segment": ".text",
+        "file_offset": 4859568,
+        "procedure": {
+          "address": "0x8a26b0",
+          "name": "FUN_008a26b0"
+        }
+      },
+      {
+        "address": "0x8a28c9",
+        "segment": ".text",
+        "file_offset": 4860105,
+        "procedure": {
+          "address": "0x8a28a0",
+          "name": "FUN_008a28a0"
+        }
+      },
+      {
+        "address": "0x8a292c",
+        "segment": ".text",
+        "file_offset": 4860204,
+        "procedure": {
+          "address": "0x8a28a0",
+          "name": "FUN_008a28a0"
+        }
+      },
+      {
+        "address": "0x8a2fd7",
+        "segment": ".text",
+        "file_offset": 4861911,
+        "procedure": {
+          "address": "0x8a2fa0",
+          "name": "FUN_008a2fa0"
+        }
+      },
+      {
+        "address": "0x8a300f",
+        "segment": ".text",
+        "file_offset": 4861967,
+        "procedure": {
+          "address": "0x8a3000",
+          "name": "FUN_008a3000"
+        }
+      }
+    ],
+    "searched": {
+      "blocks": [
+        {
+          "segment": ".text",
+          "start": "0x89c000",
+          "end": "0x8a5000",
+          "bytes": 36865
+        }
+      ],
+      "bytes": 36865,
+      "skipped_uninitialized": [],
+      "skipped_not_loaded": []
+    },
+    "complete": true,
+    "next_cursor": null
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "This session opens a caller-selected existing Ghidra project through a private copy, without import, auto-analysis or repair scripts. Original analysis completeness and settings are unknown.",
+    "The original project is never opened by Ghidra or modified. The private copy is read-only to bridge operations and deleted on close; original executable bytes are never written.",
+    "The analysis profile records the selected project content fingerprint and program name. The imported program SHA-256 must match the admitted target; the project may contain caller annotations or earlier edits, which are not fresh REA discoveries.",
+    "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "Searches contiguous eligible initialized loader-adjusted memory in provider address order, including across adjacent blocks. Bounds and page coverage ends are inclusive. Uninitialized blocks are listed separately and break search runs. Overlapping matches are included. A cursor resumes the same target, profile and query. Cancellation discards the active search and returns no successful partial page."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+}

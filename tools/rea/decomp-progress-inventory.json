@@ -1,0 +1,9 @@
+[
+  {
+    "id": "procedure-inventory",
+    "tool": "list_procedures",
+    "arguments": {
+      "detail": "complete"
+    }
+  }
+]

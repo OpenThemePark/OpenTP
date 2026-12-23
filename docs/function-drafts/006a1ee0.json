@@ -1,0 +1,115 @@
+{
+  "address": "006a1ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a1ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameSystems_Teardown"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Game Mode / Simulation (not yet decompiled)",
+  "evidence": {
+    "saved": [
+      "ev_d52da441d4c782394992425780cb23106f33236437cf774b55776f7c785c50b5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 772,
+      "match": "adresse",
+      "heading": "Game Mode / Simulation (not yet decompiled)",
+      "quote": "| `006a1ee0` | `GameSystems_Teardown` | suspected | todo |",
+      "alias": "GameSystems_Teardown",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "The outer Win32 loop `FUN_004b5970` drains pending messages and, on each eligible empty-queue pass, calls thunk `0x004092dc -> FUN_006a1e10` at `0x004b5c03`. `FUN_006a1e10` measures the timer interval and invokes `(*DAT_00b8ac34)()` at `0x006a1e95` only when `DAT_00b8c028 == 0`. The park-screen route stores thunk `0x00401514` (a jump to `Screen_ParkRelease` at `0x006a43a0`) in `DAT_00b8bc58` at `0x006a101b`; screen-transition functions copy that pointer into `DAT_00b8ac34`, and `Screen_ParkRelease` calls `GameLoop_Update` through thunk `0x004058bc` at `0x006a46be`. This establishes a callback per eligible main-loop pass on that route, not a strict one-callback-per-rendered-frame contract. The direct xref set also contains an exit-path callback site in `FUN_006a1ee0` and a site in `FUN_006a2ea0`; the latter had no direct incoming xrefs in the queried Ghidra set.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5c37"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bde0",
+      "006a1f1d"
+    ],
+    [
+      "0041bde0",
+      "006a1f34"
+    ],
+    [
+      "00431340",
+      "006a1fb0"
+    ],
+    [
+      "00435400",
+      "006a1fa1"
+    ],
+    [
+      "00509fb0",
+      "006a1fab"
+    ],
+    [
+      "00651790",
+      "006a1fb5"
+    ],
+    [
+      "00651db0",
+      "006a1fc9"
+    ],
+    [
+      "006523d0",
+      "006a1fba"
+    ],
+    [
+      "006577f0",
+      "006a1fbf"
+    ],
+    [
+      "006578c0",
+      "006a1fc4"
+    ],
+    [
+      "00658f60",
+      "006a1fd3"
+    ],
+    [
+      "0068a5e0",
+      "006a1fce"
+    ],
+    [
+      "006a2a10",
+      "006a1fe7"
+    ],
+    [
+      "006ae860",
+      "006a1fd8"
+    ],
+    [
+      "006b58f0",
+      "006a1fdd"
+    ],
+    [
+      "00715a00",
+      "006a1fe2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,100 @@
+{
+  "address": "00657640",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00657640",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_Update"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Renderer (`006****` / `0089****` cluster)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 808,
+      "match": "adresse",
+      "heading": "Renderer (`006****` / `0089****` cluster)",
+      "quote": "| `00657640` | `Sound_Update` (per-frame; lazy-loads cat_ambient/rides/speech/music) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Sound_Update",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 199,
+      "match": "adresse",
+      "heading": "`Game_InitGameMode` — `0x006a3150`",
+      "quote": "17. `Sound_Update()` (`00657640`) — lazy-loads sound categories (ambient, rides, speech, music), ticks sound system; `Renderer_FlushState()` (`00652560`) — flushes pending D3D render state changes",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 86,
+      "match": "adresse",
+      "heading": "Loading Pipeline",
+      "quote": "Sound categories are **lazy-loaded per-frame** inside `Sound_Update` (`00657640`), not during",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 161,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `00657640` | `Sound_Update` | confirmed | Per-frame: lazy-loads categories (ambient/rides/speech/music), ticks sound |",
+      "alias": "Sound_Update",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a36d1"
+    ]
+  ],
+  "callees": [
+    [
+      "00455910",
+      "00657691"
+    ],
+    [
+      "00455910",
+      "006576f2"
+    ],
+    [
+      "00455910",
+      "00657748"
+    ],
+    [
+      "00651a80",
+      "006576a5"
+    ],
+    [
+      "00651a80",
+      "006576b9"
+    ],
+    [
+      "00651a80",
+      "00657706"
+    ],
+    [
+      "00651a80",
+      "0065775c"
+    ],
+    [
+      "007ccc00",
+      "00657668"
+    ],
+    [
+      "007cce10",
+      "00657775"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

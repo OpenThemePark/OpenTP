@@ -1,0 +1,95 @@
+{
+  "address": "006c2a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006c2a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ESP reads, dimensions and blend states",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 180,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "0x800. 006c2a70 passes options to RenderDevice_BeginBatch. On the ordinary",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "006dec30",
+      "006df0f3"
+    ],
+    [
+      "006e59e0",
+      "006e5cbf"
+    ],
+    [
+      "006e6370",
+      "006e66ae"
+    ],
+    [
+      "006ec3a0",
+      "006ec469"
+    ],
+    [
+      "006f68c0",
+      "006f6b2c"
+    ],
+    [
+      "006fc020",
+      "006fc1fd"
+    ],
+    [
+      "006fca60",
+      "006fca8a"
+    ],
+    [
+      "006fcb00",
+      "006fce60"
+    ],
+    [
+      "006fcfd0",
+      "006fd00d"
+    ]
+  ],
+  "callees": [
+    [
+      "006bc970",
+      "006c2abe"
+    ],
+    [
+      "006c1960",
+      "006c2ae6"
+    ],
+    [
+      "006c1da0",
+      "006c2cfa"
+    ],
+    [
+      "006c24d0",
+      "006c2c17"
+    ],
+    [
+      "006d84c0",
+      "006c2c4a"
+    ],
+    [
+      "006d86c0",
+      "006c2c7b"
+    ],
+    [
+      "006f14a0",
+      "006c2cf3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

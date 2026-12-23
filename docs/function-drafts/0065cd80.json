@@ -1,0 +1,71 @@
+{
+  "address": "0065cd80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065cd80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Queue_LoadModels"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "siblings": [
+      "ev_d3ede1df7b098d460d748148bb239b4db5e0c938cf74e3f777adbaf8ffcd2d32",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x65cd80.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 358,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `0065cd80` | `Queue_LoadModels` (queue.wad piece table `009d6048`) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Queue_LoadModels",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 283,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- `0065cd80` loads the models of the level's `queue.wad` into the table at `009d6048`: `quedead`, `quedead`, `questra`, `quebnd2`, `quebnd1`, `queend`, `quebin1`, `quebin2`. `0065cea0` places one with rotation `(360 - angle) % 360` through `004c3710` (flags `0x33a`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00672eb0",
+      "00672fb4"
+    ]
+  ],
+  "callees": [
+    [
+      "00435040",
+      "0065cd9b"
+    ],
+    [
+      "004c1740",
+      "0065cdc7"
+    ],
+    [
+      "004c2e20",
+      "0065ce0e"
+    ],
+    [
+      "004d0680",
+      "0065cdf2"
+    ],
+    [
+      "0086f844",
+      "0065cdab"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

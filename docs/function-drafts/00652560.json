@@ -1,0 +1,193 @@
+{
+  "address": "00652560",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00652560",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_SubmitMixerCommands"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `00652560` | `Sound_SubmitMixerCommands` | partial | Non-thunk; guarded by 00adf07c and 00adf088 |",
+      "alias": "Sound_SubmitMixerCommands",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 806,
+      "match": "adresse",
+      "heading": "Renderer (`006****` / `0089****` cluster)",
+      "quote": "| `00652560` | `Sound_SubmitMixerCommands` (via 0089c8b0; D3D attribution unverified) | partial | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Sound_SubmitMixerCommands",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 199,
+      "match": "adresse",
+      "heading": "`Game_InitGameMode` — `0x006a3150`",
+      "quote": "17. `Sound_Update()` (`00657640`) — lazy-loads sound categories (ambient, rides, speech, music), ticks sound system; `Renderer_FlushState()` (`00652560`) — flushes pending D3D render state changes",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 303,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "2.  Sound_SubmitMixerCommands (00652560) — sends descriptors 0093ed1c..0093ed38 via 0089c8b0 on 00adf080; volume branch reaches QSWaveMixSetVolume if the active backend uses vtable 00950300",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 185,
+      "match": "adresse",
+      "heading": "Volume dispatch — conditional static evidence",
+      "quote": "`00652560` (`Sound_SubmitMixerCommands`) checks `00adf07c` and `00adf088`. The setters at `00652240`, `00652270`, `006522a0` mark `00ae01c0` dirty and store DWORD settings. `00652614` invokes `0089c8b0` → `0089fc80` with descriptor `0093ed38`. Its slot 0 (`0089c650`) scales by float32 0.01; `008a0c70` stores the result in channel 1, then `0089ed40` dispatches `00948fe8` to `0089cce0`. It iterates records of stride 0x8c, computes a level via `008a2e90` and calls backend slot +80h at `0089cd2f`. For vtable `00950300` (store `008ba904`), this is `008bb670`: validates channel and level 0..127, looks up a WORD at `009fb620`, calls `QMIXER.DLL!QSWaveMixSetVolume` via `00c69154`. See `tools/audio_volume_route.py`. No live backend selection or audible output verified.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "004597c0",
+      "00459a3f"
+    ],
+    [
+      "005bd890",
+      "005bda14"
+    ],
+    [
+      "005be810",
+      "005be890"
+    ],
+    [
+      "006a1400",
+      "006a15aa"
+    ],
+    [
+      "006a3150",
+      "006a36d9"
+    ],
+    [
+      "006a3150",
+      "006a3fc7"
+    ],
+    [
+      "006a47b0",
+      "006a47d3"
+    ],
+    [
+      "006a4ee0",
+      "006a4ef2"
+    ],
+    [
+      "006a4fd0",
+      "006a5248"
+    ],
+    [
+      "006a4fd0",
+      "006a53a4"
+    ],
+    [
+      "006a4fd0",
+      "006a543c"
+    ],
+    [
+      "006a5a90",
+      "006a5c44"
+    ],
+    [
+      "00744e10",
+      "00744e2b"
+    ],
+    [
+      "00744e80",
+      "00744e9b"
+    ],
+    [
+      "007a41a0",
+      "007a41e9"
+    ],
+    [
+      "007a6000",
+      "007a608b"
+    ],
+    [
+      "007a62c0",
+      "007a6398"
+    ],
+    [
+      "007a63e0",
+      "007a64c4"
+    ],
+    [
+      "007a6620",
+      "007a68a5"
+    ],
+    [
+      "007a73c0",
+      "007a7514"
+    ]
+  ],
+  "callees": [
+    [
+      "006521e0",
+      "00652771"
+    ],
+    [
+      "0089c8b0",
+      "00652614"
+    ],
+    [
+      "0089c8b0",
+      "0065264f"
+    ],
+    [
+      "0089c8b0",
+      "0065269e"
+    ],
+    [
+      "0089c8b0",
+      "006526c5"
+    ],
+    [
+      "0089c8b0",
+      "006526ec"
+    ],
+    [
+      "0089c8b0",
+      "00652713"
+    ],
+    [
+      "0089c8b0",
+      "0065273a"
+    ],
+    [
+      "0089c8b0",
+      "00652761"
+    ],
+    [
+      "0089c8b0",
+      "0065278e"
+    ],
+    [
+      "0089c8b0",
+      "006527b5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,15 @@
+{
+  "address": "0062c720",
+  "evidence_id": "ev_7d3262737771f96b785ba20757ee8179ea445dacc7658ee9db871d3a24d19713",
+  "name": "Staff_FindPatrolTile",
+  "role": "Chercher une destination accessible dans le rectangle individuel.",
+  "callers": "00609f70 à 0060a088, 0060a403 et 0060a474 via 0040af10.",
+  "inputs": "ECX employé ; coins, générateur et carte.",
+  "outputs": "EAX=1 si destination acceptée, sinon 0 après épuisement ; RET simple.",
+  "effects": "Tire deux coordonnées, vérifie la grille et le type 1, demande 0062eb10 au centre de la case. Au plus 30 essais ; diagnostic 009d2ad8 puis 00638960 à l’échec. Vérification : tools/patrol_return_x86.py.",
+  "unknowns": [
+    "Portée du service de temporisation et issue réelle du déplacement."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,318 @@
+{
+  "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "cases": [
+    {
+      "size": 0,
+      "fail_at": null,
+      "overwrite": false,
+      "written": 0,
+      "events": [],
+      "final_image_sha256": "21e55542529e3c49c1a1ae4c5e7c6c110f8f7c3fd7f541b495c534ec8007563f"
+    },
+    {
+      "size": 1,
+      "fail_at": null,
+      "overwrite": false,
+      "written": 1,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "free",
+          33554944
+        ]
+      ],
+      "final_image_sha256": "53b4c8644b6adcae6a8da6e8ef53d95bf07c08d094ccb5342120d9438aa90758"
+    },
+    {
+      "size": 8,
+      "fail_at": null,
+      "overwrite": false,
+      "written": 8,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "free",
+          33554944
+        ]
+      ],
+      "final_image_sha256": "38f9308c9cdfbb36571b02f69322b3b04f249809e24db12840aacb38ec0c8247"
+    },
+    {
+      "size": 9,
+      "fail_at": null,
+      "overwrite": false,
+      "written": 9,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "allocate",
+          28,
+          33555008,
+          33554944,
+          33554944,
+          8,
+          8
+        ],
+        [
+          "free",
+          33554944
+        ],
+        [
+          "free",
+          33555008
+        ]
+      ],
+      "final_image_sha256": "20035378586ad30fa29cdc3d61ff7d80b46687489fdff72a856c7af95fa5b241"
+    },
+    {
+      "size": 16,
+      "fail_at": null,
+      "overwrite": false,
+      "written": 16,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "allocate",
+          28,
+          33555008,
+          33554944,
+          33554944,
+          8,
+          8
+        ],
+        [
+          "free",
+          33554944
+        ],
+        [
+          "free",
+          33555008
+        ]
+      ],
+      "final_image_sha256": "fca0fbbca731cdd6ff0c5088a4286afad755246b4ceafcef1d99a033aeafa8f9"
+    },
+    {
+      "size": 20,
+      "fail_at": null,
+      "overwrite": false,
+      "written": 20,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "allocate",
+          28,
+          33555008,
+          33554944,
+          33554944,
+          8,
+          8
+        ],
+        [
+          "allocate",
+          28,
+          33555072,
+          33554944,
+          33555008,
+          16,
+          16
+        ],
+        [
+          "free",
+          33554944
+        ],
+        [
+          "free",
+          33555008
+        ],
+        [
+          "free",
+          33555072
+        ]
+      ],
+      "final_image_sha256": "05800a3336da60e80ecc880077c0cd013858641da839c18b1f4146f63d260c2c"
+    },
+    {
+      "size": 20,
+      "fail_at": 1,
+      "overwrite": false,
+      "written": 0,
+      "events": [
+        [
+          "allocate",
+          28,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "final_image_sha256": "f1d58208fa0386bb0435293bae64397158a8209873674b73afc14b4f21355065"
+    },
+    {
+      "size": 20,
+      "fail_at": 2,
+      "overwrite": false,
+      "written": 8,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "allocate",
+          28,
+          0,
+          33554944,
+          33554944,
+          8,
+          8
+        ],
+        [
+          "free",
+          33554944
+        ]
+      ],
+      "final_image_sha256": "156bf121748bd17ca56652629ea72fa01cc9377d67404c1fc87f5e89f51bf480"
+    },
+    {
+      "size": 20,
+      "fail_at": 3,
+      "overwrite": false,
+      "written": 16,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "allocate",
+          28,
+          33555008,
+          33554944,
+          33554944,
+          8,
+          8
+        ],
+        [
+          "allocate",
+          28,
+          0,
+          33554944,
+          33555008,
+          16,
+          16
+        ],
+        [
+          "free",
+          33554944
+        ],
+        [
+          "free",
+          33555008
+        ]
+      ],
+      "final_image_sha256": "b7174bff67149dcebb9304bc21f85cc861e655760470d4d5d861bd6a5ff8a00d"
+    },
+    {
+      "size": 20,
+      "fail_at": null,
+      "overwrite": true,
+      "written": 20,
+      "events": [
+        [
+          "allocate",
+          28,
+          33554944,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "allocate",
+          28,
+          33555008,
+          33554944,
+          33554944,
+          8,
+          8
+        ],
+        [
+          "allocate",
+          28,
+          33555072,
+          33554944,
+          33555008,
+          16,
+          16
+        ],
+        [
+          "free",
+          33554944
+        ],
+        [
+          "free",
+          33555008
+        ],
+        [
+          "free",
+          33555072
+        ]
+      ],
+      "final_image_sha256": "db8333bf176bce305e9e9ff80e935b6ac565a8b2f630d99ee4caa24089e3974f"
+    }
+  ],
+  "negative_control": "detected missing logical-end publication",
+  "admission": "constructor-derived initial fields; synthetic CRT allocation/free; native block construction/write/read/clear"
+}

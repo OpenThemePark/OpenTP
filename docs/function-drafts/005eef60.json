@@ -1,0 +1,207 @@
+{
+  "address": "005eef60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005eef60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkEntrance_PostInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 491,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005eedd0` | `SAMBlock12_Init` (**Park Entry/Gate** system: ch 0x15; 5 event queues ch 0x23–0x26/0x29; sets +0x1a=1; mode-gated `ParkEntrance_PostInit` at `005eef60`; 0x1c bytes) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 492,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005eef60` | `ParkEntrance_PostInit` (mode-gated: sets up 5 entrance configs from table via `thunk_FUN_0074c580(0–4)`; creates World object `DAT_00bfc484` 0x4740B; allocates `DAT_00a09728` ride-type table; fires event 0x1e3) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkEntrance_PostInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 342,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 12 | `+0x1EAB6C` | `0x1C` | `SAMBlock12_Init` (`005eedd0`) | ch 0x15: **Park Entry/Gate** — 5 event queues ch 0x23–0x26/0x29; sets +0x1a=1; mode-gated `ParkEntrance_PostInit` (`005eef60`) sets up 5 entrance configurations, creates World object `DAT_00bfc484` (0x4740B), fires event 0x1e3 |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005eedd0",
+      "005eee55"
+    ],
+    [
+      "005eee90",
+      "005eeea1"
+    ],
+    [
+      "005f0940",
+      "005f0d02"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a340",
+      "005eefcf"
+    ],
+    [
+      "004362c0",
+      "005ef25e"
+    ],
+    [
+      "00436dd0",
+      "005ef2b9"
+    ],
+    [
+      "005b2060",
+      "005ef139"
+    ],
+    [
+      "005b9880",
+      "005ef1a8"
+    ],
+    [
+      "005c0740",
+      "005ef053"
+    ],
+    [
+      "005c0740",
+      "005ef0c5"
+    ],
+    [
+      "006089c0",
+      "005ef1c9"
+    ],
+    [
+      "006089c0",
+      "005ef23c"
+    ],
+    [
+      "0064ea00",
+      "005ef372"
+    ],
+    [
+      "0064eac0",
+      "005ef132"
+    ],
+    [
+      "0064eac0",
+      "005ef1a1"
+    ],
+    [
+      "0064ebe0",
+      "005ef04c"
+    ],
+    [
+      "0064ebe0",
+      "005ef0be"
+    ],
+    [
+      "0071b4f0",
+      "005ef379"
+    ],
+    [
+      "0074b490",
+      "005eefa6"
+    ],
+    [
+      "0074b490",
+      "005ef02e"
+    ],
+    [
+      "0074b490",
+      "005ef0a0"
+    ],
+    [
+      "0074b490",
+      "005ef112"
+    ],
+    [
+      "0074b490",
+      "005ef183"
+    ],
+    [
+      "0074b490",
+      "005ef200"
+    ],
+    [
+      "0074b490",
+      "005ef2f6"
+    ],
+    [
+      "0074b490",
+      "005ef343"
+    ],
+    [
+      "0074c580",
+      "005eefc0"
+    ],
+    [
+      "0074c620",
+      "005ef24b"
+    ],
+    [
+      "0074f4b0",
+      "005ef35c"
+    ],
+    [
+      "0086fed9",
+      "005eef8c"
+    ],
+    [
+      "0086fed9",
+      "005ef014"
+    ],
+    [
+      "0086fed9",
+      "005ef086"
+    ],
+    [
+      "0086fed9",
+      "005ef0f8"
+    ],
+    [
+      "0086fed9",
+      "005ef169"
+    ],
+    [
+      "0086fed9",
+      "005ef1e6"
+    ],
+    [
+      "0086fed9",
+      "005ef27d"
+    ],
+    [
+      "0086fed9",
+      "005ef2dc"
+    ],
+    [
+      "0086fed9",
+      "005ef329"
+    ],
+    [
+      "0086ff04",
+      "005ef2a3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,57 @@
+{
+  "address": "0049a0a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0049a0a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+  "evidence": {
+    "saved": [
+      "ev_56d9afd307919e6aa79fecc12133702caca0cdec9cb4567a1c1944ef6dab9a4e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Downstream geometry-preparation path, freshly traced with REA (2026-12-13).** In `FUN_004e0450`, let `iVar2 = *(int *)(param_1+8)`; it can call `thunk_FUN_00499ab0` after its optional normal-generation loop when `*(int *)(iVar2+0x28) != 0`, `((param3 & 8) == 0 || (*(byte *)(*(int *)(iVar2+4)+0x30) & 4) != 0)`, and `(*(uint *)(param_1+4) & 0x20000000) == 0`. `FUN_00499ab0` loads the root at `*(int *)(*(int *)(iVar2+4)+0x78)`, obtains a matrix through `FUN_004da200`, and passes the output table `*(int *)(*(int *)(iVar2+0x28)+4)` into recursive `FUN_00499b30`. In its node mode (`*node & 0x20000000`), `FUN_00499b30` reads positions/normals through the parent/root pointer in `node[1]`, at offsets `+0x60/+0x64`, transforms vertices, and copies a 16-DWORD block to the output pointer stored at `outputTable + (meshIndex-startIndex)*0x14 + 4`. In the opposite node-flag branch it calls `thunk_FUN_004dbfc0`; the separately analyzed helper composes a 4×4 transform matrix, not a draw submission. `FUN_00499b30` can call `FUN_004dffc0(node)` only when both `*node & 0x10000000` and `*node & 0x10000` are set. `FUN_0049a0a0` performs the observed weighted 3-vector arithmetic; `FUN_00499350` writes a transform record through its helper chain. These are intermediate mesh/vertex-preparation operations, **not** proof of a final draw.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "New retained dossiers for the call-chain follow-up: `FUN_00499ab0` (`ev_5f3fff34304a7c63b68e256d417e4513c274553109c303dc0ddda28d13ff7ca3`), `FUN_00499b30` (`ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af`), `GameLoop_Update` (`ev_1bdba2e3ca154be48f85bcb045392c87d016b3e68f6b697bcb9081eee8d1b73d`), `FUN_006e0490` (`ev_1a0ad37c7e3418d13fb981eb87d97ea944d1494b18662fa289b80de5f9d72332`), `FUN_0049a0a0` (`ev_56d9afd307919e6aa79fecc12133702caca0cdec9cb4567a1c1944ef6dab9a4e`), and `FUN_00499350` (`ev_b393f2331200fa505587cac9a98f0409854232bff85d147df352d31870a3d50b`) under `/home/bazzite/.hermes/cache/scratch/gates-water-render-*/`. The newly traced `FUN_004dbfc0` matrix helper is retained as `ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a` in `/home/bazzite/.hermes/cache/scratch/gates-water-render-node-helper-01/evidence.json`. The batches used the original `Game.exe` SHA-256 above and exported Evidence with zero unknowns.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/progress-map.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Current snapshot (2026-12-14)",
+      "quote": "- Reconciliation detail: **309** canonical ledger entries are absent from the current full-Evidence scan; all are excluded from the conservative baseline, and there are zero scan-only addresses. Batches J–L recovered five of the six historically missing addresses (`00499ab0`, `00499b30`, `004e01e0`, `00499350`, `0049a0a0`); `006e0490` remains absent. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical ledger entries in total. The retained scan at `2026-12-14T16:11:12+01:00` counted 1,027 dossiers; the current count is lower by four, but the prior address set was not persisted. A stale task-list snapshot reported 992 ledger / 958 scan, 45 ledger-only and 11 scan-only; its timestamp and address sets are unavailable, so those per-address differences cannot be reconciled. The current scan is independently revalidated at 1,023 with zero scan-only.",
+      "alias": null,
+      "sha256": "def5be12b7f5104c010d32794175e9a59c645afb93e24179fd4365bfae02bdd4"
+    }
+  ],
+  "callers": [
+    [
+      "00499b30",
+      "00499e77"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,98 @@
+{
+  "address": "00429ff0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00429ff0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkMap_Destroy"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 497,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00429ff0` | `ParkMap_Destroy` (sub-mode=2, walk entity list, free, reset subsystems) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkMap_Destroy",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 750,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `00429ff0` | `ParkMap_Destroy` | confirmed | Frees the map block; sub-mode=2 during teardown; resets subsystem globals |",
+      "alias": "ParkMap_Destroy",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00429fb0",
+      "00429fb1"
+    ],
+    [
+      "006a47b0",
+      "006a4923"
+    ]
+  ],
+  "callees": [
+    [
+      "00429c20",
+      "0042a0a2"
+    ],
+    [
+      "0042a100",
+      "0042a088"
+    ],
+    [
+      "0043c570",
+      "0042a037"
+    ],
+    [
+      "00445980",
+      "0042a067"
+    ],
+    [
+      "00445b30",
+      "0042a059"
+    ],
+    [
+      "00630880",
+      "0042a01a"
+    ],
+    [
+      "006476d0",
+      "0042a009"
+    ],
+    [
+      "00648b10",
+      "00429ffe"
+    ],
+    [
+      "006f62c0",
+      "0042a041"
+    ],
+    [
+      "0086fece",
+      "0042a020"
+    ],
+    [
+      "0086fece",
+      "0042a06d"
+    ],
+    [
+      "0086fece",
+      "0042a08e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,77 @@
+{
+  "address": "0062c230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062c230",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_NotifyComplete"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062c230` | `Research_NotifyComplete` | likely | Called after category completion; fires event or UI notification |",
+      "alias": "Research_NotifyComplete",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "006265c0",
+      "00626656"
+    ],
+    [
+      "0062a1c0",
+      "0062a34f"
+    ]
+  ],
+  "callees": [
+    [
+      "00436dd0",
+      "0062c2c4"
+    ],
+    [
+      "005d1000",
+      "0062c31e"
+    ],
+    [
+      "00628180",
+      "0062c326"
+    ],
+    [
+      "006375c0",
+      "0062c252"
+    ],
+    [
+      "006b0740",
+      "0062c2f0"
+    ],
+    [
+      "006b0780",
+      "0062c302"
+    ],
+    [
+      "006b0c90",
+      "0062c2f9"
+    ],
+    [
+      "0086fed9",
+      "0062c284"
+    ],
+    [
+      "0086ff04",
+      "0062c2aa"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

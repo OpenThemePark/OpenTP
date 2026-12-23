@@ -1,0 +1,47 @@
+{
+  "scope": "Buzzy lifecycle audit + independent recovery and local baseline; not whole-game validation",
+  "preservation": {
+    "files": 984,
+    "changed_since_backup": [
+      "docs/decompile/subsystem-simulation.md",
+      "tools/rea/person-record-walker-20261215/REPORT.md"
+    ],
+    "archive": "/home/bazzite/Documents/repos/OpenTPI-buzzy-preservation-20261215/dirty-files.tar"
+  },
+  "usage_snapshot": [
+    {
+      "id": "local-7e3c7210701eeb9f4a2471fac2bb1ff1293453a4b72f62092d7d040caf6f0a71",
+      "model": "gpt-6-astra",
+      "input_tokens": 143342,
+      "output_tokens": 14626,
+      "cache_read_tokens": 4886636,
+      "api_call_count": 45
+    },
+    {
+      "id": "local-a9a132557c408148e663e44ab34445358ee2ffb94288dd687311204a8f88b2f3",
+      "model": "gpt-6-luna",
+      "input_tokens": 23555,
+      "output_tokens": 794,
+      "cache_read_tokens": 60887,
+      "api_call_count": 5
+    }
+  ],
+  "test_session": "local-a9a132557c408148e663e44ab34445358ee2ffb94288dd687311204a8f88b2f3",
+  "proof_cases": 13,
+  "managed_tests": {
+    "files": 1827,
+    "simulation": 946,
+    "sum": 2773
+  },
+  "build": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "limits": [
+    "Shared quota percentage cannot attribute costs or enforce per-call cap. Initial proposed envelope exceeded by account usage; further unattended inference disabled.",
+    "No live gameplay test in this tranche.",
+    "Native recovery test proves independent understanding and bounded execution, not arbitrary future implementation autonomy.",
+    "Original verification receipts predate input_hashes addition; retained as historical, not backfilled.",
+    "5 existing documentation validation failures remain."
+  ]
+}

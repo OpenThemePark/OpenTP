@@ -132,6 +132,7 @@ public partial class LevelLoader
 	private void BuildTileFloor( string terrainWadBase, Dictionary<string, ImageTexture> texCache, Node3D parent )
 	{
 		_floorTilesByMapCoord.Clear();
+		_floorQuads.Clear();
 		_terrainModule.ClearLoadedTerrain( CurrentLevel );
 
 		var mapPath = $"{terrainWadBase}/base.map";
@@ -161,22 +162,22 @@ public partial class LevelLoader
 
 		var groundMaterials = LoadGroundTileMaterials( terrainWadBase, texCache, floorTileWidth, floorTileHeight );
 
-		// Footprint data from obstacle SAMs drives both floor suppression and obstacle lighting.
+		// Obstacle SAMs drive occupancy metadata and lighting; floor visibility follows terrain attributes.
 		var obstacleFootprints = BuildObstacleFootprints( bbMinTx, bbMinTy );
 		var mask = BuildFootprintMask( obstacleFootprints );
 		AttachObstacleFootprintMetadata( obstacleFootprints );
 
 		var wideWaterOpenings = BuildWideWaterOpeningEdgeMask( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 		var exteriorEmptyTiles = BuildExteriorEmptyTileMask( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, wideWaterOpenings );
-		var floorLockedHoardingTiles = BuildLockedTileMask(
+		var visualLocks = BuildLockedTileMask(
 			CurrentLevel,
 			grid,
 			bbMinTx,
 			bbMaxTx,
 			bbMinTy,
 			bbMaxTy,
-			EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ),
-			requireFloorRenderableBaseAttr: true );
+			EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ) );
+		var floorLockedHoardingTiles = new HashSet<Vector2I>( visualLocks );
 		var pathLockedHoardingTiles = BuildLockedTileMask(
 			CurrentLevel,
 			grid,
@@ -184,8 +185,7 @@ public partial class LevelLoader
 			bbMaxTx,
 			bbMinTy,
 			bbMaxTy,
-			EnumerateBaseAttrCandidateCoords( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, 0x03 ),
-			requireFloorRenderableBaseAttr: false );
+			EnumerateBaseAttrCandidateCoords( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, 0x03 ) );
 		var obstacleLockedTiles = BuildLockedTileMask(
 			CurrentLevel,
 			grid,
@@ -193,14 +193,16 @@ public partial class LevelLoader
 			bbMaxTx,
 			bbMinTy,
 			bbMaxTy,
-			obstacleFootprints.AllOwnedTiles,
-			requireFloorRenderableBaseAttr: false );
+			obstacleFootprints.AllOwnedTiles );
 		floorLockedHoardingTiles.RemoveWhere( coord =>
 		{
 			byte baseAttr = (byte)( grid.GetRaw( coord.X, coord.Y ) & 0x7f );
-			return ( baseAttr == 0x01 && wideWaterOpenings.Contains( coord ) ) ||
+			return baseAttr is not (0x00 or 0x01 or 0x08) ||
+				   ( baseAttr == 0x01 && wideWaterOpenings.Contains( coord ) ) ||
 				   ( baseAttr == 0x00 && exteriorEmptyTiles.Contains( coord ) );
 		} );
+		// Object placement also accepts raw path cells (0x03).
+		floorLockedHoardingTiles.UnionWith( pathLockedHoardingTiles );
 		_terrainModule.SetLockedHoardingTiles( floorLockedHoardingTiles );
 		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, pathLockedHoardingTiles, obstacleLockedTiles );
 
@@ -210,13 +212,53 @@ public partial class LevelLoader
 		var dbgEntrance  = MakeTileGroup( "entrance",   MakeSolidColour(  80, 200, 220 ), false );
 		var dbgObsMap    = MakeTileGroup( "obstacle",   MakeSolidColour( 140, 100,  60 ), false );
 		var dbgBoundary  = MakeTileGroup( "boundary",   MakeSolidColour( 200,  30,  30 ), false );
-		var dbgNoRender  = MakeTileGroup( "no_render",  MakeSolidColour( 120,   0,   0 ), false );  // X tiles
+		var dbgObstacleOwned = MakeTileGroup( "obstacle_owned", MakeSolidColour( 120, 0, 0 ), false );
 		var dbgOperation = MakeTileGroup( "operation",  MakeSolidColour( 220, 140,   0 ), false );  // H tiles
 
 		var tilesNode = new Node3D { Name = "tiles" };
 		parent.AddChild( tilesNode );
 
+		var drawableFloor = EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy )
+			.Where( cell => (heightField.GetCellFlags( cell.Y - bbMinTy, cell.X - bbMinTx ) & 1u) == 0 ).ToHashSet();
+		var regions = PrepareMissionPreview( visualLocks, floorLockedHoardingTiles, drawableFloor );
 		var floorBatches = new Dictionary<FloorTileBatchKey, FloorTileBatch>();
+		var terrainCoverage = new GroundProjection( GetNode<Node3D>( "terrain" ), bbMinTx, bbMinTy );
+		var covers = new Dictionary<Vector2I, Dictionary<FloorTileBatchKey, FloorTileBatch>>();
+		var obstacleFloors = new List<(Node3D Root, Dictionary<FloorTileBatchKey, FloorTileBatch> Batches)>();
+		foreach ( var (name, cells) in obstacleFootprints.OwnedTilesByWadName )
+		{
+			var obstacle = GetNodeOrNull<Node3D>( $"obstacles/{name}" );
+			if ( obstacle == null ) continue;
+			var projection = new GroundProjection( obstacle, bbMinTx, bbMinTy );
+			var covered = cells.Where( c => c.X >= bbMinTx && c.X <= bbMaxTx && c.Y >= bbMinTy && c.Y <= bbMaxTy &&
+				(projection[c] | terrainCoverage[c]) == ulong.MaxValue &&
+				(heightField.GetCellFlags( c.Y - bbMinTy, c.X - bbMinTx ) & 1u) == 0 ).ToArray();
+			if ( covered.Length == 0 ) continue;
+			var vm = obstacle.GetNodeOrNull<GodotRideVM>( $"{name}_rse" );
+			if ( vm == null ) continue;
+			var cover = new Node3D { Name = $"ground_{name}", Visible = !obstacle.IsVisibleInTree() };
+			tilesNode.AddChild( cover );
+			var group = new Dictionary<FloorTileBatchKey, FloorTileBatch>();
+			foreach ( var cell in covered ) covers[cell] = group;
+			obstacleFloors.Add( (cover, group) );
+			bool active = true;
+			void UpdateCover()
+			{
+				if ( GodotObject.IsInstanceValid( cover ) ) cover.Visible = !active || !obstacle.IsVisibleInTree();
+			}
+			obstacle.VisibilityChanged += UpdateCover;
+			vm.ObstaclePresentationActive += value =>
+			{
+				active = value;
+				UpdateCover();
+				// Restore tiles when a removable obstacle has finished clearing.
+				// Leave the controller and all simulation state intact.
+				if ( obstacle.GetMeta( "dbg_delete_after_use", false ).AsBool() )
+					foreach ( var child in obstacle.GetChildren() )
+						if ( child is MeshInstance3D mesh ) mesh.Visible = active;
+			};
+			GD.Print( $"[LevelLoader] Ground coverage: {name} ({covered.Length}/{cells.Count} cells)" );
+		}
 		int realTileCount = 0;
 
 		// ── Tile loop ─────────────────────────────────────────────────────────
@@ -227,13 +269,17 @@ public partial class LevelLoader
 			bool hasObstacle = ( attr & 0x80 ) != 0;
 			byte baseAttr = (byte)( attr & 0x7f );
 			int rtx  = tx - bbMinTx, rty = ty - bbMinTy;
-			float x0 = rty * TS, x1 = x0 + TS;
-			float z0 = -(rtx * TS), z1 = z0 - TS;
+			var tileOrigin = OpenTP.Simulation.World.ParkMapTransform.TileOrigin( tx, ty, bbMinTx, bbMinTy, TS );
+			float x0 = tileOrigin.X, x1 = x0 + TS;
+			float z0 = tileOrigin.Z, z1 = z0 - TS;
 			bool nearBoundary = IsNearBoundaryTile( grid, tx, ty, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 			bool isOuterBoundaryTile = baseAttr == 0x01 && IsOuterBoundaryTile( tx, ty, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 			bool isBoundaryRiverTile = isOuterBoundaryTile && wideWaterOpenings.Contains( new Vector2I( tx, ty ) );
 			bool isExteriorEmptyTile = baseAttr == 0x00 && exteriorEmptyTiles.Contains( new Vector2I( tx, ty ) );
-			bool lockedByHoarding = floorLockedHoardingTiles.Contains( new Vector2I( tx, ty ) );
+			bool isEntranceBoundaryTile = baseAttr == 0x01 && OpenTP.Simulation.World.ParkMapTransform.IsBoundaryRunAdjacentToEntrance(
+				tx, ty, ( x, y ) => (byte)( grid.GetRaw( x, y ) & 0x7f ) );
+			var coord = new Vector2I( tx, ty );
+			bool lockedByHoarding = floorLockedHoardingTiles.Contains( coord );
 			bool blockedByObstacleShape = mask.Contains( new Vector2I( tx, ty ) );
 			bool isOpTile = obstacleFootprints.OperationTiles.Contains( new Vector2I( tx, ty ) );
 			if ( !TryGetTerrainTileHeights( heightField, bbMinTx, bbMinTy, tx, ty, out var tileHeights ) )
@@ -258,26 +304,34 @@ public partial class LevelLoader
 			}
 			else if ( baseAttr is 0x00 or 0x01 )
 			{
-				// Footprint mask only applies to truly empty tiles, not boundary.
-				bool noRender = baseAttr == 0x00 && blockedByObstacleShape;
+				// Obstacle SAM footprints describe occupancy; they are not terrain-hole masks.
+				bool obstacleOwnedTile = baseAttr == 0x00 && blockedByObstacleShape;
 				bool debugOpTile = baseAttr == 0x00 && isOpTile;
 
 				// Debug quad for 0x00 (0x01 already queued above).
 				if ( baseAttr == 0x00 )
 				{
-					if      ( noRender ) AddQuad( dbgNoRender,  x0, x1, z0, z1, tileY );
+					if      ( obstacleOwnedTile ) AddQuad( dbgObstacleOwned, x0, x1, z0, z1, tileY );
 					else if ( debugOpTile ) AddQuad( dbgOperation, x0, x1, z0, z1, tileY );
 					else                 AddQuad( dbgEmpty,     x0, x1, z0, z1, tileY );
 				}
 			}
 
-			// Render floor for empty terrain, entrance tiles, and only the outer park boundary.
+			// base.map describes map use. The rendered terrain cells come from
+			// base.MD2 (terrain +0x2c), where bit 0 marks a cutout in the grid.
+			// Keep the existing runtime tile registration independent of drawing.
 			var floorMaterial = groundMaterials?.GetMaterial( rty, rtx );
-			if ( ( ( baseAttr == 0x00 && !isExteriorEmptyTile ) || ( isOuterBoundaryTile && !isBoundaryRiverTile ) || baseAttr == 0x08 ) &&
-				 !blockedByObstacleShape &&
-				 floorMaterial.HasValue &&
-				 TryQueueFloorTile( floorBatches, floorMaterial.Value.Material, floorMaterial.Value.Index, tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding ) )
-				realTileCount++;
+			bool register = OpenTP.Simulation.World.ParkMapTransform.ShouldRenderFloorTile(
+				baseAttr, isExteriorEmptyTile, isOuterBoundaryTile, isBoundaryRiverTile,
+				isEntranceBoundaryTile, floorMaterial.HasValue );
+			bool draw = drawableFloor.Contains( coord );
+			if ( floorMaterial.HasValue && (register || draw) )
+			{
+				var batches = covers.GetValueOrDefault( coord, floorBatches );
+				QueueFloorTile( batches, floorMaterial.Value.Material, floorMaterial.Value.Index,
+					tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding, draw, register, visualLocks.Contains( coord ), regions.GetValueOrDefault( coord ) );
+				if ( draw ) realTileCount++;
+			}
 
 			// TODO: H tiles -> attach clickable operation/objective node
 		}
@@ -285,8 +339,11 @@ public partial class LevelLoader
 		if ( groundMaterials != null )
 		{
 			int batchCount = 0;
+			foreach ( var (cover, batches) in obstacleFloors )
+				foreach ( var batch in batches.Values )
+					batchCount += batch.Emit( cover ) > 0 ? 1 : 0;
 			foreach ( var batch in floorBatches.Values )
-				batchCount += batch.Emit( TerrainShader, tilesNode ) > 0 ? 1 : 0;
+				batchCount += batch.Emit( tilesNode, _floorQuads ) > 0 ? 1 : 0;
 
 			GD.Print( $"[LevelLoader] Floor: {realTileCount} textured tile(s) in {batchCount} batch mesh instance(s)" );
 		}
@@ -298,16 +355,17 @@ public partial class LevelLoader
 		_terrainModule.InitializePathTiles( parent );
 		if ( floorLockedHoardingTiles.Count > 0 || pathLockedHoardingTiles.Count > 0 || obstacleLockedTiles.Count > 0 )
 			ApplyTerrainBrightnessMask();
+		RefreshMissionPreview();
 
 		// ── Emit debug node (hidden by default) ───────────────────────────────
 		var debugNode = new Node3D { Name = "debug", Visible = false };
 		parent.AddChild( debugNode );
 
 		foreach ( var grp in new[] { dbgEmpty, dbgPath, dbgEntrance,
-									  dbgObsMap, dbgBoundary, dbgNoRender, dbgOperation } )
+									  dbgObsMap, dbgBoundary, dbgObstacleOwned, dbgOperation } )
 		{
 			if ( grp.V.Count > 0 )
-				EmitTileGroup( grp, grp.Tex!, TerrainShader, debugNode );
+				EmitTileGroup( grp, grp.Tex!, debugNode );
 		}
 
 		// Coord labels go into debug as well
@@ -524,7 +582,7 @@ public partial class LevelLoader
 		public TileGroup( string n, ImageTexture? t, bool vis ) { Name = n; Tex = t; Visible = vis; }
 	}
 
-	private readonly record struct FloorTileBatchKey( int MaterialIndex, int BrightnessKey );
+	private readonly record struct FloorTileBatchKey( int MaterialIndex, int BrightnessKey, int Mission );
 
 	private sealed class FloorTileBatch
 	{
@@ -532,20 +590,24 @@ public partial class LevelLoader
 		private readonly int _brightnessKey;
 		private readonly ShaderMaterial _sourceMaterial;
 		private readonly float _brightness;
+		private readonly PreviewRegion? _region;
 		private readonly List<Vector3> _vertices = new();
 		private readonly List<Vector2> _uvs = new();
 		private readonly List<int> _indices = new();
+		private readonly List<Vector2I> _cells = new();
 
-		public FloorTileBatch( int materialIndex, int brightnessKey, ShaderMaterial sourceMaterial, float brightness )
+		public FloorTileBatch( int materialIndex, int brightnessKey, ShaderMaterial sourceMaterial, float brightness, PreviewRegion? region )
 		{
 			_materialIndex = materialIndex;
 			_brightnessKey = brightnessKey;
 			_sourceMaterial = sourceMaterial;
 			_brightness = brightness;
+			_region = region;
 		}
 
-		public void AddTile( float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
+		public void AddTile( Vector2I cell, float x0, float x1, float z0, float z1, float y00, float y10, float y01, float y11 )
 		{
+			_cells.Add( cell );
 			float yc = ( y00 + y10 + y01 + y11 ) * 0.25f;
 			int b = _vertices.Count;
 			_vertices.Add( new Vector3( x0, y00, z0 ) );
@@ -561,7 +623,7 @@ public partial class LevelLoader
 			_indices.AddRange( new[] { b, b + 1, b + 4, b + 1, b + 3, b + 4, b + 3, b + 2, b + 4, b + 2, b, b + 4 } );
 		}
 
-		public int Emit( Shader shader, Node3D parent )
+		public int Emit( Node3D parent, Dictionary<Vector2I, FloorQuad>? quads = null )
 		{
 			if ( _vertices.Count == 0 )
 				return 0;
@@ -579,20 +641,22 @@ public partial class LevelLoader
 			var mesh = new ArrayMesh();
 			mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
 
-			var material = _sourceMaterial.Duplicate() as ShaderMaterial ?? new ShaderMaterial { Shader = shader };
+			var material = (ShaderMaterial)_sourceMaterial.Duplicate();
 			material.ResourceLocalToScene = true;
-			if ( material.Shader == null )
-				material.Shader = shader;
 			material.SetShaderParameter( "TileBrightness", _brightness );
+			_region?.Materials.Add( material );
 
 			var inst = new MeshInstance3D
 			{
-				Name = $"floor_{_materialIndex}_{_brightnessKey}",
+				Name = $"floor_{_materialIndex}_{_brightnessKey}" + ( _region == null ? "" : $"_m{_region.Number}" ),
 				Mesh = mesh,
 				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 			};
 			inst.SetSurfaceOverrideMaterial( 0, material );
 			parent.AddChild( inst );
+			if ( quads != null )
+				for ( int i = 0; i < _cells.Count; i++ )
+					quads[_cells[i]] = new FloorQuad( inst, i * 5 );
 			return _vertices.Count / 5;
 		}
 	}
@@ -611,7 +675,7 @@ public partial class LevelLoader
 		g.Idx.AddRange( new[] { b, b+1, b+3, b, b+3, b+2 } );
 	}
 
-	private static int EmitTileGroup( TileGroup g, ImageTexture tex, Shader shader, Node3D parent,
+	private static int EmitTileGroup( TileGroup g, ImageTexture tex, Node3D parent,
 		System.Action<ShaderMaterial>? extraSetup = null )
 	{
 		if ( g.V.Count == 0 ) return 0;
@@ -629,8 +693,7 @@ public partial class LevelLoader
 		var am = new ArrayMesh();
 		am.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
 
-		var mat = new ShaderMaterial { Shader = shader };
-		mat.SetShaderParameter( "Color", tex );
+		var mat = SurfaceMaterials.Create( tex );
 		mat.SetShaderParameter( "TileBrightness", 1.0f );
 		extraSetup?.Invoke( mat );
 
@@ -642,14 +705,104 @@ public partial class LevelLoader
 
 	private ShaderMaterial CreateFloorTileMaterial( ImageTexture texture )
 	{
-		var material = new ShaderMaterial { Shader = TerrainShader };
-		material.SetShaderParameter( "Color", texture );
+		var material = SurfaceMaterials.Create( texture );
 		material.SetShaderParameter( "HoverBrightness", 1.0f );
 		material.SetShaderParameter( "TileBrightness", FloorTileBrightness );
 		return material;
 	}
 
-	private bool TryQueueFloorTile(
+	// The SAM footprint includes empty margins. Rasterize the actual XZ
+	// projection at load time so partial coverage never hides a whole tile.
+	private sealed class GroundProjection
+	{
+		private const int Samples = 8;
+		private readonly Dictionary<Vector2I, ulong> _masks = new();
+		public ulong this[Vector2I cell] => _masks.GetValueOrDefault( cell );
+
+		public GroundProjection() { }
+
+		/// <summary>Adds one triangle given in loader space.</summary>
+		public void Cover( Vector3 a, Vector3 b, Vector3 c, int minTx, int minTy )
+		{
+			static Vector2 Flat( Vector3 p ) => new Vector2( p.X, -p.Z ) * (Samples / (float)TileGrid.TileWorldSize);
+			Vector2 first = Flat( a ), second = Flat( b ), third = Flat( c );
+			if ( (second - first).Cross( third - first ) < 0 ) (second, third) = (third, second);
+			Stamp( first, second, third, minTx, minTy, null, default );
+		}
+
+		// With below set, only triangles reaching under that height are projected.
+		// With opaqueOnly set, see-through texels cover nothing.
+		public GroundProjection( Node3D root, int minTx, int minTy, float below = float.MaxValue, bool opaqueOnly = false )
+		{
+			foreach ( var child in root.GetChildren() )
+			{
+				if ( child is not MeshInstance3D { Mesh: { } mesh } model || !model.Visible ) continue;
+				var transform = root.Transform * model.Transform;
+				for ( int i = 0; i < mesh.GetSurfaceCount(); i++ )
+				{
+					using var arrays = mesh.SurfaceGetArrays( i );
+					var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+					var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+					var points = new Vector2[vertices.Length];
+					for ( int j = 0; j < points.Length; j++ )
+					{
+						var p = transform * vertices[j];
+						points[j] = new Vector2( p.X, -p.Z ) * (Samples / (float)TileGrid.TileWorldSize);
+					}
+					using var holes = opaqueOnly ? HolesOf( model.GetSurfaceOverrideMaterial( i ) ) : null;
+					var uvs = holes == null ? null : arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+					for ( int j = 0; j+2 < indices.Length; j+=3 )
+					{
+						if ( below != float.MaxValue &&
+							Mathf.Min( (transform * vertices[indices[j]]).Y, Mathf.Min( (transform * vertices[indices[j+1]]).Y, (transform * vertices[indices[j+2]]).Y ) ) >= below )
+							continue;
+						int a = indices[j], b = indices[j+1], c = indices[j+2];
+						// Stamp wants one winding; keep the UVs with their corners.
+						if ( (points[b]-points[a]).Cross( points[c]-points[a] ) < 0 ) (b, c) = (c, b);
+						Stamp( points[a], points[b], points[c], minTx, minTy,
+							holes, holes == null ? default : (uvs![a], uvs[b], uvs[c]) );
+					}
+				}
+			}
+		}
+
+		// The texture of a surface that has see-through parts, else null.
+		private static Image? HolesOf( Material? material )
+		{
+			if ( (material as ShaderMaterial)?.GetShaderParameter( "Color" ).As<Texture2D>() is not { } texture ||
+				SurfaceMaterials.AlphaOf( texture ).Mode == OpenTP.TextureAlphaMode.Opaque )
+				return null;
+			var image = texture.GetImage();
+			if ( image != null && image.IsCompressed() ) image.Decompress();
+			return image;
+		}
+
+		private void Stamp( Vector2 a, Vector2 b, Vector2 c, int minTx, int minTy, Image? holes, (Vector2 A, Vector2 B, Vector2 C) uv )
+		{
+			var lo = a.Min( b ).Min( c );
+			var hi = a.Max( b ).Max( c );
+			float area = (b-a).Cross( c-a );
+			if ( Mathf.IsZeroApprox( area ) ) return;
+			for ( int y = Math.Max( 0, Mathf.FloorToInt( lo.Y ) ); y < Math.Min( hi.Y, Samples*TileGrid.Height ); y++ )
+			for ( int x = Math.Max( 0, Mathf.FloorToInt( lo.X ) ); x < Math.Min( hi.X, Samples*TileGrid.Width ); x++ )
+			{
+				var p = new Vector2( x+0.5f, y+0.5f );
+				float wc = (b-a).Cross( p-a ), wa = (c-b).Cross( p-b ), wb = (a-c).Cross( p-c );
+				if ( wc < 0 || wa < 0 || wb < 0 ) continue;
+				if ( holes != null )
+				{
+					var at = (uv.A * wa + uv.B * wb + uv.C * wc) / area;
+					int w = holes.GetWidth(), h = holes.GetHeight();
+					if ( holes.GetPixel( Mathf.PosMod( Mathf.FloorToInt( at.X * w - 0.001f ), w ),
+						Mathf.PosMod( Mathf.FloorToInt( at.Y * h - 0.001f ), h ) ).A < 0.5f ) continue;
+				}
+				var cell = new Vector2I( minTx+y/Samples, minTy+x/Samples );
+				_masks[cell] = this[cell] | (1UL << ((y%Samples)*Samples+x%Samples));
+			}
+		}
+	}
+
+	private void QueueFloorTile(
 		Dictionary<FloorTileBatchKey, FloorTileBatch> floorBatches,
 		ShaderMaterial material,
 		int materialIndex,
@@ -659,12 +812,16 @@ public partial class LevelLoader
 		int relativeTy,
 		TerrainTileHeights tileHeights,
 		bool nearBoundary,
-		bool lockedByHoarding )
+		bool lockedByHoarding,
+		bool draw,
+		bool register,
+		bool dimFloor, PreviewRegion? region )
 	{
 		const float ts = TileGrid.TileWorldSize;
-		float x0 = relativeTy * ts;
+		var tileOrigin = OpenTP.Simulation.World.ParkMapTransform.TileOrigin( tx, ty, _bbMinTx, _bbMinTy, ts );
+		float x0 = tileOrigin.X;
 		float x1 = x0 + ts;
-		float z0 = -( relativeTx * ts );
+		float z0 = tileOrigin.Z;
 		float z1 = z0 - ts;
 
 		float y00 = tileHeights.Y00 + FloorTerrainClearanceY;
@@ -673,16 +830,20 @@ public partial class LevelLoader
 		float y11 = tileHeights.Y11 + FloorTerrainClearanceY;
 		float visualY = tileHeights.CenterY + FloorTerrainClearanceY;
 
-		float brightness = lockedByHoarding ? LockedHoardingTileBrightness : FloorTileBrightness;
-		int brightnessKey = Mathf.RoundToInt( brightness * 1000f );
-		var key = new FloorTileBatchKey( materialIndex, brightnessKey );
-		if ( !floorBatches.TryGetValue( key, out var batch ) )
+		if ( draw )
 		{
-			batch = new FloorTileBatch( materialIndex, brightnessKey, material, brightness );
-			floorBatches[key] = batch;
-		}
+			float brightness = dimFloor ? LockedHoardingTileBrightness : FloorTileBrightness;
+			int brightnessKey = Mathf.RoundToInt( brightness * 1000f );
+			var key = new FloorTileBatchKey( materialIndex, brightnessKey, region?.Number ?? -1 );
+			if ( !floorBatches.TryGetValue( key, out var batch ) )
+			{
+				batch = new FloorTileBatch( materialIndex, brightnessKey, material, brightness, region );
+				floorBatches[key] = batch;
+			}
 
-		batch.AddTile( x0, x1, z0, z1, y00, y10, y01, y11 );
+			batch.AddTile( new Vector2I( tx, ty ), x0, x1, z0, z1, y00, y10, y01, y11 );
+		}
+		if ( !register ) return;
 		if ( lockedByHoarding )
 			_terrainBrightnessByMapCoord[new Vector2I( tx, ty )] = NormalizeFloorBrightnessFactor( LockedHoardingTileBrightness );
 
@@ -699,7 +860,6 @@ public partial class LevelLoader
 			lockedByHoarding );
 		_floorTilesByMapCoord[new Vector2I( tx, ty )] = tileInfo;
 		_terrainModule.RegisterFloorTile( tx, ty, tileInfo );
-		return true;
 	}
 
 	private IEnumerable<Vector2I> EnumerateFloorCandidateCoords(
@@ -749,8 +909,7 @@ public partial class LevelLoader
 		int bbMaxTx,
 		int bbMinTy,
 		int bbMaxTy,
-		IEnumerable<Vector2I> candidates,
-		bool requireFloorRenderableBaseAttr )
+		IEnumerable<Vector2I> candidates )
 	{
 		var locked = new HashSet<Vector2I>();
 		if ( string.IsNullOrWhiteSpace( levelName ) )
@@ -791,11 +950,6 @@ public partial class LevelLoader
 					continue;
 
 				if ( data[index] == 0 )
-					continue;
-
-				byte attr = grid.GetRaw( coord.X, coord.Y );
-				byte baseAttr = (byte)( attr & 0x7f );
-				if ( requireFloorRenderableBaseAttr && baseAttr is not (0x00 or 0x01 or 0x08) )
 					continue;
 
 				locked.Add( coord );
@@ -879,12 +1033,34 @@ public partial class LevelLoader
 		ApplyTerrainBrightnessMask();
 	}
 
-	private void ApplyTerrainBrightnessMask()
+	private void ApplyTerrainBrightnessMask( bool preservePose = false )
 	{
 		foreach ( var model in _terrainModels )
 		{
 			if ( !GodotObject.IsInstanceValid( model.Instance ) )
 				continue;
+
+			// Several clips can contribute to one pose. Replaying only the first
+			// track here would undo completed obstacle transformations.
+			if ( preservePose && model.Instance.Mesh is ArrayMesh live &&
+				_compactTerrainAnimations.Any( a => ReferenceEquals( a.Instance, model.Instance ) ) )
+			{
+				var surfaces = Enumerable.Range( 0, live.GetSurfaceCount() )
+					.Select( i => (Arrays: live.SurfaceGetArrays( i ), Name: live.SurfaceGetName( i ),
+						Material: model.Instance.GetSurfaceOverrideMaterial( i )) ).ToArray();
+				ForgetMeshUpload( live );
+				live.ClearSurfaces();
+				foreach ( var (arrays, name, material) in surfaces )
+				{
+					int index = live.GetSurfaceCount();
+					arrays[(int)Mesh.ArrayType.Color] = BuildTerrainVertexBrightnessColors(
+						model.Instance, arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array() );
+					live.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
+					live.SurfaceSetName( index, name );
+					model.Instance.SetSurfaceOverrideMaterial( index, material );
+				}
+				continue;
+			}
 
 			if ( TryRefreshAnimatedTerrainBrightness( model ) )
 				continue;
@@ -919,6 +1095,16 @@ public partial class LevelLoader
 
 			if ( anim.TransformPlayback != null )
 			{
+				bool hasRequestedTransformPose = anim.IsPlaying ||
+					anim.HasCompleted ||
+					anim.CurrentTimeTicks > 0.0001 ||
+					anim.LastSeekFraction >= 0f;
+				if ( !hasRequestedTransformPose )
+				{
+					RebuildStaticCompactMeshWithBrightness( anim );
+					return true;
+				}
+
 				RebuildTransformAnimatedMesh( anim, (float)anim.CurrentTimeTicks );
 				return true;
 			}
@@ -932,6 +1118,29 @@ public partial class LevelLoader
 		}
 
 		return false;
+	}
+
+	private void RebuildStaticCompactMeshWithBrightness( CompactTerrainAnimationState anim )
+	{
+		var surfaceNames = new string[anim.Mesh.GetSurfaceCount()];
+		for ( int surfaceIndex = 0; surfaceIndex < surfaceNames.Length; surfaceIndex++ )
+			surfaceNames[surfaceIndex] = anim.Mesh.SurfaceGetName( surfaceIndex );
+
+		ForgetMeshUpload( anim.Mesh );
+		anim.Mesh.ClearSurfaces();
+		for ( int surfaceIndex = 0; surfaceIndex < anim.Surfaces.Length; surfaceIndex++ )
+		{
+			var surface = anim.Surfaces[surfaceIndex];
+			var colors = BuildTerrainVertexBrightnessColors( anim.Instance, surface.BaseVertices );
+			anim.Mesh.AddSurfaceFromArrays(
+				Mesh.PrimitiveType.Triangles,
+				BuildSurfaceArrays( surface.BaseVertices, surface.Uvs, surface.BaseNormals, surface.Indices, colors ) );
+			if ( surfaceIndex < surfaceNames.Length )
+				anim.Mesh.SurfaceSetName( surfaceIndex, surfaceNames[surfaceIndex] );
+			anim.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );
+		}
+
+		anim.Instance.Mesh = anim.Mesh;
 	}
 
 	private Color[] BuildTerrainVertexBrightnessColors( MeshInstance3D mesh, Vector3[] vertices )
@@ -967,8 +1176,10 @@ public partial class LevelLoader
 		}
 
 		var worldVertex = mesh.GlobalTransform * vertex;
-		int relativeTy = Mathf.FloorToInt( worldVertex.X / tileSize );
-		int relativeTx = Mathf.FloorToInt( -worldVertex.Z / tileSize );
+		var relativeTile = OpenTP.Simulation.World.ParkMapTransform.WorldToRelativeTile(
+			worldVertex.X, worldVertex.Z, tileSize );
+		int relativeTx = Mathf.FloorToInt( relativeTile.MapX );
+		int relativeTy = Mathf.FloorToInt( relativeTile.MapY );
 		int tx = _bbMinTx + relativeTx;
 		int ty = _bbMinTy + relativeTy;
 		mapCoord = new Vector2I( tx, ty );

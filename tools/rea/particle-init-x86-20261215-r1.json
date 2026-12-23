@@ -1,0 +1,168 @@
+{
+  "binary": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "unicorn": "2.1.4",
+  "cases": [
+    {
+      "request": 1,
+      "capacity": 100,
+      "calls": [
+        "table-fixture",
+        5200,
+        "reset",
+        2800
+      ],
+      "heads": [
+        -1,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "pool_sha256": [
+        "7e6b877965d458e57ad659bb62ed7d4346ec23cdbde3a131ed818c08cfdefc5d",
+        "33869988ea50ad7dfcf2268698e6c598b4dfdf85225898d8f0e2e30aee6972d8",
+        "5d420b76bf7c813ff03c1937f19e5e44044bc3da164858ede95bc0f4948aa5d4"
+      ],
+      "first": "0x10000",
+      "steps": [
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "second": "0x20000"
+    },
+    {
+      "request": 137,
+      "capacity": 137,
+      "calls": [
+        "table-fixture",
+        7124,
+        "reset",
+        2800
+      ],
+      "heads": [
+        -1,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "pool_sha256": [
+        "7e6b877965d458e57ad659bb62ed7d4346ec23cdbde3a131ed818c08cfdefc5d",
+        "33869988ea50ad7dfcf2268698e6c598b4dfdf85225898d8f0e2e30aee6972d8",
+        "6e7a626ce05647f654dbd3adf57a21f898e1672170692b7fddc34376b856f57d"
+      ],
+      "first": "0x10000",
+      "steps": [
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "second": "0x20000"
+    },
+    {
+      "request": 32768,
+      "capacity": 32767,
+      "calls": [
+        "table-fixture",
+        1703884,
+        "reset",
+        2800
+      ],
+      "heads": [
+        -1,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "pool_sha256": [
+        "7e6b877965d458e57ad659bb62ed7d4346ec23cdbde3a131ed818c08cfdefc5d",
+        "33869988ea50ad7dfcf2268698e6c598b4dfdf85225898d8f0e2e30aee6972d8",
+        "cd6a316298a0dec38f2a9b374f23ebe2ecce7be5bbf93b67e81615669a9541aa"
+      ],
+      "first": "0x10000",
+      "steps": [
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "second": "0x20000"
+    }
+  ]
+}

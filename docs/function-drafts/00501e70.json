@@ -1,0 +1,170 @@
+{
+  "address": "00501e70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00501e70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_CreateLoLightPanel"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 275,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00501e70` | `UI_CreateLoLightPanel` (allocates 0x1bc widget, sets text/content fields, resolves `lolight` primitive) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_CreateLoLightPanel",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 654,
+      "match": "adresse",
+      "heading": "`FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+      "quote": "#### `FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00522fa0",
+      "0052306a"
+    ],
+    [
+      "00522fa0",
+      "005230c7"
+    ],
+    [
+      "00522fa0",
+      "00523124"
+    ],
+    [
+      "00522fa0",
+      "00523181"
+    ],
+    [
+      "00522fa0",
+      "005231de"
+    ],
+    [
+      "00522fa0",
+      "0052323b"
+    ],
+    [
+      "00528d00",
+      "00528db9"
+    ],
+    [
+      "0053a990",
+      "0053ab4b"
+    ],
+    [
+      "0056d530",
+      "0056d612"
+    ],
+    [
+      "0057e7a0",
+      "0057eb3c"
+    ],
+    [
+      "00583810",
+      "00583928"
+    ],
+    [
+      "005853a0",
+      "00585482"
+    ],
+    [
+      "005853a0",
+      "005854eb"
+    ],
+    [
+      "0058aa40",
+      "0058ab0d"
+    ],
+    [
+      "0058aa40",
+      "0058ab6a"
+    ],
+    [
+      "0058aa40",
+      "0058abc4"
+    ],
+    [
+      "0058aa40",
+      "0058ac21"
+    ],
+    [
+      "0058aa40",
+      "0058ac7e"
+    ],
+    [
+      "0058aa40",
+      "0058acdb"
+    ],
+    [
+      "00590650",
+      "0059071b"
+    ],
+    [
+      "0059aca0",
+      "0059ad38"
+    ]
+  ],
+  "callees": [
+    [
+      "00514f20",
+      "00501eb5"
+    ],
+    [
+      "00515350",
+      "00501ecf"
+    ],
+    [
+      "0084a3e7",
+      "00501f27"
+    ],
+    [
+      "0084a4d2",
+      "00501f34"
+    ],
+    [
+      "0084a6bb",
+      "00501f51"
+    ],
+    [
+      "0084b2de",
+      "00501ed7"
+    ],
+    [
+      "0084b8e6",
+      "00501e8d"
+    ],
+    [
+      "00851fbf",
+      "00501f6d"
+    ],
+    [
+      "0085854c",
+      "00501f63"
+    ],
+    [
+      "00858808",
+      "00501f78"
+    ],
+    [
+      "0086fed9",
+      "00501e99"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

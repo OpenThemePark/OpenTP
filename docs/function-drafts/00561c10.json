@@ -1,0 +1,108 @@
+{
+  "address": "00561c10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00561c10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Proven findings",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3073,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "- Calls `ParkAwards_PositionHighlight` (thunk `0x00408369`, target `0x00561c10`).",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3147,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "**`ParkAwards_PositionHighlight` (`0x00408369`, target `0x00561c10`)**",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00561e30",
+      "00561e42"
+    ],
+    [
+      "00562500",
+      "00562ac2"
+    ]
+  ],
+  "callees": [
+    [
+      "0084ad1a",
+      "00561d36"
+    ],
+    [
+      "0084b544",
+      "00561cc0"
+    ],
+    [
+      "0084b8e6",
+      "00561c45"
+    ],
+    [
+      "0084b8e6",
+      "00561ca2"
+    ],
+    [
+      "0084b8e6",
+      "00561ca9"
+    ],
+    [
+      "0084b97b",
+      "00561cd3"
+    ],
+    [
+      "0084baf3",
+      "00561d48"
+    ],
+    [
+      "0084baf3",
+      "00561d79"
+    ],
+    [
+      "0084c7ee",
+      "00561d53"
+    ],
+    [
+      "0084c7ee",
+      "00561d5e"
+    ],
+    [
+      "0084c7ee",
+      "00561d6d"
+    ],
+    [
+      "00850d5c",
+      "00561d63"
+    ],
+    [
+      "00850e60",
+      "00561c2d"
+    ],
+    [
+      "00850ef0",
+      "00561d8a"
+    ],
+    [
+      "00851042",
+      "00561ce6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

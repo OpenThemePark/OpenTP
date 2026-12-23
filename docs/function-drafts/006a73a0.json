@@ -1,0 +1,176 @@
+{
+  "address": "006a73a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a73a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RSE_VM_Step"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 12,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "siblings": [
+      "ev_01ebb2dfa6cfcac33462047cd7a8deb3205d46d0131f05a83fd138803c405cf4",
+      "../OpenTPI-rea-clock-random-port/retained-source/dispatcher-parent-evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- VM `006a73a0` dispatches opcode 53 through `006a741f`, table cell",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 78,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "   instruction boundary `006a73a0(context)` while signed `+98>0` and `+3c>=0`.",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Original-instruction differential verification",
+      "quote": "| `006a73a0` instruction | 100 | Fixture only |",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 838,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `006a73a0` | `RSE_VM_Step` (fetch-decode-dispatch; jump table at `DAT_006ab5f0`, 110 entries; all 106 opcode handlers confirmed) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "RSE_VM_Step",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Verification and controlled managed connection",
+      "quote": "`006a73a0` dispatch and the request callees execute together under the same PE SHA",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/rse-native-clock-random.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Scope and evidence",
+      "quote": "projection is `retained-006a73a0.json`. Scalar/operand helper records are in",
+      "alias": null,
+      "sha256": "5bdda5713fa35d06080a093de9832e0a65139cedb0fbe17a80904ea6d59c6a17"
+    },
+    {
+      "page": "decompile/rse-native-instruction-tick.md",
+      "line": 60,
+      "match": "adresse",
+      "heading": "Scope and activation",
+      "quote": "| 52 END | `006a73a0` dispatcher | signed PC `+3c=-10000` |",
+      "alias": null,
+      "sha256": "68bd8c118bdc473c3e1b5cdb3a91f26fdb575d1af7dbc32507075d4d37343354"
+    },
+    {
+      "page": "decompile/rse-native-instruction-tick.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Connection and authoritative state",
+      "quote": "// address == 0x006a73a0 -> machine.ExecuteNativeInstruction(context)",
+      "alias": null,
+      "sha256": "68bd8c118bdc473c3e1b5cdb3a91f26fdb575d1af7dbc32507075d4d37343354"
+    },
+    {
+      "page": "decompile/rse-native-operand-decoding.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "Evidence and original behavior",
+      "quote": "  `retained-006a73a0.json`. Ghidra's incomplete indirect dispatch body is not by",
+      "alias": null,
+      "sha256": "4d2c66e513cd93e8cbb018aec5bf4ffd20508c17edf952a8873c5f426579f40a"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 77,
+      "match": "adresse",
+      "heading": "Original instruction contract",
+      "quote": "  dispatcher `006a73a0`, animation maintenance `004e0a70`, controller",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/rse-native-tour-integration.md",
+      "line": 110,
+      "match": "adresse",
+      "heading": "Evidence and controlled acceptance",
+      "quote": "scheduler `006a6cf0` → instruction dispatcher `006a73a0`.",
+      "alias": null,
+      "sha256": "4deba6218f3ba4d6bb300b6477d42cd0ce681824c5f18631c3f22fcb7bcf31d7"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "`Ride_SimulationTick` — `0x006a6cf0`",
+      "quote": "1. Update loop: calls `FUN_006a73a0(car)` up to `[0x25]` times per frame. Counts down `[0x26]`.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 396,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006a73a0` | `RSE_VM_Step` | confirmed | RSE VM fetch-decode-dispatch; also advances car on spline |",
+      "alias": "RSE_VM_Step",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 21,
+      "match": "adresse",
+      "heading": "VM Execute Function",
+      "quote": "**`RSE_VM_Step` @ `006a73a0`** (confirmed)",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 310,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `006a73a0` | `RSE_VM_Step` | confirmed | Fetch-decode-dispatch loop; jump table at `DAT_006ab5f0` |",
+      "alias": "RSE_VM_Step",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Dispatch natif TRIGANIM vérifié (Game.exe, 2026-12-07; asset binding affiné le 2026-12-08).** Le dispatch à `0x006a73a0` indexe la table `0x006ab5f0` par opcode; l’entrée 16 à `0x006ab630` pointe sur le handler `0x006a7dbf`. Son chemin transmet les sélecteurs au request core; la table de compagnons de `FUN_004c2080` et le choix de descripteur dans `FUN_004df220` établissent pour Arabian `(5,0)→arcadem1` et `(5,1)→arcadem2`. La troisième opérande est une destination optionnelle, alimentée par la durée si tag variable `0x40`; la durée est aussi publiée dans `context+0x48`. Le thunk `0x004022a7` saute à `0x004df610` et reçoit le facteur de vitesse du VM. Le code managed diverge : `RseMachine.TriggerAnimation` interprète l’opérande 3 comme `direction`, puis `GodotRideVM` ignore `animationId`. Pour ces appels Arcade la valeur est littérale zéro, donc cette divergence n’explique pas encore le saut. Le mapping slot/section est maintenant établi; l’équivalence du contrôleur HMP et des poses visibles ne l’est pas.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "006a6cf0",
+      "006a6d74"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

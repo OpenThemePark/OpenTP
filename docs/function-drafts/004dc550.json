@@ -1,0 +1,51 @@
+{
+  "address": "004dc550",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dc550",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Status panels and script variables",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 367,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- Geometry (`004a8d60`): a panel end is a footprint tile corner pulled half way to the nearest vertex of the model's ground mesh (a single-tile footprint uses a fixed 0.3). The offset along a tile side applies only at a footprint corner. Panels are sorted by ascending angle round the footprint centre (`004dc550`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "004a8d60",
+      "004a8fe2"
+    ],
+    [
+      "004dc550",
+      "004dc5eb"
+    ],
+    [
+      "004dc550",
+      "004dc602"
+    ]
+  ],
+  "callees": [
+    [
+      "004dc550",
+      "004dc5eb"
+    ],
+    [
+      "004dc550",
+      "004dc602"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

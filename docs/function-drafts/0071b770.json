@@ -1,0 +1,76 @@
+{
+  "address": "0071b770",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_FindResponseDescriptor",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_FindResponseDescriptor"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_fe9aad43a83451264843c7ab5c1a712196bae26ce6666ccc7c63ff8fb7d63c29",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 615,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071b770` | `Advisor_FindResponseDescriptor` (linear search of `DAT_009de020`, stride 0x38, count `DAT_009e7198`; response ID at descriptor+0x04) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_FindResponseDescriptor",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 500,
+      "match": "adresse",
+      "heading": "Response descriptor table",
+      "quote": "`Advisor_FindResponseDescriptor` (`0071b770`) exposes 664 records: 290 have state 0",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Advisor descriptor static construction/lookup | confirmed and ported | Ghidra `00729530`, `0071b770`; 37,240-byte SHA-256 golden test |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Advisor system mapped**: `Advisor_LoadSAM` (`0071b6b0`) loads `data/advisor/advisor.sam`. `CAdvisor_ReceiveMessage` (`00719470`) dispatches messages 5/8/0xe/0x11/0x13/0x17. `Advisor_QueueMessage` (`00718820`) manages an 8-slot priority queue. `Advisor_BuildMessage` (`0071a930`) constructs the 0x18-byte message struct; `+0x10` is its comparison priority, not a speech handle. `Advisor_FindResponseDescriptor` (`0071b770`) searches `DAT_009de020`, whose descriptors have stride `0x38`; response ID is at `+0x04`, response type at `+0x08`, and the count is `DAT_009e7198`. `DAT_00a13ab4` is instead the stride-`0xb0` entity/WAD table used by animation and speech playback.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00718e90",
+      "00718ee2"
+    ],
+    [
+      "00718f80",
+      "00718fd4"
+    ],
+    [
+      "0073d3f0",
+      "0073d3f5"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

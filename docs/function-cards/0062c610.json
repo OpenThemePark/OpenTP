@@ -1,0 +1,13 @@
+{
+  "address": "0062c610",
+  "evidence_id": "ev_d821ffaf06482d0bd8106db0bdd0ae6c1df7b0f4d3869a9fa6ab82fd1088ef63",
+  "name": "Staff_PatrolContainsTile",
+  "role": "Tester l’appartenance à la zone individuelle, bords inclus.",
+  "callers": "0060a07d et 0060a1f7 via 00406a78 ; également 005d515f.",
+  "inputs": "ECX employé ; argument masqué à 16 bits ; coins DWORD +24ch..+258h.",
+  "outputs": "EAX booléen 0/1 ; RET 4.",
+  "effects": "Après soustraction de 1 sur 32 bits, colonne = bits bas & 127, ligne = décalage logique de 7. Trie séparément les axes en registres, rejette par JL/JG signés, aucune écriture du rectangle. Vérification : tools/patrol_contains_x86.py.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

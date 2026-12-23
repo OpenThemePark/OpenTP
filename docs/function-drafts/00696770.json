@@ -1,0 +1,149 @@
+{
+  "address": "00696770",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00696770",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Peep_CollisionTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Simulation Ticks",
+  "evidence": {
+    "local": [
+      "ev_7b2a06e6f20a76f5c7c41f7c338e1643d3aebef58f6383f1e6e0a8dd8890bba6",
+      "tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 236,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `00696770` | `Peep_CollisionTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Peep_CollisionTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 341,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `00696770` | `Peep_CollisionTick` (31ms: O(n²) peep vs peep collision; path-follow; floor bounce) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Peep_CollisionTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 27,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "through `Peep_CollisionTick` (`00696770`). Track-level race logic (lap counting, race-over, ride",
+      "alias": null,
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Notes",
+      "quote": "- Kart vehicles run through `Peep_CollisionTick` (`00696770`) — no separate kart physics tick.",
+      "alias": null,
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "`Peep_CollisionTick` — `0x00696770`",
+      "quote": "### `Peep_CollisionTick` — `0x00696770`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 31,
+      "match": "adresse",
+      "heading": "Tick Architecture",
+      "quote": "| tick | `Peep_CollisionTick` | `00696770` | Per-peep collision resolution |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 131,
+      "match": "adresse",
+      "heading": "Peep System — `Peep_CollisionTick` (`00696770`)",
+      "quote": "## Peep System — `Peep_CollisionTick` (`00696770`)",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 571,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `00696770` | `Peep_CollisionTick` | likely | Per-peep collision each tick |",
+      "alias": "Peep_CollisionTick",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a5087"
+    ],
+    [
+      "006a5a90",
+      "006a5bbc"
+    ]
+  ],
+  "callees": [
+    [
+      "006493e0",
+      "00696bcb"
+    ],
+    [
+      "00696d90",
+      "00696c09"
+    ],
+    [
+      "00697170",
+      "006967b2"
+    ],
+    [
+      "00697e90",
+      "006967c1"
+    ],
+    [
+      "006992b0",
+      "0069687a"
+    ],
+    [
+      "006998c0",
+      "00696c03"
+    ],
+    [
+      "00699c60",
+      "00696bfd"
+    ],
+    [
+      "0086fab0",
+      "006968d2"
+    ],
+    [
+      "0086fab0",
+      "006968fd"
+    ],
+    [
+      "0086fab0",
+      "006969be"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

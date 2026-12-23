@@ -1,0 +1,67 @@
+{
+  "address": "00815320",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00815320",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Constructor → vtable → backend",
+  "evidence": {
+    "saved": [
+      "ev_4886f4d09070ca97ba4256df4e1a93376d1902df0634acb9077574cf88d13fbf",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 39,
+      "match": "adresse",
+      "heading": "Constructor → vtable → backend",
+      "quote": "  value at +24. It initializes its +28 member through `00815320` (not expanded).",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    }
+  ],
+  "callers": [
+    [
+      "007d8110",
+      "007d811d"
+    ],
+    [
+      "007f8ce0",
+      "007f8d0c"
+    ],
+    [
+      "007f9fa0",
+      "007f9fc0"
+    ],
+    [
+      "00823840",
+      "0082387b"
+    ],
+    [
+      "00823c10",
+      "00823c41"
+    ],
+    [
+      "008adf90",
+      "008adf95"
+    ],
+    [
+      "008bdb50",
+      "008bdb93"
+    ],
+    [
+      "008bdbc0",
+      "008bdc03"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

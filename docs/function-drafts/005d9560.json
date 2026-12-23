@@ -1,0 +1,218 @@
+{
+  "address": "005d9560",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d9560",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_FindRideEntity"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_fbc12650d246ca97b47a13ff7c0671d83868b23b290b5e81a6a972ac677d8f0e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 518,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005d9560` | `Tile_FindRideEntity` (__thiscall; walk chain at tile+0x28, find type-3 ride entity) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_FindRideEntity",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 781,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d9560` | `Tile_FindRideEntity` | confirmed | `__thiscall`; walks entity chain from tile+0x28, returns ptr to ride entity (type 3) |",
+      "alias": "Tile_FindRideEntity",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004d1fc0",
+      "004d1ff7"
+    ],
+    [
+      "00503fd0",
+      "00504a63"
+    ],
+    [
+      "00503fd0",
+      "00504e1c"
+    ],
+    [
+      "00503fd0",
+      "005050de"
+    ],
+    [
+      "00503fd0",
+      "00505191"
+    ],
+    [
+      "00503fd0",
+      "0050547b"
+    ],
+    [
+      "00503fd0",
+      "00505603"
+    ],
+    [
+      "00505df0",
+      "0050600f"
+    ],
+    [
+      "00505df0",
+      "005060a6"
+    ],
+    [
+      "00506280",
+      "005066cd"
+    ],
+    [
+      "00506280",
+      "0050682d"
+    ],
+    [
+      "00506280",
+      "0050693b"
+    ],
+    [
+      "00506280",
+      "00506a43"
+    ],
+    [
+      "00506280",
+      "00506c17"
+    ],
+    [
+      "005b7860",
+      "005b7935"
+    ],
+    [
+      "00624f70",
+      "0062506e"
+    ],
+    [
+      "00639be0",
+      "00639c97"
+    ],
+    [
+      "00647930",
+      "00647978"
+    ],
+    [
+      "00647930",
+      "00647a6c"
+    ],
+    [
+      "00647930",
+      "00647ad1"
+    ],
+    [
+      "0065e170",
+      "0065eccf"
+    ],
+    [
+      "00660d80",
+      "006610c6"
+    ],
+    [
+      "00666be0",
+      "00666c72"
+    ],
+    [
+      "0066a9e0",
+      "0066aae9"
+    ],
+    [
+      "0066c390",
+      "0066c448"
+    ],
+    [
+      "0066c390",
+      "0066c515"
+    ],
+    [
+      "0066c690",
+      "0066ca44"
+    ],
+    [
+      "0067ad00",
+      "0067c09b"
+    ],
+    [
+      "0067cb70",
+      "0067ccb3"
+    ],
+    [
+      "0067cde0",
+      "0067d015"
+    ],
+    [
+      "0067cde0",
+      "0067d2d0"
+    ],
+    [
+      "0067cde0",
+      "0067d58b"
+    ],
+    [
+      "0067cde0",
+      "0067d843"
+    ],
+    [
+      "0067e320",
+      "0067e426"
+    ],
+    [
+      "0067fde0",
+      "0067ff0e"
+    ],
+    [
+      "0067fde0",
+      "00680035"
+    ],
+    [
+      "0067fde0",
+      "006800c2"
+    ],
+    [
+      "00680a10",
+      "0068243e"
+    ],
+    [
+      "00683900",
+      "00683b7d"
+    ],
+    [
+      "00683900",
+      "00683c1b"
+    ],
+    [
+      "00683900",
+      "00683cbd"
+    ],
+    [
+      "00683900",
+      "00683d5c"
+    ],
+    [
+      "00685de0",
+      "0068611b"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

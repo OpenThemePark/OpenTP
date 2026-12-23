@@ -1,12 +1,5 @@
 {
   "mcpServers": {
-    "ghidra": {
-      "type": "stdio",
-      "command": "/usr/bin/python3",
-      "args": [
-        "/var/home/bazzite/Téléchargements/ghidra_12.0.4_PUBLIC/bridge_mcp_ghidra.py"
-      ]
-    },
     "godot": {
       "type": "stdio",
       "command": "/var/home/bazzite/.local/bin/node",
@@ -17,6 +10,12 @@
         "GODOT_PATH": "/var/home/bazzite/.local/bin/godot4",
         "PATH": "/var/home/bazzite/.local/bin:/var/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin:/app/bin:/usr/bin"
       }
+    },
+    "ghidra": {
+      "type": "stdio",
+      "command": "bridge-mcp-ghidra",
+      "args": [],
+      "env": {}
     }
   }
 }

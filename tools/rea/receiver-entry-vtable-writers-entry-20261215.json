@@ -1,0 +1,7 @@
+[
+  {"id":"entry-initialize","tool":"analyze_function","arguments":{"procedure":"0x0089dfe0"}},
+  {"id":"entry-destroy","tool":"analyze_function","arguments":{"procedure":"0x0089e000"}},
+  {"id":"entry-init-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089dfe0"}},
+  {"id":"entry-init-refs","tool":"procedure_references","arguments":{"procedure":"0x0089dfe0"}},
+  {"id":"entry-destroy-refs","tool":"procedure_references","arguments":{"procedure":"0x0089e000"}}
+]

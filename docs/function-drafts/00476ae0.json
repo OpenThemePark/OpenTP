@@ -1,0 +1,82 @@
+{
+  "address": "00476ae0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00476ae0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_FindByAssetID"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": {
+    "saved": [
+      "ev_5cbe1e4daa43d5ae8e4ed1b9c84b50df4df5e24f6e12d930db3ea57d3aef806c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 667,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `00476ae0` | `Coaster_FindByAssetID` (find coaster by asset ID at `[0x04]`; return coaster ptr) | likely | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_FindByAssetID",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 303,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00476ae0` | `Coaster_FindByAssetID` | likely | Walk list; find coaster by asset ID at `[0x04]` (+0x10); return coaster ptr |",
+      "alias": "Coaster_FindByAssetID",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00485ad0",
+      "00485adc"
+    ],
+    [
+      "00485b30",
+      "00485b3c"
+    ],
+    [
+      "00485b70",
+      "00485b7c"
+    ],
+    [
+      "00485bb0",
+      "00485bbc"
+    ],
+    [
+      "0048ce30",
+      "0048ce3c"
+    ],
+    [
+      "0048dd10",
+      "0048dd16"
+    ],
+    [
+      "00493440",
+      "004934a2"
+    ],
+    [
+      "004c44a0",
+      "004c454e"
+    ],
+    [
+      "0052c7c0",
+      "0052c8ec"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,280 @@
+{
+  "address": "006302c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_InitSlot",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Staff_InitSlot"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Staff System",
+  "evidence": {
+    "saved": [
+      "ev_0db69acdb8c039a3dffbc2eca405b46b0f9a7c32c268d93f923c9c6ba90bc957",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 547,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `006302c0` | `Staff_InitSlot` (agency selection, randomized experience, wage computation, sprite and timeout initialization; +0x08=wage, +0x1c=experience) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Staff_InitSlot",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 660,
+      "match": "adresse",
+      "heading": "Staff Slots",
+      "quote": "Staff are managed by `Staff_GenerateOpeningPool` (`00631f30`) and `Staff_InitSlot` (`006302c0`).",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 661,
+      "match": "nom",
+      "heading": "Staff Slots",
+      "quote": "The staff slot struct layout (byte offsets confirmed from `Staff_InitSlot`):",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 669,
+      "match": "nom",
+      "heading": "Staff Slots",
+      "quote": "| +0x11 | BYTE  | **Init flag** (set to 1 by `Staff_InitSlot`) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 720,
+      "match": "nom",
+      "heading": "Candidate and wage globals",
+      "quote": "`Staff_InitSlot` does not use one RNG stream. Agency selection alone calls Microsoft",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 243,
+      "match": "nom",
+      "heading": "Staff Work Dispatch",
+      "quote": "Note: the byte at `+0x02` is a staff action type distinct from the `Staff_InitSlot` type enum",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact `Staff_InitSlot` (`006302c0`) experience/wage/agency/sprite/timeout arithmetic and `Staff_ComputeMonthlyWage` (`0062cd30`) fixed-point rounding, driven by explicit call-site random values.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 54,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 113,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Staff candidate arithmetic corrected and isolated**: slot types are 0=Handyman, 1=Mechanic, 2=Entertainer, 3=Guard, 4=Researcher, 5=Gardener. In `Staff_InitSlot`, +0x08 is monthly wage, +0x0c agency tier, +0x18 candidate timeout, and +0x1c experience. Agency selection uses CRT `_rand`; sprite, experience, name retries, and timeout use the map-owned `ParkMap_NextRandom` cell (`ParkMap+0x1eab3c`, native archive field `mRandomSeed`, save/load verified). The arithmetic, both generators and the call sequence drive the hiring pool (next item). See `docs/decompile/subsystem-peep.md` §Staff Slots.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00631690",
+      "006316ef"
+    ],
+    [
+      "00631690",
+      "00631742"
+    ],
+    [
+      "00631690",
+      "00631796"
+    ],
+    [
+      "00631690",
+      "006317e9"
+    ],
+    [
+      "00631690",
+      "0063183d"
+    ],
+    [
+      "00631900",
+      "00631937"
+    ],
+    [
+      "00631b40",
+      "00631e0a"
+    ],
+    [
+      "00631f30",
+      "00631f79"
+    ],
+    [
+      "00631f30",
+      "00631fbf"
+    ],
+    [
+      "00631f30",
+      "00632005"
+    ],
+    [
+      "00631f30",
+      "0063204b"
+    ],
+    [
+      "00631f30",
+      "00632091"
+    ],
+    [
+      "00631f30",
+      "006320d7"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "006302cb"
+    ],
+    [
+      "00448da0",
+      "0063068b"
+    ],
+    [
+      "004d15c0",
+      "0063063a"
+    ],
+    [
+      "004f82a0",
+      "00630683"
+    ],
+    [
+      "0062cd30",
+      "00630380"
+    ],
+    [
+      "0062cd30",
+      "00630408"
+    ],
+    [
+      "0062cd30",
+      "00630490"
+    ],
+    [
+      "0062cd30",
+      "00630518"
+    ],
+    [
+      "0062cd30",
+      "006305a0"
+    ],
+    [
+      "0062cd30",
+      "00630628"
+    ],
+    [
+      "006300f0",
+      "00630670"
+    ],
+    [
+      "006493e0",
+      "00630327"
+    ],
+    [
+      "006493e0",
+      "006303af"
+    ],
+    [
+      "006493e0",
+      "00630437"
+    ],
+    [
+      "006493e0",
+      "006304bf"
+    ],
+    [
+      "006493e0",
+      "00630547"
+    ],
+    [
+      "006493e0",
+      "006305cf"
+    ],
+    [
+      "006493e0",
+      "00630696"
+    ],
+    [
+      "006902f0",
+      "0063030a"
+    ],
+    [
+      "006902f0",
+      "00630392"
+    ],
+    [
+      "006902f0",
+      "0063041a"
+    ],
+    [
+      "006902f0",
+      "006304a2"
+    ],
+    [
+      "006902f0",
+      "0063052a"
+    ],
+    [
+      "006902f0",
+      "006305b2"
+    ],
+    [
+      "00870d38",
+      "006302ed"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

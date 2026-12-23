@@ -1,0 +1,52 @@
+{
+  "address": "00500e50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00500e50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "00652860 — Sound_PlayAtPos",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "projects/function-status.md",
+      "line": 517,
+      "match": "adresse",
+      "heading": "00652860 — Sound_PlayAtPos",
+      "quote": "- Appelants : Météo à 00642420 via 00402dab. EBX mis à zéro à 00642239 ; tonnerre : (0, [00ae0118], 0x20, X, Y, Z). Autres sites : 0042f210 (0, [00ae0124], 0x5f), 0047a67a (0, [00ae0120], 0x0c), 00500e64 (0, [00ae0124], ID fourni à 00500e50, coordonnées nulles ; EAX transmis). 0050644d/0050650c/005068b6 : EBX mis à zéro à 005062ad, catégorie [00ae0124], IDs 0x1d/0xb7/0x1f.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 645,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Luna deleg_bc1f231d + deleg_575a04ab: six additional call sites checked by Astra; 00500e50 forwards EAX. First argument zero on examined paths, meaning still unknown.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00518d80",
+      "00518d9c"
+    ],
+    [
+      "00572220",
+      "00572226"
+    ]
+  ],
+  "callees": [
+    [
+      "00652860",
+      "00500e64"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

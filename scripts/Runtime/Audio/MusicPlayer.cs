@@ -1,4 +1,5 @@
 using Godot;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -20,14 +21,19 @@ public partial class MusicPlayer : Node
 	private List<string> _trackNames = new();
 	private int _currentTrackIndex = 0;
 	private SdtArchive? _musicArchive;
-	private readonly string _tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opentpi_music");
+	// Per process: two running games must not delete each other's tracks.
+	private readonly string _tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(),
+		"opentpi_music", System.Environment.ProcessId.ToString());
 	private bool _ffmpegAvailable = false;
 
 	private Tween? _crossfadeTween;
 	private SceneTreeTimer? _crossfadeTimer;
 	private float _volumeScale = 0.6f;
 
-	private AudioStream? _preparedNextStream;
+	private bool _startWhenReady;
+	// Temp file names are never reused: a track still encoding must not clash with the next archive.
+	private static int _encodedTracks;
+	private Task<string?>? _preparedNext;
 	private int _preparedNextIndex = -1;
 
 	private const float CrossfadeDurationSeconds = 2.5f;
@@ -88,6 +94,14 @@ public partial class MusicPlayer : Node
 			System.IO.Directory.CreateDirectory(_tempDir);
 	}
 
+	public override void _Process( double delta )
+	{
+		if ( !_startWhenReady || _preparedNext is not { IsCompleted: true } )
+			return;
+		_startWhenReady = false;
+		StartTrack( 0, useCrossfade: false );
+	}
+
 	private bool CheckFfmpegAvailability()
 	{
 		try
@@ -116,19 +130,22 @@ public partial class MusicPlayer : Node
 	}
 
 	public void LoadLevelMusic( string levelName )
+		=> LoadMusic( $"levels/{levelName}/Music/MusicHD.sdt", levelName );
+
+	/// <summary>Plays the tracks of one archive, replacing what is playing.</summary>
+	public void LoadMusic( string musicPath, string levelName, bool inBackground = false )
 	{
 		Stop();
 		CleanupArchive();
-		CleanupTempFiles();
 
 		_trackNames.Clear();
 		_currentTrackIndex = 0;
-		_preparedNextStream = null;
+		_preparedNext = null;
 		_preparedNextIndex = -1;
+		_startWhenReady = false;
 
 		try
 		{
-			var musicPath = $"levels/{levelName}/Music/MusicHD.sdt";
 			var fs = (BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 
 			if ( !fs.FileExists(musicPath) )
@@ -150,7 +167,15 @@ public partial class MusicPlayer : Node
 			if ( _trackNames.Count == 0 )
 				return;
 
-			StartTrack(_currentTrackIndex, useCrossfade: false);
+			if ( inBackground )
+			{
+				var first = ReadTrack( 0 );
+				_preparedNext = Task.Run( () => EncodeTrack( 0, first ) );
+				_preparedNextIndex = 0;
+				_startWhenReady = true;
+			}
+			else
+				StartTrack(_currentTrackIndex, useCrossfade: false);
 		}
 		catch (System.Exception ex)
 		{
@@ -168,15 +193,16 @@ public partial class MusicPlayer : Node
 
 		AudioStream? streamToPlay = null;
 
-		if ( _preparedNextStream != null && _preparedNextIndex == index )
+		if ( _preparedNext != null && _preparedNextIndex == index )
 		{
-			streamToPlay = _preparedNextStream;
-			_preparedNextStream = null;
+			// Encoded since the previous track started; this waits only on an early skip.
+			streamToPlay = LoadOggStream( _preparedNext.GetAwaiter().GetResult() );
+			_preparedNext = null;
 			_preparedNextIndex = -1;
 		}
 		else
 		{
-			streamToPlay = ConvertTrackToOggStream(index);
+			streamToPlay = LoadOggStream( EncodeTrack( index, ReadTrack( index ) ) );
 		}
 
 		if ( streamToPlay == null )
@@ -280,26 +306,48 @@ public partial class MusicPlayer : Node
 		StartTrack(nextIndex, useCrossfade: true);
 	}
 
+	// ffmpeg takes a few hundred milliseconds: encode off the main thread.
 	private void PrepareFollowingTrack()
 	{
 		int nextIndex = _currentTrackIndex + 1;
 		if ( nextIndex >= _trackNames.Count )
 		{
-			_preparedNextStream = null;
+			_preparedNext = null;
 			_preparedNextIndex = -1;
 			return;
 		}
 
-		if ( _preparedNextIndex == nextIndex && _preparedNextStream != null )
+		if ( _preparedNextIndex == nextIndex && _preparedNext != null )
 			return;
 
-		_preparedNextStream = ConvertTrackToOggStream(nextIndex);
-		_preparedNextIndex = _preparedNextStream != null ? nextIndex : -1;
+		var data = ReadTrack( nextIndex );
+		_preparedNext = Task.Run( () => EncodeTrack( nextIndex, data ) );
+		_preparedNextIndex = nextIndex;
 	}
 
-	private AudioStream? ConvertTrackToOggStream( int index )
+	private byte[]? ReadTrack( int index )
 	{
-		if ( _musicArchive == null )
+		if ( _musicArchive == null || index < 0 || index >= _trackNames.Count )
+			return null;
+
+		var trackName = _trackNames[index];
+		try
+		{
+			if ( _musicArchive.GetFile( trackName ) is MP2File mp2File && mp2File.GetData() is { Length: > 0 } data )
+				return data;
+			GD.PrintErr($"[MusicPlayer] Track has no MP2 data: {trackName}");
+		}
+		catch (System.Exception ex)
+		{
+			GD.PrintErr($"[MusicPlayer] Error reading track {trackName}: {ex}");
+		}
+		return null;
+	}
+
+	/// <summary>Writes the track as OGG and returns its path. Safe on a worker thread.</summary>
+	private string? EncodeTrack( int index, byte[]? audioData )
+	{
+		if ( audioData == null )
 			return null;
 
 		if ( !_ffmpegAvailable )
@@ -308,29 +356,12 @@ public partial class MusicPlayer : Node
 			return null;
 		}
 
-		if ( index < 0 || index >= _trackNames.Count )
-			return null;
-
-		var trackName = _trackNames[index];
-		string tempMp2Path = System.IO.Path.Combine(_tempDir, $"music_{index}.mp2");
-		string tempOggPath = System.IO.Path.Combine(_tempDir, $"music_{index}.ogg");
+		int file = System.Threading.Interlocked.Increment( ref _encodedTracks );
+		string tempMp2Path = System.IO.Path.Combine(_tempDir, $"music_{file}.mp2");
+		string tempOggPath = System.IO.Path.Combine(_tempDir, $"music_{file}.ogg");
 
 		try
 		{
-			var file = _musicArchive.GetFile(trackName);
-			if ( file is not MP2File mp2File )
-			{
-				GD.PrintErr($"[MusicPlayer] Track is not an MP2File: {trackName}");
-				return null;
-			}
-
-			var audioData = mp2File.GetData();
-			if ( audioData == null || audioData.Length == 0 )
-			{
-				GD.PrintErr($"[MusicPlayer] Track has no audio data: {trackName}");
-				return null;
-			}
-
 			TryDeleteFile(tempMp2Path);
 			TryDeleteFile(tempOggPath);
 
@@ -349,7 +380,7 @@ public partial class MusicPlayer : Node
 			using var process = Process.Start(psi);
 			if ( process == null )
 			{
-				GD.PrintErr($"[MusicPlayer] Failed to start ffmpeg for {trackName}");
+				GD.PrintErr($"[MusicPlayer] Failed to start ffmpeg for track {index}");
 				return null;
 			}
 
@@ -358,39 +389,43 @@ public partial class MusicPlayer : Node
 			if ( !process.HasExited )
 			{
 				try { process.Kill(); } catch { }
-				GD.PrintErr($"[MusicPlayer] ffmpeg timed out for {trackName}");
+				GD.PrintErr($"[MusicPlayer] ffmpeg timed out for track {index}");
 				return null;
 			}
 
 			if ( process.ExitCode != 0 || !System.IO.File.Exists(tempOggPath) )
 			{
 				var ffmpegError = process.StandardError.ReadToEnd();
-				GD.PrintErr($"[MusicPlayer] ffmpeg failed to convert {trackName}: {ffmpegError}");
+				GD.PrintErr($"[MusicPlayer] ffmpeg failed to convert track {index}: {ffmpegError}");
 				return null;
 			}
 
-			var fileInfo = new System.IO.FileInfo(tempOggPath);
-			if ( !fileInfo.Exists || fileInfo.Length == 0 )
+			if ( new System.IO.FileInfo(tempOggPath).Length == 0 )
 			{
-				GD.PrintErr($"[MusicPlayer] Converted OGG is empty for {trackName}");
-				return null;
-			}
-
-			var audioStream = AudioStreamOggVorbis.LoadFromFile(tempOggPath);
-			if ( audioStream == null )
-			{
-				GD.PrintErr($"[MusicPlayer] Failed to load OGG stream from file: {tempOggPath}");
+				GD.PrintErr($"[MusicPlayer] Converted OGG is empty for track {index}");
 				return null;
 			}
 
 			TryDeleteFile(tempMp2Path);
-			return audioStream;
+			return tempOggPath;
 		}
 		catch (System.Exception ex)
 		{
-			GD.PrintErr($"[MusicPlayer] Error converting track {trackName}: {ex}");
+			GD.PrintErr($"[MusicPlayer] Error converting track {index}: {ex}");
 			return null;
 		}
+	}
+
+	private static AudioStream? LoadOggStream( string? path )
+	{
+		if ( path == null )
+			return null;
+
+		var stream = AudioStreamOggVorbis.LoadFromFile(path);
+		if ( stream == null )
+			GD.PrintErr($"[MusicPlayer] Failed to load OGG stream from file: {path}");
+		TryDeleteFile( path ); // Read into memory; names are never reused.
+		return stream;
 	}
 
 	private void OnAnyTrackFinished()
@@ -429,7 +464,7 @@ public partial class MusicPlayer : Node
 
 		_activePlayer = _playerA;
 		_idlePlayer = _playerB;
-		_preparedNextStream = null;
+		_preparedNext = null;
 		_preparedNextIndex = -1;
 	}
 

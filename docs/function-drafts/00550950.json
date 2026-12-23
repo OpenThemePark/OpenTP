@@ -1,0 +1,63 @@
+{
+  "address": "00550950",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Weather_RenderNormal",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Weather_RenderNormal"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Weather Type Codes (`+0x70`)",
+  "evidence": {
+    "saved": [
+      "ev_5f8fb08b91330f6a10c85a093f634615f9fde8f82aa77defdaf0425023457b96",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 136,
+      "match": "adresse",
+      "heading": "Weather Type Codes (`+0x70`)",
+      "quote": "| 0 / other | Normal | `Weather_RenderNormal` (`00550950`) |",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 344,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00550950` | `Weather_RenderNormal` | confirmed | Disable emitter `0x52` |",
+      "alias": "Weather_RenderNormal",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "006422f9"
+    ],
+    [
+      "00642a80",
+      "00642d99"
+    ]
+  ],
+  "callees": [
+    [
+      "0084b8e6",
+      "0055095a"
+    ],
+    [
+      "0084baf3",
+      "00550961"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

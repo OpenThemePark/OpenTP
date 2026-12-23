@@ -1,0 +1,91 @@
+{
+  "address": "00620a30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00620a30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "GMS — Global player profile",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 758,
+      "match": "adresse",
+      "heading": "GMS — Global player profile",
+      "quote": "GMS section order: header fields → 8-byte name block × loop → `STAT`/`0x53544154` (15 × DWORD stats) → `AMTA`/`0x41544d41` (theme name count + per-theme strings + per-theme data) → `MEHT`/`0x5448454d` (admission fee data) → `DTOT`/`0x544f5444` (player/company share state; see `00620a30` / `00620e30` \"Shares Game Save/Load\") → `RAHS`/`0x53484152` (separate raw share-related structure; semantics still being mapped) → `MAPS`/`0x5350414d` (saved maps).",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006209f0",
+      "006209fd"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00620a49"
+    ],
+    [
+      "005bc120",
+      "00620cc0"
+    ],
+    [
+      "005bc120",
+      "00620cd8"
+    ],
+    [
+      "005bc120",
+      "00620d46"
+    ],
+    [
+      "00622650",
+      "00620d24"
+    ],
+    [
+      "007cc960",
+      "00620b1b"
+    ],
+    [
+      "007cc960",
+      "00620b54"
+    ],
+    [
+      "007cc960",
+      "00620b8d"
+    ],
+    [
+      "007cc960",
+      "00620bc6"
+    ],
+    [
+      "007cc960",
+      "00620bff"
+    ],
+    [
+      "007cc960",
+      "00620c39"
+    ],
+    [
+      "007cc960",
+      "00620c6c"
+    ],
+    [
+      "0086fee7",
+      "00620cef"
+    ],
+    [
+      "008934a0",
+      "00620d0a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

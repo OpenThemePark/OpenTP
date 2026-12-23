@@ -1,0 +1,13 @@
+{
+  "address": "0041cf40",
+  "evidence_id": "ev_4b77ddd5f1922bf715fc6a0770be220c0d23979969771b74680bf50f604fedca",
+  "name": "Présenter au flux un code et deux mots",
+  "role": "Filtre une demande d’enregistrement puis soumet trois champs de largeurs 1, 2 et 2 octets.",
+  "callers": "Via 00407469 : 00487354 pour la paire 0x3f et 0048dda5 pour la vitesse 0x45.",
+  "inputs": "ECX = enregistreur ; code et deux valeurs sur la pile. Contrairement au prototype décompilé, trois emplacements sont utilisés et RET 0x0c les retire.",
+  "outputs": "Pas de statut de réussite dédié. Les résultats des trois appels virtuels ne commandent ni arrêt ni reprise.",
+  "effects": "Retour immédiat si [ECX+0x24] est non nul ou [ECX] nul. Sinon, appelle le slot +0x0c du sous-objet ECX+0x0c à 0041cf65, 0041cf73 et 0041cf81. Présente l’octet bas du code puis les deux mots bas en ordre x86. À 0041cfa2, appelle le diagnostic avec le code entier et les deux valeurs masquées à 16 bits. Une trace ne prouve pas une écriture complète.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

@@ -1,0 +1,59 @@
+{
+  "address": "00435900",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Message_MonthChanged_Construct",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Message_MonthChanged_Construct"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_cf74d5c2668ea6bc290df82bee40293257bc802841880ccd946688a90de9971b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 426,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00435890`/`00435900`/`00435970` | day/month/year message constructors (`0x0b`/`0x0c`/`0x0d`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00435900` | `Message_MonthChanged_Construct` | constructs the message whose virtual code getter returns `0x0c` |",
+      "alias": "Message_MonthChanged_Construct",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Calendar day/month/year transition dispatch | confirmed and ported as isolated core | `006083d0`; constructors `00435890`, `00435900`, `00435970`; broadcast `00436dd0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "006083d0",
+      "00608540"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

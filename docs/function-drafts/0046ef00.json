@@ -1,0 +1,92 @@
+{
+  "address": "0046ef00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0046ef00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_eaa154cdfc35ef84d35ec3fbd4ad2a778f2509fbb74eec93a355bdb6d2946872",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 433,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch G follows the newly opened direct-call frontier from batch F and combines six high-fan-in callees: `0086fab0` (referenced by six retained parents), plus `0046ef00`, `00487270`, `0048bc70`, `0048c640`, and `004f8bc0` (each referenced by two). It also includes the directly connected Person-neighbor callee `005d92a0` and two historical ledger-only callers of `00870692`, `004793c0` and `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 163,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Déclenchement.** Après la première reconstruction, sélectionner apcoast par 0046EF00, demander le mode 1 par 00489940 et viser la case 74,28 du dernier point. Sur le fragment de boucle testé, 0047AB81 décrémente le total de 2 à 1. Les deux ajouts en 0047B1C5 et 0047B204 le portent à 3 pour deux références observées. Les répétitions ne le font plus monter. La case vide 75,28 donne un total de 1 sans référence dans la prévisualisation.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0048cea0",
+      "0048cefc"
+    ],
+    [
+      "0048cea0",
+      "0048d0b6"
+    ],
+    [
+      "0048e270",
+      "0048e2ae"
+    ],
+    [
+      "00490bf0",
+      "00490c32"
+    ],
+    [
+      "00490bf0",
+      "00491026"
+    ],
+    [
+      "00490bf0",
+      "004910c8"
+    ],
+    [
+      "005582d0",
+      "005582e6"
+    ],
+    [
+      "005582d0",
+      "0055830a"
+    ],
+    [
+      "00558360",
+      "00558376"
+    ],
+    [
+      "00558360",
+      "0055839a"
+    ],
+    [
+      "005583f0",
+      "00558409"
+    ],
+    [
+      "005583f0",
+      "0055842d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,86 @@
+{
+  "address": "005c7400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005c7400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SAMBlock10_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 485,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005c7400` | `SAMBlock10_Init` (**Challenges** system: 10 challenge slots × 0x90 bytes at +0x18; 4 event queues ch 0x20/0xb/0x11/0x7; calls `Challenges_LoadFromSAM` to populate from `data/challenges.sam`) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "SAMBlock10_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 340,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 10 | `+0x1EAB6A` | `0x5D8` | `SAMBlock10_Init` (`005c7400`) | ch 0x13: **Challenges** — 10 challenge slots × 0x90 bytes at +0x18 (stride 0x24 DWORDs); 4 event queues ch 0x20/0xb/0x11/0x7; populated from `data/challenges.sam` by `Challenges_LoadFromSAM`; prerequisites validated by `Challenges_ValidatePrerequisites` |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "006485a9"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "005c7471"
+    ],
+    [
+      "00436ac0",
+      "005c7480"
+    ],
+    [
+      "00436ac0",
+      "005c748f"
+    ],
+    [
+      "00436ac0",
+      "005c749e"
+    ],
+    [
+      "00440830",
+      "005c746a"
+    ],
+    [
+      "00440830",
+      "005c7479"
+    ],
+    [
+      "00440830",
+      "005c7488"
+    ],
+    [
+      "00440830",
+      "005c7497"
+    ],
+    [
+      "005c7630",
+      "005c74c5"
+    ],
+    [
+      "00637100",
+      "005c7412"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

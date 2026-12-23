@@ -1,0 +1,5 @@
+[
+  {"id":"lobby-config","tool":"analyze_function","arguments":{"procedure":"0x007a83d0"}},
+  {"id":"island-constructor","tool":"analyze_function","arguments":{"procedure":"0x007a3e10"}},
+  {"id":"lobby-scene","tool":"analyze_function","arguments":{"procedure":"0x007a73c0"}}
+]

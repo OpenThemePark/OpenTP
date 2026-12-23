@@ -1,0 +1,105 @@
+{
+  "address": "0050b520",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0050b520",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_CreateCenteredDialogShell"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0050b520` | `UI_CreateCenteredDialogShell` (measure content block, center dialog, apply themed shell/title resources) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_CreateCenteredDialogShell",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 694,
+      "match": "adresse",
+      "heading": "Higher-level modal dialog helpers",
+      "quote": "The `0050afc0`–`0050b520` cluster appears to sit above the generic widget layer and below the",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 733,
+      "match": "adresse",
+      "heading": "`FUN_0050b520` — centered framed dialog shell helper",
+      "quote": "#### `FUN_0050b520` — centered framed dialog shell helper",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1099,
+      "match": "adresse",
+      "heading": "Concrete archetype: options dialog",
+      "quote": "- `0x0050b520` → `UI_CreateCenteredDialogShell`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 1132,
+      "match": "adresse",
+      "heading": "Concrete archetype: tooltip and popup placement",
+      "quote": "- `0x0050b520` is identified as `UI_CreateCenteredDialogShell`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00792160",
+      "007921b2"
+    ]
+  ],
+  "callees": [
+    [
+      "00512330",
+      "0050b610"
+    ],
+    [
+      "005186d0",
+      "0050b59d"
+    ],
+    [
+      "0084a3e7",
+      "0050b653"
+    ],
+    [
+      "0084b2de",
+      "0050b624"
+    ],
+    [
+      "0084be91",
+      "0050b5ed"
+    ],
+    [
+      "0084d6d6",
+      "0050b65f"
+    ],
+    [
+      "0086fed9",
+      "0050b5f9"
+    ],
+    [
+      "0087016e",
+      "0050b55f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

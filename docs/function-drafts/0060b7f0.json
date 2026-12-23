@@ -1,0 +1,108 @@
+{
+  "address": "0060b7f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0060b7f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "State-entry RNG frontier (2026-12-14, static REA)",
+  "evidence": {
+    "saved": [
+      "ev_fb81f5bc09171b92b9de2da1abb008bf79592d19e4eab0ea504163cfb256fe2c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 538,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`ParkMap_NextRandom` draw, passes `draw & 1` to `005d7a70`, then requests state 5 after `0060b7f0`.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "006068c0",
+      "006068c8"
+    ],
+    [
+      "0060c3f0",
+      "0060ca9e"
+    ],
+    [
+      "00610080",
+      "00610126"
+    ],
+    [
+      "006114b0",
+      "006117bd"
+    ],
+    [
+      "00614a40",
+      "00615389"
+    ],
+    [
+      "00614a40",
+      "006153fa"
+    ],
+    [
+      "00615b40",
+      "00615bd7"
+    ],
+    [
+      "00615b40",
+      "00615c66"
+    ],
+    [
+      "00616790",
+      "0061695b"
+    ],
+    [
+      "00616ac0",
+      "00616d25"
+    ],
+    [
+      "00618380",
+      "006183d5"
+    ],
+    [
+      "00618380",
+      "006184a7"
+    ],
+    [
+      "00618ef0",
+      "0061903f"
+    ],
+    [
+      "00619980",
+      "00619a82"
+    ],
+    [
+      "00628180",
+      "00628515"
+    ]
+  ],
+  "callees": [
+    [
+      "005d81f0",
+      "0060b828"
+    ],
+    [
+      "0060bb50",
+      "0060b84b"
+    ],
+    [
+      "0063ee80",
+      "0060b884"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

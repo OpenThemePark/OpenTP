@@ -1,0 +1,54 @@
+{
+  "address": "00717650",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00717650",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MusicSystem_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 467,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00717650` | `MusicSystem_Init` (block 2: 8-track music slots stride 0x18; zeros +0xe0/0xe8/0x100) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "MusicSystem_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 332,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 2 | `+0x1EAB50` | `0x118` | `MusicSystem_Init` (`00717650`) | ch 0xb: 8 track slots (stride 0x18); zeros +0xe0/0xe8/0x100 |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "0064836f"
+    ]
+  ],
+  "callees": [
+    [
+      "00637100",
+      "00717662"
+    ],
+    [
+      "007176e0",
+      "00717693"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

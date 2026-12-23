@@ -55,13 +55,15 @@ public partial class LevelLoader
 		for ( int i = 1; i < stateCount; i++ )
 			stateMaterials[i] ??= stateMaterials[0];
 
-		// ── Build a single quad from mesh[displayState] in LOCAL space ────────
+		// ── Build only mesh[displayState], but with the same transform/UV rules
+		//    as the normal MD2 spawning path used by !window and !frame.
 		int meshIdx = Mathf.Clamp( displayState, 0, stateCount - 1 );
-		var godotMesh = BuildUiLocalMesh( model.Meshes[meshIdx] );
+		var godotMesh = BuildUiSingleStateMesh( model, meshIdx, texCache, out var surfaceMaterials );
 		if ( godotMesh != null )
 		{
 			var instance = new MeshInstance3D { Mesh = godotMesh, Name = md2FileName };
-			instance.SetSurfaceOverrideMaterial( 0, stateMaterials[0] );
+			for ( int surfaceIndex = 0; surfaceIndex < surfaceMaterials.Count; surfaceIndex++ )
+				instance.SetSurfaceOverrideMaterial( surfaceIndex, surfaceMaterials[surfaceIndex] );
 			root.AddChild( instance );
 		}
 
@@ -91,40 +93,148 @@ public partial class LevelLoader
 			TextureFilter = StandardMaterial3D.TextureFilterEnum.NearestWithMipmaps,
 		};
 
-	private static ArrayMesh? BuildUiLocalMesh( OpenTP.ModelFile.Mesh m )
+	private ArrayMesh? BuildUiSingleStateMesh(
+		OpenTP.ModelFile model,
+		int meshIndex,
+		Dictionary<string, ImageTexture> texCache,
+		out List<Material?> surfaceMaterials )
 	{
+		surfaceMaterials = new List<Material?>();
+		if ( meshIndex < 0 || meshIndex >= model.Meshes.Count )
+			return null;
+
+		var m = model.Meshes[meshIndex];
 		if ( m.Vertices.Length == 0 || m.Indices == null || m.Indices.Length == 0 )
 			return null;
 
-		var vertices = new Vector3[m.Vertices.Length];
-		var uvs      = new Vector2[m.Vertices.Length];
-		var normals  = new Vector3[m.Vertices.Length];
-		var colors   = new Color[m.Vertices.Length];
+		bool flipV = ShouldFlipUiStateMeshV( m );
+		var localTransforms = NormalizeModelLocalTransforms( model.Meshes );
+		var inheritParentBasis = OpenTP.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
+		var meshParentIndices = model.Meshes.Select( mesh => mesh.ParentIndex ).ToArray();
+		var worldTransforms = ComposeModelMeshTransforms( localTransforms, meshParentIndices, inheritParentBasis, meshes: model.Meshes );
+		var worldTransform = worldTransforms[meshIndex];
 
-		for ( int i = 0; i < m.Vertices.Length; i++ )
+		var verticesByTexture = new Dictionary<string, List<Vector3>>( System.StringComparer.OrdinalIgnoreCase );
+		var uvsByTexture = new Dictionary<string, List<Vector2>>( System.StringComparer.OrdinalIgnoreCase );
+		var normalsByTexture = new Dictionary<string, List<Vector3>>( System.StringComparer.OrdinalIgnoreCase );
+		var indicesByTexture = new Dictionary<string, List<int>>( System.StringComparer.OrdinalIgnoreCase );
+		var localIndexByTexture = new Dictionary<string, int[]>( System.StringComparer.OrdinalIgnoreCase );
+
+		for ( int vertexIndex = 0; vertexIndex < m.Vertices.Length; vertexIndex++ )
 		{
-			var p = m.Vertices[i].Position;
-			// Local positions only — no world-chain transform.
-			vertices[i] = GameToGodot( new System.Numerics.Vector3( p.X, p.Y, p.Z ) );
+			string textureName = GetUiMeshVertexTextureName( m, vertexIndex );
+			EnsureUiPreviewSurfaceBuffers( textureName, m.Vertices.Length, verticesByTexture, uvsByTexture, normalsByTexture, indicesByTexture, localIndexByTexture );
+			localIndexByTexture[textureName][vertexIndex] = verticesByTexture[textureName].Count;
 
-			if ( m.TexCoords != null && i < m.TexCoords.Length )
+			var pos = m.Vertices[vertexIndex].Position;
+			var local = new System.Numerics.Vector3( pos.X, pos.Y, pos.Z );
+			verticesByTexture[textureName].Add( TransformModelPoint( local, worldTransform ) );
+
+			var uv = m.TexCoords != null && vertexIndex < m.TexCoords.Length ? m.TexCoords[vertexIndex] : default;
+			uvsByTexture[textureName].Add( new Vector2( uv.X, flipV ? 1.0f - uv.Y : uv.Y ) );
+
+			if ( m.Normals != null && vertexIndex < m.Normals.Length )
 			{
-				var uv = m.TexCoords[i];
-				uvs[i] = new Vector2( uv.X, uv.Y );
+				var normal = m.Normals[vertexIndex];
+				normalsByTexture[textureName].Add( TransformModelNormal(
+					new System.Numerics.Vector3( normal.X, normal.Y, normal.Z ),
+					worldTransform ) );
 			}
-			normals[i] = Vector3.Back; // UI quads face the camera (+Z direction)
-			colors[i]  = Colors.White;
+			else
+			{
+				normalsByTexture[textureName].Add( Vector3.Up );
+			}
 		}
 
-		var indices = new int[m.Indices.Length];
-		for ( int i = 0; i < m.Indices.Length; i++ )
-			indices[i] = (int)m.Indices[i];
+		for ( int index = 0; index + 2 < m.Indices.Length; index += 3 )
+		{
+			int ia = (int)m.Indices[index];
+			int ib = (int)m.Indices[index + 1];
+			int ic = (int)m.Indices[index + 2];
+			string textureName = GetUiMeshVertexTextureName( m, ia );
+			indicesByTexture[textureName].Add( localIndexByTexture[textureName][ia] );
+			indicesByTexture[textureName].Add( localIndexByTexture[textureName][ib] );
+			indicesByTexture[textureName].Add( localIndexByTexture[textureName][ic] );
+		}
 
 		var mesh = new ArrayMesh();
-		mesh.AddSurfaceFromArrays(
-			Mesh.PrimitiveType.Triangles,
-			BuildSurfaceArrays( vertices, uvs, normals, indices ) );
-		return mesh;
+		foreach ( var textureName in verticesByTexture.Keys )
+		{
+			var vertices = verticesByTexture[textureName].ToArray();
+			var indices = indicesByTexture[textureName].ToArray();
+			if ( vertices.Length == 0 || indices.Length == 0 )
+				continue;
+
+			mesh.AddSurfaceFromArrays(
+				Mesh.PrimitiveType.Triangles,
+				BuildSurfaceArrays(
+					vertices,
+					uvsByTexture[textureName].ToArray(),
+					normalsByTexture[textureName].ToArray(),
+					indices ) );
+			mesh.SurfaceSetName( mesh.GetSurfaceCount() - 1, textureName );
+			surfaceMaterials.Add( texCache.TryGetValue( textureName, out var tex ) ? BuildUiStateMaterial( tex ) : null );
+		}
+
+		return mesh.GetSurfaceCount() > 0 ? mesh : null;
+	}
+
+	private static bool ShouldFlipUiStateMeshV( OpenTP.ModelFile.Mesh mesh )
+	{
+		if ( mesh.Vertices.Length == 0 )
+			return true;
+
+		var bounds = GetUiStateMeshLocalBounds( mesh );
+		float sizeX = bounds.Size.X;
+		float sizeY = bounds.Size.Y;
+		float sizeZ = bounds.Size.Z;
+
+		return !( sizeY < sizeX * 0.1f && sizeZ > sizeX * 0.1f );
+	}
+
+	private static Aabb GetUiStateMeshLocalBounds( OpenTP.ModelFile.Mesh mesh )
+	{
+		var first = mesh.Vertices[0].Position;
+		var min = new Vector3( first.X, first.Y, first.Z );
+		var max = min;
+		for ( int i = 1; i < mesh.Vertices.Length; i++ )
+		{
+			var pos = mesh.Vertices[i].Position;
+			var vertex = new Vector3( pos.X, pos.Y, pos.Z );
+			min = min.Min( vertex );
+			max = max.Max( vertex );
+		}
+
+		return new Aabb( min, max - min );
+	}
+
+	private static string GetUiMeshVertexTextureName( OpenTP.ModelFile.Mesh mesh, int vertexIndex )
+	{
+		int textureIndex = vertexIndex >= 0 && vertexIndex < mesh.Vertices.Length
+			? (int)mesh.Vertices[vertexIndex].TextureIndex
+			: 0;
+		return mesh.Materials != null && textureIndex >= 0 && textureIndex < mesh.Materials.Length
+			? mesh.Materials[textureIndex].Name?.TrimEnd( '\0' ) ?? string.Empty
+			: string.Empty;
+	}
+
+	private static void EnsureUiPreviewSurfaceBuffers(
+		string textureName,
+		int sourceVertexCount,
+		Dictionary<string, List<Vector3>> verticesByTexture,
+		Dictionary<string, List<Vector2>> uvsByTexture,
+		Dictionary<string, List<Vector3>> normalsByTexture,
+		Dictionary<string, List<int>> indicesByTexture,
+		Dictionary<string, int[]> localIndexByTexture )
+	{
+		if ( verticesByTexture.ContainsKey( textureName ) )
+			return;
+
+		verticesByTexture[textureName] = new List<Vector3>();
+		uvsByTexture[textureName] = new List<Vector2>();
+		normalsByTexture[textureName] = new List<Vector3>();
+		indicesByTexture[textureName] = new List<int>();
+		localIndexByTexture[textureName] = new int[sourceVertexCount];
 	}
 
 	// ── State-stripped preview helpers (kept for backwards compat in debug builder) ─

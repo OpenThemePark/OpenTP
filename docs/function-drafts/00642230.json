@@ -1,0 +1,203 @@
+{
+  "address": "00642230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherSystem_Tick",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherSystem_Tick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_5f0784e2dca7e64c276ffa98e99de3da7e129c906ed19d5bd4bb2bc42a2ada04",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 477,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00642230` | `WeatherSystem_Tick` (intensity/render, lightning/thunder, reset orchestration) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherSystem_Tick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 612,
+      "match": "nom",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "| `0xf` | **Weather System entity** | `WeatherSystem_Tick` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 277,
+      "match": "nom",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x0f` | `WeatherSystem_Tick` | `0x00642397`, `0x006423dd` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 284,
+      "match": "nom",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "branches; type `0x14` draws in state 1. `WeatherSystem_Tick` draws only when its",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 26,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "tick is `WeatherSystem_Tick` (`00642230`). It drives:",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 196,
+      "match": "nom",
+      "heading": "Lightning / Thunder",
+      "quote": "map. The third stack argument passed by `WeatherSystem_Tick` is the current thunder",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 248,
+      "match": "nom",
+      "heading": "Thunder positional sound (`006423fb`)",
+      "quote": "When thunder delay reaches zero, `WeatherSystem_Tick` converts saved position Z, Y,",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 333,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00642230` | `WeatherSystem_Tick` | confirmed | Entity type 0xf per-frame handler; complete body composed by `WeatherTickCore` |",
+      "alias": "WeatherSystem_Tick",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Weather tick fully composed in isolation** (entity type `0xf`): `WeatherSystem_Tick` (`00642230`) now has an exact simulation orchestrator for `0064223b`–`006424a5`. `WeatherLightning_GenerateGeometry` (`00642550`) consumes four ordered ParkMap RNG values, uses unsigned map extents, creates ground/Y=300 bolt endpoints, and clamps only the ground point after the upper point is computed. The 16-entry producer (`006edc50`) and its descending consumer (`006ec4c0`) are ported as isolated presentation queue cores, including lifetime expiry compaction and explicit early-failure behavior. Thunder preserves the Z/Y/X x87 `__ftol` conversion and exact `Sound_PlayAtPos` (`00652860`) request; only x87 brightness conversion and final renderer/audio device dispatches remain external, and nothing is connected to Godot. See `docs/decompile/subsystem-weather.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 125,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **All major entity types fully resolved**: type `0xc` = `TagSystem_Tick` — timed park message linked list; type `0xf` = `WeatherSystem_Tick`; type `0xe` = **Research Lab entity** (`ResearchLab_Tick` `0061e980`) — 2-zone building where researchers (state `+0x1b4 == 0x18`) accumulate productivity into a research project, unlocking rides on completion via `RideUnlock_FindByType` (`005cfcf0`, 25-entry unlock table at `DAT_00a09728`). Project sub-struct: `+0x10`=ride type, `+0x13`=tier, `+0x14`=goal, `+0x1c`=progress. 4 new functions named: `ResearchLab_Tick`, `ResearchProject_ApplyProgress`, `ResearchLab_ClearZoneSlots`, `RideUnlock_FindByType`. Research doc updated with full entity/project/unlock-table layout. Type `0x16` (`SpecialRide_AutoTrigger`) still TBD.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637722"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "006423cf"
+    ],
+    [
+      "004d15a0",
+      "0064242f"
+    ],
+    [
+      "00550790",
+      "006422ce"
+    ],
+    [
+      "00550800",
+      "006422da"
+    ],
+    [
+      "00550870",
+      "006422e6"
+    ],
+    [
+      "005508e0",
+      "006422f2"
+    ],
+    [
+      "00550950",
+      "006422f9"
+    ],
+    [
+      "00642550",
+      "0064232b"
+    ],
+    [
+      "00642a80",
+      "0064248b"
+    ],
+    [
+      "00642a80",
+      "0064249d"
+    ],
+    [
+      "00642ed0",
+      "006422b8"
+    ],
+    [
+      "006493e0",
+      "00642397"
+    ],
+    [
+      "006493e0",
+      "006423dd"
+    ],
+    [
+      "00652860",
+      "00642420"
+    ],
+    [
+      "00657200",
+      "006422be"
+    ],
+    [
+      "006ea910",
+      "00642295"
+    ],
+    [
+      "006edc50",
+      "00642370"
+    ],
+    [
+      "0086fab0",
+      "006423fe"
+    ],
+    [
+      "0086fab0",
+      "00642407"
+    ],
+    [
+      "0086fab0",
+      "00642410"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

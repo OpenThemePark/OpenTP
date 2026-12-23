@@ -1,0 +1,61 @@
+{
+  "address": "005beee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005beee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ATM_IsActive"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "saved": [
+      "ev_1ce049ff1c8f70626010d6406489849aa7740b881314177642a18524a70857d6",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 186,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `005beee0` | `ATM_IsActive` (reads ATM object +0x2f flag) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "ATM_IsActive",
+      "sha256": "8ad40abb6fe0b3c508bd380b66c0377a30985f98c9dcec419346f5b09886086a"
+    }
+  ],
+  "callers": [
+    [
+      "00543100",
+      "005431f2"
+    ],
+    [
+      "006a43a0",
+      "006a43ab"
+    ],
+    [
+      "006a4fd0",
+      "006a530a"
+    ],
+    [
+      "006a5a90",
+      "006a5a96"
+    ],
+    [
+      "00718190",
+      "00718239"
+    ],
+    [
+      "0071bdc0",
+      "0071be78"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

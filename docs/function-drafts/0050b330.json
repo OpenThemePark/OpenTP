@@ -1,0 +1,166 @@
+{
+  "address": "0050b330",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0050b330",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_ShowPromptDialogB"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 279,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0050b330` | `UI_ShowPromptDialogB` (localized modal prompt wrapper using string ID `0x39b`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_ShowPromptDialogB",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 295,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `004f8db0` | `UI_ShowPromptDialogB_Wrapper` (thin wrapper around `0050b330`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 50,
+      "match": "adresse",
+      "heading": "Won park (`0064a0b0`)",
+      "quote": "its handle is kept in `DAT_00aa10c4`, then `0050b330` shows UITEXT 923.",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 712,
+      "match": "adresse",
+      "heading": "`FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "quote": "#### `FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 726,
+      "match": "adresse",
+      "heading": "`FUN_0050afc0` / `FUN_0050b330` — localized prompt dialog wrappers",
+      "quote": "- `FUN_0050b330` uses string ID `0x39b`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 770,
+      "match": "adresse",
+      "heading": "Thin wrapper entry points",
+      "quote": "  `0050b330` bodies already documented above; the `004f7f60` / `004f8d80` / `004f8db0` layer is",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004f8db0",
+      "004f8db5"
+    ]
+  ],
+  "callees": [
+    [
+      "00431230",
+      "0050b367"
+    ],
+    [
+      "004657f0",
+      "0050b349"
+    ],
+    [
+      "004657f0",
+      "0050b355"
+    ],
+    [
+      "004675a0",
+      "0050b339"
+    ],
+    [
+      "004675a0",
+      "0050b34e"
+    ],
+    [
+      "005027b0",
+      "0050b3c7"
+    ],
+    [
+      "0052fb80",
+      "0050b381"
+    ],
+    [
+      "0053a700",
+      "0050b39e"
+    ],
+    [
+      "0053ee30",
+      "0050b45d"
+    ],
+    [
+      "005505c0",
+      "0050b388"
+    ],
+    [
+      "00550bd0",
+      "0050b37c"
+    ],
+    [
+      "00550cc0",
+      "0050b373"
+    ],
+    [
+      "005e5b20",
+      "0050b362"
+    ],
+    [
+      "0084be91",
+      "0050b410"
+    ],
+    [
+      "0084c63f",
+      "0050b469"
+    ],
+    [
+      "0084c6b4",
+      "0050b472"
+    ],
+    [
+      "0085049f",
+      "0050b3b5"
+    ],
+    [
+      "0085049f",
+      "0050b3d9"
+    ],
+    [
+      "0085049f",
+      "0050b3eb"
+    ],
+    [
+      "008935a0",
+      "0050b422"
+    ],
+    [
+      "00894590",
+      "0050b44b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

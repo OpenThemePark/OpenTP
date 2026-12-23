@@ -1,0 +1,67 @@
+{
+  "address": "004cb760",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004cb760",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideSign_LoadBySlotNamed"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 378,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004cb760` | `RideSign_LoadBySlotNamed` (like RideSign_LoadBySlot but accepts explicit name line 1/2 params) | confirmed | [subsystem-sign.md](subsystem-sign.md) |",
+      "alias": "RideSign_LoadBySlotNamed",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sign.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "`RideSign_LoadBySlotNamed` (`004cb760`) — confirmed",
+      "quote": "### `RideSign_LoadBySlotNamed` (`004cb760`) — confirmed",
+      "alias": null,
+      "sha256": "8abebdc39641a4ed009db675a575253ea3bda5ba54cf118e7986c6e0864be454"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 96,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Ride sign subsystem fully mapped**: `RideSign_Render` (`004cac10`) uses Windows GDI (`GetDC`/`ReleaseDC` + `thunk_FUN_007b9b00`) to rasterize the ride name (split on space across two lines) into `sign1.tga`/`sign2.tga` texture slots in the ride model. Pre-rendered `.sgn` image cache is checked first (by name hash, then literal name). `RideSign_LoadAll` (`004cb870`) walks the park entity list at park load; `RideSign_LoadBySlot`/`LoadBySlotNamed` (`004cb640`/`004cb760`) are per-ride variants. Fonts loaded from `<exedir>Data\\Fonts`. Sign system gated by `DAT_00a101e0`. See `docs/decompile/subsystem-sign.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "007975f0",
+      "00797606"
+    ]
+  ],
+  "callees": [
+    [
+      "004cac10",
+      "004cb801"
+    ],
+    [
+      "00771380",
+      "004cb77b"
+    ],
+    [
+      "0086f844",
+      "004cb7bc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

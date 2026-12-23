@@ -1,0 +1,192 @@
+{
+  "address": "006d5fd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006d5fd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Catch-up and gating details",
+  "evidence": {
+    "saved": [
+      "ev_b38a2685835cc0b2762ea0547f21b1f651b8fccc258451537ccbfa61ed1ec71a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Catch-up and gating details",
+      "quote": "- The existing Ghidra program reports 83 exact-address incoming references to `DAT_00a2ca84`, including 29 typed `WRITE` sites. The retained function dossiers map all 29 stores to 11 parents: `FUN_00423120` (`0x423407`, `0x423543`), `FUN_00497290` (`0x4972bc`, `0x49731f`), `FUN_0049fa20` (`0x49fa71`, `0x49fa8d`, `0x49faaa`, `0x49fac7`, `0x49fc9f`, `0x49fcc2`), `FUN_0049ffd0` (`0x4a0079`), `FUN_004a00e0` (`0x4a010a`, `0x4a016f`, `0x4a01b2`), `FUN_004a0510` (`0x4a07c8`), `FUN_004b00b0` (`0x4b00cd`, `0x4b00e9`), `FUN_004b0100` (`0x4b0112`), `FUN_006a5ef0` (`0x6a5f1e`, `0x6a5f45`, `0x6a5f74`, `0x6a5f93`), `FUN_006a5ff0` (`0x6a6011`, `0x6a602b`, `0x6a6046`, `0x6a605e`), and `FUN_006d5fd0` (`0x6d5fee`, `0x6d601c`, `0x6d603a`). The startup stores `0x004972bc` (fallback `0x000c0e15`) and `0x0049731f` (loaded config word) are the only ones that can set/replace bit 0; all other 27 preserve it. For example, `FUN_0049fa20` uses `AND 0xffbfffff` or `OR 0x00400000` at `0x49fcc2`, and `FUN_006d5fd0` changes bits 11–13 only. No post-startup mutation appears in this direct-xref set; computed-pointer aliases and Ghidra analysis omissions remain possible.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006d5950",
+      "006d5a09"
+    ],
+    [
+      "006d68e0",
+      "006d68ed"
+    ]
+  ],
+  "callees": [
+    [
+      "006c0300",
+      "006d6252"
+    ],
+    [
+      "006c0370",
+      "006d6505"
+    ],
+    [
+      "006c0440",
+      "006d605d"
+    ],
+    [
+      "006c0440",
+      "006d60ab"
+    ],
+    [
+      "006c0440",
+      "006d638e"
+    ],
+    [
+      "006c0440",
+      "006d64f7"
+    ],
+    [
+      "006c0440",
+      "006d65ab"
+    ],
+    [
+      "006c04d0",
+      "006d6092"
+    ],
+    [
+      "006c04d0",
+      "006d60d1"
+    ],
+    [
+      "006c04d0",
+      "006d6117"
+    ],
+    [
+      "006c04d0",
+      "006d615a"
+    ],
+    [
+      "006c04d0",
+      "006d6201"
+    ],
+    [
+      "006c04d0",
+      "006d6232"
+    ],
+    [
+      "006c04d0",
+      "006d627f"
+    ],
+    [
+      "006c04d0",
+      "006d62c0"
+    ],
+    [
+      "006c04d0",
+      "006d6318"
+    ],
+    [
+      "006c04d0",
+      "006d635a"
+    ],
+    [
+      "006c04d0",
+      "006d63ba"
+    ],
+    [
+      "006c04d0",
+      "006d6447"
+    ],
+    [
+      "006c04d0",
+      "006d6477"
+    ],
+    [
+      "006c04d0",
+      "006d64a4"
+    ],
+    [
+      "006c8df0",
+      "006d60cb"
+    ],
+    [
+      "006c8df0",
+      "006d6154"
+    ],
+    [
+      "006c8df0",
+      "006d622c"
+    ],
+    [
+      "006c8df0",
+      "006d62ba"
+    ],
+    [
+      "006c8df0",
+      "006d6312"
+    ],
+    [
+      "006c8df0",
+      "006d6354"
+    ],
+    [
+      "006c8df0",
+      "006d63b4"
+    ],
+    [
+      "006c8df0",
+      "006d6441"
+    ],
+    [
+      "006c8df0",
+      "006d6471"
+    ],
+    [
+      "006c8df0",
+      "006d649e"
+    ],
+    [
+      "006d5c70",
+      "006d632f"
+    ],
+    [
+      "0086f844",
+      "006d6085"
+    ],
+    [
+      "0086f844",
+      "006d610a"
+    ],
+    [
+      "0086f844",
+      "006d61f4"
+    ],
+    [
+      "0086f844",
+      "006d6272"
+    ],
+    [
+      "0086f844",
+      "006d64ea"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,116 @@
+{
+  "address": "0048d2f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048d2f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_CalcSoundDist"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_f1b099e0387803bf67efb28b2b1dd74e6ee93b57be93db86c4e3727cbb455094",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 320,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0048d2f0` | `Camera_CalcSoundDist` (weighted euclidean+angular sound distance camera↔ride) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_CalcSoundDist",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 476,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048d2f0` | `Camera_CalcSoundDist` | confirmed | Weighted euclidean + angular sound distance camera↔ride |",
+      "alias": "Camera_CalcSoundDist",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 427,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch D follows the direct callee frontier of batch-A/B/C dossiers, again resolving wrappers through the pinned `thunk_target` chain. It analyzes 26 new inventory-eligible non-thunk addresses: `0041d120`, `0041d1b0`, `00486aa0`, `0048af40`, `0041cd50`, `00472230`, `00473b90`, `00473bc0`, `004748c0`, `00480cb0`, `00486720`, `004877f0`, `00487830`, `00487880`, `00489940`, `0048afb0`, `0048aff0`, `0048d2f0`, `004cdfa0`, `004ce0b0`, `004e46a0`, `0052fd60`, `005d8260`, `005e0a50`, `0063e3a0`, and `0068e8d0`. Four candidates were independently referenced by two selected parents: `0041d120` (`00485d00`, `00486280`), `0041d1b0` (`00486060`, `00486480`), `00486aa0` (`00486970`, `00486bb0`), and `0048af40` (`0048ab40`, `0048b520`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 52 Evidence records, 26 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching Ghidra project fingerprint, eligible non-thunk entrypoints, and presence of all 26 dossiers in the current scan. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00474b60",
+      "00474d05"
+    ],
+    [
+      "00475cf0",
+      "0047608b"
+    ],
+    [
+      "00485d00",
+      "00485e26"
+    ],
+    [
+      "00485d00",
+      "00485f3f"
+    ],
+    [
+      "00488230",
+      "00488c86"
+    ],
+    [
+      "00488f80",
+      "00488fe4"
+    ],
+    [
+      "00488f80",
+      "00489015"
+    ],
+    [
+      "0048b780",
+      "0048b8d2"
+    ],
+    [
+      "0048b780",
+      "0048b909"
+    ],
+    [
+      "0048b780",
+      "0048b965"
+    ],
+    [
+      "0048c640",
+      "0048c84a"
+    ],
+    [
+      "0048c640",
+      "0048c86a"
+    ],
+    [
+      "0048e670",
+      "0048e6c5"
+    ],
+    [
+      "0048f110",
+      "0048f1cd"
+    ]
+  ],
+  "callees": [
+    [
+      "00473bf0",
+      "0048d370"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

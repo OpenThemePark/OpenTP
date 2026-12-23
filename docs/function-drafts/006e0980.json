@@ -1,0 +1,57 @@
+{
+  "address": "006e0980",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006e0980",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "D3D_SetClipFOV"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": {
+    "saved": [
+      "ev_f80beb59d9e160957ff7b82d69635fa8aa609c69d38f5eb0133a8ef2b7ff723d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 156,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `006e0980` | `D3D_SetClipFOV` (1000.0f, 90.0f) | suspected | todo |",
+      "alias": "D3D_SetClipFOV",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00466de0",
+      "00466ed6"
+    ],
+    [
+      "00467030",
+      "00467305"
+    ],
+    [
+      "004a0510",
+      "004a0713"
+    ],
+    [
+      "006e0a40",
+      "006e0a58"
+    ],
+    [
+      "007982d0",
+      "007982f2"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -96,6 +96,34 @@ public sealed class BF4File : BaseFormat
 		Offsets = offsets;
 		Glyphs = glyphs;
 	}
+
+	/// <summary>
+	/// One alpha byte per pixel, row by row. The bitmap is a continuous stream without row
+	/// padding: encoding 0 holds 4 bits per pixel (high nibble first), encoding 2 holds one bit
+	/// per pixel (most significant bit first). <see cref="BF4Glyph.Unknown2"/> is that encoding.
+	/// </summary>
+	public static byte[] DecodeAlpha( BF4Glyph glyph )
+	{
+		var alpha = new byte[glyph.Width * glyph.Height];
+		var data = glyph.BitmapData;
+		for ( int i = 0; i < alpha.Length; i++ )
+		{
+			switch ( glyph.Unknown2 )
+			{
+				case 0:
+					if ( i / 2 < data.Length )
+						alpha[i] = (byte)(((i & 1) == 0 ? data[i / 2] >> 4 : data[i / 2] & 0xF) * 17);
+					break;
+				case 2:
+					if ( i / 8 < data.Length && (data[i / 8] & (0x80 >> (i & 7))) != 0 )
+						alpha[i] = 255;
+					break;
+				default:
+					throw new InvalidDataException( $"Unknown BF4 glyph encoding {glyph.Unknown2}." );
+			}
+		}
+		return alpha;
+	}
 }
 
 public sealed record BF4Glyph(

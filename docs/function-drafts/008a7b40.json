@@ -1,0 +1,92 @@
+{
+  "address": "008a7b40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008a7b40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SFXMap_Process1"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Sound Asset Loading (`008a****` cluster)",
+  "evidence": {
+    "siblings": [
+      "ev_92d5389b1d557676b84ca761faeab3c0be466246b8641f1c25fe6a3907978ad9",
+      "../OpenTPI-rea-audio-allocation-next/rea5/0x8a7b40-parent.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 872,
+      "match": "adresse",
+      "heading": "Sound Asset Loading (`008a****` cluster)",
+      "quote": "| `008a7b40` | `SFXMap_Process1` (first-pass SFX.map) | suspected | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "SFXMap_Process1",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "  → FUN_008a7b40(...)                      // process SFX.map",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 167,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `008a7b40` | `SFXMap_Process1` | suspected | First-pass SFX.map processing |",
+      "alias": "SFXMap_Process1",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "008a6c60",
+      "008a6e32"
+    ]
+  ],
+  "callees": [
+    [
+      "007ccce0",
+      "008a7baa"
+    ],
+    [
+      "007ccdd0",
+      "008a7b97"
+    ],
+    [
+      "007cce10",
+      "008a7bd3"
+    ],
+    [
+      "007cce10",
+      "008a7c00"
+    ],
+    [
+      "007ce610",
+      "008a7b60"
+    ],
+    [
+      "007ce670",
+      "008a7c1b"
+    ],
+    [
+      "007ce6b0",
+      "008a7bf2"
+    ],
+    [
+      "008a7770",
+      "008a7be9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

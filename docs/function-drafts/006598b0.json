@@ -1,0 +1,237 @@
+{
+  "address": "006598b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006598b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SFX_AnimationTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Simulation Ticks",
+  "evidence": {
+    "local": [
+      "ev_80e57087286788a5de5693a37d679cf2a9cb27907cc7c242af3348f5ce069a61",
+      "tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 235,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `006598b0` | `SFX_AnimationTick` | likely | [subsystem-simulation.md](subsystem-simulation.md) |",
+      "alias": "SFX_AnimationTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 30,
+      "match": "adresse",
+      "heading": "Tick Architecture",
+      "quote": "| tick | `SFX_AnimationTick` | `006598b0` | Advance SFX animation list |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "## SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "Static REA `tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json`, parent `006598b0`: `006598b0..cb` increments `00ae9b0c` only with the gate open and skips processing for signed result ≤ 1. `006598d2..f9` sign-extends the head, forms `5*index << 6`, loads the next word at `00ae9c04 + offset` and forms `ESI = 00ae9b34 + offset`. `00659bd0..d4` follows the saved nonnegative index. A negative head still reaches `0065aa30` and `0065b140` after admission, unlike the early gate exit. No execution or visible effect inferred.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Owner retirement and serial reuse.** `tools/particle_lifecycle_x86.py --retire` → `tools/rea/particle-retirement-x86-20261215-r1.json`. Twelve continuous synthetic scenarios cross both spawn entries, lifetimes 0/2 and initial serials 0/0x1234/0xffff. Starting from counter zero, the first `006598b0` only warms up. The owner timer becomes negative before its particles are gone. `00659a24..30` checks the unsigned count *before* the later `0065b140` pass. Draining returns slots to `00af395c` but leaves the owner active until the next eligible tick. Then `00659d50` clears the owner state and serial and moves slot 3 from `00af3954` to `00af3958`. The same outer entry reuses the owner and all three particles, with the next 16-bit serial.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 570,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `006598b0` | `SFX_AnimationTick` | likely | Advance SFX animation list per tick |",
+      "alias": "SFX_AnimationTick",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Loaded LaserRing lifecycle.** Add `--cycle` to the PLB invocation above; receipt `tools/rea/particle-laserring-x86-20261215-r1.json`. In one emulated memory image, call `006598b0` directly after the index 63 spawn. Call 1 warms up. The first particle reaches remaining zero at call 18 and is removed at 19. The still-active owner emits again at 20 (`00659e20 → 0065a800` before `0065aa30 → 0065b140`), reusing slot 0. Remaining zero at 42 precedes removal at 43. Call 44 retires the owner through `00659d50`. The next direct spawn returns `00020000` and the prior handle fails. The test checks ordered events, counters and the partition of all 120 owner and 137 particle slots at every checkpoint. Call numbers are not rendered frames. Exact fixture only: shipped bytes, controlled coordinates, emulated x87, explicit I/O and heap responses, no normal-level activation or Godot rendering.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 111,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "  - `FUN_006598b0` is the main particle update/spawn tick and `FUN_0065b140` is a live-particle update/expiry pass.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 134,
+      "match": "adresse",
+      "heading": "Arabian Cliff — native particle packets",
+      "quote": "(00657b90) after each update (006598b0) with live particles. Follow slot 0 by",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Lot pas fixe — 15 décembre, r2.** `tools/fixed_step_frontier.py` (venv oracle, relevé r1) vérifie les CALL directs et relais E9 du PE. Trois cibles directes manquantes et sept dépendances ont désormais un dossier REA, dont trois déjà au registre historique. `tools/rea/retained-dossiers-20261215-r2.json` : **1 253/16 049 (7,8073 %)** disponibles, 264 historiques sans témoin, cumul élargi 1 517, écart vérifiable 6 772. Pour reproduire le relevé courant, comparer la sortie du script de rapprochement à r2 et non r1. Correction statique de la tête de liste `006598b0` dans `subsystem-simulation.md`. Pas de validation en jeu.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Particules — r3.** Les 14 sites CALL directs de `006598b0` mènent à 11 cibles distinctes après résolution des relais E9. Une cible déjà conservée, dix dossiers ajoutés. `tools/rea/retained-dossiers-20261215-r3.json` : **1 263/16 049 (7,8696 %)** disponibles, écart 6 762. Le cumul élargi de 1 527 inclut 264 entrées historiques sans témoin disponible. Détail statique du parcours `0065aa30` dans `subsystem-simulation.md`, sans validation en jeu.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 83,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Retrait et réutilisation du propriétaire.** 12 scénarios `--retire` traversent les deux entrées de création et le tick `006598b0`. Après expiration des dernières particules, le propriétaire est libéré au passage admissible suivant. `0065c320` accepte encore `00000003` sur l’emplacement libre 3 de série zéro : ne pas confondre comparaison de série et appartenance à la liste active. Données synthétiques, couverture r5 inchangée.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**LaserRing — cycle sur données originales.** 44 appels directs à `006598b0` : retraits aux appels 19 et 43, réémission au 20, libération du propriétaire au 44, puis nouvelle création et invalidation de l’ancien identifiant. Voir `docs/formats/particle-assets.md`. Contrôle x86, pas 44 images ni un lancement en jeu. Relevé r7 inchangé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 297,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  subsystem-simulation.md. No live execution. Next: follow 006598b0 calls 0065aa30",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 347,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  rejected. See subsystem-simulation.md. Next: trace owner retirement at 006598b0",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 368,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  006598b0 to retirement; check required engine callbacks first. No paid API.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a5082"
+    ],
+    [
+      "006a5a90",
+      "006a5bb7"
+    ]
+  ],
+  "callees": [
+    [
+      "00659ce0",
+      "00659b84"
+    ],
+    [
+      "00659d50",
+      "00659a30"
+    ],
+    [
+      "00659e20",
+      "00659ba9"
+    ],
+    [
+      "00659e20",
+      "00659bc2"
+    ],
+    [
+      "0065a8d0",
+      "00659b5d"
+    ],
+    [
+      "0065aa30",
+      "00659bdd"
+    ],
+    [
+      "0065b140",
+      "00659be2"
+    ],
+    [
+      "0065bd10",
+      "006599ab"
+    ],
+    [
+      "0065c320",
+      "00659a01"
+    ],
+    [
+      "0065c320",
+      "00659ac7"
+    ],
+    [
+      "0065c370",
+      "006599db"
+    ],
+    [
+      "0065c370",
+      "00659a64"
+    ],
+    [
+      "0065c520",
+      "00659982"
+    ],
+    [
+      "0065c750",
+      "00659b79"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

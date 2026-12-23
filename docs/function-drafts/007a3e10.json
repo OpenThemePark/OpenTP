@@ -1,0 +1,136 @@
+{
+  "address": "007a3e10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a3e10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Island_Construct"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Flying Rides",
+  "evidence": {
+    "siblings": [
+      "ev_7bdbd285a3a8e01655f857bdc2f386c0b38891df33e6bc1077da3dd4b8c79676",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x7a3e10.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 679,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a3e10` | `Island_Construct` (island entity ctor; 0x74-byte object; vtable `PTR_LAB_00940e3c`; sets entity handle, speed scale, sky colors, position params) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": "Island_Construct",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 62,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "- `007a3e10` copies the vector to entity `+0x3c/+0x40/+0x44`. At `007a3ed1`",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 94,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a3e10` | an island plays one of its two clips at random when idle | likely |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 192,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "the island constructor path `007a3e10–007a3f38` passes `(incoming[0], 0.0f, incoming[2])`. This",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 237,
+      "match": "adresse",
+      "heading": "Island Visual Entity Struct (0x74 bytes)",
+      "quote": "`Island_Construct` (`007a3e10`). The **parent context** passed to `FlyingRide_ParseScript` holds a",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 357,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `007a3e10` | `Island_Construct` | confirmed | Island visual entity constructor (`__thiscall`; 0x74-byte object) |",
+      "alias": "Island_Construct",
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **TOUR flight simulation and separate lobby visuals mapped**: Two separate systems, not a floating-island gameplay assumption. TOUR is source-mapped to High Flyer (1170), Pelican Airways (2170) and Flight Of The Phoenix (3170); ISLAND/FLYINGMESH records belong to the lobby. (1) **Historically named Island simulation struct** (0x122c bytes): allocated by `IslandSim_Create` (`006b1f40`), stored in `DAT_00b8ec28` (99-slot ptr array). Body = 20 peep sub-slots × 0xe4 bytes beginning at **island+0x5c**. The primary state is subslot+0x80 (physical +0xdc); asset reference is +0xc0, owned `0040a8fd` resource is +0xc4, snap/lerp flag +0xc8, and owned effect/controller handle +0xe0. `IslandSim_FreeAll` (`006b58f0`) cleans these through distinct release paths. `IslandSim_GetDistanceCost` (`006b4df0`) now has its in-bounds terrain branch resolved: truncate toward zero of `descriptorTripleMiddle + heightByte×100/255`, then ×300. `DAT_00a327a4_SetVector` (`00797140`) writes that triple through the same copied-descriptor `+0x78` chain; construction explicitly writes its middle component as zero. The `ISLAND(` parser copies registry `+0x1c/+0x44` to the first/third cells of a visual triple and the second trailing script float to its middle cell (`007a899d–007a89bf`). Allocation later reuses a separate numeric temporary, not the copied triple. Construction preserves the visual script float but forces the terrain descriptor middle member to zero (`007a3ed1`). Descriptor-copy relocation is confirmed, while the record type and original source are unresolved. (2) **Island visual entity** (0x74 bytes, `Island_Construct` `007a3e10`): script-driven sky colors (+0x64/0x68/0x6c), lightning/rain handles (+0x5c/0x60). Flying mesh = 0x5c bytes (`FlyingMesh_Construct` `007999a0`). See `docs/decompile/subsystem-flyingride.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "007a6620",
+      "007a6767"
+    ],
+    [
+      "007a8700",
+      "007a8a33"
+    ]
+  ],
+  "callees": [
+    [
+      "006572e0",
+      "007a3f41"
+    ],
+    [
+      "00797140",
+      "007a3f38"
+    ],
+    [
+      "00797420",
+      "007a3f2b"
+    ],
+    [
+      "00797be0",
+      "007a3e74"
+    ],
+    [
+      "007ccdd0",
+      "007a3e37"
+    ],
+    [
+      "007cdad0",
+      "007a3e47"
+    ],
+    [
+      "00870d38",
+      "007a3ed5"
+    ],
+    [
+      "00870d38",
+      "007a3ee5"
+    ],
+    [
+      "00870d38",
+      "007a3ef5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

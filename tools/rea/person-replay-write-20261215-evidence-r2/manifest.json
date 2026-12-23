@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "writer-inventory",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_9f301747b923c4da4cbfb153c04b95921a7060c3142f0531234a377798be7555",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/writer-inventory.json"
+    },
+    {
+      "step": "allocation-inventory",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_3075d2cfec2174da87a10740bf1ad759acdf819aafe0c4324e2b342002c788f7",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/allocation-inventory.json"
+    },
+    {
+      "step": "wrapper-inventory",
+      "tool": "resolve_containing_procedure",
+      "evidence_id": "ev_0a8ca8148a6af6564308f1e61b98f4881403259cab7d3285148325c207576966",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/wrapper-inventory.json"
+    },
+    {
+      "step": "writer-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_5ff87d8303f2586bfb939af941fbf16c52f224d42abec6e741b67f17a0d1b8bb",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/writer-bytes.json"
+    },
+    {
+      "step": "allocation-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_f3d13dee4e671f9dfe240f611136c5fcbad25f0f88d4f9de9a63280e7a75903a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/allocation-bytes.json"
+    },
+    {
+      "step": "wrapper-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_90501d50848b7f94bd19aa91057bf67887c91d077d2baf6d34d201470406b78f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/wrapper-bytes.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-write-20261215-evidence-r2/evidence.json",
+      "bytes": 23223,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

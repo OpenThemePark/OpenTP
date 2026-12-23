@@ -1,0 +1,274 @@
+{
+  "binary": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "unicorn": "2.1.4",
+  "cases": [
+    {
+      "values": [
+        1,
+        0,
+        3
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          2,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "1538d9329d95dcd69f56d6c1bebf109da7f787e4bd63896e093e613b28c30d9a",
+      "initial": 1,
+      "live": [
+        5,
+        8
+      ],
+      "free_head": 2,
+      "records": [
+        "62000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50800ffff",
+        "66000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff",
+        "65000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a502000000010003007b00a5a50000a5a5ffff0500"
+      ]
+    },
+    {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          5,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "a8938ee9535c360efca394fcbd1b496ef70b3ab668713e4acf82508550bfec02",
+      "initial": 1,
+      "live": [
+        2,
+        8
+      ],
+      "free_head": 5,
+      "records": [
+        "69000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff",
+        "5f000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50800ffff",
+        "65000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a501000000010003007b00a5a50000a5a5ffff0200"
+      ]
+    },
+    {
+      "values": [
+        1,
+        2,
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          8,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "c071fb255940499f4975cafcb4abe8389b0cd8601064fcd88fc4008c0eff5103",
+      "initial": 1,
+      "live": [
+        5,
+        2
+      ],
+      "free_head": 8,
+      "records": [
+        "62000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50200ffff",
+        "5f000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a501000000010003007b00a5a50000a5a5ffff0500",
+        "6c000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff"
+      ]
+    },
+    {
+      "values": [
+        1,
+        0,
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          2,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "2df9d7c2f5e7ae3c67bc82496ee3833782b3b9582ae3752bfc0c4a1eb88991b5",
+      "initial": 1,
+      "live": [
+        5
+      ],
+      "free_head": 8,
+      "records": [
+        "62000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a5ffffffff",
+        "66000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff",
+        "6c000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50200ffff"
+      ]
+    },
+    {
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "disabled": false,
+      "unlinks": [],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "e2a8169084e1b35fef72ba97f3490c3c91ad14b90afceb28081ab9e9df7c3c7a",
+      "initial": 1,
+      "live": [
+        5,
+        2,
+        8
+      ],
+      "free_head": 11,
+      "records": [
+        "62000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50200ffff",
+        "5f000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a501000000010003007b00a5a50000a5a508000500",
+        "65000000d0000000e5fefffff9ffffff0800000011000000cdab3412a5a5a5a502000000010003007b00a5a50000a5a5ffff0200"
+      ]
+    },
+    {
+      "values": [
+        1,
+        0,
+        3
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          2,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "6ae1236402db4e1161dfac6234b8c5000706c1728641ad0ea65d8369703845ef",
+      "initial": 2,
+      "live": [
+        5,
+        8
+      ],
+      "free_head": 2,
+      "records": [
+        "69000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50800ffff",
+        "66000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff",
+        "6c000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a502000000010003007b00a5a50000a5a5ffff0500"
+      ]
+    },
+    {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          5,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "b4bcba2eaef5590da2991548d11352f362289cfe83b751a09558b73dae35c584",
+      "initial": 2,
+      "live": [
+        2,
+        8
+      ],
+      "free_head": 5,
+      "records": [
+        "69000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff",
+        "66000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50800ffff",
+        "6c000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a501000000010003007b00a5a50000a5a5ffff0200"
+      ]
+    },
+    {
+      "values": [
+        1,
+        2,
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          8,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "466aba4cf8c551657c5d5a3d27ed2ecbb467dde55b2cbf03bf794430e1c90859",
+      "initial": 2,
+      "live": [
+        5,
+        2
+      ],
+      "free_head": 8,
+      "records": [
+        "69000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50200ffff",
+        "66000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a501000000010003007b00a5a50000a5a5ffff0500",
+        "6c000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff"
+      ]
+    },
+    {
+      "values": [
+        1,
+        0,
+        0
+      ],
+      "disabled": false,
+      "unlinks": [
+        [
+          2,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "2aefbd9a9f70068591d73cda50416583ea43ab3a2cbd24c8a11cbc2dba16ee82",
+      "initial": 2,
+      "live": [
+        5
+      ],
+      "free_head": 8,
+      "records": [
+        "69000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a5ffffffff",
+        "66000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50b00ffff",
+        "6c000000c8000000d4fefffff9ffffff0b00000011000000a5a5a5a5a5a5a5a5ffffffff00000300a5a5a5a5a5a5a5a50200ffff"
+      ]
+    },
+    {
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "disabled": false,
+      "unlinks": [],
+      "stop": "0x65bff0",
+      "data_pool_sha256": "8b55cd5f9d5d523883566c1163f76c9d4b096928a3bb7c7a48027172f3c65671",
+      "initial": 2,
+      "live": [
+        5,
+        2,
+        8
+      ],
+      "free_head": 11,
+      "records": [
+        "69000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a500000000010003007b00a5a50000a5a50200ffff",
+        "66000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a501000000010003007b00a5a50000a5a508000500",
+        "6c000000c8000000d4fefffff9ffffff0800000011000000cdab3412a5a5a5a502000000010003007b00a5a50000a5a5ffff0200"
+      ]
+    }
+  ]
+}

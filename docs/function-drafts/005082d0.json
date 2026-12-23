@@ -1,0 +1,249 @@
+{
+  "address": "005082d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005082d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_LoadPrimitiveBundle"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `005082d0` | `UI_LoadPrimitiveBundle` (loads generic UI primitive asset set: `!frame`, `!window`, `!tooltip`, lists, optionbox, etc.; builds 0x88-byte runtime object) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_LoadPrimitiveBundle",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 528,
+      "match": "adresse",
+      "heading": "`FUN_005082d0` — generic UI primitive bundle loader / widget style bootstrap",
+      "quote": "#### `FUN_005082d0` — generic UI primitive bundle loader / widget style bootstrap",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 539,
+      "match": "adresse",
+      "heading": "`FUN_005082d0` — generic UI primitive bundle loader / widget style bootstrap",
+      "quote": "- `FUN_005082d0` appears to bootstrap a shared visual/widget skin set for the UI system.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3125,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "| 0x36b0  | 0xd16beb4f  | `!window`     | window primitive (loaded via FUN_005082d0) |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3127,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "| 0x36b2  | 0x9b7c3c40  | `!frame`      | frame primitive (loaded via FUN_005082d0)  |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00508d40",
+      "00508df3"
+    ]
+  ],
+  "callees": [
+    [
+      "0045be90",
+      "00508361"
+    ],
+    [
+      "0045be90",
+      "00508391"
+    ],
+    [
+      "0045be90",
+      "005083d9"
+    ],
+    [
+      "0045be90",
+      "0050841e"
+    ],
+    [
+      "0045be90",
+      "00508466"
+    ],
+    [
+      "0045be90",
+      "005084ab"
+    ],
+    [
+      "0045be90",
+      "005084f3"
+    ],
+    [
+      "0045be90",
+      "00508538"
+    ],
+    [
+      "0045be90",
+      "0050857a"
+    ],
+    [
+      "0045be90",
+      "005085c2"
+    ],
+    [
+      "0045be90",
+      "00508609"
+    ],
+    [
+      "004d7830",
+      "00508687"
+    ],
+    [
+      "004d8e50",
+      "0050869c"
+    ],
+    [
+      "004e7060",
+      "005086c1"
+    ],
+    [
+      "007ccce0",
+      "00508304"
+    ],
+    [
+      "007ccce0",
+      "00508346"
+    ],
+    [
+      "007ccce0",
+      "0050837a"
+    ],
+    [
+      "007ccce0",
+      "005083bf"
+    ],
+    [
+      "007ccce0",
+      "00508407"
+    ],
+    [
+      "007ccce0",
+      "0050844c"
+    ],
+    [
+      "007ccce0",
+      "00508494"
+    ],
+    [
+      "007ccce0",
+      "005084d9"
+    ],
+    [
+      "007ccce0",
+      "00508521"
+    ],
+    [
+      "007ccce0",
+      "00508563"
+    ],
+    [
+      "007ccce0",
+      "005085a8"
+    ],
+    [
+      "007ccce0",
+      "005085ef"
+    ],
+    [
+      "007ccdd0",
+      "00508650"
+    ],
+    [
+      "007cce10",
+      "005083a6"
+    ],
+    [
+      "007cce10",
+      "005083f1"
+    ],
+    [
+      "007cce10",
+      "00508433"
+    ],
+    [
+      "007cce10",
+      "0050847e"
+    ],
+    [
+      "007cce10",
+      "005084c0"
+    ],
+    [
+      "007cce10",
+      "0050850b"
+    ],
+    [
+      "007cce10",
+      "0050854d"
+    ],
+    [
+      "007cce10",
+      "0050858f"
+    ],
+    [
+      "007cce10",
+      "005085da"
+    ],
+    [
+      "007cce10",
+      "00508621"
+    ],
+    [
+      "007cce10",
+      "0050863f"
+    ],
+    [
+      "007cce10",
+      "005086f8"
+    ],
+    [
+      "007cce10",
+      "00508709"
+    ],
+    [
+      "007cce10",
+      "0050871e"
+    ],
+    [
+      "007cf5d0",
+      "0050832e"
+    ],
+    [
+      "00851e47",
+      "005086e4"
+    ],
+    [
+      "0086fed9",
+      "005086a6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

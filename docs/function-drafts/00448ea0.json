@@ -1,0 +1,95 @@
+{
+  "address": "00448ea0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00448ea0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Global park-statistics rollover",
+  "evidence": {
+    "saved": [
+      "ev_7b53c84f59ff73c53864ae03de3df7df488441ed58a5294f60f707b0fef556ee",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 237,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`+0x1f0dc`. When valid, each reads elapsed time through `00448ea0` and reuses its",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "005affb0",
+      "005affca"
+    ],
+    [
+      "005b0210",
+      "005b0227"
+    ],
+    [
+      "005b02e0",
+      "005b02f9"
+    ],
+    [
+      "005b0b10",
+      "005b0b1e"
+    ],
+    [
+      "005b0c00",
+      "005b0c11"
+    ],
+    [
+      "005b15a0",
+      "005b15ad"
+    ],
+    [
+      "005b1690",
+      "005b16a4"
+    ],
+    [
+      "005b1770",
+      "005b177d"
+    ],
+    [
+      "005b18b0",
+      "005b18bd"
+    ],
+    [
+      "005b7b10",
+      "005b7b2a"
+    ],
+    [
+      "005bcb10",
+      "005bcb20"
+    ],
+    [
+      "00718190",
+      "0071861b"
+    ],
+    [
+      "00718b40",
+      "00718bef"
+    ],
+    [
+      "00727da0",
+      "00727de3"
+    ],
+    [
+      "0073d310",
+      "0073d398"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

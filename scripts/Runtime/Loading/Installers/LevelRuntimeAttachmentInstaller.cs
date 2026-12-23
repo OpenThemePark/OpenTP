@@ -15,7 +15,11 @@ internal sealed class LevelRuntimeAttachmentInstaller
 	{
 		// Attach object interactor after meshes are spawned so it can cache them on _Ready().
 		installedWad.RootNode.AddChild( new ObjectInteractor() );
+		AttachControllers( installedWad );
+	}
 
+	public void AttachControllers( InstalledLevelWad installedWad )
+	{
 		if ( !installedWad.ControllerDriven || installedWad.AnimationsAfter <= installedWad.AnimationsBefore )
 			return;
 
@@ -36,17 +40,27 @@ internal sealed class LevelRuntimeAttachmentInstaller
 				installedWad.WadName )
 			: null;
 
-		LogAnimationControllerSetup( installedWad.WadName, rse, hmp, installedWad.AnimationsAfter - installedWad.AnimationsBefore );
+		if ( OS.IsStdOutVerbose() )
+			LogAnimationControllerSetup( installedWad.WadName, rse, hmp, installedWad.AnimationsAfter - installedWad.AnimationsBefore );
 
 		if ( hmp != null && hmp.IdleStepCount > 0 )
 		{
+			if ( hmp.IsNativeTerrainCacheFormat )
+			{
+				if ( OS.IsStdOutVerbose() )
+					GD.Print( $"[LevelLoader] Native terrain-cache HMP '{installedWad.WadName}' is not an animation table; HmpAnimator skipped" );
+				AttachRideVm( installedWad, rse, null );
+				return;
+			}
+
 			AttachHmpAnimator( installedWad, hmp, rse );
 			return;
 		}
 
 		var controller = new ObstacleController { AnimationService = _host.AnimationService };
 		installedWad.RootNode.AddChild( controller );
-		GD.Print( $"[LevelLoader] ObstacleController (no HMP) attached to '{installedWad.WadName}'" );
+		if ( OS.IsStdOutVerbose() )
+			GD.Print( $"[LevelLoader] ObstacleController (no HMP) attached to '{installedWad.WadName}'" );
 	}
 
 	private void AttachHmpAnimator( InstalledLevelWad installedWad, OpenTP.HmpFile hmp, OpenTP.RseFile? rse )
@@ -63,7 +77,8 @@ internal sealed class LevelRuntimeAttachmentInstaller
 		}
 		else
 		{
-			GD.Print( $"[LevelLoader] HMP binding coverage for '{installedWad.WadName}': bound all {bindings.Count} moving part(s)" );
+			if ( OS.IsStdOutVerbose() )
+				GD.Print( $"[LevelLoader] HMP binding coverage for '{installedWad.WadName}': bound all {bindings.Count} moving part(s)" );
 		}
 
 		var hmpAnim = new HmpAnimator
@@ -79,8 +94,14 @@ internal sealed class LevelRuntimeAttachmentInstaller
 			hmpAnim.PartBindings.Add( binding );
 
 		installedWad.RootNode.AddChild( hmpAnim );
-		GD.Print( $"[LevelLoader] HmpAnimator '{installedWad.WadName}': {bindings.Count} binding(s)  idle={hmp.IdleStepCount} trans={hmp.TransitionStepCount} held={hmp.HeldStepCount}" );
+		if ( OS.IsStdOutVerbose() )
+			GD.Print( $"[LevelLoader] HmpAnimator '{installedWad.WadName}': {bindings.Count} binding(s)  idle={hmp.IdleStepCount} trans={hmp.TransitionStepCount} held={hmp.HeldStepCount}" );
 
+		AttachRideVm( installedWad, rse, hmpAnim );
+	}
+
+	private void AttachRideVm( InstalledLevelWad installedWad, OpenTP.RseFile? rse, HmpAnimator? hmpAnim )
+	{
 		if ( rse == null )
 			return;
 
@@ -88,10 +109,18 @@ internal sealed class LevelRuntimeAttachmentInstaller
 		{
 			Name = $"{installedWad.WadName}_rse",
 			RseData = rse,
+			IsObstacle = installedWad.ObjectInfo?.IsObstacle == true,
+			IsCameraPath = installedWad.ObjectInfo?.IsCameraPath == true,
 			HmpAnim = hmpAnim,
+			AnimationHost = _host,
+			CompactAnimationResourcePath = $"{installedWad.VfsBase}/{installedWad.WadName}",
+			CompactAnimationNodes = _host.GetCompactAnimationMetadataNodes(
+				installedWad.AnimationsBefore,
+				Math.Max( 0, installedWad.AnimationsAfter - installedWad.AnimationsBefore ) ),
 		};
 		installedWad.RootNode.AddChild( vm );
-		GD.Print( $"[LevelLoader] GodotRideVM '{installedWad.WadName}': {rse.VariableCount} vars  script='{( rse.Strings.Length > 0 ? rse.Strings[0] : "?" )}'" );
+		if ( OS.IsStdOutVerbose() )
+			GD.Print( $"[LevelLoader] GodotRideVM '{installedWad.WadName}': {rse.VariableCount} vars  script='{( rse.Strings.Length > 0 ? rse.Strings[0] : "?" )}'" );
 	}
 
 	private static void LogAnimationControllerSetup( string wadName, OpenTP.RseFile? rse, OpenTP.HmpFile? hmp, int animationCount )

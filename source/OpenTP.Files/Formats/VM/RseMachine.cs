@@ -2,6 +2,8 @@ namespace OpenTP;
 
 public sealed partial class RseMachine
 {
+	// Optional presentation observer. No object allocation or VM state changes.
+	public event Action<RseOpcode, int, int, int, int>? ObjectCue;
 	private readonly IRseRuntimeHost? _host;
 	private readonly IRseTourRuntimeHost? _tourHost;
 	private int _conditionResult;
@@ -337,11 +339,13 @@ public sealed partial class RseMachine
 
 			case RseOpcode.FLUSHANIM:
 			case RseOpcode.FLUSHANIM_CH:
-				_host?.FlushAnimation( GetAnimationId( ops, HasChannelOperand( instruction.Opcode ) ), GetChannel( ops, instruction.Opcode ) );
+				_host?.FlushAnimation( ops.Length > 0 ? GetValue( ops[0] ) : 0, GetChannel( ops, instruction.Opcode ) );
 				break;
 
 			case RseOpcode.TRIGANIM:
 			case RseOpcode.TRIGANIM_CH:
+			// Only the gates use it (006A832A). The speed, its fourth operand, is not applied.
+			case RseOpcode.TRIGANIMSPEED:
 				TriggerAnimation( ops, instruction.Opcode, waitForAnimation: false );
 				break;
 
@@ -354,16 +358,33 @@ public sealed partial class RseMachine
 			case RseOpcode.LOOPANIM_CH:
 				if ( ops.Length >= 1 )
 				{
-					int section = GetValue( ops[^1] );
-					_host?.LoopAnimation( GetAnimationId( ops, HasChannelOperand( instruction.Opcode ) ), section, GetChannel( ops, instruction.Opcode ) );
+					int section = ops.Length > 1 ? GetValue( ops[1] ) : 0;
+					_host?.LoopAnimation( GetValue( ops[0] ), section, GetChannel( ops, instruction.Opcode ) );
 				}
 				break;
 
 			case RseOpcode.WAITANIM:
 			case RseOpcode.WAITANIM_CH:
-			case RseOpcode.WAIT4ANIM:
+				if ( ops.Length >= ( HasChannelOperand( instruction.Opcode ) ? 3 : 2 ) )
+					_host?.RequestWaitAnimation(
+						GetValue( ops[0] ),
+						GetValue( ops[1] ),
+						GetChannel( ops, instruction.Opcode ) );
 				if ( _host?.IsAnimationBusy == true )
 					IsWaitingForAnimation = true;
+				break;
+
+			case RseOpcode.WAIT4ANIM:
+				_host?.FinishAnimationLoop();
+				if ( _host?.IsAnimationBusy == true )
+					IsWaitingForAnimation = true;
+				break;
+
+			case RseOpcode.ADDOBJ when ops.Length == 4:
+				ObjectCue?.Invoke( instruction.Opcode, GetValue( ops[0] ), GetValue( ops[1] ), GetValue( ops[2] ), GetValue( ops[3] ) );
+				break;
+			case RseOpcode.KILLOBJ or RseOpcode.FADEOBJ when ops.Length == 1:
+				ObjectCue?.Invoke( instruction.Opcode, 0, 0, 0, GetValue( ops[0] ) );
 				break;
 
 			case RseOpcode.EVENT:
@@ -386,22 +407,15 @@ public sealed partial class RseMachine
 					SetValue( ops[0], _hopBuffer.Count > 0 ? _hopBuffer.Pop() : 0 );
 				break;
 
-			// GETANIM (20): GETANIM [dest] — reads animation frame state; -1 = idle.
+			// GETANIM [dest] / GETANIM_CH [dest, channel] (006A82B4, 006A8A0D): the state,
+			// -1 when idle, is also the condition result that the following branch tests.
 			case RseOpcode.GETANIM:
-			{
-				int state = _host?.GetAnimationState( 0, -1 ) ?? -1;
-				if ( ops.Length >= 1 )
-					SetValue( ops[0], state );
-				break;
-			}
-
-			// GETANIM_CH (27): channel operand first, then optional dest.
 			case RseOpcode.GETANIM_CH:
 			{
-				int channel = ops.Length >= 1 ? GetValue( ops[0] ) : -1;
-				int state = _host?.GetAnimationState( 0, channel ) ?? -1;
-				if ( ops.Length >= 2 )
-					SetValue( ops[1], state );
+				int state = _host?.GetAnimationState( 0, GetChannel( ops, instruction.Opcode ) ) ?? -1;
+				SetFlags( state );
+				if ( ops.Length >= 1 && ops[0].Kind == RseOperandKind.Variable )
+					SetValue( ops[0], state );
 				break;
 			}
 
@@ -530,31 +544,30 @@ public sealed partial class RseMachine
 
 	private void TriggerAnimation( RseOperand[] operands, RseOpcode opcode, bool waitForAnimation )
 	{
-		if ( operands.Length < 2 )
+		// Native handlers 006A7DBF and 006A8503: id, section, duration destination[, channel].
+		int count = operands.Length - ( HasChannelOperand( opcode ) ? 1 : 0 );
+		if ( count < 2 )
 			return;
 
-		int segment = GetValue( operands[^2] );
-		int direction = GetValue( operands[^1] );
+		// A variable third operand is the duration destination, not a playback direction.
+		bool publishesDuration = count > 2 && operands[2].Kind == RseOperandKind.Variable;
+		int direction = count > 2 && !publishesDuration ? GetValue( operands[2] ) : 0;
 		_host?.TriggerAnimation(
-			GetAnimationId( operands, HasChannelOperand( opcode ) ),
-			segment,
+			GetValue( operands[0] ),
+			GetValue( operands[1] ),
 			direction,
 			GetChannel( operands, opcode ) );
+		if ( publishesDuration && _host?.RequestedAnimationMilliseconds is > 0 and int duration )
+			SetValue( operands[2], duration );
 
 		if ( waitForAnimation && _host?.IsAnimationBusy == true )
 			IsWaitingForAnimation = true;
 	}
 
-	private int GetAnimationId( RseOperand[] operands, bool hasChannel )
-	{
-		int index = hasChannel ? 1 : 0;
-		return operands.Length > index ? GetValue( operands[index] ) : 0;
-	}
-
 	private int GetChannel( RseOperand[] operands, RseOpcode opcode )
 	{
 		return HasChannelOperand( opcode ) && operands.Length > 0
-			? GetValue( operands[0] )
+			? GetValue( operands[^1] )
 			: -1;
 	}
 

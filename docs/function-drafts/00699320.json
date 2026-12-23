@@ -1,0 +1,51 @@
+{
+  "address": "00699320",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00699320",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Sub-functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Sub-functions",
+      "quote": "| `FUN_00699320` | Find nearest collider node to a point |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00697170",
+      "0069740a"
+    ],
+    [
+      "00697af0",
+      "00697b9f"
+    ]
+  ],
+  "callees": [
+    [
+      "006994f0",
+      "006993c2"
+    ],
+    [
+      "006997a0",
+      "006993f8"
+    ],
+    [
+      "0086fab0",
+      "00699457"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

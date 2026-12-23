@@ -1,0 +1,122 @@
+{
+  "address": "00629ef0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00629ef0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_TryRest"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 586,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `00629ef0` | `Research_TryRest` (state 2: navigate to rest area; join if capacity available; penalise progress on blocked path) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Research_TryRest",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 126,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00629ef0` | `Research_TryRest` | confirmed | State 2: navigate to rest area slot at `+0x248`; join if capacity < `DAT_00a0229c` (state 3); else penalise progress |",
+      "alias": "Research_TryRest",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "005d1e20",
+      "005d1f07"
+    ],
+    [
+      "005d2a60",
+      "005d2b28"
+    ],
+    [
+      "005d3c60",
+      "005d3d69"
+    ],
+    [
+      "005d5710",
+      "005d5853"
+    ],
+    [
+      "005da280",
+      "005da2f9"
+    ],
+    [
+      "0061b620",
+      "0061b72b"
+    ]
+  ],
+  "callees": [
+    [
+      "00436dd0",
+      "00629fea"
+    ],
+    [
+      "004d15a0",
+      "0062a052"
+    ],
+    [
+      "005e5da0",
+      "00629f61"
+    ],
+    [
+      "0060b460",
+      "00629f0e"
+    ],
+    [
+      "00628180",
+      "00629f6a"
+    ],
+    [
+      "00628180",
+      "0062a0ae"
+    ],
+    [
+      "0062eb10",
+      "0062a038"
+    ],
+    [
+      "006375c0",
+      "00629f76"
+    ],
+    [
+      "00638960",
+      "0062a0a6"
+    ],
+    [
+      "006b0740",
+      "00629f34"
+    ],
+    [
+      "006b0780",
+      "00629f57"
+    ],
+    [
+      "006b0c90",
+      "00629f3d"
+    ],
+    [
+      "0086fed9",
+      "00629faa"
+    ],
+    [
+      "0086ff04",
+      "00629fd0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

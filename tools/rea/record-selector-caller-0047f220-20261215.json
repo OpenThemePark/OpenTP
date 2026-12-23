@@ -1,0 +1,5 @@
+[
+  {"id":"caller-function","tool":"analyze_function","arguments":{"procedure":"0x0047f220","detail":"complete"}},
+  {"id":"caller-callers","tool":"procedure_callers","arguments":{"procedure":"0x0047f220"}},
+  {"id":"caller-callees","tool":"procedure_callees","arguments":{"procedure":"0x0047f220"}}
+]

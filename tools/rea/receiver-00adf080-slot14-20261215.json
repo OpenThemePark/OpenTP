@@ -1,0 +1,13 @@
+[
+  {"id":"context-analysis","tool":"analyze_function","arguments":{"procedure":"0x00651c00","detail":"complete"}},
+  {"id":"context-callees","tool":"procedure_callees","arguments":{"procedure":"0x00651c00"}},
+  {"id":"constructor-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089ca00","detail":"complete"}},
+  {"id":"constructor-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089ca00"}},
+  {"id":"wrapper-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089cac0","detail":"complete"}},
+  {"id":"wrapper-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089cac0"}},
+  {"id":"slot14-method-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089faa0","detail":"complete"}},
+  {"id":"slot14-method-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089faa0"}},
+  {"id":"slot14-method-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089faa0"}},
+  {"id":"slot14-direct-callee-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089d340","detail":"complete"}},
+  {"id":"slot14-direct-callee-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d340"}}
+]

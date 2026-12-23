@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-target-and-lifecycle",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/import-target-and-lifecycle.json"
+    },
+    {
+      "step": "population-loader-vtable-refs",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/population-loader-vtable-refs.json"
+    },
+    {
+      "step": "loader-wrapper-incoming",
+      "tool": "procedure_references",
+      "evidence_id": "ev_ef7c9743405db2a0252502c7ee761fa67247cde10b75a710cf0ed2f396369fb2",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/loader-wrapper-incoming.json"
+    },
+    {
+      "step": "indexed-lookup-wrapper-incoming",
+      "tool": "procedure_references",
+      "evidence_id": "ev_81e20534e9ffe95745dd6dda761d49c97e215a5db1fcf6dc9f3fd67c92dbe226",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/indexed-lookup-wrapper-incoming.json"
+    },
+    {
+      "step": "entry-reader-incoming",
+      "tool": "procedure_references",
+      "evidence_id": "ev_7e53e2e52df07cf44e9bb81d478fc090bafa1b22e5e8b1730258b2cdaaab9d3d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/entry-reader-incoming.json"
+    },
+    {
+      "step": "block-allocator-incoming",
+      "tool": "procedure_references",
+      "evidence_id": "ev_266f9bd7464e860c026a1e7764bfbb1c809535d06d1c745934965ff0bbf007cf",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/block-allocator-incoming.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-owner-identity-20261215-evidence/evidence.json",
+      "bytes": 2107115,
+      "records": 101,
+      "unknowns": 0
+    }
+  }
+}

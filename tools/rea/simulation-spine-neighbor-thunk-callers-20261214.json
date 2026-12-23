@@ -1,0 +1,10 @@
+[
+  {"id":"shared-neighbor-thunk","tool":"analyze_function","arguments":{"procedure":"0x0040a358"}},
+  {"id":"shared-neighbor-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x0040a358"}},
+  {"id":"shared-neighbor-thunk-incoming","tool":"procedure_references","arguments":{"procedure":"0x0040a358","direction":"incoming"}},
+  {"id":"shared-neighbor-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0040a358"}},
+  {"id":"adjacent-pair-thunk","tool":"analyze_function","arguments":{"procedure":"0x00402a90"}},
+  {"id":"adjacent-pair-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x00402a90"}},
+  {"id":"adjacent-pair-thunk-incoming","tool":"procedure_references","arguments":{"procedure":"0x00402a90","direction":"incoming"}},
+  {"id":"adjacent-pair-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00402a90"}}
+]

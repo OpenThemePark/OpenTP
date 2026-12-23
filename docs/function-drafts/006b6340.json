@@ -1,0 +1,34 @@
+{
+  "address": "006b6340",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b6340",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Command/address contract",
+  "evidence": {
+    "siblings": [
+      "ev_ff26476a14d7fe5dadd88b214d921cdfacce0b75f86e2728c6c5b5cb15cee449",
+      "../OpenTPI-rea-script-worker-new/rea-corrected/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 10 | `006a968c–006a96b5` | Evaluate/discard scalar; `00409c55 → 006b6340` returns raw island +3c into context +48. Does not consume it. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

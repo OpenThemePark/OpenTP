@@ -1,0 +1,107 @@
+{
+  "address": "004a8d60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a8d60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Hoarding_BuildPanels"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 350,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004a8d60` | `Hoarding_BuildPanels` (10 x 10 status panels round a footprint) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Hoarding_BuildPanels",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- When a model is loaded with flag `8` and a footprint (`004c2e20`), `004a8d60` builds one wall around it: a 10 x 10 panel per footprint boundary edge, ordered by angle round the centre.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 367,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- Geometry (`004a8d60`): a panel end is a footprint tile corner pulled half way to the nearest vertex of the model's ground mesh (a single-tile footprint uses a fixed 0.3). The offset along a tile side applies only at a footprint corner. Panels are sorted by ascending angle round the footprint centre (`004dc550`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "004c2e20",
+      "004c31be"
+    ]
+  ],
+  "callees": [
+    [
+      "0045c2b0",
+      "004a91f9"
+    ],
+    [
+      "004b6df0",
+      "004a911f"
+    ],
+    [
+      "004b6df0",
+      "004a912a"
+    ],
+    [
+      "004b6df0",
+      "004a9141"
+    ],
+    [
+      "004b6df0",
+      "004a9e2a"
+    ],
+    [
+      "004da200",
+      "004a9206"
+    ],
+    [
+      "004dc550",
+      "004a8fe2"
+    ],
+    [
+      "0086f844",
+      "004a91db"
+    ],
+    [
+      "0086f9c0",
+      "004a8d6b"
+    ],
+    [
+      "0087066a",
+      "004a8e41"
+    ],
+    [
+      "0087066a",
+      "004a8ea3"
+    ],
+    [
+      "0087066a",
+      "004a8efb"
+    ],
+    [
+      "0087066a",
+      "004a8f57"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

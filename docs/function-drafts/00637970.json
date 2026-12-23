@@ -1,0 +1,143 @@
+{
+  "address": "00637970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Entity_DispatchMessage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Entity_DispatchMessage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_510ae2648457093d770a60f0f4397d9829e98a95522e371d9bee4cf767dafe03",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 429,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00637970` | `Entity_DispatchMessage` (routes entity types `1..0x17` to their receivers) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Entity_DispatchMessage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Message-bus ordering and monthly subscribers",
+      "quote": "`Entity_DispatchMessage` (`00637970`) for each identity. A faithful runtime must",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00436950",
+      "00436973"
+    ],
+    [
+      "00436dd0",
+      "00436eb5"
+    ]
+  ],
+  "callees": [
+    [
+      "005aec00",
+      "00637a27"
+    ],
+    [
+      "005c08e0",
+      "00637a5b"
+    ],
+    [
+      "005c8010",
+      "00637a75"
+    ],
+    [
+      "005d0390",
+      "00637a8f"
+    ],
+    [
+      "005d15e0",
+      "006379cc"
+    ],
+    [
+      "005d2480",
+      "006379bf"
+    ],
+    [
+      "005d3480",
+      "006379d9"
+    ],
+    [
+      "005d4ad0",
+      "006379b2"
+    ],
+    [
+      "005d9dd0",
+      "006379a5"
+    ],
+    [
+      "005daeb0",
+      "006379f3"
+    ],
+    [
+      "005ded90",
+      "00637998"
+    ],
+    [
+      "005f0f50",
+      "00637a82"
+    ],
+    [
+      "00606680",
+      "00637a9c"
+    ],
+    [
+      "0060d120",
+      "0063798b"
+    ],
+    [
+      "0061b570",
+      "006379e6"
+    ],
+    [
+      "0061dc20",
+      "00637a34"
+    ],
+    [
+      "006323c0",
+      "00637a00"
+    ],
+    [
+      "00635d80",
+      "00637a1a"
+    ],
+    [
+      "00639a30",
+      "00637a41"
+    ],
+    [
+      "0063a1e0",
+      "00637a68"
+    ],
+    [
+      "00641f60",
+      "00637a4e"
+    ],
+    [
+      "00719470",
+      "00637a0d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

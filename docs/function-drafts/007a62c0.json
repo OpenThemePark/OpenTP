@@ -1,0 +1,79 @@
+{
+  "address": "007a62c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a62c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "LobbyScreen_NextIsland"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 692,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a62c0` | `LobbyScreen_NextIsland` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
+      "alias": "LobbyScreen_NextIsland",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 88,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a62c0`, `007a63e0` | next and previous, only while orbiting, wrapping | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007a62c0`, `007a63e0` | the chosen island plays two loops: lobby music event 1 and lobby effects event 2 | likely |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "007a6d20",
+      "007a6d62"
+    ],
+    [
+      "007a7860",
+      "007a786a"
+    ]
+  ],
+  "callees": [
+    [
+      "00652560",
+      "007a6398"
+    ],
+    [
+      "00652860",
+      "007a636c"
+    ],
+    [
+      "00652860",
+      "007a638d"
+    ],
+    [
+      "00652d00",
+      "007a62e8"
+    ],
+    [
+      "00652d00",
+      "007a62f1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

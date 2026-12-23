@@ -1,0 +1,680 @@
+{
+  "address": "006a4fd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "GameLoop_Update",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "GameLoop_Update"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 18,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "saved": [
+      "ev_0e826a265b4996da4b6899bde7b0b464f3cb86d2dffc0d489a47a0728f5e8d44",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_421b250fe8f9c38cd66c80940db46ca2fd1fa4aa670228ba36477166343328e5",
+      "../OpenTPI-rea-live-resource-binding-next/parents/0x006a4fd0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a4fd0` | `GameLoop_Update` (slot 0: fixed 31ms steps, camera, render, screenshot) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "GameLoop_Update",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 656,
+      "match": "nom",
+      "heading": "Roller Coasters",
+      "quote": "| `004765e0` | `Coaster_SimTick` (per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events; called from `GameLoop_Update`) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 258,
+      "match": "nom",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "`FUN_004a0a70` is called from `GameLoop_Update` as",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 282,
+      "match": "nom",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- `GameLoop_Update` also calls the same `FUN_00499ab0` adapter on one branch; its following `FUN_006e0490` body is only a 16-DWORD copy (`MOVSD.REP`), not evidence of a draw call. This is a separate caller path, not proof that the Water instance takes it.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 286,
+      "match": "nom",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "New retained dossiers for the call-chain follow-up: `FUN_00499ab0` (`ev_5f3fff34304a7c63b68e256d417e4513c274553109c303dc0ddda28d13ff7ca3`), `FUN_00499b30` (`ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af`), `GameLoop_Update` (`ev_1bdba2e3ca154be48f85bcb045392c87d016b3e68f6b697bcb9081eee8d1b73d`), `FUN_006e0490` (`ev_1a0ad37c7e3418d13fb981eb87d97ea944d1494b18662fa289b80de5f9d72332`), `FUN_0049a0a0` (`ev_56d9afd307919e6aa79fecc12133702caca0cdec9cb4567a1c1944ef6dab9a4e`), and `FUN_00499350` (`ev_b393f2331200fa505587cac9a98f0409854232bff85d147df352d31870a3d50b`) under `/home/bazzite/.hermes/cache/scratch/gates-water-render-*/`. The newly traced `FUN_004dbfc0` matrix helper is retained as `ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a` in `/home/bazzite/.hermes/cache/scratch/gates-water-render-node-helper-01/evidence.json`. The batches used the original `Game.exe` SHA-256 above and exported Evidence with zero unknowns.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 23,
+      "match": "adresse",
+      "heading": "1. Camera_PathFollow — Full Algorithm",
+      "quote": "**Called from:** `GameLoop_Update` (`0x006a4fd0`) once per frame, after `Music_Update`.  ",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 288,
+      "match": "nom",
+      "heading": "Named Functions",
+      "quote": "| `004765e0` | `Coaster_SimTick` | confirmed | Per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events. Called from `GameLoop_Update` + `Screen_ATMLoop` |",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 427,
+      "match": "adresse",
+      "heading": "Park clock and date",
+      "quote": "`GameLoop_Update` (`006a4fd0`) catches up in steps of 31 ms of game-clock time (at most",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-cinematics.md",
+      "line": 61,
+      "match": "nom",
+      "heading": "Screen_ATMLoop — `0x006a5a90` (slot 11)",
+      "quote": "Runs same 31ms fixed-step simulation loop as `GameLoop_Update` but with different render path:",
+      "alias": null,
+      "sha256": "8a24343cd623933bc220a04e144e846a40d0908004987dcdd9bb6a8b63d6e075"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 226,
+      "match": "adresse",
+      "heading": "`GameLoop_Update` — `0x006a4fd0`",
+      "quote": "## `GameLoop_Update` — `0x006a4fd0`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 297,
+      "match": "nom",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "## Render Pipeline — `GameLoop_Update` Frame",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 299,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "Executed once per frame (after fixed-step simulation) inside `GameLoop_Update` (`006a4fd0`):",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 115,
+      "match": "nom",
+      "heading": "`Peep_CollisionTick` — `0x00696770`",
+      "quote": "Called **every simulation tick (31ms)** from `GameLoop_Update`.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 220,
+      "match": "nom",
+      "heading": "`PeepGroup_MovementTick` — `0x006b25f0`",
+      "quote": "Called **every 2 simulation ticks** from `GameLoop_Update`.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 461,
+      "match": "nom",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "transfers. One verified outer site at `006a5313` connects `GameLoop_Update`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 150,
+      "match": "nom",
+      "heading": "`Ride_SimulationTick` — `0x006a6cf0`",
+      "quote": "Called **every simulation tick (31ms)** from `GameLoop_Update` (via `thunk_FUN_006a6cf0`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Tick Architecture",
+      "quote": "The simulation runs on the fixed-step block at `GameLoop_Update` `006a501c`–`006a50fb`. The maintained Ghidra project names the owning function `GameLoop_Update` at `006a4fd0`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 55,
+      "match": "nom",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "`GameLoop_Update` obtains its timestamp through the timer abstraction: `0x0040519b -> FUN_0041b760 -> thunk 0x00402cc5 -> FUN_0041bde0`, then the timer methods `FUN_0041b9d0` / `FUN_0041bc60` / `FUN_0041c150` reach `0x007ccb50 -> FUN_007ccac0`. `FUN_007ccb50` loads `ECX=0x00c59a30` and tail-jumps to the getter. In `FUN_007ccac0`, a nonzero mode flag at `+0` plus a successful `QueryPerformanceCounter` selects QPC; the 64-bit count delta is divided by the positive divisor at `+4` (`IDIV` at `0x007ccb10`) and added to the `timeGetTime` base at `+8` (`0x007ccb12`). If either condition fails, it calls `timeGetTime` at `0x007ccb21`. Both routes therefore supply a 32-bit millisecond-valued clock to the 31-ms scheduler.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 59,
+      "match": "nom",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "The outer Win32 loop `FUN_004b5970` drains pending messages and, on each eligible empty-queue pass, calls thunk `0x004092dc -> FUN_006a1e10` at `0x004b5c03`. `FUN_006a1e10` measures the timer interval and invokes `(*DAT_00b8ac34)()` at `0x006a1e95` only when `DAT_00b8c028 == 0`. The park-screen route stores thunk `0x00401514` (a jump to `Screen_ParkRelease` at `0x006a43a0`) in `DAT_00b8bc58` at `0x006a101b`; screen-transition functions copy that pointer into `DAT_00b8ac34`, and `Screen_ParkRelease` calls `GameLoop_Update` through thunk `0x004058bc` at `0x006a46be`. This establishes a callback per eligible main-loop pass on that route, not a strict one-callback-per-rendered-frame contract. The direct xref set also contains an exit-path callback site in `FUN_006a1ee0` and a site in `FUN_006a2ea0`; the latter had no direct incoming xrefs in the queried Ghidra set.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 205,
+      "match": "nom",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "`GameLoop_Update` can call this routine only on its guarded eight-step branch, with",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 415,
+      "match": "nom",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "This path is conditional, not a claim that the predicate executes on every Person tick. `FUN_00615a80` consumes `FUN_0060b460`'s result: only a zero result reaches `FUN_0064fa30`; nonzero there requests state 3, otherwise it requests state 4. Original `E8 rel32` bytes now verify all 83 call sites to thunk `0040a358`, across eight parents: `00467930` (4), `005e0940` (1), `0063c630` (20), `0063f5d0` (16), `0063fb80` (2), `0063fe80` (5), `00640320` (31), and `00640cc0` (4). The wrapper frontier is also byte-checked: seven wrapper-entry `E9 rel32` jumps and 25 incoming transfers (24 CALLs, one JMP), with retained `procedure_references` and xref sets matching. A `GameLoop_Update` call site at `006a5313` reaches wrapper `0040943a → 00467930`, whose direct calls reach `0040a358 → 005d7b60`. The updated read-only acceptance is preserved at `scratch/simulation-spine-neighbor-callpath-acceptance-20261214.json`. This verifies a conditional static path, not execution of the routines or Godot behavior.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 452,
+      "match": "nom",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "REA Evidence: `GameLoop_Update` `ev_0e826a265b4996da4b6899bde7b0b464f3cb86d2dffc0d489a47a0728f5e8d44`;",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 90,
+      "match": "nom",
+      "heading": "Loading Pipeline",
+      "quote": "Call chain: `GameLoop_Update` (every frame) → `Sound_Update` → `Sound_LoadCategory` (per",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 226,
+      "match": "nom",
+      "heading": "Advisor Response System",
+      "quote": "Callers: `FUN_0071ad10` and `FUN_0071a9f0` (advisor response trigger — check `cue_id != 0x3f6` sentinel before firing); `FUN_0054d480` (re-trigger last response on UI click, `param_2 == 0x10004`). `AdvisorMusic_Update` runs every frame from `GameLoop_Update` and the ATM screen loop. The three ambient fill tracks (`0x46e`/`0x46f`/`0x470`) played in `AdvisorMusic_Stop` are inter-response filler, not general park BGM.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 217,
+      "match": "adresse",
+      "heading": "005beee0 — ATM_IsActive",
+      "quote": "- Appelants : 00543100 au site 005431f2 ; 006a43a0 au site 006a43ab ; 006a4fd0 au site 006a530a ; 006a5a90 au site 006a5a96 ; 00718190 au site 00718239 ; 0071bdc0 au site 0071be78",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 314,
+      "match": "nom",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche native — dispatch tick global (2026-12-09).** Le `Game.exe` exact contient dix CALL vers le thunk `0x0040a902 → 0x004e0450`. Une des routes est `GameLoop_Update → FUN_004a0a70(2)`; cette routine itère aussi une table globale de propriétaires (`DAT_00a327a8`, borne `DAT_00a31f04 + DAT_00a32144`) et appelle le tick natif pour les entrées admissibles. Les autres callsites utilisent plusieurs formes d’arguments et propriétaires globaux; aucun n’identifie l’instance Arcade. Cela resserre la prochaine enquête sur le rattachement du chargement Arabian à l’index propriétaire réel, mais ne justifie toujours aucun patch de scheduler/binding. Détails et limites dans `docs/decompile/native-animation-advance.md`; preuves retenues sous `/home/bazzite/.hermes/cache/scratch/opentpi_anim_tick_callsite_probe_20261209_a` à `_e`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 359,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — cadence et horloge (2026-12-13).** Vérification ciblée du `Game.exe` exact (SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`) : `GameLoop_Update` (`006a4fd0`) ouvre le bloc gameplay si `(DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0`; `FUN_00497290` initialise les flags et la valeur de repli `0x000c0e15`, `FUN_004973a0` établit le bit d’activation/résolution, et `FUN_004d0960` le retire/rétablit à la désactivation/activation de fenêtre. La valeur chargeable vient de `dialog.tcf` : le loader utilise la chaîne `dialog.tcf` (`009aea58`), appelle le thunk `00406fe6 -> 0045b640` avec `ECX=00a101e0`, et `FUN_0045ae20` lit le premier DWORD vers `this+0xb8` (`DAT_00a10298`). Le contenu réel du DWORD de charge utile `dialog.tcf` reste inconnu. L’audit REA/Ghidra des références directes typées à `DAT_00a2ca84` trouve 83 références et 29 écritures, toutes mappées à 11 fonctions mères. Les deux stores de démarrage à `004972bc` (repli `0x000c0e15`) et `0049731f` (mot chargé depuis `dialog.tcf`) peuvent établir/remplacer le bit 0; les 27 autres préservent ce bit dans leurs dataflows. Aucune mutation post-démarrage n’apparaît parmi ces writers directs; les alias indirects et la complétude d’analyse Ghidra restent des limites explicites. Le DWORD réellement chargé est propre au fichier de configuration et demeure inconnu; aucune valeur « ordinaire » universelle n’est établie. Sur le chemin horloge, le tick de 31 ms atteint `Person_SimulationTick` seulement à l’opportunité 8-ticks avec budget disponible; cette fonction incrémente `ParkMap+0x1eab40` à `0064945d`, puis charge `ECX=0x00a6e158` à `00649485` et, à `0064948a`, appelle le thunk `00404b51` → `FUN_005beea0`, qui retourne le byte `[0x00a6e158+0x2e]`; seul le chemin zéro rejoint `GameTime_UpdateCalendar` après `FUN_005d65e0`, tandis qu'un byte non nul prend la branche anticipée. La sémantique du byte et ses writers ne sont pas établis. `GameTime_SaveLoad` sérialise les six champs séparément. `TpwsSaveFile.ParseClockChunk` expose le premier DWORD du chunk `Clock` (`KOLC`) comme `RawValue`; `LevelLoader` le stocke et le journalise, mais ne restaure ni les six champs natifs ni `mGameTick`. Le core `GameLoopFixedStepCore` et ses tests existaient déjà : exécution ciblée le 2026-12-13, **9/9 réussis**; aucune référence runtime à ce core dans `scripts/Runtime`. `LevelLoader._Process` appelle `_animationModule.Process(delta)`, puis `_clockModule.Advance(delta)`, qui conserve le ratio provisoire de cinq secondes par jour. Jalon de recherche/documentation seulement : pas de simulation runtime connectée ni de parité de cadence annoncée. Prochaine gate : tracer le producteur du temps fourni à `GameLoop_Update`, le lifecycle de l’appel de frame et le dispatch complet des événements calendar dans `Person_SimulationTick`; ensuite relier scheduler, ParkTurn, GameTime, RNG et sauvegarde uniquement avec leurs effets imbriqués prouvés — ne pas connecter `Person_SimulationTick` isolément. Garder `TPWS Clock.RawValue` opaque tant que son mapping aux champs natifs n’est pas prouvé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — source d’horloge et dispatcher natif (2026-12-13).** Sur le `Game.exe` épinglé (`6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`), la chaîne de `GameLoop_Update` (`0x006a4fd0`) atteint `FUN_007ccac0` via `FUN_0041bde0`/`FUN_0041b9d0`/`FUN_0041bc60`/`FUN_0041c150` et `0x007ccb50`. Le getter retourne des millisecondes par QueryPerformanceCounter normalisé, ancré au `timeGetTime` initial, avec repli `timeGetTime`; la routine d’initialisation et les offsets sont documentés dans `subsystem-simulation.md`. `FUN_004b5970` appelle `FUN_006a1e10` après vidage des messages sur chaque passe éligible; le callback d’écran actif mène à `Screen_ParkRelease`, puis à `GameLoop_Update`. Cela prouve une cadence par passe de boucle sur cette route, pas un alignement strict un-pour-un avec les frames rendues. Mode QPC effectivement actif, wrap 32-bit, autres dispatchs indirects et raccord runtime restent non vérifiés; aucun code runtime n’a été modifié.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 365,
+      "match": "nom",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — ParkTurn/calendrier partagé (2026-12-14, statique REA).** La voie de création `FUN_00428440` passe le pointeur du ParkMap nouvellement construit dans ECX à `0x00406230 → FUN_00647680`; cette fonction stocke le même pointeur dans `DAT_00ade6b0` à `0x00647683`. `GameTime_UpdateCalendar` lit `mGameTick` à `DAT_00ade6b0+0x1eab40`, le même compteur que `Person_SimulationTick` incrémente à `0x0064945d`. Il calcule la date à partir de `((mGameTick × mFunnySecsPerRealSec)/4) × 10 000 000` puis convertit le FILETIME; avec le scale constructeur `15 000`, chaque ParkTurn correspond à 3 750 secondes de jeu. Si huit pas de 31 ms arrivent régulièrement, le tour nominal vaut 248 ms et la journée dérivée 5,71392 s réelles — estimation arithmétique, non mesure runtime. La portée du calendrier est conditionnelle : dans le bloc `0x00649485`–`0x0064948a`, `Person_SimulationTick` charge `ECX=0x00a6e158` puis, à `0x0064948a`, appelle le thunk `0x00404b51` → `FUN_005beea0`, qui retourne le byte `[ECX+0x2e]`; seul le chemin zéro rejoint `FUN_005d65e0` et le calendrier. Signification/writers du byte non établis; le `%100` post-calendrier lit `*DAT_00aa131c`, dont l’alias vers le ParkMap courant reste inconnu. `FUN_006a5a90` contient un autre callsite Person (`0x006a5c18`), mais sa route d’activation n’est pas prouvée. **État :** preuve native statique consolidée; aucun code runtime connecté, `_Process` conserve l’horloge placeholder et `TPWS KOLC` reste sans mapping. Prochaine gate : fermer la signification/writers du byte et l’alias `DAT_00aa131c`, puis tracer l’ordre complet des sous-appels Person, des tirages RNG et de la sauvegarde/reprise avant tout raccord au scheduler Godot. Evidence REA : `GameLoop_Update` `ev_0e826a265b4996da4b6899bde7b0b464f3cb86d2dffc0d489a47a0728f5e8d44`; `Person_SimulationTick` `ev_071d1803b902627cc33664a7018d61b0ccecf24013c39f67d89281520b849c0c`; `FUN_005beea0` `ev_960c3daca2e3a9864c419e34a835fbc3606921f01b34646b96e1cdaa1c0024de`; `GameTime_UpdateCalendar` `ev_45789ac3533c74e0084cc0a24d94b159ac44757b19ef606900943b04c4cce4d0`; map alias `ev_977ceb92ba171c11e522c63db2ba61d12259c240f6abfda4432359a6d801ea50` / `ev_4f19343f48fc8223b0a28cb5b5aeeb28369bdd2ee3cf50976e96e11aca64aeed`. Dossiers REA : `/home/bazzite/.hermes/cache/opentpi-simulation-spine-clock-native-timer-20261213-r1/evidence.json`, `/home/bazzite/.hermes/cache/opentpi-simulation-spine-screen-main-loop-20261213-r1/evidence.json`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 369,
+      "match": "nom",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Milestone simulation-spine — chaîne Person→voisinage fermée statiquement (2026-12-14, REA + octets PE).** `FUN_00615a80` (état 2) appelle `0060b460` via `0040989a → 0060b440 → 004069f6`; la branche rejoint ensuite `0063dd20` via `00402eaa → 0063eef0 → 00401e1f`. À `0063de9b`, `0063dd20` appelle indirectement `[009d524c]`, dont la valeur file-backed `00405efc` atteint `0063f5d0`; `0063f5d0` atteint `005d7b60` par `0040a358`. Le résultat EAX de `0063f5d0` est testé à `0063dea4` : zéro pose le bit 0 du DWORD brut `receiver+0xb0`; non-zéro copie deux valeurs vers `receiver+0x08/+0x0c`. Ces effets sont byte-vérifiés sans nommer les champs. L’acceptance statique sur le `Game.exe` épinglé vérifie les **83 CALL E8 rel32** vers `0040a358` répartis sur huit fonctions, plus sept veneers-wrapper `E9` et 25 transferts entrants (24 CALL, 1 JMP). L’appel à `006a5313` relie `GameLoop_Update` à `0040943a → 00467930 → 0040a358 → 005d7b60`; route conditionnelle statique, pas trace d’exécution. Le dossier complet de `0063c630` est maintenant conservé; sa route sœur passe par le pointeur `0093eb2c` installé par `0063abe0`, mais l’identité et le propriétaire de la table, ainsi que son chemin runtime, restent non établis. Le stub statique à `0063abb0..0063abc5` charge `ECX=0x00aa0b98`, appelle `00401ab4 → 0063abe0`, puis `0086fa6d` après empilement de `0063ac30`; `0063abe0` écrit `0093eb2c` à `[EDX]`. Le site `0063abb5` n’appartient à aucune fonction Ghidra; le caller du stub, l’identité/lifetime de l’objet et l’invocation runtime de la table restent inconnus. La correction REA `00402a90 → 0063c630` est un `E9` (JMP), pas CALL. Les propriétaires/runtime de `DAT_00aa0f44/48`, le sens gameplay du booléen `005d7b60`, et les effets complets des callbacks restent inconnus. Rapport statique : `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-callsite-acceptance-20261214.json`; bundles REA décrits dans `docs/decompile/subsystem-simulation.md`. **Aucun port Person n’est raccordé à Godot; aucune acceptance runtime/gameplay n’a été exécutée.** Progress map REA, séparée du progrès gameplay : ledger cumulatif 1 332/16 049 = 8,299583 % (65 snapshots); dernier scan full-Evidence 1 023/16 049 = 6,374229 % au `2026-12-14T17:25:02+01:00`. Les lots A–M sont présents; M ajoute 60 nouveaux dossiers connectés et rafraîchit sept anciennes entrées du ledger. C, E, F, G, H, I, J, K, L et M en ont rafraîchi 60 au total. La réconciliation reste ouverte : 309 entrées du ledger manquent; aucun scan-only ne subsiste. J–L ont récupéré cinq des six adresses antérieurement manquantes; `006e0490` reste absent. Le scan de 16:11 comptait 1 027 dossiers, soit quatre de plus que le scan actuel; son adresse-set n’a pas été conservé. Un ancien snapshot de task list donnait 992/958, 45 ledger-only et 11 scan-only; timestamp et adresses ne sont pas disponibles, donc pas de réconciliation par adresse. La revalidation actuelle est 1 332/1 023, 309 ledger-only et aucun scan-only. L’archive pré-G de 710 dossiers et les lots G/H/I/J/K/L/M (plans, manifestes, Evidence copiés à l’identique) sont conservés sous `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` et les dossiers correspondants batch-G à batch-M. Le ledger cumulatif dépasse le seuil 8 % de 1 284, mais la base du scan frais reste à 261 dossiers de ce seuil. Ce sont des comptes d’inventaire, pas du progrès gameplay ni une couverture complète du binaire.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/runtime-roadmap.md",
+      "line": 105,
+      "match": "nom",
+      "heading": "Done",
+      "quote": "- `GameLoop_Update` fixed-step control flow at `006a501c`–`006a50fb` is ported in isolation.",
+      "alias": null,
+      "sha256": "225588b8f334bca239b1d42b269c8a4eb8a9f356be2c5aa9b3a42fde7949acdd"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 98,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- Exact `GameLoop_Update` fixed-step scheduling from `006a501c`–`006a50fb`: signed 2000 ms catch-up clamp, wrapping 31 ms/tick increments, pause/mode gate, callback order, 2/8-tick timestamps, and unsigned three-batch frame budget.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 181,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Ordre des entités, série 106.** Dans le fragment de boucle 006A4FD0 à 006A50FB exclu, le huitième pas déclenche le tour du monde. Si apcoast passe avant le visiteur synthétique, le nettoyage précède la décision. Le témoin reste en état 14 avec la cible 17. Après relecture, le total résiduel de 1 accompagne la pensée 13, l’état 6 et la perte de cible. Si le visiteur passe avant apcoast, les deux parcours provoquent le retrait. Le découpage en sept pas puis un donne le même résultat que huit pas ensemble. Pose et resélection préparées, fréquence en partie inconnue.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 54,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 58,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- New Ghidra passes also confirmed and named `GameLoop_Update` (`006a4fd0`), `GameSystem_Save` (`006a2160`), and `GameSystem_Load` (`006a2390`), and verified the scheduler at `006a501c`–`006a50fb`, later budget reset at `006a574e`, initialization sites, and nine-record timing save/load transformation.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 120,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Roller coaster system mapped**: Coaster linked list at `DAT_00a14c28` (next `[0x06]`); each entry holds a car list (`[0x15]`), pylon flat array (`[0x4a]`), and spline handle (`[0x05]`). Ride asset ID at `[0x04]`. Cars have a segment short array at car+0xb4. Pylons carry cross-sections with float spline arrays. `Coasters_LoadSave` write/load confirmed; load path calls `Coaster_InitCar` + `Coaster_SetupTrack` + `Coaster_BuildSpline` to rebuild geometry. **Simulation tick now found**: `Coaster_SimTick` (`004765e0`) is called from `GameLoop_Update`; it iterates the coaster list, calls `Coaster_AdvanceCarSegment` (`004769e0`) on the active car when it is ready (car flag `0x8000`), manages the dispatch queue at coaster`[0x1a]`, and triggers `Coaster_StartRide` on queued ride segments. New struct fields: `[0x02]`=active car count, `[0x07]`=first segment ptr, `[0x09]`=tail segment ptr, `[0x1a]`=dispatch queue slot, `[0x1b]`=active car ptr. Five additional helper functions named: `Coaster_FindSegmentAtPos`, `Coaster_FindSegmentByTile`, `Coaster_GetSplineByTag`, `Coaster_FindByAssetID`, `Coaster_GetLeadCarFrame`. See `docs/decompile/subsystem-coaster.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 128,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 130,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Static Person→neighbor call-chain milestone (2026-12-14):** The state-2 helper `00615a80` is now traced through `0060b460`, `0063dd20`'s file-backed indirect function-pointer call, `0063f5d0`, and the `005d7b60` neighbor gate. Original-byte acceptance now verifies all 83 `E8 rel32` calls to `0040a358` across eight callers, seven wrapper-entry `E9` jumps, and 25 incoming wrapper transfers. Site `006a5313` connects `GameLoop_Update` through `0040943a → 00467930 → 0040a358 → 005d7b60`. The `0063c630`/`0063f5d0` pair accounts for 36 calls within the total. Crucially, `0063dd20` consumes `0063f5d0`'s EAX: zero sets bit 0 of its raw receiver DWORD `+0xb0`; nonzero copies two computed values to receiver `+0x08/+0x0c`. The effects are byte-verified, but those field meanings are unknown. A separate table-like sibling route to `0063c630` is tied to pointer `0093eb2c`, which `0063abe0` installs. Original bytes at `0063abb0..0063abc5` show an initialization stub setting `ECX=0x00aa0b98`, calling `00401ab4→0063abe0`, then pushing `0x0063ac30` and calling `0x0086fa6d`; `0063abe0` writes `0x0093eb2c` to `[EDX]`. Callsite `0063abb5` has no containing Ghidra function, so the stub's caller, object identity/lifetime, and runtime dispatch remain unknown. Ghidra's call classification at `00402a90` was corrected against the original `E9` JMP bytes. This is a static code path, not an execution trace or Godot feature. The result of `005d7b60`, `DAT_00aa0f44`/`DAT_00aa0f48` ownership and runtime values, callback effects, and object-table invocation remain unresolved. Progress map, viewed separately from gameplay progress: canonical cumulative ledger 1,332/16,049 = 8.299583% (65 snapshots); latest full-Evidence scan 1,023/16,049 = 6.374229% at 2026-12-14T17:25:02+01:00. Batches A–M are present; batch M added 60 new directly connected dossiers and refreshed seven historical entries. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical entries total. Reconciliation remains open: 309 ledger entries are absent, zero scan-only. Batches J–L recovered five of six previously missing addresses; `006e0490` remains absent. The 16:11 scan had 1,027 dossiers, four more than the current scan; its address set was not persisted. A stale task-list snapshot reported 992/958 with 45 ledger-only and 11 scan-only, but its timestamp/address sets are unavailable; current revalidation is 1,332/1,023 with 309 ledger-only and zero scan-only. The pre-G 710-dossier archive and byte-identical batch-G/H/I/J/K/L/M plan/manifest/Evidence are preserved under `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` and the corresponding batch-G through batch-M archive folders. The cumulative ledger exceeds the 8% threshold of 1,284, but the conservative fresh-scan baseline remains 261 dossiers short. These are inventory counts, not gameplay progress or whole-binary coverage. See `docs/decompile/subsystem-simulation.md`, `docs/decompile/subsystem-peep.md`, and `docs/projects/roadmap-live-gameplay.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 160,
+      "match": "nom",
+      "heading": "Partial",
+      "quote": "- Native clock source and main-loop dispatch are now traced statically: the `GameLoop_Update` timer returns 32-bit milliseconds from a QPC-derived path with `timeGetTime` fallback; the Win32 main loop invokes the active screen callback on eligible message-drained loop passes, reaching `Screen_ParkRelease` and `GameLoop_Update` on the park route. This is not proof of exactly one update per rendered frame or safe wrap handling. The scheduler and RNG state are still not wired as one authoritative runtime service; only the calendar follows the fixed step.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a43a0",
+      "006a46be"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b930",
+      "006a4ffc"
+    ],
+    [
+      "0041b970",
+      "006a5008"
+    ],
+    [
+      "0041bde0",
+      "006a5017"
+    ],
+    [
+      "00465260",
+      "006a5319"
+    ],
+    [
+      "00465260",
+      "006a5324"
+    ],
+    [
+      "00467930",
+      "006a5313"
+    ],
+    [
+      "00475900",
+      "006a52e8"
+    ],
+    [
+      "004765e0",
+      "006a56af"
+    ],
+    [
+      "00488230",
+      "006a52e3"
+    ],
+    [
+      "00497d70",
+      "006a5690"
+    ],
+    [
+      "00499ab0",
+      "006a5643"
+    ],
+    [
+      "0049a3d0",
+      "006a5621"
+    ],
+    [
+      "004a0a70",
+      "006a52ef"
+    ],
+    [
+      "004a0be0",
+      "006a5447"
+    ],
+    [
+      "004a0c00",
+      "006a5664"
+    ],
+    [
+      "004df810",
+      "006a500d"
+    ],
+    [
+      "004e3a70",
+      "006a50b3"
+    ],
+    [
+      "0050aa30",
+      "006a5257"
+    ],
+    [
+      "0050aa30",
+      "006a5774"
+    ],
+    [
+      "005b05a0",
+      "006a5126"
+    ],
+    [
+      "005b19c0",
+      "006a5161"
+    ],
+    [
+      "005beea0",
+      "006a5100"
+    ],
+    [
+      "005beea0",
+      "006a52fc"
+    ],
+    [
+      "005beea0",
+      "006a5378"
+    ],
+    [
+      "005beee0",
+      "006a530a"
+    ],
+    [
+      "005f5970",
+      "006a57fd"
+    ],
+    [
+      "005f6de0",
+      "006a5818"
+    ],
+    [
+      "00649450",
+      "006a50e0"
+    ],
+    [
+      "0064e270",
+      "006a52de"
+    ],
+    [
+      "0064e380",
+      "006a5287"
+    ],
+    [
+      "0064ea90",
+      "006a511f"
+    ],
+    [
+      "0064eac0",
+      "006a515a"
+    ],
+    [
+      "00652560",
+      "006a5248"
+    ],
+    [
+      "00652560",
+      "006a53a4"
+    ],
+    [
+      "00652560",
+      "006a543c"
+    ],
+    [
+      "00652860",
+      "006a53bf"
+    ],
+    [
+      "00652b70",
+      "006a523f"
+    ],
+    [
+      "00652cb0",
+      "006a539c"
+    ],
+    [
+      "00652cb0",
+      "006a5434"
+    ],
+    [
+      "00653270",
+      "006a536b"
+    ],
+    [
+      "00657050",
+      "006a5136"
+    ],
+    [
+      "00657080",
+      "006a5171"
+    ],
+    [
+      "006598b0",
+      "006a5082"
+    ],
+    [
+      "0068a3a0",
+      "006a5400"
+    ],
+    [
+      "00696770",
+      "006a5087"
+    ],
+    [
+      "006a5ef0",
+      "006a57b7"
+    ],
+    [
+      "006a6cf0",
+      "006a508c"
+    ],
+    [
+      "006adbd0",
+      "006a525c"
+    ],
+    [
+      "006b0d50",
+      "006a50e5"
+    ],
+    [
+      "006b2550",
+      "006a5179"
+    ],
+    [
+      "006b25f0",
+      "006a50ae"
+    ],
+    [
+      "006b50f0",
+      "006a52ac"
+    ],
+    [
+      "006bc430",
+      "006a5735"
+    ],
+    [
+      "006e0490",
+      "006a565f"
+    ],
+    [
+      "006f2a00",
+      "006a5754"
+    ],
+    [
+      "00716e30",
+      "006a532c"
+    ],
+    [
+      "00716ed0",
+      "006a524d"
+    ],
+    [
+      "0074b490",
+      "006a5499"
+    ],
+    [
+      "0074b490",
+      "006a54eb"
+    ],
+    [
+      "0074f4b0",
+      "006a54bc"
+    ],
+    [
+      "007ce610",
+      "006a56c7"
+    ],
+    [
+      "007ce670",
+      "006a5749"
+    ],
+    [
+      "007ce6b0",
+      "006a56e3"
+    ],
+    [
+      "007ce6b0",
+      "006a5726"
+    ],
+    [
+      "007cfdf0",
+      "006a5719"
+    ],
+    [
+      "0084b60c",
+      "006a552f"
+    ],
+    [
+      "00850e60",
+      "006a5514"
+    ],
+    [
+      "00850ef0",
+      "006a5689"
+    ],
+    [
+      "0086f844",
+      "006a56fe"
+    ],
+    [
+      "0086fa6d",
+      "006a57c1"
+    ],
+    [
+      "0086fed9",
+      "006a5480"
+    ],
+    [
+      "0086fed9",
+      "006a54d2"
+    ],
+    [
+      "0086fed9",
+      "006a57e0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

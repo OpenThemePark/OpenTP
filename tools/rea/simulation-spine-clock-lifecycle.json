@@ -1,0 +1,10 @@
+[
+  {"id":"native-clock-source","tool":"analyze_function","arguments":{"procedure":"0x0041bc60"}},
+  {"id":"clock-initializer-a","tool":"analyze_function","arguments":{"procedure":"0x0041b930"}},
+  {"id":"clock-initializer-b","tool":"analyze_function","arguments":{"procedure":"0x0041b970"}},
+  {"id":"game-init-game-mode","tool":"analyze_function","arguments":{"procedure":"0x006a3150"}},
+  {"id":"screen-park-release","tool":"analyze_function","arguments":{"procedure":"0x006a43a0"}},
+  {"id":"clock-source-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041bc60"}},
+  {"id":"screen-park-release-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a43a0"}},
+  {"id":"game-init-callers","tool":"procedure_callers","arguments":{"procedure":"0x006a3150"}}
+]

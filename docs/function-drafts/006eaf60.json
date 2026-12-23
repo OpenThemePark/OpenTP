@@ -1,0 +1,70 @@
+{
+  "address": "006eaf60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006eaf60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_AccumulateLightningPrimitive"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Lightning visual renderer",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Lightning visual renderer",
+      "quote": "5. `006eaf60` owns the per-depth ribbon accumulator. Its external transform and final",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 351,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006eaf60` | `Renderer_AccumulateLightningPrimitive` | confirmed | Per-depth ribbon accumulator and `006c24d0` submit boundary |",
+      "alias": "Renderer_AccumulateLightningPrimitive",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "006ebd10",
+      "006ebff3"
+    ],
+    [
+      "006ebd10",
+      "006ec0a8"
+    ],
+    [
+      "006ebd10",
+      "006ec112"
+    ],
+    [
+      "006ec260",
+      "006ec325"
+    ]
+  ],
+  "callees": [
+    [
+      "006c24d0",
+      "006eb6b2"
+    ],
+    [
+      "006e0ba0",
+      "006eb204"
+    ],
+    [
+      "006e0ba0",
+      "006eb458"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

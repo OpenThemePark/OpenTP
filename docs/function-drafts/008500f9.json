@@ -1,0 +1,88 @@
+{
+  "address": "008500f9",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008500f9",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "`FUN_00849c8d` — base UI element constructor",
+  "evidence": {
+    "saved": [
+      "ev_c850b3a3d6a5a3d9dd7aa96642e97d64d5e9d2da7aed989c669b35f4a511138b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 620,
+      "match": "adresse",
+      "heading": "`FUN_00849c8d` — base UI element constructor",
+      "quote": "- If `(flags & 1) != 0`, triggers additional setup through `FUN_008500f9()`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00849c8d",
+      "00849fdd"
+    ],
+    [
+      "0084a00e",
+      "0084a250"
+    ],
+    [
+      "0084ad1a",
+      "0084ada9"
+    ],
+    [
+      "0084ad1a",
+      "0084ae9c"
+    ],
+    [
+      "0084baf3",
+      "0084bb77"
+    ],
+    [
+      "0084bba3",
+      "0084bc2c"
+    ],
+    [
+      "0084c687",
+      "0084c6a2"
+    ],
+    [
+      "0084c713",
+      "0084c745"
+    ],
+    [
+      "0084d563",
+      "0084d639"
+    ],
+    [
+      "0084d657",
+      "0084d6cd"
+    ]
+  ],
+  "callees": [
+    [
+      "0084bc3b",
+      "0085013f"
+    ],
+    [
+      "008503cc",
+      "0085016b"
+    ],
+    [
+      "008503cc",
+      "00850196"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

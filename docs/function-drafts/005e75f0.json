@@ -1,0 +1,143 @@
+{
+  "address": "005e75f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e75f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_8106e0cf213ef8a93996a04d20a262c664cc16ef90f54850aae03b8d1a2c2686",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 415,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005e75f0` | resale rate in percent (age, use, condemned state, watered objects) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 370,
+      "match": "adresse",
+      "heading": "Demolition",
+      "quote": "`Ride_ComputeCalendarIndexedValue` (`005e75f0`):",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 168,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Object, path and queue purchase callers, resale | confirmed and connected | `005db1b0`, `0067cb70`, `005e7890`, `005e75f0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "TPI-001 — Une lettre de trop dans le taux de revente",
+      "quote": "**Preuves.** 0043D580, 005E75F0, 005E7890 et 005DE82E. Dossiers `catalogue7`, `catalogue27/sources.tsv`, `economie13/seuils.tsv` et `economie13/objets.tsv`. Le taux et le crédit ont été contrôlés séparément de la suppression effective de l’objet.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "005de780",
+      "005de852"
+    ],
+    [
+      "005e7890",
+      "005e78b1"
+    ],
+    [
+      "00666da0",
+      "00666e0f"
+    ],
+    [
+      "0067fde0",
+      "0068004d"
+    ],
+    [
+      "0067fde0",
+      "006800da"
+    ],
+    [
+      "00685de0",
+      "00686133"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e7708"
+    ],
+    [
+      "0043c700",
+      "005e7732"
+    ],
+    [
+      "0043c700",
+      "005e7761"
+    ],
+    [
+      "0043c700",
+      "005e77a9"
+    ],
+    [
+      "0043c700",
+      "005e77d8"
+    ],
+    [
+      "005eb110",
+      "005e76c5"
+    ],
+    [
+      "006089c0",
+      "005e7698"
+    ],
+    [
+      "006b0740",
+      "005e7605"
+    ],
+    [
+      "006b0c90",
+      "005e760e"
+    ],
+    [
+      "007d8e30",
+      "005e769f"
+    ],
+    [
+      "0086fab0",
+      "005e762c"
+    ],
+    [
+      "0086fab0",
+      "005e76ce"
+    ],
+    [
+      "00871a30",
+      "005e76e1"
+    ],
+    [
+      "00871a30",
+      "005e7789"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

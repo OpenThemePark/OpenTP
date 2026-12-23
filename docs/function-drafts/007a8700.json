@@ -1,0 +1,348 @@
+{
+  "address": "007a8700",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a8700",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "FlyingRide_ParseScript"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Flying Rides",
+  "evidence": {
+    "siblings": [
+      "ev_24d512f4d84c1aee0c97f33cd24a4941e46b7ee1de0cc75516ccf65d4e0836a3",
+      "../OpenTPI-rea-clock-random-port/retained-source/dispatcher-parent-evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 676,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a8700` | `FlyingRide_ParseScript` (parse island script: ISLAND/FLYINGMESH/LIGHTNING/RAINY/SKYCOLOUR cmds) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": "FlyingRide_ParseScript",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "- `007a8700`, with the existing parser-stack regression, reads those fields into",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 354,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `007a8700` | `FlyingRide_ParseScript` | confirmed | Parse island script file; dispatch on ISLAND/FLYINGMESH/LIGHTNING/RAINY/SKYCOLOUR |",
+      "alias": "FlyingRide_ParseScript",
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "007a78e0",
+      "007a7a5e"
+    ]
+  ],
+  "callees": [
+    [
+      "00770800",
+      "007a8767"
+    ],
+    [
+      "00770aa0",
+      "007a879b"
+    ],
+    [
+      "00770ad0",
+      "007a87a1"
+    ],
+    [
+      "00770b00",
+      "007a8773"
+    ],
+    [
+      "00770b00",
+      "007a8791"
+    ],
+    [
+      "00770b80",
+      "007a8779"
+    ],
+    [
+      "007999a0",
+      "007a8cd0"
+    ],
+    [
+      "00799e10",
+      "007a8ce3"
+    ],
+    [
+      "007a3e10",
+      "007a8a33"
+    ],
+    [
+      "007a40a0",
+      "007a8a46"
+    ],
+    [
+      "007a8630",
+      "007a881b"
+    ],
+    [
+      "007a8630",
+      "007a8872"
+    ],
+    [
+      "007a8630",
+      "007a88a9"
+    ],
+    [
+      "007a8630",
+      "007a88dd"
+    ],
+    [
+      "007a8630",
+      "007a894b"
+    ],
+    [
+      "007a8630",
+      "007a8990"
+    ],
+    [
+      "007a8630",
+      "007a8af4"
+    ],
+    [
+      "007a8630",
+      "007a8b2b"
+    ],
+    [
+      "007a8630",
+      "007a8b62"
+    ],
+    [
+      "007a8630",
+      "007a8bbc"
+    ],
+    [
+      "007a8630",
+      "007a8bf5"
+    ],
+    [
+      "007a8630",
+      "007a8c2e"
+    ],
+    [
+      "007a8630",
+      "007a8c6a"
+    ],
+    [
+      "007a8630",
+      "007a8d54"
+    ],
+    [
+      "007a8630",
+      "007a8dc1"
+    ],
+    [
+      "007a8630",
+      "007a8e32"
+    ],
+    [
+      "007a8630",
+      "007a8e64"
+    ],
+    [
+      "007a8630",
+      "007a8e96"
+    ],
+    [
+      "007a9140",
+      "007a8914"
+    ],
+    [
+      "007cbb70",
+      "007a8781"
+    ],
+    [
+      "007cbb90",
+      "007a8ef7"
+    ],
+    [
+      "007ccc00",
+      "007a872a"
+    ],
+    [
+      "007cce10",
+      "007a8839"
+    ],
+    [
+      "007cce10",
+      "007a896b"
+    ],
+    [
+      "007cce10",
+      "007a89b0"
+    ],
+    [
+      "007cce10",
+      "007a8a6b"
+    ],
+    [
+      "007cce10",
+      "007a8a7f"
+    ],
+    [
+      "007cce10",
+      "007a8a93"
+    ],
+    [
+      "007cce10",
+      "007a8b80"
+    ],
+    [
+      "007cce10",
+      "007a8bdc"
+    ],
+    [
+      "007cce10",
+      "007a8c12"
+    ],
+    [
+      "007cce10",
+      "007a8c4e"
+    ],
+    [
+      "007cce10",
+      "007a8c8a"
+    ],
+    [
+      "007cce10",
+      "007a8cf7"
+    ],
+    [
+      "007cce10",
+      "007a8d0b"
+    ],
+    [
+      "007cce10",
+      "007a8d72"
+    ],
+    [
+      "007cce10",
+      "007a8ddf"
+    ],
+    [
+      "007cce10",
+      "007a8e50"
+    ],
+    [
+      "007cce10",
+      "007a8e82"
+    ],
+    [
+      "007cce10",
+      "007a8eb4"
+    ],
+    [
+      "007cce10",
+      "007a8f0e"
+    ],
+    [
+      "007cdb10",
+      "007a8a5a"
+    ],
+    [
+      "0086f51b",
+      "007a8828"
+    ],
+    [
+      "0086f51b",
+      "007a8b6f"
+    ],
+    [
+      "0086f51b",
+      "007a8d61"
+    ],
+    [
+      "0086f51b",
+      "007a8dce"
+    ],
+    [
+      "0086f51b",
+      "007a8e3f"
+    ],
+    [
+      "0086f51b",
+      "007a8e71"
+    ],
+    [
+      "0086f51b",
+      "007a8ea3"
+    ],
+    [
+      "0086f896",
+      "007a8958"
+    ],
+    [
+      "0086f896",
+      "007a899d"
+    ],
+    [
+      "0086f896",
+      "007a8bc9"
+    ],
+    [
+      "0086f896",
+      "007a8c02"
+    ],
+    [
+      "0086f896",
+      "007a8c3b"
+    ],
+    [
+      "0086f896",
+      "007a8c77"
+    ],
+    [
+      "0086fed9",
+      "007a89d0"
+    ],
+    [
+      "0086fed9",
+      "007a8c91"
+    ],
+    [
+      "00871780",
+      "007a87e4"
+    ],
+    [
+      "00871780",
+      "007a8aa9"
+    ],
+    [
+      "00871780",
+      "007a8d21"
+    ],
+    [
+      "00871780",
+      "007a8d8e"
+    ],
+    [
+      "00871780",
+      "007a8dfb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

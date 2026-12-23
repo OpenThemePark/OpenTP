@@ -15,9 +15,9 @@ public partial class LevelLoader
 
 	private static Vector3 ConvertMapTileToFloorWorldOrigin( int mapX, int mapY, int bbMinTx, int bbMinTy )
 	{
-		float worldX = ( mapY - bbMinTy ) * TileGrid.TileWorldSize;
-		float worldZ = -( mapX - bbMinTx ) * TileGrid.TileWorldSize;
-		return new Vector3( worldX, 0f, worldZ );
+		var position = OpenTP.Simulation.World.ParkMapTransform.TileOrigin(
+			mapX, mapY, bbMinTx, bbMinTy, TileGrid.TileWorldSize );
+		return new Vector3( position.X, 0f, position.Z );
 	}
 
 	private static Vector3 ConvertHoardingMapTileToWorldOrigin( int mapX, int mapY, int bbMinTx, int bbMinTy )

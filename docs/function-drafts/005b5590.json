@@ -1,0 +1,236 @@
+{
+  "address": "005b5590",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_CountRidesByConfig0600",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_CountRidesByConfig0600"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_730eff5cce1f6e74d5941a396a9da98b0bf95f5446f31a75504325f5e8c20810",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 446,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005b5590` | `ParkStatistics_CountRidesByConfig0600` (ordered type-3/config count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_CountRidesByConfig0600",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 53,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005b5590` | `ParkStatistics_CountRidesByConfig0600` | ordered type-3/config count used five times by the composite score |",
+      "alias": "ParkStatistics_CountRidesByConfig0600",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "1000. Five calls to `005b5590` use parameter pairs `(0,0)`, `(1,0)`, `(2,0)`,",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 276,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "When a tested value is below its cap the executable calls `005b5590` again instead",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 287,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_CountRidesByConfig0600` (`005b5590`–`005b5642`) walks entities in",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 110,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact type-3/config counter and stride-`0xf4` ride-ID exclusion scan from `005b5590`–`005b5642` and `006242f0`, including the config-zero-only byte threshold.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 150,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Composite-score ride counter and exclusion predicate | confirmed and ported as isolated cores | `005b5590`–`005b5642`, `006242f0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005b81f0",
+      "005b82e6"
+    ],
+    [
+      "005b81f0",
+      "005b82fe"
+    ],
+    [
+      "005b81f0",
+      "005b831e"
+    ],
+    [
+      "005b81f0",
+      "005b8333"
+    ],
+    [
+      "005b81f0",
+      "005b834a"
+    ],
+    [
+      "005b81f0",
+      "005b835b"
+    ],
+    [
+      "005b81f0",
+      "005b8372"
+    ],
+    [
+      "005b81f0",
+      "005b8381"
+    ],
+    [
+      "005b81f0",
+      "005b8396"
+    ],
+    [
+      "005b81f0",
+      "005b83a5"
+    ],
+    [
+      "00649c10",
+      "00649ccc"
+    ],
+    [
+      "0071c410",
+      "0071c442"
+    ],
+    [
+      "0071c410",
+      "0071c45f"
+    ],
+    [
+      "0071c4d0",
+      "0071c518"
+    ],
+    [
+      "0071c4d0",
+      "0071c535"
+    ],
+    [
+      "0071e590",
+      "0071e601"
+    ],
+    [
+      "0071ead0",
+      "0071eb41"
+    ],
+    [
+      "00720530",
+      "00720560"
+    ],
+    [
+      "007205c0",
+      "007205f0"
+    ],
+    [
+      "00720650",
+      "00720680"
+    ],
+    [
+      "007206e0",
+      "00720710"
+    ],
+    [
+      "00720770",
+      "007207a0"
+    ],
+    [
+      "007227c0",
+      "007227ee"
+    ],
+    [
+      "00722860",
+      "0072288f"
+    ],
+    [
+      "00722900",
+      "0072292f"
+    ],
+    [
+      "007268c0",
+      "00726908"
+    ],
+    [
+      "00727270",
+      "0072730a"
+    ],
+    [
+      "00727510",
+      "00727558"
+    ],
+    [
+      "00727510",
+      "00727574"
+    ],
+    [
+      "00727670",
+      "007276a6"
+    ],
+    [
+      "00727670",
+      "007276c3"
+    ],
+    [
+      "007290b0",
+      "0072910e"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005b55eb"
+    ],
+    [
+      "006242f0",
+      "005b55fd"
+    ],
+    [
+      "00649060",
+      "005b55a5"
+    ],
+    [
+      "006490a0",
+      "005b5626"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

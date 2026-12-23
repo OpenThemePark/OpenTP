@@ -1,0 +1,151 @@
+{
+  "address": "006b4df0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b4df0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "IslandSim_GetDistanceCost"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 6,
+  "section": "Explicit boundaries and incomplete integration",
+  "evidence": {
+    "siblings": [
+      "ev_3aecf2b17866a52199c29663a7d896fbbae914242c507437e78cba54986dfbe9",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x6b4df0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-navigation.md",
+      "line": 52,
+      "match": "adresse",
+      "heading": "Explicit boundaries and incomplete integration",
+      "quote": "2. Clearance cost at candidate X/Z (`006b4df0`), not a guessed constant.",
+      "alias": null,
+      "sha256": "b341aba927eb6dc2f56faca9544815a66615fc5dba2a9ac30018840094ff3135"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `006b4df0..006b4f80`: distance cost, including bounded map and proximity branches.",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 23,
+      "match": "adresse",
+      "heading": "Scope and admission",
+      "quote": "`FlyingRideTerrainCore` implements `006b4df0..006b4f80` and the **null third-argument**",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 702,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `006b4df0` | `IslandSim_GetDistanceCost` (candidate X/Z cost: extended-outside → 100000; within 10000 of live island → 30000; strict-outside terrain → 0; otherwise trunc(sampled vector middle + height byte×100/255) × 300) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": "IslandSim_GetDistanceCost",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 161,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "A nonzero result probes dominant-axis step `(X±20000,Z)` or `(X,Z±20000)` using `006b4df0`; when its",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 171,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "`006b4df0` returns",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 184,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "concrete type and original source of that record remain unresolved. `006b4df0` converts the resulting",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 200,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "evidence: `006b4df0–006b4f80`.",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006b4df0` | `IslandSim_GetDistanceCost` | confirmed | Candidate X/Z cost: outside extended terrain bounds → 100000; within 10000 of a live island → 30000; strict-outside terrain bounds → 0; otherwise trunc-toward-zero of sampled triple middle component + `sampleByte×100/255`, then ×300 |",
+      "alias": "IslandSim_GetDistanceCost",
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **TOUR flight simulation and separate lobby visuals mapped**: Two separate systems, not a floating-island gameplay assumption. TOUR is source-mapped to High Flyer (1170), Pelican Airways (2170) and Flight Of The Phoenix (3170); ISLAND/FLYINGMESH records belong to the lobby. (1) **Historically named Island simulation struct** (0x122c bytes): allocated by `IslandSim_Create` (`006b1f40`), stored in `DAT_00b8ec28` (99-slot ptr array). Body = 20 peep sub-slots × 0xe4 bytes beginning at **island+0x5c**. The primary state is subslot+0x80 (physical +0xdc); asset reference is +0xc0, owned `0040a8fd` resource is +0xc4, snap/lerp flag +0xc8, and owned effect/controller handle +0xe0. `IslandSim_FreeAll` (`006b58f0`) cleans these through distinct release paths. `IslandSim_GetDistanceCost` (`006b4df0`) now has its in-bounds terrain branch resolved: truncate toward zero of `descriptorTripleMiddle + heightByte×100/255`, then ×300. `DAT_00a327a4_SetVector` (`00797140`) writes that triple through the same copied-descriptor `+0x78` chain; construction explicitly writes its middle component as zero. The `ISLAND(` parser copies registry `+0x1c/+0x44` to the first/third cells of a visual triple and the second trailing script float to its middle cell (`007a899d–007a89bf`). Allocation later reuses a separate numeric temporary, not the copied triple. Construction preserves the visual script float but forces the terrain descriptor middle member to zero (`007a3ed1`). Descriptor-copy relocation is confirmed, while the record type and original source are unresolved. (2) **Island visual entity** (0x74 bytes, `Island_Construct` `007a3e10`): script-driven sky colors (+0x64/0x68/0x6c), lightning/rain handles (+0x5c/0x60). Flying mesh = 0x5c bytes (`FlyingMesh_Construct` `007999a0`). See `docs/decompile/subsystem-flyingride.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006b4310",
+      "006b43d2"
+    ],
+    [
+      "006b4310",
+      "006b477d"
+    ],
+    [
+      "006b4310",
+      "006b4795"
+    ],
+    [
+      "006b4310",
+      "006b47ad"
+    ],
+    [
+      "006b4310",
+      "006b47c5"
+    ]
+  ],
+  "callees": [
+    [
+      "004a8760",
+      "006b4f48"
+    ],
+    [
+      "0086fab0",
+      "006b4e8c"
+    ],
+    [
+      "0086fab0",
+      "006b4f50"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

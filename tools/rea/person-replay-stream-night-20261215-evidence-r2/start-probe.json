@@ -1,0 +1,315 @@
+{
+  "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "entry": "0041d800",
+  "cases": [
+    {
+      "active": 0,
+      "mode": 0,
+      "companion_flag": 0,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "2ed13481bd17a3742f7309ae38285fa3c1c4e8847be3cfe2f641683012994a57",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 0,
+      "companion_flag": 1,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "51d1d5722063d8d5bb2d24b003ad3c2fac24ad82ba3579679f64574708f8d082",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 1,
+      "companion_flag": 0,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 20,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 28,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "5b367f6537090893e87560cad52bd33c7f1f4398617f3bda19b94b749e579461",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 1,
+      "companion_flag": 1,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "e822d6053cc278f8bb9436fce660f1e6c458a95ed98ff1c8f4b9b490c9a6f37a",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 2,
+      "companion_flag": 0,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 20,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 28,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "2bf501a13f921052ad814a0438f25337eadd90ae1020496ad6c428ac83b47e1e",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 2,
+      "companion_flag": 1,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "3546509c4b2cd152dedc86b75c2906a3250d3fd38687ceea05613550c999790b",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 3,
+      "companion_flag": 0,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "76e0817a315ff1df4213754e780a0d74efe7dbb5287ecc134807104abd5552cd",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 0,
+      "mode": 3,
+      "companion_flag": 1,
+      "calls": [
+        {
+          "name": "entity-getter"
+        },
+        {
+          "name": "virtual-slot-10",
+          "owner_offset": 12,
+          "args": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "diagnostic"
+        },
+        {
+          "name": "replay-tick"
+        }
+      ],
+      "owner_sha256": "9112cb0c9e338124d5b359ddc59497d812e543322e43f8f5a1487114dbf3b65c",
+      "entity_sha256": "fba2c33167aa5678ae4fcef96d360dd600ef4eb9a7acf7795241499d565c4b19"
+    },
+    {
+      "active": 1,
+      "mode": 0,
+      "companion_flag": 0,
+      "calls": [],
+      "owner_sha256": "b5a3cb11393a3ecd5f86e6166fd6dbfcb5b61d0c58288b17b49be4223dccf48f",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 0,
+      "companion_flag": 1,
+      "calls": [],
+      "owner_sha256": "6440188352d7e6db3dca9b68c087b7a6b69df2d3507a78319ff56ccea48f74de",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 1,
+      "companion_flag": 0,
+      "calls": [],
+      "owner_sha256": "b5a3cb11393a3ecd5f86e6166fd6dbfcb5b61d0c58288b17b49be4223dccf48f",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 1,
+      "companion_flag": 1,
+      "calls": [],
+      "owner_sha256": "6440188352d7e6db3dca9b68c087b7a6b69df2d3507a78319ff56ccea48f74de",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 2,
+      "companion_flag": 0,
+      "calls": [],
+      "owner_sha256": "b5a3cb11393a3ecd5f86e6166fd6dbfcb5b61d0c58288b17b49be4223dccf48f",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 2,
+      "companion_flag": 1,
+      "calls": [],
+      "owner_sha256": "6440188352d7e6db3dca9b68c087b7a6b69df2d3507a78319ff56ccea48f74de",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 3,
+      "companion_flag": 0,
+      "calls": [],
+      "owner_sha256": "b5a3cb11393a3ecd5f86e6166fd6dbfcb5b61d0c58288b17b49be4223dccf48f",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    },
+    {
+      "active": 1,
+      "mode": 3,
+      "companion_flag": 1,
+      "calls": [],
+      "owner_sha256": "6440188352d7e6db3dca9b68c087b7a6b69df2d3507a78319ff56ccea48f74de",
+      "entity_sha256": "a863e21577e54cd763729803a621804da4b5030afa35bcf879ea3b3413488a66"
+    }
+  ],
+  "limitations": [
+    "Synthetic getter, stream-slot, diagnostic and tick responses; no callback mutation.",
+    "No stream constructor, reader, seek, teardown or scheduler internals executed.",
+    "Return EAX has no asserted semantic meaning."
+  ]
+}

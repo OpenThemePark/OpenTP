@@ -1,0 +1,149 @@
+{
+  "address": "00697170",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00697170",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 369,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `00697170` | `FUN_00697170` (peep path-follow state machine, anim frame advance) | likely | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "`Peep_CollisionTick` — `0x00696770`",
+      "quote": "1. First pass: for each active peep, calls `FUN_00697170` (movement/path-follow state machine),",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 131,
+      "match": "adresse",
+      "heading": "Sub-functions",
+      "quote": "| `FUN_00697170` | Path-follow state machine: advances peep along anim chain node, selects next frame |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00696770",
+      "006967b2"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15c0",
+      "0069779c"
+    ],
+    [
+      "004df5d0",
+      "00697586"
+    ],
+    [
+      "004df610",
+      "006975a9"
+    ],
+    [
+      "006493e0",
+      "0069781f"
+    ],
+    [
+      "006493e0",
+      "0069788b"
+    ],
+    [
+      "00652d00",
+      "006975bd"
+    ],
+    [
+      "00697af0",
+      "006974ca"
+    ],
+    [
+      "00697af0",
+      "006975dc"
+    ],
+    [
+      "00697af0",
+      "00697669"
+    ],
+    [
+      "00699320",
+      "0069740a"
+    ],
+    [
+      "006997a0",
+      "006973a3"
+    ],
+    [
+      "006997a0",
+      "006973da"
+    ],
+    [
+      "006997a0",
+      "006977cd"
+    ],
+    [
+      "0069a710",
+      "00697507"
+    ],
+    [
+      "0069a710",
+      "006976b4"
+    ],
+    [
+      "0069a710",
+      "006976ed"
+    ],
+    [
+      "0069a710",
+      "0069776f"
+    ],
+    [
+      "0069b5a0",
+      "00697546"
+    ],
+    [
+      "0069b800",
+      "0069761f"
+    ],
+    [
+      "0086fab0",
+      "00697281"
+    ],
+    [
+      "0086fab0",
+      "006972c8"
+    ],
+    [
+      "0086fab0",
+      "00697329"
+    ],
+    [
+      "0086fab0",
+      "00697372"
+    ],
+    [
+      "0086fab0",
+      "00697490"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

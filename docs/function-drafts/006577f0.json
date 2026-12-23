@@ -1,0 +1,74 @@
+{
+  "address": "006577f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006577f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_UnloadCategories"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Sound Category Handles",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Sound Category Handles",
+      "quote": "Populated by `Sound_CategoryInit` (`00657550`) from two WAD handles at `DAT_00adf620` and `DAT_00adfba8`. Released by `Sound_UnloadCategories` (`006577f0`).",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 324,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `006577f0` | `Sound_UnloadCategories` | confirmed | Releases all 6 category handles |",
+      "alias": "Sound_UnloadCategories",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "006a1ee0",
+      "006a1fbf"
+    ],
+    [
+      "006a4cd0",
+      "006a4d10"
+    ]
+  ],
+  "callees": [
+    [
+      "00651bb0",
+      "006577fd"
+    ],
+    [
+      "00651bb0",
+      "0065780f"
+    ],
+    [
+      "00651bb0",
+      "00657821"
+    ],
+    [
+      "00651bb0",
+      "00657833"
+    ],
+    [
+      "00651bb0",
+      "00657845"
+    ],
+    [
+      "00651bb0",
+      "00657857"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

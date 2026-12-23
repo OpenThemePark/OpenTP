@@ -1,0 +1,68 @@
+{
+  "address": "005c0dd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "AdmissionFee_Set",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "AdmissionFee_Set"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Verified Ghidra Pass",
+  "evidence": {
+    "saved": [
+      "ev_08f71f4919da7298ebdfbd7e212db3729dd246f2a82e6f32157a15bac0dd5b32",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005c0dd0` | `AdmissionFee_Set` | writes the new admission fee at object `+0x120` |",
+      "alias": "AdmissionFee_Set",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 73,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "Confirmed fields from `AdmissionFee_Init`, `AdmissionFee_Set`, and `Loan_PayOff`:",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005228e0",
+      "00522982"
+    ],
+    [
+      "0053a7e0",
+      "0053a87c"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "005c0de0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

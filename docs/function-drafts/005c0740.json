@@ -1,0 +1,150 @@
+{
+  "address": "005c0740",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Finance_GetBalance",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Finance_GetBalance"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_1fc46b70ab5e216205218a55a8109c323054dda5513ebd9e0fd38f2840bf476c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 406,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c0740` | `Finance_GetBalance` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Finance_GetBalance",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 216,
+      "match": "nom",
+      "heading": "Global park-statistics rollover",
+      "quote": "results of `00622490` and `Finance_GetBalance` to histories at `+0x1f5b8` and",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00474b60",
+      "00474d20"
+    ],
+    [
+      "00485d00",
+      "00485f77"
+    ],
+    [
+      "0048b780",
+      "0048b99d"
+    ],
+    [
+      "00506280",
+      "00506406"
+    ],
+    [
+      "0052d030",
+      "0052d064"
+    ],
+    [
+      "00549300",
+      "00549356"
+    ],
+    [
+      "0054af60",
+      "0054af89"
+    ],
+    [
+      "00556990",
+      "005569c7"
+    ],
+    [
+      "0057ce70",
+      "0057ceae"
+    ],
+    [
+      "0057fb10",
+      "0057fb40"
+    ],
+    [
+      "00595130",
+      "00595159"
+    ],
+    [
+      "005af220",
+      "005af279"
+    ],
+    [
+      "005eef60",
+      "005ef053"
+    ],
+    [
+      "005eef60",
+      "005ef0c5"
+    ],
+    [
+      "005eff00",
+      "005eff29"
+    ],
+    [
+      "005eff00",
+      "005eff5b"
+    ],
+    [
+      "0065e170",
+      "0065e2af"
+    ],
+    [
+      "0067cb70",
+      "0067cc18"
+    ],
+    [
+      "0067e320",
+      "0067e619"
+    ],
+    [
+      "00682ee0",
+      "00682f7b"
+    ],
+    [
+      "00683900",
+      "006840fc"
+    ],
+    [
+      "0071edf0",
+      "0071ee95"
+    ],
+    [
+      "0071f230",
+      "0071f2e2"
+    ],
+    [
+      "0071fef0",
+      "0071ff1c"
+    ],
+    [
+      "0071ff70",
+      "0071ffbe"
+    ],
+    [
+      "00720080",
+      "00720091"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

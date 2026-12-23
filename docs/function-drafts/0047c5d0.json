@@ -1,0 +1,29 @@
+{
+  "address": "0047c5d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047c5d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 261,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "À 2153, 0047C840 inscrit 133 avec une borne égale à la tête. Les 17 contrôles de 0047C5D0 retournent zéro. Si le banc efface la borne après deux refus, le retrait réussit à 2188 et le paiement suit à 2193. L’inscription libre par 0047C7B0 donne retrait et débit à 2169. Les relevés d’occupation et de réservation aux bornes des lots ne contiennent jamais 133. Voir liaison133/retraits.tsv, mouvements.tsv, places.tsv et debits.tsv. L’origine naturelle de l’inscription et les intervalles entre relevés restent à contrôler. Deux variantes d’interface échouent dans le banc et restent hors bilan.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

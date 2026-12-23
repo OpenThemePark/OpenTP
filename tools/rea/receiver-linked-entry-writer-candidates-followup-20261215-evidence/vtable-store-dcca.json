@@ -1,0 +1,154 @@
+{
+  "evidence_id": "ev_193c66928215dd963cda652de0951101c5e0eea9e701ca7e8136892214c2f28a",
+  "subject": {
+    "name": "Game.exe",
+    "digest": {
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7"
+    },
+    "local_path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+    "format": "pe",
+    "architecture": "x86"
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "parameters": {
+      "target_kind": "executable",
+      "target_format": "pe",
+      "architecture": "x86",
+      "import_mode": "existing-project-private-copy-v1",
+      "annotation_policy": "read-only-existing-project-v1",
+      "byte_search_boundary": "contiguous-eligible-initialized-blocks-v1",
+      "load_image_observations": "source-mappings-entry-context-relocation-symbol-v3",
+      "function_body_evidence": "complete-inclusive-ranges-v1",
+      "function_references": "complete-body-and-entry-reference-manager-v3",
+      "call_relationship_coverage": "function-body-call-coverage-v5",
+      "function_dossier_coverage": "observed-facets-and-call-relationships-v1",
+      "string_inventory_evidence": "defined-data-coverage-v1",
+      "data_type_observations": "bit-field-base-and-lookup-v1",
+      "location_resolution": "explicit-address-exact-entry-symbol-first-v3",
+      "procedure_search": "primary-and-exact-entry-symbol-names-v1",
+      "procedure_file_offset_resolution": "address-first-unique-target-source-mapping-v2",
+      "instruction_flow_evidence": "decoded-return-pcode-v1",
+      "instruction_status": "unlisted-address-without-decode-v1",
+      "instruction_references": "exact-address-incoming-without-synthetic-entry-v3",
+      "function_boundary_observations": "ghidra-function-boundary-limitations-v4",
+      "existing_project": {
+        "configured_path": "/home/bazzite/Documents/OpenTP-ghidra-12.1.4/OpenTP-12.1.4.gpr",
+        "project_path": "/var/home/bazzite/Documents/OpenTP-ghidra-12.1.4",
+        "project_name": "OpenTP-12.1.4",
+        "program_name": "Game.exe",
+        "sha256": "46f7e796a493b3fb7cadd4a3e80d68f16446951f866a66a32cf3a78ce8b115c7"
+      },
+      "original_analysis": {
+        "completeness": "unknown",
+        "settings": "unknown"
+      },
+      "no_return_repair": "disabled-existing-project",
+      "process_launch": "inspected-jvm-launch-support-v1"
+    },
+    "digest": "cff47527aba5be46df0f83b99bb5880f2aeb006ff188742cfb5fcf6ea6ad6914"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_native_instruction",
+  "parameters": {
+    "address": "0x0089dcca"
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "address": "0x89dcca",
+    "status": "decoded",
+    "procedure": "0x89db40",
+    "architecture": "x86:LE:32:default",
+    "mode": "default",
+    "bytes": "c706708e9400",
+    "length": 6,
+    "mnemonic": "MOV",
+    "raw_disassembly": "MOV dword ptr [ESI],0x948e70",
+    "operands": [
+      {
+        "index": 0,
+        "raw": "dword ptr [ESI]",
+        "provider_type": 4194304,
+        "components": [
+          {
+            "kind": "register",
+            "text": "ESI",
+            "value": "ESI",
+            "bit_width": 32
+          }
+        ],
+        "memory_addressing": "unavailable"
+      },
+      {
+        "index": 1,
+        "raw": "0x948e70",
+        "provider_type": 24576,
+        "components": [
+          {
+            "kind": "immediate",
+            "text": "0x948e70",
+            "value": "0x948e70",
+            "bit_width": 32
+          }
+        ],
+        "memory_addressing": "unavailable"
+      }
+    ],
+    "flow": {
+      "kind": "fallthrough",
+      "conditional": false,
+      "computed": false,
+      "direct_destinations": [],
+      "classification_evidence": [
+        {
+          "source": "ghidra-listing-flow-type",
+          "value": "FALL_THROUGH"
+        }
+      ]
+    },
+    "references": [
+      {
+        "target_address": "0x948e70",
+        "type": "DATA",
+        "call": false,
+        "jump": false,
+        "indirect": false,
+        "computed": false,
+        "operand_index": 1,
+        "source_address": "0x89dcca",
+        "data": true,
+        "read": false,
+        "write": false,
+        "primary": true,
+        "provenance": "ghidra-reference-manager",
+        "source": "analysis"
+      }
+    ],
+    "incoming_references": [],
+    "limitations": [
+      "Operand components are Ghidra Listing decoder tokens; effective memory base/index/displacement roles and per-instruction context mode are unavailable. The mode field is the program language variant."
+    ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "This session opens a caller-selected existing Ghidra project through a private copy, without import, auto-analysis or repair scripts. Original analysis completeness and settings are unknown.",
+    "The original project is never opened by Ghidra or modified. The private copy is read-only to bridge operations and deleted on close; original executable bytes are never written.",
+    "The analysis profile records the selected project content fingerprint and program name. The imported program SHA-256 must match the admitted target; the project may contain caller annotations or earlier edits, which are not fresh REA discoveries.",
+    "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "Ghidra's ReferenceManager returned no actionable references to this address in this session. An empty list reflects what this analysis resolved, not proof that the address is unreferenced; synthetic entry-point references are omitted. No independent in-product cross-check exists for this empty result: surrounding disassembly can confirm direct references at a code address, and data or string addresses need an external disassembly scan (for example otool -tV, pairing adrp with add or ldr) before concluding there are no xrefs."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+}

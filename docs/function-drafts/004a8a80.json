@@ -1,0 +1,80 @@
+{
+  "address": "004a8a80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a8a80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_GetByCoord"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_57d9e2b49da58df619581b3783314bd7f2152c1e0e998efabe4d577146e549dc",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 500,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004a8a80` | `Tile_GetByCoord` (clamp col/row, compute tile ptr, call callbacks) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_GetByCoord",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 135,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "calls coordinate/slot release `004a8a80(state+0x0c,state+0x10)`, then `GlobalFree(state)`. If",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 753,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `004a8a80` | `Tile_GetByCoord` | confirmed | Clamps (col,row), computes tile ptr, calls tile callbacks |",
+      "alias": "Tile_GetByCoord",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00481a70",
+      "00481abb"
+    ],
+    [
+      "00487b90",
+      "00487bb0"
+    ]
+  ],
+  "callees": [
+    [
+      "005c17f0",
+      "004a8ae7"
+    ],
+    [
+      "005d7260",
+      "004a8ab0"
+    ],
+    [
+      "0067fde0",
+      "004a8af4"
+    ],
+    [
+      "00685de0",
+      "004a8b01"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,195 @@
+{
+  "address": "0062b010",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062b010",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_GetPathState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Ne pas confondre le contrôle après travail avec la relance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Ne pas confondre le contrôle après travail avec la relance",
+      "quote": "Revue statique de `0062d85d → 0062d866` : l’octet bas du flottant +234h converti en entier est comparé à la moitié signée de `00a022cc` tronquée vers zéro. Si supérieur ou égal, retour `0062d952`. Sinon `00402b7b → 0062b010` convertit l’état en catégorie (tables `0062b09c/0062b078`, 0 → 0, 1 → 1) : seules les catégories 2 ou 7 poursuivent vers `0062d8a7`. Pour 0 et 1, retour également. Pas de lecture du tick ni de +23ch dans cette décision. Elle ne démontre aucun délai de nouvelle recherche. Distinct du test d’inactivité `0062ca10`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 136,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062b010` | `Research_GetPathState` | likely | Return path/navigation state (2=resting, 7=arrived) |",
+      "alias": "Research_GetPathState",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Counter accounting",
+      "quote": "Both `00628050` and `0062d4e0` call `FUN_00402b7b → 0062b010`, then route the returned code through",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 490,
+      "match": "adresse",
+      "heading": "0062d810 — Staff_DispatchWork",
+      "quote": "- Effets : Types 4/5/6/7/8/20 : mécanicien, entretien, animateur, garde, chercheur, jardinier. Après retour, contrôle +234h puis éventuellement catégorie 0062b010. États 0/1 sortent sans relance directe. Vérification : tools/patrol_drop_x86.py et tools/mechanic_zone_choice_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "0051f2e0",
+      "0051f44f"
+    ],
+    [
+      "0051f2e0",
+      "0051f734"
+    ],
+    [
+      "00557910",
+      "00557916"
+    ],
+    [
+      "00557940",
+      "0055795b"
+    ],
+    [
+      "00557980",
+      "0055799b"
+    ],
+    [
+      "005579c0",
+      "005579db"
+    ],
+    [
+      "00558050",
+      "00558069"
+    ],
+    [
+      "0058e420",
+      "0058e48e"
+    ],
+    [
+      "005902e0",
+      "005902fc"
+    ],
+    [
+      "005929f0",
+      "00592b32"
+    ],
+    [
+      "005b2ce0",
+      "005b2d41"
+    ],
+    [
+      "005b2e70",
+      "005b2ed1"
+    ],
+    [
+      "005d3960",
+      "005d3965"
+    ],
+    [
+      "005d3a20",
+      "005d3a25"
+    ],
+    [
+      "005d5130",
+      "005d5138"
+    ],
+    [
+      "005d5130",
+      "005d5143"
+    ],
+    [
+      "005daeb0",
+      "005daf71"
+    ],
+    [
+      "005daeb0",
+      "005daf7d"
+    ],
+    [
+      "00628050",
+      "00628091"
+    ],
+    [
+      "00629040",
+      "00629062"
+    ],
+    [
+      "00629040",
+      "006290c4"
+    ],
+    [
+      "00629040",
+      "00629115"
+    ],
+    [
+      "00629040",
+      "00629165"
+    ],
+    [
+      "00629040",
+      "006291b6"
+    ],
+    [
+      "00629040",
+      "00629207"
+    ],
+    [
+      "00629040",
+      "00629254"
+    ],
+    [
+      "00629880",
+      "0062988e"
+    ],
+    [
+      "00629880",
+      "0062989a"
+    ],
+    [
+      "00629e80",
+      "00629e8e"
+    ],
+    [
+      "00629e80",
+      "00629e9a"
+    ],
+    [
+      "0062bba0",
+      "0062bd6b"
+    ],
+    [
+      "0062d4e0",
+      "0062d4e3"
+    ],
+    [
+      "0062d810",
+      "0062d88d"
+    ],
+    [
+      "0062d810",
+      "0062d899"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

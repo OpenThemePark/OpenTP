@@ -1,0 +1,177 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "bytes-948f60",
+      "tool": "read_bytes",
+      "evidence_id": "ev_eea6d2786cbc8bea2d2fa3a90005c71cf70e695ac28fb6f570018105fbd887d6",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948f60.json"
+    },
+    {
+      "step": "bytes-948c78",
+      "tool": "read_bytes",
+      "evidence_id": "ev_7f63596fd336fa0364ed8f2fed556c99c9c19ec76f331c5f1f7baa09eee85dac",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948c78.json"
+    },
+    {
+      "step": "bytes-89ddc0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_249482164eaeb2687d412098ccfd5c07165b8460599b44b6aa675393dd8a4f2e",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89ddc0.json"
+    },
+    {
+      "step": "bytes-89f9c8",
+      "tool": "read_bytes",
+      "evidence_id": "ev_9d93b01195ff4599fa50f5ec439b861d877dccf03498321ad05353a6cb9ccb26",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89f9c8.json"
+    },
+    {
+      "step": "bytes-89faa0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_c7755c90a638ba4f45e859274e5aeb4e6b99ae7aaeec335cabfe63277cac3fca",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89faa0.json"
+    },
+    {
+      "step": "bytes-8a1625",
+      "tool": "read_bytes",
+      "evidence_id": "ev_11c40d77f9f0f0b936c265a759b573611e276f54382bf4eda68bac760a206dbc",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-8a1625.json"
+    },
+    {
+      "step": "bytes-948de4",
+      "tool": "read_bytes",
+      "evidence_id": "ev_a3251b55c504c0f8b82e0762f52b09e97831df358d45aeacd13ccb5dd26eec02",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948de4.json"
+    },
+    {
+      "step": "bytes-948d8c",
+      "tool": "read_bytes",
+      "evidence_id": "ev_7d882c848fedfcbabfe70af1043c06a69a79e24b1e0fb5eb9d90627c04c7612f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948d8c.json"
+    },
+    {
+      "step": "bytes-948cdc",
+      "tool": "read_bytes",
+      "evidence_id": "ev_23eafe89676622072e0a6565f7224d6125f74027527576861b1eefe44ca65966",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948cdc.json"
+    },
+    {
+      "step": "bytes-948d34",
+      "tool": "read_bytes",
+      "evidence_id": "ev_1f58aaa5aec5416b3cb91bb6f10d7e833e732465ba385c6d04637a7144a11d14",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948d34.json"
+    },
+    {
+      "step": "bytes-94927c",
+      "tool": "read_bytes",
+      "evidence_id": "ev_48cff3940a74dc72d97ade0ccce06a9f8682ba52548fd8c72ab297ea5e0f8132",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-94927c.json"
+    },
+    {
+      "step": "bytes-948e94",
+      "tool": "read_bytes",
+      "evidence_id": "ev_6336db3917aeebd4fffc51a544008e3533fdcd44a4d8eb1a3fc2383d4aac257f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948e94.json"
+    },
+    {
+      "step": "bytes-948e3c",
+      "tool": "read_bytes",
+      "evidence_id": "ev_1afe455e85eb72e3bb571c6ebe94eeae89194aa32acd8b95eb872de86c95f790",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-948e3c.json"
+    },
+    {
+      "step": "bytes-9492d4",
+      "tool": "read_bytes",
+      "evidence_id": "ev_794849eaadcb90c57fec1a78000df34378fc26bbbabb2515083d845290051a66",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-9492d4.json"
+    },
+    {
+      "step": "fn-89f460",
+      "tool": "analyze_function",
+      "evidence_id": "ev_4fe1bf54b0f7c9b1f88844cf9c2ad84bf043b28d5581f05ddec322bc97663d69",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/fn-89f460.json"
+    },
+    {
+      "step": "bytes-89f8e0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_f52eb12acfcdc51039e7397d6ff3a2374ad65e004af6aeabaebec62a919c2fe8",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89f8e0.json"
+    },
+    {
+      "step": "bytes-89d590",
+      "tool": "read_bytes",
+      "evidence_id": "ev_ed1dff09a06b8f2113cf95d786576015b179a17e803fe61d7130f2689e4a3bce",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89d590.json"
+    },
+    {
+      "step": "bytes-89d8e0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_d8549cd18111a36af08961d476b0c13b831de7898338609345f6e18bdd19a2c6",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89d8e0.json"
+    },
+    {
+      "step": "bytes-89d710",
+      "tool": "read_bytes",
+      "evidence_id": "ev_a19e83e65311874a2906dc7ffeda88e21d21776c115c0754df18e72b85b82ff3",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89d710.json"
+    },
+    {
+      "step": "bytes-89d6f0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_d2e5d3002703ef55ec7772892f1eb07d17f50604889e528f12ac8b4615b63504",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89d6f0.json"
+    },
+    {
+      "step": "bytes-89dc90",
+      "tool": "read_bytes",
+      "evidence_id": "ev_f1b1d2f75450f702689461acf324ea4870c594ffb1185d8cf741bc0e1a0d29bd",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89dc90.json"
+    },
+    {
+      "step": "bytes-89d340",
+      "tool": "read_bytes",
+      "evidence_id": "ev_8eb7013f9fd1212cae5e68ed057443e43a163655569e2307945427ef0141b1e8",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89d340.json"
+    },
+    {
+      "step": "bytes-89d460",
+      "tool": "read_bytes",
+      "evidence_id": "ev_7729573127baff138d26beacc1340fb992b2eac573469f1d138165c105cd289c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-89d460.json"
+    },
+    {
+      "step": "bytes-8a1240",
+      "tool": "read_bytes",
+      "evidence_id": "ev_51cfeb7e76b1a67f672e66c6cea7e231929f0503b9cb8846af72fa13d3eddd1c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-8a1240.json"
+    },
+    {
+      "step": "bytes-8a2fa0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_0ac965914dfd8f98b3d6b06b7571e15dc2ec4f652c65129e2e84710da69d766a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-8a2fa0.json"
+    },
+    {
+      "step": "bytes-8a35b0",
+      "tool": "read_bytes",
+      "evidence_id": "ev_babfb92cf718084c672d803a8b81a9195656546c5dc4412a000f4c55698f9c37",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/bytes-8a35b0.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-owner-static-20261215-r2-evidence/evidence.json",
+      "bytes": 151448,
+      "records": 27,
+      "unknowns": 0
+    }
+  }
+}

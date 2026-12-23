@@ -1,0 +1,127 @@
+{
+  "address": "005b0210",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_CountType1Matching0060be00",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_CountType1Matching0060be00"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_74d69e615a3a6a86ffff4160586cd2a17e51c60599bc392c6feb141b1e56c8fc",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 440,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005b0210` | `ParkStatistics_CountType1Matching0060be00` (cached ordered entity count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_CountType1Matching0060be00",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005b0210` | `ParkStatistics_CountType1Matching0060be00` | cached ordered count of type-1 entities accepted by `0060be00` |",
+      "alias": "ParkStatistics_CountType1Matching0060be00",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 221,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "Next it appends the results of `005b0210(0)`, the direct counter `+0x22834`,",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 235,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "The two integer producers at `005b0210`–`005b02aa` and `005b02e0`–`005b0399`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact independent cache guards and ordered entity-count loops from `005b0210` and `005b02e0`, including unsigned refresh comparisons, type-specific predicate/config calls, state-write order, and timer reset.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Two cached global entity-count producers | confirmed and ported as isolated cores | `005b0210`–`005b02aa`, `005b02e0`–`005b0399` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005af220",
+      "005af457"
+    ],
+    [
+      "005b05a0",
+      "005b05a2"
+    ],
+    [
+      "005bcd60",
+      "005bcd9a"
+    ],
+    [
+      "005c36d0",
+      "005c39e9"
+    ],
+    [
+      "005c4dd0",
+      "005c4fcc"
+    ],
+    [
+      "005c4dd0",
+      "005c503a"
+    ]
+  ],
+  "callees": [
+    [
+      "00448da0",
+      "005b029c"
+    ],
+    [
+      "00448ea0",
+      "005b0227"
+    ],
+    [
+      "0060be00",
+      "005b0266"
+    ],
+    [
+      "00649060",
+      "005b023d"
+    ],
+    [
+      "006490a0",
+      "005b027c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

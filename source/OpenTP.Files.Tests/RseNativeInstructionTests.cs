@@ -5,6 +5,53 @@ namespace OpenTP.Files.Tests;
 
 public sealed class RseNativeInstructionTests
 {
+    [Fact]
+    public void Native_TRIGANIM_matches_original_instruction_image_and_boundaries()
+    {
+        // Controlled callback inputs; expected state and ordered engine boundaries
+        // come from the SHA-pinned original Game.exe Unicorn differential oracle.
+        const uint contextAddress = 0x1000, code = 0x2000, variables = 0x3000, model = 0x4000;
+        var memory = new FlyingRideScriptTickMemory(new byte[0xc00000]);
+        uint[] words = [0x80000010, 5, 0, 0x40000000, 0x80000034];
+        for (int i = 0; i < words.Length; i++) memory.Write32(code + (uint)i * 4, words[i]);
+        foreach (var cell in new (uint Address, uint Value)[]
+        {
+            (contextAddress + 0x08, 123), (contextAddress + 0x18, code),
+            (contextAddress + 0x1c, variables), (contextAddress + 0x48, 0x34567),
+            (contextAddress + 0x50, (uint)words.Length), (contextAddress + 0x8c, 4),
+            (contextAddress + 0x94, 9), (contextAddress + 0x98, 9),
+            (contextAddress + 0xc0, 50), (contextAddress + 0xc4, 0x12345678),
+            (contextAddress + 0xc8, 7), (contextAddress + 0xb8, 1),
+            (0xa327c0, model), (0xb8c5b8, 1), (0xb8c5c8, contextAddress),
+        }) memory.Write32(cell.Address, cell.Value);
+        memory.Write32(variables, 300);
+        var trace = new List<string> { "instruction:0" };
+        var host = new AnimationBoundary((context, resolved, id, section, flags, speed, channel) =>
+        {
+            trace.Add($"animation:{context.Read(0x3c)}:{resolved}:{id}:{section}:{flags}:{speed}:{channel}");
+            return 1400;
+        });
+        var machine = new RseMachine(RseProgram.Decode(RseTestData.BuildFile(words, variableCount: 4), true));
+        var context = new RseNativeInstructionContext(contextAddress, memory.Read32, memory.Write32, () =>
+        {
+            trace.Add("clock:1000");
+            return 1000;
+        }, true) { AnimationHost = host };
+
+        machine.ExecuteNativeInstruction(context);
+
+        Assert.Equal(new[]
+        {
+            "instruction:0", "animation:4:16384:5:0:0:1065353216:0", "clock:1000",
+        }, trace);
+        Assert.Equal(
+            "00000000000000007b0000000000000000000000000000000020000000300000000000000000000000000000000000000000000000000000000000000400000000000000000000004c0400000000000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000900000009000000000000000000000034080000ffff00000000000000000000000000000100000000000000320000007856341207000000000000000000000000000000000000000000000000000000e8030000000000000000000000000000",
+            Convert.ToHexString(memory.Image.AsSpan((int)contextAddress, 0xf4)).ToLowerInvariant());
+        Assert.Equal("4c040000000000000000000000000000",
+            Convert.ToHexString(memory.Image.AsSpan((int)variables, 16)).ToLowerInvariant());
+        Assert.Equal(0x1000u, memory.Read32(0xb8c5c8));
+    }
+
     [Theory]
     [InlineData(0x10000012u, 18u)]
     [InlineData(0x10ffffffu, 0xffffffu)]

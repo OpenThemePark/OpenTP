@@ -1,0 +1,76 @@
+{
+  "address": "005d5000",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d5000",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Entity Type Codes (byte at `+0x02`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 605,
+      "match": "adresse",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "| `5` | Handyman | `FUN_005d5000` + `FUN_005d5710` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 273,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x05` | `0x005d5000` → `0x005d5710` | `0x005d5737`, `0x005d5869` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "0063762f"
+    ]
+  ],
+  "callees": [
+    [
+      "005b1b50",
+      "005d50c4"
+    ],
+    [
+      "005d52a0",
+      "005d50d1"
+    ],
+    [
+      "00628050",
+      "005d5008"
+    ],
+    [
+      "0062c900",
+      "005d507c"
+    ],
+    [
+      "006375c0",
+      "005d50ad"
+    ],
+    [
+      "006388f0",
+      "005d50d9"
+    ],
+    [
+      "0064eac0",
+      "005d50bd"
+    ],
+    [
+      "0086fab0",
+      "005d5035"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

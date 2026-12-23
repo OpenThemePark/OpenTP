@@ -1,0 +1,6 @@
+[
+  {"id":"dispatch-read-containing-function","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x0063abef"}},
+  {"id":"dispatch-read-address-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x0063abef"}},
+  {"id":"dispatch-read-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x0063abe0","length":48}},
+  {"id":"dispatch-read-file-offset","tool":"address_to_file_offset","arguments":{"document":"Game.exe","address":"0x0063abe0"}}
+]

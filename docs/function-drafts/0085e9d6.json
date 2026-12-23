@@ -1,0 +1,48 @@
+{
+  "address": "0085e9d6",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0085e9d6",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+  "evidence": {
+    "saved": [
+      "ev_2e252142cfca8dc04fc869d95645bfe842f8e69b187a5d13fa5dbc64d8a5bafe",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 859,
+      "match": "adresse",
+      "heading": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+      "quote": "| 4.3 | scroll widget | FUN_0085e9d6 |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0084deea",
+      "0084e269"
+    ],
+    [
+      "0084ea0b",
+      "0084eec1"
+    ]
+  ],
+  "callees": [
+    [
+      "00851b30",
+      "0085e9e0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

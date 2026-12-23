@@ -1,0 +1,53 @@
+{
+  "address": "00497790",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00497790",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "World_Teardown"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Mode / Simulation (not yet decompiled)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 773,
+      "match": "adresse",
+      "heading": "Game Mode / Simulation (not yet decompiled)",
+      "quote": "| `00497790` | `World_Teardown` | suspected | todo |",
+      "alias": "World_Teardown",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5c32"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6e30",
+      "004977ac"
+    ],
+    [
+      "004b6e30",
+      "004977c8"
+    ],
+    [
+      "004c1450",
+      "0049779d"
+    ],
+    [
+      "004dc860",
+      "00497795"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

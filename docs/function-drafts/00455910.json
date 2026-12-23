@@ -1,0 +1,189 @@
+{
+  "address": "00455910",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00455910",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Candidate upstream model-loader route (2026-12-09)",
+  "evidence": {
+    "siblings": [
+      "ev_327d1bbec21f6cfee9d92c00d34f23ce652bfc4a1cedf820df2399dead45822c",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x455910.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 284,
+      "match": "adresse",
+      "heading": "Candidate upstream model-loader route (2026-12-09)",
+      "quote": "`FUN_00455910` with one of seven distinct global keys, then passes the returned",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 322,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA ciblée — route candidate du chargeur modèle (2026-12-09).** Sur le `Game.exe` exact, une lecture des références entrantes du thunk `0x00405df3 → FUN_0043d580` a identifié sept appels depuis `FUN_0043cab0` (`0x0043cb3a`, `0x0043cb73`, `0x0043cc27`, `0x0043cc5c`, `0x0043cc91`, `0x0043ccc6`, `0x0043ccfb`). `FUN_0043cab0` recherche sept entrées via `FUN_00455910`, puis délègue à `FUN_0043d580`; ce dernier parcourt les entrées admissibles et appelle `FUN_0043d890`, qui passe par le chargeur générique `FUN_004c2e20`. Les clés natives ont été identifiées dans le binaire comme `Rides`, `Upgrades`, `Shops`, `Sideshow`, `Features`, `Facilities` et `Obstacles`; plus précisément, le constructeur `0x0043a710` initialise `DAT_00a0a588` depuis la chaîne `Sideshow` (`0x009a7e54`), puis le lookup Sideshow à `0x0043cc91` appelle le loader générique. Cette route catégorie Sideshow est cohérente avec `arcade.sam`, mais n’identifie pas encore l’entrée Arcade ni son slot RSE. Elle corrige la recherche directe précédente : le lien passe par un thunk de cinq octets. Aucun changement runtime; le saut reste non corrigé. Preuves REA sous `/home/bazzite/.hermes/cache/scratch/opentpi_anim_tick_callsite_probe_20261209_ae` à `_ah`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "00429c20",
+      "00429c31"
+    ],
+    [
+      "00429c20",
+      "00429c5b"
+    ],
+    [
+      "00429c20",
+      "00429c85"
+    ],
+    [
+      "00429c20",
+      "00429caf"
+    ],
+    [
+      "00429c20",
+      "00429cd9"
+    ],
+    [
+      "00429c20",
+      "00429d03"
+    ],
+    [
+      "00429c20",
+      "00429d2d"
+    ],
+    [
+      "00429c20",
+      "00429d57"
+    ],
+    [
+      "00429c20",
+      "00429d81"
+    ],
+    [
+      "00429c20",
+      "00429dab"
+    ],
+    [
+      "00429c20",
+      "00429dd5"
+    ],
+    [
+      "00429c20",
+      "00429dff"
+    ],
+    [
+      "00429c20",
+      "00429e29"
+    ],
+    [
+      "00429c20",
+      "00429e53"
+    ],
+    [
+      "00429c20",
+      "00429e7d"
+    ],
+    [
+      "00429c20",
+      "00429ea7"
+    ],
+    [
+      "0043cab0",
+      "0043cb24"
+    ],
+    [
+      "0043cab0",
+      "0043cb5d"
+    ],
+    [
+      "0043cab0",
+      "0043cc11"
+    ],
+    [
+      "0043cab0",
+      "0043cc4a"
+    ],
+    [
+      "0043cab0",
+      "0043cc7f"
+    ],
+    [
+      "0043cab0",
+      "0043ccb4"
+    ],
+    [
+      "0043cab0",
+      "0043cce9"
+    ],
+    [
+      "00508d40",
+      "00508d89"
+    ],
+    [
+      "00508fb0",
+      "00508fe4"
+    ],
+    [
+      "00657290",
+      "006572a9"
+    ],
+    [
+      "006572e0",
+      "00657331"
+    ],
+    [
+      "00657550",
+      "00657569"
+    ],
+    [
+      "00657550",
+      "006575ea"
+    ],
+    [
+      "00657640",
+      "00657691"
+    ],
+    [
+      "00657640",
+      "006576f2"
+    ],
+    [
+      "00657640",
+      "00657748"
+    ],
+    [
+      "00690080",
+      "006900ba"
+    ],
+    [
+      "00690970",
+      "006909f8"
+    ],
+    [
+      "00690c20",
+      "00690cae"
+    ]
+  ],
+  "callees": [
+    [
+      "0045be90",
+      "00455934"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

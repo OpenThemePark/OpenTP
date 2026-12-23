@@ -1,0 +1,38 @@
+{
+  "address": "0044e660",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0044e660",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Vtable layout (same structure for all variants)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 160,
+      "match": "adresse",
+      "heading": "Vtable layout (same structure for all variants)",
+      "quote": "| 0 | `FUN_0044e660` | Scalar destructor (param_2&1 → delete) |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0044f590",
+      "0044e663"
+    ],
+    [
+      "0086fece",
+      "0044e670"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

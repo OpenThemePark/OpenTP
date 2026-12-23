@@ -1,67 +1,31 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
+/// <summary>
+/// Settings screen shared by the title screen and the pause menu. The rows edit a
+/// draft: nothing changes before Apply, and a new display setting must be confirmed.
+/// </summary>
 public partial class OptionsMenuDialog : Control
 {
-	private const string DialogContentColorHex = "#dfdfdf";
-	private const string HeaderBackgroundColorHex = "#4f697a";
-	private const string HeaderTextColorHex = "#f3f5f7";
-	private const string DialogTitleColorHex = "#010101";
-	private const string HintTextColorHex = "#88a7a4";
-	private const string FooterBackgroundColorHex = "#d9d9d9";
-	private const string FooterShadowColorHex = "#c2c2c2";
-	private const string TabHoverColorHex = "#d7d7d7";
-	private const string TabInactiveColorHex = "#cdcdcd";
-	private const string TabDisabledColorHex = "#bbbbbb";
-	private const string ToggleCheckedColorHex = "#b8d8cb";
-	private const string PrimaryButtonColorHex = "#1bb07a";
-	private const string PrimaryButtonHoverColorHex = "#22bf87";
-	private const string PrimaryButtonPressedColorHex = "#169867";
-	private const string NeutralButtonColorHex = "#f4f4f4";
-	private const string NeutralButtonHoverColorHex = "#ececec";
-	private const string NeutralButtonPressedColorHex = "#dddddd";
-	private const string ActiveTabTextColorHex = "#202020";
-	private const string InactiveTabTextColorHex = "#404040";
-	private const string DisabledTabTextColorHex = "#666666";
+	private const ulong ConfirmMilliseconds = 15000;
+	private static readonly Color Back = new( "082a47" ), Side = new( "0a3961" ), Accent = new( "ffd83d" );
 
-	private const int DialogTitleFontSize = 32;
-	private const int SectionHeaderFontSize = 22;
-	private const int OptionTextFontSize = 18;
-	private const int HintFontSize = 15;
-	private const int BoldOutlineSize = 1;
-
-	private Control _overlay = null!;
-	private PanelContainer _panel = null!;
-	private TabContainer _tabs = null!;
-	private Action _closeAction = null!;
 	private Node? _applyRoot;
+	private Action _closeAction = null!, _revertAction = null!;
+	private Control? _screen, _confirm;
+	private Label _help = null!, _countdown = null!;
+	private readonly List<Control> _pages = new();
+	private readonly List<Button> _tabs = new();
+	private readonly List<List<Action>> _presets = new();
+	private readonly List<Action> _commits = new(), _refreshers = new();
+	private VBoxContainer _rows = null!;
+	private int _page;
+	private ulong _deadline;
+	private Display _previous;
 
-	private CheckBox _fullscreenCheck = null!;
-	private CheckBox _vsyncCheck = null!;
-	private HSlider _graphicsQualitySlider = null!;
-	private Label _graphicsQualityValue = null!;
-
-	private HSlider _masterVolumeSlider = null!;
-	private Label _masterVolumeValue = null!;
-	private HSlider _musicVolumeSlider = null!;
-	private Label _musicVolumeValue = null!;
-	private HSlider _uiVolumeSlider = null!;
-	private Label _uiVolumeValue = null!;
-	private HSlider _effectsVolumeSlider = null!;
-	private Label _effectsVolumeValue = null!;
-
-	private CheckBox _advisorCheck = null!;
-	private CheckBox _tooltipsCheck = null!;
-	private CheckBox _confirmationsCheck = null!;
-	private CheckBox _animateMenusCheck = null!;
-	private CheckBox _tipOfDayCheck = null!;
-	private HSlider _gameSpeedSlider = null!;
-	private Label _gameSpeedValue = null!;
-	private OptionButton _rotationModeOption = null!;
-	private OptionButton _scrollingModeOption = null!;
-
-	private readonly Dictionary<GameLanguage, Button> _languageButtons = new();
+	private readonly record struct Display( ScreenModeSetting Mode, int Screen, int Width, int Height );
 
 	public override void _Ready()
 	{
@@ -70,7 +34,7 @@ public partial class OptionsMenuDialog : Control
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		Visible = false;
 		_closeAction = CloseDialog;
-		Build();
+		_revertAction = Revert;
 	}
 
 	public void Init( Node applyRoot )
@@ -83,662 +47,506 @@ public partial class OptionsMenuDialog : Control
 	{
 		if ( Visible )
 			return;
-
-		if ( _applyRoot == null )
-			_applyRoot = GetTree().Root;
-
 		GameOptions.EnsureLoaded();
-		PullValuesFromOptions();
-		UpdateLanguageButtons();
+		_page = 0;
+		Rebuild();
 		Visible = true;
 		UiWindowStack.Push( _closeAction );
 	}
 
 	public void CloseDialog()
 	{
+		if ( _confirm != null )
+			Revert();
 		Visible = false;
 		UiWindowStack.Remove( _closeAction );
 	}
 
-	private void Build()
+	public override void _Process( double delta )
 	{
-		_overlay = new ColorRect
-		{
-			Color = new Color( 0f, 0f, 0f, 0.10f ),
-		};
-		_overlay.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		AddChild( _overlay );
-
-		var center = new CenterContainer();
-		center.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		AddChild( center );
-
-		_panel = new PanelContainer
-		{
-			CustomMinimumSize = new Vector2( 980, 680 ),
-			SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-			SizeFlagsVertical = SizeFlags.ShrinkCenter,
-			Theme = CreateOptionsTheme(),
-		};
-		center.AddChild( _panel );
-
-		var panelStyle = new StyleBoxFlat
-		{
-			BgColor = new Color( DialogContentColorHex ),
-			CornerRadiusTopLeft = 12,
-			CornerRadiusTopRight = 12,
-			CornerRadiusBottomLeft = 12,
-			CornerRadiusBottomRight = 12,
-			ContentMarginLeft = 0,
-			ContentMarginRight = 0,
-			ContentMarginTop = 0,
-			ContentMarginBottom = 0,
-			ShadowColor = new Color( 0f, 0f, 0f, 0.12f ),
-			ShadowSize = 10,
-		};
-		_panel.AddThemeStyleboxOverride( "panel", panelStyle );
-
-		var root = new VBoxContainer();
-		root.AddThemeConstantOverride( "separation", 0 );
-		_panel.AddChild( root );
-
-		var headerPanel = new PanelContainer();
-		headerPanel.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
-		{
-			BgColor = new Color( HeaderBackgroundColorHex ),
-			CornerRadiusTopLeft = 8,
-			CornerRadiusTopRight = 8,
-			CornerRadiusBottomLeft = 4,
-			CornerRadiusBottomRight = 4,
-			ContentMarginLeft = 24,
-			ContentMarginRight = 20,
-			ContentMarginTop = 14,
-			ContentMarginBottom = 14,
-		} );
-		root.AddChild( headerPanel );
-
-		var header = new HBoxContainer();
-		headerPanel.AddChild( header );
-
-		var titleBox = new CenterContainer();
-		titleBox.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		header.AddChild( titleBox );
-
-		var title = new Label
-		{
-			Text = "OPTIONS",
-			VerticalAlignment = VerticalAlignment.Center,
-		};
-		title.AddThemeFontSizeOverride( "font_size", 22 );
-		title.AddThemeColorOverride( "font_color", new Color( "#ffffff" ) );
-		titleBox.AddChild( title );
-
-		var closeButton = new Button
-		{
-			Text = "×",
-			CustomMinimumSize = new Vector2( 36, 36 ),
-		};
-		closeButton.AddThemeFontSizeOverride( "font_size", 24 );
-		closeButton.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
-		closeButton.AddThemeColorOverride( "font_hover_color", new Color( ActiveTabTextColorHex ) );
-		closeButton.AddThemeColorOverride( "font_pressed_color", new Color( ActiveTabTextColorHex ) );
-		closeButton.AddThemeStyleboxOverride( "normal", CreateCloseButtonStyle( "#ffffff" ) );
-		closeButton.AddThemeStyleboxOverride( "hover", CreateCloseButtonStyle( "#f1f1f1" ) );
-		closeButton.AddThemeStyleboxOverride( "pressed", CreateCloseButtonStyle( "#e4e4e4" ) );
-		closeButton.AddThemeStyleboxOverride( "focus", CreateCloseButtonStyle( "#f1f1f1" ) );
-		closeButton.Pressed += () =>
-		{
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
-			CloseDialog();
-		};
-		header.AddChild( closeButton );
-
-		_tabs = new TabContainer
-		{
-			SizeFlagsVertical = SizeFlags.ExpandFill,
-		};
-		ApplyTabTheme( _tabs );
-		_tabs.TabChanged += _ => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Select );
-		root.AddChild( _tabs );
-
-		_tabs.AddChild( BuildGraphicsTab() );
-		_tabs.AddChild( BuildSoundTab() );
-		_tabs.AddChild( BuildCameraTab() );
-		_tabs.AddChild( BuildGameTab() );
-		_tabs.AddChild( BuildLanguageTab() );
-		_tabs.AddChild( BuildKeyboardTab() );
-
-		var footerPanel = new PanelContainer();
-		footerPanel.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
-		{
-			BgColor = new Color( FooterBackgroundColorHex ),
-			ContentMarginLeft = 16,
-			ContentMarginRight = 16,
-			ContentMarginTop = 14,
-			ContentMarginBottom = 14,
-			BorderWidthTop = 1,
-			BorderColor = new Color( FooterShadowColorHex ),
-			ShadowColor = new Color( 0f, 0f, 0f, 0.10f ),
-			ShadowSize = 5,
-			CornerRadiusBottomLeft = 8,
-			CornerRadiusBottomRight = 8,
-		} );
-		root.AddChild( footerPanel );
-
-		var footer = new HBoxContainer();
-		footer.Alignment = BoxContainer.AlignmentMode.End;
-		footer.AddThemeConstantOverride( "separation", 16 );
-		footerPanel.AddChild( footer );
-
-		var cancelButton = new Button
-		{
-			Text = "Cancel",
-			CustomMinimumSize = new Vector2( 150, 54 ),
-		};
-		ApplyFooterButtonTheme( cancelButton, NeutralButtonColorHex, NeutralButtonHoverColorHex, NeutralButtonPressedColorHex, "#cfcfcf", "#5b5b5b" );
-		cancelButton.Pressed += () =>
-		{
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
-			CloseDialog();
-		};
-		footer.AddChild( cancelButton );
-
-		var applyButton = new Button
-		{
-			Text = "Apply",
-			CustomMinimumSize = new Vector2( 150, 54 ),
-		};
-		ApplyFooterButtonTheme( applyButton, NeutralButtonColorHex, NeutralButtonHoverColorHex, NeutralButtonPressedColorHex, "#cfcfcf", "#5b5b5b" );
-		applyButton.Pressed += OnApplyPressed;
-		footer.AddChild( applyButton );
-
-		var okButton = new Button
-		{
-			Text = "OK",
-			CustomMinimumSize = new Vector2( 170, 54 ),
-		};
-		ApplyFooterButtonTheme( okButton, PrimaryButtonColorHex, PrimaryButtonHoverColorHex, PrimaryButtonPressedColorHex, "#15915f", "#ffffff" );
-		okButton.Pressed += () =>
-		{
-			OnApplyPressed();
-			CloseDialog();
-		};
-		footer.AddChild( okButton );
+		if ( _confirm == null )
+			return;
+		// Wall clock: the game speed setting scales delta.
+		ulong now = Time.GetTicksMsec();
+		if ( now >= _deadline )
+			Revert();
+		else
+			_countdown.Text = T( $"Back to the previous display in {(_deadline - now) / 1000 + 1} s.",
+				$"Retour à l'affichage précédent dans {(_deadline - now) / 1000 + 1} s." );
 	}
 
-	private static void ApplyFooterButtonTheme(
-		Button button,
-		string normalColor,
-		string hoverColor,
-		string pressedColor,
-		string disabledColor,
-		string fontColor )
+	private static bool French => GameOptions.Language == GameLanguage.French;
+	private static string T( string english, string french ) => French ? french : english;
+
+	// Built afresh on every opening, so it shows the current screens, sizes and language.
+	private void Rebuild()
 	{
-		button.AddThemeStyleboxOverride( "normal", CreateFooterButtonStyle( normalColor ) );
-		button.AddThemeStyleboxOverride( "hover", CreateFooterButtonStyle( hoverColor ) );
-		button.AddThemeStyleboxOverride( "pressed", CreateFooterButtonStyle( pressedColor ) );
-		button.AddThemeStyleboxOverride( "disabled", CreateFooterButtonStyle( disabledColor ) );
-		button.AddThemeStyleboxOverride( "focus", CreateFooterButtonStyle( hoverColor ) );
-		button.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
-		button.AddThemeColorOverride( "font_color", new Color( fontColor ) );
-		button.AddThemeColorOverride( "font_hover_color", new Color( fontColor ) );
-		button.AddThemeColorOverride( "font_pressed_color", new Color( fontColor ) );
-		button.AddThemeColorOverride( "font_focus_color", new Color( fontColor ) );
-		button.AddThemeColorOverride( "font_outline_color", new Color( fontColor ) );
-	}
+		_screen?.QueueFree();
+		_confirm = null;
+		_pages.Clear();
+		_tabs.Clear();
+		_presets.Clear();
+		_commits.Clear();
+		_refreshers.Clear();
 
-	private static Theme CreateOptionsTheme()
-	{
-		var theme = new Theme();
-		var activeText = new Color( ActiveTabTextColorHex );
-		var inactiveText = new Color( InactiveTabTextColorHex );
-		var disabledText = new Color( DisabledTabTextColorHex );
+		_screen = new Control();
+		_screen.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		AddChild( _screen );
+		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.55f ) };
+		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		_screen.AddChild( shade );
 
-		theme.SetColor( "font_color", "Label", activeText );
-		theme.SetColor( "font_color", "Button", activeText );
-		theme.SetColor( "font_hover_color", "Button", activeText );
-		theme.SetColor( "font_pressed_color", "Button", activeText );
-		theme.SetColor( "font_focus_color", "Button", activeText );
-		theme.SetColor( "font_disabled_color", "Button", activeText );
-		theme.SetColor( "font_outline_color", "Button", activeText );
-		theme.SetColor( "font_color", "CheckBox", activeText );
-		theme.SetColor( "font_hover_color", "CheckBox", activeText );
-		theme.SetColor( "font_pressed_color", "CheckBox", activeText );
-		theme.SetColor( "font_focus_color", "CheckBox", activeText );
-		theme.SetColor( "font_disabled_color", "CheckBox", disabledText );
-		theme.SetColor( "font_outline_color", "CheckBox", activeText );
-		theme.SetColor( "font_color", "OptionButton", activeText );
-		theme.SetColor( "font_hover_color", "OptionButton", activeText );
-		theme.SetColor( "font_pressed_color", "OptionButton", activeText );
-		theme.SetColor( "font_focus_color", "OptionButton", activeText );
-		theme.SetColor( "font_disabled_color", "OptionButton", disabledText );
-		theme.SetColor( "font_outline_color", "OptionButton", activeText );
-		theme.SetColor( "font_unselected_color", "TabContainer", inactiveText );
-		theme.SetColor( "font_selected_color", "TabContainer", activeText );
-		theme.SetColor( "font_hovered_color", "TabContainer", activeText );
-		theme.SetColor( "font_disabled_color", "TabContainer", disabledText );
-		theme.SetColor( "font_outline_color", "TabContainer", activeText );
+		var panel = new PanelContainer { Position = new Vector2( 180, 40 ), Size = new Vector2( 1560, 1000 ) };
+		panel.AddThemeStyleboxOverride( "panel", Box( Back, 24, 0 ) );
+		_screen.AddChild( panel );
+		var split = new HBoxContainer();
+		split.AddThemeConstantOverride( "separation", 0 );
+		panel.AddChild( split );
 
-		return theme;
-	}
+		var sidebar = new PanelContainer { CustomMinimumSize = new Vector2( 360, 0 ) };
+		sidebar.AddThemeStyleboxOverride( "panel", Box( Side, 24, 28 ) );
+		split.AddChild( sidebar );
+		var categories = new VBoxContainer();
+		categories.AddThemeConstantOverride( "separation", 10 );
+		sidebar.AddChild( categories );
+		categories.AddChild( Text( "Options", 48, Colors.White ) );
+		categories.AddChild( new Control { CustomMinimumSize = new Vector2( 0, 24 ) } );
 
-	private static StyleBoxFlat CreateFooterButtonStyle( string colorHex )
-	{
-		return new StyleBoxFlat
-		{
-			BgColor = new Color( colorHex ),
-			CornerRadiusTopLeft = 27,
-			CornerRadiusTopRight = 27,
-			CornerRadiusBottomLeft = 27,
-			CornerRadiusBottomRight = 27,
-			ContentMarginLeft = 24,
-			ContentMarginRight = 24,
-			ContentMarginTop = 10,
-			ContentMarginBottom = 10,
-			ShadowColor = new Color( 0f, 0f, 0f, 0.06f ),
-			ShadowSize = 2,
-		};
-	}
+		var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		foreach ( var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" } )
+			margin.AddThemeConstantOverride( side, 30 );
+		split.AddChild( margin );
+		var body = new VBoxContainer();
+		body.AddThemeConstantOverride( "separation", 18 );
+		margin.AddChild( body );
+		var holder = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
+		body.AddChild( holder );
+		_help = Text( "", 24, new Color( 1, 1, 1, 0.7f ) );
+		_help.CustomMinimumSize = new Vector2( 0, 60 );
+		_help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		body.AddChild( _help );
+		var footer = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+		footer.AddThemeConstantOverride( "separation", 18 );
+		body.AddChild( footer );
+		footer.AddChild( Push( "defaults", T( "Defaults", "Par défaut" ), Restore ) );
+		footer.AddChild( Push( "close", T( "Close", "Fermer" ), CloseDialog ) );
+		footer.AddChild( Push( "apply", T( "Apply", "Appliquer" ), Apply, new Color( "1c7c4a" ) ) );
 
-	private static StyleBoxFlat CreateCloseButtonStyle( string colorHex )
-	{
-		return new StyleBoxFlat
-		{
-			BgColor = new Color( colorHex ),
-			CornerRadiusTopLeft = 10,
-			CornerRadiusTopRight = 10,
-			CornerRadiusBottomLeft = 10,
-			CornerRadiusBottomRight = 10,
-			ContentMarginLeft = 0,
-			ContentMarginRight = 0,
-			ContentMarginTop = 0,
-			ContentMarginBottom = 0,
-		};
-	}
-
-	private static void ApplyTabTheme( TabContainer tabs )
-	{
-		tabs.AddThemeStyleboxOverride( "panel", CreateTabPanelStyle( DialogContentColorHex ) );
-		tabs.AddThemeStyleboxOverride( "tab_selected", CreateTabHeaderStyle( ToggleCheckedColorHex ) );
-		tabs.AddThemeStyleboxOverride( "tab_hovered", CreateTabHeaderStyle( TabHoverColorHex ) );
-		tabs.AddThemeStyleboxOverride( "tab_unselected", CreateTabHeaderStyle( TabInactiveColorHex ) );
-		tabs.AddThemeStyleboxOverride( "tab_disabled", CreateTabHeaderStyle( TabDisabledColorHex ) );
-		tabs.AddThemeColorOverride( "font_selected_color", new Color( ActiveTabTextColorHex ) );
-		tabs.AddThemeColorOverride( "font_hovered_color", new Color( ActiveTabTextColorHex ) );
-		tabs.AddThemeColorOverride( "font_unselected_color", new Color( InactiveTabTextColorHex ) );
-		tabs.AddThemeColorOverride( "font_disabled_color", new Color( DisabledTabTextColorHex ) );
-		tabs.AddThemeColorOverride( "font_outline_color", new Color( ActiveTabTextColorHex ) );
-		tabs.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
-		tabs.AddThemeFontSizeOverride( "font_size", 17 );
-	}
-
-	private static StyleBoxFlat CreateTabPanelStyle( string colorHex )
-	{
-		return new StyleBoxFlat
-		{
-			BgColor = new Color( colorHex ),
-			CornerRadiusTopLeft = 8,
-			CornerRadiusTopRight = 8,
-			CornerRadiusBottomLeft = 8,
-			CornerRadiusBottomRight = 8,
-			ContentMarginLeft = 0,
-			ContentMarginRight = 0,
-			ContentMarginTop = 0,
-			ContentMarginBottom = 0,
-		};
-	}
-
-	private static StyleBoxFlat CreateTabHeaderStyle( string colorHex )
-	{
-		return new StyleBoxFlat
-		{
-			BgColor = new Color( colorHex ),
-			CornerRadiusTopLeft = 6,
-			CornerRadiusTopRight = 6,
-			CornerRadiusBottomLeft = 0,
-			CornerRadiusBottomRight = 0,
-			ContentMarginLeft = 12,
-			ContentMarginRight = 12,
-			ContentMarginTop = 8,
-			ContentMarginBottom = 8,
-		};
-	}
-
-	private Control BuildGraphicsTab()
-	{
-		var tab = CreateTabRoot( "Graphics" );
-		var content = GetTabContent( tab );
-
-		content.AddChild( CreateSectionTitle( "Display" ) );
-		_fullscreenCheck = CreateCheckBoxRow( content, "Fullscreen" );
-		_vsyncCheck = CreateCheckBoxRow( content, "VSync" );
-		( _graphicsQualitySlider, _graphicsQualityValue ) = AddSliderRow( content, "Graphics quality", 50, 150, 5, "%" );
-		return tab;
-	}
-
-	private Control BuildSoundTab()
-	{
-		var tab = CreateTabRoot( "Sound" );
-		var content = GetTabContent( tab );
-
-		content.AddChild( CreateSectionTitle( "Mixer" ) );
-		( _masterVolumeSlider, _masterVolumeValue ) = AddSliderRow( content, "Master volume", 0, 100, 1, "%" );
-		( _musicVolumeSlider, _musicVolumeValue ) = AddSliderRow( content, "Music volume", 0, 100, 1, "%" );
-		( _uiVolumeSlider, _uiVolumeValue ) = AddSliderRow( content, "UI volume", 0, 100, 1, "%" );
-		( _effectsVolumeSlider, _effectsVolumeValue ) = AddSliderRow( content, "Effects volume", 0, 100, 1, "%" );
-
-		content.AddChild( CreateHint( "Master, music, and UI volume are applied immediately when you press Apply." ) );
-		return tab;
-	}
-
-	private Control BuildGameTab()
-	{
-		var tab = CreateTabRoot( "Game" );
-		var content = GetTabContent( tab );
-
-		content.AddChild( CreateSectionTitle( "General" ) );
-		_advisorCheck = CreateCheckBoxRow( content, "Enable / Disable Advisor" );
-		_tooltipsCheck = CreateCheckBoxRow( content, "Tooltips" );
-		_confirmationsCheck = CreateCheckBoxRow( content, "Confirmations" );
-		_animateMenusCheck = CreateCheckBoxRow( content, "Animate menus" );
-		_tipOfDayCheck = CreateCheckBoxRow( content, "Show Tip of the Day" );
-
-		content.AddChild( CreateSectionTitle( "Game speed" ) );
-		( _gameSpeedSlider, _gameSpeedValue ) = AddSliderRow( content, "GameSpeed", 20, 200, 5, "%" );
-		return tab;
-	}
-
-	private Control BuildCameraTab()
-	{
-		var tab = CreateTabRoot( "Camera" );
-		var content = GetTabContent( tab );
-
-		content.AddChild( CreateSectionTitle( "Camera" ) );
-		_rotationModeOption = AddOptionRow( content, "Rotation mode", "Smooth", "90 degree steps" );
-		_scrollingModeOption = AddOptionRow( content, "Scrolling mode", "Right mouse button", "Border scrolls", "Both" );
-		content.AddChild( CreateHint( "Rotation and scrolling settings are applied directly to the park camera." ) );
-		return tab;
-	}
-
-	private Control BuildLanguageTab()
-	{
-		var tab = CreateTabRoot( "Language" );
-		var content = GetTabContent( tab );
-
-		content.AddChild( CreateSectionTitle( "Language" ) );
-
-		var wrap = new HFlowContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		};
-		wrap.AddThemeConstantOverride( "h_separation", 10 );
-		wrap.AddThemeConstantOverride( "v_separation", 10 );
-		content.AddChild( wrap );
-
-		foreach ( var language in new[] { GameLanguage.English, GameLanguage.French, GameLanguage.Dutch, GameLanguage.German, GameLanguage.Swedish } )
-		{
-			var button = new Button
-			{
-				Text = language.ToString(),
-				CustomMinimumSize = new Vector2( 160, 48 ),
-				ToggleMode = true,
-			};
-			ApplyToggleButtonTheme( button );
-			button.Pressed += () =>
-			{
-				GameOptions.Language = language;
-				UpdateLanguageButtons();
-				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Select );
-			};
-			wrap.AddChild( button );
-			_languageButtons[language] = button;
-		}
-
-		content.AddChild( CreateHint( "English, French, Dutch, German, and Swedish are available to pick from here." ) );
-		return tab;
-	}
-
-	private Control BuildKeyboardTab()
-	{
-		var tab = CreateTabRoot( "Keyboard" );
-		var content = GetTabContent( tab );
-
-		content.AddChild( CreateSectionTitle( "Current bindings" ) );
-		foreach ( var binding in GameOptions.KeyboardBindings )
-		{
-			var row = new HBoxContainer();
-			content.AddChild( row );
-
-			var label = new Label
-			{
-				Text = binding.Key,
-				SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			};
-			label.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-			row.AddChild( label );
-
-			var value = new Button
-			{
-				Text = binding.Value,
-				Disabled = true,
-				CustomMinimumSize = new Vector2( 180, 34 ),
-			};
-			value.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-			value.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
-			value.AddThemeColorOverride( "font_disabled_color", new Color( ActiveTabTextColorHex ) );
-			value.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
-			value.AddThemeColorOverride( "font_outline_color", new Color( ActiveTabTextColorHex ) );
-			row.AddChild( value );
-		}
-
-		content.AddChild( CreateHint( "This first pass keeps the keyboard tab readable and visible in the pause menu. Rebinding can plug into this layout next." ) );
-		return tab;
-	}
-
-	private VBoxContainer CreateTabRoot( string title )
-	{
-		var tab = new VBoxContainer
-		{
-			Name = title,
-			SizeFlagsVertical = SizeFlags.ExpandFill,
-		};
-
-		var scroll = new ScrollContainer
-		{
-			SizeFlagsVertical = SizeFlags.ExpandFill,
-		};
-		tab.AddChild( scroll );
-
-		var content = new VBoxContainer();
-		content.AddThemeConstantOverride( "separation", 16 );
-		content.AddThemeConstantOverride( "margin_left", 16 );
-		content.AddThemeConstantOverride( "margin_top", 14 );
-		content.AddThemeConstantOverride( "margin_right", 16 );
-		content.AddThemeConstantOverride( "margin_bottom", 14 );
-		content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		scroll.AddChild( content );
-		return tab;
-	}
-
-	private static VBoxContainer GetTabContent( Control tab )
-	{
-		return (VBoxContainer)((ScrollContainer)tab.GetChild( 0 )).GetChild( 0 );
-	}
-
-	private static Control CreateSectionTitle( string text )
-	{
-		var label = new Label
-		{
-			Text = text,
-		};
-		label.AddThemeFontSizeOverride( "font_size", SectionHeaderFontSize );
-		label.AddThemeColorOverride( "font_color", new Color( DialogTitleColorHex ) );
-		return label;
-	}
-
-	private static void ApplyToggleButtonTheme( Button button )
-	{
-		button.AddThemeStyleboxOverride( "normal", CreateFooterButtonStyle( NeutralButtonColorHex ) );
-		button.AddThemeStyleboxOverride( "hover", CreateFooterButtonStyle( NeutralButtonHoverColorHex ) );
-		button.AddThemeStyleboxOverride( "pressed", CreateFooterButtonStyle( ToggleCheckedColorHex ) );
-		button.AddThemeStyleboxOverride( "hover_pressed", CreateFooterButtonStyle( ToggleCheckedColorHex ) );
-		button.AddThemeStyleboxOverride( "focus", CreateFooterButtonStyle( NeutralButtonHoverColorHex ) );
-		button.AddThemeStyleboxOverride( "focus_pressed", CreateFooterButtonStyle( ToggleCheckedColorHex ) );
-		button.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-		button.AddThemeConstantOverride( "outline_size", BoldOutlineSize );
-		button.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
-		button.AddThemeColorOverride( "font_hover_color", new Color( ActiveTabTextColorHex ) );
-		button.AddThemeColorOverride( "font_pressed_color", new Color( ActiveTabTextColorHex ) );
-		button.AddThemeColorOverride( "font_focus_color", new Color( ActiveTabTextColorHex ) );
-		button.AddThemeColorOverride( "font_outline_color", new Color( ActiveTabTextColorHex ) );
-	}
-
-	private static Label CreateHint( string text )
-	{
-		var label = new Label
-		{
-			Text = text,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-		};
-		label.AddThemeFontSizeOverride( "font_size", HintFontSize );
-		label.AddThemeColorOverride( "font_color", new Color( HintTextColorHex ) );
-		return label;
-	}
-
-	private static CheckBox CreateCheckBoxRow( VBoxContainer parent, string labelText )
-	{
-		var checkbox = new CheckBox { Text = labelText };
-		checkbox.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
-		checkbox.AddThemeColorOverride( "font_pressed_color", new Color( ActiveTabTextColorHex ) );
-		checkbox.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-		parent.AddChild( checkbox );
-		return checkbox;
-	}
-
-	private static (HSlider slider, Label valueLabel) AddSliderRow( VBoxContainer parent, string labelText, double min, double max, double step, string suffix )
-	{
-		var row = new HBoxContainer();
-		parent.AddChild( row );
-
-		var label = new Label
-		{
-			Text = labelText,
-			CustomMinimumSize = new Vector2( 220, 0 ),
-		};
-		label.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
-		label.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-		row.AddChild( label );
-
-		var slider = new HSlider
-		{
-			MinValue = min,
-			MaxValue = max,
-			Step = step,
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		};
-		row.AddChild( slider );
-
-		var value = new Label
-		{
-			CustomMinimumSize = new Vector2( 70, 0 ),
-			HorizontalAlignment = HorizontalAlignment.Right,
-		};
-		value.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-		row.AddChild( value );
-
-		void Refresh()
-		{
-			value.Text = $"{slider.Value:0}{suffix}";
-		}
-
-		slider.ValueChanged += _ => Refresh();
+		Page( categories, holder, "graphics", T( "Graphics", "Graphismes" ), Graphics );
+		Page( categories, holder, "sound", T( "Sound", "Son" ), Sound );
+		Page( categories, holder, "camera", T( "Camera", "Caméra" ), CameraRows );
+		Page( categories, holder, "game", T( "Game", "Jeu" ), Game );
+		Page( categories, holder, "language", T( "Language", "Langue" ), LanguageRows );
+		Page( categories, holder, "keyboard", T( "Keyboard", "Clavier" ), Keyboard );
+		Select( _page );
 		Refresh();
-		return (slider, value);
 	}
 
-	private static OptionButton AddOptionRow( VBoxContainer parent, string labelText, params string[] options )
+	private void Page( VBoxContainer categories, Control holder, string name, string title, Action fill )
 	{
+		int index = _pages.Count;
+		var tab = Push( $"tab_{name}", title, () => Select( index ) );
+		tab.Alignment = HorizontalAlignment.Left;
+		categories.AddChild( tab );
+		_tabs.Add( tab );
+
+		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+		scroll.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		holder.AddChild( scroll );
+		_rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		_rows.AddThemeConstantOverride( "separation", 4 );
+		scroll.AddChild( _rows );
+		_pages.Add( scroll );
+		_presets.Add( new List<Action>() );
+		fill();
+	}
+
+	private void Select( int page )
+	{
+		_page = page;
+		for ( int i = 0; i < _pages.Count; i++ )
+		{
+			_pages[i].Visible = i == page;
+			_tabs[i].AddThemeStyleboxOverride( "normal", Box( i == page ? new Color( "1a70b8" ) : Colors.Transparent, 12, 16 ) );
+		}
+		_help.Text = "";
+	}
+
+	private void Graphics()
+	{
+		Section( T( "Display", "Affichage" ) );
+		var mode = Choice( "screen_mode", T( "Display mode", "Mode d'affichage" ),
+			T( "Borderless covers the screen and switches fast. Exclusive gives the screen to the game.",
+				"Sans bordure : couvre l'écran et bascule vite. Exclusif : l'écran est réservé au jeu." ),
+			Enum.GetValues<ScreenModeSetting>(), value => value switch
+			{
+				ScreenModeSetting.Borderless => T( "Borderless fullscreen", "Plein écran sans bordure" ),
+				ScreenModeSetting.Exclusive => T( "Exclusive fullscreen", "Plein écran exclusif" ),
+				_ => T( "Windowed", "Fenêtré" ),
+			}, GameOptions.ScreenMode, ScreenModeSetting.Windowed, value => GameOptions.ScreenMode = value );
+
+		int current = DisplayServer.WindowGetCurrentScreen();
+		var screens = Enumerable.Range( 0, Math.Max( 1, DisplayServer.GetScreenCount() ) ).ToList();
+		var screen = Choice( "screen", T( "Monitor", "Écran" ), T( "Monitor the game is shown on.", "Écran sur lequel le jeu s'affiche." ),
+			screens, value => $"{value + 1}  ({DisplayServer.ScreenGetSize( value ).X} × {DisplayServer.ScreenGetSize( value ).Y})",
+			GameOptions.Screen >= 0 && GameOptions.Screen < screens.Count ? GameOptions.Screen : current, current,
+			value => { if ( value != current || GameOptions.Screen >= 0 ) GameOptions.Screen = value; } );
+
+		var window = DisplayServer.WindowGetSize();
+		var saved = new Vector2I( GameOptions.WindowWidth, GameOptions.WindowHeight );
+		var shown = saved.X > 0 && saved.Y > 0 ? saved : window;
+		var limit = DisplayServer.ScreenGetSize( current );
+		// The interface is laid out for 16:9.
+		var sizes = new[] { 1280, 1366, 1600, 1920, 2560, 3200, 3840 }
+			.Select( width => new Vector2I( width, width == 1366 ? 768 : width * 9 / 16 ) )
+			.Where( size => size.X <= limit.X && size.Y <= limit.Y )
+			.Append( shown ).Distinct().OrderBy( size => size.X ).ThenBy( size => size.Y ).ToList();
+		Choice( "resolution", T( "Window resolution", "Résolution de la fenêtre" ),
+			T( "Fullscreen uses the screen's own resolution; lower the 3D render scale to gain speed.",
+				"Le plein écran utilise la résolution de l'écran ; baissez l'échelle de rendu 3D pour gagner en vitesse." ),
+			sizes, size => $"{size.X} × {size.Y}", shown, shown,
+			size => { if ( size != shown ) (GameOptions.WindowWidth, GameOptions.WindowHeight) = (size.X, size.Y); },
+			() =>
+			{
+				if ( mode() == ScreenModeSetting.Windowed ) return null;
+				var native = DisplayServer.ScreenGetSize( screen() );
+				return $"{native.X} × {native.Y}";
+			} );
+
+		Choice( "vsync", T( "Vertical sync", "Synchronisation verticale" ),
+			T( "Stops tearing. Adaptive lets late frames through; Mailbox adds less delay.",
+				"Évite le déchirement. Adaptative laisse passer les images en retard ; Mailbox ajoute moins de latence." ),
+			Enum.GetValues<VSyncSetting>(), value => value switch
+			{
+				VSyncSetting.On => T( "On", "Activée" ),
+				VSyncSetting.Adaptive => T( "Adaptive", "Adaptative" ),
+				VSyncSetting.Mailbox => "Mailbox",
+				_ => T( "Off", "Désactivée" ),
+			}, GameOptions.VSync, VSyncSetting.On, value => GameOptions.VSync = value );
+		Choice( "max_fps", T( "Frame rate limit", "Limite d'images par seconde" ), "",
+			new[] { 0, 30, 60, 90, 120, 144, 165, 240 }, value => value == 0 ? T( "None", "Aucune" ) : $"{value}",
+			GameOptions.MaxFps, 0, value => GameOptions.MaxFps = value );
+		Toggle( "show_fps", T( "Show frame rate", "Afficher les images par seconde" ), "",
+			GameOptions.ShowFps, false, value => GameOptions.ShowFps = value );
+
+		Section( T( "Rendering", "Rendu" ) );
+		var scale = Slide( "render_scale", T( "3D render scale", "Échelle de rendu 3D" ),
+			T( "Below 100 % is faster. Above 100 % is sharper and much heavier.",
+				"Sous 100 % : plus rapide. Au-dessus : plus net et bien plus lourd." ),
+			50, 200, 5, "%", GameOptions.RenderScalePercent, 100, value => GameOptions.RenderScalePercent = value );
+		Choice( "upscaler", T( "Upscaling", "Mise à l'échelle" ),
+			T( "How a smaller 3D picture is enlarged. FSR keeps edges sharper.",
+				"Agrandissement d'une image 3D plus petite. FSR garde des contours plus nets." ),
+			Enum.GetValues<UpscaleFilter>(), value => value switch
+			{
+				UpscaleFilter.Fsr1 => "FSR 1.0",
+				UpscaleFilter.Fsr2 => "FSR 2.2",
+				_ => T( "Bilinear", "Bilinéaire" ),
+			}, GameOptions.Upscaler, UpscaleFilter.Bilinear, value => GameOptions.Upscaler = value,
+			() => scale() > 100 ? T( "Supersampling", "Suréchantillonnage" ) : null );
+		Choice( "msaa", T( "Anti-aliasing (MSAA)", "Anticrénelage (MSAA)" ),
+			T( "Smooths the edges of models.", "Lisse les contours des modèles." ),
+			new[] { 0, 2, 4, 8 }, value => value == 0 ? T( "Off", "Désactivé" ) : $"{value}×",
+			GameOptions.MsaaSamples, 2, value => GameOptions.MsaaSamples = value );
+		Choice( "smoothing", T( "Image anti-aliasing", "Anticrénelage d'image" ),
+			T( "Filters the finished picture, cut-out textures included. SMAA blurs less than FXAA.",
+				"Filtre l'image finale, textures découpées comprises. SMAA floute moins que FXAA." ),
+			Enum.GetValues<ScreenSmoothing>(), value => value switch
+			{
+				ScreenSmoothing.Fxaa => "FXAA",
+				ScreenSmoothing.Smaa => "SMAA",
+				_ => T( "Off", "Désactivé" ),
+			}, GameOptions.Smoothing, ScreenSmoothing.Fxaa, value => GameOptions.Smoothing = value );
+		Choice( "sampling", T( "Texture filtering", "Filtrage des textures" ),
+			T( "Pixels keeps the original texels crisp. Anisotropic sharpens ground seen at a slant.",
+				"Pixels : texels d'origine bien nets. Anisotrope : sol plus net vu de biais." ),
+			Enum.GetValues<TextureSampling>(), value => value switch
+			{
+				TextureSampling.Pixel => "Pixels",
+				TextureSampling.Smooth => T( "Bilinear", "Bilinéaire" ),
+				TextureSampling.Aniso2 => T( "Anisotropic 2×", "Anisotrope 2×" ),
+				TextureSampling.Aniso4 => T( "Anisotropic 4×", "Anisotrope 4×" ),
+				TextureSampling.Aniso8 => T( "Anisotropic 8×", "Anisotrope 8×" ),
+				_ => T( "Anisotropic 16×", "Anisotrope 16×" ),
+			}, GameOptions.Sampling, TextureSampling.Smooth, value => GameOptions.Sampling = value );
+	}
+
+	private void Sound()
+	{
+		Section( T( "Volume", "Volume" ) );
+		Slide( "master", T( "Master", "Général" ), "", 0, 100, 1, "%", GameOptions.MasterVolumePercent, 100,
+			value => GameOptions.MasterVolumePercent = value );
+		Slide( "music", T( "Music", "Musique" ), "", 0, 100, 1, "%", GameOptions.MusicVolumePercent, 85,
+			value => GameOptions.MusicVolumePercent = value );
+		Slide( "interface", T( "Interface", "Interface" ), "", 0, 100, 1, "%", GameOptions.UiVolumePercent, 85,
+			value => GameOptions.UiVolumePercent = value );
+		Slide( "effects", T( "Effects", "Effets" ), "", 0, 100, 1, "%", GameOptions.EffectsVolumePercent, 85,
+			value => GameOptions.EffectsVolumePercent = value );
+	}
+
+	private void CameraRows()
+	{
+		Section( T( "Camera", "Caméra" ) );
+		Choice( "rotation", T( "Rotation", "Rotation" ), "", Enum.GetValues<CameraRotationMode>(),
+			value => value == CameraRotationMode.Smooth ? T( "Smooth", "Fluide" ) : T( "90° steps", "Par pas de 90°" ),
+			GameOptions.RotationMode, CameraRotationMode.Smooth, value => GameOptions.RotationMode = value );
+		Choice( "scrolling", T( "Scrolling", "Défilement" ), "", Enum.GetValues<CameraScrollingMode>(), value => value switch
+			{
+				CameraScrollingMode.RightMouseButton => T( "Right mouse button", "Bouton droit" ),
+				CameraScrollingMode.BorderScrolls => T( "Screen edges", "Bords de l'écran" ),
+				_ => T( "Both", "Les deux" ),
+			}, GameOptions.ScrollingMode, CameraScrollingMode.Both, value => GameOptions.ScrollingMode = value );
+		Slide( "exit_turn", T( "Turn view to ride exit", "Tourner la vue vers la sortie" ),
+			T( "Turns the view once a ride's queue is connected. 0 keeps the view.",
+				"Tourne la vue quand la file d'une attraction est reliée. 0 : la vue ne bouge pas." ),
+			0, 180, 45, "°", GameOptions.ExitViewTurnDegrees, 0, value => GameOptions.ExitViewTurnDegrees = value );
+	}
+
+	private void Game()
+	{
+		Section( T( "Game", "Jeu" ) );
+		Toggle( "advisor", T( "Advisor", "Conseiller" ), "", GameOptions.EnableAdvisor, true, value => GameOptions.EnableAdvisor = value );
+		Toggle( "tooltips", T( "Tooltips", "Info-bulles" ), "", GameOptions.Tooltips, true, value => GameOptions.Tooltips = value );
+		Toggle( "confirmations", T( "Confirmations", "Confirmations" ), "", GameOptions.Confirmations, true, value => GameOptions.Confirmations = value );
+		Toggle( "animate_menus", T( "Animated menus", "Menus animés" ), "", GameOptions.AnimateMenus, true, value => GameOptions.AnimateMenus = value );
+		Toggle( "tips", T( "Tip of the day", "Astuce du jour" ), "", GameOptions.ShowTipOfTheDay, true, value => GameOptions.ShowTipOfTheDay = value );
+		Slide( "speed", T( "Game speed", "Vitesse du jeu" ), "", 20, 200, 5, "%", GameOptions.GameSpeedPercent, 100,
+			value => GameOptions.GameSpeedPercent = value );
+	}
+
+	private void LanguageRows()
+	{
+		Section( T( "Language", "Langue" ) );
+		Choice( "language", T( "Language", "Langue" ),
+			T( "Game texts change at the next start. These menus exist in English and French.",
+				"Les textes du jeu changent au prochain démarrage. Ces menus existent en anglais et en français." ),
+			Enum.GetValues<GameLanguage>(), value => value switch
+			{
+				GameLanguage.French => "Français",
+				GameLanguage.Dutch => "Nederlands",
+				GameLanguage.German => "Deutsch",
+				GameLanguage.Swedish => "Svenska",
+				_ => "English",
+			}, GameOptions.Language, GameLanguage.English, value => GameOptions.Language = value );
+	}
+
+	private void Keyboard()
+	{
+		Section( T( "Current bindings", "Touches actuelles" ) );
+		foreach ( var binding in GameOptions.KeyboardBindings )
+			Row( binding.Key, "" ).AddChild( Value( binding.Value ) );
+	}
+
+	private void Section( string title )
+	{
+		var label = Text( title, 30, Accent );
+		label.CustomMinimumSize = new Vector2( 0, 40 );
+		label.VerticalAlignment = VerticalAlignment.Bottom;
+		_rows.AddChild( label );
+	}
+
+	private HBoxContainer Row( string label, string help )
+	{
+		var panel = new PanelContainer { CustomMinimumSize = new Vector2( 0, 48 ) };
+		panel.AddThemeStyleboxOverride( "panel", Box( new Color( 1, 1, 1, 0.06f ), 10, 4 ) );
+		_rows.AddChild( panel );
 		var row = new HBoxContainer();
-		parent.AddChild( row );
-
-		var label = new Label
-		{
-			Text = labelText,
-			CustomMinimumSize = new Vector2( 220, 0 ),
-		};
-		label.AddThemeColorOverride( "font_color", new Color( ActiveTabTextColorHex ) );
-		label.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-		row.AddChild( label );
-
-		var option = new OptionButton
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		};
-		option.AddThemeFontSizeOverride( "font_size", OptionTextFontSize );
-		foreach ( var entry in options )
-			option.AddItem( entry );
-		row.AddChild( option );
-		return option;
+		row.AddThemeConstantOverride( "separation", 14 );
+		panel.AddChild( row );
+		var name = Text( "  " + label, 26, Colors.White );
+		name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		name.VerticalAlignment = VerticalAlignment.Center;
+		row.AddChild( name );
+		panel.MouseEntered += () => _help.Text = help;
+		return row;
 	}
 
-	private void PullValuesFromOptions()
+	private static Label Value( string text )
 	{
-		_fullscreenCheck.ButtonPressed = GameOptions.Fullscreen;
-		_vsyncCheck.ButtonPressed = GameOptions.VSync;
-		_graphicsQualitySlider.Value = GameOptions.GraphicsQualityPercent;
-
-		_masterVolumeSlider.Value = GameOptions.MasterVolumePercent;
-		_musicVolumeSlider.Value = GameOptions.MusicVolumePercent;
-		_uiVolumeSlider.Value = GameOptions.UiVolumePercent;
-		_effectsVolumeSlider.Value = GameOptions.EffectsVolumePercent;
-
-		_advisorCheck.ButtonPressed = GameOptions.EnableAdvisor;
-		_tooltipsCheck.ButtonPressed = GameOptions.Tooltips;
-		_confirmationsCheck.ButtonPressed = GameOptions.Confirmations;
-		_animateMenusCheck.ButtonPressed = GameOptions.AnimateMenus;
-		_tipOfDayCheck.ButtonPressed = GameOptions.ShowTipOfTheDay;
-		_gameSpeedSlider.Value = GameOptions.GameSpeedPercent;
-		_rotationModeOption.Selected = GameOptions.RotationMode == CameraRotationMode.Smooth ? 0 : 1;
-		_scrollingModeOption.Selected = GameOptions.ScrollingMode switch
-		{
-			CameraScrollingMode.RightMouseButton => 0,
-			CameraScrollingMode.BorderScrolls => 1,
-			_ => 2,
-		};
+		var label = Text( text, 26, Colors.White );
+		label.CustomMinimumSize = new Vector2( 420, 0 );
+		label.HorizontalAlignment = HorizontalAlignment.Center;
+		label.VerticalAlignment = VerticalAlignment.Center;
+		return label;
 	}
 
-	private void UpdateLanguageButtons()
+	// A "< value >" selector. Returns the drafted value.
+	private Func<T> Choice<T>( string name, string label, string help, IReadOnlyList<T> values, Func<T, string> text,
+		T current, T preset, Action<T> commit, Func<string?>? locked = null )
 	{
-		foreach ( var entry in _languageButtons )
-			entry.Value.ButtonPressed = entry.Key == GameOptions.Language;
+		var comparer = EqualityComparer<T>.Default;
+		int IndexOf( T value ) => Math.Max( 0, values.TakeWhile( item => !comparer.Equals( item, value ) ).Count() % values.Count );
+		int index = IndexOf( current );
+
+		var row = Row( label, help );
+		var previous = Push( $"{name}_previous", "‹", () => { index--; Refresh(); } );
+		var value = Value( "" );
+		value.Name = $"{name}_value";
+		var next = Push( $"{name}_next", "›", () => { index++; Refresh(); } );
+		foreach ( var arrow in new[] { previous, next } )
+		{
+			arrow.CustomMinimumSize = new Vector2( 60, 40 );
+			foreach ( var state in new[] { "normal", "hover", "pressed", "disabled" } )
+			{
+				var box = (StyleBoxFlat)arrow.GetThemeStylebox( state ).Duplicate();
+				box.SetContentMarginAll( 0 );
+				arrow.AddThemeStyleboxOverride( state, box );
+			}
+		}
+		row.AddChild( previous );
+		row.AddChild( value );
+		row.AddChild( next );
+		previous.MouseEntered += () => _help.Text = help;
+		next.MouseEntered += () => _help.Text = help;
+
+		_refreshers.Add( () =>
+		{
+			index = Math.Clamp( index, 0, values.Count - 1 );
+			string? fixedText = locked?.Invoke();
+			value.Text = fixedText ?? text( values[index] );
+			value.Modulate = new Color( 1, 1, 1, fixedText == null ? 1f : 0.45f );
+			previous.Disabled = fixedText != null || index == 0;
+			next.Disabled = fixedText != null || index == values.Count - 1;
+		} );
+		_commits.Add( () => commit( values[index] ) );
+		_presets[^1].Add( () => index = IndexOf( preset ) );
+		return () => values[Math.Clamp( index, 0, values.Count - 1 )];
 	}
 
-	private void OnApplyPressed()
+	private void Toggle( string name, string label, string help, bool current, bool preset, Action<bool> commit )
+		=> Choice( name, label, help, new[] { false, true }, value => value ? T( "Yes", "Oui" ) : T( "No", "Non" ), current, preset, commit );
+
+	private Func<int> Slide( string name, string label, string help, int min, int max, int step, string suffix,
+		int current, int preset, Action<int> commit )
 	{
-		GameOptions.Fullscreen = _fullscreenCheck.ButtonPressed;
-		GameOptions.VSync = _vsyncCheck.ButtonPressed;
-		GameOptions.GraphicsQualityPercent = (int)_graphicsQualitySlider.Value;
+		var row = Row( label, help );
+		var slider = new HSlider { Name = name, MinValue = min, MaxValue = max, Step = step, Value = current,
+			CustomMinimumSize = new Vector2( 440, 40 ), SizeFlagsVertical = SizeFlags.ShrinkCenter, Scrollable = false };
+		row.AddChild( slider );
+		var value = Text( "", 26, Colors.White );
+		value.CustomMinimumSize = new Vector2( 116, 0 );
+		value.HorizontalAlignment = HorizontalAlignment.Right;
+		value.VerticalAlignment = VerticalAlignment.Center;
+		row.AddChild( value );
+		slider.MouseEntered += () => _help.Text = help;
+		slider.ValueChanged += _ => Refresh();
+		_refreshers.Add( () => value.Text = $"{slider.Value:0}{suffix}" );
+		_commits.Add( () => commit( (int)slider.Value ) );
+		_presets[^1].Add( () => slider.Value = preset );
+		return () => (int)slider.Value;
+	}
 
-		GameOptions.MasterVolumePercent = (int)_masterVolumeSlider.Value;
-		GameOptions.MusicVolumePercent = (int)_musicVolumeSlider.Value;
-		GameOptions.UiVolumePercent = (int)_uiVolumeSlider.Value;
-		GameOptions.EffectsVolumePercent = (int)_effectsVolumeSlider.Value;
+	private void Refresh()
+	{
+		foreach ( var refresh in _refreshers )
+			refresh();
+	}
 
-		GameOptions.EnableAdvisor = _advisorCheck.ButtonPressed;
-		GameOptions.Tooltips = _tooltipsCheck.ButtonPressed;
-		GameOptions.Confirmations = _confirmationsCheck.ButtonPressed;
-		GameOptions.AnimateMenus = _animateMenusCheck.ButtonPressed;
-		GameOptions.ShowTipOfTheDay = _tipOfDayCheck.ButtonPressed;
-		GameOptions.GameSpeedPercent = (int)_gameSpeedSlider.Value;
-		GameOptions.RotationMode = _rotationModeOption.Selected == 0 ? CameraRotationMode.Smooth : CameraRotationMode.Step90Degrees;
-		GameOptions.ScrollingMode = _scrollingModeOption.Selected switch
-		{
-			0 => CameraScrollingMode.RightMouseButton,
-			1 => CameraScrollingMode.BorderScrolls,
-			_ => CameraScrollingMode.Both,
-		};
+	// Defaults for the page in view only.
+	private void Restore()
+	{
+		foreach ( var preset in _presets[_page] )
+			preset();
+		Refresh();
+	}
 
+	private static Display CurrentDisplay()
+		=> new( GameOptions.ScreenMode, GameOptions.Screen, GameOptions.WindowWidth, GameOptions.WindowHeight );
+
+	private void Apply()
+	{
+		var before = CurrentDisplay();
+		var size = DisplayServer.WindowGetSize();
+		int monitor = DisplayServer.WindowGetCurrentScreen();
+		var language = GameOptions.Language;
+		foreach ( var commit in _commits )
+			commit();
+		bool displayChanged = CurrentDisplay() != before;
+		// Choices never made are kept as what is on screen, to be able to go back to it.
+		_previous = before with { Screen = before.Screen < 0 ? monitor : before.Screen };
+		if ( before.Mode == ScreenModeSetting.Windowed && before.Width <= 0 )
+			_previous = _previous with { Width = size.X, Height = size.Y };
 		GameOptions.SaveAndApply( _applyRoot ?? GetTree().Root );
-		UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+		if ( language != GameOptions.Language )
+			Rebuild();
+		if ( displayChanged )
+			Confirm();
+	}
+
+	private void Confirm()
+	{
+		_confirm = new Control();
+		_confirm.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		_screen!.AddChild( _confirm );
+		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.6f ) };
+		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		_confirm.AddChild( shade );
+		var panel = new PanelContainer { Position = new Vector2( 560, 390 ), Size = new Vector2( 800, 300 ) };
+		panel.AddThemeStyleboxOverride( "panel", Box( Side, 20, 34 ) );
+		_confirm.AddChild( panel );
+		var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		column.AddThemeConstantOverride( "separation", 26 );
+		panel.AddChild( column );
+		var question = Text( T( "Keep these display settings?", "Garder ces réglages d'affichage ?" ), 36, Colors.White );
+		question.HorizontalAlignment = HorizontalAlignment.Center;
+		column.AddChild( question );
+		_countdown = Text( "", 24, new Color( 1, 1, 1, 0.75f ) );
+		_countdown.HorizontalAlignment = HorizontalAlignment.Center;
+		column.AddChild( _countdown );
+		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		buttons.AddThemeConstantOverride( "separation", 24 );
+		column.AddChild( buttons );
+		buttons.AddChild( Push( "revert", T( "Revert", "Annuler" ), Revert ) );
+		buttons.AddChild( Push( "keep", T( "Keep", "Garder" ), Keep, new Color( "1c7c4a" ) ) );
+		_deadline = Time.GetTicksMsec() + ConfirmMilliseconds;
+		UiWindowStack.Push( _revertAction );
+	}
+
+	private void Keep()
+	{
+		UiWindowStack.Remove( _revertAction );
+		_confirm?.QueueFree();
+		_confirm = null;
+	}
+
+	private void Revert()
+	{
+		Keep();
+		(GameOptions.ScreenMode, GameOptions.Screen, GameOptions.WindowWidth, GameOptions.WindowHeight) =
+			(_previous.Mode, _previous.Screen, _previous.Width, _previous.Height);
+		GameOptions.SaveAndApply( _applyRoot ?? GetTree().Root );
+		Rebuild();
+	}
+
+	private static Label Text( string text, int size, Color colour )
+	{
+		var label = new Label { Text = text };
+		label.AddThemeFontSizeOverride( "font_size", size );
+		label.AddThemeColorOverride( "font_color", colour );
+		return label;
+	}
+
+	private static StyleBoxFlat Box( Color colour, int radius, int margin )
+	{
+		var box = new StyleBoxFlat { BgColor = colour };
+		box.SetCornerRadiusAll( radius );
+		box.SetContentMarginAll( margin );
+		return box;
+	}
+
+	private static Button Push( string name, string text, Action pressed, Color? colour = null )
+	{
+		var normal = colour ?? new Color( 1, 1, 1, 0.12f );
+		var button = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2( 190, 58 ),
+			FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand };
+		button.AddThemeFontSizeOverride( "font_size", 28 );
+		button.AddThemeStyleboxOverride( "normal", Box( normal, 12, 14 ) );
+		var lit = Box( colour?.Lightened( 0.2f ) ?? new Color( 1, 1, 1, 0.24f ), 12, 14 );
+		button.AddThemeStyleboxOverride( "hover", lit );
+		button.AddThemeStyleboxOverride( "pressed", lit );
+		button.AddThemeStyleboxOverride( "disabled", Box( new Color( 1, 1, 1, 0.03f ), 12, 14 ) );
+		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+		button.Pressed += pressed;
+		return button;
 	}
 }

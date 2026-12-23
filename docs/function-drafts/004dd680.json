@@ -1,0 +1,74 @@
+{
+  "address": "004dd680",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dd680",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+  "evidence": {
+    "saved": [
+      "ev_fa0d02d99b3c0308408433e1eea51113d580756d16c11d0f7cc7245127dd2a54",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 270,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- `FUN_004dfa30` iterates the tracks and calls `FUN_004ddae0`. For the Water `0x1000` track, `FUN_004ddae0` tests the `0x1000`/`0x4000` bits and reaches `FUN_004dd680` when the vertex path is admitted. Water's payload has `payloadFlags & 2` and three 0x14-byte descriptors; `FUN_004dd680` selects descriptor index 2 for the `FUN_004dcfd0` vertex decoder. The shipped M1/M2 payload targets source mesh 5 (`ice gate`) and contains indices 0..6. The native decoder microprobe on that payload returned different Y values at keys 0 and 9 for all seven indices. That is function-level execution with a controlled buffer, not a full native animation or rendered-pose capture. In the retained Ghidra pseudocode, `FUN_004dd680` passes the target-state field at `+0x60` as `FUN_004dcfd0`'s destination. The decoder uses the packed vertex ID's upper bits to select a `0x30`-byte block and the low two bits to select one of four lanes, then writes three float component planes at offsets `+0`, `+0x10`, and `+0x20`. This establishes an in-place write to the model's file-backed vertex data; it does not establish final render submission.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 273,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Argument-offset correction from the original call sites:** `FUN_004dfa30` calls `FUN_004ddae0` with the model-state pointer as argument 2 and the per-mesh state from `track+0x3c` as argument 4. At `0x004dde4a–0x004dde71`, `FUN_004ddae0` reads `modelState+0x30 & 4` and pushes it as `FUN_004dd680`'s fifth argument; `FUN_004dd680` forwards that mode to `FUN_004dcfd0` for overwrite versus accumulation. This is **not** `targetState+0x30`. The new original-instruction regression `tools/test_native_animation_gate_mode_source_x86.py` uses opposite model/target sentinel bits and captures fifth arguments `0` then `4`, confirming which field the call site reads; it stops before executing the handler. A separate bounded load/bind oracle for Water `Gates.MD2` plus `GatesM1.MD2` measured the loaded model state's `+0x30` as `0x21` after binding (bit `0x4` clear); it did not run the full evaluator. Evidence: `/home/bazzite/.hermes/cache/scratch/gates-water-target-mode-native-01/output-02/water-gate-target-mode.json`. These sampled values are distinct from the mesh target's `+0x30` data and from the final rendered pose.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 431,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch F traverses upstream through two selected parents, `00486970` and `00486bb0`: eight previously absent callers (`00486cd0`, `00486f30`, `00489e60`, `0048b780`, `0048c0a0`, `0048cea0`, `0048daa0`, `0048e270`) are each referenced by both parent dossiers. A ninth target, `004dd680`, is a caller of the already selected `00870692` and refreshes a historical ledger-only entry. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004ddae0",
+      "004dde71"
+    ]
+  ],
+  "callees": [
+    [
+      "004dcfd0",
+      "004dd9d8"
+    ],
+    [
+      "004dd320",
+      "004dd753"
+    ],
+    [
+      "004dd320",
+      "004dd93e"
+    ],
+    [
+      "00870692",
+      "004dd696"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

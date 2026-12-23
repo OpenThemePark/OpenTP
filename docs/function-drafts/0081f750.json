@@ -1,0 +1,82 @@
+{
+  "address": "0081f750",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0081f750",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "  → operator_new(0x34) → FUN_0081f750()   // create sound bank object",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "007f7460",
+      "007f74b8"
+    ],
+    [
+      "007f7ad0",
+      "007f7b28"
+    ],
+    [
+      "0081cc50",
+      "0081cc6f"
+    ],
+    [
+      "0081eaf0",
+      "0081eaf3"
+    ],
+    [
+      "0081f0f0",
+      "0081f10f"
+    ],
+    [
+      "0081fc90",
+      "0081fc93"
+    ],
+    [
+      "008200c0",
+      "008200c8"
+    ],
+    [
+      "0089e220",
+      "0089e23d"
+    ],
+    [
+      "008a62e0",
+      "008a6407"
+    ],
+    [
+      "008a6c60",
+      "008a6d31"
+    ],
+    [
+      "008a7770",
+      "008a78d2"
+    ],
+    [
+      "008b10b0",
+      "008b10b3"
+    ],
+    [
+      "008bd740",
+      "008bd75d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

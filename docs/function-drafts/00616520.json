@@ -1,0 +1,76 @@
+{
+  "address": "00616520",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00616520",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Literal staff states",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 114,
+      "match": "adresse",
+      "heading": "Literal staff states",
+      "quote": "`Staff_SetState(0x0e)` for staff types 4/5/6/7/8/0x14 (`00616520`). Its timer handler decrements",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    },
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Visitor trigger path (partially recovered)",
+      "quote": "State 0x18 reaches `00616520` through `006161c0`, which walks the ParkMap cell occupant chain.",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    }
+  ],
+  "callers": [
+    [
+      "006161c0",
+      "00616219"
+    ]
+  ],
+  "callees": [
+    [
+      "00436dd0",
+      "00616680"
+    ],
+    [
+      "0060b6e0",
+      "006166e9"
+    ],
+    [
+      "00628180",
+      "006165d7"
+    ],
+    [
+      "006375c0",
+      "0061659d"
+    ],
+    [
+      "006375c0",
+      "0061660c"
+    ],
+    [
+      "00638960",
+      "006165f4"
+    ],
+    [
+      "0086fed9",
+      "00616640"
+    ],
+    [
+      "0086ff04",
+      "00616666"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,508 @@
+{
+  "address": "00436dd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "MessageBus_Broadcast",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "MessageBus_Broadcast"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_1b63b558a85ae6dbc38e88e5168d284bf2d54b9e947810e72455f703e65ee0b6",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 427,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00436dd0` | `MessageBus_Broadcast` (event-code-indexed subscriber traversal) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "MessageBus_Broadcast",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 38,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00436dd0` | `MessageBus_Broadcast` | walks the subscriber list selected by the message code and dispatches to each receiver |",
+      "alias": "MessageBus_Broadcast",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Message-bus ordering and monthly subscribers",
+      "quote": "uses unsigned `ushort` ascending order. `MessageBus_Broadcast` (`00436dd0`) begins at",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 436,
+      "match": "nom",
+      "heading": "Park clock and date",
+      "quote": "no new month, so the first month end is 1 February 2000 (turn 715). `MessageBus_Broadcast`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 437,
+      "match": "adresse",
+      "heading": "Park clock and date",
+      "quote": "(`00436dd0`) delivers in ascending entity identity.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Calendar day/month/year transition dispatch | confirmed and ported as isolated core | `006083d0`; constructors `00435890`, `00435900`, `00435970`; broadcast `00436dd0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 180,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00423860",
+      "004238e6"
+    ],
+    [
+      "00430310",
+      "004303b0"
+    ],
+    [
+      "00532a40",
+      "00532b25"
+    ],
+    [
+      "005339b0",
+      "00533b57"
+    ],
+    [
+      "005339b0",
+      "00533c08"
+    ],
+    [
+      "005351c0",
+      "00535380"
+    ],
+    [
+      "00535bf0",
+      "00535e56"
+    ],
+    [
+      "00538030",
+      "0053818b"
+    ],
+    [
+      "00538030",
+      "00538325"
+    ],
+    [
+      "00538030",
+      "0053841b"
+    ],
+    [
+      "00538030",
+      "00538595"
+    ],
+    [
+      "00538030",
+      "00538648"
+    ],
+    [
+      "00538f30",
+      "005390e1"
+    ],
+    [
+      "00538f30",
+      "0053922c"
+    ],
+    [
+      "00558170",
+      "00558200"
+    ],
+    [
+      "0056f6e0",
+      "0056f9b6"
+    ],
+    [
+      "0056ff60",
+      "005701ae"
+    ],
+    [
+      "005aef40",
+      "005af005"
+    ],
+    [
+      "005c08e0",
+      "005c09da"
+    ],
+    [
+      "005c0b10",
+      "005c0cff"
+    ],
+    [
+      "005c4250",
+      "005c43aa"
+    ],
+    [
+      "005c4250",
+      "005c4460"
+    ],
+    [
+      "005c4250",
+      "005c44fa"
+    ],
+    [
+      "005c4250",
+      "005c4665"
+    ],
+    [
+      "005c47d0",
+      "005c494a"
+    ],
+    [
+      "005c47d0",
+      "005c4a05"
+    ],
+    [
+      "005c5680",
+      "005c5700"
+    ],
+    [
+      "005c8320",
+      "005c83a1"
+    ],
+    [
+      "005c83f0",
+      "005c8471"
+    ],
+    [
+      "005d0840",
+      "005d09f1"
+    ],
+    [
+      "005db1b0",
+      "005db478"
+    ],
+    [
+      "005de780",
+      "005de829"
+    ],
+    [
+      "005e1620",
+      "005e16b2"
+    ],
+    [
+      "005e5160",
+      "005e53d1"
+    ],
+    [
+      "005e5160",
+      "005e54fc"
+    ],
+    [
+      "005eef60",
+      "005ef2b9"
+    ],
+    [
+      "005ef520",
+      "005ef991"
+    ],
+    [
+      "005ef520",
+      "005efc6b"
+    ],
+    [
+      "005f0940",
+      "005f0c3a"
+    ],
+    [
+      "005f0940",
+      "005f0db3"
+    ],
+    [
+      "005f0f50",
+      "005f12ca"
+    ],
+    [
+      "005f1400",
+      "005f14ae"
+    ],
+    [
+      "005f1560",
+      "005f160e"
+    ],
+    [
+      "005f1760",
+      "005f1895"
+    ],
+    [
+      "00606ec0",
+      "00606fbf"
+    ],
+    [
+      "00606ec0",
+      "0060706f"
+    ],
+    [
+      "00606ec0",
+      "00607121"
+    ],
+    [
+      "00606ec0",
+      "006071d4"
+    ],
+    [
+      "00606ec0",
+      "00607287"
+    ],
+    [
+      "00606ec0",
+      "0060733a"
+    ],
+    [
+      "00606ec0",
+      "006073ea"
+    ],
+    [
+      "00606ec0",
+      "00607497"
+    ],
+    [
+      "00606ec0",
+      "0060755e"
+    ],
+    [
+      "00606ec0",
+      "0060760e"
+    ],
+    [
+      "00606ec0",
+      "006076c1"
+    ],
+    [
+      "00606ec0",
+      "00607774"
+    ],
+    [
+      "00606ec0",
+      "00607827"
+    ],
+    [
+      "00606ec0",
+      "006078da"
+    ],
+    [
+      "00606ec0",
+      "0060798d"
+    ],
+    [
+      "00606ec0",
+      "00607a40"
+    ],
+    [
+      "006083d0",
+      "006084fa"
+    ],
+    [
+      "006083d0",
+      "0060859b"
+    ],
+    [
+      "006083d0",
+      "006086b3"
+    ],
+    [
+      "0060c3f0",
+      "0060cb63"
+    ],
+    [
+      "00612740",
+      "006131f5"
+    ],
+    [
+      "00614a40",
+      "006151ee"
+    ],
+    [
+      "00616280",
+      "0061640c"
+    ],
+    [
+      "00616520",
+      "00616680"
+    ],
+    [
+      "00617140",
+      "006172cf"
+    ],
+    [
+      "00617440",
+      "00617549"
+    ],
+    [
+      "0061dc20",
+      "0061dde1"
+    ],
+    [
+      "0061e320",
+      "0061e3ad"
+    ],
+    [
+      "0061e400",
+      "0061e48d"
+    ],
+    [
+      "0061ff80",
+      "006200cc"
+    ],
+    [
+      "00621300",
+      "00621a5b"
+    ],
+    [
+      "00623240",
+      "006232f2"
+    ],
+    [
+      "00628ca0",
+      "00628f0e"
+    ],
+    [
+      "00629ef0",
+      "00629fea"
+    ],
+    [
+      "0062a7c0",
+      "0062a87c"
+    ],
+    [
+      "0062ab90",
+      "0062ac1a"
+    ],
+    [
+      "0062ab90",
+      "0062acbe"
+    ],
+    [
+      "0062c230",
+      "0062c2c4"
+    ],
+    [
+      "0062e7a0",
+      "0062e947"
+    ],
+    [
+      "006330b0",
+      "006331dc"
+    ],
+    [
+      "006330b0",
+      "006332ad"
+    ],
+    [
+      "006330b0",
+      "0063337e"
+    ],
+    [
+      "006330b0",
+      "00633440"
+    ],
+    [
+      "006330b0",
+      "00633501"
+    ],
+    [
+      "006342b0",
+      "00634349"
+    ],
+    [
+      "00637c40",
+      "00637cb9"
+    ],
+    [
+      "00641f60",
+      "0064204e"
+    ],
+    [
+      "00641f60",
+      "00642150"
+    ],
+    [
+      "00648070",
+      "006488b7"
+    ],
+    [
+      "0064f640",
+      "0064f7ab"
+    ],
+    [
+      "0064f640",
+      "0064f90e"
+    ],
+    [
+      "006a3150",
+      "006a3db4"
+    ],
+    [
+      "006a3150",
+      "006a3e2a"
+    ],
+    [
+      "0071a9f0",
+      "0071ac35"
+    ],
+    [
+      "0071ad10",
+      "0071ae82"
+    ]
+  ],
+  "callees": [
+    [
+      "00437980",
+      "00436e63"
+    ],
+    [
+      "00437e50",
+      "00436e4b"
+    ],
+    [
+      "00437ef0",
+      "00436ebe"
+    ],
+    [
+      "006375c0",
+      "00436e32"
+    ],
+    [
+      "00637970",
+      "00436eb5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -45,6 +45,24 @@ public partial class MainWindow
 			AddInfoRow( summary, ref row, "Footer bytes", file.FooterData.Length.ToString() );
 			AddInfoRow( summary, ref row, "Footer words", FormatPlbFooterWords( file ) );
 			AddInfoRow( summary, ref row, "Matches Tp2 layout", file.LooksLikeTp2Layout().ToString() );
+			byte[]? image = null;
+			try
+			{
+				image = PlbNativeTable.Build( file );
+			}
+			catch ( InvalidDataException )
+			{
+				// Other layouts remain inspectable as raw data.
+			}
+			if ( image is null )
+				AddInfoRow( summary, ref row, "Loader comparison", "Raw only — requires the complete Tp2 layout." );
+			else
+			{
+				int changed = file.Entries.SelectMany( x => x.RawData )
+					.Concat( file.AuxiliaryEntries.SelectMany( x => x.RawData ) )
+					.Zip( image ).Count( pair => pair.First != pair.Second );
+				AddInfoRow( summary, ref row, "Raw → normalized", $"{changed} changed bytes / {image.Length} • C# projection of 006580e0, not live memory" );
+			}
 			root.Children.Add( summary );
 
 			root.Children.Add( new TextBlock
@@ -124,7 +142,7 @@ public partial class MainWindow
 					auxiliaryList.SelectedIndex = -1;
 				syncingSelection = false;
 
-				detailHost.Content = BuildPlbPrimaryDetail( entry, file.RecordSize );
+				detailHost.Content = BuildPlbPrimaryDetail( entry, file.RecordSize, image );
 			};
 
 			if ( auxiliaryList != null )
@@ -140,7 +158,7 @@ public partial class MainWindow
 					primaryList.SelectedIndex = -1;
 					syncingSelection = false;
 
-					detailHost.Content = BuildPlbAuxiliaryDetail( entry, file.AuxiliaryRecordSize );
+					detailHost.Content = BuildPlbAuxiliaryDetail( entry, file.AuxiliaryRecordSize, image );
 				};
 			}
 
@@ -271,7 +289,16 @@ public partial class MainWindow
 		};
 	}
 
-	private Control BuildPlbPrimaryDetail( PlbFile.Entry entry, int recordSize )
+	private void AddPlbComparison( Grid summary, ref int row, byte[] raw, byte[]? image, int start, int field, int length )
+	{
+		if ( image is null )
+			return;
+		string before = BitConverter.ToString( raw, field, length ).Replace( '-', ' ' );
+		string after = BitConverter.ToString( image, start + field, length ).Replace( '-', ' ' );
+		AddInfoRow( summary, ref row, $"+0x{field:X2}  raw → normalized", $"{before} → {after}    @ 0x{0xae0fa8 + start + field:X8}" );
+	}
+
+	private Control BuildPlbPrimaryDetail( PlbFile.Entry entry, int recordSize, byte[]? image )
 	{
 		var panel = new StackPanel
 		{
@@ -286,6 +313,8 @@ public partial class MainWindow
 		};
 		int row = 0;
 		AddInfoRow( summary, ref row, "Name", DisplayOrPlaceholder( entry.Name ) );
+		AddPlbComparison( summary, ref row, entry.RawData, image, entry.Index * recordSize, 0, 2 );
+		AddPlbComparison( summary, ref row, entry.RawData, image, entry.Index * recordSize, 0xa2, 2 );
 		AddInfoRow( summary, ref row, "Record size", $"{recordSize} bytes" );
 		AddInfoRow( summary, ref row, "Control bytes", PlbFile.PrimaryPaletteOffset.ToString() );
 		AddInfoRow( summary, ref row, "Non-zero control words", entry.NonZeroControlWordCount.ToString() );
@@ -391,7 +420,7 @@ public partial class MainWindow
 		return panel;
 	}
 
-	private Control BuildPlbAuxiliaryDetail( PlbFile.AuxiliaryEntry entry, int recordSize )
+	private Control BuildPlbAuxiliaryDetail( PlbFile.AuxiliaryEntry entry, int recordSize, byte[]? image )
 	{
 		var panel = new StackPanel
 		{
@@ -406,6 +435,7 @@ public partial class MainWindow
 		};
 		int row = 0;
 		AddInfoRow( summary, ref row, "Name", DisplayOrPlaceholder( entry.Name ) );
+		AddPlbComparison( summary, ref row, entry.RawData, image, 105 * 320 + entry.Index * recordSize, 0, 4 );
 		AddInfoRow( summary, ref row, "Record size", $"{recordSize} bytes" );
 		AddInfoRow( summary, ref row, "Control bytes", PlbFile.AuxiliaryNameOffset.ToString() );
 		AddInfoRow( summary, ref row, "Non-zero control words", entry.ControlWords.Count( value => value != 0 ).ToString() );

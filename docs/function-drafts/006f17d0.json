@@ -1,0 +1,54 @@
+{
+  "address": "006f17d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006f17d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_SortDescending"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 974,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `006f17d0` | `Renderer_SortDescending` | likely | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Renderer_SortDescending",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 76,
+      "match": "adresse",
+      "heading": "Draw order",
+      "quote": "`006f1900` on the float at `batch+0x30` (`006f16a0` ascending, `006f17d0`",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    }
+  ],
+  "callers": [
+    [
+      "006f17d0",
+      "006f18a0"
+    ],
+    [
+      "006f1900",
+      "006f1ad7"
+    ]
+  ],
+  "callees": [
+    [
+      "006f17d0",
+      "006f18a0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

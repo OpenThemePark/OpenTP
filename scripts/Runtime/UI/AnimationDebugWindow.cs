@@ -117,7 +117,7 @@ public partial class AnimationDebugWindow : Window
 		};
 		toolbar.AddChild( _stopAllButton );
 
-		_triggerObstacleButton = new Button { Text = "Trigger Obstacle" };
+		_triggerObstacleButton = new Button { Text = "Trigger obstacle" };
 		_triggerObstacleButton.Pressed += TriggerObstacleFromWindow;
 		toolbar.AddChild( _triggerObstacleButton );
 

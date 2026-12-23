@@ -1,0 +1,185 @@
+{
+  "address": "007a4cd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a4cd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 691,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a4cd0` | `LobbyScreen_Update (free flight, orbit, align, dive, sky colour, lightning, rain, calls)` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 72,
+      "match": "adresse",
+      "heading": "Native evidence for interpretation",
+      "quote": "- `007a4cd0` selects a nearest island by distance to its retained focus triple;",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a4320`, `007a4cd0` | base screen: Left/Right arrows change island, Enter enters | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a4cd0` state 0 | angle += dt * SPINSPEED; radius SPINRADIUS, height VERTICALOFFSET | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a4cd0` state 1 | turn the short way to heading + π, step dt * 0.05 (`0x93ab38`), then play gate clip 0 | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 92,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a4cd0` state 2 | radius -= dt*radius*0.07, height -= dt*height*0.6, fade to black, load at radius 8 | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a4cd0` tail | sky colour of the selected island | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 102,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007a4cd0` free branch | used while no saved game is chosen: heading eases by `dt*0.1` towards a random point of the box, a new one within 10 units; the look point accelerates to the nearest island | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 105,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007a4cd0` | LIGHTNING(m): each frame, `(rand & m) == 1` strikes from height 500, ±50 around the chosen island, ±10 at the ground, with global lobby sound 1 (thunder) | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007a4cd0` | RAINY: density `1e17 / d^4` from the mean horizontal distance² `d` to rainy islands, none below 20, at most 400 | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `007a4cd0` | each frame 1 chance in 16 of lobby effects event 3, 4 or 5 | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "007a6510",
+      "007a6510"
+    ],
+    [
+      "007a7260",
+      "007a7263"
+    ]
+  ],
+  "callees": [
+    [
+      "0050bf40",
+      "007a4cee"
+    ],
+    [
+      "00652860",
+      "007a5966"
+    ],
+    [
+      "00652860",
+      "007a59f3"
+    ],
+    [
+      "006ea8b0",
+      "007a5683"
+    ],
+    [
+      "006ea910",
+      "007a5761"
+    ],
+    [
+      "006eada0",
+      "007a5954"
+    ],
+    [
+      "006edc50",
+      "007a5949"
+    ],
+    [
+      "00797540",
+      "007a4f39"
+    ],
+    [
+      "00797540",
+      "007a5a40"
+    ],
+    [
+      "007975b0",
+      "007a5a2a"
+    ],
+    [
+      "0086fab0",
+      "007a4dda"
+    ],
+    [
+      "0086fab0",
+      "007a4e02"
+    ],
+    [
+      "0086fab0",
+      "007a5755"
+    ],
+    [
+      "00870d38",
+      "007a5a33"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

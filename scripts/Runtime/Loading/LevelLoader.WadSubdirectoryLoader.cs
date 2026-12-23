@@ -451,14 +451,37 @@ public partial class LevelLoader
 				Label: "obstacle",
 				VisibilityPredicate: o => o?.IsObstacle == true || o?.IsCameraPath == true ) );
 
-	private void LoadFeatures( string vfsBase, Dictionary<string, ImageTexture> terrainTex, Node3D parent )
-		=> InstallCategory(
+	private void LoadFeatures( string vfsBase, Dictionary<string, ImageTexture> terrainTex, Node3D parent, TpiLevelInfo level )
+	{
+		var installed = _categoryInstaller.Install(
 			new LevelCategoryInstallRequest(
 				VfsBase: vfsBase,
 				TerrainTextures: terrainTex,
 				Parent: parent,
 				Label: "feature",
 				VisibilityPredicate: o => o?.WhichUiType == 4 && o?.Name != "End" ) );
+
+		if ( TransportAnimationTest )
+			foreach ( var item in installed )
+				if ( item.WadName.ToLowerInvariant() is "bus" or "heli" or "mono" or "seaplane" or "ferry" )
+					item.RootNode.GetNodeOrNull<GodotRideVM>( $"{item.WadName}_rse" )
+						?.AddChild( new TransportAnimationLoop { Name = "TransportTestLoop" } );
+
+		// Crossing geometry is authored relative to the park's fixed-item origin.
+		// Other world-space scenery can already contain absolute coordinates.
+		var origin = ((ILevelLoadInstallerHost)this).EngineOffsetsToLocalOrigin(
+			level.FixedItemOriginX, level.FixedItemOriginY );
+		if ( origin == Vector3.Zero )
+			return;
+		foreach ( var item in installed )
+		{
+			if ( item.ObjectInfo is not { DontApplyOffset: true, HasEngineMapOffsetOverride: false, MapOffsetX: 0, MapOffsetY: 0 } )
+				continue;
+			var vm = item.RootNode.GetNodeOrNull<GodotRideVM>( $"{item.WadName}_rse" );
+			if ( vm?.HasVar( "VAR_CROSSINGSTAT" ) == true )
+				item.RootNode.Position = origin;
+		}
+	}
 
 	private void LoadRides( string vfsBase, Dictionary<string, ImageTexture> terrainTex, Node3D parent )
 		=> InstallCategory(
@@ -467,8 +490,7 @@ public partial class LevelLoader
 				TerrainTextures: terrainTex,
 				Parent: parent,
 				Label: "ride",
-				SpecialOnly: true,
-				UseRseControl: false ) );
+				SpecialOnly: true ) );
 
 	private void LoadShops( string vfsBase, Dictionary<string, ImageTexture> terrainTex, Node3D parent )
 		=> InstallCategory(
@@ -477,8 +499,7 @@ public partial class LevelLoader
 				TerrainTextures: terrainTex,
 				Parent: parent,
 				Label: "shop",
-				SpecialOnly: true,
-				UseRseControl: true ) );
+				SpecialOnly: true ) );
 
 	private void InstallCategory( LevelCategoryInstallRequest request )
 	{

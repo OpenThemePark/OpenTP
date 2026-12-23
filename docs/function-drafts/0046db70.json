@@ -1,0 +1,105 @@
+{
+  "address": "0046db70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0046db70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "siblings": [
+      "ev_e03e28b8e0c840167a003d4d6a44fff594bd77c884afa725ee86db1088847b2c",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x46db70.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 173,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "its requested template ID. Its caller `0046db70` marks `DAT_00a3c87c[templateId]+0x04 |= 0x40000`.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004c2e20`, then passes it as arg-1 to `0046db70` only when `obj+0x14c==3`. Its source descriptor",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "0043d890",
+      "0043df82"
+    ]
+  ],
+  "callees": [
+    [
+      "0045c280",
+      "0046dc76"
+    ],
+    [
+      "0045c2b0",
+      "0046dc69"
+    ],
+    [
+      "0046df10",
+      "0046dbd1"
+    ],
+    [
+      "0046e3a0",
+      "0046dca3"
+    ],
+    [
+      "0046e3a0",
+      "0046dcb8"
+    ],
+    [
+      "0046e3a0",
+      "0046dccd"
+    ],
+    [
+      "0046e880",
+      "0046dd97"
+    ],
+    [
+      "0046e880",
+      "0046de0e"
+    ],
+    [
+      "004c2e20",
+      "0046dd85"
+    ],
+    [
+      "004c2e20",
+      "0046ddfc"
+    ],
+    [
+      "004da200",
+      "0046dc83"
+    ],
+    [
+      "006a13b0",
+      "0046db7a"
+    ],
+    [
+      "0086f844",
+      "0046dba9"
+    ],
+    [
+      "0086f9c0",
+      "0046db75"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

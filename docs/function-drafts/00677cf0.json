@@ -1,0 +1,195 @@
+{
+  "address": "00677cf0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00677cf0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Organisation and accounting — 2026-12-15 21h CET",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "projects/session-handoff.md",
+      "line": 677,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- 2026-12-20 Mission perimeter preview. Game.exe 0x0074c050 loads the mission indexed by +0x105c. 0x005f0770 selects a showcase from +0x10e0 and +0x10d4/+0x10d0. 0x005f0940 checks +0x10dc then requests extents/extent.%03d. 0x00678b00 consumes 128×128 bytes, clears tile +0x0e bit 0x40 on eligible zero cells and refreshes paths and visuals. No such extents were found in this installation. Preserve that distinction. Only F1 and Trigger obstacle use the debug sandbox approximation. It overlays the cumulative orthogonal BoundaryClicks from the twelve LoadNewHoardings missions on the initial hoardings.map, anchored using the entrance B + (3,0) convention from 0x005d7a70 and 0x00677cf0. Exact edge cells remain unverified. No campaign or save writes, mission evaluation, rewards, physical fence replay or obstacle pose seeking on mission selection.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00672eb0",
+      "00672fdb"
+    ]
+  ],
+  "callees": [
+    [
+      "00435040",
+      "00678071"
+    ],
+    [
+      "004a5e30",
+      "006780a7"
+    ],
+    [
+      "005d7a70",
+      "00677d35"
+    ],
+    [
+      "005d7a70",
+      "00677d4c"
+    ],
+    [
+      "00648c90",
+      "006780b2"
+    ],
+    [
+      "00660d80",
+      "00677dcd"
+    ],
+    [
+      "00660d80",
+      "00677ddb"
+    ],
+    [
+      "00660d80",
+      "00677de9"
+    ],
+    [
+      "00660d80",
+      "00677df7"
+    ],
+    [
+      "00660d80",
+      "00677e08"
+    ],
+    [
+      "00660d80",
+      "00677e16"
+    ],
+    [
+      "00660d80",
+      "00677ed0"
+    ],
+    [
+      "006662d0",
+      "00677da5"
+    ],
+    [
+      "0066bf30",
+      "00677e4c"
+    ],
+    [
+      "0066bf30",
+      "00677f16"
+    ],
+    [
+      "00673230",
+      "00677d9e"
+    ],
+    [
+      "00673230",
+      "00677e58"
+    ],
+    [
+      "00673230",
+      "00677f1f"
+    ],
+    [
+      "00676530",
+      "00677e1d"
+    ],
+    [
+      "00676530",
+      "00677e29"
+    ],
+    [
+      "00676530",
+      "00677ee7"
+    ],
+    [
+      "00676530",
+      "00677ef3"
+    ],
+    [
+      "00676710",
+      "00677e22"
+    ],
+    [
+      "00676710",
+      "00677eec"
+    ],
+    [
+      "00678b00",
+      "0067809f"
+    ],
+    [
+      "0067ad00",
+      "00677f6d"
+    ],
+    [
+      "0067ad00",
+      "00677f84"
+    ],
+    [
+      "0067ed10",
+      "00677fcd"
+    ],
+    [
+      "0067ed10",
+      "0067800b"
+    ],
+    [
+      "0067fb80",
+      "00677fd4"
+    ],
+    [
+      "0067fb80",
+      "00678012"
+    ],
+    [
+      "006a5ef0",
+      "00677e7e"
+    ],
+    [
+      "006a5ef0",
+      "00677f40"
+    ],
+    [
+      "006a5ef0",
+      "0067804f"
+    ],
+    [
+      "007712a0",
+      "00678082"
+    ],
+    [
+      "007ccdd0",
+      "00677d0e"
+    ],
+    [
+      "007cce10",
+      "006780c3"
+    ],
+    [
+      "0086fa6d",
+      "00677e88"
+    ],
+    [
+      "0086fa6d",
+      "00677f4a"
+    ],
+    [
+      "0086fa6d",
+      "00678059"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

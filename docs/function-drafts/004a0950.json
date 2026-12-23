@@ -1,0 +1,69 @@
+{
+  "address": "004a0950",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a0950",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Global tick callers (2026-12-09)",
+  "evidence": {
+    "siblings": [
+      "ev_1cc2c98962567f1b43adf1f6c337ed9ecc016feb25e7e886c2f06da74e77b784",
+      "../OpenTPI-rea-animation-advance-next/rea-readonly-callers/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 253,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "(1), `FUN_00471a40` (2), `FUN_004a0950` (1), `FUN_004a0a70` (2), and",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 268,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "Other observed call shapes include `FUN_004a0950`, which processes an owner's",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    }
+  ],
+  "callers": [
+    [
+      "004c3660",
+      "004c3672"
+    ]
+  ],
+  "callees": [
+    [
+      "0049b140",
+      "004a0a0c"
+    ],
+    [
+      "004aae10",
+      "004a0a21"
+    ],
+    [
+      "004de800",
+      "004a09a8"
+    ],
+    [
+      "004defa0",
+      "004a09b5"
+    ],
+    [
+      "004e0450",
+      "004a09f2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

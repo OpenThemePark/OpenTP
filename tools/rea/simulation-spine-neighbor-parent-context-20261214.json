@@ -1,0 +1,8 @@
+[
+  {"id":"outer-state-owner","tool":"analyze_function","arguments":{"procedure":"0x0060b460"}},
+  {"id":"outer-state-owner-callers","tool":"procedure_callers","arguments":{"procedure":"0x0060b460"}},
+  {"id":"outer-state-owner-refs","tool":"procedure_references","arguments":{"procedure":"0x0060b460","direction":"incoming"}},
+  {"id":"outer-state-owner-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0060b460"}},
+  {"id":"pair-context-global-symbol","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00aa0f48"}},
+  {"id":"pair-context-global-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x00aa0f48","length":4}}
+]

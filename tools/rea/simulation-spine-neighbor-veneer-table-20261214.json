@@ -1,0 +1,8 @@
+[
+  {"id":"dispatch-slot-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x0093eb2c"}},
+  {"id":"dispatch-table-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x0093eb10"}},
+  {"id":"dispatch-slot-offset","tool":"address_to_file_offset","arguments":{"document":"Game.exe","address":"0x0093eb2c"}},
+  {"id":"dispatch-slot-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x0093eb10","length":64}},
+  {"id":"dispatch-slot-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0093eb2c"}},
+  {"id":"dispatch-table-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0093eb10"}}
+]

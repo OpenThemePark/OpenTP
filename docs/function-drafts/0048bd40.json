@@ -1,0 +1,106 @@
+{
+  "address": "0048bd40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048bd40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_RideFollow_Abort"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "8. Function Table",
+  "evidence": {
+    "saved": [
+      "ev_9a600185aeb4e3d5062e4afc05bd34e93ece7c78221c55c9476132b8aadf6695",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 495,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048bd40` | `Camera_RideFollow_Abort` | likely | Aborts ride-follow (flag 0x100): reverts position, clears DAT_00a256a8 |",
+      "alias": "Camera_RideFollow_Abort",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "00660d80",
+      "00660f68"
+    ],
+    [
+      "00673230",
+      "00673521"
+    ],
+    [
+      "00673230",
+      "0067383c"
+    ]
+  ],
+  "callees": [
+    [
+      "00473c20",
+      "0048bdc3"
+    ],
+    [
+      "00473c20",
+      "0048be4d"
+    ],
+    [
+      "00473c20",
+      "0048bf79"
+    ],
+    [
+      "00485690",
+      "0048be6a"
+    ],
+    [
+      "00485d00",
+      "0048be9b"
+    ],
+    [
+      "00486060",
+      "0048bee3"
+    ],
+    [
+      "00486280",
+      "0048bea5"
+    ],
+    [
+      "00486480",
+      "0048beed"
+    ],
+    [
+      "00486970",
+      "0048bef7"
+    ],
+    [
+      "00486bb0",
+      "0048bf01"
+    ],
+    [
+      "00487c60",
+      "0048be00"
+    ],
+    [
+      "004b9730",
+      "0048be0b"
+    ],
+    [
+      "004b9730",
+      "0048bf11"
+    ],
+    [
+      "0066cd60",
+      "0048be05"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

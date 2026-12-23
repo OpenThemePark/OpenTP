@@ -1,0 +1,159 @@
+{
+  "address": "004e4810",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e4810",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Constructors and spawners",
+  "evidence": {
+    "saved": [
+      "ev_5335d8ea76162c1ec47b890a8f85a555313a43227dd368be9233d9d2e55dca09",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "Constructors and spawners",
+      "quote": "`004e4810` is a four-template resource/context spawner. Selectors 0..3 choose stream entries",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "Template programs",
+      "quote": "`009b11d0`. `004e4810` range-checks its fourth argument against 0..3, resolves context through",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 179,
+      "match": "adresse",
+      "heading": "Destruction and active lookup",
+      "quote": "caller supplies selectors 0..3 to `004e4810`, so their relationship to that destruction API is not",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0049a700",
+      "0049a76c"
+    ],
+    [
+      "0049a700",
+      "0049a7c3"
+    ],
+    [
+      "004d4c20",
+      "004d4c63"
+    ],
+    [
+      "004d4c20",
+      "004d4c9c"
+    ],
+    [
+      "004d4c20",
+      "004d4cd5"
+    ],
+    [
+      "004d4c20",
+      "004d4d0e"
+    ],
+    [
+      "004d4c20",
+      "004d4d43"
+    ],
+    [
+      "004d4c20",
+      "004d4d78"
+    ],
+    [
+      "004d53e0",
+      "004d5407"
+    ],
+    [
+      "00540c60",
+      "00540da9"
+    ],
+    [
+      "005d1000",
+      "005d1030"
+    ],
+    [
+      "005d8c80",
+      "005d8dab"
+    ],
+    [
+      "005e2910",
+      "005e2a57"
+    ],
+    [
+      "00612740",
+      "00612ef2"
+    ],
+    [
+      "00612740",
+      "006130ce"
+    ],
+    [
+      "00614010",
+      "006141ca"
+    ],
+    [
+      "00614270",
+      "006142a4"
+    ],
+    [
+      "0061a540",
+      "0061a766"
+    ],
+    [
+      "00638960",
+      "00638a9b"
+    ]
+  ],
+  "callees": [
+    [
+      "004e46a0",
+      "004e48b0"
+    ],
+    [
+      "0068e8d0",
+      "004e487e"
+    ],
+    [
+      "007cbb70",
+      "004e4833"
+    ],
+    [
+      "007cbb70",
+      "004e48ee"
+    ],
+    [
+      "007cbb90",
+      "004e4929"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

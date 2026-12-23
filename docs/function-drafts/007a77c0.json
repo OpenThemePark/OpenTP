@@ -1,0 +1,44 @@
+{
+  "address": "007a77c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a77c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "IslandLobby_LoadPark"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 697,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a77c0` | `IslandLobby_LoadPark` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
+      "alias": "IslandLobby_LoadPark",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "006a5ef0",
+      "007a77e5"
+    ],
+    [
+      "006a5ff0",
+      "007a77fe"
+    ],
+    [
+      "0086fa6d",
+      "007a77ef"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

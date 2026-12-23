@@ -1,0 +1,148 @@
+{
+  "address": "00484760",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00484760",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_83e27f3d2ea6b9601c3a73c5a26e4c43417a3c2613523889c2006a2c95b48a3e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 437,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch I follows the shared high-fan-in frontier from H. The caller `00481b30` is referenced by three retained parents (`00482290`, `00482710`, `00484760`). Callee `0087066a` is referenced by six retained functions (`0047a5f0`, `0047e2c0`, `0047e5c0`, `0047f220`, `00484760`, `004e3010`) and refreshes a historical ledger entry. Six new shared callees are `0047dd30` (parents `00475570`, `0047e5c0`), `00480d20`, `00480f00`, `004811c0`, and `004da470` (each parents `004814c0`, `00484760`), and `004dc8f0` (parents `00484760`, `004b7ba0`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-i-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-i-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-i-20261214-r1/`. The bundle contains 16 Evidence records, eight unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all eight. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00481b30",
+      "00481de9"
+    ]
+  ],
+  "callees": [
+    [
+      "0047cf70",
+      "004852d2"
+    ],
+    [
+      "00480d20",
+      "004847d1"
+    ],
+    [
+      "00480d20",
+      "0048484b"
+    ],
+    [
+      "00480d20",
+      "00484a12"
+    ],
+    [
+      "00480d20",
+      "00484ad6"
+    ],
+    [
+      "00480d20",
+      "00484d26"
+    ],
+    [
+      "00480d20",
+      "0048501f"
+    ],
+    [
+      "00480f00",
+      "00484c88"
+    ],
+    [
+      "00480f00",
+      "00484e78"
+    ],
+    [
+      "004811c0",
+      "00484d0c"
+    ],
+    [
+      "004811c0",
+      "00484efc"
+    ],
+    [
+      "004842e0",
+      "004848a6"
+    ],
+    [
+      "004842e0",
+      "00484f65"
+    ],
+    [
+      "004843c0",
+      "004851d7"
+    ],
+    [
+      "00484490",
+      "0048486c"
+    ],
+    [
+      "004b6df0",
+      "00484916"
+    ],
+    [
+      "004b6e30",
+      "004848df"
+    ],
+    [
+      "004da470",
+      "00484e44"
+    ],
+    [
+      "004dc8f0",
+      "0048487c"
+    ],
+    [
+      "0086fab0",
+      "0048489b"
+    ],
+    [
+      "0086fab0",
+      "004848fc"
+    ],
+    [
+      "0086fab0",
+      "00484c10"
+    ],
+    [
+      "0086fab0",
+      "0048519d"
+    ],
+    [
+      "0086fab0",
+      "004852a6"
+    ],
+    [
+      "0087066a",
+      "00484b4f"
+    ],
+    [
+      "00870692",
+      "00485291"
+    ],
+    [
+      "00870b9f",
+      "004850c1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

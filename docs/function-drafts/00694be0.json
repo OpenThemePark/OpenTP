@@ -1,0 +1,146 @@
+{
+  "address": "00694be0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00694be0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Kart_SetTrackPosition"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 646,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `00694be0` | `Kart_SetTrackPosition` (write position data to track; update count) | suspected | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "Kart_SetTrackPosition",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00694be0` | `Kart_SetTrackPosition` | suspected | Writes position data to track struct; increments/decrements `DAT_00b8a284` |",
+      "alias": "Kart_SetTrackPosition",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    }
+  ],
+  "callers": [
+    [
+      "00669aa0",
+      "00669c04"
+    ],
+    [
+      "006921a0",
+      "006923a6"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15c0",
+      "00694d6b"
+    ],
+    [
+      "004d15c0",
+      "00694e84"
+    ],
+    [
+      "004d15c0",
+      "00694f70"
+    ],
+    [
+      "004d15c0",
+      "00694fcc"
+    ],
+    [
+      "004d15c0",
+      "00694ffe"
+    ],
+    [
+      "004d15c0",
+      "00695186"
+    ],
+    [
+      "004d15c0",
+      "0069530f"
+    ],
+    [
+      "004d15c0",
+      "00695531"
+    ],
+    [
+      "00694370",
+      "00695776"
+    ],
+    [
+      "0069bc30",
+      "00695083"
+    ],
+    [
+      "0069bc30",
+      "006953f6"
+    ],
+    [
+      "0069bc30",
+      "006955e0"
+    ],
+    [
+      "0069bc30",
+      "006956bf"
+    ],
+    [
+      "0069bde0",
+      "0069527f"
+    ],
+    [
+      "0069bde0",
+      "00695383"
+    ],
+    [
+      "0086fab0",
+      "00694ccd"
+    ],
+    [
+      "0086fab0",
+      "00694cf2"
+    ],
+    [
+      "0086fab0",
+      "00694d1f"
+    ],
+    [
+      "0086fab0",
+      "00694d2f"
+    ],
+    [
+      "0086fab0",
+      "00694d44"
+    ],
+    [
+      "0086fab0",
+      "00694e04"
+    ],
+    [
+      "0086fab0",
+      "00694e17"
+    ],
+    [
+      "0086fab0",
+      "00694e4d"
+    ],
+    [
+      "0086fab0",
+      "00694e5d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

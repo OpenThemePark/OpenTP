@@ -1,0 +1,385 @@
+{
+  "address": "00851fbf",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00851fbf",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "`FUN_00517400` — tooltip widget setup",
+  "evidence": {
+    "saved": [
+      "ev_bbd4dfafdef87e9a6d3f153ceefba47338b5c5d876f1a331ade035aef156c651",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 558,
+      "match": "adresse",
+      "heading": "`FUN_00517400` — tooltip widget setup",
+      "quote": "- Resolves `!tooltip` via `FUN_00851fbf(s__tooltip_009b202c)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 567,
+      "match": "adresse",
+      "heading": "`FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "quote": "#### `FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 578,
+      "match": "adresse",
+      "heading": "`FUN_00851e47` / `FUN_00851fbf` — UI primitive registry",
+      "quote": "`FUN_00851fbf(stem)`:",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 644,
+      "match": "adresse",
+      "heading": "`FUN_00503090` — `!cbut`-backed button widget helper",
+      "quote": "- Resolves `!cbut` through `FUN_00851fbf(s__cbut_009b1fd8)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 660,
+      "match": "adresse",
+      "heading": "`FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+      "quote": "- Resolves and attaches `lolight` via `FUN_00851fbf(s_lolight_009b19a4)` and `FUN_00858808(...)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 987,
+      "match": "adresse",
+      "heading": "Construction model supported by executable evidence",
+      "quote": "- Visual primitives are registered/resolved by stem (`FUN_00851e47` / `FUN_00851fbf`).",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004f4470",
+      "004f44e9"
+    ],
+    [
+      "004f47f0",
+      "004f4943"
+    ],
+    [
+      "004f47f0",
+      "004f49e0"
+    ],
+    [
+      "004f7330",
+      "004f7461"
+    ],
+    [
+      "00501e70",
+      "00501f6d"
+    ],
+    [
+      "00503090",
+      "005030ec"
+    ],
+    [
+      "005115a0",
+      "00511821"
+    ],
+    [
+      "005115a0",
+      "005118db"
+    ],
+    [
+      "00517400",
+      "0051745b"
+    ],
+    [
+      "00518ed0",
+      "00518f6b"
+    ],
+    [
+      "00519d70",
+      "00519e0a"
+    ],
+    [
+      "0051a9c0",
+      "0051aa4e"
+    ],
+    [
+      "0051b090",
+      "0051b12a"
+    ],
+    [
+      "0051b850",
+      "0051b8ba"
+    ],
+    [
+      "0051bc50",
+      "0051bcea"
+    ],
+    [
+      "0051e4a0",
+      "0051e55f"
+    ],
+    [
+      "0051eef0",
+      "0051f030"
+    ],
+    [
+      "0051ff90",
+      "0052006b"
+    ],
+    [
+      "0052ac00",
+      "0052ac42"
+    ],
+    [
+      "0052d5a0",
+      "0052d64b"
+    ],
+    [
+      "0052f440",
+      "0052f475"
+    ],
+    [
+      "0052f440",
+      "0052f4bd"
+    ],
+    [
+      "00530ce0",
+      "00530dcc"
+    ],
+    [
+      "00531670",
+      "0053181e"
+    ],
+    [
+      "00531670",
+      "005318e2"
+    ],
+    [
+      "00539aa0",
+      "00539b05"
+    ],
+    [
+      "0053ad70",
+      "0053b03a"
+    ],
+    [
+      "0053ad70",
+      "0053b0f4"
+    ],
+    [
+      "0053f840",
+      "0053f981"
+    ],
+    [
+      "00541280",
+      "005412e1"
+    ],
+    [
+      "00548570",
+      "00548646"
+    ],
+    [
+      "00548a70",
+      "00548b6b"
+    ],
+    [
+      "00548a70",
+      "00548bed"
+    ],
+    [
+      "00549900",
+      "00549a2c"
+    ],
+    [
+      "00552650",
+      "005526a6"
+    ],
+    [
+      "00557380",
+      "00557519"
+    ],
+    [
+      "00557380",
+      "005575d5"
+    ],
+    [
+      "0056adb0",
+      "0056c097"
+    ],
+    [
+      "0056e640",
+      "0056e765"
+    ],
+    [
+      "00570fe0",
+      "00571080"
+    ],
+    [
+      "00570fe0",
+      "005710f6"
+    ],
+    [
+      "005717a0",
+      "005719d6"
+    ],
+    [
+      "005717a0",
+      "00571ab9"
+    ],
+    [
+      "005717a0",
+      "00571b9d"
+    ],
+    [
+      "005732e0",
+      "00573322"
+    ],
+    [
+      "005732e0",
+      "005733e5"
+    ],
+    [
+      "00574620",
+      "00574686"
+    ],
+    [
+      "0057ac20",
+      "0057ad95"
+    ],
+    [
+      "0057ba00",
+      "0057bb28"
+    ],
+    [
+      "0057ba00",
+      "0057bb4f"
+    ],
+    [
+      "00580860",
+      "005808ad"
+    ],
+    [
+      "005863e0",
+      "0058684e"
+    ],
+    [
+      "00587080",
+      "005870ce"
+    ],
+    [
+      "0058d450",
+      "0058d4da"
+    ],
+    [
+      "0058eb30",
+      "0058ec0e"
+    ],
+    [
+      "005914a0",
+      "00591676"
+    ],
+    [
+      "00591750",
+      "005918df"
+    ],
+    [
+      "00593ec0",
+      "00593faf"
+    ],
+    [
+      "00595680",
+      "0059572d"
+    ],
+    [
+      "0059d4b0",
+      "0059d578"
+    ],
+    [
+      "0059d4b0",
+      "0059d6b8"
+    ],
+    [
+      "0059dc50",
+      "0059ded4"
+    ],
+    [
+      "0059e230",
+      "0059e2d3"
+    ],
+    [
+      "0059e690",
+      "0059e763"
+    ],
+    [
+      "0059e690",
+      "0059e89f"
+    ],
+    [
+      "005a0110",
+      "005a02e0"
+    ],
+    [
+      "005a0810",
+      "005a0946"
+    ],
+    [
+      "005a0810",
+      "005a0964"
+    ],
+    [
+      "005a3b30",
+      "005a3bbc"
+    ],
+    [
+      "005a3b30",
+      "005a3c95"
+    ],
+    [
+      "005a4940",
+      "005a49f8"
+    ],
+    [
+      "005a4940",
+      "005a4ac6"
+    ],
+    [
+      "005aabf0",
+      "005aacac"
+    ],
+    [
+      "0084ea0b",
+      "0084ebd1"
+    ],
+    [
+      "0084ea0b",
+      "0084ec0a"
+    ]
+  ],
+  "callees": [
+    [
+      "0084ffb6",
+      "00851fe0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

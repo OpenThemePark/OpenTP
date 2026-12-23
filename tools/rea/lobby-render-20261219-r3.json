@@ -1,0 +1,51 @@
+[
+  {
+    "id": "fn-7a4b50",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a4b50"
+    }
+  },
+  {
+    "id": "fn-7a4b20",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a4b20"
+    }
+  },
+  {
+    "id": "fn-7a4cb0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a4cb0"
+    }
+  },
+  {
+    "id": "fn-7a4cd0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a4cd0"
+    }
+  },
+  {
+    "id": "fn-7a5dd0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a5dd0"
+    }
+  },
+  {
+    "id": "fn-7a5df0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a5df0"
+    }
+  },
+  {
+    "id": "fn-7a5e10",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x007a5e10"
+    }
+  }
+]

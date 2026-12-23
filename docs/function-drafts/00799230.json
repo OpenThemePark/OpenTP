@@ -1,0 +1,61 @@
+{
+  "address": "00799230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00799230",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Flying Rides",
+  "evidence": {
+    "siblings": [
+      "ev_0a02ccda9459826b78f5e24d2ac5fe0a785028f1b9304c6b9c3f6086e60f0726",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x799230.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 687,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `00799230` | `LobbyFlyer_Construct (random start and goal)` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 104,
+      "match": "adresse",
+      "heading": "Free camera, flyers and weather",
+      "quote": "| `00799230`, `00799650` | one flyer: clip 0 looped, same easing as the camera, new goal within sqrt(500) units | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "00799cd0",
+      "00799d2e"
+    ]
+  ],
+  "callees": [
+    [
+      "00797140",
+      "00799507"
+    ],
+    [
+      "00797540",
+      "0079926b"
+    ],
+    [
+      "00797be0",
+      "0079925d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

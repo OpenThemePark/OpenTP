@@ -1,0 +1,15 @@
+{
+  "address": "005da3d0",
+  "evidence_id": "ev_509df316562f663ae2586ace63032e4202abe5d2f5781284796f399e3e9f2c27",
+  "name": "Mechanic_FindWork",
+  "role": "Choisir une intervention et contrôler sa zone avant de demander le trajet.",
+  "callers": "0062d858 via 00401415 ; également 005da2de.",
+  "inputs": "ECX mécanicien type 4 ; ID +0, rectangle +24ch..+258h, gestionnaire de carte.",
+  "outputs": "RET simple ; cible WORD +5d8h, demande d’état via 005da150.",
+  "effects": "Sélection 005daad0, publication à 005da428 avant filtre 0062c6b0. Si admissible, trajet vers objet+46h. Au refus 005da537 : demande aléatoire 00609f70 puis état 1 ou 0, sans autre sélection directe. Le diagnostic précède le trajet. Vérification : tools/mechanic_zone_choice_x86.py --fallback et --state.",
+  "unknowns": [
+    "Réservation, réparation aboutie et branches de fatigue non couvertes intégralement."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

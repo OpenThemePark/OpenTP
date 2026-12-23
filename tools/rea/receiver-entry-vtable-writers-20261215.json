@@ -1,0 +1,10 @@
+[
+  {"id":"entry-lookup","tool":"analyze_function","arguments":{"procedure":"0x0089d8e0"}},
+  {"id":"lookup-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d8e0"}},
+  {"id":"validator-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d590"}},
+  {"id":"container-ctor","tool":"analyze_function","arguments":{"procedure":"0x0089cd70"}},
+  {"id":"ctor-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089cd70"}},
+  {"id":"related-ctor","tool":"analyze_function","arguments":{"procedure":"0x0089c840"}},
+  {"id":"related-ctor-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089c840"}},
+  {"id":"lookup-writers","tool":"procedure_references","arguments":{"procedure":"0x0089d8e0"}}
+]

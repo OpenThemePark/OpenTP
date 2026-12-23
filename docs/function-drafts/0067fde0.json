@@ -1,0 +1,284 @@
+{
+  "address": "0067fde0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067fde0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_OccupancyDecrement"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_f0b806b15ef356e4db00c4d6097794581a4e3615a29af5c633977dcd722b0a49",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 517,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0067fde0` | `Tile_OccupancyDecrement` (dec tile+0x20, cleanup on underflow) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_OccupancyDecrement",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 381,
+      "match": "adresse",
+      "heading": "Demolition",
+      "quote": "`QueueCell * rate / 100` (`Tile_OccupancyDecrement`, `0067fde0`);",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 780,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0067fde0` | `Tile_OccupancyDecrement` | confirmed | Decrements tile+0x20, triggers path-cell cleanup on underflow; clears flags at +0x0E |",
+      "alias": "Tile_OccupancyDecrement",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004a8a80",
+      "004a8af4"
+    ],
+    [
+      "004a8b40",
+      "004a8bc1"
+    ],
+    [
+      "00666da0",
+      "00667456"
+    ],
+    [
+      "00667cb0",
+      "006684d0"
+    ],
+    [
+      "0066c690",
+      "0066caf2"
+    ],
+    [
+      "0066ccd0",
+      "0066cd25"
+    ],
+    [
+      "0066e210",
+      "0066e6f6"
+    ],
+    [
+      "0067ad00",
+      "0067c10b"
+    ],
+    [
+      "0067ad00",
+      "0067c3b8"
+    ],
+    [
+      "0067cb70",
+      "0067cbf0"
+    ],
+    [
+      "00680a10",
+      "0068257f"
+    ],
+    [
+      "00680a10",
+      "006825a6"
+    ],
+    [
+      "00680a10",
+      "006825cd"
+    ],
+    [
+      "00680a10",
+      "006825f4"
+    ],
+    [
+      "00682ee0",
+      "006830a9"
+    ],
+    [
+      "00682ee0",
+      "006830b4"
+    ],
+    [
+      "00682ee0",
+      "006830bf"
+    ],
+    [
+      "00682ee0",
+      "006830ca"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "0067fe06"
+    ],
+    [
+      "005c0760",
+      "00680076"
+    ],
+    [
+      "005c0760",
+      "00680103"
+    ],
+    [
+      "005c17f0",
+      "00680165"
+    ],
+    [
+      "005d8150",
+      "0067feac"
+    ],
+    [
+      "005d8150",
+      "00680134"
+    ],
+    [
+      "005d81b0",
+      "0067ff41"
+    ],
+    [
+      "005d81b0",
+      "0068014e"
+    ],
+    [
+      "005d92e0",
+      "0067fe9c"
+    ],
+    [
+      "005d92e0",
+      "00680128"
+    ],
+    [
+      "005d9560",
+      "0067ff0e"
+    ],
+    [
+      "005d9560",
+      "00680035"
+    ],
+    [
+      "005d9560",
+      "006800c2"
+    ],
+    [
+      "005e0670",
+      "0067ff39"
+    ],
+    [
+      "005e75f0",
+      "0068004d"
+    ],
+    [
+      "005e75f0",
+      "006800da"
+    ],
+    [
+      "0064ebe0",
+      "0068006f"
+    ],
+    [
+      "0064ebe0",
+      "006800fc"
+    ],
+    [
+      "0065cab0",
+      "0067fe94"
+    ],
+    [
+      "0065cab0",
+      "0067feb7"
+    ],
+    [
+      "0065cab0",
+      "0067ff5f"
+    ],
+    [
+      "0065cab0",
+      "00680120"
+    ],
+    [
+      "0065cab0",
+      "0068013f"
+    ],
+    [
+      "0065cab0",
+      "00680178"
+    ],
+    [
+      "0065cb00",
+      "0067fe80"
+    ],
+    [
+      "0065cb00",
+      "0067ff99"
+    ],
+    [
+      "0065cb00",
+      "00680110"
+    ],
+    [
+      "0065cb30",
+      "0067fdf6"
+    ],
+    [
+      "0065cba0",
+      "0067ff68"
+    ],
+    [
+      "0065cba0",
+      "00680181"
+    ],
+    [
+      "0065cbf0",
+      "0067ffa2"
+    ],
+    [
+      "00674810",
+      "00680054"
+    ],
+    [
+      "00674810",
+      "006800e1"
+    ],
+    [
+      "0067cb70",
+      "0068019f"
+    ],
+    [
+      "0067cdc0",
+      "0067ff7d"
+    ],
+    [
+      "0067cdc0",
+      "00680190"
+    ],
+    [
+      "0067fb80",
+      "0067febe"
+    ],
+    [
+      "0067fb80",
+      "00680146"
+    ],
+    [
+      "0067fb80",
+      "006801a6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,63 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-chain-writers",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/import-chain-writers.json"
+    },
+    {
+      "step": "import-chain-writer-followup",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/import-chain-writer-followup.json"
+    },
+    {
+      "step": "import-entry-lifecycle",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/import-entry-lifecycle.json"
+    },
+    {
+      "step": "import-entry-body",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/import-entry-body.json"
+    },
+    {
+      "step": "unknown-chain-producer",
+      "tool": "record_unknown",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/unknown-chain-producer.json"
+    },
+    {
+      "step": "unknown-dynamic-entry-init",
+      "tool": "record_unknown",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/unknown-dynamic-entry-init.json"
+    },
+    {
+      "step": "verify-open-unknowns",
+      "tool": "list_unknowns",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/verify-open-unknowns.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/evidence.json",
+      "bytes": 707142,
+      "records": 41,
+      "unknowns": 2
+    }
+  }
+}

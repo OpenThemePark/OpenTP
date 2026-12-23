@@ -1,0 +1,15 @@
+{
+  "address": "00609f70",
+  "evidence_id": "ev_a39b33d30681b30730682532c75a84108757419b72b1301987f5e686f5cc24b1",
+  "name": "Peep_SetRandomDest",
+  "role": "Chercher une destination aléatoire ; pour certains employés, appliquer la patrouille.",
+  "callers": "005da539 après refus de tâche, 005d28ed et 005d1b45.",
+  "inputs": "ECX personne ; type +2, position +5/+7, coins de zone pour les employés.",
+  "outputs": "EAX testé nul/non nul par le mécanicien ; RET simple.",
+  "effects": "Pour les types 4 à 8 et 0x14, selon la branche, efface les candidats extérieurs parmi quatre voisins ; 0062c720 peut rechercher un retour. Ne garantit pas l’arrivée. Vérification : tools/patrol_contains_x86.py et tools/patrol_return_x86.py.",
+  "unknowns": [
+    "Branches de contournement, chemin complet des visiteurs et calcul final de trajet."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

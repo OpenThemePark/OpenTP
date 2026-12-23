@@ -1,0 +1,43 @@
+{
+  "address": "00658d40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00658d40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_de849a17dcc5eacc0dfa17e7df217105124bf34dfe47fcfa10c43151c3ed9779",
+      "tools/rea/particle-init-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Initial series and pools, controlled setup.** `tools/particle_init_x86.py` → `tools/rea/particle-init-x86-20261215-r1.json`. REA `particle-init-20261215-r1-evidence` distinguishes `00658bf0` setup → `0040265d` → `00658d40` reset from `00658810` stream handling. Unicorn executes setup with explicit external responses at `00658070` (table pointer only) and `007cbb70` (two mapped heap blocks); no x87 table generation or allocator fidelity claimed. Capacity requests 1, 137 and 32768 yield 100, 137 and 32767 slots. Full byte comparisons verify 120 owners (stride 320), 20 secondary entries (104) and the configured particle pool (52), including forward/backward links and signed end sentinels. Both active heads start at −1, all three free heads at 0. `00658d60` sets ESI to 1; `00658d8a` stores SI to `00ae9b20`. Both serial words and particle RNG read back as 1.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006580e0",
+      "0065837d"
+    ],
+    [
+      "00658bf0",
+      "00658c93"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

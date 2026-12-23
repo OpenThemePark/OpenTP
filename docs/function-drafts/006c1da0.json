@@ -1,0 +1,74 @@
+{
+  "address": "006c1da0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006c1da0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Batch_Close"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 958,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `006c1da0` | `Batch_Close` | confirmed | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Batch_Close",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 72,
+      "match": "adresse",
+      "heading": "Draw order",
+      "quote": "`006f04b0` builds one batch per mesh material. `006c1da0` and `006c21a0` draw a",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    }
+  ],
+  "callers": [
+    [
+      "006c2110",
+      "006c2167"
+    ],
+    [
+      "006c2a70",
+      "006c2cfa"
+    ]
+  ],
+  "callees": [
+    [
+      "006be8f0",
+      "006c1eeb"
+    ],
+    [
+      "006c1b60",
+      "006c1fe6"
+    ],
+    [
+      "006c1c50",
+      "006c200a"
+    ],
+    [
+      "006d84c0",
+      "006c1dd9"
+    ],
+    [
+      "006d86c0",
+      "006c1e10"
+    ],
+    [
+      "006f1340",
+      "006c1f4e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

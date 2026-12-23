@@ -1,0 +1,5 @@
+[
+  {"id":"entry-vtable-refs","tool":"procedure_references","arguments":{"procedure":"0x00948ec8"}},
+  {"id":"entry-vtable-entry-24","tool":"analyze_function","arguments":{"procedure":"0x00948ec8"}},
+  {"id":"entry-wrapper-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d3b0"}}
+]

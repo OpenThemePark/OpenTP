@@ -1,0 +1,48 @@
+{
+  "address": "004e38c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e38c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Globals and lifecycle",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Globals and lifecycle",
+      "quote": "`004e38c0` initializes the subsystem: flag 1, capacity 100, dispatch limit 50, and a zeroed",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 39,
+      "match": "adresse",
+      "heading": "Globals and lifecycle",
+      "quote": "initialization reaches `004e38c0` via `00407f54` at `004b0631`; park teardown reaches `004e3930`",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    }
+  ],
+  "callers": [
+    [
+      "004b0530",
+      "004b0631"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb70",
+      "004e38ed"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

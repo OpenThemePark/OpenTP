@@ -118,6 +118,7 @@ public partial class LevelLoader
 	private void RebuildUnknownConstructAnimatedMesh( UnknownConstructAnimationState anim, float fraction )
 	{
 		fraction = Mathf.Clamp( fraction, 0f, 1f );
+		ForgetMeshUpload( anim.Mesh );
 		anim.Mesh.ClearSurfaces();
 
 		var localTransforms = (System.Numerics.Matrix4x4[])anim.LocalMeshTransforms.Clone();
@@ -161,6 +162,8 @@ public partial class LevelLoader
 				else
 					vertices[i] = surface.BaseVertices[i];
 			}
+
+			KeepGrounded( anim.Instance, surfaceIndex, vertices );
 
 			var normals = CalculateSurfaceNormals( vertices, surface.Indices );
 			anim.Mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles,

@@ -1,0 +1,65 @@
+{
+  "address": "0065b570",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065b570",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_003f123efe02451e36ecddbbc111040cad9de0412e2441cce0ec2e31ee1b6168",
+      "tools/rea/particle-lifecycle-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Particle RNG, controlled full passes.** `tools/particle_expiry_x86.py --rng` → `tools/rea/particle-rng-x86-20261215-r1.json`. The two helpers in the particle-lifecycle bundle share DWORD `00ae9b18`. Both return zero without advancing for zero divisor; otherwise store `(214013 * state + 0x269ec3) mod 2^32`. `0065b5c0` masks the upper word with `0x7fff` before signed remainder; `0065b570` sign-extends the upper word instead. In `0065b140`, an odd owner DWORD `+58` draws with divisor 16 for record `+18`; mode 0 uses the deterministic path, mode 2 preserves the prior field. Unequal signed endpoints `+be/+c6` trigger a masked draw with divisor `end-start` for `+2e`. Nonzero owner byte `+6f` then issues three signed calls in `+84/+88/+8c` order, even for zero arguments. The receipt checks 39 synthetic passes, 318 ordered entries and 243 advances, including a zero-only triple retaining seed 42. A middle expiry does not consume these draws when secondary spawn is suppressed. No inference about engine seeding, unrelated RNG consumers or normal gameplay.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Godot presentation and regression checks",
+      "quote": "signed and masked random remainders (0065b570 / 0065b5c0), phase selection",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 305,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Current receipt r4: 1266/16049 retained. New 0065b610, 0065b570, 0065b5c0",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0065b140",
+      "0065b2fe"
+    ],
+    [
+      "0065b140",
+      "0065b312"
+    ],
+    [
+      "0065b140",
+      "0065b326"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

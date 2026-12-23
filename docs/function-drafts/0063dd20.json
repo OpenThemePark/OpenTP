@@ -1,0 +1,207 @@
+{
+  "address": "0063dd20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0063dd20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "State-entry RNG frontier (2026-12-14, static REA)",
+  "evidence": {
+    "saved": [
+      "ev_ad8501c0167c3727dbfc233d92220f576a142315a48429407d4632005b38f5de",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "accessor: it calls `0063ef10`, `0063dd20`, then `0063ef10` on `person+0xec`,",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 393,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`0063dd20` is a larger mutator, not a pure prerequisite check: it walks",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 456,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "JMP veneers. `0060b460` reaches `0063dd20` through `00402eaa → 0063eef0 →",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 457,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "00401e1f`; `0063dd20`'s indirect call through file-backed slot `009d524c`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 465,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`0063dd20`: its indirect call at `0063de9b` is followed by `TEST EAX,EAX` at",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "scaled quotient; it is not merely a boolean getter. `0063dd20` mutates",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 413,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The state-2 helper `FUN_00615a80` calls `0x0040989a` at `0x00615ad6`; the original-image chain is `0040989a JMP 0060b440 → JMP 004069f6 → JMP 0060b460`. `FUN_0060b460` calls `0x00402eaa` at `0x0060b481`, followed by `00402eaa JMP 0063eef0 → JMP 00401e1f → JMP 0063dd20`. At `0x0063de9b`, `FUN_0063dd20` performs `CALL DWORD PTR [0x009d524c]`; the file-backed slot contains `0x00405efc`, whose `JMP` reaches `FUN_0063f5d0`. That function calls `0x0040a358`, which is a five-byte `JMP` to `FUN_005d7b60`. All listed CALL/JMP bytes were checked against the pinned `Game.exe` SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 417,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "A direct `procedure_callers(0063f5d0)` query is empty, but the outer dossier `FUN_0063dd20` establishes an indirect caller at `0063de9b` through `[009d524c] → 00405efc → 0063f5d0`. `0063dd20` tests the returned EAX at `0063dea4`: zero sets the low bit of the raw DWORD at receiver `+0xb0` (`SHL` then `OR 1`); nonzero copies two computed stack values into receiver `+0x08/+0x0c`. The original bytes for this call/branch and both effects are checked in the acceptance report; the field meanings remain unnamed. The later `CALL 0040ceff` at `0063df0d` targets `0063e8d0`, not `005d7b60`, so it is a separate helper path.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 445,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Key Evidence: `FUN_00615a80` `ev_73b246dcdd47feebd257cb03d096a9084196d16e7de45fe1f41759d0797250ba`; `FUN_0060b460` `ev_00fd8566c4cd6cae08b5f38a0c9dff14dc1d21521ad4f05249ff2dc17c891b6b`; `FUN_0063dd20` `ev_ad8501c0167c3727dbfc233d92220f576a142315a48429407d4632005b38f5de`; `FUN_0063f5d0` `ev_bd8b345a8840d7b1446efcf3a443259072896b095b275b58b6320b8e402676c5`; `FUN_005d7b60` `ev_50d2eae3d55d35baf86fd55baa3b7011e9503084accec0f0c4c8fb77fcead33a`. `FUN_0063abe0`'s dossier and its caller/xref evidence are in `scratch/simulation-spine-neighbor-owner-20261214-r1/evidence.json`; the `00402a90` bytes, `0093eb2c` pointer-slot evidence and references to `0063c630` are in `scratch/simulation-spine-neighbor-veneer-402a90-20261214-r1/evidence.json` and `scratch/simulation-spine-neighbor-veneer-table-20261214-r1/evidence.json`; `0063c630`'s full dossier is in `scratch/simulation-spine-neighbor-dispatch-owner-20261214-r1/evidence.json`. The outer call-site and wrapper bundles are `scratch/simulation-spine-neighbor-callers-20261214-r1/evidence.json`, `scratch/simulation-spine-neighbor-wrapper-frontier-20261214-r1/evidence.json`, `scratch/simulation-spine-neighbor-upstream-parents-20261214-r1/evidence.json`, and `scratch/simulation-spine-neighbor-outer-callees-20261214-r1/evidence.json`. The direct-call-site byte acceptance and updated call-path manifests are `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-callsite-acceptance-20261214.json` and `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-callpath-acceptance-20261214.json`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 369,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Milestone simulation-spine — chaîne Person→voisinage fermée statiquement (2026-12-14, REA + octets PE).** `FUN_00615a80` (état 2) appelle `0060b460` via `0040989a → 0060b440 → 004069f6`; la branche rejoint ensuite `0063dd20` via `00402eaa → 0063eef0 → 00401e1f`. À `0063de9b`, `0063dd20` appelle indirectement `[009d524c]`, dont la valeur file-backed `00405efc` atteint `0063f5d0`; `0063f5d0` atteint `005d7b60` par `0040a358`. Le résultat EAX de `0063f5d0` est testé à `0063dea4` : zéro pose le bit 0 du DWORD brut `receiver+0xb0`; non-zéro copie deux valeurs vers `receiver+0x08/+0x0c`. Ces effets sont byte-vérifiés sans nommer les champs. L’acceptance statique sur le `Game.exe` épinglé vérifie les **83 CALL E8 rel32** vers `0040a358` répartis sur huit fonctions, plus sept veneers-wrapper `E9` et 25 transferts entrants (24 CALL, 1 JMP). L’appel à `006a5313` relie `GameLoop_Update` à `0040943a → 00467930 → 0040a358 → 005d7b60`; route conditionnelle statique, pas trace d’exécution. Le dossier complet de `0063c630` est maintenant conservé; sa route sœur passe par le pointeur `0093eb2c` installé par `0063abe0`, mais l’identité et le propriétaire de la table, ainsi que son chemin runtime, restent non établis. Le stub statique à `0063abb0..0063abc5` charge `ECX=0x00aa0b98`, appelle `00401ab4 → 0063abe0`, puis `0086fa6d` après empilement de `0063ac30`; `0063abe0` écrit `0093eb2c` à `[EDX]`. Le site `0063abb5` n’appartient à aucune fonction Ghidra; le caller du stub, l’identité/lifetime de l’objet et l’invocation runtime de la table restent inconnus. La correction REA `00402a90 → 0063c630` est un `E9` (JMP), pas CALL. Les propriétaires/runtime de `DAT_00aa0f44/48`, le sens gameplay du booléen `005d7b60`, et les effets complets des callbacks restent inconnus. Rapport statique : `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-callsite-acceptance-20261214.json`; bundles REA décrits dans `docs/decompile/subsystem-simulation.md`. **Aucun port Person n’est raccordé à Godot; aucune acceptance runtime/gameplay n’a été exécutée.** Progress map REA, séparée du progrès gameplay : ledger cumulatif 1 332/16 049 = 8,299583 % (65 snapshots); dernier scan full-Evidence 1 023/16 049 = 6,374229 % au `2026-12-14T17:25:02+01:00`. Les lots A–M sont présents; M ajoute 60 nouveaux dossiers connectés et rafraîchit sept anciennes entrées du ledger. C, E, F, G, H, I, J, K, L et M en ont rafraîchi 60 au total. La réconciliation reste ouverte : 309 entrées du ledger manquent; aucun scan-only ne subsiste. J–L ont récupéré cinq des six adresses antérieurement manquantes; `006e0490` reste absent. Le scan de 16:11 comptait 1 027 dossiers, soit quatre de plus que le scan actuel; son adresse-set n’a pas été conservé. Un ancien snapshot de task list donnait 992/958, 45 ledger-only et 11 scan-only; timestamp et adresses ne sont pas disponibles, donc pas de réconciliation par adresse. La revalidation actuelle est 1 332/1 023, 309 ledger-only et aucun scan-only. L’archive pré-G de 710 dossiers et les lots G/H/I/J/K/L/M (plans, manifestes, Evidence copiés à l’identique) sont conservés sous `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` et les dossiers correspondants batch-G à batch-M. Le ledger cumulatif dépasse le seuil 8 % de 1 284, mais la base du scan frais reste à 261 dossiers de ce seuil. Ce sont des comptes d’inventaire, pas du progrès gameplay ni une couverture complète du binaire.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 129,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person→ParkMap RNG path statically linked**: The full ordinary `Person_TypeDispatch` loop is reached only after `FUN_005beea0()==0`, and is additionally gated by the status returned from `FUN_006a1c70`, raw `DAT_00c65b80`, ParkMap sub-mode, and active list-entry flags; meanings of the raw status values remain unresolved. Immediate handler branches for entity types `0x01`, `0x04`–`0x08`, `0x0f`, and `0x14` contain conditional calls through thunk `0x0040a92f` to the shared `ParkMap_NextRandom` (`0x006493e0`), updating persisted `ParkMap+0x1eab3c` (`mRandomSeed`). The setter wrapper `0x004096e2` has 46 caller functions; the main state tick never directly requests state 3, but its state-2 helper `00615a80` conditionally does so after `0060b460()==0` and `0064fa30()!=0`. State-3 helper `00615b40` also contains a conditional direct RNG draw before requesting state 5. The state-3 setter first writes `person+0x20=3` through `00406a37 → 005d0f90` (no nested calls), then makes exactly one RNG call. `0060b460` is an effectful gate (nested calls, clears `+0x1b0`, and writes `+0x2c` before returning 0); `0064fa30` is a call-free DWORD read at map `+0x1eab44`. These are static paths, not observed execution; `0063e8d0` has flag, zero-denominator and signed scaled-quotient paths to `0x10000`; `0063dd20` mutates the subobject and invokes indirect callbacks before storing that helper’s result. `0063a690` is pair subtraction; `0063f5d0` decodes neighbor pairs and calls `005d7b60` for direction checks, with a possible `00aa0f44` write. `005d7b60` now establishes byte coordinates, a low-byte direction, a DWORD mode and separate source/neighbor record receivers (stride 0x48); outward boundaries return 1 and are rejected by the outer predicate. ECX receivers omitted in pseudocode distinguish apparently repeated getters. The new call-free leaves prove `0067f6b0` tests receiver DWORD+8==4 and `005c17b0` indexes a 0x28-byte table using receiver WORD+0; neither consumes RNG. The caller uses WORD[returned record+0x10] to construct a different receiver for `006855e0`. `006855e0` proves a call-free low-nibble test of receiver BYTE+0xe (EAX 0/1, no RNG). `004666e0` reads `DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value, `0x1000`, and `1`, then normalizes EAX. Field meanings and indirect callback effects remain unresolved. Whole-tick nested draw order/count and alternate-handler paths remain incomplete; no Godot RNG service is connected. See `docs/decompile/subsystem-simulation.md` and `docs/decompile/subsystem-peep.md`. Follow-up `0049a3d0` is a call-free record scan returning the first matching zero-based index or `0xffffffff`; `004666e0` therefore returns 0 only for index 0 and 1 for later matches or no match. No RNG is consumed by that nested scan; the mode-2 caller passes the first type-3 linked entity’s DWORD+0x28, not a tile/list index, and immediately inverts the result (`005d7d81..005d7d96`). Fresh instruction Evidence: `simulation-spine-edge-index-20261214-0722-r2`; mode-2 neighbor admission is now qualified: `0067f720` rejects BYTE+0xf bit 2 set with DWORD+0x24 zero; `0067f600` admits entity traversal for DWORD+8==9, otherwise falling through to `005d7d0d`. Both leaves are read-only and consume no RNG. Evidence: `simulation-spine-neighbor-gates-20261214-0755/evidence.json`. The direct fallback gates from `005d7d0d` are now documented; ownership of the global bases, gameplay meaning, other branches, and indirect callback effects remain unresolved.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Static Person→neighbor call-chain milestone (2026-12-14):** The state-2 helper `00615a80` is now traced through `0060b460`, `0063dd20`'s file-backed indirect function-pointer call, `0063f5d0`, and the `005d7b60` neighbor gate. Original-byte acceptance now verifies all 83 `E8 rel32` calls to `0040a358` across eight callers, seven wrapper-entry `E9` jumps, and 25 incoming wrapper transfers. Site `006a5313` connects `GameLoop_Update` through `0040943a → 00467930 → 0040a358 → 005d7b60`. The `0063c630`/`0063f5d0` pair accounts for 36 calls within the total. Crucially, `0063dd20` consumes `0063f5d0`'s EAX: zero sets bit 0 of its raw receiver DWORD `+0xb0`; nonzero copies two computed values to receiver `+0x08/+0x0c`. The effects are byte-verified, but those field meanings are unknown. A separate table-like sibling route to `0063c630` is tied to pointer `0093eb2c`, which `0063abe0` installs. Original bytes at `0063abb0..0063abc5` show an initialization stub setting `ECX=0x00aa0b98`, calling `00401ab4→0063abe0`, then pushing `0x0063ac30` and calling `0x0086fa6d`; `0063abe0` writes `0x0093eb2c` to `[EDX]`. Callsite `0063abb5` has no containing Ghidra function, so the stub's caller, object identity/lifetime, and runtime dispatch remain unknown. Ghidra's call classification at `00402a90` was corrected against the original `E9` JMP bytes. This is a static code path, not an execution trace or Godot feature. The result of `005d7b60`, `DAT_00aa0f44`/`DAT_00aa0f48` ownership and runtime values, callback effects, and object-table invocation remain unresolved. Progress map, viewed separately from gameplay progress: canonical cumulative ledger 1,332/16,049 = 8.299583% (65 snapshots); latest full-Evidence scan 1,023/16,049 = 6.374229% at 2026-12-14T17:25:02+01:00. Batches A–M are present; batch M added 60 new directly connected dossiers and refreshed seven historical entries. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical entries total. Reconciliation remains open: 309 ledger entries are absent, zero scan-only. Batches J–L recovered five of six previously missing addresses; `006e0490` remains absent. The 16:11 scan had 1,027 dossiers, four more than the current scan; its address set was not persisted. A stale task-list snapshot reported 992/958 with 45 ledger-only and 11 scan-only, but its timestamp/address sets are unavailable; current revalidation is 1,332/1,023 with 309 ledger-only and zero scan-only. The pre-G 710-dossier archive and byte-identical batch-G/H/I/J/K/L/M plan/manifest/Evidence are preserved under `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` and the corresponding batch-G through batch-M archive folders. The cumulative ledger exceeds the 8% threshold of 1,284, but the conservative fresh-scan baseline remains 261 dossiers short. These are inventory counts, not gameplay progress or whole-binary coverage. See `docs/decompile/subsystem-simulation.md`, `docs/decompile/subsystem-peep.md`, and `docs/projects/roadmap-live-gameplay.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0060b460",
+      "0060b481"
+    ]
+  ],
+  "callees": [
+    [
+      "0063bf80",
+      "0063dd8d"
+    ],
+    [
+      "0063c0d0",
+      "0063dddd"
+    ],
+    [
+      "0063d020",
+      "0063ddf1"
+    ],
+    [
+      "0063d020",
+      "0063de22"
+    ],
+    [
+      "0063dfe0",
+      "0063dee2"
+    ],
+    [
+      "0063dfe0",
+      "0063df02"
+    ],
+    [
+      "0063e010",
+      "0063dd7b"
+    ],
+    [
+      "0063e010",
+      "0063ddc9"
+    ],
+    [
+      "0063e010",
+      "0063de05"
+    ],
+    [
+      "0063e150",
+      "0063decf"
+    ],
+    [
+      "0063e300",
+      "0063def1"
+    ],
+    [
+      "0063e8d0",
+      "0063df0d"
+    ],
+    [
+      "0063f550",
+      "0063de39"
+    ],
+    [
+      "0063f550",
+      "0063de52"
+    ],
+    [
+      "0063f5d0",
+      "0063de9b"
+    ],
+    [
+      "0063f9b0",
+      "0063de78"
+    ],
+    [
+      "0063f9b0",
+      "0063de92"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

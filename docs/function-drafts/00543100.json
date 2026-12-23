@@ -1,0 +1,92 @@
+{
+  "address": "00543100",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00543100",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "005beee0 — ATM_IsActive",
+  "evidence": {
+    "saved": [
+      "ev_02e8d9455b9d72dc7d4ba75ad221fbd45fb96df0c967f18ab8e8c4bea86e727b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/function-status.md",
+      "line": 217,
+      "match": "adresse",
+      "heading": "005beee0 — ATM_IsActive",
+      "quote": "- Appelants : 00543100 au site 005431f2 ; 006a43a0 au site 006a43ab ; 006a4fd0 au site 006a530a ; 006a5a90 au site 006a5a96 ; 00718190 au site 00718239 ; 0071bdc0 au site 0071be78",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "00542c60",
+      "00542c91"
+    ]
+  ],
+  "callees": [
+    [
+      "004313d0",
+      "00543195"
+    ],
+    [
+      "004d15a0",
+      "00543183"
+    ],
+    [
+      "004d15a0",
+      "00543206"
+    ],
+    [
+      "005beee0",
+      "005431f2"
+    ],
+    [
+      "0064ea00",
+      "005431b9"
+    ],
+    [
+      "006b0c90",
+      "00543124"
+    ],
+    [
+      "00718820",
+      "005431c0"
+    ],
+    [
+      "0071a930",
+      "005431a9"
+    ],
+    [
+      "0084baf3",
+      "00543219"
+    ],
+    [
+      "0084baf3",
+      "00543223"
+    ],
+    [
+      "0084c63f",
+      "0054314c"
+    ],
+    [
+      "0084c63f",
+      "00543234"
+    ],
+    [
+      "0085b4af",
+      "00543165"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

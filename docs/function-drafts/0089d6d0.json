@@ -1,0 +1,39 @@
+{
+  "address": "0089d6d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089d6d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Conditional producers and dispatch (2026-12-15)",
+  "evidence": {
+    "local": [
+      "ev_20499d9d3802864769786100cf7ef93f95c0f02d23103d192b2c47ed3c24aeb0",
+      "tools/rea/receiver-entry-allocate-caller-20261215-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 470,
+      "match": "adresse",
+      "heading": "Conditional producers and dispatch (2026-12-15)",
+      "quote": "**Static facts.** `0089f4be` publishes the container at `outer+0x20`; both `00948f60` and the replacement `00948c78` (`0089ca3c`) expose `+0x10 → 0089f8e0` and `+0x14 → 0089faa0`. Creation, load and lookup read that field separately (`0089fa03`, `008a162e`, `0089faac`). `0089d630` and `0089db40` reach `0089d710`: `0089d76b` publishes the head, `0089d762` appends via `block+8`, `0089d786` initializes each `entry+0x2c` from the counter. `0089d704` adds the incremented container generation shifted by 16; the loader instead finds a free slot by low word (`0089d6d0`) and restores the full key at `0089dd63`. `0089d590` compares the full key after indexed lookup. `0089d35d` dispatches on the entry, not its container.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0089db40",
+      "0089dc9d"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

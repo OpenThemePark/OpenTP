@@ -1,0 +1,146 @@
+{
+  "address": "006242f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "RideIdExclusion_IsAbsent",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "RideIdExclusion_IsAbsent"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_cf90162e0e93780d81aab0d3703c7efc8a8b71917302d96cc460340438cb235b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 447,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `006242f0` | `RideIdExclusion_IsAbsent` (scan global ID table, stride `0xf4`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "RideIdExclusion_IsAbsent",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 54,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `006242f0` | `RideIdExclusion_IsAbsent` | rejects IDs present in the global stride-`0xf4` exclusion table |",
+      "alias": "RideIdExclusion_IsAbsent",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 289,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "equal argument 1, then requires `RideIdExclusion_IsAbsent` (`006242f0`). When",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 294,
+      "match": "nom",
+      "heading": "Global park-statistics rollover",
+      "quote": "`RideIdExclusion_IsAbsent` scans `DAT_00aa071c` signed-count entries beginning at",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 110,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact type-3/config counter and stride-`0xf4` ride-ID exclusion scan from `005b5590`–`005b5642` and `006242f0`, including the config-zero-only byte threshold.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 150,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Composite-score ride counter and exclusion predicate | confirmed and ported as isolated cores | `005b5590`–`005b5642`, `006242f0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00485690",
+      "004856e8"
+    ],
+    [
+      "004f9570",
+      "004f95f7"
+    ],
+    [
+      "004fa6c0",
+      "004fa767"
+    ],
+    [
+      "004fba60",
+      "004fbb5a"
+    ],
+    [
+      "00503630",
+      "005036dc"
+    ],
+    [
+      "00503fd0",
+      "00505362"
+    ],
+    [
+      "00503fd0",
+      "005054a3"
+    ],
+    [
+      "00555ed0",
+      "00555ed7"
+    ],
+    [
+      "005570b0",
+      "005570c7"
+    ],
+    [
+      "005b5110",
+      "005b516d"
+    ],
+    [
+      "005b5590",
+      "005b55fd"
+    ],
+    [
+      "005b58c0",
+      "005b5929"
+    ],
+    [
+      "006101e0",
+      "006101fd"
+    ],
+    [
+      "007c41c0",
+      "007c43eb"
+    ],
+    [
+      "007c74a0",
+      "007c758e"
+    ],
+    [
+      "007c7bd0",
+      "007c8118"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

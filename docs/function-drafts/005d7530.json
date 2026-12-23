@@ -1,0 +1,62 @@
+{
+  "address": "005d7530",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d7530",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MapEffect_RemoveSource"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Accessor / spread functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 587,
+      "match": "adresse",
+      "heading": "Accessor / spread functions",
+      "quote": "| `005d7530` | `MapEffect_RemoveSource` | Call Spread with add=0 |",
+      "alias": "MapEffect_RemoveSource",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 764,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d7530` | `MapEffect_RemoveSource` | confirmed | Call MapEffect_Spread with add=0 |",
+      "alias": "MapEffect_RemoveSource",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005d1850",
+      "005d18a0"
+    ],
+    [
+      "005d1960",
+      "005d19bf"
+    ],
+    [
+      "005d3390",
+      "005d33e0"
+    ],
+    [
+      "005d3b40",
+      "005d3b9f"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7770",
+      "005d7541"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,72 @@
+{
+  "address": "004c1e20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c1e20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "MD2 file to descriptor `+78`",
+  "evidence": {
+    "siblings": [
+      "ev_f817f5f0305fce6902e5ed02735d4d97a2e2914395c4a50cfa42f859172cd2e9",
+      "../OpenTPI-rea-animation-model-binding-next/0x4c1e20.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   path `004c1e20` constructs a wrapper with `004b6ee0`. The alternate",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    }
+  ],
+  "callers": [
+    [
+      "004c2080",
+      "004c2208"
+    ]
+  ],
+  "callees": [
+    [
+      "00448b60",
+      "004c1e2c"
+    ],
+    [
+      "004b6ee0",
+      "004c1fca"
+    ],
+    [
+      "004d8e50",
+      "004c1fd5"
+    ],
+    [
+      "008733a0",
+      "004c1e69"
+    ],
+    [
+      "008733a0",
+      "004c1e7b"
+    ],
+    [
+      "008733a0",
+      "004c1e8d"
+    ],
+    [
+      "008733a0",
+      "004c1eb1"
+    ],
+    [
+      "008733a0",
+      "004c1f4b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

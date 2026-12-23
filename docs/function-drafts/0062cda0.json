@@ -1,0 +1,112 @@
+{
+  "address": "0062cda0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_ApplyMonthlySalaryEffects",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Staff_ApplyMonthlySalaryEffects"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_041fb2a7e570643b40a29ba174773c31d4cffd25abd69db2e491719b7924367d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 431,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `0062cda0` | `Staff_ApplyMonthlySalaryEffects` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Staff_ApplyMonthlySalaryEffects",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "Per-employee payroll",
+      "quote": "`Staff_ApplyMonthlySalaryEffects` (`0062cda0`). The latter changes staff",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 210,
+      "match": "adresse",
+      "heading": "Connected monthly charges",
+      "quote": "`0062cda0`, the strike manager and the park statistics rollover.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 575,
+      "match": "nom",
+      "heading": "Remaining Ghidra Work",
+      "quote": "- Port `Staff_ApplyMonthlySalaryEffects`, `StaffStrike_ConsiderAdvance`, and the remaining monthly receiver families before connecting the monthly bus.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 709,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "statistics `+0x1fa58`, then calls `Staff_ApplyMonthlySalaryEffects` (`0062cda0`).",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 199,
+      "match": "adresse",
+      "heading": "Next Gameplay Slice",
+      "quote": "5. Give employees their native movement, work states and animation, then the strike state machine `006330b0` and the salary effects `0062cda0`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "006265c0",
+      "00626619"
+    ],
+    [
+      "00628c30",
+      "00628c6e"
+    ],
+    [
+      "0062d160",
+      "0062d17e"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "0062d024"
+    ],
+    [
+      "00870d38",
+      "0062d038"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

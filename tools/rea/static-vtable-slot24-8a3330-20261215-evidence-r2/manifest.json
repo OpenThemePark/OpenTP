@@ -1,0 +1,45 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "static-slot24-function",
+      "tool": "analyze_function",
+      "evidence_id": "ev_72f4d5de6a8899f5159e3ae5c354cb3fd23de644435c4d6dce3bf2f26c186dc7",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/static-slot24-function.json"
+    },
+    {
+      "step": "static-slot24-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_27b2877410a3eeda751cace533f1f676971dfb98b6f5848b9ab36d7fd20e4a3d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/static-slot24-callers.json"
+    },
+    {
+      "step": "static-slot24-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_3935bfb66b7867aa879776bcbb1f435256fe20f7ffc029f7aff4fc3cc873f7d9",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/static-slot24-callees.json"
+    },
+    {
+      "step": "static-slot24-references",
+      "tool": "procedure_references",
+      "evidence_id": "ev_3474cc9050061179c8c5e6d532fe7ce00c6d989454a7f4ccc876e2f0522e3e15",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/static-slot24-references.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/evidence.json",
+      "bytes": 231186,
+      "records": 5,
+      "unknowns": 0
+    }
+  }
+}

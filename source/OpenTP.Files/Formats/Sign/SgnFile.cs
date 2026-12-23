@@ -13,7 +13,7 @@ namespace OpenTP.Files
     /// Represents an SGN (Sign Definition) file that stores font info for interactive signs.
     /// Signs are text-based overlays displayed on 3D models using texture swapping (sign1/sign2 textures).
     /// </summary>
-    public class SgnFile
+    public partial class SgnFile
     {
         /// <summary>
         /// SGN file magic/version constant (0x65 = 101 decimal)
@@ -48,7 +48,7 @@ namespace OpenTP.Files
         /// <summary>
         /// Offset where font info starts (after magic/counts)
         /// </summary>
-        private const int FONT_INFO_OFFSET = 0x10;
+        private const int FONT_INFO_OFFSET = 0x11;
 
         /// <summary>
         /// Offset where data section begins (after header and padding)
@@ -174,11 +174,12 @@ namespace OpenTP.Files
             header.Width = reader.ReadUInt32();      // 0x08: usually 256
             header.Height = reader.ReadUInt32();     // 0x0C: usually 256
 
-            // Font name at 0x10 (64 bytes)
+            // Packed SGN v101 has a flag byte before the face name.
+            reader.BaseStream.Position = FONT_INFO_OFFSET;
             byte[] fontNameBuf = reader.ReadBytes(FONT_NAME_SIZE);
             header.FontName = ExtractNullTerminatedString(fontNameBuf);
 
-            // Font filename at 0x50 (64 bytes)
+            // Font filename at 0x51 (64 bytes)
             byte[] fontFileBuf = reader.ReadBytes(FONT_FILENAME_SIZE);
             header.FontFilename = ExtractNullTerminatedString(fontFileBuf);
 

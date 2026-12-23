@@ -3,20 +3,31 @@ using System;
 
 public sealed partial class IncAttractDialog
 {
-	private void TryShowEntryPreview(CatalogEntry entry)
+	// Only the latest selection is shown; earlier builds still finish into the cache.
+	private int _previewRequest;
+
+	private async void TryShowEntryPreview(CatalogEntry entry)
 	{
+		int request = ++_previewRequest;
 		try
 		{
+			ShowEntryDetails(entry);
+			var definition = entry.Definition;
+			// The preview stays black until the model is ready.
+			_emptyPreviewLabel.Visible = false;
+			await _loader.PrepareCatalogPreviewAsync(definition.SubDir, definition.WadName);
+			if (request != _previewRequest || !IsInstanceValid(this)) return;
 			ShowEntryPreview(entry);
 		}
 		catch (Exception ex)
 		{
+			if (request != _previewRequest) return;
 			GD.PrintErr($"[IncAttractDialog] Preview failed for {entry.Definition.SubDir}/{entry.Definition.WadName}: {ex.Message}");
 			ShowPreviewError(entry, ex.Message);
 		}
 	}
 
-	private void ShowEntryPreview(CatalogEntry entry)
+	private void ShowEntryDetails(CatalogEntry entry)
 	{
 		var metadata = entry.Definition.Metadata!;
 		_currentSelection = entry;
@@ -26,12 +37,17 @@ public sealed partial class IncAttractDialog
 		UpdateStats(entry.Definition);
 
 		ReleasePreviewChildren();
+		SyncPreviewViewportUpdateMode();
+	}
 
+	private void ShowEntryPreview(CatalogEntry entry)
+	{
 		var previewNode = _loader.BuildCatalogPreviewNode(entry.Definition.SubDir, entry.Definition.WadName);
 		_previewPivot.AddChild(previewNode);
 		_previewPivot.Rotation = Vector3.Zero;
 		_currentPreviewNode = previewNode;
 
+		_emptyPreviewLabel.Text = "Preview unavailable.";
 		_emptyPreviewLabel.Visible = !TryFramePreview(previewNode);
 		SyncPreviewViewportUpdateMode();
 	}
@@ -50,6 +66,7 @@ public sealed partial class IncAttractDialog
 
 	private void ClearPreview()
 	{
+		_previewRequest++;
 		ReleasePreviewChildren();
 
 		_selectedNameLabel.Text = "Select an item";
@@ -100,6 +117,11 @@ public sealed partial class IncAttractDialog
 	private void OnPlacePressed()
 	{
 		if (_currentSelection == null) return;
+		if (CanPlace?.Invoke(_currentSelection.Definition) == false)
+		{
+			UiSoundPlayer.Play(UiSoundPlayer.UiSound.Error); // cat_ui sound 0x1d
+			return;
+		}
 		GD.Print($"[IncAttractDialog] Place request for {_currentSelection.Definition.DisplayName}");
 		CloseDialog();
 		PlaceRequested?.Invoke(_currentSelection.Definition);

@@ -1,0 +1,5 @@
+[
+  {"id":"entry-populator-helper","tool":"analyze_function","arguments":{"procedure":"0x008a34e0"}},
+  {"id":"entry-populator-secondary","tool":"analyze_function","arguments":{"procedure":"0x008a3550"}},
+  {"id":"entry-entry-refresh","tool":"analyze_function","arguments":{"procedure":"0x0089df10"}}
+]

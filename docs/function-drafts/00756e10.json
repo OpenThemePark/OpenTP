@@ -1,0 +1,121 @@
+{
+  "address": "00756e10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00756e10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "OnlineManager_UploadTick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Phase 2 — Game Loop",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Phase 2 — Game Loop",
+      "quote": "| `00756e10` | `OnlineManager_UploadTick` (**not sound** — per-frame upload/download state machine; handles `Upload::GetCurrentMessage`, FTP download completion callbacks) | confirmed | — |",
+      "alias": "OnlineManager_UploadTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 787,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `00756e10` | `OnlineManager_UploadTick` | confirmed | Same receiver at `004b5bfe` |",
+      "alias": "OnlineManager_UploadTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 43,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| `00756e10` | `OnlineManager_UploadTick` | `004b5bfe` uses the manager stored at `00bfe21c`; checks +104h and +324h |",
+      "alias": "OnlineManager_UploadTick",
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 639,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Static alias reconciliation: 00755c70/00756e10 online manager, 00657550 audio categories, 005b2db0 restricted active count. No new reviewed contracts. Next: scheduler and clock aliases.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Entity animation slot layout confirmed (stride 0x38 at `entity+0x10`, state `0xc` = idle, bit 2 = idle for GETANIM). Per-frame visual interpolation pipeline fully named: `Ride_PosInterp` (`0064e380`), `FlyingRide_PeepGroupInterp` (`006b50f0`), `Entity_PosInterp` (`0064e270`). Entity type byte confirmed: 1=peep, 3=ride/rider, 4–8/0x12/0x14=staff. `ParkScriptVM_SchedulerTick` (`004e3a70`) dispatches timed scripts on even simulation ticks. Corrected label error: `00755c70`/`00756e10` are `OnlineManager_Initialize`/`OnlineManager_UploadTick`, not sound functions.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5bfe"
+    ]
+  ],
+  "callees": [
+    [
+      "004f4d80",
+      "00756e2e"
+    ],
+    [
+      "004f4d80",
+      "00756ec7"
+    ],
+    [
+      "0059e3a0",
+      "00756f0e"
+    ],
+    [
+      "0059ea40",
+      "00756e48"
+    ],
+    [
+      "005a6e30",
+      "00756e8b"
+    ],
+    [
+      "005a6e30",
+      "00756f77"
+    ],
+    [
+      "007576f0",
+      "00756f09"
+    ],
+    [
+      "00757d00",
+      "00756f02"
+    ],
+    [
+      "00757e40",
+      "00756e42"
+    ],
+    [
+      "00758500",
+      "00756e56"
+    ],
+    [
+      "00759380",
+      "00756e5d"
+    ],
+    [
+      "0075ba10",
+      "00756f92"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

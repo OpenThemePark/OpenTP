@@ -1,0 +1,129 @@
+{
+  "address": "0071ad10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_StartExplicitPriorityResponse",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_StartExplicitPriorityResponse"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_ea677ec2567c72763ed716c17652466f81c4b10bd71b73680fa0dfafe94ae7d4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 612,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071ad10` | `Advisor_StartExplicitPriorityResponse` (starts an explicit-priority queue record without dynamic score rejection) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_StartExplicitPriorityResponse",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `0071a9f0`/`0071ad10` | response-start helpers | start dynamic-score or explicit-priority queue records |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 226,
+      "match": "adresse",
+      "heading": "Advisor Response System",
+      "quote": "Callers: `FUN_0071ad10` and `FUN_0071a9f0` (advisor response trigger — check `cue_id != 0x3f6` sentinel before firing); `FUN_0054d480` (re-trigger last response on UI click, `param_2 == 0x10004`). `AdvisorMusic_Update` runs every frame from `GameLoop_Update` and the ATM screen loop. The three ambient fill tracks (`0x46e`/`0x46f`/`0x470`) played in `AdvisorMusic_Stop` are inter-response filler, not general park BGM.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Advisor cue variant/history arithmetic | confirmed and ported as isolated core | assembly `007183b1`–`00718559`, helpers `0071a9f0`/`0071ad10` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00718190",
+      "007184f2"
+    ]
+  ],
+  "callees": [
+    [
+      "00435d30",
+      "0071ae27"
+    ],
+    [
+      "00436dd0",
+      "0071ae82"
+    ],
+    [
+      "00716230",
+      "0071ae04"
+    ],
+    [
+      "00716d10",
+      "0071ae10"
+    ],
+    [
+      "0071b6b0",
+      "0071ad54"
+    ],
+    [
+      "0071b6b0",
+      "0071ad96"
+    ],
+    [
+      "0071b6b0",
+      "0071add2"
+    ],
+    [
+      "0071b940",
+      "0071adb1"
+    ],
+    [
+      "0071b940",
+      "0071aded"
+    ],
+    [
+      "0071b9c0",
+      "0071ad70"
+    ],
+    [
+      "0086fa6d",
+      "0071ad5e"
+    ],
+    [
+      "0086fa6d",
+      "0071ada0"
+    ],
+    [
+      "0086fa6d",
+      "0071addc"
+    ],
+    [
+      "0086fed9",
+      "0071ae45"
+    ],
+    [
+      "0086ff04",
+      "0071ae6b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

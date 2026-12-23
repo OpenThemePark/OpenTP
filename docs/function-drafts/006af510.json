@@ -1,0 +1,151 @@
+{
+  "address": "006af510",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006af510",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_DeactivateById"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Ordered state transitions",
+  "evidence": {
+    "local": [
+      "ev_1e347b2c25a701f42e5b910da3d5b67c8208b0502a769c79b462d1cfeba334f4",
+      "tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "    `006af510(context+08,0)`; continue using that retained pointer even if the",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "Original-instruction differential verification",
+      "quote": "| `006af510` context cleanup | 5 | Fixture only |",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 366,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `006af510` | `Ride_DeactivateById` (find by ID, play departure sound, Ride_Remove; removes slaves) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_DeactivateById",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/rse-native-instruction-tick.md",
+      "line": 326,
+      "match": "adresse",
+      "heading": "Evidence and executable verification",
+      "quote": "thunk; managed tick exposes its `006af510` target boundary. Clock and cleanup are",
+      "alias": null,
+      "sha256": "68bd8c118bdc473c3e1b5cdb3a91f26fdb575d1af7dbc32507075d4d37343354"
+    },
+    {
+      "page": "decompile/rse-native-scheduler-integration.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Original instruction contract",
+      "quote": "  destruction `006af510`. Missing services throw at the reached boundary,",
+      "alias": null,
+      "sha256": "c5b308f4e2beac41d22b422c42dc451cd0be34b80d2608e0721d0679236b7a13"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 391,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006af510` | `Ride_DeactivateById` | confirmed | Find by ID, play departure sound, call Ride_Remove; removes slaves |",
+      "alias": "Ride_DeactivateById",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005de780",
+      "005deb83"
+    ],
+    [
+      "006a6cf0",
+      "006a70d3"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "006af58c"
+    ],
+    [
+      "004c9910",
+      "006af5b8"
+    ],
+    [
+      "004c9910",
+      "006af662"
+    ],
+    [
+      "00653200",
+      "006af6c7"
+    ],
+    [
+      "006595a0",
+      "006af6b3"
+    ],
+    [
+      "0065bd10",
+      "006af648"
+    ],
+    [
+      "006ae8b0",
+      "006af703"
+    ],
+    [
+      "006ae8b0",
+      "006af735"
+    ],
+    [
+      "006ae8b0",
+      "006af76e"
+    ],
+    [
+      "0086fab0",
+      "006af621"
+    ],
+    [
+      "0086fab0",
+      "006af631"
+    ],
+    [
+      "0086fab0",
+      "006af641"
+    ],
+    [
+      "0086fab0",
+      "006af690"
+    ],
+    [
+      "0086fab0",
+      "006af69c"
+    ],
+    [
+      "0086fab0",
+      "006af6ac"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

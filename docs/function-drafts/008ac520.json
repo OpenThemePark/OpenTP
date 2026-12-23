@@ -1,0 +1,38 @@
+{
+  "address": "008ac520",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008ac520",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Backend selection — `008ac400` / `Sound_SelectBackend` (working name)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 179,
+      "match": "adresse",
+      "heading": "Backend selection — `008ac400` / `Sound_SelectBackend` (working name)",
+      "quote": "`0089e447` and `0089e54d` supply the backend field at +18h. ECX is the factory; stack: status output, address of backend pointer, init argument, first constructor argument. Allocate 0x50, construct via `008bba70` (vtable `009504e8`), publish and invoke +18h (`008bbae0`). Test the signed DWORD at the returned pointer, not EAX itself. Zero or positive keeps the first backend. Negative invokes `008ac520` (slot +1ch, deleting destructor if still present, clear pointer), then allocates 0x28 and constructs via `008ba8d0`. Its vtable `00950300` slot +18h leads to `008babf0`, whose `008bac0b` calls `QMIXER.DLL!QSWaveMixInitEx` via `00c691a8`. Second failure cleans up again and returns status −1 with null backend. Either success writes 0. EAX returns the status pointer; RET 16.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "008ac400",
+      "008ac48a"
+    ],
+    [
+      "008ac400",
+      "008ac4f1"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

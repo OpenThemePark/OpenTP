@@ -1,0 +1,186 @@
+{
+  "address": "0060be00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0060be00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Verified Ghidra Pass",
+  "evidence": {
+    "local": [
+      "ev_b8ec04f44dc3f3a7b0661065a774b439814248e6f56d5553bc7a4bb7a0d8a48a",
+      "tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005b0210` | `ParkStatistics_CountType1Matching0060be00` | cached ordered count of type-1 entities accepted by `0060be00` |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "producer calls `0060be00` only for type-1 entities; the second resolves field `+0x16`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 249,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "the same entity order and, for every type-1 entity accepted by `0060be00`, converts",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "005557b0",
+      "005558d6"
+    ],
+    [
+      "0059a210",
+      "0059a2d0"
+    ],
+    [
+      "005af940",
+      "005af9a4"
+    ],
+    [
+      "005afa60",
+      "005afac2"
+    ],
+    [
+      "005afb80",
+      "005afbe7"
+    ],
+    [
+      "005afca0",
+      "005afcfe"
+    ],
+    [
+      "005b0210",
+      "005b0266"
+    ],
+    [
+      "005b0830",
+      "005b088a"
+    ],
+    [
+      "005b0c00",
+      "005b0c97"
+    ],
+    [
+      "005b2060",
+      "005b209c"
+    ],
+    [
+      "005b2210",
+      "005b2249"
+    ],
+    [
+      "005b22d0",
+      "005b2309"
+    ],
+    [
+      "005b2390",
+      "005b23c9"
+    ],
+    [
+      "005b2450",
+      "005b2489"
+    ],
+    [
+      "005b2650",
+      "005b2689"
+    ],
+    [
+      "005b2710",
+      "005b2749"
+    ],
+    [
+      "005b27b0",
+      "005b27fb"
+    ],
+    [
+      "005b28a0",
+      "005b28eb"
+    ],
+    [
+      "005b2ad0",
+      "005b2b23"
+    ],
+    [
+      "005b81f0",
+      "005b8231"
+    ],
+    [
+      "005b81f0",
+      "005b8294"
+    ],
+    [
+      "0060c3f0",
+      "0060c9f5"
+    ],
+    [
+      "0060ff40",
+      "0060ff4e"
+    ],
+    [
+      "00618620",
+      "0061864d"
+    ],
+    [
+      "00619b50",
+      "00619e76"
+    ],
+    [
+      "00629880",
+      "00629883"
+    ],
+    [
+      "00629e80",
+      "00629e83"
+    ],
+    [
+      "00649450",
+      "0064977f"
+    ]
+  ],
+  "callees": [
+    [
+      "0067f5b0",
+      "0060be25"
+    ],
+    [
+      "0067f5d0",
+      "0060be30"
+    ],
+    [
+      "0067f600",
+      "0060be3b"
+    ],
+    [
+      "0067f620",
+      "0060be46"
+    ],
+    [
+      "0067f6d0",
+      "0060be51"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

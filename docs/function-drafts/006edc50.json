@@ -1,0 +1,122 @@
+{
+  "address": "006edc50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Renderer_EnqueueLightningBolt",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Renderer_EnqueueLightningBolt"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_af628e757256bd4af2c08f252fcbd57d089ea2774a4e8943cbe8bdecd24d4e07",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 482,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `006edc50` | `Renderer_EnqueueLightningBolt` (16-entry renderer queue producer) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "Renderer_EnqueueLightningBolt",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Lightning / Thunder",
+      "quote": "2. Calls `Renderer_EnqueueLightningBolt` (`006edc50`) — enqueue the bolt for rendering",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 206,
+      "match": "adresse",
+      "heading": "Renderer lightning queue (`006edc50`)",
+      "quote": "### Renderer lightning queue (`006edc50`)",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 208,
+      "match": "nom",
+      "heading": "Renderer lightning queue (`006edc50`)",
+      "quote": "`LightningRenderQueueCore` ports `Renderer_EnqueueLightningBolt` at",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 209,
+      "match": "adresse",
+      "heading": "Renderer lightning queue (`006edc50`)",
+      "quote": "`006edc50`–`006edd7e`. The renderer singleton holds a maximum of 16 entries at",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 346,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006edc50` | `Renderer_EnqueueLightningBolt` | confirmed | Append one normalized bolt to the renderer's 16-entry queue |",
+      "alias": "Renderer_EnqueueLightningBolt",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 120,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact 16-entry lightning renderer-queue producer from `006edc50`–`006edd7e`, including capacity behavior, field-write order, optional odd `RDTSC` seed, direction normalization and late count increment.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 159,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Lightning renderer queue producer | confirmed and ported as isolated presentation core | `006edc50`–`006edd7e`; renderer state and `RDTSC` remain disconnected from Godot |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Weather tick fully composed in isolation** (entity type `0xf`): `WeatherSystem_Tick` (`00642230`) now has an exact simulation orchestrator for `0064223b`–`006424a5`. `WeatherLightning_GenerateGeometry` (`00642550`) consumes four ordered ParkMap RNG values, uses unsigned map extents, creates ground/Y=300 bolt endpoints, and clamps only the ground point after the upper point is computed. The 16-entry producer (`006edc50`) and its descending consumer (`006ec4c0`) are ported as isolated presentation queue cores, including lifetime expiry compaction and explicit early-failure behavior. Thunder preserves the Z/Y/X x87 `__ftol` conversion and exact `Sound_PlayAtPos` (`00652860`) request; only x87 brightness conversion and final renderer/audio device dispatches remain external, and nothing is connected to Godot. See `docs/decompile/subsystem-weather.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "00642370"
+    ],
+    [
+      "007a4cd0",
+      "007a5949"
+    ]
+  ],
+  "callees": [
+    [
+      "007070a0",
+      "006edcaf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

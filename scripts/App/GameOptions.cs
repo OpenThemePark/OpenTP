@@ -24,6 +24,16 @@ public enum CameraScrollingMode
 	Both,
 }
 
+public enum ScreenModeSetting { Windowed, Borderless, Exclusive }
+
+public enum VSyncSetting { Off, On, Adaptive, Mailbox }
+
+public enum UpscaleFilter { Bilinear, Fsr1, Fsr2 }
+
+public enum ScreenSmoothing { Off, Fxaa, Smaa }
+
+public enum TextureSampling { Pixel, Smooth, Aniso2, Aniso4, Aniso8, Aniso16 }
+
 public static class GameOptions
 {
 	private const string ConfigPath = "user://opentp_options.cfg";
@@ -32,9 +42,23 @@ public static class GameOptions
 
 	public static event Action? Changed;
 
-	public static bool Fullscreen { get; set; } = false;
-	public static bool VSync { get; set; } = true;
-	public static int GraphicsQualityPercent { get; set; } = 100;
+	public static ScreenModeSetting ScreenMode { get; set; } = ScreenModeSetting.Windowed;
+	/// <summary>Monitor to use, or -1 to stay on the current one.</summary>
+	public static int Screen { get; set; } = -1;
+	/// <summary>Window size when windowed; 0 keeps the size the game was launched with.</summary>
+	public static int WindowWidth { get; set; }
+	public static int WindowHeight { get; set; }
+	public static VSyncSetting VSync { get; set; } = VSyncSetting.On;
+	/// <summary>Frame rate cap, 0 for none.</summary>
+	public static int MaxFps { get; set; }
+	public static bool ShowFps { get; set; }
+	public static int RenderScalePercent { get; set; } = 100;
+	public static UpscaleFilter Upscaler { get; set; } = UpscaleFilter.Bilinear;
+	public static int MsaaSamples { get; set; } = 2;
+	public static ScreenSmoothing Smoothing { get; set; } = ScreenSmoothing.Fxaa;
+	public static TextureSampling Sampling { get; set; } = TextureSampling.Smooth;
+
+	private static FpsCounter? _fpsCounter;
 
 	public static int MasterVolumePercent { get; set; } = 100;
 	public static int MusicVolumePercent { get; set; } = 85;
@@ -48,9 +72,14 @@ public static class GameOptions
 	public static bool ShowTipOfTheDay { get; set; } = true;
 	public static int GameSpeedPercent { get; set; } = 100;
 	public static CameraRotationMode RotationMode { get; set; } = CameraRotationMode.Smooth;
+	/// <summary>View turn once a ride's queue is connected, to link its exit. 0 keeps the view.</summary>
+	public static int ExitViewTurnDegrees { get; set; } = 0;
 	public static CameraScrollingMode ScrollingMode { get; set; } = CameraScrollingMode.Both;
 
 	public static GameLanguage Language { get; set; } = GameLanguage.English;
+
+	/// <summary>Folders of mods/ left unmounted, from the next start on.</summary>
+	public static HashSet<string> DisabledMods { get; } = new( StringComparer.OrdinalIgnoreCase );
 
 	public static Dictionary<string, string> KeyboardBindings { get; } = new()
 	{
@@ -80,9 +109,21 @@ public static class GameOptions
 		if ( config.Load( ConfigPath ) != Error.Ok )
 			return;
 
-		Fullscreen = GetBool( config, "graphics", "fullscreen", Fullscreen );
-		VSync = GetBool( config, "graphics", "vsync", VSync );
-		GraphicsQualityPercent = GetInt( config, "graphics", "quality_percent", GraphicsQualityPercent, 50, 150 );
+		// "fullscreen" and "vsync" are what older files hold.
+		ScreenMode = GetEnum( config, "graphics", "screen_mode",
+			GetBool( config, "graphics", "fullscreen", false ) ? ScreenModeSetting.Exclusive : ScreenMode );
+		VSync = GetEnum( config, "graphics", "vsync_mode",
+			GetBool( config, "graphics", "vsync", true ) ? VSync : VSyncSetting.Off );
+		Screen = GetInt( config, "graphics", "screen", Screen, -1, 16 );
+		WindowWidth = GetInt( config, "graphics", "window_width", WindowWidth, 0, 16384 );
+		WindowHeight = GetInt( config, "graphics", "window_height", WindowHeight, 0, 16384 );
+		MaxFps = GetInt( config, "graphics", "max_fps", MaxFps, 0, 1000 );
+		ShowFps = GetBool( config, "graphics", "show_fps", ShowFps );
+		RenderScalePercent = GetInt( config, "graphics", "render_scale_percent", RenderScalePercent, 50, 200 );
+		Upscaler = GetEnum( config, "graphics", "upscaler", Upscaler );
+		MsaaSamples = GetInt( config, "graphics", "msaa", MsaaSamples, 0, 8 );
+		Smoothing = GetEnum( config, "graphics", "screen_smoothing", Smoothing );
+		Sampling = GetEnum( config, "graphics", "texture_sampling", Sampling );
 
 		MasterVolumePercent = GetInt( config, "sound", "master_percent", MasterVolumePercent, 0, 100 );
 		MusicVolumePercent = GetInt( config, "sound", "music_percent", MusicVolumePercent, 0, 100 );
@@ -96,17 +137,30 @@ public static class GameOptions
 		ShowTipOfTheDay = GetBool( config, "game", "show_tip_of_the_day", ShowTipOfTheDay );
 		GameSpeedPercent = GetInt( config, "game", "game_speed_percent", GameSpeedPercent, 20, 200 );
 		RotationMode = GetEnum( config, "game", "rotation_mode", RotationMode );
+		ExitViewTurnDegrees = GetInt( config, "game", "exit_view_turn_degrees", ExitViewTurnDegrees, 0, 180 );
 		ScrollingMode = GetEnum( config, "game", "scrolling_mode", ScrollingMode );
 		Language = GetEnum( config, "game", "language", Language );
+		DisabledMods.Clear();
+		DisabledMods.UnionWith( config.GetValue( "mods", "disabled", "" ).AsString()
+			.Split( '|', StringSplitOptions.RemoveEmptyEntries ) );
 	}
 
 	public static void Save()
 	{
 		var config = new ConfigFile();
 
-		config.SetValue( "graphics", "fullscreen", Fullscreen );
-		config.SetValue( "graphics", "vsync", VSync );
-		config.SetValue( "graphics", "quality_percent", GraphicsQualityPercent );
+		config.SetValue( "graphics", "screen_mode", ScreenMode.ToString() );
+		config.SetValue( "graphics", "vsync_mode", VSync.ToString() );
+		config.SetValue( "graphics", "screen", Screen );
+		config.SetValue( "graphics", "window_width", WindowWidth );
+		config.SetValue( "graphics", "window_height", WindowHeight );
+		config.SetValue( "graphics", "max_fps", MaxFps );
+		config.SetValue( "graphics", "show_fps", ShowFps );
+		config.SetValue( "graphics", "render_scale_percent", RenderScalePercent );
+		config.SetValue( "graphics", "upscaler", Upscaler.ToString() );
+		config.SetValue( "graphics", "msaa", MsaaSamples );
+		config.SetValue( "graphics", "screen_smoothing", Smoothing.ToString() );
+		config.SetValue( "graphics", "texture_sampling", Sampling.ToString() );
 
 		config.SetValue( "sound", "master_percent", MasterVolumePercent );
 		config.SetValue( "sound", "music_percent", MusicVolumePercent );
@@ -120,8 +174,10 @@ public static class GameOptions
 		config.SetValue( "game", "show_tip_of_the_day", ShowTipOfTheDay );
 		config.SetValue( "game", "game_speed_percent", GameSpeedPercent );
 		config.SetValue( "game", "rotation_mode", RotationMode.ToString() );
+		config.SetValue( "game", "exit_view_turn_degrees", ExitViewTurnDegrees );
 		config.SetValue( "game", "scrolling_mode", ScrollingMode.ToString() );
 		config.SetValue( "game", "language", Language.ToString() );
+		config.SetValue( "mods", "disabled", string.Join( '|', DisabledMods ) );
 
 		config.Save( ConfigPath );
 	}
@@ -138,12 +194,7 @@ public static class GameOptions
 	{
 		Engine.TimeScale = Mathf.Clamp( GameSpeedPercent, 20, 200 ) / 100f;
 
-		DisplayServer.WindowSetMode( Fullscreen
-			? DisplayServer.WindowMode.ExclusiveFullscreen
-			: DisplayServer.WindowMode.Windowed );
-		DisplayServer.WindowSetVsyncMode( VSync
-			? DisplayServer.VSyncMode.Enabled
-			: DisplayServer.VSyncMode.Disabled );
+		ApplyGraphics();
 
 		if ( AudioServer.GetBusCount() > 0 )
 			AudioServer.SetBusVolumeDb( 0, PercentToDb( MasterVolumePercent ) );
@@ -152,6 +203,87 @@ public static class GameOptions
 			return;
 
 		ApplyToChildren( root );
+	}
+
+	private static void ApplyGraphics()
+	{
+		ApplyWindow();
+		DisplayServer.WindowSetVsyncMode( VSync switch
+		{
+			VSyncSetting.Off => DisplayServer.VSyncMode.Disabled,
+			VSyncSetting.Adaptive => DisplayServer.VSyncMode.Adaptive,
+			VSyncSetting.Mailbox => DisplayServer.VSyncMode.Mailbox,
+			_ => DisplayServer.VSyncMode.Enabled,
+		} );
+		Engine.MaxFps = MaxFps;
+		SurfaceMaterials.SetSampling( Sampling );
+
+		if ( Engine.GetMainLoop() is not SceneTree tree )
+			return;
+		var view = tree.Root;
+		view.Msaa3D = MsaaSamples switch
+		{
+			>= 8 => Viewport.Msaa.Msaa8X,
+			>= 4 => Viewport.Msaa.Msaa4X,
+			>= 2 => Viewport.Msaa.Msaa2X,
+			_ => Viewport.Msaa.Disabled,
+		};
+		view.ScreenSpaceAA = Smoothing switch
+		{
+			ScreenSmoothing.Fxaa => Viewport.ScreenSpaceAAEnum.Fxaa,
+			ScreenSmoothing.Smaa => Viewport.ScreenSpaceAAEnum.Smaa,
+			_ => Viewport.ScreenSpaceAAEnum.Disabled,
+		};
+		// FSR only upscales: above 100 % the extra pixels are averaged down.
+		view.Scaling3DMode = RenderScalePercent > 100 ? Viewport.Scaling3DModeEnum.Bilinear : Upscaler switch
+		{
+			UpscaleFilter.Fsr1 => Viewport.Scaling3DModeEnum.Fsr,
+			UpscaleFilter.Fsr2 => Viewport.Scaling3DModeEnum.Fsr2,
+			_ => Viewport.Scaling3DModeEnum.Bilinear,
+		};
+		view.Scaling3DScale = RenderScalePercent / 100f;
+		view.AnisotropicFilteringLevel = Sampling switch
+		{
+			TextureSampling.Aniso2 => Viewport.AnisotropicFiltering.Anisotropy2X,
+			TextureSampling.Aniso4 => Viewport.AnisotropicFiltering.Anisotropy4X,
+			TextureSampling.Aniso8 => Viewport.AnisotropicFiltering.Anisotropy8X,
+			TextureSampling.Aniso16 => Viewport.AnisotropicFiltering.Anisotropy16X,
+			_ => Viewport.AnisotropicFiltering.Anisotropy4X, // signs are always anisotropic
+		};
+
+		if ( _fpsCounter == null || !GodotObject.IsInstanceValid( _fpsCounter ) )
+		{
+			if ( !ShowFps )
+				return;
+			_fpsCounter = new FpsCounter();
+			view.CallDeferred( Node.MethodName.AddChild, _fpsCounter );
+		}
+		_fpsCounter.Visible = ShowFps;
+	}
+
+	private static void ApplyWindow()
+	{
+		var mode = ScreenMode switch
+		{
+			ScreenModeSetting.Borderless => DisplayServer.WindowMode.Fullscreen,
+			ScreenModeSetting.Exclusive => DisplayServer.WindowMode.ExclusiveFullscreen,
+			_ => DisplayServer.WindowMode.Windowed,
+		};
+		int current = DisplayServer.WindowGetCurrentScreen();
+		int screen = Screen >= 0 && Screen < DisplayServer.GetScreenCount() ? Screen : current;
+		if ( screen != current )
+		{
+			DisplayServer.WindowSetMode( DisplayServer.WindowMode.Windowed );
+			DisplayServer.WindowSetCurrentScreen( screen );
+		}
+		if ( DisplayServer.WindowGetMode() != mode )
+			DisplayServer.WindowSetMode( mode );
+
+		var size = new Vector2I( WindowWidth, WindowHeight );
+		if ( mode != DisplayServer.WindowMode.Windowed || size.X <= 0 || size.Y <= 0 || DisplayServer.WindowGetSize() == size )
+			return;
+		DisplayServer.WindowSetSize( size );
+		DisplayServer.WindowSetPosition( DisplayServer.ScreenGetPosition( screen ) + (DisplayServer.ScreenGetSize( screen ) - size) / 2 );
 	}
 
 	public static bool UsesRightMouseScrolling()
@@ -176,12 +308,13 @@ public static class GameOptions
 
 	private static void ClampValues()
 	{
-		GraphicsQualityPercent = Mathf.Clamp( GraphicsQualityPercent, 50, 150 );
+		RenderScalePercent = Mathf.Clamp( RenderScalePercent, 50, 200 );
 		MasterVolumePercent = Mathf.Clamp( MasterVolumePercent, 0, 100 );
 		MusicVolumePercent = Mathf.Clamp( MusicVolumePercent, 0, 100 );
 		UiVolumePercent = Mathf.Clamp( UiVolumePercent, 0, 100 );
 		EffectsVolumePercent = Mathf.Clamp( EffectsVolumePercent, 0, 100 );
 		GameSpeedPercent = Mathf.Clamp( GameSpeedPercent, 20, 200 );
+		ExitViewTurnDegrees = Mathf.Clamp( ExitViewTurnDegrees, 0, 180 );
 	}
 
 	private static bool GetBool( ConfigFile config, string section, string key, bool fallback )
@@ -206,4 +339,23 @@ public static class GameOptions
 		float linear = Mathf.Clamp( percent / 100f, 0f, 1f );
 		return linear <= 0.0001f ? -80f : Mathf.LinearToDb( linear );
 	}
+}
+
+/// <summary>Frame rate readout, on top of every screen.</summary>
+public sealed partial class FpsCounter : CanvasLayer
+{
+	private readonly Label _label = new() { Position = new Vector2( 900, 8 ) };
+
+	public override void _Ready()
+	{
+		Name = "FpsCounter";
+		Layer = 120;
+		ProcessMode = ProcessModeEnum.Always;
+		_label.AddThemeFontSizeOverride( "font_size", 30 );
+		_label.AddThemeColorOverride( "font_outline_color", Colors.Black );
+		_label.AddThemeConstantOverride( "outline_size", 8 );
+		AddChild( _label );
+	}
+
+	public override void _Process( double delta ) => _label.Text = $"{Engine.GetFramesPerSecond():0} FPS";
 }

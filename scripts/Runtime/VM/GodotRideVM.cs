@@ -1,4 +1,7 @@
 using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// Godot-facing wrapper around the shared <see cref="OpenTP.RseMachine"/> runtime.
@@ -11,8 +14,39 @@ public partial class GodotRideVM : Node
 	/// <summary>Parsed RSE bytecode to run.</summary>
 	internal OpenTP.RseFile? RseData { get; init; }
 
-	/// <summary>HmpAnimator to drive when TRIGANIM / FLUSHANIM fire.</summary>
+	/// <summary>Legacy HMP adapter reference; not a native RSE animation backend.</summary>
 	internal HmpAnimator? HmpAnim { get; init; }
+
+	/// <summary>Animation controls owned by this ride's level loader.</summary>
+	internal ILevelLoadInstallerHost? AnimationHost { get; init; }
+
+	/// <summary>Resource identity and compact poses belonging to this RSE object.</summary>
+	internal bool IsObstacle { get; init; }
+	internal bool IsCameraPath { get; init; }
+	internal bool IsEntranceGate { get; private set; }
+
+	internal void InitializeEntranceGate()
+	{
+		IsEntranceGate = true;
+		// A closed gate shows the last pose of the clip its own script closes with;
+		// some static meshes lack it. Scripts with an idle clip then take over.
+		if ( RseData != null && GetVar( "VAR_STATUS" ) == 0
+			&& OpenTP.RseClips.TryGetGateCloseClip( RseData, out int animationId, out int section )
+			&& FindBoundClip( animationId, section ) is {} close )
+			AnimationHost?.AnimationService.SeekAnimation( close, 1f );
+	}
+
+	// Gates.RSE branches on COMMAND (0 close, 1 open, 2 terminal).
+	// STATUS is acknowledged only after WAITANIM / WAIT4ANIM completes.
+	internal bool GateOpen => GetVar( "VAR_STATUS" ) != 0;
+	internal bool GateBusy => GetVar( "VAR_COMMAND" ) != GetVar( "VAR_STATUS" );
+	internal void SetGateOpen( bool open )
+	{
+		if ( IsEntranceGate && GetVar( "VAR_COMMAND" ) != 2 )
+			SetVar( "VAR_COMMAND", open ? 1 : 0 );
+	}
+	internal string CompactAnimationResourcePath { get; init; } = string.Empty;
+	internal IReadOnlyList<Node> CompactAnimationNodes { get; init; } = Array.Empty<Node>();
 
 	/// <summary>Optional proven TOUR handler; engine services and per-script context must be supplied explicitly.</summary>
 	internal OpenTP.IRseTourRuntimeHost? TourHost { get; init; }
@@ -31,15 +65,106 @@ public partial class GodotRideVM : Node
 
 		_runtimeHost = new GodotRseRuntimeHost( this );
 		_machine = new OpenTP.RseMachine( RseData, _runtimeHost, TourHost );
+		if (GetParent() is Node3D parent)
+			_particles = RseParticles.Attach(parent, CompactAnimationResourcePath, _machine.Program);
+		if (_particles is { PivotIndex: -1 } && AnimationHost is LevelLoader loader)
+			loader.BindRseParticles(CompactAnimationNodes, _particles);
+		_machine.ObjectCue += OnObjectCue;
+		if ( AnimationHost is LevelLoader { ParkAudio: { } bank } && GetParent() is Node3D root )
+		{
+			var sounds = _sounds = new ParkSoundEmitter { Name = "ParkSounds", Bank = bank };
+			root.AddChild( sounds );
+			ObstaclePresentationActive += active => sounds.Cinematic = active;
+			ScriptEvent += sounds.OneShot;
+		}
 
-		GD.Print(
-			$"[GodotRideVM] '{Name}' ready: {_machine.Program.Instructions.Count} instructions, " +
-			$"{Math.Max( 1, RseData.VariableCount )} vars, strings=[{string.Join( ",", RseData.Strings )}]" );
+		if ( OS.IsStdOutVerbose() )
+			GD.Print(
+				$"[GodotRideVM] '{Name}' ready: {_machine.Program.Instructions.Count} instructions, " +
+				$"{Math.Max( 1, RseData.VariableCount )} vars, strings=[{string.Join( ",", RseData.Strings )}]" );
 	}
+
+	private void OnObjectCue( OpenTP.RseOpcode op, int kind, int node, int id, int slot )
+	{
+		if (op == OpenTP.RseOpcode.ADDOBJ)
+		{
+			if (!_skipping) _particles?.Cue(kind,node,id,slot);
+		}
+		else _particles?.Stop(slot,op == OpenTP.RseOpcode.FADEOBJ);
+		if ( !_skipping || op != OpenTP.RseOpcode.ADDOBJ )
+			_sounds?.ObjectCue( op, kind, node, id, slot );
+	}
+
+	private Node? _previousMovement;
+	internal event Action<bool>? ObstaclePresentationActive;
+	private bool _opening;
+	private bool _entering;
+	internal bool HoldingObstacleCamera => _opening;
+	private bool _skipping;
+	private ParkSoundEmitter? _sounds;
+	private RseParticles? _particles;
+	internal RseParticles? IntroParticles => _particles;
+	internal void EndIntroParticles() => _particles?.EndIntro();
 
 	public override void _Process( double delta )
 	{
+		AdvancePresentation( delta );
+		// Once the last shot ends, consume off-camera pose changes in this frame.
+		// A new shot (including the second part of a two-stage obstacle) still plays.
+		if ( _opening && !_entering && AnimationHost is LevelLoader loader && loader.WaitingForObstacleExit(this) )
+			FinishPresentation(loader, false);
+	}
+
+	private void AdvancePresentation( double delta )
+	{
+		_runtimeHost?.StartQueuedLoop();
 		_machine?.Advance( delta, MaxStepsPerTick );
+		if ( !_opening || _machine == null || _runtimeHost == null || _runtimeHost.IsMoving ) return;
+		if ( _entering && GetVar( "VAR_ACN" ) != 0 && GetVar( "VAR_ATV" ) == 0 )
+		{
+			_entering = false;
+			SetVar( "VAR_ACN", 0 );
+			SetVar( "VAR_ATV", 2 );
+			_machine.Advance( 0, MaxStepsPerTick );
+		}
+		if ( !_entering && _machine.SliceBlocked &&
+			GetVar( IsActivationScript ? "VAR_ACN" : "VAR_OBSTACLEFLAG" ) != 0 )
+		{
+			_opening = false;
+			ObstaclePresentationActive?.Invoke( false );
+			if ( AnimationHost is LevelLoader loader ) loader.ReturnFromObstacle(this);
+		}
+	}
+
+	public override void _Input( InputEvent input )
+	{
+		if ( !_opening || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } ||
+			_machine == null || AnimationHost is not LevelLoader loader ) return;
+		GetViewport().SetInputAsHandled();
+		FinishPresentation(loader, true);
+	}
+
+	private void FinishPresentation(LevelLoader loader, bool skip)
+	{
+		// Advance only this presentation script. Let its branches choose the
+		// final movement, including any WAITANIM after the camera ends.
+		if (skip)
+		{
+			_particles?.Stop();
+			_sounds?.StopAll();
+		}
+		_skipping = true;
+		try
+		{
+			for ( int step = 0; _opening && step < 1024; step++ )
+			{
+				loader.FinishObstacleClips( CompactAnimationNodes );
+				AdvancePresentation( _machine!.WaitRemainingMilliseconds / 1000.0 );
+				if (!skip && !loader.WaitingForObstacleExit(this)) break;
+			}
+			if ( _opening && (skip || loader.WaitingForObstacleExit(this)) ) GD.PushWarning( $"Obstacle script {Name} did not reach its final state" );
+		}
+		finally { _skipping = false; }
 	}
 
 	/// <summary>Set a variable by index (e.g. to send COMMAND to the script).</summary>
@@ -53,6 +178,80 @@ public partial class GodotRideVM : Node
 	public bool SetVar( string name, int value )
 	{
 		return _machine?.SetVar( name, value ) == true;
+	}
+
+	/// <summary>Requests the script's standard obstacle-open command without triggering its sidecar clips directly.</summary>
+	public bool RequestOpen()
+	{
+		SetMeta( "dbg_rse_request_open", Name.ToString() );
+		if ( _machine == null || RseData == null || _runtimeHost == null ) return false;
+		// An opened bridge can be walked across.
+		if ( IsObstacle ) GetParent()?.SetMeta( "obstacle_open", true );
+		if ( IsActivationScript || HasVar( "VAR_OBSTACLETRIG" ) )
+		{
+			if ( _opening || _runtimeHost.IsMoving ) return true;
+			_previousMovement = null;
+			// A completed obstacle often ends in an infinite ENDSLICE loop.
+			// Replaying its presentation needs a fresh script and local clock.
+			if ( GetVar( "VAR_ACN" ) != 0 || GetVar( "VAR_OBSTACLEFLAG" ) != 0 )
+			{
+				_machine = new OpenTP.RseMachine( RseData, _runtimeHost, TourHost );
+				_particles?.Stop();
+				_sounds?.StopAll();
+				_machine.ObjectCue += OnObjectCue;
+				// Let init writes run before delivering the new command.
+				_machine.Advance( 0, MaxStepsPerTick );
+			}
+			if ( IsActivationScript )
+			{
+				// Ask the script to erect the site before requesting deployment.
+				// Its acknowledgement ends the first phase, not the whole sequence.
+				int index = Array.FindIndex( VariableNames, n => n.Equals( "VAR_ATV", StringComparison.OrdinalIgnoreCase ) );
+				bool HasCommand( int command ) => _machine.Program.Instructions.Any( op => op.Opcode == OpenTP.RseOpcode.CMP &&
+					op.Operands is [{ Kind: OpenTP.RseOperandKind.Variable, Value: var variable },
+						{ Kind: OpenTP.RseOperandKind.Literal, Value: var value }] && variable == index && value == command );
+				if ( !HasCommand( 2 ) ) return false;
+				_entering = IsObstacle && HasCommand( 1 ) && FindBoundClip( 5, 0 ) != null;
+				_opening = IsObstacle;
+				if ( _opening ) ObstaclePresentationActive?.Invoke( true );
+				return SetVar( "VAR_ATV", _entering ? 1 : 2 );
+			}
+		}
+
+		var assignments = OpenTP.Simulation.Animation.RseObstacleOpenCommand.BuildAssignments( VariableNames );
+		if ( assignments.Count == 0 )
+		{
+			if ( VariableNames.Length == 0 ) return false;
+			SetVar( 0, 1 );
+			return true;
+		}
+
+		// Camera flights run the same trigger script, so Escape skips them too.
+		_opening = (IsObstacle || IsCameraPath) && HasVar( "VAR_OBSTACLETRIG" );
+		if ( _opening ) ObstaclePresentationActive?.Invoke( true );
+		foreach ( var assignment in assignments )
+			SetVar( assignment.Name, assignment.Value );
+		return true;
+	}
+
+	private bool IsActivationScript => HasVar( "VAR_ATV" ) && HasVar( "VAR_ACN" );
+
+	private Node? FindBoundClip( int animationId, int section )
+	{
+		string stem = System.IO.Path.GetFileName( CompactAnimationResourcePath.Replace( '\\', '/' ) );
+		return OpenTP.RseClips.FileNames( stem, animationId, section )
+			.Select( name => CompactAnimationNodes.FirstOrDefault( n => n.HasMeta( "dbg_anim_file" ) &&
+				n.GetMeta( "dbg_anim_file" ).AsString().Equals( name, StringComparison.OrdinalIgnoreCase ) ) )
+			.FirstOrDefault( clip => clip != null );
+	}
+
+	/// <summary>A special ride stays in its unbuilt state until its script's VAR_SPECIAL is set.</summary>
+	internal bool IsUnbuiltSpecial => HasVar( "VAR_SPECIAL" ) && GetVar( "VAR_SPECIAL" ) == 0;
+
+	internal void BuildSpecial()
+	{
+		int index = RseData == null ? -1 : Array.IndexOf( RseData.VariableNames, "VAR_SPECIAL" );
+		if ( index >= 0 ) SetVar( index, 1 );
 	}
 
 	/// <summary>Read a variable by index.</summary>
@@ -70,6 +269,13 @@ public partial class GodotRideVM : Node
 	private sealed class GodotRseRuntimeHost : OpenTP.IRseRuntimeHost
 	{
 		private readonly GodotRideVM _owner;
+		private static readonly HashSet<string> _reportedUnconnectedAnimationRequests = new();
+		// One clip per animation channel; channel-less requests use channel 0.
+		private readonly Dictionary<int, Node> _channels = new();
+		private Node? _activeCompactAnimation => Clip( 0 );
+		private bool _requested;
+		private bool _looping;
+		private (int Id, int Section, int Channel)? _queuedLoop;
 
 		public GodotRseRuntimeHost( GodotRideVM owner )
 		{
@@ -81,17 +287,59 @@ public partial class GodotRideVM : Node
 			get
 			{
 				var anim = _owner.HmpAnim;
-				return anim != null && (
+				bool hmpBusy = anim != null && (
 					anim.CurrentState == HmpAnimator.HmpState.Opening ||
 					anim.CurrentState == HmpAnimator.HmpState.Closing );
+				bool compactBusy = _activeCompactAnimation != null
+					&& _owner.AnimationHost?.IsRseCompactAnimationPlaying( _activeCompactAnimation ) == true;
+				return hmpBusy || compactBusy;
 			}
+		}
+
+		// An idle loop keeps the channel busy for the script, but is not a movement
+		// the engine has to wait for.
+		public bool IsMoving => IsAnimationBusy && !_looping;
+
+		private bool IsBuilding
+			=> _owner.FindBoundClip( 0, 0 ) is {} build
+				&& _owner.AnimationHost?.IsRseCompactAnimationPlaying( build ) == true;
+
+		public void StartQueuedLoop()
+		{
+			if ( _queuedLoop is not {} next || IsBuilding )
+				return;
+			_queuedLoop = null;
+			LoopAnimation( next.Id, next.Section, next.Channel );
+		}
+
+		public int RequestedAnimationMilliseconds { get; private set; }
+
+		public void FinishAnimationLoop()
+		{
+			if ( _activeCompactAnimation != null && GodotObject.IsInstanceValid( _activeCompactAnimation ) )
+				_owner.AnimationHost?.FinishRseCompactAnimationLoop( _activeCompactAnimation );
+		}
+
+		private static int Slot( int channel ) => Math.Max( channel, 0 );
+
+		private Node? Clip( int channel )
+			=> _channels.TryGetValue( Slot( channel ), out var clip ) && GodotObject.IsInstanceValid( clip ) ? clip : null;
+
+		private void Occupy( int channel, Node clip )
+		{
+			var released = Clip( channel );
+			_channels[Slot( channel )] = clip;
+			if ( _channels.Count > 1 && _owner.AnimationHost is LevelLoader loader )
+				loader.SetAnimationChannels( _channels.Values, released );
 		}
 
 		// GETANIM: -1 when idle (game checks bit 2 of slot state; 0xc=idle has bit 2 set).
 		public int GetAnimationState( int animationId, int channel )
 		{
 			var anim = _owner.HmpAnim;
-			if ( anim == null || anim.CurrentState == HmpAnimator.HmpState.Idle )
+			if ( anim == null )
+				return Clip( channel ) is {} clip && _owner.AnimationHost?.IsRseCompactAnimationPlaying( clip ) == true ? 1 : -1;
+			if ( anim.CurrentState == HmpAnimator.HmpState.Idle )
 				return -1;
 
 			return anim.CurrentState switch
@@ -105,7 +353,8 @@ public partial class GodotRideVM : Node
 
 		public void EmitEvent( int eventType, int param, int value, bool isExtended )
 		{
-			_owner.EmitSignal( SignalName.ScriptEvent, eventType, param, value );
+			if (!_owner._skipping) _owner._particles?.Cue(eventType,param,value);
+			if ( !_owner._skipping ) _owner.EmitSignal( SignalName.ScriptEvent, eventType, param, value );
 		}
 
 		public void FlushAnimation( int animationId, int channel )
@@ -115,21 +364,153 @@ public partial class GodotRideVM : Node
 
 		public void LoopAnimation( int animationId, int section, int channel )
 		{
-			_owner.HmpAnim?.LoopSection( section );
+			_owner.SetMeta( "dbg_rse_last_loop", $"{animationId}|{section}|{channel}|{_owner.CompactAnimationResourcePath}" );
+			if ( _owner.HmpAnim != null )
+			{
+				_owner.HmpAnim.LoopSection( section );
+				return;
+			}
+
+			// The game queues a loop request behind the clip in progress (006a8045
+			// does not ask for an immediate change), so it never cuts construction.
+			if ( animationId != 0 && Slot( channel ) == 0 && IsBuilding )
+			{
+				_queuedLoop = (animationId, section, channel);
+				return;
+			}
+
+			_requested = true;
+			Node? metadataNode = _owner.FindBoundClip( animationId, section );
+			string companionFile = metadataNode?.GetMeta( "dbg_anim_file" ).AsString() ?? string.Empty;
+			var animationHost = _owner.AnimationHost;
+			if ( metadataNode == null || animationHost == null
+				|| !animationHost.AnimationService.CanControlAnimation( metadataNode ) )
+			{
+				ReportUnconnectedAnimationRequest( animationId, section, 0, channel );
+				return;
+			}
+
+			StopReplacedCompactAnimation( metadataNode, companionFile, channel );
+			if ( !animationHost.LoopRseCompactAnimation( metadataNode ) )
+			{
+				ReportUnconnectedAnimationRequest( animationId, section, 0, channel );
+				return;
+			}
+
+			Occupy( channel, metadataNode );
+			if ( Slot( channel ) == 0 )
+				_looping = true;
+		}
+
+		public void RequestWaitAnimation( int animationId, int section, int channel )
+		{
+			// A script that opens by waiting for construction refers to the one its
+			// placement started. Wait for it; a level-load object is already built.
+			// A later request, such as a special ride's, plays the construction.
+			if ( !_requested && animationId == 0 && channel == -1 )
+			{
+				_requested = true;
+				var build = _owner.FindBoundClip( animationId, section );
+				if ( build != null && _owner.AnimationHost?.IsRseCompactAnimationPlaying( build ) == true )
+					Occupy( 0, build );
+				return;
+			}
+			TriggerAnimation( animationId, section, 0, channel );
 		}
 
 		public void TriggerAnimation( int animationId, int segment, int direction, int channel )
 		{
-			var anim = _owner.HmpAnim;
-			if ( anim == null )
+			_requested = true;
+			_queuedLoop = null;
+			_owner.SetMeta( "dbg_rse_last_trigger", $"{animationId}|{segment}|{direction}|{channel}|{_owner.CompactAnimationResourcePath}" );
+			RequestedAnimationMilliseconds = 0;
+			Node? metadataNode = _owner.FindBoundClip( animationId, segment );
+			string companionFile = metadataNode?.GetMeta( "dbg_anim_file" ).AsString() ?? string.Empty;
+			var animationHost = _owner.AnimationHost;
+			if ( metadataNode == null || animationHost == null
+				|| !animationHost.AnimationService.CanControlAnimation( metadataNode ) )
+			{
+				ReportUnconnectedAnimationRequest( animationId, segment, direction, channel );
+				return;
+			}
+
+			StopReplacedCompactAnimation( metadataNode, companionFile, channel );
+			if ( animationHost is LevelLoader loader )
+				loader.PrepareMovement( metadataNode, Slot( channel ) == 0 ? _owner._previousMovement : Clip( channel ) );
+			if ( !animationHost.StartRseCompactAnimation( metadataNode ) )
+			{
+				ReportUnconnectedAnimationRequest( animationId, segment, direction, channel );
+				return;
+			}
+
+			Occupy( channel, metadataNode );
+			if ( Slot( channel ) == 0 )
+			{
+				_owner._previousMovement = metadataNode;
+				_looping = false;
+			}
+			RequestedAnimationMilliseconds = ClipMilliseconds( metadataNode );
+		}
+
+		private static int ClipMilliseconds( Node clip )
+			=> clip.GetMeta( "dbg_anim_kind", "" ).AsString() == "transform"
+				? (int)( clip.GetMeta( "dbg_anim_display_frames", 0 ).AsInt32() * clip.GetMeta( "dbg_anim_tick_ms", 0 ).AsDouble() )
+				: clip.GetMeta( "dbg_anim_frames", 0 ).AsInt32() * clip.GetMeta( "dbg_anim_frame_ms", 0 ).AsInt32();
+
+		private void StopReplacedCompactAnimation( Node selectedNode, string requestedCompanion, int channel )
+		{
+			var animationHost = _owner.AnimationHost;
+			if ( animationHost == null )
 				return;
 
-			if ( segment == 0 )
-				anim.TriggerClose();
-			else if ( segment == 1 )
-				anim.TriggerOpen();
-			else if ( segment == 2 )
-				anim.TriggerHeld();
+			var activeNodes = new List<(Node Node, string Companion)>();
+			if ( Clip( channel ) is {} current )
+				AddIfPlaying( current );
+			foreach ( Node candidate in _owner.CompactAnimationNodes )
+				AddIfPlaying( candidate );
+
+			var replacedCompanions = new HashSet<string>(
+				OpenTP.Simulation.Animation.RseCompactAnimationSelectionCore.GetReplacedCompanions(
+					activeNodes.Select( active => active.Companion ), requestedCompanion ),
+				StringComparer.OrdinalIgnoreCase );
+			_owner.SetMeta( "dbg_rse_replacement_probe",
+				$"requested={requestedCompanion}|active={string.Join( ",", activeNodes.Select( active => active.Companion ) )}|replace={string.Join( ",", replacedCompanions )}" );
+			var stoppedCompanions = new List<string>();
+			foreach ( var active in activeNodes )
+			{
+				if ( !replacedCompanions.Contains( active.Companion ) )
+					continue;
+
+				animationHost.AnimationService.StopAnimation( active.Node );
+				stoppedCompanions.Add( $"{active.Companion}:{animationHost.AnimationService.IsAnimationPlaying( active.Node )}" );
+			}
+			_owner.SetMeta( "dbg_rse_replacement_stopped", string.Join( ",", stoppedCompanions ) );
+
+			void AddIfPlaying( Node candidate )
+			{
+				if ( !GodotObject.IsInstanceValid( candidate )
+					|| ReferenceEquals( candidate, selectedNode )
+					|| _channels.Any( other => other.Key != Slot( channel ) && ReferenceEquals( other.Value, candidate ) )
+					|| !animationHost.AnimationService.IsAnimationPlaying( candidate ) )
+				{
+					return;
+				}
+
+				string companion = candidate.HasMeta( "dbg_anim_file" )
+					? candidate.GetMeta( "dbg_anim_file" ).AsString()
+					: candidate.Name;
+				activeNodes.Add( ( candidate, companion ) );
+			}
+		}
+
+		private void ReportUnconnectedAnimationRequest( int animationId, int section, int operand3, int channel )
+		{
+			if ( !_reportedUnconnectedAnimationRequests.Add( $"{_owner.CompactAnimationResourcePath}|{animationId}|{section}|{channel}" ) )
+				return;
+
+			GD.PushWarning(
+				$"[GodotRideVM] RSE animation request ({animationId}, {section}, operand3={operand3}, channel={channel}) " +
+				$"has no verified compact-animation route and was ignored ({_owner.CompactAnimationResourcePath})." );
 		}
 	}
 }

@@ -1,0 +1,200 @@
+{
+  "address": "00642a80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherSystem_ApplyScheduledWeather",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherSystem_ApplyScheduledWeather"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_5b645e0ddf0d31d8d0cc8d4fcb4f26ff5ce4476709f30ea2f5d868a9d5b962b9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 480,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00642a80` | `WeatherSystem_ApplyScheduledWeather` (copy descriptor and apply weather presentation state) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherSystem_ApplyScheduledWeather",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 75,
+      "match": "adresse",
+      "heading": "Monthly scheduling",
+      "quote": "`+0x24` is non-zero, it calls `WeatherSystem_ApplyScheduledWeather` (`00642a80`) on",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Applying a descriptor (`00642a80`)",
+      "quote": "### Applying a descriptor (`00642a80`)",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 337,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00642a80` | `WeatherSystem_ApplyScheduledWeather` | confirmed | Copy scheduled record and apply audio/particles/intensity/lightning state; arithmetic/orchestration ported by `WeatherApplyCore` |",
+      "alias": "WeatherSystem_ApplyScheduledWeather",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 114,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact scheduled-weather application state, signed intensity arithmetic, type branches, lightning flag and external-call order from `00642a80`–`00642da4`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Scheduled-weather application | confirmed and ported as isolated core | `00642a80`–`00642da4`; audio/effect/render service bodies remain explicit dependencies |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Weather tick reset suffix | confirmed and ported as isolated core | `00642437`–`006424a5`; delegates both applications to exact `00642a80` port |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00641420",
+      "0064147e"
+    ],
+    [
+      "00641f60",
+      "00641fda"
+    ],
+    [
+      "00642230",
+      "0064248b"
+    ],
+    [
+      "00642230",
+      "0064249d"
+    ]
+  ],
+  "callees": [
+    [
+      "00550790",
+      "00642d52"
+    ],
+    [
+      "00550800",
+      "00642d65"
+    ],
+    [
+      "00550870",
+      "00642d78"
+    ],
+    [
+      "005508e0",
+      "00642d8b"
+    ],
+    [
+      "00550950",
+      "00642d99"
+    ],
+    [
+      "00636b90",
+      "00642ad6"
+    ],
+    [
+      "00636b90",
+      "00642b60"
+    ],
+    [
+      "00636b90",
+      "00642beb"
+    ],
+    [
+      "00636b90",
+      "00642c73"
+    ],
+    [
+      "00642ed0",
+      "00642b0a"
+    ],
+    [
+      "00642ed0",
+      "00642b93"
+    ],
+    [
+      "00642ed0",
+      "00642c1f"
+    ],
+    [
+      "00642ed0",
+      "00642c84"
+    ],
+    [
+      "006493e0",
+      "00642cdf"
+    ],
+    [
+      "0064ea60",
+      "00642acf"
+    ],
+    [
+      "0064ea60",
+      "00642b59"
+    ],
+    [
+      "0064ea60",
+      "00642be4"
+    ],
+    [
+      "0064ea60",
+      "00642c6c"
+    ],
+    [
+      "006ea9a0",
+      "00642d45"
+    ],
+    [
+      "006ead60",
+      "00642b44"
+    ],
+    [
+      "006ead60",
+      "00642bcd"
+    ],
+    [
+      "006ead60",
+      "00642c59"
+    ],
+    [
+      "0087066a",
+      "00642d2a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

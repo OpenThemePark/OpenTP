@@ -1,0 +1,48 @@
+{
+  "address": "007f8ce0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007f8ce0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Constructor → vtable → backend",
+  "evidence": {
+    "local": [
+      "ev_320ca76e441c6cc77020d18adeba7e3dc09628ccf5d5f4bb035f3c3678caf136",
+      "tools/rea/person-replay-stream-backend-20261215-evidence/backend-constructor.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Constructor → vtable → backend",
+      "quote": "  This allocates 0x2c bytes and invokes `007f8ce0`. That constructor installs",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    }
+  ],
+  "callers": [
+    [
+      "007ce7a0",
+      "007ce7fd"
+    ]
+  ],
+  "callees": [
+    [
+      "007f8b90",
+      "007f8cfe"
+    ],
+    [
+      "00815320",
+      "007f8d0c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

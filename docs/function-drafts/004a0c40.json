@@ -1,0 +1,49 @@
+{
+  "address": "004a0c40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a0c40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Config_Save"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Mode / Simulation (not yet decompiled)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 770,
+      "match": "adresse",
+      "heading": "Game Mode / Simulation (not yet decompiled)",
+      "quote": "| `004a0c40` | `Config_Save` (shutdown) | suspected | todo |",
+      "alias": "Config_Save",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5cc4"
+    ]
+  ],
+  "callees": [
+    [
+      "00408b70",
+      "004a0c4a"
+    ],
+    [
+      "006d5120",
+      "004a0c40"
+    ],
+    [
+      "006f29b0",
+      "004a0c45"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

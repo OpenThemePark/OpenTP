@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +10,7 @@ using System.Text;
 /// Tabs:
 ///   Level    — switch levels without restarting; shows texture-cache priority and level SAM data.
 ///   SAM      — browse all object SAM files for the current level by category, in load order.
-///   Advisor  — preview the global advisor asset set and inspect compact companion animations.
+///   Advisor  — click a speech entry to call the advisor.
 ///
 /// Attach to any Node.  Call Init() from Main after TpiLoader and LevelLoader are ready.
 /// </summary>
@@ -25,6 +26,8 @@ public partial class DebugMenu : CanvasLayer
 
 	// Level tab widgets
 	private Label?         _currentLevelLabel;
+	private OptionButton _missionPicker = null!;
+	private Label _perimeter = null!;
 	private RichTextLabel? _levelSamLabel;
 	private CheckBox?      _parkOpenCheck;
 	private CheckBox?      _tileGridDebugCheck;
@@ -43,9 +46,16 @@ public partial class DebugMenu : CanvasLayer
 	private Button? _audioResumeButton;
 	private Button? _audioStopButton;
 	private Button? _audioNextButton;
+	private DebugSoundEffectPlayer? _debugSfxPlayer;
+	private RichTextLabel? _audioSfxStatusLabel;
+	private OptionButton? _audioSfxBankOption;
+	private ItemList? _audioSfxList;
+	private Button? _audioSfxPlayButton;
+	private Button? _audioSfxStopButton;
+	private string _audioSfxBankLevel = "";
 
 	private static readonly string[] LevelNames =
-		{ "science", "water", "arabian", "jungle", "hallow", "fantasy", "space", "wIntro", "demo" };
+		{ "science", "water", "arabian", "jungle", "hallow", "fantasy", "space", "wIntro", "lobby" };
 
 	private static readonly (string dir, string cat)[] SamCategories =
 	{
@@ -62,15 +72,13 @@ public partial class DebugMenu : CanvasLayer
 
 	public void Init(
 		LevelLoader loader,
-		Camera3D camera,
-		DebugLightningSimulator lightningSimulator,
-		DebugPrecipitationSimulator precipitationSimulator )
+		Camera3D camera )
 	{
 		_loader = loader;
 		_camera = camera;
-		_lightningSimulator = lightningSimulator;
-		_precipitationSimulator = precipitationSimulator;
 		Layer   = 200;
+		_debugSfxPlayer = new DebugSoundEffectPlayer();
+		AddChild( _debugSfxPlayer );
 		BuildUI();
 		PopulateUiBuilderPalette();
 		_panel.Visible = false;
@@ -134,7 +142,6 @@ public partial class DebugMenu : CanvasLayer
 				}
 			}
 
-			UpdateAdvisorTabRuntime( delta );
 		}
 	}
 
@@ -203,6 +210,10 @@ public partial class DebugMenu : CanvasLayer
 		BuildAdvisorTab();
 		BuildAudioTab();
 		BuildWeatherTab();
+		BuildAttractionsTab();
+		var particles = new VBoxContainer { Name = "Particules" };
+		particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
+		_tabs.AddChild( particles );
 		BuildUiBuilderTab();
 	}
 
@@ -292,6 +303,28 @@ public partial class DebugMenu : CanvasLayer
 		_currentLevelLabel = new Label { Text = "Current: —" };
 		_currentLevelLabel.AddThemeColorOverride( "font_color", new Color( 1.0f, 0.9f, 0.4f ) );
 		tab.AddChild( _currentLevelLabel );
+		var rename = new HBoxContainer();
+		var parkName = new LineEdit { Name = "ParkName", PlaceholderText = "Nom du parc sur Gates", MaxLength = 64, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		var apply = new Button { Text = "Appliquer" };
+		parkName.TextSubmitted += name => _loader.ParkName = name;
+		apply.Pressed += () => _loader.ParkName = parkName.Text;
+		rename.AddChild(parkName);
+		rename.AddChild(apply);
+		tab.AddChild(rename);
+
+		var missionRow = new HBoxContainer();
+		tab.AddChild( missionRow );
+		missionRow.AddChild( new Label { Text = "Current mission (preview)" } );
+		_missionPicker = new OptionButton { Name = "MissionPreview" };
+		missionRow.AddChild( _missionPicker );
+		for ( int i = 0; i < LevelLoader.MissionCount; i++ )
+			_missionPicker.AddItem( $"Miss{i:00}", i );
+		_missionPicker.TooltipText = "Park limits at the start of this mission. Selecting a mission resets manual obstacle previews.";
+		_missionPicker.AllowReselect = true;
+		_missionPicker.ItemSelected += index => _loader.SelectPreviewMission( (int)index );
+		_perimeter = new Label();
+		missionRow.AddChild( _perimeter );
+		_loader.PreviewChanged += RefreshMission;
 
 		tab.AddChild( new HSeparator() );
 
@@ -311,7 +344,7 @@ public partial class DebugMenu : CanvasLayer
 				if ( _currentLevelLabel != null )
 					_currentLevelLabel.Text = $"Current: {_loader.CurrentLevel}";
 				if ( _parkOpenCheck != null )
-					_parkOpenCheck.ButtonPressed = false;
+					_parkOpenCheck.SetPressedNoSignal( false );
 				RefreshAll();
 			};
 			grid.AddChild( btn );
@@ -323,6 +356,7 @@ public partial class DebugMenu : CanvasLayer
 		_parkOpenCheck = new CheckBox { Text = "Park Open" };
 		_parkOpenCheck.Toggled += on =>
 		{
+			_loader.EntranceGate?.SetGateOpen( on );
 			foreach ( var node in GetTree().GetNodesInGroup( "obstacle_controllers" ) )
 			{
 				if ( node is ObstacleController oc )
@@ -330,6 +364,19 @@ public partial class DebugMenu : CanvasLayer
 			}
 		};
 		tab.AddChild( _parkOpenCheck );
+
+		var ending = new HBoxContainer();
+		ending.AddChild( new Label { Text = "End of park" } );
+		// The buttons read like the screens they open, in the game's language.
+		foreach ( var (text, outcome) in new[] { (UiString.SystemBankrupt, ParkOutcome.Bankrupt),
+			(UiString.SystemFired, ParkOutcome.Dismissed), (UiString.SystemCongrats, ParkOutcome.Won) } )
+		{
+			var button = new Button { Name = "End" + outcome, Text = UiText.Get( text ).Replace( '\n', ' ' ) };
+			var value = outcome;
+			button.Pressed += () => _loader.EndPark( value );
+			ending.AddChild( button );
+		}
+		tab.AddChild( ending );
 
 		_tileGridDebugCheck = new CheckBox { Text = "Show tile grid", ButtonPressed = true };
 		_tileGridDebugCheck.Toggled += _ => SyncDebugTileGridVisibility();
@@ -342,10 +389,10 @@ public partial class DebugMenu : CanvasLayer
 		priorityLabel.AddThemeFontSizeOverride( "normal_font_size", 11 );
 		priorityLabel.Text =
 			"[color=#88ccff][b]Texture cache priority (lowest → highest)[/b][/color]\n" +
-			"  sharetex.wad  (root + stexture/ textures/ pathtex/ spathtex/)\n" +
+			"  sharetex.wad  (root + textures/ pathtex/ spathtex/)\n" +
 			"  miscmesh.wad  (same subdirs)\n" +
 			"[color=#ffcc66]  terrain.wad   (overrides all above)[/color]\n" +
-			"Within each WAD: stexture/ < textures/ (last-write-wins)";
+			"Within each WAD: root < textures/ < pathtex/ < spathtex/ (last-write-wins)";
 		tab.AddChild( priorityLabel );
 
 		tab.AddChild( new HSeparator() );
@@ -457,7 +504,7 @@ public partial class DebugMenu : CanvasLayer
 		_samCategoryOption.ItemSelected += _ => RefreshSamList();
 		filterRow.AddChild( _samCategoryOption );
 
-		filterRow.AddChild( new Label { Text = "  (load order = SAM priority)" } );
+		filterRow.AddChild( new Label { Text = "  (load order = SAM priority; select a loaded item to focus)" } );
 		tab.AddChild( filterRow );
 
 		// Horizontal split: list | detail
@@ -469,7 +516,14 @@ public partial class DebugMenu : CanvasLayer
 		_samList = new ItemList { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
 		_samList.CustomMinimumSize = new Vector2( 140, 0 );
 		_samList.AddThemeFontSizeOverride( "font_size", 11 );
-		_samList.ItemSelected += idx => ShowSamDetail( (int)idx );
+		_samList.ItemSelected += idx =>
+		{
+			int selectedIndex = (int)idx;
+			ShowSamDetail( selectedIndex );
+			var filtered = GetFilteredSamObjects();
+			if ( selectedIndex >= 0 && selectedIndex < filtered.Count && !FocusSamObject( filtered[selectedIndex].Id ) && _samDetail != null )
+				_samDetail.Text += "\n[color=#ccaa55]No visible instance of this SAM object is loaded in the current level.[/color]";
+		};
 		split.AddChild( _samList );
 
 		// Right: detail scroll
@@ -531,6 +585,50 @@ public partial class DebugMenu : CanvasLayer
 			_samDetail.Text = "";
 	}
 
+	private List<TpiObjectInfo> GetFilteredSamObjects()
+	{
+		if ( _samCategoryOption == null || _samCategoryOption.ItemCount == 0 )
+			return _allSamObjects;
+
+		string selectedText = _samCategoryOption.GetItemText( _samCategoryOption.Selected );
+		string catFilter = selectedText.StartsWith( "All" ) ? "" : selectedText.Split( ' ' )[0];
+		return string.IsNullOrEmpty( catFilter )
+			? _allSamObjects
+			: _allSamObjects.Where( o => o.Category == catFilter ).ToList();
+	}
+
+	/// <summary>Focus the park camera on the first visible loaded instance with this SAM id.</summary>
+	public bool FocusSamObject( int samId )
+	{
+		if ( _camera is not ParkCamera parkCamera )
+			return false;
+
+		var target = FindVisibleSamInstance( _loader, samId );
+		if ( target == null )
+			return false;
+
+		parkCamera.FocusOn( target.GlobalPosition );
+		return true;
+	}
+
+	private static Node3D? FindVisibleSamInstance( Node parent, int samId )
+	{
+		foreach ( var child in parent.GetChildren() )
+		{
+			if ( child is Node3D instance &&
+				instance.IsVisibleInTree() &&
+				instance.HasMeta( "dbg_sam_id" ) &&
+				instance.GetMeta( "dbg_sam_id" ).AsInt32() == samId )
+				return instance;
+
+			var nested = FindVisibleSamInstance( child, samId );
+			if ( nested != null )
+				return nested;
+		}
+
+		return null;
+	}
+
 	private void ShowSamDetail( int listIndex )
 	{
 		if ( _samDetail == null || _samCategoryOption == null ) return;
@@ -553,17 +651,23 @@ public partial class DebugMenu : CanvasLayer
 		var tab = new VBoxContainer { Name = "Audio" };
 		_tabs.AddChild( tab );
 
+		var audioTabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+		tab.AddChild( audioTabs );
+
+		var musicTab = new VBoxContainer { Name = "Level Music" };
+		audioTabs.AddChild( musicTab );
+
 		_audioStatusLabel = new RichTextLabel
 		{
 			BbcodeEnabled = true,
 			FitContent = true,
 		};
 		_audioStatusLabel.AddThemeFontSizeOverride( "normal_font_size", 11 );
-		tab.AddChild( _audioStatusLabel );
+		musicTab.AddChild( _audioStatusLabel );
 
 		var controls = new HBoxContainer();
 		controls.AddThemeConstantOverride( "separation", 6 );
-		tab.AddChild( controls );
+		musicTab.AddChild( controls );
 
 		_audioPlayButton = new Button { Text = "Play Selected" };
 		_audioPlayButton.Pressed += () =>
@@ -627,7 +731,46 @@ public partial class DebugMenu : CanvasLayer
 			player.PlayTrack( (int)index );
 			RefreshAudioTab();
 		};
-		tab.AddChild( _audioTrackList );
+		musicTab.AddChild( _audioTrackList );
+
+		var sfxTab = new VBoxContainer { Name = "Sound Effects" };
+		audioTabs.AddChild( sfxTab );
+
+		var bankRow = new HBoxContainer();
+		bankRow.AddThemeConstantOverride( "separation", 6 );
+		bankRow.AddChild( new Label { Text = "Bank:" } );
+		_audioSfxBankOption = new OptionButton { CustomMinimumSize = new Vector2( 230, 0 ) };
+		_audioSfxBankOption.ItemSelected += _ => RefreshAudioSfxList();
+		bankRow.AddChild( _audioSfxBankOption );
+		sfxTab.AddChild( bankRow );
+
+		_audioSfxStatusLabel = new RichTextLabel
+		{
+			BbcodeEnabled = true,
+			FitContent = true,
+		};
+		_audioSfxStatusLabel.AddThemeFontSizeOverride( "normal_font_size", 11 );
+		sfxTab.AddChild( _audioSfxStatusLabel );
+
+		var sfxControls = new HBoxContainer();
+		sfxControls.AddThemeConstantOverride( "separation", 6 );
+		sfxTab.AddChild( sfxControls );
+
+		_audioSfxPlayButton = new Button { Text = "Play Selected" };
+		_audioSfxPlayButton.Pressed += PlaySelectedSfx;
+		sfxControls.AddChild( _audioSfxPlayButton );
+
+		_audioSfxStopButton = new Button { Text = "Stop SFX" };
+		_audioSfxStopButton.Pressed += () => _debugSfxPlayer?.StopAll();
+		sfxControls.AddChild( _audioSfxStopButton );
+
+		_audioSfxList = new ItemList
+		{
+			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+		};
+		_audioSfxList.AddThemeFontSizeOverride( "font_size", 11 );
+		_audioSfxList.ItemActivated += _ => PlaySelectedSfx();
+		sfxTab.AddChild( _audioSfxList );
 	}
 
 	// ── Shared SAM formatter ──────────────────────────────────────────────────
@@ -837,8 +980,19 @@ public partial class DebugMenu : CanvasLayer
 
 	// ── Refresh after level load / switch ─────────────────────────────────────
 
+	private void RefreshMission()
+	{
+		_missionPicker.GetParent<Control>().Visible = _loader.PreviewRegionCount > 0;
+		_missionPicker.Select( _loader.PreviewMission );
+		_perimeter.Text = $"  Expansions {_loader.OpenRegionCount}/{_loader.PreviewRegionCount}";
+		_perimeter.TooltipText = _loader.PreviewDetails;
+	}
+
 	private void RefreshAll()
 	{
+		RefreshMission();
+		if ( _loader.EntranceGate is {} gate )
+			_parkOpenCheck?.SetPressedNoSignal( gate.GetVar( "VAR_COMMAND" ) == 1 );
 		string levelName = _loader.CurrentLevel;
 
 		if ( _currentLevelLabel != null )
@@ -846,21 +1000,29 @@ public partial class DebugMenu : CanvasLayer
 
 		// Reload all SAM objects for the new level.
 		_allSamObjects.Clear();
-		foreach ( var (dir, cat) in SamCategories )
+		if ( levelName != "lobby" )
 		{
-			var objs = SamLoader.LoadObjectDirectory( $"levels/{levelName}", dir, cat );
-			_allSamObjects.AddRange( objs );
+			foreach ( var (dir, cat) in SamCategories )
+			{
+				var objs = SamLoader.LoadObjectDirectory( $"levels/{levelName}", dir, cat );
+				_allSamObjects.AddRange( objs );
+			}
 		}
 
-		_levelSam = SamLoader.LoadLevel( $"levels/{levelName}" );
+		_levelSam = levelName == "lobby" ? null : SamLoader.LoadLevel( $"levels/{levelName}" );
 
 		RefreshSamList();
 		RefreshLevelSam();
-		RefreshAdvisorTab();
 		RefreshAudioTab();
 	}
 
 	private void RefreshAudioTab()
+	{
+		RefreshAudioMusicTab();
+		RefreshAudioSfxTab();
+	}
+
+	private void RefreshAudioMusicTab()
 	{
 		if ( _audioStatusLabel == null || _audioTrackList == null )
 			return;
@@ -903,6 +1065,123 @@ public partial class DebugMenu : CanvasLayer
 
 		bool hasTrackSelection = _audioTrackList.GetSelectedItems().Length > 0;
 		UpdateAudioButtons( hasPlayer: true, hasTrackSelection: hasTrackSelection, isPlaying: player.IsPlaying, isPaused: player.IsPaused );
+	}
+
+	private void RefreshAudioSfxTab()
+	{
+		if ( _audioSfxBankOption == null || _audioSfxStatusLabel == null || _audioSfxList == null )
+			return;
+
+		if ( _audioSfxBankLevel != _loader.CurrentLevel || _audioSfxBankOption.ItemCount == 0 )
+			PopulateAudioSfxBanks();
+
+		RefreshAudioSfxList( preserveSelection: true );
+	}
+
+	private void PopulateAudioSfxBanks()
+	{
+		if ( _audioSfxBankOption == null )
+			return;
+
+		int selected = _audioSfxBankOption.Selected;
+		_audioSfxBankOption.Clear();
+		foreach ( var bank in GetAudioSfxBanks() )
+			_audioSfxBankOption.AddItem( bank.Label );
+
+		if ( _audioSfxBankOption.ItemCount > 0 )
+			_audioSfxBankOption.Select( Mathf.Clamp( selected, 0, _audioSfxBankOption.ItemCount - 1 ) );
+
+		_audioSfxBankLevel = _loader.CurrentLevel;
+	}
+
+	private void RefreshAudioSfxList( bool preserveSelection = false )
+	{
+		if ( _audioSfxBankOption == null || _audioSfxStatusLabel == null || _audioSfxList == null )
+			return;
+
+		var banks = GetAudioSfxBanks();
+		int bankIndex = _audioSfxBankOption.Selected;
+		if ( bankIndex < 0 || bankIndex >= banks.Count )
+		{
+			_audioSfxStatusLabel.Text = "[color=#cc8866][b]No sound effect bank selected[/b][/color]";
+			_audioSfxList.Clear();
+			UpdateAudioSfxButtons( false );
+			return;
+		}
+
+		var bank = banks[bankIndex];
+		int[] selected = preserveSelection ? _audioSfxList.GetSelectedItems() : Array.Empty<int>();
+		int selectedIndex = selected.Length > 0 ? selected[0] : -1;
+		_audioSfxList.Clear();
+
+		IReadOnlyList<OpenTP.MP2File> files = _debugSfxPlayer?.GetFiles( bank.Path ) ?? Array.Empty<OpenTP.MP2File>();
+		for ( int i = 0; i < files.Count; i++ )
+			_audioSfxList.AddItem( $"{i:D3}  {files[i].Name}" );
+
+		if ( selectedIndex >= 0 && selectedIndex < _audioSfxList.ItemCount )
+			_audioSfxList.Select( selectedIndex );
+
+		_audioSfxStatusLabel.Text =
+			$"[color=#88ccff][b]Sound effects[/b][/color]\n" +
+			$"Bank: [color=#aaddff]{bank.Path}[/color]\n" +
+			$"Entries: {files.Count}\n" +
+			$"ffmpeg: {( _debugSfxPlayer?.FfmpegAvailable == true ? "[color=#77dd77]available[/color]" : "[color=#dd7777]missing[/color]" )}\n" +
+			"[color=#8899cc]SFX playback uses a separate one-shot pool and does not control level music.[/color]";
+
+		UpdateAudioSfxButtons( files.Count > 0 && _audioSfxList.GetSelectedItems().Length > 0 );
+	}
+
+	private void PlaySelectedSfx()
+	{
+		if ( _audioSfxBankOption == null || _audioSfxList == null || _debugSfxPlayer == null )
+			return;
+
+		var banks = GetAudioSfxBanks();
+		int bankIndex = _audioSfxBankOption.Selected;
+		var selected = _audioSfxList.GetSelectedItems();
+		if ( bankIndex < 0 || bankIndex >= banks.Count || selected.Length == 0 )
+			return;
+
+		_debugSfxPlayer.Play( banks[bankIndex].Path, selected[0] );
+	}
+
+	private void UpdateAudioSfxButtons( bool hasSelection )
+	{
+		if ( _audioSfxPlayButton != null )
+			_audioSfxPlayButton.Disabled = !hasSelection;
+		if ( _audioSfxStopButton != null )
+			_audioSfxStopButton.Disabled = _debugSfxPlayer == null;
+	}
+
+	private IReadOnlyList<(string Label, string Path)> GetAudioSfxBanks()
+	{
+		var fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
+		var candidates = new List<(string Label, string Path)>
+		{
+			( "Global UI", "global/sound/UIHD.sdt" ),
+			( "Global Small UI", "global/sound/sUiHD.sdt" ),
+			( "Global Final UI", "global/sound/sfUiHD.sdt" ),
+			( "Global Kids", "global/sound/KidsHD.sdt" ),
+			( "Global Extra Kids", "global/sound/xKidsHD.sdt" ),
+			( "Global Rides", "global/sound/RideHD.sdt" ),
+			( "Global Staff", "global/sound/StaffHD.sdt" ),
+			( "Global SFX", "global/sound/SfxHD.sdt" ),
+			( "Global Small SFX", "global/sound/sSfxHD.sdt" ),
+			( "Global Ambient", "global/sound/AmbientHD.sdt" ),
+			( "Level Rides", $"levels/{_loader.CurrentLevel}/Sound/RideHD.sdt" ),
+			( "Level Small Rides", $"levels/{_loader.CurrentLevel}/Sound/sRideHD.sdt" ),
+			( "Level Extra Rides", $"levels/{_loader.CurrentLevel}/Sound/xRideHD.sdt" ),
+			( "Level Ambient", $"levels/{_loader.CurrentLevel}/Sound/AmbientHD.sdt" ),
+			( "Level Lobby SFX", $"levels/{_loader.CurrentLevel}/Sound/LobbySfxHD.sdt" ),
+			( "Level Small Lobby SFX", $"levels/{_loader.CurrentLevel}/Sound/sLobbySfxHD.sdt" ),
+		};
+
+		var result = new List<(string Label, string Path)>();
+		foreach ( var candidate in candidates )
+			if ( fs.FileExists( candidate.Path ) )
+				result.Add( candidate );
+
+		return result;
 	}
 
 	private void UpdateAudioButtons( bool hasPlayer, bool hasTrackSelection, bool isPlaying, bool isPaused )

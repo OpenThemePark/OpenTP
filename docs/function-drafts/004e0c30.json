@@ -1,0 +1,58 @@
+{
+  "address": "004e0c30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e0c30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Arabian quaternion application branch (2026-12-13)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 292,
+      "match": "adresse",
+      "heading": "Arabian quaternion application branch (2026-12-13)",
+      "quote": "- For ordinary quaternion tracks, `FUN_004ddae0` tests bit `0x4` at `modelState+0x30` (its argument 2), not at the per-mesh target pointer (argument 4). The set branch calls thunk `0x00404a89 -> FUN_004dceb0` at `0x004ddfd4`; the clear branch calls thunk `0x00406b5e -> FUN_004db400` at `0x004ddff1`. `FUN_004e14b0` samples/interpolates the quaternion and calls `FUN_004e0c30` to produce the 3×3 input.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004e14b0",
+      "004e1543"
+    ],
+    [
+      "004e14b0",
+      "004e157c"
+    ],
+    [
+      "004e16f0",
+      "004e1703"
+    ],
+    [
+      "004e1960",
+      "004e1974"
+    ],
+    [
+      "004e1960",
+      "004e1a32"
+    ],
+    [
+      "004e1960",
+      "004e1b67"
+    ],
+    [
+      "004e1960",
+      "004e1c3b"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

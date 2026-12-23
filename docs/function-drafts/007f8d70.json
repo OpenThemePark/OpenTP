@@ -1,0 +1,43 @@
+{
+  "address": "007f8d70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007f8d70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Person suffix: layout replay completion — controlled native acceptance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 384,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "now retains those objects through `0041c600 → 007f8c00 → 007f8d50/007f8d70 →",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "007f8d50",
+      "007f8d53"
+    ]
+  ],
+  "callees": [
+    [
+      "007f8bd0",
+      "007f8da7"
+    ],
+    [
+      "00815340",
+      "007f8d98"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

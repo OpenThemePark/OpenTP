@@ -1,0 +1,47 @@
+{
+  "address": "00850542",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00850542",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "UI_CursorUpdate — `0x0050aa30`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 345,
+      "match": "adresse",
+      "heading": "UI_CursorUpdate — `0x0050aa30`",
+      "quote": "6. `FUN_00850542(0x400)` — drain up to 0x400 keyboard events from DirectInput ring buffer",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0050aa30",
+      "0050aa6d"
+    ]
+  ],
+  "callees": [
+    [
+      "0085c27c",
+      "008505c1"
+    ],
+    [
+      "0085c27c",
+      "008505e5"
+    ],
+    [
+      "0085c46d",
+      "00850589"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

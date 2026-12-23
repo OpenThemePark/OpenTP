@@ -42,4 +42,97 @@ public sealed class ModelFileConstructTests
 		Assert.Equal( new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, rockSmcTrack.BuildStepTicks!.Take( 10 ).ToArray() );
 		Assert.Equal( new[] { 31, 34, 36, 37, 39, 41, 45, 50 }, rockSmcTrack.BuildStepTicks.TakeLast( 8 ).ToArray() );
 	}
+
+	[Fact]
+	public void Gate_transform_tracks_resolve_to_the_native_mesh_index_not_track_order()
+	{
+		string root = Path.GetFullPath( Path.Combine( AppContext.BaseDirectory, "..", "..", "..", "..", ".." ) );
+		var fixtures = new[]
+		{
+			( Level: "arabian", BaseModel: "gates.md2", Companions: new[] { "gatesM1.md2", "gatesM2.md2", "gateso.MD2" }, ExpectedTargets: new[] { "swordright", "swordleft" } ),
+			( Level: "science", BaseModel: "Gates.MD2", Companions: new[] { "Gatesm1.MD2", "gatesm2.MD2", "Gatesm4.MD2", "Gateso1.MD2" }, ExpectedTargets: new[] { "Rightdoor", "Leftdoor", "lockwheel" } ),
+			( Level: "water", BaseModel: "Gates.MD2", Companions: new[] { "GatesM1.MD2", "GatesM2.MD2", "gatesm3.MD2", "gatesm4.MD2", "gateso1.MD2" }, ExpectedTargets: new[] { "face" } ),
+		};
+
+		foreach ( var fixture in fixtures )
+		{
+			string directory = Path.Combine( root, "extracted", "Data", "levels", fixture.Level, "features", "Gates" );
+			string basePath = Path.Combine( directory, fixture.BaseModel );
+			Assert.True( File.Exists( basePath ), $"Missing gate base model: {basePath}" );
+			var baseModel = new OpenTP.ModelFile( basePath );
+			var observedTargets = new HashSet<string>( StringComparer.Ordinal );
+			bool hasNonSequentialTarget = false;
+
+			foreach ( string companion in fixture.Companions )
+			{
+				string companionPath = Path.Combine( directory, companion );
+				Assert.True( File.Exists( companionPath ), $"Missing gate companion: {companionPath}" );
+				var animation = new OpenTP.ModelFile( companionPath ).CompactAnimation?.TransformPlayback;
+				if ( animation == null )
+					continue;
+
+				foreach ( var track in animation.Tracks )
+				{
+					Assert.InRange( track.SourceTargetMeshIndex, 0, baseModel.Meshes.Count - 1 );
+					Assert.Equal( track.SourceTargetMeshIndex, track.TargetMeshIndex );
+					int resolvedTargetMeshIndex = OpenTP.CompactTransformTargetResolver.ResolveBaseMeshIndex(
+						track.TargetMeshIndex,
+						track.FallbackTargetMeshIndex,
+						baseModel.Meshes.Count );
+					Assert.InRange( resolvedTargetMeshIndex, 0, baseModel.Meshes.Count - 1 );
+					string targetName = baseModel.Meshes[track.SourceTargetMeshIndex].Name.TrimEnd( '\0' );
+					observedTargets.Add( targetName );
+					Assert.Equal( targetName, baseModel.Meshes[resolvedTargetMeshIndex].Name.TrimEnd( '\0' ) );
+					hasNonSequentialTarget |= track.TrackIndex != resolvedTargetMeshIndex;
+				}
+			}
+
+			Assert.True( hasNonSequentialTarget, $"{fixture.Level} did not exercise a native target distinct from track order." );
+
+			foreach ( string expectedTarget in fixture.ExpectedTargets )
+				Assert.Contains( expectedTarget, observedTargets );
+		}
+	}
+
+	[Fact]
+	public void Gate_open_sections_resolve_each_track_to_its_native_mesh()
+	{
+		string root = Path.GetFullPath( Path.Combine( AppContext.BaseDirectory, "..", "..", "..", "..", ".." ) );
+		var fixtures = new[]
+		{
+			( Level: "arabian", BaseModel: "gates.md2", OpenSection: 0, Companion: "gatesM1.md2",
+				ExpectedTracks: new[] { (Index: 0, MeshIndex: 1, Name: "swordright"), (Index: 1, MeshIndex: 5, Name: "swordleft") } ),
+			( Level: "science", BaseModel: "Gates.MD2", OpenSection: 1, Companion: "gatesm2.MD2",
+				ExpectedTracks: new[] { (Index: 2, MeshIndex: 5, Name: "Leftdoor"), (Index: 3, MeshIndex: 6, Name: "lockwheel"), (Index: 4, MeshIndex: 7, Name: "Rightdoor") } ),
+			( Level: "water", BaseModel: "Gates.MD2", OpenSection: 1, Companion: "GatesM2.MD2",
+				ExpectedTracks: new[] { (Index: 0, MeshIndex: 1, Name: "face") } ),
+		};
+
+		foreach ( var fixture in fixtures )
+		{
+			string companion = fixture.Companion;
+			Assert.Equal( companion, OpenTP.RseClips.FileNames( "gates", 5, fixture.OpenSection ).First(), ignoreCase: true );
+
+			string directory = Path.Combine( root, "extracted", "Data", "levels", fixture.Level, "features", "Gates" );
+			var baseModel = new OpenTP.ModelFile( Path.Combine( directory, fixture.BaseModel ) );
+			var playback = new OpenTP.ModelFile( Path.Combine( directory, companion ) ).CompactAnimation?.TransformPlayback;
+			Assert.NotNull( playback );
+			var tracks = playback!.Tracks.OrderBy( track => track.TrackIndex ).ToArray();
+			Assert.Equal( fixture.ExpectedTracks.Length, tracks.Length );
+
+			for ( int i = 0; i < tracks.Length; i++ )
+			{
+				var expected = fixture.ExpectedTracks[i];
+				var track = tracks[i];
+				Assert.Equal( expected.Index, track.TrackIndex );
+				Assert.Equal( expected.MeshIndex, track.SourceTargetMeshIndex );
+				Assert.Equal( expected.MeshIndex, track.TargetMeshIndex );
+
+				int resolved = OpenTP.CompactTransformTargetResolver.ResolveBaseMeshIndex(
+					track.TargetMeshIndex, track.FallbackTargetMeshIndex, baseModel.Meshes.Count );
+				Assert.Equal( expected.MeshIndex, resolved );
+				Assert.Equal( expected.Name, baseModel.Meshes[resolved].Name.TrimEnd( '\0' ) );
+			}
+		}
+	}
 }

@@ -1,0 +1,60 @@
+{
+  "address": "004abf60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004abf60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Loader source: bounded evidence, not an asset guess",
+  "evidence": {
+    "saved": [
+      "ev_2c91a639a54a6ddd29af7623e294e54c0cf505728c1db8e864ff821d5dc2526f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_7701c341694aab5362d660dc198f9a8240727a54031315a932471da9ce5b7320",
+      "../OpenTPI-rea-animation-model-binding-next/0x4abf60.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Loader source: bounded evidence, not an asset guess",
+      "quote": "- `004abf60` obtains that wrapper from its input `+24`, calls the descriptor copy,",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    }
+  ],
+  "callers": [
+    [
+      "00482290",
+      "00482547"
+    ],
+    [
+      "004ac0e0",
+      "004ac136"
+    ]
+  ],
+  "callees": [
+    [
+      "004aafb0",
+      "004abff5"
+    ],
+    [
+      "004b6df0",
+      "004abf8e"
+    ],
+    [
+      "004b7090",
+      "004abfff"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

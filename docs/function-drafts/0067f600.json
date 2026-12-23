@@ -1,0 +1,214 @@
+{
+  "address": "0067f600",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f600",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_IsTypeTerrain9"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_f8bf481e3fc33cac9822db4fbaaec36a55dc57d5660e488f01732c0ce7eae557",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 524,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0067f600` | `Tile_IsTypeTerrain9` (__fastcall; tile+0x8 == 9) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_IsTypeTerrain9",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 787,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0067f600` | `Tile_IsTypeTerrain9` | confirmed | `__fastcall`; returns `tile+0x8 == 9` |",
+      "alias": "Tile_IsTypeTerrain9",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 515,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "receiver DWORD+0x24 is zero. Otherwise `005d7ca4 -> 0040cc1b -> 0067f600`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 331,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "is set and DWORD+0x24 is zero; otherwise `0067f600` admits traversal only",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The false `0067f600` result enters the `005d7d0d` fall-through in `FUN_005d7b60`. Its first three short-circuit calls use `ECX=ESI` and branch to a `true` return at `005d7ee9`: `0067eca0(0x40)` tests `(WORD[ECX+0x0e] & 0x40) != 0`; `0067f780` tests `DWORD[ECX+8] ∈ {2,5,7,8}`; `0067f590` tests `DWORD[ECX+8] == 2`. The later calls deliberately switch between ESI and EDI, so the same helper does not necessarily inspect the same record. `0067f5b0` tests `DWORD[ECX+8] == 1`, `0067f5d0` tests `DWORD[ECX+8] ∈ {3,9}`, `0067f6b0` tests `==4`, `0067f620` tests `==10`, `0067f600` tests `==9`, and `0067f6d0` tests `==0`. The additional helpers `0067f6f0` and `0067f750` are also call-free predicates elsewhere in this parent: respectively `(DWORD[ECX+8] == 0x1e && DWORD[ECX+0x24] == 0)` and `DWORD[ECX+8] ∈ {0x1e,0x20}`; they are not the first three fall-through checks.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 129,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person→ParkMap RNG path statically linked**: The full ordinary `Person_TypeDispatch` loop is reached only after `FUN_005beea0()==0`, and is additionally gated by the status returned from `FUN_006a1c70`, raw `DAT_00c65b80`, ParkMap sub-mode, and active list-entry flags; meanings of the raw status values remain unresolved. Immediate handler branches for entity types `0x01`, `0x04`–`0x08`, `0x0f`, and `0x14` contain conditional calls through thunk `0x0040a92f` to the shared `ParkMap_NextRandom` (`0x006493e0`), updating persisted `ParkMap+0x1eab3c` (`mRandomSeed`). The setter wrapper `0x004096e2` has 46 caller functions; the main state tick never directly requests state 3, but its state-2 helper `00615a80` conditionally does so after `0060b460()==0` and `0064fa30()!=0`. State-3 helper `00615b40` also contains a conditional direct RNG draw before requesting state 5. The state-3 setter first writes `person+0x20=3` through `00406a37 → 005d0f90` (no nested calls), then makes exactly one RNG call. `0060b460` is an effectful gate (nested calls, clears `+0x1b0`, and writes `+0x2c` before returning 0); `0064fa30` is a call-free DWORD read at map `+0x1eab44`. These are static paths, not observed execution; `0063e8d0` has flag, zero-denominator and signed scaled-quotient paths to `0x10000`; `0063dd20` mutates the subobject and invokes indirect callbacks before storing that helper’s result. `0063a690` is pair subtraction; `0063f5d0` decodes neighbor pairs and calls `005d7b60` for direction checks, with a possible `00aa0f44` write. `005d7b60` now establishes byte coordinates, a low-byte direction, a DWORD mode and separate source/neighbor record receivers (stride 0x48); outward boundaries return 1 and are rejected by the outer predicate. ECX receivers omitted in pseudocode distinguish apparently repeated getters. The new call-free leaves prove `0067f6b0` tests receiver DWORD+8==4 and `005c17b0` indexes a 0x28-byte table using receiver WORD+0; neither consumes RNG. The caller uses WORD[returned record+0x10] to construct a different receiver for `006855e0`. `006855e0` proves a call-free low-nibble test of receiver BYTE+0xe (EAX 0/1, no RNG). `004666e0` reads `DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value, `0x1000`, and `1`, then normalizes EAX. Field meanings and indirect callback effects remain unresolved. Whole-tick nested draw order/count and alternate-handler paths remain incomplete; no Godot RNG service is connected. See `docs/decompile/subsystem-simulation.md` and `docs/decompile/subsystem-peep.md`. Follow-up `0049a3d0` is a call-free record scan returning the first matching zero-based index or `0xffffffff`; `004666e0` therefore returns 0 only for index 0 and 1 for later matches or no match. No RNG is consumed by that nested scan; the mode-2 caller passes the first type-3 linked entity’s DWORD+0x28, not a tile/list index, and immediately inverts the result (`005d7d81..005d7d96`). Fresh instruction Evidence: `simulation-spine-edge-index-20261214-0722-r2`; mode-2 neighbor admission is now qualified: `0067f720` rejects BYTE+0xf bit 2 set with DWORD+0x24 zero; `0067f600` admits entity traversal for DWORD+8==9, otherwise falling through to `005d7d0d`. Both leaves are read-only and consume no RNG. Evidence: `simulation-spine-neighbor-gates-20261214-0755/evidence.json`. The direct fallback gates from `005d7d0d` are now documented; ownership of the global bases, gameplay meaning, other branches, and indirect callback effects remain unresolved.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004665b0",
+      "004665e2"
+    ],
+    [
+      "004d32f0",
+      "004d339e"
+    ],
+    [
+      "00503fd0",
+      "00504dcc"
+    ],
+    [
+      "005affb0",
+      "005b004a"
+    ],
+    [
+      "005b1770",
+      "005b17e9"
+    ],
+    [
+      "005b5680",
+      "005b56bd"
+    ],
+    [
+      "005b8a70",
+      "005b8b3f"
+    ],
+    [
+      "005b8a70",
+      "005b8bc7"
+    ],
+    [
+      "005b8e70",
+      "005b8ea9"
+    ],
+    [
+      "005d7b60",
+      "005d7ca4"
+    ],
+    [
+      "005d7b60",
+      "005d7eab"
+    ],
+    [
+      "005e0a50",
+      "005e0a9a"
+    ],
+    [
+      "005e0a50",
+      "005e0aea"
+    ],
+    [
+      "005e0a50",
+      "005e0b3a"
+    ],
+    [
+      "005e0a50",
+      "005e0b8a"
+    ],
+    [
+      "00609f70",
+      "0060a269"
+    ],
+    [
+      "0060be00",
+      "0060be3b"
+    ],
+    [
+      "00639be0",
+      "00639bfd"
+    ],
+    [
+      "006499e0",
+      "00649a7a"
+    ],
+    [
+      "0065e170",
+      "0065e401"
+    ],
+    [
+      "0065e170",
+      "0065e98f"
+    ],
+    [
+      "0065e170",
+      "0065f8b0"
+    ],
+    [
+      "0065e170",
+      "0065faee"
+    ],
+    [
+      "00666da0",
+      "006671bf"
+    ],
+    [
+      "00666da0",
+      "0066723a"
+    ],
+    [
+      "00666da0",
+      "006672ef"
+    ],
+    [
+      "006752f0",
+      "00675662"
+    ],
+    [
+      "006752f0",
+      "00675722"
+    ],
+    [
+      "00683900",
+      "006839d5"
+    ],
+    [
+      "00683900",
+      "00683a26"
+    ],
+    [
+      "00683900",
+      "00683a6f"
+    ],
+    [
+      "00683900",
+      "00683aac"
+    ],
+    [
+      "007c41c0",
+      "007c4278"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

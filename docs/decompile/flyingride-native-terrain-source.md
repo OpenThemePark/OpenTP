@@ -109,7 +109,7 @@ inside that record are still file-relative, not a usable runtime memory image.
 
 ### Resource to owner `+cc`
 
-1. Inside `004c2e20`, caller flag **`0x400`** gates byte-cache acquisition.
+1. Inside `004c2e20`, the raw fifth stack dword's bit **`0x400`** gates byte-cache acquisition at `004c31db` (`test bh,0x4`). Do not confuse this with the earlier `004c2eb4` test of raw bit `0x4000`, which sets a separate normalized local `EBP` bit `0x400`.
    `004c31f3..004c3267` replaces/appends the model extension with the literal at
    `009af0b4`, verified from the PE as **`.hmp`**.
 2. `004c327e` calls `004044d5 -> 004a6e50` with owner, requested width, requested

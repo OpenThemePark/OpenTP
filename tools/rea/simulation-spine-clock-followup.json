@@ -1,0 +1,11 @@
+[
+  {"id":"game-loop-thunk","tool":"analyze_function","arguments":{"procedure":"0x004058bc"}},
+  {"id":"game-loop-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x004058bc"}},
+  {"id":"clock-call-thunk","tool":"analyze_function","arguments":{"procedure":"0x0040519b"}},
+  {"id":"clock-path-function","tool":"analyze_function","arguments":{"procedure":"0x0041b760"}},
+  {"id":"clock-inner-thunk","tool":"analyze_function","arguments":{"procedure":"0x00402cc5"}},
+  {"id":"clock-context-function","tool":"analyze_function","arguments":{"procedure":"0x0041bde0"}},
+  {"id":"clock-source-function","tool":"analyze_function","arguments":{"procedure":"0x0041b9d0"}},
+  {"id":"clock-source-callers","tool":"procedure_callers","arguments":{"procedure":"0x0041b9d0"}},
+  {"id":"clock-source-callees","tool":"procedure_callees","arguments":{"procedure":"0x0041b9d0"}}
+]

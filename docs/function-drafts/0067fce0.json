@@ -1,0 +1,47 @@
+{
+  "address": "0067fce0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067fce0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ride queues",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 284,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- `0067fb80` / `0067fce0` update one cell. `0067ee90` picks piece and angle from the cell's neighbour mask (cell `+0xc`): queue table `009d5c90`, path table `009d5d18`. Bits: `0x01` row - 1, `0x04` column + 1, `0x10` row + 1, `0x40` column - 1. The bit assignment matches the rail openings of the models.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005d7320",
+      "005d734b"
+    ]
+  ],
+  "callees": [
+    [
+      "004a4d80",
+      "0067fd57"
+    ],
+    [
+      "004a4d80",
+      "0067fd69"
+    ],
+    [
+      "0065cea0",
+      "0067fd30"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

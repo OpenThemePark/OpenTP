@@ -1,0 +1,67 @@
+{
+  "address": "00540c60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00540c60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Hire Staff screen and placement",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 768,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "  (`00540c60`); event `0x400` hires.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0053f3b0",
+      "0053f5c7"
+    ]
+  ],
+  "callees": [
+    [
+      "004e3e90",
+      "00540d48"
+    ],
+    [
+      "004e4180",
+      "00540db9"
+    ],
+    [
+      "004e4810",
+      "00540da9"
+    ],
+    [
+      "004e6520",
+      "00540cf9"
+    ],
+    [
+      "00630ce0",
+      "00540d10"
+    ],
+    [
+      "0084b60c",
+      "00540c96"
+    ],
+    [
+      "00850e60",
+      "00540c81"
+    ],
+    [
+      "00850ef0",
+      "00540dcd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

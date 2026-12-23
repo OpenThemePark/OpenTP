@@ -1,48 +1,63 @@
 using Godot;
+using OpenTP.Simulation.Timing;
+using OpenTP.Simulation.Animation;
 using System.Collections.Generic;
 using System.Linq;
 
 public partial class LevelLoader
 {
+	/// <summary>The park calendar; one turn is 3750 funny seconds, see <see cref="ParkCalendarClock"/>.</summary>
 	private sealed class GameClockModule : IGameClock
 	{
-		private const float SecondsPerGameDay = 5.0f;
-		private float _currentGameTime;
+		private bool _skipFrame = true;
+
+		public ParkCalendarClock Calendar { get; } = new();
 		public int? RawSaveClockValue { get; private set; }
 
 		public float GameSpeedMultiplier { get; set; } = 1.0f;
-		public int CurrentGameDay => (int)_currentGameTime;
-		public float CurrentDayFraction => _currentGameTime % 1.0f;
-		public float TotalGameTime => _currentGameTime;
+		private double ElapsedDays => Calendar.ElapsedTicks / (double)System.TimeSpan.TicksPerDay;
+		public int CurrentGameDay => (int)ElapsedDays;
+		public float CurrentDayFraction => (float)( ElapsedDays % 1.0 );
+		public float TotalGameTime => (float)ElapsedDays;
 		public string CurrentTimeString => $"Day {CurrentGameDay + 1}";
-		public string CurrentDateString
-		{
-			get
-			{
-				var startDate = new System.DateTime( 2026, 4, 10 );
-				var currentDate = startDate.AddDays( CurrentGameDay );
-				return currentDate.ToString( "dd MMM. yy", System.Globalization.CultureInfo.GetCultureInfo( "fr-FR" ) );
-			}
-		}
+		public GameTimeCalendarFields CurrentDate => Calendar.Date;
 
+		/// <summary>Day, month from MONTHS.str and two-digit year, as UITEXT 956 (Game.exe:0054b410).</summary>
+		public string CurrentDateString
+			=> $"{Calendar.Date.Day}.{UiText.Month( Calendar.Date.ZeroBasedMonth )}.{Calendar.Date.AbsoluteYear % 100:00}";
+
+		/// <summary><paramref name="realDeltaSeconds"/> already carries Engine.TimeScale, the game speed.</summary>
 		public void Advance( double realDeltaSeconds )
 		{
-			float gameDaysDelta = (float)( realDeltaSeconds / SecondsPerGameDay ) * GameSpeedMultiplier;
-			_currentGameTime += gameDaysDelta;
+			// The native time bases are read again after loading, so the loading frame does not count.
+			if ( _skipFrame )
+			{
+				_skipFrame = false;
+				return;
+			}
+			Calendar.Advance( realDeltaSeconds * 1000.0 * GameSpeedMultiplier );
 		}
 
 		public void SetRawSaveClockValue( int? rawValue ) => RawSaveClockValue = rawValue;
-		public void SetGameDay( int day ) => _currentGameTime = day;
-		public void ResetGameTime() => _currentGameTime = 0.0f;
+
+		public void SetGameDay( int day ) => Calendar.JumpToTurn( (uint)System.Math.Ceiling(
+			System.Math.Max( 0, day ) * 86400.0 * 4 / GameTimeFunnyClockCore.DefaultFunnySecondsPerRealSecond ) );
+
+		public void ResetGameTime()
+		{
+			Calendar.Reset();
+			_skipFrame = true;
+		}
 	}
 
-	private sealed class AnimationRuntimeModule : ILevelAnimationService
+	private sealed class AnimationRuntimeModule : ILevelAnimationService, IHmpAnimationTimebaseProvider
 	{
 		private const double RebuildIntervalMs = 1000.0 / 30.0;
 
 		private readonly LevelLoader _owner;
 		private string _deferredMusicLevel = "";
 		private bool _musicLoaded;
+		private float _lastAnimationSpeedMultiplier = -1f;
 
 		public AnimationRuntimeModule( LevelLoader owner )
 		{
@@ -59,6 +74,7 @@ public partial class LevelLoader
 		{
 			_deferredMusicLevel = "";
 			_musicLoaded = false;
+			_lastAnimationSpeedMultiplier = -1f;
 		}
 
 		public void Process( double delta )
@@ -75,9 +91,11 @@ public partial class LevelLoader
 				GD.Print( $"[LevelLoader] Music initialized for {levelName}" );
 			}
 
+			_owner.CheckClipCamera();
 			SyncAnimationSpeedMultiplier();
 			SyncTextureAnimationToggle();
 			AdvanceCompactTerrainAnimations( delta );
+			_owner.AdvanceTerrainFlags( delta );
 		}
 
 		public void TriggerObstacleAnimation( Node3D obstacleNode )
@@ -85,6 +103,14 @@ public partial class LevelLoader
 			if ( !_owner.EnableAnimations )
 			{
 				GD.Print( $"[LevelLoader] TriggerObstacleAnimation '{obstacleNode.Name}': skipped because EnableAnimations=false" );
+				return;
+			}
+
+			var rseVm = obstacleNode.GetNodeOrNull<GodotRideVM>( $"{obstacleNode.Name}_rse" );
+			if ( rseVm != null )
+			{
+				if ( !rseVm.RequestOpen() )
+					GD.PushWarning( $"[LevelLoader] RSE object '{obstacleNode.Name}' has no open-command variables." );
 				return;
 			}
 
@@ -150,6 +176,68 @@ public partial class LevelLoader
 				_owner.SeekUnknownConstructAnimation( anim, 0f );
 				return;
 			}
+		}
+
+		public bool StartRseCompactAnimation( Node metadataNode )
+		{
+			if ( !_owner.EnableAnimations )
+				return false;
+
+			foreach ( var anim in _owner._compactTerrainAnimations )
+			{
+				if ( anim.MetadataNode != metadataNode || !anim.IsRseControlled )
+					continue;
+
+				anim.CurrentFrame = 0;
+				anim.CurrentTimeTicks = 0;
+				anim.ElapsedMs = 0;
+				anim.RebuildElapsedMs = 0;
+				anim.LastSeekFraction = -1f;
+				anim.HasCompleted = false;
+				anim.IsPlaying = true;
+				anim.ShouldLoop = false;
+				_owner.SeekAnimationInternal( anim, 0f );
+				_owner.StartClipCamera( anim );
+				return true;
+			}
+
+			return false;
+		}
+
+		public bool LoopRseCompactAnimation( Node metadataNode )
+		{
+			if ( !_owner.EnableAnimations )
+				return false;
+
+			foreach ( var anim in _owner._compactTerrainAnimations )
+			{
+				if ( anim.MetadataNode != metadataNode || !anim.IsRseControlled )
+					continue;
+
+				// RSE LOOPANIM may be reissued on every script tick; do not rewind an active loop.
+				if ( anim.IsPlaying && anim.ShouldLoop && !anim.HasCompleted )
+					return true;
+
+				anim.CurrentFrame = 0;
+				anim.CurrentTimeTicks = 0;
+				anim.ElapsedMs = 0;
+				anim.RebuildElapsedMs = 0;
+				anim.LastSeekFraction = -1f;
+				anim.HasCompleted = false;
+				anim.IsPlaying = true;
+				anim.ShouldLoop = true;
+				_owner.SeekAnimationInternal( anim, 0f );
+				return true;
+			}
+
+			return false;
+		}
+
+		public void FinishRseCompactAnimationLoop( Node metadataNode )
+		{
+			foreach ( var anim in _owner._compactTerrainAnimations )
+				if ( anim.MetadataNode == metadataNode )
+					anim.ShouldLoop = false;
 		}
 
 		public void StopAnimation( Node metadataNode )
@@ -330,6 +418,24 @@ public partial class LevelLoader
 			}
 		}
 
+		public float GetHmpActiveDurationScale( Node metadataNode )
+		{
+			foreach ( var anim in _owner._compactTerrainAnimations )
+			{
+				if ( anim.MetadataNode != metadataNode || anim.TransformPlayback == null )
+					continue;
+
+				float displayDuration = anim.TransformDurationTicks;
+				float activeDuration = LevelLoader.GetTransformActiveDurationTicks( anim.TransformPlayback );
+				if ( displayDuration <= 0f || activeDuration <= 0f )
+					return 1f;
+
+				return Mathf.Clamp( activeDuration / displayDuration, 0f, 1f );
+			}
+
+			return 1f;
+		}
+
 		public void SeekAnimationBatch( List<(Node MetadataNode, float Fraction)> parts )
 		{
 			if ( parts.Count == 0 )
@@ -402,6 +508,10 @@ public partial class LevelLoader
 		private void SyncAnimationSpeedMultiplier()
 		{
 			float speed = System.Math.Max( 0.01f, _owner.AnimationSpeedMultiplier );
+			if ( Mathf.IsEqualApprox( _lastAnimationSpeedMultiplier, speed ) )
+				return;
+
+			_lastAnimationSpeedMultiplier = speed;
 
 			foreach ( var textureAnimator in EnumerateDescendants<TextureSwapAnimator>( _owner ) )
 				textureAnimator.PlaybackSpeedMultiplier = speed;
@@ -416,7 +526,10 @@ public partial class LevelLoader
 			     ( _owner._compactTerrainAnimations.Count == 0 && _owner._unknownConstructAnimations.Count == 0 ) )
 				return;
 
-			double scaledDeltaMs = delta * 1000.0 * System.Math.Max( 0.01f, _owner.AnimationSpeedMultiplier );
+			double scaledDeltaMs = CompactTransformTimebase.ScaleFrameDeltaMilliseconds(
+				delta, _owner.AnimationSpeedMultiplier );
+			double compactDeltaMs = CompactTransformTimebase.ScaleFrameDeltaMilliseconds(
+				delta, _owner.CompactAnimationSpeedMultiplier );
 
 			PruneDisposedAnimationState();
 
@@ -425,14 +538,16 @@ public partial class LevelLoader
 				if ( anim.HasCompleted || !anim.IsPlaying )
 					continue;
 
-				anim.ElapsedMs += scaledDeltaMs;
-				anim.RebuildElapsedMs += scaledDeltaMs;
+				anim.ElapsedMs += compactDeltaMs;
+				anim.RebuildElapsedMs += compactDeltaMs;
 				bool shouldRebuild = anim.RebuildElapsedMs >= RebuildIntervalMs;
 
 				int frame0 = anim.TransformPlayback != null
 					? _owner.AdvanceTransformAnimationFrame( anim, shouldRebuild )
 					: _owner.AdvanceMorphAnimationFrame( anim );
 
+				_owner.SampleTextures( anim, frame0 );
+				_owner.UpdateClipCamera( anim );
 				if ( frame0 != anim.CurrentFrame )
 				{
 					anim.CurrentFrame = frame0;

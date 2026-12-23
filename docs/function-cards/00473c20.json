@@ -1,0 +1,15 @@
+{
+  "address": "00473c20",
+  "evidence_id": "ev_3590e672392ab891c627169b2da4489e8ed418be41561d0a6e107166fcff5d92",
+  "name": "Activer un ou deux indicateurs sur l’objet",
+  "role": "Modifie les bits bas du premier DWORD pointé; son sens fonctionnel n’est pas établi.",
+  "callers": "0047e520 via 00403436 à 0047e577, avec le paramètre 2 égal à 1.",
+  "inputs": "Pointeur vers l’objet (pas le descripteur à +0x04) et entier qui commande la seconde écriture.",
+  "outputs": "EAX contient la valeur finale écrite; pas d’autre sortie identifiée.",
+  "effects": "Après le retour immédiat de 00481b10 via 0040ae57, écrit [objet] OR 1 à 00473c39. Si le second argument est non nul, écrit encore cette valeur OR 0x1000 à 00473c42. Ne lit pas +0x34.",
+  "unknowns": [
+    "Signification des bits 1 et 0x1000, identité de l’objet et effet visible en jeu non prouvés; aucun sens caméra ou son attribuable."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

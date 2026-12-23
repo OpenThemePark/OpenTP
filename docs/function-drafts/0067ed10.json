@@ -1,0 +1,173 @@
+{
+  "address": "0067ed10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067ed10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_FlagsClear"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 516,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0067ed10` | `Tile_FlagsClear` (__thiscall; tile+0x0E &= ~mask) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_FlagsClear",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 779,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0067ed10` | `Tile_FlagsClear` | confirmed | `__thiscall`; clears bit(s) in tile+0x0E |",
+      "alias": "Tile_FlagsClear",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005dc260",
+      "005dc317"
+    ],
+    [
+      "005dc260",
+      "005dc3ad"
+    ],
+    [
+      "00660d80",
+      "00663283"
+    ],
+    [
+      "00666da0",
+      "0066727c"
+    ],
+    [
+      "00666da0",
+      "0066732c"
+    ],
+    [
+      "00666da0",
+      "0066744b"
+    ],
+    [
+      "00676710",
+      "00676884"
+    ],
+    [
+      "00676710",
+      "00676894"
+    ],
+    [
+      "00676710",
+      "006768a4"
+    ],
+    [
+      "00676710",
+      "006768b8"
+    ],
+    [
+      "00676710",
+      "006769c8"
+    ],
+    [
+      "00676710",
+      "006769d8"
+    ],
+    [
+      "00676710",
+      "006769e8"
+    ],
+    [
+      "00676710",
+      "006769fc"
+    ],
+    [
+      "00676710",
+      "00676b0d"
+    ],
+    [
+      "00676710",
+      "00676b1d"
+    ],
+    [
+      "00676710",
+      "00676b2d"
+    ],
+    [
+      "00676710",
+      "00676b41"
+    ],
+    [
+      "00676710",
+      "00676c51"
+    ],
+    [
+      "00676710",
+      "00676c61"
+    ],
+    [
+      "00676710",
+      "00676c71"
+    ],
+    [
+      "00676710",
+      "00676c81"
+    ],
+    [
+      "00676710",
+      "00676eb8"
+    ],
+    [
+      "00676710",
+      "00676ec8"
+    ],
+    [
+      "00676710",
+      "00676ed8"
+    ],
+    [
+      "00676710",
+      "00676eec"
+    ],
+    [
+      "00677cf0",
+      "00677fcd"
+    ],
+    [
+      "00677cf0",
+      "0067800b"
+    ],
+    [
+      "00678b00",
+      "00678be0"
+    ],
+    [
+      "00680a10",
+      "00681bf3"
+    ],
+    [
+      "00680a10",
+      "00681e59"
+    ],
+    [
+      "00680a10",
+      "00681ed0"
+    ],
+    [
+      "00680a10",
+      "00681f41"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

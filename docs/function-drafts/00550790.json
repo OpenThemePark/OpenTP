@@ -1,0 +1,75 @@
+{
+  "address": "00550790",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Weather_RenderHeatwave",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Weather_RenderHeatwave"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Weather Type Codes (`+0x70`)",
+  "evidence": {
+    "saved": [
+      "ev_a7fff9a35c3d2a0f55f79068661914c1aae00d6e5fee26cfb5e1da3a3289a8e0",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Weather Type Codes (`+0x70`)",
+      "quote": "| 1 | Heatwave | `Weather_RenderHeatwave` (`00550790`) |",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 340,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00550790` | `Weather_RenderHeatwave` | confirmed | Enable emitter `0x52`, select config 0 / resource `0x157` |",
+      "alias": "Weather_RenderHeatwave",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "006422ce"
+    ],
+    [
+      "00642a80",
+      "00642d52"
+    ]
+  ],
+  "callees": [
+    [
+      "0084b4b9",
+      "005507b7"
+    ],
+    [
+      "0084b8e6",
+      "0055079a"
+    ],
+    [
+      "0084b8e6",
+      "005507b0"
+    ],
+    [
+      "0084b8e6",
+      "005507c4"
+    ],
+    [
+      "0084baf3",
+      "005507a1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

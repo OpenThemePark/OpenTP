@@ -1,0 +1,70 @@
+{
+  "address": "006ad380",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ad380",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Raw selector and decoded operand distinction",
+  "evidence": {
+    "siblings": [
+      "ev_6afe22399c6f2ff24f4c34ffac06047d873aa6d9d6798cdc918bef4eefa492b6",
+      "../OpenTPI-rea-clock-random-port/retained-source/followup/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 71,
+      "match": "adresse",
+      "heading": "Raw selector and decoded operand distinction",
+      "quote": "It does not call `006ad380` on the selector. Thus `0x00010002` is not command 2,",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 75,
+      "match": "adresse",
+      "heading": "Raw selector and decoded operand distinction",
+      "quote": "For ordinary scalar operands, `006ad380` checks the full high-byte tag against",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-vm-integration.md",
+      "line": 45,
+      "match": "adresse",
+      "heading": "Native token and result contracts",
+      "quote": "  **sign-extended low 16-bit immediate** (`006ad380`).",
+      "alias": null,
+      "sha256": "b225153e0bc49ea0eca65caa16fad0eddb4b0a4a5c784c17a7db686bbf6f9aec"
+    },
+    {
+      "page": "decompile/rse-native-clock-random.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "Native operation and failure order",
+      "quote": "| SETTIMER 95 | `006ab2c8..006ab2e6`, scalar `006ad380` | **One** raw duration; decode variable or signed16 immediate once; call absolute clock; replace deadline with wrapping `now+duration`; leave result and variables unchanged. |",
+      "alias": null,
+      "sha256": "5bdda5713fa35d06080a093de9832e0a65139cedb0fbe17a80904ea6d59c6a17"
+    },
+    {
+      "page": "decompile/rse-native-tour-integration.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "Evidence and controlled acceptance",
+      "quote": "Relevant entry points remain TOUR `006a9464`, scalar decoding `006ad380`, lifecycle",
+      "alias": null,
+      "sha256": "4deba6218f3ba4d6bb300b6477d42cd0ce681824c5f18631c3f22fcb7bcf31d7"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

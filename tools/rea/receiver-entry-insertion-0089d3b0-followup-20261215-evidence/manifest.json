@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "entry-insertion-function",
+      "tool": "analyze_function",
+      "evidence_id": "ev_1f64137b20d5184e5436f2178a51b05af8763415dfdaf9ecf1c90ac379c62b21",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-function.json"
+    },
+    {
+      "step": "entry-insertion-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_35dad3d044de8fb1069652be4bc3d65a58419adbfbf1e961056e4ebe71c4252d",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-callers.json"
+    },
+    {
+      "step": "entry-insertion-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_3a5a349ed769066beec734def428e098688668e8b29554cf3ec559bb2a80feed",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-callees.json"
+    },
+    {
+      "step": "entry-insertion-refs",
+      "tool": "procedure_references",
+      "evidence_id": "ev_9dfe3a921d02f7639055ec2658c21d9d95d1338af72e05814a0fadf96f19409a",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-refs.json"
+    },
+    {
+      "step": "entry-initializer-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_4c6524de8b8876f8f5a9e3336cf11f83d757edfe37c2025fd1a48ce1c0624ba0",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-initializer-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/evidence.json",
+      "bytes": 95245,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

@@ -1,0 +1,9 @@
+[
+  {"id":"timer-global-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00c59a30"}},
+  {"id":"timer-global-field-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00c59a34"}},
+  {"id":"timer-global-initial-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x00c59a30","length":24}},
+  {"id":"qpc-setup-owner-a","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x007cca3c"}},
+  {"id":"qpc-setup-owner-b","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x007cca9a"}},
+  {"id":"qpc-setup-owner-c","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x007ccaa6"}},
+  {"id":"qpc-wrapper-owner","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x007ccb40"}}
+]

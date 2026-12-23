@@ -1,0 +1,150 @@
+{
+  "address": "0046e880",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0046e880",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Global tick callers (2026-12-09)",
+  "evidence": {
+    "siblings": [
+      "ev_c53433430c6fb19fb3c07260d828bd2f4feabdfe73350f79fc57081cbeaaa8af",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x46e880.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 252,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "project maps them to `FUN_00465260` (1), `FUN_0046e880` (2), `FUN_0046f460`",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Adjacent generic model/vertex paths (not yet Water-specific).** `FUN_004c3710` sets `0x10000` on each primary record, sets `model+0x30 |= 0x40000`, then calls `FUN_004e01e0`; that helper calls `FUN_004dffc0` for every primary record at stride `0xa0` and clears `0x40000`. This is a model-initialization route distinct from `FUN_004e0450`'s optional `model+0x30 & 4` loop. One generic parent, `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), calls `FUN_004c3710` and later calls `FUN_004e0450` twice; the model selected by that path has not been matched to Gates. Separately, `FUN_004790c0` selects a primary/supplemental mesh record, writes interpolated four-lane position planes into its `+0x60` target buffer when `*record & 0x200` is clear, then calls `thunk_FUN_00499ab0` for the owning model. Its observed caller, `FUN_0047f220`, reaches it only when `(*(byte *)puVar12[1] & 1) != 0`. These show other native buffer-write/transform-preparation routes, but none is tied by current evidence to the Water Gates instance or to final draw submission. REA dossiers: `FUN_004c3710` `ev_4b3f94795c51ec870e64ab1b4dad9af41bf5e2f4d4ea7eac5e38974ce3b06bd0`, `FUN_004790c0` `ev_892e35f4838e52c1482aa3366b7da02fb212ea299d315e62392334cb91b86354`, and `FUN_0047f220` `ev_0a10444745ce7e861d88db3834f008196ec405ae1115fd361de296a37bffdff6` under `/home/bazzite/.hermes/cache/scratch/gates-water-adapter-callers-01/` and `/home/bazzite/.hermes/cache/scratch/gates-water-owner-writer-01/`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 281,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Caller-side output-table read (not a draw).** In `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), after calls to `FUN_004e0450`, the code follows the model owner's `+0x28` holder to its `+4` table pointer, reads an entry pointer at `table + 4 + param_2[0xb]*0x14`, then reads `entryPointer+0x34` if nonzero. This is a real downstream read of an output-table block in that generic path; the index's relation to Water mesh 5, the field's semantics, and any final renderer/API consumer remain unproved. The `FUN_00499ab0` call inside `FUN_004e0450` is still conditional.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "0046db70",
+      "0046dd97"
+    ],
+    [
+      "0046db70",
+      "0046de0e"
+    ]
+  ],
+  "callees": [
+    [
+      "0049a440",
+      "0046e970"
+    ],
+    [
+      "0049a440",
+      "0046e9cc"
+    ],
+    [
+      "0049a440",
+      "0046ea2e"
+    ],
+    [
+      "0049a440",
+      "0046ea8c"
+    ],
+    [
+      "0049a440",
+      "0046eac6"
+    ],
+    [
+      "0049a490",
+      "0046e935"
+    ],
+    [
+      "0049a490",
+      "0046e9b4"
+    ],
+    [
+      "0049a490",
+      "0046ea0c"
+    ],
+    [
+      "0049a490",
+      "0046ea74"
+    ],
+    [
+      "0049a490",
+      "0046eaaa"
+    ],
+    [
+      "0049a490",
+      "0046eb44"
+    ],
+    [
+      "004c3710",
+      "0046eb99"
+    ],
+    [
+      "004c46f0",
+      "0046ed78"
+    ],
+    [
+      "004c46f0",
+      "0046ed92"
+    ],
+    [
+      "004dee70",
+      "0046e8a5"
+    ],
+    [
+      "004dee70",
+      "0046e8c3"
+    ],
+    [
+      "004dee70",
+      "0046e8dd"
+    ],
+    [
+      "004dee70",
+      "0046e8f8"
+    ],
+    [
+      "004dee70",
+      "0046e917"
+    ],
+    [
+      "004df220",
+      "0046ebe8"
+    ],
+    [
+      "004e0450",
+      "0046ec57"
+    ],
+    [
+      "004e0450",
+      "0046ed48"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

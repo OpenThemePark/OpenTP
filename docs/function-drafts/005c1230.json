@@ -1,0 +1,68 @@
+{
+  "address": "005c1230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Loan_GetRemainingPayoff",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Loan_GetRemainingPayoff"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_1f4be89139b65725bd7b2110ddf17db399ad29257d37b127e41bf2466c79300e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c1230` | `Loan_GetRemainingPayoff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Loan_GetRemainingPayoff",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 35,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005c1230`–`005c1300` | loan query helpers | remaining payoff, smallest non-zero payoff, and total payoff |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact local fields and 32-bit transitions of the finance object from its save/load schema and functions `005c0760`, `005c07b0`, `005c0b10`, `005c0fc0`, `005c10f0`, and `005c1230`–`005c1300`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "0071ff70",
+      "0071fff8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -13,6 +13,8 @@ public sealed class NativeAnimationRequestImage(uint address, byte[] bytes)
             throw new NotSupportedException($"Unmapped animation image address {pointer:x8}");
         return Bytes.AsSpan((int)offset, length);
     }
+    public byte Read8(uint pointer) => At(pointer,1)[0];
+    public void Write8(uint pointer,byte value) => At(pointer,1)[0]=value;
     public uint Read(uint pointer) => BinaryPrimitives.ReadUInt32LittleEndian(At(pointer,4));
     public ushort Read16(uint pointer) => BinaryPrimitives.ReadUInt16LittleEndian(At(pointer,2));
     public void Write(uint pointer, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(At(pointer,4),value);
@@ -30,6 +32,32 @@ public static class NativeAnimationRequestCore
 {
     private static readonly double DurationScale = BitConverter.UInt32BitsToSingle(0x42055555);
     private static readonly double ProgressScale = BitConverter.UInt32BitsToSingle(0x3cf5c28f);
+
+    /// <summary>Opt-in live-clock request with actual baseline restoration. The legacy
+    /// Request signature/admission is preserved. Clocks are mapped cell addresses.</summary>
+    public static uint RequestLive(NativeAnimationRequestImage image,uint model,int animationId,int sectionIndex,
+        uint flags,uint speedBits,uint channel,uint primary,uint alternate,uint scratch,uint scratchBytes,uint control,
+        Action<uint,uint> attach,Action<uint,uint,uint>? traceCarry=null)
+    {
+        ArgumentNullException.ThrowIfNull(image);ArgumentNullException.ThrowIfNull(attach);
+        if(channel>=image.Read16(model+0xe))throw new NotSupportedException("Channel outside native allocation");
+        if((image.Read(model+4)&8)!=0)throw new NotSupportedException("Activation branch not admitted");
+        uint state=checked(image.Read(model+0x10)+channel*56),current=image.Read(state+4);
+        if(current==12)return Request(image,model,animationId,sectionIndex,flags,speedBits,channel,image.Read(primary),image.Read(alternate),attach);
+        if(current>=12 || (uint)animationId>12)throw new NotSupportedException("Special/invalid animation ID not admitted");
+        _=Descriptor(image,model,current,image.Read(state+8));
+        float end=image.Float(state+0x1c),progress=image.Float(state+0x20);
+        if(!float.IsFinite(end) || !float.IsFinite(progress))throw new NotSupportedException("Nonfinite active timing");
+        if(progress<=end && (image.Read(state)&6)==0 && (flags&2)==0)
+            return Request(image,model,animationId,sectionIndex,flags,speedBits,channel,image.Read(primary),image.Read(alternate),attach);
+        if((flags&2)!=0)
+        {
+            image.Write(state+0x24,12);image.Write(state+0x28,0);image.Write(state+0x30,0);
+        }
+        uint result=NativeAnimationCarryCore.Transition(image,model,state,unchecked((uint)animationId),unchecked((uint)sectionIndex),
+            flags,speedBits,primary,alternate,scratch,scratchBytes,control,attach,traceCarry);
+        return result==0 ? 1000u : result;
+    }
 
     private static uint Descriptor(NativeAnimationRequestImage image, uint model, uint animation, uint section)
     {

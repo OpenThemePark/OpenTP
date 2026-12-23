@@ -1,0 +1,142 @@
+{
+  "address": "006f89b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006f89b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SplashScreen_Update"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Phase 1 — Pre-init Startup Sequence",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Phase 1 — Pre-init Startup Sequence",
+      "quote": "| `006f89b0` | `SplashScreen_Update` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "SplashScreen_Update",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 209,
+      "match": "adresse",
+      "heading": "SplashScreen_Update — `0x006f89b0`",
+      "quote": "## SplashScreen_Update — `0x006f89b0`",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "006a1400",
+      "006a15ce"
+    ],
+    [
+      "006a3150",
+      "006a3353"
+    ],
+    [
+      "006f99b0",
+      "006f9a64"
+    ]
+  ],
+  "callees": [
+    [
+      "006f80e0",
+      "006f8f5d"
+    ],
+    [
+      "006f80e0",
+      "006f8fa5"
+    ],
+    [
+      "006f80e0",
+      "006f9073"
+    ],
+    [
+      "006f8260",
+      "006f8fe5"
+    ],
+    [
+      "006f8260",
+      "006f8ff9"
+    ],
+    [
+      "006f8260",
+      "006f9023"
+    ],
+    [
+      "006f8260",
+      "006f9087"
+    ],
+    [
+      "006f8260",
+      "006f90b1"
+    ],
+    [
+      "006f84e0",
+      "006f8ef2"
+    ],
+    [
+      "006f84e0",
+      "006f8efd"
+    ],
+    [
+      "0086f844",
+      "006f8ad9"
+    ],
+    [
+      "0086f844",
+      "006f8aee"
+    ],
+    [
+      "0086fab0",
+      "006f8fbc"
+    ],
+    [
+      "0086fab0",
+      "006f8fd4"
+    ],
+    [
+      "0086fab0",
+      "006f9010"
+    ],
+    [
+      "0086fab0",
+      "006f909e"
+    ],
+    [
+      "0086fece",
+      "006f8a1e"
+    ],
+    [
+      "0086fece",
+      "006f8a29"
+    ],
+    [
+      "0086fece",
+      "006f8f19"
+    ],
+    [
+      "0086fed9",
+      "006f8f3a"
+    ],
+    [
+      "0086fed9",
+      "006f8f85"
+    ],
+    [
+      "0086fed9",
+      "006f9053"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

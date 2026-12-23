@@ -1,0 +1,43 @@
+{
+  "address": "0085f363",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0085f363",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+  "evidence": {
+    "saved": [
+      "ev_2c9a4fb8f7227e17e9a47c9afe0a82e5090fdda6f9b621c584bfbc2f0e3b8033",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 869,
+      "match": "adresse",
+      "heading": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+      "quote": "| 0xd | — | viewport/camera (FUN_0085f363) |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0084deea",
+      "0084e907"
+    ],
+    [
+      "0084ea0b",
+      "0084f655"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

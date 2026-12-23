@@ -1,0 +1,31 @@
+
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+00815320 <.text+0x414320>:
+  815320:	56                   	push   esi
+  815321:	6a 00                	push   0x0
+  815323:	6a 01                	push   0x1
+  815325:	6a 01                	push   0x1
+  815327:	8b f1                	mov    esi,ecx
+  815329:	6a 00                	push   0x0
+  81532b:	ff 15 0c 8f c6 00    	call   DWORD PTR ds:0xc68f0c
+  815331:	89 06                	mov    DWORD PTR [esi],eax
+  815333:	8b c6                	mov    eax,esi
+  815335:	5e                   	pop    esi
+  815336:	c3                   	ret
+  815337:	90                   	nop
+  815338:	90                   	nop
+  815339:	90                   	nop
+  81533a:	90                   	nop
+  81533b:	90                   	nop
+  81533c:	90                   	nop
+  81533d:	90                   	nop
+  81533e:	90                   	nop
+  81533f:	90                   	nop
+  815340:	8b 01                	mov    eax,DWORD PTR [ecx]
+  815342:	50                   	push   eax
+  815343:	ff 15 00 90 c6 00    	call   DWORD PTR ds:0xc69000
+  815349:	c3                   	ret

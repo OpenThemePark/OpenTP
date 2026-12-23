@@ -1,0 +1,110 @@
+{
+  "address": "00706630",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00706630",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Texture_StateWord"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 975,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `00706630` | `Texture_StateWord` | confirmed | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Texture_StateWord",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 42,
+      "match": "adresse",
+      "heading": "State word",
+      "quote": "`00706630` turns the texture flags into the batch state word.",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "switches to 0x200. The probe executes 00706630 for both mode fixtures,",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "006d2c00",
+      "006d2cf5"
+    ],
+    [
+      "006dec30",
+      "006def56"
+    ],
+    [
+      "006e59e0",
+      "006e5a18"
+    ],
+    [
+      "006e6370",
+      "006e649a"
+    ],
+    [
+      "006e6bf0",
+      "006e6c23"
+    ],
+    [
+      "006efc10",
+      "006efcb0"
+    ],
+    [
+      "006f68c0",
+      "006f6959"
+    ],
+    [
+      "006f68c0",
+      "006f69d0"
+    ],
+    [
+      "006fc020",
+      "006fc07e"
+    ],
+    [
+      "006fc020",
+      "006fc15c"
+    ],
+    [
+      "006fc2d0",
+      "006fc324"
+    ],
+    [
+      "006fc4f0",
+      "006fc531"
+    ],
+    [
+      "006fcb00",
+      "006fcd15"
+    ],
+    [
+      "006fd6e0",
+      "006fd7f7"
+    ],
+    [
+      "006fe060",
+      "006fe14c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

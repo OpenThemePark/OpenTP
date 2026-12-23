@@ -1,0 +1,44 @@
+{
+  "address": "0089d850",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089d850",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+  "evidence": {
+    "local": [
+      "ev_db077d40db06790e4b457c61cbd1ceb7a023549538d967547b460fb63fed7795",
+      "tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/session-handoff.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+      "quote": "- Next: execute 0089d710 twice with controlled 0089d850 allocation, then feed the",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0089d710",
+      "0089d723"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fed9",
+      "0089d868"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

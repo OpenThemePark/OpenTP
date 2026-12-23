@@ -1,0 +1,121 @@
+{
+  "address": "005bcb10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bcb10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Person system — `Person_SimulationTick` (`00649450`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 218,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "`FUN_005d65e0` calls `FUN_005bcb10`, then `FUN_00631b40`, then",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 179,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "  Status 0x11, empty lists/queue, fixture 005bcb10/00631b40. One injected global",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d65e0",
+      "005d65e9"
+    ]
+  ],
+  "callees": [
+    [
+      "00448da0",
+      "005bcbf2"
+    ],
+    [
+      "00448ea0",
+      "005bcb20"
+    ],
+    [
+      "004d15a0",
+      "005bcb44"
+    ],
+    [
+      "004d15a0",
+      "005bcbb7"
+    ],
+    [
+      "005bcd60",
+      "005bcb30"
+    ],
+    [
+      "005bcf90",
+      "005bcbc8"
+    ],
+    [
+      "0064eac0",
+      "005bcb55"
+    ],
+    [
+      "0064eac0",
+      "005bcbda"
+    ],
+    [
+      "0064fb90",
+      "005bcc2b"
+    ],
+    [
+      "0064fb90",
+      "005bcc6c"
+    ],
+    [
+      "0064fb90",
+      "005bcc85"
+    ],
+    [
+      "0064fb90",
+      "005bcc9e"
+    ],
+    [
+      "0064fb90",
+      "005bccc1"
+    ],
+    [
+      "00650130",
+      "005bcb97"
+    ],
+    [
+      "00650130",
+      "005bcc45"
+    ],
+    [
+      "00650130",
+      "005bccaa"
+    ],
+    [
+      "006503f0",
+      "005bcc36"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

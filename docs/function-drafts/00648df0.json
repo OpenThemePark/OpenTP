@@ -1,0 +1,42 @@
+{
+  "address": "00648df0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00648df0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Entity Table (`DAT_00aa18b0`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 632,
+      "match": "adresse",
+      "heading": "Entity Table (`DAT_00aa18b0`)",
+      "quote": "Initialised by `FUN_00648df0` (`ParkMap_PostInit` sub):",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0043f370",
+      "0043f68a"
+    ],
+    [
+      "00647680",
+      "00647694"
+    ],
+    [
+      "0064bc00",
+      "0064bc21"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

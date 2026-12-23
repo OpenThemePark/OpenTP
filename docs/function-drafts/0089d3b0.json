@@ -1,0 +1,62 @@
+{
+  "address": "0089d3b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089d3b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Native indexed linked-block lookup (static only)",
+  "evidence": {
+    "local": [
+      "ev_1f64137b20d5184e5436f2178a51b05af8763415dfdaf9ecf1c90ac379c62b21",
+      "tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 466,
+      "match": "adresse",
+      "heading": "Native indexed linked-block lookup (static only)",
+      "quote": "A separate `0x0089d3b0` path scans the pointer table at `receiver+0x40`, initializes a `0x50`-stride object under `receiver+0x3c` via `0x0089dfe0`, dispatches its slot `+0x10`, then publishes its pointer in the table when the result is nonnegative. It does not itself write the `receiver+0x1c` list head or a `block+8` link, so this pool is not proven to contain the entries returned by `0x0089d8e0` ([insertion bundle](../../tools/rea/receiver-entry-insertion-0089d3b0-followup-20261215-evidence/evidence.json)). The linked container is constructed through `0x0089f460 → 0x0089cd70`; the constructor explicitly zeroes its head at instruction `0x0089cdab` (`[ESI+0x1c] = 0`). That establishes null-head initialization, not the non-null chain inserter or the `block+8` writer. Both were open in the [historical REA ledger/report](../../tools/rea/receiver-linked-entry-vtable-field2c-20261215-ledger-r1-evidence/REPORT.md). `0x0089dfe0` installs vtable `0x00948ec8` on those pool objects ([initializer Evidence](../../tools/rea/receiver-entry-vtable-writers-20261215-evidence/entry-lifecycle/evidence.json)). Ghidra MCP table readback resolves that table's slot `+0x24` to `0x008a3330` (`0x00948eec`) and slot `+0x28` to `0x008a31d0` (`0x00948ef0`); `0x008a31d0` is not the `+0x24` target. `0x008a3330` is now labeled `CopyThreeDwordsAndDispatchToGlobalSlot10` and retained in the [static target bundle](../../tools/rea/static-vtable-slot24-8a3330-20261215-evidence-r2/evidence.json). This pool is not evidence for linked entries. The separate linked-entry paths below support conditional targets only. See the [detailed readback](../../tools/rea/receiver-00adf080-slot14-20261215-evidence/GHIDRA_READBACK.md) and [receiver report](../../tools/rea/person-record-walker-20261215/REPORT.md).",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 123,
+      "match": "adresse",
+      "heading": "Next action now / rotation gate",
+      "quote": "Do not confuse the `0089d3b0` pool with those dynamic entries. Choose a single",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 150,
+      "match": "adresse",
+      "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+      "quote": "  keep 0089d3b0 distinct. No gameplay or Godot change.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0089d430",
+      "0089d444"
+    ]
+  ],
+  "callees": [
+    [
+      "0089dfe0",
+      "0089d3df"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

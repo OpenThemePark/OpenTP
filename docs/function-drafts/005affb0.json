@@ -1,0 +1,160 @@
+{
+  "address": "005affb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_ComputeMapAndRideValue",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_ComputeMapAndRideValue"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_0c340545d4c00eaa8b5f9f1315f6caf3ac47ec2cdf5b3613bc7522652e04f1f5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 443,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005affb0` | `ParkStatistics_ComputeMapAndRideValue` (cached weighted map/ride aggregation) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_ComputeMapAndRideValue",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 50,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005affb0` | `ParkStatistics_ComputeMapAndRideValue` | cached weighted 128x128 map scan plus ride-config aggregation |",
+      "alias": "ParkStatistics_ComputeMapAndRideValue",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 222,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`005b02e0(0)`, the float result of `005af940(0)`, and `005affb0(0)` to histories at",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 256,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_ComputeMapAndRideValue` (`005affb0`–`005b0181`) uses the same",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 414,
+      "match": "adresse",
+      "heading": "Loan offers and the loans screen (not connected)",
+      "quote": "- The park value (`005affb0`, cached 20 quarter-turns) adds a weight per map tile not",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact timed cache, descending 128×128 tile scan, eight predicate weights, ride-list traversal, inclusive config loop, wrapping product and signed `/100` from `005affb0`–`005b0181`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global weighted map/ride value producer | confirmed and ported as isolated core | `005affb0`–`005b0181`; tile/config/CRT dependencies explicit |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005af220",
+      "005af53d"
+    ],
+    [
+      "005c0ee0",
+      "005c0f19"
+    ],
+    [
+      "007217d0",
+      "007217ec"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005b00f5"
+    ],
+    [
+      "00448da0",
+      "005b0162"
+    ],
+    [
+      "00448ea0",
+      "005affca"
+    ],
+    [
+      "005e3970",
+      "005b00ce"
+    ],
+    [
+      "0067eca0",
+      "005b0017"
+    ],
+    [
+      "0067f590",
+      "005b0022"
+    ],
+    [
+      "0067f5b0",
+      "005b002e"
+    ],
+    [
+      "0067f5d0",
+      "005b003c"
+    ],
+    [
+      "0067f600",
+      "005b004a"
+    ],
+    [
+      "0067f620",
+      "005b0056"
+    ],
+    [
+      "0067f640",
+      "005b0062"
+    ],
+    [
+      "0067f6d0",
+      "005b0070"
+    ],
+    [
+      "0067f890",
+      "005b007e"
+    ],
+    [
+      "0086fab0",
+      "005b0117"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

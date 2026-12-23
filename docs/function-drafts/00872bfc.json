@@ -1,0 +1,84 @@
+{
+  "address": "00872bfc",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00872bfc",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Movie_PlayParkTheme — `006a1930`",
+  "evidence": {
+    "saved": [
+      "ev_a07b558d3ef86beef38953b37a6e01e42509b3d99b22795793dc5fe22d07aefe",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-cinematics.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Movie_PlayParkTheme — `006a1930`",
+      "quote": "Plays a park-theme intro movie. Reads scenario flags via `FUN_00872826` + `FUN_00872bfc`.",
+      "alias": null,
+      "sha256": "8a24343cd623933bc220a04e144e846a40d0908004987dcdd9bb6a8b63d6e075"
+    }
+  ],
+  "callers": [
+    [
+      "006a1930",
+      "006a1971"
+    ],
+    [
+      "00781080",
+      "0078124e"
+    ],
+    [
+      "0078e0f0",
+      "0078e136"
+    ],
+    [
+      "0078e190",
+      "0078e1d6"
+    ],
+    [
+      "00873f38",
+      "008740ce"
+    ],
+    [
+      "00873f38",
+      "008740f3"
+    ]
+  ],
+  "callees": [
+    [
+      "0087da37",
+      "00872c0f"
+    ],
+    [
+      "0087dd02",
+      "00872c47"
+    ],
+    [
+      "0087dd02",
+      "00872c7e"
+    ],
+    [
+      "0087e00f",
+      "00872c31"
+    ],
+    [
+      "0087e00f",
+      "00872c61"
+    ],
+    [
+      "0087e00f",
+      "00872c76"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

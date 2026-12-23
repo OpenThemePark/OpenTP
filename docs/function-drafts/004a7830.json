@@ -1,0 +1,81 @@
+{
+  "address": "004a7830",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a7830",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Genuinely remaining loader/integration gaps",
+  "evidence": {
+    "siblings": [
+      "ev_f8077358c6b51021ad93a9995c9be666484e9249ab293d0d259fa0de071abb4c",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4a7830.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 241,
+      "match": "adresse",
+      "heading": "Genuinely remaining loader/integration gaps",
+      "quote": "   `004a7830` geometry rasterization and its rendering/animation dependencies",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "projects/filetools-native-evidence.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "HMP",
+      "quote": "  a basename. Generation `004a7120/004a7830` is not performed.",
+      "alias": null,
+      "sha256": "095f6acf499587f32e67e6a5b656e1616dfa3ba25389b4161a71ddb3cdbc266a"
+    }
+  ],
+  "callers": [
+    [
+      "004a7120",
+      "004a73c3"
+    ],
+    [
+      "004a7120",
+      "004a753f"
+    ],
+    [
+      "004a7830",
+      "004a7f04"
+    ]
+  ],
+  "callees": [
+    [
+      "004a7830",
+      "004a7f04"
+    ],
+    [
+      "004db4f0",
+      "004a78b6"
+    ],
+    [
+      "004dbfc0",
+      "004a784a"
+    ],
+    [
+      "0086fab0",
+      "004a7ba7"
+    ],
+    [
+      "0086fab0",
+      "004a7bba"
+    ],
+    [
+      "0086fab0",
+      "004a7bd0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

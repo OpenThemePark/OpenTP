@@ -1,0 +1,54 @@
+{
+  "address": "0051a550",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0051a550",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Constructor family: `0x00519d70` -> `0x0051a420` / `0x0051a6b0`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 111,
+      "match": "adresse",
+      "heading": "Constructor family: `0x00519d70` -> `0x0051a420` / `0x0051a6b0`",
+      "quote": "- The child-page callback family at `0x0051a120` / `0x0051a550` reads through `0x00aa18b0`,",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "005022a0",
+      "0051a5a9"
+    ],
+    [
+      "00502660",
+      "0051a5af"
+    ],
+    [
+      "005e4c90",
+      "0051a574"
+    ],
+    [
+      "005e4c90",
+      "0051a586"
+    ],
+    [
+      "0084a6bb",
+      "0051a5e0"
+    ],
+    [
+      "0084d7f9",
+      "0051a5ef"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

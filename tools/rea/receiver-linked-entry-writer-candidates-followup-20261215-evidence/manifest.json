@@ -1,0 +1,105 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-byte-scan",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/import-byte-scan.json"
+    },
+    {
+      "step": "candidate-d9d0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_93f31f438f6dc306ebbdb80cee0d66bae2b7d55dc067df2dc9897d67d71b5704",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-d9d0.json"
+    },
+    {
+      "step": "candidate-d9d0-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_f38393eea2fe9714e1c63d5ef419840f6cda3a46800b9cccdc87e4c196b3efa0",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-d9d0-callers.json"
+    },
+    {
+      "step": "candidate-d9d0-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_01b97bab8cbea168d38a6fa4f8f5f5c73a6a301ff2a12e86a8c917df8d8ff304",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-d9d0-callees.json"
+    },
+    {
+      "step": "candidate-d9d0-references",
+      "tool": "procedure_references",
+      "evidence_id": "ev_32a33790a233ada982a8aefec498e85866c3ea0d813a450acbe83990a38bf0ac",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-d9d0-references.json"
+    },
+    {
+      "step": "candidate-db40",
+      "tool": "analyze_function",
+      "evidence_id": "ev_e529746a7ab330559378568aef3c46e1d08017f83f9029365f057d454078056f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-db40.json"
+    },
+    {
+      "step": "candidate-db40-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_b27e0ed34a50cbf8f2d36bce9df777d9b8d99953e0c33447451c53f1f7b69b46",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-db40-callers.json"
+    },
+    {
+      "step": "candidate-db40-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_99c42020a5079dec7d85e57cb44c8f19d50071f0d45e0c3abaaf63f564100491",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-db40-callees.json"
+    },
+    {
+      "step": "candidate-db40-references",
+      "tool": "procedure_references",
+      "evidence_id": "ev_51632d6162d1f7a067b0f49b81cbf100ce23f0e66914cb10d10a52bcdc7ff42c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/candidate-db40-references.json"
+    },
+    {
+      "step": "store-d9f1",
+      "tool": "inspect_native_instruction",
+      "evidence_id": "ev_19269aeb02dc6e9581dbc0bd34f2f5150b4cb93583830353f1ca5e4eda07e407",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/store-d9f1.json"
+    },
+    {
+      "step": "store-db10",
+      "tool": "inspect_native_instruction",
+      "evidence_id": "ev_abd3a8afd9438d28db6abfd6a36f0840560fc6850d6e2b1fb25968e8267b0bf8",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/store-db10.json"
+    },
+    {
+      "step": "store-db94",
+      "tool": "inspect_native_instruction",
+      "evidence_id": "ev_ad6e3323444140921ec377d34e4c9f6049fadafdddb2d4ba148b34d83de8db1f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/store-db94.json"
+    },
+    {
+      "step": "store-dd63",
+      "tool": "inspect_native_instruction",
+      "evidence_id": "ev_1d6816cf08c2644f5a738008b774eb8788755728692f03473fdcc27972267ff2",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/store-dd63.json"
+    },
+    {
+      "step": "vtable-store-dcca",
+      "tool": "inspect_native_instruction",
+      "evidence_id": "ev_193c66928215dd963cda652de0951101c5e0eea9e701ca7e8136892214c2f28a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/vtable-store-dcca.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-writer-candidates-followup-20261215-evidence/evidence.json",
+      "bytes": 807029,
+      "records": 29,
+      "unknowns": 0
+    }
+  }
+}

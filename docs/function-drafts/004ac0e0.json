@@ -1,0 +1,135 @@
+{
+  "address": "004ac0e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004ac0e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 6,
+  "section": "MD2 file to descriptor `+78`",
+  "evidence": {
+    "saved": [
+      "ev_1eace08103814df9e7db0aed6ab04cf54429ee52964c482768aaa083cd9fb272",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_6c36e5c2d271b8a1378eb96f2c352f6e13cd91b5a3e785b3d1b516ee1ce23652",
+      "../OpenTPI-rea-animation-model-binding-next/ev_6c36e5c2d271b8a1378eb96f2c352f6e13cd91b5a3e785b3d1b516ee1ce23652.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   `004ac0e0` dossier proves owner `+cc` is retained by the owner-image copy.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Loader source: bounded evidence, not an asset guess",
+      "quote": "- `004ac0e0` obtains its primary wrapper from input `+8`, copies the 0x100-byte",
+      "alias": null,
+      "sha256": "c037c5eb32cd66a64319a9f7669541a540258aa4578c8e818f5e5589ebe39ade"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Remaining closure gates",
+      "quote": "- reachable `004c3710 → 004ac0e0` template/channel/companion allocation and relocation;",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 138,
+      "match": "adresse",
+      "heading": "Admission and first remaining dependency",
+      "quote": "dependency:** reachable004c3710→004ac0e0 template/channel allocation/relocation",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 43,
+      "match": "adresse",
+      "heading": "Delivered boundary",
+      "quote": "00499720 owner-state allocator, 004aafb0 resource clone, or 004ac0e0 model/channel",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Canonical identity and evidence",
+      "quote": "- `004ac0e0`: `ev_6c36e5c2d271b8a1378eb96f2c352f6e13cd91b5a3e785b3d1b516ee1ce23652`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "6. Original 004ac0e0 -> 004aafb0 / 004abd00 full clone. Model+10 points at its",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 158,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004c3710 → 004ac0e0 → 004aafb0`; its `+0x48` is the record count and `+0x7c` the record pointer.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00464e50",
+      "00464f65"
+    ],
+    [
+      "004a7120",
+      "004a7140"
+    ],
+    [
+      "004c3710",
+      "004c378b"
+    ]
+  ],
+  "callees": [
+    [
+      "004aafb0",
+      "004ac118"
+    ],
+    [
+      "004abd00",
+      "004ac2a2"
+    ],
+    [
+      "004abf60",
+      "004ac136"
+    ],
+    [
+      "004b6df0",
+      "004ac1b5"
+    ],
+    [
+      "004b7090",
+      "004ac35f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "indexed-block-entry-lookup",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d8e0"
+    }
+  },
+  {
+    "id": "lookup-callers",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089d8e0"
+    }
+  },
+  {
+    "id": "full-key-entry-validator-callers",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089d590"
+    }
+  },
+  {
+    "id": "linked-block-container-constructor",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089cd70"
+    }
+  },
+  {
+    "id": "linked-block-allocation-helper",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089dde0"
+    }
+  },
+  {
+    "id": "container-field-initializer",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089f460"
+    }
+  },
+  {
+    "id": "linked-entry-initializer",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089dfe0"
+    }
+  },
+  {
+    "id": "entry-initializer-callers",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089dfe0"
+    }
+  },
+  {
+    "id": "entry-initializer-references",
+    "tool": "procedure_references",
+    "arguments": {
+      "procedure": "0x0089dfe0"
+    }
+  },
+  {
+    "id": "nearby-body-init-candidate",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a2fa0"
+    }
+  },
+  {
+    "id": "entry-body-init-references",
+    "tool": "procedure_references",
+    "arguments": {
+      "procedure": "0x008a2fa0"
+    }
+  },
+  {
+    "id": "other-table-insertion-not-equivalent",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089d3b0"
+    }
+  },
+  {
+    "id": "other-table-insertion-callers",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089d3b0"
+    }
+  },
+  {
+    "id": "candidate-slot24-only-if-linked-identity-proven",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x008a31d0"
+    }
+  }
+]

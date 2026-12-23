@@ -1,0 +1,45 @@
+{
+  "address": "005bbcb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bbcb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PlacedEntity_TableInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 472,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005bbcb0` | `PlacedEntity_TableInit` (22 table entries: byte=0, DWORD=-1 sentinel, DWORD=50 cap) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "PlacedEntity_TableInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 628,
+      "match": "adresse",
+      "heading": "Slot types",
+      "quote": "| `PlacedEntity_TableInit` (`005bbcb0`) | 22 | ≥ 0x3d bytes | Secondary table (capacity 50 each) |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "005ac390",
+      "005ac691"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,83 @@
+{
+  "address": "006586b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006586b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PAR_SaveStatus"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "TPWS — Per-park save",
+  "evidence": {
+    "local": [
+      "ev_444b3708e8af05a796f44faea7e3c1b25879c121a1d63251844683a125fe9c08",
+      "tools/rea/particle-stream-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 727,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `006586b0` | `PAR_SaveStatus` (park status / placed-object scripts) | `TRAP` | confirmed |",
+      "alias": "PAR_SaveStatus",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "`006580e0` reads the two count/stride pairs, both tables and the footer. The original loader is distinct from `006586b0`/`00658810`, which write/check DWORD `0x5054434c` and transfer runtime blocks including the `0x8b60` bytes of definitions. A raw PLB begins with `0x69`, not this state marker. Evidence: particle-stream and particle-init bundles under `tools/rea/`.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "0044126e"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "006586cd"
+    ],
+    [
+      "007cc960",
+      "006586e1"
+    ],
+    [
+      "007cc960",
+      "0065870d"
+    ],
+    [
+      "007cc960",
+      "00658724"
+    ],
+    [
+      "007cc960",
+      "00658740"
+    ],
+    [
+      "007cc960",
+      "00658757"
+    ],
+    [
+      "007cc960",
+      "00658792"
+    ],
+    [
+      "007cc960",
+      "006587b1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

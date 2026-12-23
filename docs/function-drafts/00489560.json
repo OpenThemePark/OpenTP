@@ -1,0 +1,54 @@
+{
+  "address": "00489560",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00489560",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_PathNode_SetHighlight"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00489560` | `Camera_PathNode_SetHighlight` (sets 0x1000000 on segment, marks camera dirty) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_PathNode_SetHighlight",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 470,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00489560` | `Camera_PathNode_SetHighlight` | confirmed | Sets 0x1000000 bits on path segment nodes, marks camera dirty |",
+      "alias": "Camera_PathNode_SetHighlight",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "00488230",
+      "00488ab6"
+    ]
+  ],
+  "callees": [
+    [
+      "00473c20",
+      "00489606"
+    ],
+    [
+      "00473c20",
+      "0048961d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

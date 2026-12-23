@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "fn-0089d590",
+      "tool": "analyze_function",
+      "evidence_id": "ev_4f4e99f58b41910f55e24ee4851f7588c939c953be07a6b6f9f2a4364defc9d7",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/fn-0089d590.json"
+    },
+    {
+      "step": "callers-0089d590",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_f6c1e8404523c3fd609884a23af24af24e9338b3a1a160820d5e5b995a9e7ce8",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/callers-0089d590.json"
+    },
+    {
+      "step": "callees-0089d590",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_970dc39636664e2621d7072f2e21aca395ef54e8a541572fa12cccde1ca48bbf",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/callees-0089d590.json"
+    },
+    {
+      "step": "refs-0089d590",
+      "tool": "procedure_references",
+      "evidence_id": "ev_fb20e457b87910daa13b76169b3de07ce73a749f1a4995332cdadc8940ef3d29",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/refs-0089d590.json"
+    },
+    {
+      "step": "callers-0089d340",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_7b58e8e515acf2a36f927a983b04f7a31f3b6ed33c516f5b0712345668045b78",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/callers-0089d340.json"
+    },
+    {
+      "step": "fn-0089faa0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_1889decf93cca1438259487d24c20e079c06456f081de8ee55bf493e7359ce8a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/fn-0089faa0.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d590-slot24-20261215-evidence/evidence.json",
+      "bytes": 145262,
+      "records": 8,
+      "unknowns": 0
+    }
+  }
+}

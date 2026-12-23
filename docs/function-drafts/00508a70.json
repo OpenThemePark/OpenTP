@@ -1,0 +1,136 @@
+{
+  "address": "00508a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00508a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_LoadToolbarDeletePrimitives"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00508a70` | `UI_LoadToolbarDeletePrimitives` (loads/registers delete / bomb-delete toolbar primitive set plus small-shadow widget path) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_LoadToolbarDeletePrimitives",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 679,
+      "match": "adresse",
+      "heading": "`FUN_00508a70` — toolbar/delete-widget primitive helper",
+      "quote": "#### `FUN_00508a70` — toolbar/delete-widget primitive helper",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 887,
+      "match": "adresse",
+      "heading": "Attract / build family",
+      "quote": "- `FUN_00508a70` is already tied to delete/bomb-delete toolbar primitive loading.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1164,
+      "match": "adresse",
+      "heading": "Current OpenTP HUD / pause-menu mapping",
+      "quote": "| `IncToolPalette` | uses `tb_*` stems for pointer/path/delete/camera/postcard tools | strong match for the original toolbar/delete-widget asset path described around `FUN_00508a70` |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00508d40",
+      "00508e72"
+    ],
+    [
+      "00508fb0",
+      "00509117"
+    ]
+  ],
+  "callees": [
+    [
+      "00448b60",
+      "00508b50"
+    ],
+    [
+      "004d7830",
+      "00508c1d"
+    ],
+    [
+      "004d8e50",
+      "00508c33"
+    ],
+    [
+      "004e6550",
+      "00508bed"
+    ],
+    [
+      "004e6550",
+      "00508c55"
+    ],
+    [
+      "00508120",
+      "00508bc2"
+    ],
+    [
+      "007ccdd0",
+      "00508a99"
+    ],
+    [
+      "007cce10",
+      "00508b08"
+    ],
+    [
+      "007cce10",
+      "00508b1c"
+    ],
+    [
+      "007cce10",
+      "00508c81"
+    ],
+    [
+      "007cce10",
+      "00508c95"
+    ],
+    [
+      "00851e47",
+      "00508c08"
+    ],
+    [
+      "00851e47",
+      "00508c70"
+    ],
+    [
+      "0086fed9",
+      "00508bd5"
+    ],
+    [
+      "0086fed9",
+      "00508c3d"
+    ],
+    [
+      "008733a0",
+      "00508b3b"
+    ],
+    [
+      "008733a0",
+      "00508ba7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

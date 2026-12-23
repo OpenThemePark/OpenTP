@@ -1,0 +1,62 @@
+{
+  "address": "0044f2b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0044f2b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Screen9_Ctor"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 199,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0044f2b0` | `Screen9_Ctor` (allocates/initializes 0x40-byte gameplay screen object, helper at slot 0x0b, vtable `0093a7b8`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Screen9_Ctor",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 404,
+      "match": "adresse",
+      "heading": "`Screen9_Ctor` — `0x0044f2b0`",
+      "quote": "#### `Screen9_Ctor` — `0x0044f2b0`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00428d70",
+      "0042906d"
+    ]
+  ],
+  "callees": [
+    [
+      "007712a0",
+      "0044f30e"
+    ],
+    [
+      "007ccdd0",
+      "0044f2d5"
+    ],
+    [
+      "007ccdd0",
+      "0044f2e5"
+    ],
+    [
+      "0086fed9",
+      "0044f324"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

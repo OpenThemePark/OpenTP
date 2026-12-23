@@ -1,0 +1,54 @@
+{
+  "address": "00465330",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00465330",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Advisor_InitialCall"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Advisor System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 628,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `00465330` | `Advisor_InitialCall` (logs \"Initial advisor call\"; resolves the stride-0xb0 entity/WAD slot at `DAT_00a13ab4[param_2]` for playback) | confirmed | — |",
+      "alias": "Advisor_InitialCall",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Global advisor movement and debug selection",
+      "quote": "00465330 requests group 5, movement minus one. 004e0b20 computes integer milliseconds as ticks times 1000 divided by 30. 00715ab0 generates M14, gestures, M15. The duration table at 00715850 zeroes M14 only for planning. 00715bc0 reads 20-word rows from 009dd350. Global SP_0127 uses row 11 (14,11,1,12,1,15) and SP_0204 row 16 (14,11,9,15). Empty rows fall back to generation. Playback completion and channel advancement are separate in 00716ed0.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00716230",
+      "007166e9"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00465337"
+    ],
+    [
+      "004df610",
+      "0046536a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

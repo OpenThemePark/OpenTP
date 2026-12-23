@@ -6,23 +6,25 @@ public partial class LevelLoader
 {
 	// ── Footprint mask ─────────────────────────────────────────────────────────
 	//
-	// Reads obstacle and special-ride SAM files to determine which tile positions
-	// should suppress ground-quad rendering.
+	// Reads obstacle and special-ride SAM files to determine logical tile ownership.
+	// Ownership is used for placement/debug metadata and lighting, not to cut holes in terrain.
 	//
-	// Obstacle shape char meanings:
-	//   %  — obstacle does not interfere with the terrain tile; render ground normally
-	//   .  — same as %, typically seen in AfterShape blocks after the obstacle is opened/cleared
-	//   H  — obstacle operation tile; obstacle owns the tile so the ground should not render
-	//   X  — non-buildable obstacle-owned tile; do not render ground tile
-	//   other authored chars (e.g. ',' '@') also mean the obstacle owns that tile
+	// Obstacle shape markers:
+	//   %  — obstacle does not own the tile
+	//   .  — same as %, typically seen in AfterShape blocks after opening/clearing
+	//   H  — operation tile; obstacle owns the tile
+	//   X  — non-buildable obstacle-owned tile
+	//   other authored chars (e.g. ',' '@') also mark obstacle-owned tiles
 	//
 	// Special-ride shape (IsSpecial=1): any non-space / non-dot = ride footprint
-	//   → suppress ground tile (ride mesh sits there instead)
+	//   → records occupancy; floor rendering is decided from the terrain map.
 
 	private sealed class ObstacleFootprintData
 	{
 		public readonly HashSet<Vector2I> AllOwnedTiles = new();
 		public readonly HashSet<Vector2I> OperationTiles = new();
+		public readonly Dictionary<string, HashSet<Vector2I>> DeckTilesByWadName =
+			new( System.StringComparer.OrdinalIgnoreCase );
 		public readonly Dictionary<string, HashSet<Vector2I>> OwnedTilesByWadName =
 			new( System.StringComparer.OrdinalIgnoreCase );
 
@@ -60,6 +62,15 @@ public partial class LevelLoader
 					parkMinTx, parkMinTy,
 					obj.Obstacle.ShapeOffsetX, obj.Obstacle.ShapeOffsetY,
 					footprints );
+
+				// The deck an opened bridge leaves: the ',' cells of the cleared shape.
+				var cleared = new ObstacleFootprintData();
+				CollectObstacleShape( name, obj.Obstacle.AfterShape,
+					parkMinTx, parkMinTy,
+					obj.Obstacle.ShapeOffsetX, obj.Obstacle.ShapeOffsetY,
+					cleared );
+				if ( cleared.DeckTilesByWadName.TryGetValue( name, out var deck ) )
+					footprints.DeckTilesByWadName[name] = deck;
 			}
 		}
 		GD.Print(
@@ -115,7 +126,9 @@ public partial class LevelLoader
 		// First pass: collect lines between the --- delimiters
 		var lines  = new System.Collections.Generic.List<string>();
 		bool inside = false;
-		foreach ( var rawLine in shape.Split( '\n' ) )
+		// ParseShapeBlock ends at the newline before the closing delimiter.
+		// Its final split token is not an extra southern row.
+		foreach ( var rawLine in shape.TrimEnd( '\r', '\n' ).Split( '\n' ) )
 		{
 			var line = rawLine.TrimEnd( '\r' );
 			if ( line == "---" )
@@ -169,6 +182,13 @@ public partial class LevelLoader
 					}
 					default:
 					{
+						if ( tileType == ',' )
+						{
+							if ( !footprints.DeckTilesByWadName.TryGetValue( wadName, out var deck ) )
+								footprints.DeckTilesByWadName[wadName] = deck = new HashSet<Vector2I>();
+							deck.Add( new Vector2I( tx, ty ) );
+						}
+
 						// X and every other authored obstacle marker mean the obstacle owns the tile.
 						var coord = new Vector2I( tx, ty );
 						footprints.AllOwnedTiles.Add( coord );
@@ -197,8 +217,29 @@ public partial class LevelLoader
 			if ( string.IsNullOrWhiteSpace( wadKey ) )
 				wadKey = obstacleNode.Name;
 
+			if ( footprints.DeckTilesByWadName.TryGetValue( wadKey, out var deck ) )
+				obstacleNode.SetMeta( "bridge_deck", new Godot.Collections.Array<Vector2I>( deck ) );
+
 			if ( !footprints.OwnedTilesByWadName.TryGetValue( wadKey, out var tiles ) )
 				continue;
+
+			// World-space obstacle MD2s bake the placement into their vertices.
+			// Anchor their RSE voices to the SAM footprint, not the scene origin.
+			if ( tiles.Count > 0 && obstacleNode.GetNodeOrNull<ParkSoundEmitter>( "ParkSounds" ) is {} emitter )
+			{
+				var centers = tiles.Select( tile =>
+				{
+					var point = OpenTP.Simulation.World.ParkMapTransform.TileCenter(
+						tile.X, tile.Y, _bbMinTx, _bbMinTy, TileGrid.TileWorldSize );
+					return ToGlobal( new Vector3( point.X, 0, point.Z ) );
+				} ).ToArray();
+				var position = centers.Aggregate( Vector3.Zero, (sum, point) => sum + point ) / centers.Length;
+				// Keep the normal hearing range beyond the outer tiles of large obstacles.
+				emitter.FootprintRadius = centers.Max( point => position.DistanceTo( point ) );
+				if ( TryGetTerrainHeightAtWorldXZ( position.X, position.Z, out float y ) )
+					position.Y = y;
+				emitter.GlobalPosition = position;
+			}
 
 			obstacleNode.SetMeta( "dbg_obstacle_footprint_key", wadKey );
 			obstacleNode.SetMeta( "dbg_obstacle_owned_tile_count", tiles.Count );

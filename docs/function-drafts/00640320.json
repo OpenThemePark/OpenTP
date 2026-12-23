@@ -1,0 +1,184 @@
+{
+  "address": "00640320",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00640320",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_20539d45eb3e3dcd4f007010330c46b4ec14c3fb7619531b4253b92c9104c87b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 415,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "This path is conditional, not a claim that the predicate executes on every Person tick. `FUN_00615a80` consumes `FUN_0060b460`'s result: only a zero result reaches `FUN_0064fa30`; nonzero there requests state 3, otherwise it requests state 4. Original `E8 rel32` bytes now verify all 83 call sites to thunk `0040a358`, across eight parents: `00467930` (4), `005e0940` (1), `0063c630` (20), `0063f5d0` (16), `0063fb80` (2), `0063fe80` (5), `00640320` (31), and `00640cc0` (4). The wrapper frontier is also byte-checked: seven wrapper-entry `E9 rel32` jumps and 25 incoming transfers (24 CALLs, one JMP), with retained `procedure_references` and xref sets matching. A `GameLoop_Update` call site at `006a5313` reaches wrapper `0040943a → 00467930`, whose direct calls reach `0040a358 → 005d7b60`. The updated read-only acceptance is preserved at `scratch/simulation-spine-neighbor-callpath-acceptance-20261214.json`. This verifies a conditional static path, not execution of the routines or Godot behavior.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00640c50",
+      "00640c92"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7b60",
+      "006405b7"
+    ],
+    [
+      "005d7b60",
+      "006405d2"
+    ],
+    [
+      "005d7b60",
+      "006405f1"
+    ],
+    [
+      "005d7b60",
+      "0064060b"
+    ],
+    [
+      "005d7b60",
+      "00640639"
+    ],
+    [
+      "005d7b60",
+      "0064064f"
+    ],
+    [
+      "005d7b60",
+      "00640675"
+    ],
+    [
+      "005d7b60",
+      "006406be"
+    ],
+    [
+      "005d7b60",
+      "006406d9"
+    ],
+    [
+      "005d7b60",
+      "006406f8"
+    ],
+    [
+      "005d7b60",
+      "00640712"
+    ],
+    [
+      "005d7b60",
+      "00640740"
+    ],
+    [
+      "005d7b60",
+      "00640756"
+    ],
+    [
+      "005d7b60",
+      "0064077c"
+    ],
+    [
+      "005d7b60",
+      "00640797"
+    ],
+    [
+      "005d7b60",
+      "006407ce"
+    ],
+    [
+      "005d7b60",
+      "006407e9"
+    ],
+    [
+      "005d7b60",
+      "0064080c"
+    ],
+    [
+      "005d7b60",
+      "00640826"
+    ],
+    [
+      "005d7b60",
+      "00640854"
+    ],
+    [
+      "005d7b60",
+      "0064086a"
+    ],
+    [
+      "005d7b60",
+      "00640890"
+    ],
+    [
+      "005d7b60",
+      "006408ab"
+    ],
+    [
+      "005d7b60",
+      "006408e5"
+    ],
+    [
+      "005d7b60",
+      "00640900"
+    ],
+    [
+      "005d7b60",
+      "0064091f"
+    ],
+    [
+      "005d7b60",
+      "00640939"
+    ],
+    [
+      "005d7b60",
+      "00640967"
+    ],
+    [
+      "005d7b60",
+      "0064097d"
+    ],
+    [
+      "005d7b60",
+      "006409a0"
+    ],
+    [
+      "005d7b60",
+      "006409bb"
+    ],
+    [
+      "006401c0",
+      "00640334"
+    ],
+    [
+      "006401c0",
+      "00640474"
+    ],
+    [
+      "00640cc0",
+      "006403af"
+    ],
+    [
+      "00871140",
+      "00640430"
+    ],
+    [
+      "00871140",
+      "00640a16"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

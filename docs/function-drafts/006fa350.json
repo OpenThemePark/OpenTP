@@ -1,0 +1,42 @@
+{
+  "address": "006fa350",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006fa350",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ESP reads, dimensions and blend states",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 175,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "calls it. 006fa4f0 initializes texture mode 0x100 and 006fa350 optionally",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "0068ea60",
+      "0068ee88"
+    ],
+    [
+      "00690970",
+      "00690aff"
+    ],
+    [
+      "00690c20",
+      "00690db3"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,39 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "handler",
+      "tool": "analyze_function",
+      "evidence_id": "ev_dd3a6680091c57edd46b5f7b7aee056f630896ab52270b8eeed8b6d3b7b95c0c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/token55-slice-20261215-0701-evidence/handler.json"
+    },
+    {
+      "step": "downstream",
+      "tool": "analyze_function",
+      "evidence_id": "ev_b381452cfaea7cdde45a4421930314039f37d09138342005ba85d1dfae06c71e",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/token55-slice-20261215-0701-evidence/downstream.json"
+    },
+    {
+      "step": "handler-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_dc255823b0c397ab022833fb63330bd656c642012f382f97c16c28499baed683",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/token55-slice-20261215-0701-evidence/handler-bytes.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/token55-slice-20261215-0701-evidence/evidence.json",
+      "bytes": 155406,
+      "records": 3,
+      "unknowns": 0
+    }
+  }
+}

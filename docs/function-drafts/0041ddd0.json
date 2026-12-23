@@ -1,0 +1,268 @@
+{
+  "address": "0041ddd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041ddd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Connected Person suffix: layout replay completion",
+  "evidence": {
+    "saved": [
+      "ev_5f0de18da21346af6cb8c2db7bad98e0257a9087019646fe8435180f9cb88d78",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 83,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "- `0041ddd0`: `ev_5f0de18da21346af6cb8c2db7bad98e0257a9087019646fe8435180f9cb88d78`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "The record handler is `004049cb → 0041ddd0`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "**Next missing boundary:** `0041ddd0` reads one byte via virtual slot +8 on",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/person-replay-controller-night-followup.md",
+      "line": 25,
+      "match": "adresse",
+      "heading": "Outcome",
+      "quote": "then `004049cb → 0041ddd0 → stream read → dispatch/EOF`, followed by",
+      "alias": null,
+      "sha256": "0082cb0470dcc967ba1b5c0020a7ee69d0c214464f99dc244fcc3fc902b21b46"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 16,
+      "match": "adresse",
+      "heading": "Relecture du code 0x45 : chemin statique vérifié",
+      "quote": "1. `0041ddd0` (r10 `ev_5f0de18da21346af6cb8c2db7bad98e0257a9087019646fe8435180f9cb88d78`) consulte la classe à `0041de0a`. Le saut à `0041de17` utilise la case `0041e568` (octets `77 e2 41 00`) vers `0041e277`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Émulation contrôlée du lecteur 0x45",
+      "quote": "Reproduction : `set -o pipefail; ~/tools/opentpi-oracle-venv/bin/python -OB tools/token45_reader_x86.py OGData/Game.exe | cmp - tools/rea/token45-reader-x86-20261217-r1.json`. Même sortie avec `-B`. Le contrôle négatif exigeant une transmission dans `gate0` échoue. En complément, `tools/test_token45_payload.py` vérifie les six longueurs de préfixe de `45 07 00 78 56` depuis `0041ddd0` : lecture du code et saut natifs, arrêt aux épilogues. Le préfixe du constructeur `004097aa → 0041c2a0` est exécuté jusqu’à `0041c419` exclu sur le même objet, avec diagnostic simulé. Le test vérifie l’écriture de classe 6 à `0041c407` dans la table préremplie de `0xa5`. Seule la table virtuelle du flux est ensuite remplacée sur cet objet ; la classe n’est pas injectée. Seuls les cinq octets complets déclenchent le marquage. Un autre code est refusé par le banc de test avant exécution, pas par le jeu. Ces observations ne démontrent ni une vitesse négative produite en jeu ni la modification effective de la vitesse.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Conditions d’enchaînement des événements",
+      "quote": "Le contrôleur `0041d8c0` (r11 `ev_8c1d4e4a0e61a7212a60cd1a76b7b15cd5d465f6f725631a511ef040a7ad2604`) peut relire immédiatement sur le même objet. `0041db17 → 004049cb → 0041ddd0` : retour nul vers `0041db2c` ; sinon, si `[ESI+0x30]` vaut zéro, `0041db25` reboucle à `0041db05` sans réalignement explicite. Une valeur non nulle mène à `0041dbb4`. C’est une branche précise, pas une règle de tous les modes.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Suffixe 07 : le résultat ne suffit pas à connaître le curseur",
+      "quote": "`tools/token07_suffix_x86.py` reprend `07 00 34 12` du reçu de séquences, dans une nouvelle instance. Le préfixe du constructeur ne réécrit pas la case +0x50 du code 7. Deux valeurs initiales sont imposées séparément avant ce préfixe ; le flux et les diagnostics sont simulés. Le répartiteur `0041ddd0` est exécuté une seule fois.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "0041c550 — Relayer une demande de lecture au flux associé",
+      "quote": "- Appelants : 0041ddd0 aux sites 0041ddeb, 0041e282 et 0041e2a2 si la table est 0093a0f0 : slot +8 via 004026c1.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "0048d7b0 — Relire deux positions successives pour l’événement 0x3f",
+      "quote": "- Appelants : 0041ddd0, classe 6, branche 0x3f : 0041e311 via 004020d6. Le code 0x45 utilise un autre gestionnaire.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 197,
+      "match": "adresse",
+      "heading": "0048ddc0 — Transmettre la demande 0x45 puis marquer l’objet retrouvé",
+      "quote": "- Appelants : 0041ddd0 à 0041e2f3 via 0040454d, après deux lectures complètes du code 0x45.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 439,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Verified token 0x45 reader statically: 0041ddd0 class 6 → 0048ddc0 →",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 491,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  0041ddd0, synthetic class entry 6; six prefix lengths and foreign-code rejection.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0041d8c0",
+      "0041db17"
+    ],
+    [
+      "0041d8c0",
+      "0041dbe7"
+    ],
+    [
+      "0041d8c0",
+      "0041dbf2"
+    ]
+  ],
+  "callees": [
+    [
+      "0041e9a0",
+      "0041e04f"
+    ],
+    [
+      "0041ef10",
+      "0041e4dd"
+    ],
+    [
+      "004896c0",
+      "0041e194"
+    ],
+    [
+      "00489780",
+      "0041e176"
+    ],
+    [
+      "00489870",
+      "0041e25f"
+    ],
+    [
+      "0048a790",
+      "0041de88"
+    ],
+    [
+      "0048d490",
+      "0041de49"
+    ],
+    [
+      "0048d520",
+      "0041de5e"
+    ],
+    [
+      "0048d7b0",
+      "0041e311"
+    ],
+    [
+      "0048daa0",
+      "0041e3cb"
+    ],
+    [
+      "0048dc60",
+      "0041de73"
+    ],
+    [
+      "0048ddc0",
+      "0041e2f3"
+    ],
+    [
+      "004d15a0",
+      "0041de26"
+    ],
+    [
+      "004d15a0",
+      "0041df27"
+    ],
+    [
+      "004d15a0",
+      "0041dfd5"
+    ],
+    [
+      "004d15a0",
+      "0041e0c3"
+    ],
+    [
+      "004d15a0",
+      "0041e15c"
+    ],
+    [
+      "004d15a0",
+      "0041e243"
+    ],
+    [
+      "004d15a0",
+      "0041e2db"
+    ],
+    [
+      "004d15a0",
+      "0041e3b7"
+    ],
+    [
+      "004d15a0",
+      "0041e440"
+    ],
+    [
+      "004d15a0",
+      "0041e51f"
+    ],
+    [
+      "004d15a0",
+      "0041e536"
+    ],
+    [
+      "00660560",
+      "0041df5f"
+    ],
+    [
+      "00660560",
+      "0041e00f"
+    ],
+    [
+      "00660d80",
+      "0041df42"
+    ],
+    [
+      "00660d80",
+      "0041dff1"
+    ],
+    [
+      "006742f0",
+      "0041e0df"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

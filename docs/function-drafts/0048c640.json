@@ -1,0 +1,105 @@
+{
+  "address": "0048c640",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048c640",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_StartRideFollow"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_6566efd0cf497b7f26a42240c0842a1429a1ab2a205b64c9d8c5e0f1d9d3dc48",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 329,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0048c640` | `Camera_StartRideFollow` (begins ride-follow: DAT_00a256a8, flags 0x100, highlight chain) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_StartRideFollow",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 351,
+      "match": "adresse",
+      "heading": "State transitions",
+      "quote": "Camera_StartRideFollow (0x0048c640):  [called when player boards a ride]",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 488,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048c640` | `Camera_StartRideFollow` | confirmed | Begins ride-follow: sets DAT_00a256a8, flags 0x100, highlight chain |",
+      "alias": "Camera_StartRideFollow",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 433,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch G follows the newly opened direct-call frontier from batch F and combines six high-fan-in callees: `0086fab0` (referenced by six retained parents), plus `0046ef00`, `00487270`, `0048bc70`, `0048c640`, and `004f8bc0` (each referenced by two). It also includes the directly connected Person-neighbor callee `005d92a0` and two historical ledger-only callers of `00870692`, `004793c0` and `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0048c0a0",
+      "0048c122"
+    ],
+    [
+      "0048daa0",
+      "0048dbae"
+    ]
+  ],
+  "callees": [
+    [
+      "0041cfd0",
+      "0048c6bd"
+    ],
+    [
+      "00472230",
+      "0048c6a0"
+    ],
+    [
+      "00473c20",
+      "0048c7cf"
+    ],
+    [
+      "004748c0",
+      "0048c834"
+    ],
+    [
+      "0048d2f0",
+      "0048c84a"
+    ],
+    [
+      "0048d2f0",
+      "0048c86a"
+    ],
+    [
+      "004b9730",
+      "0048c82f"
+    ],
+    [
+      "0066ccd0",
+      "0048c829"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

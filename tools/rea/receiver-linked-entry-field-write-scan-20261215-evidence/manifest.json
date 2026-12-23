@@ -1,0 +1,105 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "store-offset8-reg-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_44e108c46707aa39379217864a9a20f2ea170d1af1e3bf201a42d19785ba41f0",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset8-reg-disp8.json"
+    },
+    {
+      "step": "store-offset8-reg-sib-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_459674b390367e1e904b3dcec7eead9664460675d26d52fb6ff00b1af98cea65",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset8-reg-sib-disp8.json"
+    },
+    {
+      "step": "store-offset8-imm-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_acf3cab9c646a3c7ffea2029a78dfafc64ac9a1434434f8c6327e2f971d82d71",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset8-imm-disp8.json"
+    },
+    {
+      "step": "store-offset8-imm-sib-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_1b35b2a8ad4d198d7fdfcfc608a092d86b0c5342f10c35043eda03d7de06cf15",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset8-imm-sib-disp8.json"
+    },
+    {
+      "step": "store-offset1c-reg-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_af7ee0676339425f305087825880ecbec0c06d4cf57b020971996d7b76b1a411",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset1c-reg-disp8.json"
+    },
+    {
+      "step": "store-offset1c-reg-sib-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_4479dda7ae918561807afad866108cdaf69f26d9625e17c97052514abe0cfb11",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset1c-reg-sib-disp8.json"
+    },
+    {
+      "step": "store-offset1c-imm-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_8f359df7a3351b445bd7e98576e7ded0cfe4bbfac332cba38e453afeebd73390",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset1c-imm-disp8.json"
+    },
+    {
+      "step": "store-offset1c-imm-sib-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_c7bd43208bb000fade0b551855623bf48cfa24c475640b6481e30cffa12018df",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset1c-imm-sib-disp8.json"
+    },
+    {
+      "step": "store-offset2c-reg-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_7cc21b687a0d14eae60d43ef36a4ebc168489559b8054dd3b058e0a4b5fcef78",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset2c-reg-disp8.json"
+    },
+    {
+      "step": "store-offset2c-reg-sib-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_9732dfaf63ca7e9a106eec8f0fa2fc55ab8ee209a1b4c876d9948d6f612b7f35",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset2c-reg-sib-disp8.json"
+    },
+    {
+      "step": "store-offset2c-imm-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_0329b4e3973a121795bf3ea552d4ef5218eccd18cdb93d6322278a3ffbb548f9",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset2c-imm-disp8.json"
+    },
+    {
+      "step": "store-offset2c-imm-sib-disp8",
+      "tool": "search_bytes",
+      "evidence_id": "ev_3fbaca5fd432786e3a6713fa65783af9b5395b23af1307d0e896a2bbe0e4ac27",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/store-offset2c-imm-sib-disp8.json"
+    },
+    {
+      "step": "immediate-vtable-store-base",
+      "tool": "search_bytes",
+      "evidence_id": "ev_43beff199d44636356b17e04475cf4217b74def69b07a6e0b909e55f02f622e6",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/immediate-vtable-store-base.json"
+    },
+    {
+      "step": "immediate-vtable-store-sib",
+      "tool": "search_bytes",
+      "evidence_id": "ev_320de322618f3d877430fbd3ef326bb701443199b575c2030f901c41446a2220",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/immediate-vtable-store-sib.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/evidence.json",
+      "bytes": 77106,
+      "records": 14,
+      "unknowns": 0
+    }
+  }
+}

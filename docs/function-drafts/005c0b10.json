@@ -1,0 +1,190 @@
+{
+  "address": "005c0b10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Finance_CloseAccountingPeriod",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Finance_CloseAccountingPeriod"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_006d13d17f7c8cac3370846676f8ed58e3d9f36d4078818e2f7e8d23363d62a9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 419,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c0b10` | `Finance_CloseAccountingPeriod` (flush batch balance; post each active loan installment; update principal/interest contribution) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Finance_CloseAccountingPeriod",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Native triggers",
+      "quote": "| `005c0b10` | on closing a period: balance (`+0x14`) below zero for more than 5 months of 30 days since timestamp `+0x128` broadcasts message `0x13`, subtype 2 | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005c0b10` | `Finance_CloseAccountingPeriod` | flushes batch income and processes active loan installments |",
+      "alias": "Finance_CloseAccountingPeriod",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 92,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "`Finance_CloseAccountingPeriod` first posts `mBatchBalance` as income and clears it.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "Connected monthly charges",
+      "quote": "attractions and each employee. On `0x0c` the account closes the period (`005c0b10`,",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 351,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "| Monthly wage, running cost, loan instalment | `00628c30`, `005ded90`, `005c0b10` | see below |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 397,
+      "match": "adresse",
+      "heading": "Bankruptcy condition",
+      "quote": "After the instalments, `Finance_CloseAccountingPeriod` (`005c0b10`) broadcasts message",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 574,
+      "match": "nom",
+      "heading": "Remaining Ghidra Work",
+      "quote": "- Type the post-close bankruptcy/time-notification tail in `Finance_CloseAccountingPeriod`.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact local fields and 32-bit transitions of the finance object from its save/load schema and functions `005c0760`, `005c07b0`, `005c0b10`, `005c0fc0`, `005c10f0`, and `005c1230`–`005c1300`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 180,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Post-close bankruptcy notification | confirmed and connected | `005c0b10` tail, `00608d50`, `005c08e0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 128,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005c08e0",
+      "005c0a55"
+    ]
+  ],
+  "callees": [
+    [
+      "00435af0",
+      "005c0ca4"
+    ],
+    [
+      "00436dd0",
+      "005c0cff"
+    ],
+    [
+      "004d15a0",
+      "005c0b84"
+    ],
+    [
+      "004d15a0",
+      "005c0c2c"
+    ],
+    [
+      "00608d50",
+      "005c0c7b"
+    ],
+    [
+      "0064eac0",
+      "005c0b3f"
+    ],
+    [
+      "0064eac0",
+      "005c0bca"
+    ],
+    [
+      "0086fed9",
+      "005c0cc2"
+    ],
+    [
+      "0086ff04",
+      "005c0ce8"
+    ],
+    [
+      "00871a30",
+      "005c0c94"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,6 @@
+[
+  {"id":"entry-0047a310","tool":"analyze_function","arguments":{"procedure":"0x0047a310","detail":"complete"}},
+  {"id":"entry-thunk-00403a8f","tool":"analyze_function","arguments":{"procedure":"0x00403a8f","detail":"complete"}},
+  {"id":"entry-callers","tool":"procedure_callers","arguments":{"procedure":"0x0047a310"}},
+  {"id":"entry-callees","tool":"procedure_callees","arguments":{"procedure":"0x0047a310"}}
+]

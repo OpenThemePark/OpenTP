@@ -1,0 +1,59 @@
+{
+  "address": "00563ad0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00563ad0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkTurn → GameTime calendar",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "ParkTurn → GameTime calendar",
+      "quote": "`0x004f82c0`, `0x00622f80`; month → `0x00563ad0`, `0x0053ec60`,",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006083d0",
+      "006085ad"
+    ]
+  ],
+  "callees": [
+    [
+      "004f59c0",
+      "00563b5b"
+    ],
+    [
+      "004f6240",
+      "00563b0b"
+    ],
+    [
+      "004f6240",
+      "00563b28"
+    ],
+    [
+      "004f6240",
+      "00563b45"
+    ],
+    [
+      "004f6e60",
+      "00563b6a"
+    ],
+    [
+      "0064eac0",
+      "00563aee"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

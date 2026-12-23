@@ -1,0 +1,55 @@
+{
+  "address": "0046df10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0046df10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 171,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "The matching `DAT_00a14750` table is separate from the coaster list: `0046df10` appends a `0x35c`",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "0046db70",
+      "0046dbd1"
+    ]
+  ],
+  "callees": [
+    [
+      "00418f60",
+      "0046df3f"
+    ],
+    [
+      "004191d0",
+      "0046e284"
+    ],
+    [
+      "0046d1d0",
+      "0046e25b"
+    ],
+    [
+      "004b6df0",
+      "0046df58"
+    ],
+    [
+      "0086f9c0",
+      "0046df2a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

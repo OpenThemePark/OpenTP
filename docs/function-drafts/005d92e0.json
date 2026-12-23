@@ -1,0 +1,388 @@
+{
+  "address": "005d92e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d92e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Direction du voisin : pas de recherche exhaustive",
+  "evidence": {
+    "saved": [
+      "ev_99ce982c18b7c5cbf9a5b9d76b9912b232f5d97b576517f5c8d02a83f7ba100d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "Direction du voisin : pas de recherche exhaustive",
+      "quote": "`tools/mechanic_direction_x86.py` exécute `0062c6b0` sur le même indice 1547, sans simuler la direction, le voisin ni le filtre. Cas +42h nul, `00b1a94c` nul. Si +0c est nul, `005d8150` décale le bit unique de +0d de quatre rangs vers le demi-octet opposé. Avec +0c valant 05h ou 50h et +0d désignant un des deux bits, le chemin `0067f7d0` puis `0062585e` garde l’autre bit. `005d92e0` sélectionne un seul vecteur ; les huit initialisations natives sont exécutées sans l’enregistrement CRT. À partir du masque 1 puis par doublement, les déplacements sont (0,−1), (1,−1), (1,0), (1,1), (0,1), (−1,1), (−1,0), (−1,−1).",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 186,
+      "match": "adresse",
+      "heading": "Comment la case d’accès est choisie",
+      "quote": "40 scénarios (1×1 et 2×3, quatre rotations, cinq configurations) : 560 consultations. L’ordre inverse à égalité échoue. Pour une seule position, la référence sur place et quatre voisins admissibles, 2601 choisit 2729 ; retirer ce voisin donne 2602. À distinguer des huit directions de `005d92e0` : ce sélecteur n’essaie pas les diagonales. Aucune conclusion sur la fréquence de ces configurations en partie. Reproduction : `set -o pipefail; ~/tools/opentpi-oracle-venv/bin/python -OB tools/access_choice_x86.py OGData/Game.exe | cmp - tools/rea/access-choice-20261217-r1.json`. Identique avec `-B`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 293,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- Cell `+0xd` (`0065cc40`) is a direction byte; `005d92e0` returns the neighbour in that direction.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 350,
+      "match": "adresse",
+      "heading": "006256a0 — Patrol_CheckObjectAccess",
+      "quote": "- Effets : Branche plante : balayage colonne puis ligne, 005e9320 peut écrire la direction. Autre branche : contrôle du voisin calculé par 005d92e0 et test de type 1, sans essayer toutes les directions. Vérification : tools/mechanic_direction_x86.py et tools/patrol_gardener_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 582,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  No pending delegation. Next trace 005d92e0 direction and 005daad0 selection.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "004d6330",
+      "004d643a"
+    ],
+    [
+      "004d6330",
+      "004d6463"
+    ],
+    [
+      "004d6330",
+      "004d64de"
+    ],
+    [
+      "004d6330",
+      "004d6522"
+    ],
+    [
+      "00503fd0",
+      "00505095"
+    ],
+    [
+      "00503fd0",
+      "005050b3"
+    ],
+    [
+      "005b7860",
+      "005b78f9"
+    ],
+    [
+      "005dc260",
+      "005dc2e8"
+    ],
+    [
+      "005dc260",
+      "005dc37e"
+    ],
+    [
+      "005e07b0",
+      "005e08ab"
+    ],
+    [
+      "005e0940",
+      "005e099f"
+    ],
+    [
+      "005e0c20",
+      "005e0c44"
+    ],
+    [
+      "005e0cb0",
+      "005e0e85"
+    ],
+    [
+      "005e4ae0",
+      "005e4b53"
+    ],
+    [
+      "00619980",
+      "00619a52"
+    ],
+    [
+      "006256a0",
+      "00625886"
+    ],
+    [
+      "00660d80",
+      "006623ab"
+    ],
+    [
+      "00660d80",
+      "006623c3"
+    ],
+    [
+      "00660d80",
+      "00662405"
+    ],
+    [
+      "00660d80",
+      "0066241d"
+    ],
+    [
+      "00660d80",
+      "00662435"
+    ],
+    [
+      "00660d80",
+      "00662471"
+    ],
+    [
+      "00660d80",
+      "00662485"
+    ],
+    [
+      "00660d80",
+      "00662499"
+    ],
+    [
+      "00660d80",
+      "00662c95"
+    ],
+    [
+      "00660d80",
+      "00662cad"
+    ],
+    [
+      "00660d80",
+      "00662cef"
+    ],
+    [
+      "00660d80",
+      "00662d07"
+    ],
+    [
+      "00660d80",
+      "00662d1f"
+    ],
+    [
+      "00660d80",
+      "00662d5b"
+    ],
+    [
+      "00660d80",
+      "00662d6f"
+    ],
+    [
+      "00660d80",
+      "00662d83"
+    ],
+    [
+      "00660d80",
+      "006647b8"
+    ],
+    [
+      "00666da0",
+      "00667071"
+    ],
+    [
+      "00666da0",
+      "006671f5"
+    ],
+    [
+      "00666da0",
+      "0066722d"
+    ],
+    [
+      "00666da0",
+      "006672b0"
+    ],
+    [
+      "00666da0",
+      "006672e2"
+    ],
+    [
+      "00667cb0",
+      "006685a6"
+    ],
+    [
+      "00667cb0",
+      "00668836"
+    ],
+    [
+      "00667cb0",
+      "00668a4f"
+    ],
+    [
+      "00667cb0",
+      "00668e19"
+    ],
+    [
+      "00667cb0",
+      "00668f8d"
+    ],
+    [
+      "0066e210",
+      "0066e7b1"
+    ],
+    [
+      "0066e210",
+      "0066e92f"
+    ],
+    [
+      "0066e210",
+      "0066eab9"
+    ],
+    [
+      "0066eee0",
+      "0066efa2"
+    ],
+    [
+      "0066eee0",
+      "0066f048"
+    ],
+    [
+      "0066eee0",
+      "0066f1f7"
+    ],
+    [
+      "0066eee0",
+      "0066f2e8"
+    ],
+    [
+      "0067cde0",
+      "0067ced5"
+    ],
+    [
+      "0067cde0",
+      "0067cf18"
+    ],
+    [
+      "0067cde0",
+      "0067d18d"
+    ],
+    [
+      "0067cde0",
+      "0067d1d3"
+    ],
+    [
+      "0067cde0",
+      "0067d44b"
+    ],
+    [
+      "0067cde0",
+      "0067d48e"
+    ],
+    [
+      "0067cde0",
+      "0067d703"
+    ],
+    [
+      "0067cde0",
+      "0067d746"
+    ],
+    [
+      "0067cde0",
+      "0067d96f"
+    ],
+    [
+      "0067e320",
+      "0067e9f2"
+    ],
+    [
+      "0067ee90",
+      "0067f13e"
+    ],
+    [
+      "0067fde0",
+      "0067fe9c"
+    ],
+    [
+      "0067fde0",
+      "00680128"
+    ]
+  ],
+  "callees": [
+    [
+      "005d91b0",
+      "005d931c"
+    ],
+    [
+      "005d91b0",
+      "005d933c"
+    ],
+    [
+      "005d91b0",
+      "005d935c"
+    ],
+    [
+      "005d91b0",
+      "005d937c"
+    ],
+    [
+      "005d91b0",
+      "005d939c"
+    ],
+    [
+      "005d91b0",
+      "005d93bc"
+    ],
+    [
+      "005d91b0",
+      "005d93dc"
+    ],
+    [
+      "005d91b0",
+      "005d93fc"
+    ],
+    [
+      "005d9530",
+      "005d9315"
+    ],
+    [
+      "005d9530",
+      "005d9335"
+    ],
+    [
+      "005d9530",
+      "005d9355"
+    ],
+    [
+      "005d9530",
+      "005d9375"
+    ],
+    [
+      "005d9530",
+      "005d9395"
+    ],
+    [
+      "005d9530",
+      "005d93b5"
+    ],
+    [
+      "005d9530",
+      "005d93d5"
+    ],
+    [
+      "005d9530",
+      "005d93f5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

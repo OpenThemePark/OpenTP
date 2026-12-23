@@ -1,0 +1,40 @@
+{
+  "address": "006a2fd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a2fd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Screen_Stub3"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 209,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a2fd0` | `Screen_Stub3` (screen 3 — stub) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Screen_Stub3",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Screen Dispatch Table — `DAT_00b8bc30` (base)",
+      "quote": "| 3 | `bc3c` | `Screen_Stub3` (`006a2fd0`) | Stub; returns 0 |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

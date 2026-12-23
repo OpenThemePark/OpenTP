@@ -1,0 +1,175 @@
+{
+  "address": "005d8580",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d8580",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_LitterSaveLoad"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 503,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005d8580` | `Tile_LitterSaveLoad` (save/load litter/obstacle fields: mIsObstacle/+0x24, mWho/+0x28, mStatusFlags/+0x2a, mLitterScript×2/+0x2c+0x3c, mLitter/+0x30, mLitterCollector/+0x34, mTimeMarkedForLitterCollection/+0x38, mPylonIndex/+0x44) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_LitterSaveLoad",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 375,
+      "match": "adresse",
+      "heading": "Tile entry layout (stride 0x48 = 72 bytes)",
+      "quote": "Field names confirmed from `Tile_SaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad` (`005d8580`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 112,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Tile struct fully mapped** (stride 0x48): all fields named from `Tile_CoreSaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad` (`005d8580`): `mMeshInstance`/+0x04, `mType`/+0x08, `mNeighbours`/+0x0c, `mDirection`/+0x0d, `mFlags`/+0x0e, `mParentID`/+0x10, `mTileData`(12B)/+0x14, `mOverlapCounter`/+0x20, `mHoardingNeighbours`/+0x22, `mIsObstacle`/+0x24, `mWho`/+0x28, `mStatusFlags`/+0x2a, `mLitterScript`/+0x2c, `mLitter`/+0x30, `mLitterCollector`/+0x34, `mTimeMarkedForLitterCollection`/+0x38, secondary litter/burn script/+0x3c, `mPylonIndex`/+0x44. Path nodes share the same +0x00–+0x23 base header, with path-node-only `mSegmentNumber`/+0x24. See `docs/decompile/subsystem-parkmap.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d6d40",
+      "005d6eb8"
+    ],
+    [
+      "005d6d40",
+      "005d70aa"
+    ]
+  ],
+  "callees": [
+    [
+      "00441da0",
+      "005d85d1"
+    ],
+    [
+      "00441da0",
+      "005d861f"
+    ],
+    [
+      "00441da0",
+      "005d866e"
+    ],
+    [
+      "00441da0",
+      "005d86bb"
+    ],
+    [
+      "00441da0",
+      "005d8709"
+    ],
+    [
+      "00441da0",
+      "005d8759"
+    ],
+    [
+      "00441da0",
+      "005d87a7"
+    ],
+    [
+      "00441da0",
+      "005d87f5"
+    ],
+    [
+      "00441da0",
+      "005d8844"
+    ],
+    [
+      "00441da0",
+      "005d88ac"
+    ],
+    [
+      "0045bba0",
+      "005d8961"
+    ],
+    [
+      "0045bca0",
+      "005d89ed"
+    ],
+    [
+      "0045bda0",
+      "005d891b"
+    ],
+    [
+      "0045bda0",
+      "005d893e"
+    ],
+    [
+      "005bc560",
+      "005d8984"
+    ],
+    [
+      "005c1340",
+      "005d89a7"
+    ],
+    [
+      "005c18b0",
+      "005d859c"
+    ],
+    [
+      "005c8e10",
+      "005d88f8"
+    ],
+    [
+      "005c8e10",
+      "005d89ca"
+    ],
+    [
+      "007cc930",
+      "005d88c5"
+    ],
+    [
+      "007cc960",
+      "005d85ea"
+    ],
+    [
+      "007cc960",
+      "005d8639"
+    ],
+    [
+      "007cc960",
+      "005d8687"
+    ],
+    [
+      "007cc960",
+      "005d86d4"
+    ],
+    [
+      "007cc960",
+      "005d8723"
+    ],
+    [
+      "007cc960",
+      "005d8773"
+    ],
+    [
+      "007cc960",
+      "005d87c0"
+    ],
+    [
+      "007cc960",
+      "005d880f"
+    ],
+    [
+      "007cc960",
+      "005d885d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

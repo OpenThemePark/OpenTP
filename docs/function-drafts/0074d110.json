@@ -1,0 +1,263 @@
+{
+  "address": "0074d110",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0074d110",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GMS_ReadFile"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "GMS — Global player profile",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 753,
+      "match": "adresse",
+      "heading": "GMS — Global player profile",
+      "quote": "| `0074d110` | `GMS_ReadFile` (open GMS, read GameMode + body size, call `GMS_SerializeBody`) | confirmed |",
+      "alias": "GMS_ReadFile",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "TPI-008 — Le chargeur peut accepter une sauvegarde GMS incomplète",
+      "quote": "**Observation en émulation.** Les treize sauvegardes GMS du corpus atteignent normalement 005BF470. Une coupure juste après DTOT empêche la lecture des actions. Remplacer le marqueur RAHS suivant par XXXX empêche aussi de passer à la suite. Les treize fichiers sont modifiés uniquement dans la mémoire du banc. Pour les sept missions non nulles, 0074D110 renvoie 1 dans les trois configurations. Les six missions zéro restent à 0 à cause de la lecture de mission décrite dans reprise39.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 142,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Save/load system fully mapped for both file formats. **TPWS** (per-park): `SaveGame_WriteFile` (`0043ee20`) writes data into a memory stream via `SaveGame_Write` (`00441060`), BILZ-compresses it (`BILZ_Compress` `007cff80`), and writes the result to disk; `SaveGame_ReadFile` (`0043f370`) inverts this. `SaveGame_Write` emits 17 subsystem chunks in fixed order (GActionRec, World/`DLRW`, scripts/`CSPS`, PAR status/`TRAP`, MessageCentre/`SSEM`, Clock/`KOLC`, VanillaTime/`TNAV`, GameSystem/`SYSG`, RidePhysics/`SYSR`, KartRides/`KART`, FlyingRides/`RYLF`, RSSE/`ESSR`, Camera/`EMAK`, Coasters/`SAOC`, Sound/`NUOS`, Cheat/`STHC`, AdvisorScoring/`CSDA`, UI) with sync markers written after each chunk. **GMS** (global profile): `GMS_WriteFile` (`0074c8f0`) / `GMS_ReadFile` (`0074d110`) delegate to `GMS_SerializeBody` (`0074d840`) which handles STAT/AMTA/MEHT/DTOT/RAHS/MAPS sections in a single read/write function parameterised by direction. `Park_LoadFromFile` (`007451e0`) coordinates loading by reading GMS first, then TPWS. See `docs/decompile/index.md` §Save/Load.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00547930",
+      "00547c3c"
+    ],
+    [
+      "007451e0",
+      "00745427"
+    ],
+    [
+      "007753e0",
+      "00775793"
+    ],
+    [
+      "00776c40",
+      "00776d76"
+    ],
+    [
+      "00776c40",
+      "00776ee6"
+    ]
+  ],
+  "callees": [
+    [
+      "00419b20",
+      "0074d436"
+    ],
+    [
+      "0042a340",
+      "0074d448"
+    ],
+    [
+      "0042a360",
+      "0074d465"
+    ],
+    [
+      "0042a880",
+      "0074d4c4"
+    ],
+    [
+      "00448b60",
+      "0074d347"
+    ],
+    [
+      "00448b60",
+      "0074d372"
+    ],
+    [
+      "0045c020",
+      "0074d184"
+    ],
+    [
+      "004d15a0",
+      "0074d1d3"
+    ],
+    [
+      "004d15a0",
+      "0074d3fb"
+    ],
+    [
+      "004d15a0",
+      "0074d510"
+    ],
+    [
+      "004d15a0",
+      "0074d53b"
+    ],
+    [
+      "0074b490",
+      "0074d315"
+    ],
+    [
+      "0074b490",
+      "0074d3d4"
+    ],
+    [
+      "0074b490",
+      "0074d4a3"
+    ],
+    [
+      "0074bb40",
+      "0074d1a1"
+    ],
+    [
+      "0074d840",
+      "0074d2b6"
+    ],
+    [
+      "0074f9e0",
+      "0074d1a8"
+    ],
+    [
+      "0074fc80",
+      "0074d566"
+    ],
+    [
+      "007509c0",
+      "0074d4e9"
+    ],
+    [
+      "007509c0",
+      "0074d5cf"
+    ],
+    [
+      "00751020",
+      "0074d5a1"
+    ],
+    [
+      "007513d0",
+      "0074d4d6"
+    ],
+    [
+      "007513d0",
+      "0074d520"
+    ],
+    [
+      "00751490",
+      "0074d5b4"
+    ],
+    [
+      "00771420",
+      "0074d33a"
+    ],
+    [
+      "00771420",
+      "0074d365"
+    ],
+    [
+      "007714e0",
+      "0074d408"
+    ],
+    [
+      "0078a1b0",
+      "0074d3a0"
+    ],
+    [
+      "007cc390",
+      "0074d1bd"
+    ],
+    [
+      "007cc440",
+      "0074d22a"
+    ],
+    [
+      "007cc440",
+      "0074d27c"
+    ],
+    [
+      "007cc440",
+      "0074d29e"
+    ],
+    [
+      "007cc440",
+      "0074d2c9"
+    ],
+    [
+      "007cc440",
+      "0074d2e2"
+    ],
+    [
+      "007cc930",
+      "0074d200"
+    ],
+    [
+      "007cc930",
+      "0074d252"
+    ],
+    [
+      "007ccc00",
+      "0074d581"
+    ],
+    [
+      "007ccce0",
+      "0074d16a"
+    ],
+    [
+      "007cce10",
+      "0074d19a"
+    ],
+    [
+      "007cce10",
+      "0074d5c8"
+    ],
+    [
+      "0086f844",
+      "0074d358"
+    ],
+    [
+      "0086f844",
+      "0074d386"
+    ],
+    [
+      "0086f844",
+      "0074d422"
+    ],
+    [
+      "0086fed9",
+      "0074d2f8"
+    ],
+    [
+      "0086fed9",
+      "0074d3b7"
+    ],
+    [
+      "0086fed9",
+      "0074d486"
+    ],
+    [
+      "0086fed9",
+      "0074d548"
+    ],
+    [
+      "008730cc",
+      "0074d156"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

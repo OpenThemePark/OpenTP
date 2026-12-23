@@ -1,0 +1,211 @@
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+0041c250 <.text+0x1b250>:
+  41c250:	b9 70 3c a0 00       	mov    ecx,0xa03c70
+  41c255:	e8 50 d5 fe ff       	call   0x4097aa
+  41c25a:	68 80 c2 41 00       	push   0x41c280
+  41c25f:	e8 09 38 45 00       	call   0x86fa6d
+  41c264:	59                   	pop    ecx
+  41c265:	c3                   	ret
+  41c266:	90                   	nop
+  41c267:	90                   	nop
+  41c268:	90                   	nop
+  41c269:	90                   	nop
+  41c26a:	90                   	nop
+  41c26b:	90                   	nop
+  41c26c:	90                   	nop
+  41c26d:	90                   	nop
+  41c26e:	90                   	nop
+  41c26f:	90                   	nop
+  41c270:	cc                   	int3
+  41c271:	cc                   	int3
+  41c272:	cc                   	int3
+  41c273:	cc                   	int3
+  41c274:	cc                   	int3
+  41c275:	cc                   	int3
+  41c276:	cc                   	int3
+  41c277:	cc                   	int3
+  41c278:	cc                   	int3
+  41c279:	cc                   	int3
+  41c27a:	cc                   	int3
+  41c27b:	cc                   	int3
+  41c27c:	cc                   	int3
+  41c27d:	cc                   	int3
+  41c27e:	cc                   	int3
+  41c27f:	cc                   	int3
+  41c280:	b9 70 3c a0 00       	mov    ecx,0xa03c70
+  41c285:	e9 60 9f fe ff       	jmp    0x4061ea
+  41c28a:	90                   	nop
+  41c28b:	90                   	nop
+  41c28c:	90                   	nop
+  41c28d:	90                   	nop
+  41c28e:	90                   	nop
+  41c28f:	90                   	nop
+  41c290:	cc                   	int3
+  41c291:	cc                   	int3
+  41c292:	cc                   	int3
+  41c293:	cc                   	int3
+  41c294:	cc                   	int3
+  41c295:	cc                   	int3
+  41c296:	cc                   	int3
+  41c297:	cc                   	int3
+  41c298:	cc                   	int3
+  41c299:	cc                   	int3
+  41c29a:	cc                   	int3
+  41c29b:	cc                   	int3
+  41c29c:	cc                   	int3
+  41c29d:	cc                   	int3
+  41c29e:	cc                   	int3
+  41c29f:	cc                   	int3
+  41c2a0:	6a ff                	push   0xffffffff
+  41c2a2:	68 8a 56 90 00       	push   0x90568a
+  41c2a7:	64 a1 00 00 00 00    	mov    eax,fs:0x0
+  41c2ad:	50                   	push   eax
+  41c2ae:	64 89 25 00 00 00 00 	mov    DWORD PTR fs:0x0,esp
+  41c2b5:	81 ec 8c 00 00 00    	sub    esp,0x8c
+  41c2bb:	53                   	push   ebx
+  41c2bc:	55                   	push   ebp
+  41c2bd:	56                   	push   esi
+  41c2be:	8b f1                	mov    esi,ecx
+  41c2c0:	57                   	push   edi
+  41c2c1:	89 74 24 18          	mov    DWORD PTR [esp+0x18],esi
+  41c2c5:	8d 6e 0c             	lea    ebp,[esi+0xc]
+  41c2c8:	8b cd                	mov    ecx,ebp
+  41c2ca:	e8 41 23 3b 00       	call   0x7ce610
+  41c2cf:	c7 45 00 f0 a0 93 00 	mov    DWORD PTR [ebp+0x0],0x93a0f0
+  41c2d6:	8d 7e 14             	lea    edi,[esi+0x14]
+  41c2d9:	c7 84 24 a4 00 00 00 	mov    DWORD PTR [esp+0xa4],0x0
+  41c2e0:	00 00 00 00 
+  41c2e4:	8b cf                	mov    ecx,edi
+  41c2e6:	e8 25 23 3b 00       	call   0x7ce610
+  41c2eb:	c7 07 f0 a0 93 00    	mov    DWORD PTR [edi],0x93a0f0
+  41c2f1:	bb 01 00 00 00       	mov    ebx,0x1
+  41c2f6:	8d 4e 1c             	lea    ecx,[esi+0x1c]
+  41c2f9:	88 9c 24 a4 00 00 00 	mov    BYTE PTR [esp+0xa4],bl
+  41c300:	e8 0b 23 3b 00       	call   0x7ce610
+  41c305:	c7 46 1c f0 a0 93 00 	mov    DWORD PTR [esi+0x1c],0x93a0f0
+  41c30c:	68 74 70 9a 00       	push   0x9a7074
+  41c311:	6a 02                	push   0x2
+  41c313:	c6 84 24 ac 00 00 00 	mov    BYTE PTR [esp+0xac],0x2
+  41c31a:	02 
+  41c31b:	c7 46 24 00 00 00 00 	mov    DWORD PTR [esi+0x24],0x0
+  41c322:	e8 1e 7b fe ff       	call   0x403e45
+  41c327:	b8 02 00 00 00       	mov    eax,0x2
+  41c32c:	83 c4 08             	add    esp,0x8
+  41c32f:	89 86 d4 00 00 00    	mov    DWORD PTR [esi+0xd4],eax
+  41c335:	89 86 e8 00 00 00    	mov    DWORD PTR [esi+0xe8],eax
+  41c33b:	b8 08 00 00 00       	mov    eax,0x8
+  41c340:	ba 04 00 00 00       	mov    edx,0x4
+  41c345:	89 86 10 01 00 00    	mov    DWORD PTR [esi+0x110],eax
+  41c34b:	89 86 14 01 00 00    	mov    DWORD PTR [esi+0x114],eax
+  41c351:	89 86 34 01 00 00    	mov    DWORD PTR [esi+0x134],eax
+  41c357:	89 86 38 01 00 00    	mov    DWORD PTR [esi+0x138],eax
+  41c35d:	b8 09 00 00 00       	mov    eax,0x9
+  41c362:	33 c9                	xor    ecx,ecx
+  41c364:	89 86 4c 01 00 00    	mov    DWORD PTR [esi+0x14c],eax
+  41c36a:	89 86 60 01 00 00    	mov    DWORD PTR [esi+0x160],eax
+  41c370:	b8 0a 00 00 00       	mov    eax,0xa
+  41c375:	89 5e 34             	mov    DWORD PTR [esi+0x34],ebx
+  41c378:	89 86 74 01 00 00    	mov    DWORD PTR [esi+0x174],eax
+  41c37e:	89 86 88 01 00 00    	mov    DWORD PTR [esi+0x188],eax
+  41c384:	89 96 18 01 00 00    	mov    DWORD PTR [esi+0x118],edx
+  41c38a:	89 96 1c 01 00 00    	mov    DWORD PTR [esi+0x11c],edx
+  41c390:	8d 44 24 14          	lea    eax,[esp+0x14]
+  41c394:	89 9e 98 00 00 00    	mov    DWORD PTR [esi+0x98],ebx
+  41c39a:	89 4e 70             	mov    DWORD PTR [esi+0x70],ecx
+  41c39d:	89 8e 84 00 00 00    	mov    DWORD PTR [esi+0x84],ecx
+  41c3a3:	ba 06 00 00 00       	mov    edx,0x6
+  41c3a8:	89 4e 04             	mov    DWORD PTR [esi+0x4],ecx
+  41c3ab:	68 00 02 00 00       	push   0x200
+  41c3b0:	c7 46 48 03 00 00 00 	mov    DWORD PTR [esi+0x48],0x3
+  41c3b7:	50                   	push   eax
+  41c3b8:	8b cd                	mov    ecx,ebp
+  41c3ba:	89 9e ac 00 00 00    	mov    DWORD PTR [esi+0xac],ebx
+  41c3c0:	89 9e c0 00 00 00    	mov    DWORD PTR [esi+0xc0],ebx
+  41c3c6:	89 5e 5c             	mov    DWORD PTR [esi+0x5c],ebx
+  41c3c9:	89 9e fc 00 00 00    	mov    DWORD PTR [esi+0xfc],ebx
+  41c3cf:	c7 86 20 01 00 00 05 	mov    DWORD PTR [esi+0x120],0x5
+  41c3d6:	00 00 00 
+  41c3d9:	c7 86 24 01 00 00 07 	mov    DWORD PTR [esi+0x124],0x7
+  41c3e0:	00 00 00 
+  41c3e3:	89 9e 28 01 00 00    	mov    DWORD PTR [esi+0x128],ebx
+  41c3e9:	89 9e 2c 01 00 00    	mov    DWORD PTR [esi+0x12c],ebx
+  41c3ef:	89 96 30 01 00 00    	mov    DWORD PTR [esi+0x130],edx
+  41c3f5:	89 9e 3c 01 00 00    	mov    DWORD PTR [esi+0x13c],ebx
+  41c3fb:	89 9e 40 01 00 00    	mov    DWORD PTR [esi+0x140],ebx
+  41c401:	89 9e 44 01 00 00    	mov    DWORD PTR [esi+0x144],ebx
+  41c407:	89 96 48 01 00 00    	mov    DWORD PTR [esi+0x148],edx
+  41c40d:	c7 86 d0 03 00 00 0b 	mov    DWORD PTR [esi+0x3d0],0xb
+  41c414:	00 00 00 
+  41c417:	89 1e                	mov    DWORD PTR [esi],ebx
+  41c419:	e8 82 23 3b 00       	call   0x7ce7a0
+  41c41e:	8d 4c 24 14          	lea    ecx,[esp+0x14]
+  41c422:	68 00 02 00 00       	push   0x200
+  41c427:	51                   	push   ecx
+  41c428:	8b cf                	mov    ecx,edi
+  41c42a:	e8 71 23 3b 00       	call   0x7ce7a0
+  41c42f:	68 00 02 00 00       	push   0x200
+  41c434:	8d 54 24 18          	lea    edx,[esp+0x18]
+  41c438:	52                   	push   edx
+  41c439:	8d 4e 1c             	lea    ecx,[esi+0x1c]
+  41c43c:	e8 5f 23 3b 00       	call   0x7ce7a0
+  41c441:	b9 20 00 00 00       	mov    ecx,0x20
+  41c446:	33 c0                	xor    eax,eax
+  41c448:	8d 7c 24 1c          	lea    edi,[esp+0x1c]
+  41c44c:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+  41c44e:	8b 46 24             	mov    eax,DWORD PTR [esi+0x24]
+  41c451:	33 ff                	xor    edi,edi
+  41c453:	3b c7                	cmp    eax,edi
+  41c455:	75 3d                	jne    0x41c494
+  41c457:	39 3e                	cmp    DWORD PTR [esi],edi
+  41c459:	74 39                	je     0x41c494
+  41c45b:	8b 45 00             	mov    eax,DWORD PTR [ebp+0x0]
+  41c45e:	8d 4c 24 13          	lea    ecx,[esp+0x13]
+  41c462:	53                   	push   ebx
+  41c463:	51                   	push   ecx
+  41c464:	8b cd                	mov    ecx,ebp
+  41c466:	c6 44 24 1b e7       	mov    BYTE PTR [esp+0x1b],0xe7
+  41c46b:	ff 50 0c             	call   DWORD PTR [eax+0xc]
+  41c46e:	8b 55 00             	mov    edx,DWORD PTR [ebp+0x0]
+  41c471:	8d 44 24 1c          	lea    eax,[esp+0x1c]
+  41c475:	68 80 00 00 00       	push   0x80
+  41c47a:	50                   	push   eax
+  41c47b:	8b cd                	mov    ecx,ebp
+  41c47d:	ff 52 0c             	call   DWORD PTR [edx+0xc]
+  41c480:	68 e7 00 00 00       	push   0xe7
+  41c485:	68 54 70 9a 00       	push   0x9a7054
+  41c48a:	6a 02                	push   0x2
+  41c48c:	e8 b4 79 fe ff       	call   0x403e45
+  41c491:	83 c4 0c             	add    esp,0xc
+  41c494:	8b 8c 24 9c 00 00 00 	mov    ecx,DWORD PTR [esp+0x9c]
+  41c49b:	89 7e 08             	mov    DWORD PTR [esi+0x8],edi
+  41c49e:	8b c6                	mov    eax,esi
+  41c4a0:	5f                   	pop    edi
+  41c4a1:	5e                   	pop    esi
+  41c4a2:	5d                   	pop    ebp
+  41c4a3:	5b                   	pop    ebx
+  41c4a4:	64 89 0d 00 00 00 00 	mov    DWORD PTR fs:0x0,ecx
+  41c4ab:	81 c4 98 00 00 00    	add    esp,0x98
+  41c4b1:	c3                   	ret
+
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+004097aa <.text+0x87aa>:
+  4097aa:	e9 f1 2a 01 00       	jmp    0x41c2a0
+
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007ce610 <.text+0x3cd610>:
+  7ce610:	8b c1                	mov    eax,ecx
+  7ce612:	c7 40 04 00 00 00 00 	mov    DWORD PTR [eax+0x4],0x0
+  7ce619:	c7 00 60 12 94 00    	mov    DWORD PTR [eax],0x941260
+  7ce61f:	c3                   	ret

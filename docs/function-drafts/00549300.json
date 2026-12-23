@@ -1,0 +1,77 @@
+{
+  "address": "00549300",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00549300",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "LoanMenu_PreparePayoffDialog"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 560,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00549300` | `LoanMenu_PreparePayoffDialog` | likely | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "LoanMenu_PreparePayoffDialog",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00549090",
+      "00549155"
+    ]
+  ],
+  "callees": [
+    [
+      "004f47f0",
+      "005493c9"
+    ],
+    [
+      "004f47f0",
+      "00549441"
+    ],
+    [
+      "00500f60",
+      "005493ac"
+    ],
+    [
+      "00500f60",
+      "00549429"
+    ],
+    [
+      "005c0740",
+      "00549356"
+    ],
+    [
+      "005c0ee0",
+      "00549335"
+    ],
+    [
+      "0064ebe0",
+      "0054932e"
+    ],
+    [
+      "0064ebe0",
+      "0054934f"
+    ],
+    [
+      "008934a0",
+      "00549399"
+    ],
+    [
+      "008934a0",
+      "00549416"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

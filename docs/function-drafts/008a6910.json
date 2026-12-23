@@ -1,0 +1,63 @@
+{
+  "address": "008a6910",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008a6910",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Bank_Load"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Sound Asset Loading (`008a****` cluster)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 871,
+      "match": "adresse",
+      "heading": "Sound Asset Loading (`008a****` cluster)",
+      "quote": "| `008a6910` | `Bank_Load` (loads BANK resource) | suspected | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Bank_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 114,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "  → FUN_008a6910()                         // load BANK resource",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "- `+0x08` = `FUN_008a6910()` result (BANK resource handle)",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `008a6910` | `Bank_Load` | suspected | Loads BANK resource |",
+      "alias": "Bank_Load",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "008a6c60",
+      "008a6d05"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,69 @@
+{
+  "address": "005f7640",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005f7640",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Chat_Poll"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 791,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `005f7640` | `Chat_Poll` | suspected | todo |",
+      "alias": "Chat_Poll",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "005f6e10",
+      "005f6e13"
+    ],
+    [
+      "006a3150",
+      "006a38ee"
+    ]
+  ],
+  "callees": [
+    [
+      "004d5890",
+      "005f76c6"
+    ],
+    [
+      "00605770",
+      "005f76f7"
+    ],
+    [
+      "00777e40",
+      "005f7650"
+    ],
+    [
+      "00777e60",
+      "005f77d7"
+    ],
+    [
+      "0086fece",
+      "005f770a"
+    ],
+    [
+      "0086fece",
+      "005f7752"
+    ],
+    [
+      "0086fece",
+      "005f7797"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

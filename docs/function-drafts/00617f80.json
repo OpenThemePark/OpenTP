@@ -1,0 +1,163 @@
+{
+  "address": "00617f80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00617f80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Verified Ghidra Pass",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "`Person`'s too-expensive admission path was also rechecked at `00617f80`: `006120c0` performs the affordability/price test; on rejection the person logs the event, leaves the queue, releases ride state, and transitions back to walking state 6.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00619ff0",
+      "0061a211"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00617f97"
+    ],
+    [
+      "004d15a0",
+      "00617ffc"
+    ],
+    [
+      "004d15a0",
+      "0061813a"
+    ],
+    [
+      "004d15a0",
+      "006181c3"
+    ],
+    [
+      "005e0100",
+      "00618055"
+    ],
+    [
+      "005e0100",
+      "0061818d"
+    ],
+    [
+      "005e0100",
+      "006181dd"
+    ],
+    [
+      "005e4420",
+      "006180fd"
+    ],
+    [
+      "005e46a0",
+      "0061802b"
+    ],
+    [
+      "005e46a0",
+      "00618163"
+    ],
+    [
+      "005e5d70",
+      "00618065"
+    ],
+    [
+      "005e5d70",
+      "0061819d"
+    ],
+    [
+      "0060b460",
+      "00617f87"
+    ],
+    [
+      "006120c0",
+      "00617fbf"
+    ],
+    [
+      "00614460",
+      "00618014"
+    ],
+    [
+      "00619530",
+      "006181b3"
+    ],
+    [
+      "00619700",
+      "0061805e"
+    ],
+    [
+      "00619700",
+      "00618196"
+    ],
+    [
+      "00619700",
+      "006181e6"
+    ],
+    [
+      "0061a540",
+      "0061806e"
+    ],
+    [
+      "0061a540",
+      "00618146"
+    ],
+    [
+      "0061a540",
+      "006181a6"
+    ],
+    [
+      "0061a540",
+      "006181ef"
+    ],
+    [
+      "006375c0",
+      "00617fd3"
+    ],
+    [
+      "006375c0",
+      "00618020"
+    ],
+    [
+      "006375c0",
+      "0061804a"
+    ],
+    [
+      "006375c0",
+      "006180f2"
+    ],
+    [
+      "006375c0",
+      "00618111"
+    ],
+    [
+      "006375c0",
+      "00618158"
+    ],
+    [
+      "006375c0",
+      "00618182"
+    ],
+    [
+      "006375c0",
+      "006181d2"
+    ],
+    [
+      "00638960",
+      "0061800b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

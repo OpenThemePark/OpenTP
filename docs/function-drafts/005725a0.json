@@ -1,0 +1,122 @@
+{
+  "address": "005725a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005725a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ResearchScreen_EventHandler"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 599,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `005725a0` | `ResearchScreen_EventHandler` (window event handler for research screen: event 0x100 with param 0xdbc05 → `ResearchScreen_Open`; param 0xdbc06 → check staff count then `ResearchScreen_Open` or open staff-needed dialog) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "ResearchScreen_EventHandler",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005725a0` | `ResearchScreen_EventHandler` | confirmed | Window event handler: routes 0x100/0xdbc05 → re-open screen, 0xdbc06 → staff-count check then open or show dialog |",
+      "alias": "ResearchScreen_EventHandler",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 256,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "`ResearchScreen_EventHandler` (`005725a0`).",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004f47f0",
+      "00572718"
+    ],
+    [
+      "00500f60",
+      "005726ed"
+    ],
+    [
+      "00500f60",
+      "005726fd"
+    ],
+    [
+      "00503a40",
+      "00572779"
+    ],
+    [
+      "00503b40",
+      "005725e6"
+    ],
+    [
+      "00507fa0",
+      "005727a9"
+    ],
+    [
+      "005738e0",
+      "00572657"
+    ],
+    [
+      "005738e0",
+      "00572793"
+    ],
+    [
+      "005739b0",
+      "0057279c"
+    ],
+    [
+      "00573cd0",
+      "005726a3"
+    ],
+    [
+      "00574180",
+      "0057274d"
+    ],
+    [
+      "00575570",
+      "005726bf"
+    ],
+    [
+      "00575570",
+      "00572763"
+    ],
+    [
+      "0084d0a9",
+      "00572616"
+    ],
+    [
+      "0084d13d",
+      "0057262b"
+    ],
+    [
+      "0085049f",
+      "005725fd"
+    ],
+    [
+      "0085049f",
+      "005726b2"
+    ],
+    [
+      "0085049f",
+      "00572736"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

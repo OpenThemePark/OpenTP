@@ -81,6 +81,12 @@ accounting route.
 
 ## Update and reset behavior
 
+Before history collection, the day receiver calls `00628ca0 → 00629650`.
+The experience gain uses working plus researching ticks divided by all seven
+counters. The final cap is one below the configured maximum, even for zero gain
+in the tested nonempty histories. See `tools/staff_work_gain_x86.py` (synthetic
+rates and counters; stops at history entry).
+
 `FUN_0062d1a0` sums the seven staff tick counters at `staff+0x280..+0x298`, writes the six
 non-idle ratios to the matching 30-entry rings, and clears all seven afterward. It is invoked by
 common staff receiver `FUN_006265c0` for day message `0x0b` at `00626624..0062662d`: calendar

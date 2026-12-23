@@ -1,0 +1,58 @@
+{
+  "address": "006944b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006944b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Kart_GetPeepCount"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 643,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `006944b0` | `Kart_GetPeepCount` (return `track[0x17]`) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "Kart_GetPeepCount",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 135,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006944b0` | `Kart_GetPeepCount` | confirmed | Returns `track[0x17]` (rider count) |",
+      "alias": "Kart_GetPeepCount",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 233,
+      "match": "adresse",
+      "heading": "Named Kart functions",
+      "quote": "| `006944b0` | `Kart_GetPeepCount` | confirmed | Return occupant count for a kart slot |",
+      "alias": "Kart_GetPeepCount",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 234,
+      "match": "adresse",
+      "heading": "Named Kart functions",
+      "quote": "| `006944b0` | `Kart_GetPeepCount` | confirmed | Return occupant count for a kart slot |",
+      "alias": "Kart_GetPeepCount",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

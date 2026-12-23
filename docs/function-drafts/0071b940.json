@@ -1,0 +1,62 @@
+{
+  "address": "0071b940",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_GetBaseCueId",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_GetBaseCueId"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_d7acecb7dab7da97a98e0083df1f45869bf15eb74acc971360d2c0f2a37c0dcf",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 617,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071b940` | `Advisor_GetBaseCueId` (returns descriptor +0x24; missing response returns cue 0x3f6) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_GetBaseCueId",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 62,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `0071b940` | `Advisor_GetBaseCueId` | returns descriptor `+0x24` used as the base advisor music/speech cue |",
+      "alias": "Advisor_GetBaseCueId",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "0071a9f0",
+      "0071ab2c"
+    ],
+    [
+      "0071a9f0",
+      "0071ab68"
+    ],
+    [
+      "0071ad10",
+      "0071adb1"
+    ],
+    [
+      "0071ad10",
+      "0071aded"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

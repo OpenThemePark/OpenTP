@@ -1,0 +1,33 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "producer",
+      "tool": "analyze_function",
+      "evidence_id": "ev_d2001424b2e10379b9be549d6abee987d14da58e4a10877937216317148ee2f5",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-producer-20261215-evidence/producer.json"
+    },
+    {
+      "step": "producer-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_7ccf3b242baceb84cab8b87e58c81b8db06169ebcb072479bdae9f54f7e23fa1",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-producer-20261215-evidence/producer-bytes.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-producer-20261215-evidence/evidence.json",
+      "bytes": 29704,
+      "records": 2,
+      "unknowns": 0
+    }
+  }
+}

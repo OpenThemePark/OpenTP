@@ -1,0 +1,29 @@
+{
+  "address": "006b6370",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b6370",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Command/address contract",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 99,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 15 | `006a9730–006a9759` | Evaluate/discard scalar; `00406c85 → 006b6370`: result 1 iff island +114 !=0 and first slot +dc ==1; store context +48. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,52 @@
+{
+  "address": "004de670",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004de670",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Additional owner-path evidence (2026-12-09)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  `FUN_004a6e50 -> FUN_004a7120 -> 0x0040b0b4 -> FUN_004de670`.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004a7120",
+      "004a7323"
+    ]
+  ],
+  "callees": [
+    [
+      "004dce10",
+      "004de6d3"
+    ],
+    [
+      "004ddae0",
+      "004de6a2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

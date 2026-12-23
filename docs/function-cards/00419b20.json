@@ -1,0 +1,15 @@
+{
+  "address": "00419b20",
+  "evidence_id": "ev_2075021b7da515a39119dde1587f0a7b68a457a941113f9f30518c94543262ae",
+  "name": "SAM_LoadFile",
+  "role": "Lire un fichier et confier son tampon au parseur du schéma.",
+  "callers": "00648070 via 00402b1c : 00648207 pour Standard.sam puis 0064823e et éventuellement 006482a8.",
+  "inputs": "ECX schéma ; pile : chemin, option transmise au parseur.",
+  "outputs": "EAX = 0 sur échec de taille, 1 si taille nulle, sinon statut du parseur sur succès de lecture ; RET 8.",
+  "effects": "Demande taille à 007cc5f0 puis taille+1 octets. Lecture 007cbe80, terminaison NUL à 00419bab, appel 00419cd0, libération 007cbb90 sur chemin normal. Option nulle : initialisation demandée au parseur. Vérification : PE 00419b20..00419bc6 ; tools/staff_sam_value_x86.py teste le parseur seul.",
+  "unknowns": [
+    "Contrat exact des lectures partielles, erreurs et surcharges de niveaux à vérifier."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

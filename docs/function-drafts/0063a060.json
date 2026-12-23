@@ -1,0 +1,154 @@
+{
+  "address": "0063a060",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0063a060",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "EventSystem_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 484,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0063a060` | `EventSystem_Init` (block 9: 13-channel event dispatch hub) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "EventSystem_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 9 | `+0x1EAB5C` | `0x14` | `EventSystem_Init` (`0063a060`) | ch 0x11: 13-channel event dispatch hub (0x7/0x8/0xf/0x12/0x13/0x21–0x24/0x27/0x2a/0x2b) |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "00648561"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "0063a081"
+    ],
+    [
+      "00436ac0",
+      "0063a090"
+    ],
+    [
+      "00436ac0",
+      "0063a09f"
+    ],
+    [
+      "00436ac0",
+      "0063a0ae"
+    ],
+    [
+      "00436ac0",
+      "0063a0bd"
+    ],
+    [
+      "00436ac0",
+      "0063a0cc"
+    ],
+    [
+      "00436ac0",
+      "0063a0db"
+    ],
+    [
+      "00436ac0",
+      "0063a0ea"
+    ],
+    [
+      "00436ac0",
+      "0063a0f9"
+    ],
+    [
+      "00436ac0",
+      "0063a108"
+    ],
+    [
+      "00436ac0",
+      "0063a117"
+    ],
+    [
+      "00436ac0",
+      "0063a126"
+    ],
+    [
+      "00436ac0",
+      "0063a135"
+    ],
+    [
+      "00440830",
+      "0063a07a"
+    ],
+    [
+      "00440830",
+      "0063a089"
+    ],
+    [
+      "00440830",
+      "0063a098"
+    ],
+    [
+      "00440830",
+      "0063a0a7"
+    ],
+    [
+      "00440830",
+      "0063a0b6"
+    ],
+    [
+      "00440830",
+      "0063a0c5"
+    ],
+    [
+      "00440830",
+      "0063a0d4"
+    ],
+    [
+      "00440830",
+      "0063a0e3"
+    ],
+    [
+      "00440830",
+      "0063a0f2"
+    ],
+    [
+      "00440830",
+      "0063a101"
+    ],
+    [
+      "00440830",
+      "0063a110"
+    ],
+    [
+      "00440830",
+      "0063a11f"
+    ],
+    [
+      "00440830",
+      "0063a12e"
+    ],
+    [
+      "00637100",
+      "0063a072"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

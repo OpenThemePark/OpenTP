@@ -1,0 +1,15 @@
+[
+  {"id":"linked-reader","tool":"analyze_function","arguments":{"procedure":"0x0089d8e0"}},
+  {"id":"reader-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d8e0"}},
+  {"id":"container-initializer","tool":"analyze_function","arguments":{"procedure":"0x0089cd70"}},
+  {"id":"initializer-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089cd70"}},
+  {"id":"initializer-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089cd70"}},
+  {"id":"slot-check","tool":"analyze_function","arguments":{"procedure":"0x0089d590"}},
+  {"id":"insertion-candidate","tool":"analyze_function","arguments":{"procedure":"0x0089d3b0"}},
+  {"id":"insertion-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d3b0"}},
+  {"id":"entry-init-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089dfe0"}},
+  {"id":"container-ctor","tool":"analyze_function","arguments":{"procedure":"0x0089f460"}},
+  {"id":"constructor-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089f460"}},
+  {"id":"block-init-probe","tool":"analyze_function","arguments":{"procedure":"0x0089c840"}},
+  {"id":"block-init-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089c840"}}
+]

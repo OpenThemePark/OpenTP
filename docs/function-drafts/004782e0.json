@@ -1,0 +1,204 @@
+{
+  "address": "004782e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004782e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coasters_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 655,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `004782e0` | `Coasters_LoadSave` (load) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coasters_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 152,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "(`004782e0 → 0047864c`) finds an **existing** coaster by saved asset ID, replaces its array pointers,",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "and calls `00476e10` without freeing its state-list/cache fields. `004782e0` itself never writes either",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 287,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `004782e0` | `Coasters_LoadSave` (load) | confirmed | Read coaster state; rebuild pylons, cars, spline |",
+      "alias": "Coasters_LoadSave",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "00440281"
+    ]
+  ],
+  "callees": [
+    [
+      "00471a40",
+      "004788b3"
+    ],
+    [
+      "00474b60",
+      "004785a2"
+    ],
+    [
+      "00475090",
+      "004788fb"
+    ],
+    [
+      "00475570",
+      "00478935"
+    ],
+    [
+      "00476e10",
+      "0047864c"
+    ],
+    [
+      "00477120",
+      "00478624"
+    ],
+    [
+      "0047d500",
+      "00478cc4"
+    ],
+    [
+      "00481120",
+      "00478961"
+    ],
+    [
+      "00481b10",
+      "00478899"
+    ],
+    [
+      "00481b10",
+      "00478907"
+    ],
+    [
+      "00485690",
+      "00478cdf"
+    ],
+    [
+      "00486cd0",
+      "00478ccc"
+    ],
+    [
+      "00486f30",
+      "00478924"
+    ],
+    [
+      "00487830",
+      "0047856c"
+    ],
+    [
+      "00489670",
+      "004785c9"
+    ],
+    [
+      "00489710",
+      "004785e1"
+    ],
+    [
+      "004897d0",
+      "00478692"
+    ],
+    [
+      "004b7360",
+      "00478bf7"
+    ],
+    [
+      "004b7440",
+      "00478be9"
+    ],
+    [
+      "004c44a0",
+      "00478bb5"
+    ],
+    [
+      "004cbd10",
+      "0047866c"
+    ],
+    [
+      "004df1f0",
+      "00478c0e"
+    ],
+    [
+      "007cc930",
+      "00478300"
+    ],
+    [
+      "007cc930",
+      "00478332"
+    ],
+    [
+      "007cc930",
+      "00478364"
+    ],
+    [
+      "007cc930",
+      "00478396"
+    ],
+    [
+      "007cc930",
+      "004783f0"
+    ],
+    [
+      "007cc930",
+      "0047849d"
+    ],
+    [
+      "007cc930",
+      "004784de"
+    ],
+    [
+      "007cc930",
+      "0047854b"
+    ],
+    [
+      "007cc930",
+      "00478799"
+    ],
+    [
+      "007cc930",
+      "00478a9c"
+    ],
+    [
+      "007cc930",
+      "00478b43"
+    ],
+    [
+      "007cc930",
+      "00478c3e"
+    ],
+    [
+      "007cc930",
+      "00478c71"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

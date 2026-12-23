@@ -1,0 +1,186 @@
+{
+  "address": "0048c0a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048c0a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_RSE_ModeHandler"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_c6542811f0d24a95863c82f1c8e23d87733505529d4ec7f87764a975a76e5c5c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 328,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0048c0a0` | `Camera_RSE_ModeHandler` (RSE script camera event handler, resolves ride entity) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_RSE_ModeHandler",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 337,
+      "match": "adresse",
+      "heading": "State transitions",
+      "quote": "RSE script → Camera_RSE_ModeHandler (0x0048c0a0)",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 387,
+      "match": "adresse",
+      "heading": "RSE opcode lookup",
+      "quote": "`Camera_RSE_ModeHandler` (`0x0048c0a0`) is the camera event handler. It is dispatched when the RSE camera-event opcode fires.",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 487,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048c0a0` | `Camera_RSE_ModeHandler` | confirmed | RSE script camera event handler; resolves ride entity + calls mode inits |",
+      "alias": "Camera_RSE_ModeHandler",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 431,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch F traverses upstream through two selected parents, `00486970` and `00486bb0`: eight previously absent callers (`00486cd0`, `00486f30`, `00489e60`, `0048b780`, `0048c0a0`, `0048cea0`, `0048daa0`, `0048e270`) are each referenced by both parent dossiers. A ninth target, `004dd680`, is a caller of the already selected `00870692` and refreshes a historical ledger-only entry. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0048ff00",
+      "004903a7"
+    ],
+    [
+      "00490bf0",
+      "00490dff"
+    ],
+    [
+      "00490bf0",
+      "00490f17"
+    ],
+    [
+      "00491de0",
+      "00491e73"
+    ],
+    [
+      "004d5a40",
+      "004d5a42"
+    ],
+    [
+      "004d5a60",
+      "004d5a62"
+    ],
+    [
+      "00660560",
+      "006607bd"
+    ],
+    [
+      "00660560",
+      "006608cb"
+    ],
+    [
+      "00660d80",
+      "00663aac"
+    ],
+    [
+      "00660d80",
+      "00663acd"
+    ]
+  ],
+  "callees": [
+    [
+      "004857d0",
+      "0048c117"
+    ],
+    [
+      "004857d0",
+      "0048c148"
+    ],
+    [
+      "004857d0",
+      "0048c1d9"
+    ],
+    [
+      "004857d0",
+      "0048c222"
+    ],
+    [
+      "00485d00",
+      "0048c1e6"
+    ],
+    [
+      "00485d00",
+      "0048c1ff"
+    ],
+    [
+      "00486060",
+      "0048c1a1"
+    ],
+    [
+      "00486280",
+      "0048c22f"
+    ],
+    [
+      "00486480",
+      "0048c1b2"
+    ],
+    [
+      "00486970",
+      "0048c2a4"
+    ],
+    [
+      "00486bb0",
+      "0048c396"
+    ],
+    [
+      "00487270",
+      "0048c32c"
+    ],
+    [
+      "00487270",
+      "0048c3ff"
+    ],
+    [
+      "00487270",
+      "0048c406"
+    ],
+    [
+      "0048c640",
+      "0048c122"
+    ],
+    [
+      "0048dec0",
+      "0048c480"
+    ],
+    [
+      "0048e270",
+      "0048c4db"
+    ],
+    [
+      "004b9710",
+      "0048c0c2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

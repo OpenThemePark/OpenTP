@@ -1,0 +1,51 @@
+{
+  "address": "00896320",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00896320",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "String tables loaded (IDs in hex)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 105,
+      "match": "adresse",
+      "heading": "String tables loaded (IDs in hex)",
+      "quote": "| `00893c70` | `Language_BindTable` (type 3 → 00896320; otherwise outputs −1 and 0, RET 12) |",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "00893bc0",
+      "00893beb"
+    ],
+    [
+      "00893c10",
+      "00893c3c"
+    ],
+    [
+      "00893c70",
+      "00893c9c"
+    ],
+    [
+      "00893cd0",
+      "00893cfc"
+    ]
+  ],
+  "callees": [
+    [
+      "008963c0",
+      "00896367"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

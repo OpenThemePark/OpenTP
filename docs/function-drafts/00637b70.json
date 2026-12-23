@@ -1,0 +1,47 @@
+{
+  "address": "00637b70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00637b70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "State-entry RNG frontier (2026-12-14, static REA)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 366,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "passes shifted coordinates to `00637b70`, and clears `person+0x1b0` before",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0060b460",
+      "0060b4bb"
+    ],
+    [
+      "0060bd80",
+      "0060bdc6"
+    ]
+  ],
+  "callees": [
+    [
+      "005d8b40",
+      "00637bff"
+    ],
+    [
+      "005d8bb0",
+      "00637bc9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

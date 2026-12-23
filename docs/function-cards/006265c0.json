@@ -1,0 +1,15 @@
+{
+  "address": "006265c0",
+  "evidence_id": "ev_dc6b5ef1c41706d5ab495f9c0756c339bb507432f7536a1ff253da69c5af55c5",
+  "name": "Staff_ReceiveBaseMessage",
+  "role": "Traiter les messages communs aux métiers, notamment jour et mois.",
+  "callers": "Relais spécialisés 005d15e5, 005d24d9, 005d34d1, 005d4b57 entre autres.",
+  "inputs": "ECX employé ; pointeur de message sur pile, code via premier slot virtuel.",
+  "outputs": "RET 4 sur chemins étudiés ; pas de valeur métier établie.",
+  "effects": "0x0b : 00628ca0 puis historique 0062d1a0. 0x0c : lit le salaire +214h, débite et cumule à +1fa58h des statistiques avant les effets mensuels. Ne pas confondre avec l’expérience +210h. Vérification : tools/staff_work_gain_x86.py et docs/decompile/subsystem-peep.md.",
+  "unknowns": [
+    "Autres messages et propagation des effets mensuels en partie."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

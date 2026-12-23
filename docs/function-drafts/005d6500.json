@@ -1,0 +1,92 @@
+{
+  "address": "005d6500",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d6500",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Simulation Ticks",
+  "evidence": {
+    "saved": [
+      "ev_c257e9835fbe4d3e78066a789ed07e72e212123cc867f7d6b0bf6db550f2dc98",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 241,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `00607f70` | `GameTime_SaveLoad` (six fields persisted individually through ParkMap wrapper `005d6500` at +0x428) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 126,
+      "match": "adresse",
+      "heading": "Finance Object",
+      "quote": "`FUN_005d6500` calls `GameTime_SaveLoad` with `ECX=ParkMap+0x428` at `005d6537`–",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 96,
+      "match": "adresse",
+      "heading": "GameTime sub-object (8 DWORDs)",
+      "quote": "The ParkMap archive wrapper `FUN_005d6500` calls `GameTime_SaveLoad` with",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 480,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "- `+0x428`: the 0x20-byte `GameTime` sub-object. `ParkMap_Init` sets `ECX=ParkMap+0x428` at `006474e7` before the `GameTime_Construct` thunk; the archive wrapper `FUN_005d6500` passes the same object to `GameTime_SaveLoad` at `005d6537`–`005d653d`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 361,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — RNG partagé et persistance (2026-12-13).** Les preuves natives ciblées montrent le DWORD RNG partagé à `ParkMap+0x1eab3c`, adjacent au ParkTurn `+0x1eab40`; `ParkMap_NextRandom` (`006493e0`) met à jour ce mot par LCG 32 bits puis ROR 13 et retourne la valeur absolue signée sans stocker cette absolue. Le chemin d’initialisation `00648070` stocke directement à `00648166` le résultat de `00872826`, dépendant de l’heure/date système et du fuseau : aucun seed fixe n’est prouvé. Les appels vérifiés par plusieurs sous-systèmes utilisent `[00aa1484]`, donc partagent le même état du ParkMap sélectionné; l’ordre exhaustif des tirages n’est pas établi. Le propriétaire Save/Load est maintenant prouvé : `FUN_0064a230` écrit et `FUN_0064bc00` restaure les cellules 4-octets `ParkMap+0x1eab3c` (`mRandomSeed`, appels archive `0064a769`–`0064a793` / `0064c0f2`–`0064c11d`) et `+0x1eab40` (`mGameTick`, `0064a4bd`–`0064a4e7` / `0064be19`–`0064be44`). `ParkMap_Init` passe `ECX=ParkMap+0x428` à `GameTime_Construct` (`006474e7`–`006474f1`); le wrapper `FUN_005d6500` sérialise ce sous-objet au même offset et les chemins save/load lui transmettent respectivement mode 1 et 0. `GameTime_SaveLoad` traite six champs séparément et quitte au premier échec; aucun rollback n’est visible dans cette méthode. Cela établit l’état natif et sa persistance, mais pas le mapping vers `TPWS save.Clock.RawValue`, ni une transaction atomique globale. Le core RNG existe, mais aucun service RNG/GameTime/ParkMap partagé et restauré n’est connecté au runtime. Prochaine gate : terminer la preuve des effets imbriqués et du séquencement RNG dans le callback complet; connecter l’état ParkMap/GameTime/RNG au scheduler sans callbacks factices, puis vérifier un scénario en Godot MCP. Le chunk `TPWS KOLC` reste opaque et ne doit pas restaurer l’heure avant mapping natif démontré.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "0064a230",
+      "0064abff"
+    ],
+    [
+      "0064bc00",
+      "0064c586"
+    ]
+  ],
+  "callees": [
+    [
+      "005bc670",
+      "005d6560"
+    ],
+    [
+      "00607f70",
+      "005d653d"
+    ],
+    [
+      "006308a0",
+      "005d651a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

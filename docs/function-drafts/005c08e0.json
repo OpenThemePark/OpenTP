@@ -1,0 +1,114 @@
+{
+  "address": "005c08e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Finance_ReceiveMessage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Finance_ReceiveMessage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_48727e1f3a276186c90c882f5e50724826ee018be4b7c4c56baf56284735cd0c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 405,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c08e0` | `Finance_ReceiveMessage` (`0xc` closes accounting period, `0xd` resets yearly profit, `0x13` handles lifecycle/reset state) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Finance_ReceiveMessage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 30,
+      "match": "adresse",
+      "heading": "Native triggers",
+      "quote": "| `005c08e0` | that message, with park mode (`+0x1eab78`) not 4 and no end object (`DAT_00aa10c4`), opens popup type 8 | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 96,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "`OpenTP.Simulation.Finance.BankAccountCore`. `Finance_ReceiveMessage` obtains the",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 180,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Post-close bankruptcy notification | confirmed and connected | `005c0b10` tail, `00608d50`, `005c08e0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00637970",
+      "00637a5b"
+    ]
+  ],
+  "callees": [
+    [
+      "00435dc0",
+      "005c097f"
+    ],
+    [
+      "00435e60",
+      "005c09eb"
+    ],
+    [
+      "00436dd0",
+      "005c09da"
+    ],
+    [
+      "005c0b10",
+      "005c0a55"
+    ],
+    [
+      "005cee50",
+      "005c0969"
+    ],
+    [
+      "0064a1d0",
+      "005c093e"
+    ],
+    [
+      "0086fed9",
+      "005c094d"
+    ],
+    [
+      "0086fed9",
+      "005c099d"
+    ],
+    [
+      "0086ff04",
+      "005c09c3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,115 @@
+{
+  "address": "006ec4c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ec4c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_ConsumeLightningQueue"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Renderer lightning queue (`006edc50`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 221,
+      "match": "adresse",
+      "heading": "Renderer lightning queue (`006edc50`)",
+      "quote": "The consumer at `006ec4c0` confirms that `+0x24` is a millisecond lifetime: it is",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 227,
+      "match": "adresse",
+      "heading": "Renderer lightning queue consumer (`006ec4c0`)",
+      "quote": "### Renderer lightning queue consumer (`006ec4c0`)",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 230,
+      "match": "adresse",
+      "heading": "Renderer lightning queue consumer (`006ec4c0`)",
+      "quote": "at `006ec4c0`–`006ec64d`, while retaining the final graphics work as the explicit",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 273,
+      "match": "adresse",
+      "heading": "Lightning visual renderer",
+      "quote": "1. `006ec4c0` mutates the descending queue and establishes `+a198/+a19c/+a1a0`.",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 347,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006ec4c0` | `Renderer_ConsumeLightningQueue` | confirmed | Descending lifetime update, expiry compaction, visual-state setup, and `006ec260` dispatch |",
+      "alias": "Renderer_ConsumeLightningQueue",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact queue-consumer management prefix from `006ec4c0`–`006ec64d`: descending lifetime update, 12-DWORD expiry compaction, temporary visual-state writes, signed modulo branch, and early-failure mutations. x87 brightness conversion and final graphics rendering remain explicit boundaries.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Weather tick fully composed in isolation** (entity type `0xf`): `WeatherSystem_Tick` (`00642230`) now has an exact simulation orchestrator for `0064223b`–`006424a5`. `WeatherLightning_GenerateGeometry` (`00642550`) consumes four ordered ParkMap RNG values, uses unsigned map extents, creates ground/Y=300 bolt endpoints, and clamps only the ground point after the upper point is computed. The 16-entry producer (`006edc50`) and its descending consumer (`006ec4c0`) are ported as isolated presentation queue cores, including lifetime expiry compaction and explicit early-failure behavior. Thunder preserves the Z/Y/X x87 `__ftol` conversion and exact `Sound_PlayAtPos` (`00652860`) request; only x87 brightness conversion and final renderer/audio device dispatches remain external, and nothing is connected to Godot. See `docs/decompile/subsystem-weather.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006ed800",
+      "006ed87a"
+    ]
+  ],
+  "callees": [
+    [
+      "006ec260",
+      "006ec624"
+    ],
+    [
+      "006ec3a0",
+      "006ec4ce"
+    ],
+    [
+      "007070a0",
+      "006ec5fb"
+    ],
+    [
+      "0086fab0",
+      "006ec59d"
+    ],
+    [
+      "0086fab0",
+      "006ec5bf"
+    ],
+    [
+      "00870d38",
+      "006ec5cd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

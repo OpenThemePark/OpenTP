@@ -1,0 +1,101 @@
+{
+  "address": "005f6ac0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005f6ac0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Chat_Init_Done"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 792,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `005f6ac0` | `Chat_Init_Done` | suspected | todo |",
+      "alias": "Chat_Init_Done",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a39d9"
+    ]
+  ],
+  "callees": [
+    [
+      "004d2480",
+      "005f6ca8"
+    ],
+    [
+      "004d2480",
+      "005f6cd8"
+    ],
+    [
+      "004d4a20",
+      "005f6c98"
+    ],
+    [
+      "004d5790",
+      "005f6c41"
+    ],
+    [
+      "004f9420",
+      "005f6bcc"
+    ],
+    [
+      "005d7a70",
+      "005f6af1"
+    ],
+    [
+      "006064e0",
+      "005f6b64"
+    ],
+    [
+      "00606960",
+      "005f6be3"
+    ],
+    [
+      "006375c0",
+      "005f6b88"
+    ],
+    [
+      "00638120",
+      "005f6afb"
+    ],
+    [
+      "00755c70",
+      "005f6b3b"
+    ],
+    [
+      "00757ce0",
+      "005f6b57"
+    ],
+    [
+      "0086fed9",
+      "005f6b24"
+    ],
+    [
+      "0086fed9",
+      "005f6c27"
+    ],
+    [
+      "0086fed9",
+      "005f6c64"
+    ],
+    [
+      "0086fed9",
+      "005f6c81"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -26,3 +26,14 @@ event order, cooldowns, and save-state semantics.
 Rendering and presentation may be adapted to Godot when necessary. This exception does
 not extend to gameplay-visible geometry, collision, pathing, animation timing used by
 simulation, interaction hitboxes, or any visual state that changes gameplay outcomes.
+
+## Session continuity (Buzzy / Hermes handoff)
+
+Before continuing project work, read `docs/projects/session-handoff.md` and only the
+next action's linked evidence; never reload the full documentation by default.
+The lifecycle policy is `docs/projects/session-lifecycle.md`. Keep the existing
+roadmap authoritative. Preserve inherited dirty files, original data and agent
+history. Record completed work, decisions, hypotheses, blockers, test evidence,
+relevant files, budget and next action after each batch and before any rotation.
+Reconcile on-disk receipts and live processes before redispatch; ambiguous work
+must not be repeated. No Claude, staging, commits, reset or clean in this mission.

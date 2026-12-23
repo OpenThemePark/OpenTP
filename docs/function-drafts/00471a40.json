@@ -1,0 +1,134 @@
+{
+  "address": "00471a40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00471a40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_StartRide"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Global tick callers (2026-12-09)",
+  "evidence": {
+    "saved": [
+      "ev_910c21070cc9f46b5c87acc2d9898cf4f5d873f3feec43bcb7cb416fccc26243",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 253,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "(1), `FUN_00471a40` (2), `FUN_004a0950` (1), `FUN_004a0a70` (2), and",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 209,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "| `+0x18` | pointer | Controller/configuration object passed to `00471a40`; it is **not** a scalar ride ID. Its `+0x00` bit 0x08 selects pose/link targets, `+0x18` is an asset-table record selector, `+0x1c..+0x28` are flag-gated asset-relative indices, and `+0x68/+0xbc/+0xc0/+0xc4` control placement/interpolation. |",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 212,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "| `+0x34..+0x44` | `CoasterCar*[5]` | Rebuilt by `00472a70`; `00471a40` iterates exactly `[0, +0x30)` |",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "then calls `00471a40(controller, state, 0, 0)`. `00471a40` is confirmed to consume the controller and",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 296,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00471a40` | `Coaster_StartRide` | suspected | Start a specific segment's ride animation |",
+      "alias": "Coaster_StartRide",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00472e20",
+      "004731c2"
+    ],
+    [
+      "004765e0",
+      "00476737"
+    ],
+    [
+      "004765e0",
+      "00476848"
+    ],
+    [
+      "004782e0",
+      "004788b3"
+    ],
+    [
+      "00486aa0",
+      "00486b63"
+    ],
+    [
+      "00487c60",
+      "00487ce0"
+    ],
+    [
+      "00487c60",
+      "00487d92"
+    ],
+    [
+      "004890b0",
+      "004893ea"
+    ],
+    [
+      "0048a480",
+      "0048a6d0"
+    ]
+  ],
+  "callees": [
+    [
+      "00471f80",
+      "00471be3"
+    ],
+    [
+      "00471f80",
+      "00471cf2"
+    ],
+    [
+      "00471f80",
+      "00471d4e"
+    ],
+    [
+      "004ce470",
+      "00471b7f"
+    ],
+    [
+      "004e0450",
+      "00471b11"
+    ],
+    [
+      "004e0450",
+      "00471b4f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

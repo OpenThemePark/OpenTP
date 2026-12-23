@@ -1,0 +1,8 @@
+[
+  {"id":"game-loop-clock-owner-load","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a5012"}},
+  {"id":"game-loop-clock-call","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a5017"}},
+  {"id":"game-loop-clock-result-store","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a501c"}},
+  {"id":"game-init-clock-owner-load","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a37ca"}},
+  {"id":"game-init-clock-call","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a37cf"}},
+  {"id":"park-release-clock-owner-load","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a43f3"}}
+]

@@ -1,0 +1,61 @@
+{
+  "address": "00419830",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00419830",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "00418f60 — SAM_BuildBindings",
+  "evidence": {
+    "siblings": [
+      "ev_57b61aa1c5990657946036c62998a3ce1face66230f632f431c015d50c1d1d91",
+      "../OpenTPI-rea-owner-hmp-next/rea-4/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/function-status.md",
+      "line": 20,
+      "match": "adresse",
+      "heading": "00418f60 — SAM_BuildBindings",
+      "quote": "- Effets : Compte jusqu’au type 12, demande 12 octets par entrée. Pour 00a01a60, 588 enregistrements avant sentinelle ; 004190d7 inscrit notamment 00a02260 pour MaxExperience, indice 199. Appelle ensuite 00419830(1). Vérification : tools/staff_sam_binding_x86.py (deux arènes, arrêt avant 00419108).",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 40,
+      "match": "adresse",
+      "heading": "00419cd0 — SAM_ParseBuffer",
+      "quote": "- Effets : Option nulle : appelle 00419830(0). Retire les CR en place. Pour la clé MaxExperience, 0041a256 écrit un DWORD à la destination liée : 100000 sur la ligne 518 de Standard.sam, 76543 sur la variante. Aucun voisin modifié dans ces essais. Vérification : tools/staff_sam_value_x86.py, option 1.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "00418f60",
+      "0041910c"
+    ],
+    [
+      "004191d0",
+      "004191dc"
+    ],
+    [
+      "00419cd0",
+      "00419ce6"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb90",
+      "004199f6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

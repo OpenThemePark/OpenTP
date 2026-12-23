@@ -1,0 +1,13 @@
+{
+  "address": "005e9230",
+  "evidence_id": "ev_d2f762025c502b6134dbe83d6eb2bfef4cb968021b13e68fe7b0bf8dbab4d1f4",
+  "name": "Map_DirectionTowardFirstPoint",
+  "role": "Classer le vecteur du second point vers le premier en huit secteurs.",
+  "callers": "005e95b9 via 0040a5b0 et 005e92fb.",
+  "inputs": "Quatre entiers sur pile : colonne et ligne de la cible, puis colonne et ligne du départ.",
+  "outputs": "Masque dans EAX ; RET simple, nettoyage appelant.",
+  "effects": "Pas de mutation de carte. Nord=1 puis puissances de deux en sens horaire. Axe dominant seulement au-delà du double de l’autre amplitude ; égalité diagonale, points confondus 0x80. Arithmétique signée 32 bits. Vérification : tools/tile_direction_write_x86.py (coordonnées de grille).",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

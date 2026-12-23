@@ -1,0 +1,123 @@
+{
+  "address": "0059c100",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0059c100",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native lobby logic",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a7260`, `0059c100` | HUD shows the island name and `id + 1` | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "007a7260",
+      "007a728b"
+    ]
+  ],
+  "callees": [
+    [
+      "0041f340",
+      "0059c126"
+    ],
+    [
+      "0041f340",
+      "0059c14b"
+    ],
+    [
+      "004ee470",
+      "0059c1ef"
+    ],
+    [
+      "0074b490",
+      "0059c246"
+    ],
+    [
+      "0074b490",
+      "0059c28a"
+    ],
+    [
+      "0074f490",
+      "0059c25c"
+    ],
+    [
+      "0078a310",
+      "0059c2a7"
+    ],
+    [
+      "0084b8e6",
+      "0059c17f"
+    ],
+    [
+      "0084b8e6",
+      "0059c198"
+    ],
+    [
+      "0084b8e6",
+      "0059c1c6"
+    ],
+    [
+      "0084b8e6",
+      "0059c2c4"
+    ],
+    [
+      "0084b8e6",
+      "0059c2da"
+    ],
+    [
+      "0084b8e6",
+      "0059c2f3"
+    ],
+    [
+      "0084baf3",
+      "0059c186"
+    ],
+    [
+      "0084baf3",
+      "0059c19f"
+    ],
+    [
+      "0084baf3",
+      "0059c2e1"
+    ],
+    [
+      "0084baf3",
+      "0059c2fa"
+    ],
+    [
+      "0086fece",
+      "0059c32b"
+    ],
+    [
+      "0086fed9",
+      "0059c22f"
+    ],
+    [
+      "0086fed9",
+      "0059c273"
+    ],
+    [
+      "0086fee7",
+      "0059c1de"
+    ],
+    [
+      "0087016e",
+      "0059c1b3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

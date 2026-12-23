@@ -1,0 +1,47 @@
+{
+  "address": "006ae860",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ae860",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 397,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006ae860` | `FUN_006ae860` | suspected | Ride list head init/clear |",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "0043f370",
+      "0043f69e"
+    ],
+    [
+      "006a1ee0",
+      "006a1fd8"
+    ],
+    [
+      "006a47b0",
+      "006a4b09"
+    ]
+  ],
+  "callees": [
+    [
+      "006ae8b0",
+      "006ae875"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

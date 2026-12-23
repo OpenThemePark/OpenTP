@@ -1,0 +1,39 @@
+{
+  "address": "0048e780",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048e780",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 171,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Contre-épreuve sur une seule source.** Dans test2.TPWS (052ad850), la pose en 74,28 donne initialement deux références et un total de 2. Retirer les références via 0048E780 puis relire laisse un total nul. Insérer une relecture avant le même nettoyage ne conserve que la référence de 2 vers 0, mais le total demeure 2. Son retrait laisse 1. Les deux flux de 266 octets ne diffèrent qu’à l’octet 44, sans écriture artificielle du compteur.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "005e4790",
+      "005e4a16"
+    ]
+  ],
+  "callees": [
+    [
+      "0047a980",
+      "0048e78f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

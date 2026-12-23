@@ -1,0 +1,272 @@
+{
+  "address": "00487270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00487270",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_Ride_Dismount"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 6,
+  "section": "Deux gestionnaires, un même format (r11)",
+  "evidence": {
+    "saved": [
+      "ev_36abacf39cb5701b27b4abc9534ff480679f9b6e40500ef51ee7bda2a79f0890",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 256,
+      "match": "adresse",
+      "heading": "Deux gestionnaires, un même format (r11)",
+      "quote": "Le code 0x45 a son propre dossier `0048ddc0` (`ev_fec0f8b2a563873e1d7564294a64f3457e2054e6179af3dadf33765f4aaa5466`). Le code 0x3f partage les deux lectures mais pas leur usage : `0041e311 → 004020d6 → 0048d7b0` traite successivement les deux mots via `00481120`, publie chaque résultat à `00a255b0` et appelle `00487270(1)` après chaque publication (`ev_30f81b9a481b7e267328adbad25f4256ebf4a8937d6833dc6b5f8a0174706efe`). La classe de lecture ne définit donc pas le sens des deux champs. Source : `tools/rea/token45-class6-20261217-r1-evidence/evidence.json`, analyse statique uniquement.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 264,
+      "match": "adresse",
+      "heading": "Pourquoi le code 0x3f n’est pas un deuxième réglage de vitesse",
+      "quote": "- `0048d7cb` puis `0048d7f0` publient effectivement EAX dans `00a255b0`. Chacun des deux appels suivants (`0048d7d0`, `0048d7f5`) passe par `00407590 → 00487270` avec argument 1. La première publication peut donc avoir un effet avant la seconde.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 266,
+      "match": "adresse",
+      "heading": "Pourquoi le code 0x3f n’est pas un deuxième réglage de vitesse",
+      "quote": "**Limite d’attribution** — `00487270` (`ev_36abacf39cb5701b27b4abc9534ff480679f9b6e40500ef51ee7bda2a79f0890`) lit bien un flottant `+0x34` à `004874a3` et le copie vers `[00a14c34]+0x118` à `004874ac`. Mais son pointeur source provient de la recherche indexée à `0048749b`. Rien ici ne prouve que cette adresse soit celle écrite par `0047e520`. Les listes ont des décalages communs, pas une identité d’objet démontrée.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Validation x86 contrôlée du gestionnaire 0x3f",
+      "quote": "`tools/token3f_nodes_x86.py` exécute `0048d7b0`, les deux relais et `00481120` sur les octets du PE épinglé. Deux chaînes synthétiques non contiguës, chacune à trois nœuds, fournissent quatre positions (0 à 2 puis le lien nul à 3). Les moitiés hautes des deux arguments sont empoisonnées. Le seul appel simulé est `00487270(1)` ; dans 16 cas sur 32, cette frontière remplace le propriétaire après la première publication.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Origine de la paire 0x3f : sélection en deux temps (statique)",
+      "quote": "Le libellé historique `Camera_Ride_Dismount` de `subsystem-camera.md` est une hypothèse. Il ne décrit pas toutes les branches de `00487270` :",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 287,
+      "match": "adresse",
+      "heading": "Origine de la paire 0x3f : sélection en deux temps (statique)",
+      "quote": "Le lecteur utilise les deux mots comme positions. Cela ne démontre ni que chaque mot de nœud égale toujours sa position, ni que deux appels depuis la relecture commencent toujours avec le bit `0x80` à zéro. Le test des 32 cas ci-dessus remplace `00487270` et ne couvre donc pas ces branches. Vérification : `objdump -d -Mintel --start-address=0x487270 --stop-address=0x4876c4 OGData/Game.exe` et témoin `00487270` cité plus haut.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 494,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00487270` | `Camera_Ride_Dismount` | likely | Full dismount: clears ride flags, reassigns node chain, calls SetMode |",
+      "alias": "Camera_Ride_Dismount",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 433,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch G follows the newly opened direct-call frontier from batch F and combines six high-fan-in callees: `0086fab0` (referenced by six retained parents), plus `0046ef00`, `00487270`, `0048bc70`, `0048c640`, and `004f8bc0` (each referenced by two). It also includes the directly connected Person-neighbor callee `005d92a0` and two historical ledger-only callers of `00870692`, `004793c0` and `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-g-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-g-20261214-r1/`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 435,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch H expands upstream from the two retained parents `0086fab0` and `00870692`: 16 previously absent callers are each referenced by both dossiers. It also analyzes the shared callee `00475570`, called by selected parents `00487270` and `0048cea0`, plus two historical ledger-only entries: `004790c0` is a caller of `004793c0` and a callee of `0047f220`, while `0047ffb0` is also a callee of `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-h-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-h-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/`. The bundle contains 38 Evidence records, 19 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all 19. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "004748c0 — Calculer quatre bornes autour du nœud sélectionné",
+      "quote": "- Appelants : Via 00403e4f, notamment le saut terminal 0048d4ec du code 55 et l’appel 0048764a dans 00487270.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 180,
+      "match": "adresse",
+      "heading": "0048d7b0 — Relire deux positions successives pour l’événement 0x3f",
+      "quote": "- Effets : À chaque étape, appelle 00481120 sur propriétaire+0x3c, publie EAX puis appelle 00487270(1), même si EAX vaut zéro. Les 32 cas de tools/rea/token3f-nodes-20261217-r1.json vérifient les lectures, publications et appels, avec 00487270 simulée.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Priorité du 17 décembre 2026 — comprendre avant de porter",
+      "quote": "[Vitesse et enregistrement](../decompile/ride-speed-recorder.md) : le code 0x45 transporte la valeur brute sur deux octets. Lecteur 0x45 : huit cas x86 contrôlés, dont 0xffff transmis comme 65535 ; traitement 0047e520 simulé. Lecture depuis le répartiteur : six longueurs de préfixe testées avec classe produite par le constructeur natif émulé. Émission : sept cas x86, six relectures en mémoire ; un code manquant exclu. Les retours courts ne stoppent pas les demandes suivantes. Les relais de lecture et d’écriture transmettent les comptes partiels sans les corriger. Le contrôleur peut reboucler après succès si +0x30 vaut zéro ; reprise du backend mémoire démontrée dans quatre essais contrôlés (deux témoins, deux échecs CRT isolés), sans réparation de l’octet manquant. Deux séquences courtes consomment le code suivant comme octet haut ; suffixe 07 ensuite testé isolément : 1 ou 3 octets consommés selon la case initiale, EAX=1 dans les deux cas. Case 07 globale nulle au chargement et après le préfixe isolé. Deux traces de construction complète sur objet délocalisé conservent la valeur initiale ; aucun accès à +0x50 sur 16 démarrages et 18 cas contrôleur instrumentés, hors effets moteur injectés. Les mêmes 18 cas incluent désormais 60 passages natifs dans le gestionnaire 55, jusqu’à la frontière simulée 004748c0. Valeur en partie réelle non établie. Le code voisin 0x3f sélectionne deux positions de liste, malgré un retour omis par le décompilateur. Gestionnaire 0x3f vérifié sur 32 cas x86 contrôlés, hors traitement final 00487270. Analyse statique de ce dernier : il peut mémoriser une première sélection, annuler ou demander l’enregistrement de la paire. La renumérotation après retrait explique la correspondance conditionnelle entre numéro et position (0048a480). La routine et le bloc de renumérotation concordent sur cinq entrées x86 ; suppression complète non testée.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 457,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  00487270 remains a stub. Next review 00481120 for a semantic card; no new",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 460,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  00481120 understood; 0048d7b0 partial (00487270 effects out of scope).",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 463,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Static review 00487270: first selection vs cancellation vs 0x3f producer",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0048c0a0",
+      "0048c32c"
+    ],
+    [
+      "0048c0a0",
+      "0048c3ff"
+    ],
+    [
+      "0048c0a0",
+      "0048c406"
+    ],
+    [
+      "0048d7b0",
+      "0048d7d0"
+    ],
+    [
+      "0048d7b0",
+      "0048d7f5"
+    ],
+    [
+      "0048e270",
+      "0048e292"
+    ],
+    [
+      "0048e270",
+      "0048e29f"
+    ],
+    [
+      "00490bf0",
+      "00491052"
+    ],
+    [
+      "00490bf0",
+      "0049107f"
+    ],
+    [
+      "00557130",
+      "0055714b"
+    ],
+    [
+      "00557130",
+      "00557152"
+    ]
+  ],
+  "callees": [
+    [
+      "0041cf40",
+      "00487354"
+    ],
+    [
+      "00473c20",
+      "0048732f"
+    ],
+    [
+      "00473c20",
+      "0048755e"
+    ],
+    [
+      "004748c0",
+      "0048764a"
+    ],
+    [
+      "00474f80",
+      "00487543"
+    ],
+    [
+      "00475570",
+      "00487658"
+    ],
+    [
+      "00486720",
+      "004875b5"
+    ],
+    [
+      "00486720",
+      "004875ed"
+    ],
+    [
+      "0048a480",
+      "004874f2"
+    ],
+    [
+      "0048ab40",
+      "004875d7"
+    ],
+    [
+      "0048ab40",
+      "0048760c"
+    ],
+    [
+      "0048b520",
+      "00487621"
+    ],
+    [
+      "004f8bc0",
+      "00487645"
+    ],
+    [
+      "004f8be0",
+      "00487634"
+    ],
+    [
+      "0052dbe0",
+      "00487664"
+    ],
+    [
+      "0052fb80",
+      "00487669"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -13,11 +13,14 @@ internal static class FileBrowserNodeLoader
 		switch ( node.Kind )
 		{
 			case NodeKind.Folder:
-				foreach ( var directory in Directory.GetDirectories( node.FullPath! ).OrderBy( path => path ) )
+				foreach ( var directory in Directory.GetDirectories( node.FullPath! ).Where( path => !string.Equals( Path.GetFileName( path ), ".thumb", StringComparison.OrdinalIgnoreCase ) ).OrderBy( path => path ) )
 					children.Add( new TreeNodeVM( Path.GetFileName( directory )!, NodeKind.Folder, directory, node ) );
 
 				foreach ( var file in Directory.GetFiles( node.FullPath! ).OrderBy( path => path ) )
 				{
+					if ( file.EndsWith( ".import", StringComparison.OrdinalIgnoreCase ) )
+						continue;
+
 					var kind = file.EndsWith( ".wad", StringComparison.OrdinalIgnoreCase )
 						? NodeKind.WadArchive
 						: NodeKind.File;

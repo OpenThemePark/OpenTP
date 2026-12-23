@@ -1,0 +1,110 @@
+{
+  "address": "007ce7a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ce7a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Boundary remaining",
+  "evidence": {
+    "local": [
+      "ev_0b017069ebc244caba58fc2b453e295c81dd87e3eb6944613120cc4fef88ea55",
+      "tools/rea/person-replay-stream-operations-20261215-evidence-r2/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-controller-night-followup.md",
+      "line": 201,
+      "match": "adresse",
+      "heading": "Boundary remaining",
+      "quote": "It stops before `0041c419 → 007ce7a0`, re-admitting backend pointers and companion",
+      "alias": null,
+      "sha256": "0082cb0470dcc967ba1b5c0020a7ee69d0c214464f99dc244fcc3fc902b21b46"
+    },
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 36,
+      "match": "adresse",
+      "heading": "Constructor → vtable → backend",
+      "quote": "- The constructor calls `007ce7a0` for each embedded wrapper with size 0x200.",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 364,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "that store is detected. Execution stops before `0041c419 → 007ce7a0`, so this is",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0041c2a0",
+      "0041c419"
+    ],
+    [
+      "0041c2a0",
+      "0041c42a"
+    ],
+    [
+      "0041c2a0",
+      "0041c43c"
+    ],
+    [
+      "0041ca80",
+      "0041caaa"
+    ],
+    [
+      "0041ca80",
+      "0041cac0"
+    ],
+    [
+      "0041ca80",
+      "0041cad2"
+    ],
+    [
+      "0041cbb0",
+      "0041cbfa"
+    ],
+    [
+      "0041cbb0",
+      "0041cc10"
+    ],
+    [
+      "0041cbb0",
+      "0041cc22"
+    ],
+    [
+      "0043ee20",
+      "0043ef42"
+    ],
+    [
+      "0043f370",
+      "0043f5d8"
+    ]
+  ],
+  "callees": [
+    [
+      "007ce720",
+      "007ce811"
+    ],
+    [
+      "007f8ce0",
+      "007ce7fd"
+    ],
+    [
+      "0086fed9",
+      "007ce7de"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -31,7 +31,7 @@ public partial class MainWindow
 		}
 
 		if ( ext.Equals( ".tga", StringComparison.OrdinalIgnoreCase ) )
-			return ScaleBitmapIfNeeded( DecodeTga( data ), maxDimension );
+			return DecodeTga( data, maxDimension );
 
 		using var imageStream = new MemoryStream( data, writable: false );
 		return ScaleBitmapIfNeeded( new Bitmap( imageStream ), maxDimension );
@@ -112,7 +112,7 @@ public partial class MainWindow
 		return resized;
 	}
 
-	private Bitmap DecodeTga( byte[] data )
+	private Bitmap DecodeTga( byte[] data, int maxDimension )
 	{
 		using var stream = new MemoryStream( data, writable: false );
 		using var reader = new BinaryReader( stream );
@@ -155,7 +155,9 @@ public partial class MainWindow
 			}
 		}
 
-		return CreateBitmapFromRgba( rgba, width, height );
+		// Skia 11.0 cannot CreateScaledBitmap from a WriteableBitmap. Resize the
+		// decoded pixels first, using the same path as FSH/WCT thumbnails.
+		return CreateBitmapFromTextureData( new TextureData( width, height, rgba ), maxDimension );
 	}
 
 	private Bitmap CreateBitmapFromRgba( byte[] rgba, int width, int height )

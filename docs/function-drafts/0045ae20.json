@@ -1,0 +1,101 @@
+{
+  "address": "0045ae20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0045ae20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Catch-up and gating details",
+  "evidence": {
+    "saved": [
+      "ev_c9bd5caabb4f6229ffaea78ad562bb37b7e1d3190171048c0a6f6733e1cac9f5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Catch-up and gating details",
+      "quote": "- In the fallback configuration path, `FUN_00497290` initializes `DAT_00a2ca84` to `0x000c0e15` (bit 0 set); successful loading of `dialog.tcf` can replace it from `DAT_00a10298`. `FUN_00497290` opens the file named by the string at `0x009aea58`, then calls thunk `0x00406fe6 -> FUN_0045b640` at `0x004972d9` with `ECX=0x00a101e0`. The mode-0 path of `FUN_0045ae20` reads four bytes to `this+0xb8`, which is `DAT_00a10298`; `DAT_00a102b0` records successful loading. `FUN_004a0510` also uses bit 0 for fullscreen selection. The actual `dialog.tcf` payload value is not established.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 359,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — cadence et horloge (2026-12-13).** Vérification ciblée du `Game.exe` exact (SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`) : `GameLoop_Update` (`006a4fd0`) ouvre le bloc gameplay si `(DAT_00a2c9f4 & 8) != 0 || (DAT_00a2ca84 & 1) == 0`; `FUN_00497290` initialise les flags et la valeur de repli `0x000c0e15`, `FUN_004973a0` établit le bit d’activation/résolution, et `FUN_004d0960` le retire/rétablit à la désactivation/activation de fenêtre. La valeur chargeable vient de `dialog.tcf` : le loader utilise la chaîne `dialog.tcf` (`009aea58`), appelle le thunk `00406fe6 -> 0045b640` avec `ECX=00a101e0`, et `FUN_0045ae20` lit le premier DWORD vers `this+0xb8` (`DAT_00a10298`). Le contenu réel du DWORD de charge utile `dialog.tcf` reste inconnu. L’audit REA/Ghidra des références directes typées à `DAT_00a2ca84` trouve 83 références et 29 écritures, toutes mappées à 11 fonctions mères. Les deux stores de démarrage à `004972bc` (repli `0x000c0e15`) et `0049731f` (mot chargé depuis `dialog.tcf`) peuvent établir/remplacer le bit 0; les 27 autres préservent ce bit dans leurs dataflows. Aucune mutation post-démarrage n’apparaît parmi ces writers directs; les alias indirects et la complétude d’analyse Ghidra restent des limites explicites. Le DWORD réellement chargé est propre au fichier de configuration et demeure inconnu; aucune valeur « ordinaire » universelle n’est établie. Sur le chemin horloge, le tick de 31 ms atteint `Person_SimulationTick` seulement à l’opportunité 8-ticks avec budget disponible; cette fonction incrémente `ParkMap+0x1eab40` à `0064945d`, puis charge `ECX=0x00a6e158` à `00649485` et, à `0064948a`, appelle le thunk `00404b51` → `FUN_005beea0`, qui retourne le byte `[0x00a6e158+0x2e]`; seul le chemin zéro rejoint `GameTime_UpdateCalendar` après `FUN_005d65e0`, tandis qu'un byte non nul prend la branche anticipée. La sémantique du byte et ses writers ne sont pas établis. `GameTime_SaveLoad` sérialise les six champs séparément. `TpwsSaveFile.ParseClockChunk` expose le premier DWORD du chunk `Clock` (`KOLC`) comme `RawValue`; `LevelLoader` le stocke et le journalise, mais ne restaure ni les six champs natifs ni `mGameTick`. Le core `GameLoopFixedStepCore` et ses tests existaient déjà : exécution ciblée le 2026-12-13, **9/9 réussis**; aucune référence runtime à ce core dans `scripts/Runtime`. `LevelLoader._Process` appelle `_animationModule.Process(delta)`, puis `_clockModule.Advance(delta)`, qui conserve le ratio provisoire de cinq secondes par jour. Jalon de recherche/documentation seulement : pas de simulation runtime connectée ni de parité de cadence annoncée. Prochaine gate : tracer le producteur du temps fourni à `GameLoop_Update`, le lifecycle de l’appel de frame et le dispatch complet des événements calendar dans `Person_SimulationTick`; ensuite relier scheduler, ParkTurn, GameTime, RNG et sauvegarde uniquement avec leurs effets imbriqués prouvés — ne pas connecter `Person_SimulationTick` isolément. Garder `TPWS Clock.RawValue` opaque tant que son mapping aux champs natifs n’est pas prouvé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "0045b500",
+      "0045b5b5"
+    ],
+    [
+      "0045b640",
+      "0045b73a"
+    ]
+  ],
+  "callees": [
+    [
+      "0045bda0",
+      "0045b090"
+    ],
+    [
+      "0045bda0",
+      "0045b0ba"
+    ],
+    [
+      "0045bda0",
+      "0045b0e1"
+    ],
+    [
+      "007cc930",
+      "0045afdb"
+    ],
+    [
+      "007cc930",
+      "0045b01a"
+    ],
+    [
+      "007cc930",
+      "0045b059"
+    ],
+    [
+      "007cc960",
+      "0045ae54"
+    ],
+    [
+      "007cc960",
+      "0045ae93"
+    ],
+    [
+      "007cc960",
+      "0045aed2"
+    ],
+    [
+      "007cc960",
+      "0045af11"
+    ],
+    [
+      "007cc960",
+      "0045af50"
+    ],
+    [
+      "007cc960",
+      "0045af8f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

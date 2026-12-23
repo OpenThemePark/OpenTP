@@ -1,0 +1,63 @@
+{
+  "address": "0069b5a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0069b5a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Sub-functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Sub-functions",
+      "quote": "| `FUN_0069b5a0` | Find next collider node for peep |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00697170",
+      "00697546"
+    ],
+    [
+      "0069b800",
+      "0069b818"
+    ]
+  ],
+  "callees": [
+    [
+      "0049a820",
+      "0069b5fc"
+    ],
+    [
+      "004d15c0",
+      "0069b69f"
+    ],
+    [
+      "0065bd10",
+      "0069b656"
+    ],
+    [
+      "0086fab0",
+      "0069b636"
+    ],
+    [
+      "0086fab0",
+      "0069b642"
+    ],
+    [
+      "0086fab0",
+      "0069b64e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,173 @@
+{
+  "address": "005cfcf0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005cfcf0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideUnlock_FindByType"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 142,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005cfcf0` | `RideUnlock_FindByType` | confirmed | Cached linear search of ride unlock table (stride 36 B, count at +0xa8c); returns entry ptr or null |",
+      "alias": "RideUnlock_FindByType",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **All major entity types fully resolved**: type `0xc` = `TagSystem_Tick` — timed park message linked list; type `0xf` = `WeatherSystem_Tick`; type `0xe` = **Research Lab entity** (`ResearchLab_Tick` `0061e980`) — 2-zone building where researchers (state `+0x1b4 == 0x18`) accumulate productivity into a research project, unlocking rides on completion via `RideUnlock_FindByType` (`005cfcf0`, 25-entry unlock table at `DAT_00a09728`). Project sub-struct: `+0x10`=ride type, `+0x13`=tier, `+0x14`=goal, `+0x1c`=progress. 4 new functions named: `ResearchLab_Tick`, `ResearchProject_ApplyProgress`, `ResearchLab_ClearZoneSlots`, `RideUnlock_FindByType`. Research doc updated with full entity/project/unlock-table layout. Type `0x16` (`SpecialRide_AutoTrigger`) still TBD.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00506280",
+      "005063f1"
+    ],
+    [
+      "00555e70",
+      "00555e91"
+    ],
+    [
+      "00556990",
+      "005569b2"
+    ],
+    [
+      "0057a350",
+      "0057a385"
+    ],
+    [
+      "0057ca20",
+      "0057cb7b"
+    ],
+    [
+      "0057ce70",
+      "0057cf4c"
+    ],
+    [
+      "0057fb10",
+      "0057fbb2"
+    ],
+    [
+      "00594d80",
+      "00594e37"
+    ],
+    [
+      "00594d80",
+      "00594f64"
+    ],
+    [
+      "00595130",
+      "005951d2"
+    ],
+    [
+      "005b05d0",
+      "005b06cf"
+    ],
+    [
+      "005db1b0",
+      "005dba08"
+    ],
+    [
+      "005db1b0",
+      "005dba2a"
+    ],
+    [
+      "005db1b0",
+      "005dba85"
+    ],
+    [
+      "005db1b0",
+      "005dbd55"
+    ],
+    [
+      "005de780",
+      "005de7af"
+    ],
+    [
+      "005e42c0",
+      "005e432e"
+    ],
+    [
+      "005e42c0",
+      "005e43b0"
+    ],
+    [
+      "005e7b20",
+      "005e7b3d"
+    ],
+    [
+      "0061ce60",
+      "0061ceff"
+    ],
+    [
+      "0061cff0",
+      "0061d08f"
+    ],
+    [
+      "0061f2b0",
+      "0061f377"
+    ],
+    [
+      "0061f3f0",
+      "0061f4c9"
+    ],
+    [
+      "0061fd50",
+      "0061fd74"
+    ],
+    [
+      "0061fd50",
+      "0061fd9c"
+    ],
+    [
+      "0061fe70",
+      "0061fe9f"
+    ],
+    [
+      "0061fe70",
+      "0061fecf"
+    ],
+    [
+      "0061ff80",
+      "0062003d"
+    ],
+    [
+      "0061ff80",
+      "0062005d"
+    ],
+    [
+      "0061ff80",
+      "0062010f"
+    ],
+    [
+      "00667cb0",
+      "00668138"
+    ],
+    [
+      "00724bb0",
+      "00724bee"
+    ],
+    [
+      "00727270",
+      "007272d5"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

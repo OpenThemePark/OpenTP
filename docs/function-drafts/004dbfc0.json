@@ -1,0 +1,137 @@
+{
+  "address": "004dbfc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dbfc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Current State",
+  "evidence": {
+    "saved": [
+      "ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_414ff992c29b850261189ea8c784c64ca4e39fd64e717a1d1bb2b0d0e77399d7",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4dbfc0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "concepts/rendering-order.md",
+      "line": 44,
+      "match": "adresse",
+      "heading": "Current State",
+      "quote": "- Model mesh composition follows every valid MD2 parent link with the complete parent matrix, resolving recursively so children inherit transforms even when their parent appears later in the mesh table; animated parent rotations therefore propagate to descendants. This matches the ordinary composition path of native `FUN_00499b30` → `FUN_004dbfc0`, not all native modes: node bit `0x20000000` enables output-table gating, and child bit `0x40000000` skips recursion. The [bounded Arabian audit](../decompile/arabian-hierarchy-night-followup.md) records raw asset flags and the still-unresolved loader/runtime flag writers. Detached-root and footprint anchoring remain separate Godot presentation adaptations.",
+      "alias": null,
+      "sha256": "b3cdb610f9a24f9effd929c863614dde9230c83da23632624cef2f57967d5ccd"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 40,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "- `004dbfc0`: `ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a`, durable `opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json` under the same cache.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 43,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "Original PE disassembly corroborates the gates and thunk `00401eab JMP 004dbfc0`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 50,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "| `00499b7f..00499b88` / `00499efe..00499f07` | Pass local matrix `node+10` and the accumulated matrix by address through `00401eab` to `004dbfc0`. |",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 55,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "`004dbfc0` copies its second matrix to a temporary, writes the 12 affine",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 286,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "New retained dossiers for the call-chain follow-up: `FUN_00499ab0` (`ev_5f3fff34304a7c63b68e256d417e4513c274553109c303dc0ddda28d13ff7ca3`), `FUN_00499b30` (`ev_cfcd4e268454d234160b1e216c5f44f75afe4e1d68e23c729dbbe6295c5c94af`), `GameLoop_Update` (`ev_1bdba2e3ca154be48f85bcb045392c87d016b3e68f6b697bcb9081eee8d1b73d`), `FUN_006e0490` (`ev_1a0ad37c7e3418d13fb981eb87d97ea944d1494b18662fa289b80de5f9d72332`), `FUN_0049a0a0` (`ev_56d9afd307919e6aa79fecc12133702caca0cdec9cb4567a1c1944ef6dab9a4e`), and `FUN_00499350` (`ev_b393f2331200fa505587cac9a98f0409854232bff85d147df352d31870a3d50b`) under `/home/bazzite/.hermes/cache/scratch/gates-water-render-*/`. The newly traced `FUN_004dbfc0` matrix helper is retained as `ev_341c3e9cc3ae2af5a7a855047273c0e60fbcf8a51903ce1bf047ca8011e9462a` in `/home/bazzite/.hermes/cache/scratch/gates-water-render-node-helper-01/evidence.json`. The batches used the original `Game.exe` SHA-256 above and exported Evidence with zero unknowns.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00467930",
+      "004695c0"
+    ],
+    [
+      "00499b30",
+      "00499b88"
+    ],
+    [
+      "00499b30",
+      "00499f07"
+    ],
+    [
+      "0049b140",
+      "0049b61d"
+    ],
+    [
+      "0049b810",
+      "0049b933"
+    ],
+    [
+      "0049b810",
+      "0049bc6f"
+    ],
+    [
+      "004a5680",
+      "004a5694"
+    ],
+    [
+      "004a7830",
+      "004a784a"
+    ],
+    [
+      "004b9080",
+      "004b909c"
+    ],
+    [
+      "004ce600",
+      "004ce684"
+    ],
+    [
+      "004d92c0",
+      "004d92d4"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

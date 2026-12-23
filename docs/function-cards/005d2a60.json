@@ -1,0 +1,15 @@
+{
+  "address": "005d2a60",
+  "evidence_id": "ev_f9e52b76f24633325e83ce11dad9b74c718c0d611d26968ce3e18b55afa4bdb2",
+  "name": "Gardener_UpdateTaskState",
+  "role": "Répartir la mise à jour du jardinier selon son état courant.",
+  "callers": "00637647 ; branche inactive vers 0062ca10 à 005d2b3a.",
+  "inputs": "ECX jardinier ; état +1b4h, cible +5d8h, horodatage +5d4h.",
+  "outputs": "RET simple ; effets de tâche et demandes de transition.",
+  "effects": "Sur la branche testée, 0x1f passe à 0x20 si la réservation tient. À durée strictement dépassée, 005d2b0c appelle 005e31b0 puis demande l’état 0. Si réservation perdue, abandon sans traitement. Vérification : tools/patrol_water_x86.py.",
+  "unknowns": [
+    "Réponse de mouvement, durée et autres états non couverts intégralement."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

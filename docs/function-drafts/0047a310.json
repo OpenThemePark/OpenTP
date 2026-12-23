@@ -1,0 +1,64 @@
+{
+  "address": "0047a310",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0047a310",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Person suffix: layout replay completion — controlled native acceptance",
+  "evidence": {
+    "local": [
+      "ev_fb164a3fb2155e32293c65edd31d668a72be3c01e8add678d7cd1a771ada09e8",
+      "tools/rea/record-entry-0047a310-20261215-evidence/entry-0047a310.json"
+    ],
+    "saved": [
+      "ev_fb164a3fb2155e32293c65edd31d668a72be3c01e8add678d7cd1a771ada09e8",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 407,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "The connected `00649450 → 0040832d → 0041d8c0` suffix includes an action/layout replay controller, not just visitor processing. Its handler-zero completion calls the RSE scheduler `006a6cf0` eight times before `WalkLinkedNodeRecordArrays` (entry `00479f70`) and publication to the entity selected by `0064ebe0`. The walker follows `00a14c28` via node+`0x18`, reads count/base at `+0xf4`/`+0x128`, and calls `00479e10` once per `0x80`-byte record through wrapper `00402261`; call sites are `0041d797`, `0041db8c`, and `0041dc57`. This maps traversal and several record effects, not complete node/record gameplay semantics or ordinary runtime execution; see the [record-walker and callback Evidence note](../../tools/rea/person-record-walker-20261215/REPORT.md). The callback first calls `ClearRecordDwords54to70` (`0047a310`), which conditionally dispatches on prior tail values and then zeros record dwords `+54..+70`; its `00657950` path (now labeled `DispatchWhenLookupNonzero`) conditionally calls the current `Sound_PlayAtPos` symbol when a lookup is nonzero. The target `Sound_PlayAtPos` (`00652860`) gates on the same two globals plus argument 3, builds a seven-dword local block, and calls the global object's vtable slot `+8`; the virtual method remains unresolved. On the third-argument-zero branch it calls `UpdateRecordSelectorAndValue68` (`0047a500`) with `(record,2,100)`; its helper chain `0040881e → CheckGlobalsAndDispatchVtableSlot0C` (`00652390`) → `DispatchThisPlus4VtableSlot0C` (`0089c860`) tests two globals before dispatching vtable slot `+0x0c`. Another caller, `FUN_0047a1e0`, reaches the shared `0040881e` wrapper twice under `DAT_00a03c94 == 0`, passing `(ESI+0x64, ESI+0x58, EBX)` and `(ESI+0x68, ESI+0x58, 0x64-EBX)`; each result replaces its corresponding field. The `00466720` result is tested by `GetGlobalDwordWhenFlag4AndGateNonzero`: it returns `DAT_00a145e8` only when bit `0x4` of byte `DAT_00a1465c` and `DAT_00a14518` are both nonzero, otherwise zero. The caller compares that result with the dword at `[ESI+0x34]+0x0c` and selects the triple at `ESI+0x3c` on equality or `ESI+0x48` otherwise. It converts the selected components to integers and passes them through `ConvertTripleAndCallTargetWhenGlobalsNonzero` (`00652c40`), which checks `DAT_00adf07c`/`DAT_00adf088`, converts the three integer arguments to floats, loads `ECX` from `DAT_00adf080`, and calls `0089c840` with the first argument and pointer to the local triple. The callee `DispatchThisPlus4VtableSlot14` (`0089c840`) loads `ECX` from `[ECX+4]` and dispatches vtable slot `+0x14` with its two arguments; the constructor path statically resolves this slot to `0089faa0` (vtable `00948c78`, slot cell `00948c8c`), now labeled `ProcessNonzeroArgumentViaThisPlus20`. `ProcessNonzeroArgumentViaThisPlus20` (`0089faa0`) loads the container from its receiver's `+0x20` and calls `DispatchFoundEntrySlot24AndCheckResult` (`0089d340`). Its constructor `InitializeObjectAndBlockContainer` (`0089f460`) allocates a `0x54`-byte container there; `InitializeLinkedBlockContainer` (`0089cd70`) initializes that container's critical section at `+4`, linked-block head at `+0x1c`, and container vtable `0x00948ca4`. `FindEntryByField2CUnderLock` (`0089d590`) uses `FindLinkedBlockEntryAtIndex` (`0089d8e0`): it masks the parameter to 16 bits, follows `/100` links at `+8`, and computes `block+0x0c+0x50*(value%100)`; it accepts the entry only when `entry+0x2c` equals the full parameter. `0089d340` dispatches on the returned entry's vtable slot `+0x24`; the specific live target is unknown; see the conditional entry-table mapping below. See the [REA mapping](../../tools/rea/person-record-walker-20261215/REPORT.md) and [raw Ghidra/Evidence readback](../../tools/rea/receiver-00adf080-slot14-20261215-evidence/GHIDRA_READBACK.md). The second getter caller, `ProcessLinkedNodeChainAndDispatchDwordD8` (`006b0d50`), tests the same getter result and, when nonzero, walks the linked structure rooted at `DAT_00b8c5c8` via first-DWORD links. It compares node `+0xc8` with the result, requires `+0x10 == 0` and `+0xd8 != 0`, and returns without dispatch if `+0xd8` is negative. Otherwise it calls `ProcessDwordOnChangeWhenGlobalsNonzero` (`006534c0`) through tail-jump thunk `00408283` with `+0xd8`; if the getter is zero, the root is null, or no node qualifies, it calls the same target with `DAT_00a02888`. `006534c0` returns unless `DAT_00adf07c`/`DAT_00adf088` are both nonzero and the input differs from `DAT_00ae01ac`; on that branch it stores the input, prepares local dwords `local_4 = param_1` and `local_8 = &PTR_LAB_0093ece0`, sets `ECX = DAT_00adf080`, and calls `0089c8b0` with pointers to those locals. The callback chain is now bounded: `0089c8b0 → 0089fc80` reads the supplied callback cell; for this caller, `local_8 = &PTR_LAB_0093ece0` and Ghidra MCP data resolves `[0x0093ece0] = 0x0089c970`, which calls `008a1650`. The callback target and its Evidence are documented in the [record-walker REA note](../../tools/rea/person-record-walker-20261215/REPORT.md); the initializer's sibling descriptor `&PTR_LAB_0093ece4` resolves to `0089c0f0`, which stores its incoming `ECX+4` dword through a nested receiver `+0x2c` and clears the dword through its first argument. The global, node-field, and fallback-value gameplay meanings remain unknown. A second caller, `FUN_005bd890`, also invokes the thunk with `DAT_00a02888` after calls at `00401b72` and `00404313`. These static effects do not prove normal-level activation. Timed modes still decrement controller+30 after completion; mode 1 conditionally applies an unsigned clamp to 2. The constructor-bound stream route is now identified: wrapper vtable 0093a0f0 forwards slot+8 to backend read 007f8dd0 and slot+10 to seek 007f8fb0 through backend vtable 00941a10. Completion `(0,2)` seeks to logical end; it does not free the stream. Thirteen original-instruction read/seek scenarios pass on admitted memory blocks. A [connected write/block follow-up](person-replay-write-night-followup.md) now executes `0040704a → 0041c580 → 007f8ea0 → 007f9050`, read-back and `007f8dc0 → 007f90e0` reclamation in ten scenarios: block headers/links are native-produced; initial backend fields and CRT heap responses remain admitted. Partial allocation failure preserves earlier bytes and returns their count. General reference-count/chaining behavior and complete replay remain unresolved; the connected single-reference destructor path is now executed as described above. See [stream binding, execution and teardown evidence](person-replay-stream-night-followup.md). See the [bounded native follow-up](arabian-hierarchy-night-followup.md#connected-person-suffix-layout-replay-completion) for exact receivers, branch addresses, complete parent Evidence IDs and the next unresolved reader boundary. No managed replay port or runtime execution is established.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00479e10",
+      "00479e1c"
+    ],
+    [
+      "0047de90",
+      "0047df00"
+    ],
+    [
+      "0047e5c0",
+      "0047ed1d"
+    ]
+  ],
+  "callees": [
+    [
+      "00652cb0",
+      "0047a328"
+    ],
+    [
+      "00652cb0",
+      "0047a340"
+    ],
+    [
+      "006a67f0",
+      "0047a358"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

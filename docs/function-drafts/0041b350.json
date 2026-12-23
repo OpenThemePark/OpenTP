@@ -1,0 +1,29 @@
+{
+  "address": "0041b350",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041b350",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Valeur distribuée et valeur en mémoire",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Valeur distribuée et valeur en mémoire",
+      "quote": "`OGData/Data/levels/Standard.sam:518` donne `AllStaffConstants.MaxExperience` = 100000. Dans le PE épinglé, le nom `MaxExperience` est à `00999568` (enregistrement `00999564`), `AllStaffConstants` à `00999acc` (enregistrement `00999ac8`), pas observé 60 octets. Ces noms et l’interprétation du champ +210h concordent avec `subsystem-peep.md`, mais ne démontrent pas le transfert par le chargeur vers `00a02260` ni la valeur finale d’une partie. La construction de la table est désormais vérifiée séparément : `0041b320` installe `0093a048` sur `00a01a60`, puis `00418f60` énumère 588 descripteurs via `0041b350` (base `009966c0`, pas 60). `0041b380` fournit le stockage à partir de `00a01a68`. Chaque liaison occupe 12 octets ; `004190d7` inscrit la destination. Le descripteur 199 `MaxExperience` pointe bien vers `00a02260`. `tools/staff_sam_binding_x86.py` contrôle les 26 destinations consécutives et la fermeture du groupe (222), avec deux adresses d’allocation simulées. La destination voisine erronée `00a02264` est rejetée. Reçu `tools/rea/staff-sam-binding-20261218-r1.json` identique en `-B/-OB`. Arrêt avant `00419108` : pas de lecture du SAM ni de preuve de la valeur finale en partie.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

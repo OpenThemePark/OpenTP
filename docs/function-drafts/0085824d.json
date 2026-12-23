@@ -1,0 +1,64 @@
+{
+  "address": "0085824d",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0085824d",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "`FUN_0084be91` — generic widget factory / child-linker",
+  "evidence": {
+    "saved": [
+      "ev_1d69919f913f729f7dd10e45674068663650653a6dd7aeca394f6079e1d6a2f0",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 599,
+      "match": "adresse",
+      "heading": "`FUN_0084be91` — generic widget factory / child-linker",
+      "quote": "  - `5` → alloc `0x178`, ctor `FUN_0085824d`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0084be91",
+      "0084c135"
+    ]
+  ],
+  "callees": [
+    [
+      "00849c8d",
+      "0085828e"
+    ],
+    [
+      "0084c63f",
+      "008583e5"
+    ],
+    [
+      "0084c6b4",
+      "008583fc"
+    ],
+    [
+      "00853cdd",
+      "0085832f"
+    ],
+    [
+      "00858230",
+      "0085831c"
+    ],
+    [
+      "0086fed9",
+      "008582bf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

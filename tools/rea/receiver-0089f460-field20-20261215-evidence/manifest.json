@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "ctor",
+      "tool": "analyze_function",
+      "evidence_id": "ev_f40cda204feb5249424954891109e66e6ee55141716c5835bab87359f6511684",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/ctor.json"
+    },
+    {
+      "step": "ctor-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_bc33b64a6b18e9610408420eb4fc9ac098603d3153f7edaecbb3c4cf4d4193ed",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/ctor-callers.json"
+    },
+    {
+      "step": "ctor-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_16493430cb6985fc794d1f91072c4d940d461af3579662335cdad93d8e60ae56",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/ctor-callees.json"
+    },
+    {
+      "step": "factory",
+      "tool": "analyze_function",
+      "evidence_id": "ev_3e7c8d96c8c4aaa772b5ae62679e55ffc81545ef26963f9e4acdadd9efea0569",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/factory.json"
+    },
+    {
+      "step": "consumer",
+      "tool": "analyze_function",
+      "evidence_id": "ev_1889decf93cca1438259487d24c20e079c06456f081de8ee55bf493e7359ce8a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/consumer.json"
+    },
+    {
+      "step": "consumer-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_a4738bc1b01a6bffba7cce5e35179b790ec909a3950a81858b9df92a2d6d4ba1",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/consumer-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089f460-field20-20261215-evidence/evidence.json",
+      "bytes": 153227,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

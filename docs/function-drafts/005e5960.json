@@ -1,0 +1,124 @@
+{
+  "address": "005e5960",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e5960",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideEntity_IdleCheck",
+    "Ride_OnBreakdown"
+  ],
+  "conflict": true,
+  "priority": 0,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 357,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `005e5960` | `Ride_OnBreakdown` (broken down or condemned) | probable | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_OnBreakdown",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 366,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- `005e5960` reacts to a breakdown: it reads script variable 7 (`VAR_BROKEN`) and shows either picture 2 (broken down) or picture 4 (condemned).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 402,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005e5960` | `RideEntity_IdleCheck` | likely | Called in state 0 — detects breakdown/condemnation transitions |",
+      "alias": "RideEntity_IdleCheck",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005e4cb0",
+      "005e4cd1"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e5a6f"
+    ],
+    [
+      "004aa970",
+      "005e59cf"
+    ],
+    [
+      "004aa970",
+      "005e5a1f"
+    ],
+    [
+      "004d15a0",
+      "005e59bd"
+    ],
+    [
+      "004d15a0",
+      "005e5a0d"
+    ],
+    [
+      "005e5160",
+      "005e59db"
+    ],
+    [
+      "005e5160",
+      "005e5a2b"
+    ],
+    [
+      "005e5670",
+      "005e5968"
+    ],
+    [
+      "00619980",
+      "005e5a96"
+    ],
+    [
+      "006375c0",
+      "005e599f"
+    ],
+    [
+      "006375c0",
+      "005e59ee"
+    ],
+    [
+      "006b0740",
+      "005e5973"
+    ],
+    [
+      "006b0740",
+      "005e5a3b"
+    ],
+    [
+      "006b0780",
+      "005e5aa4"
+    ],
+    [
+      "006b0c90",
+      "005e597c"
+    ],
+    [
+      "006b0c90",
+      "005e5a45"
+    ],
+    [
+      "0086fab0",
+      "005e598f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

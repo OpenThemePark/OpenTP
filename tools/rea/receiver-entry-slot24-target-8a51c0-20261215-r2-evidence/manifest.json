@@ -1,0 +1,69 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-vtable-readback",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/import-vtable-readback.json"
+    },
+    {
+      "step": "import-entry-allocation",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/import-entry-allocation.json"
+    },
+    {
+      "step": "import-entry-caller",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/import-entry-caller.json"
+    },
+    {
+      "step": "import-other-slot24-target",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/import-other-slot24-target.json"
+    },
+    {
+      "step": "slot24-target-8a51c0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_9421bf921c5313324aa387290be529c1130175b07e538b323f1e3708ddbac5d2",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/slot24-target-8a51c0.json"
+    },
+    {
+      "step": "slot24-target-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_1254d3411b3ffa18f67281f263e1d4efd363a141fbb35a640d40119ebaa20ea6",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/slot24-target-callers.json"
+    },
+    {
+      "step": "slot24-target-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_89b60a6d40db6f4b6dc5d1e01a300a10dcdd6ebc098d13de0ee73def4c650eeb",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/slot24-target-callees.json"
+    },
+    {
+      "step": "slot24-target-refs",
+      "tool": "procedure_references",
+      "evidence_id": "ev_6e352ec33e6f83faaa93b42fc3740468d6e1d5947d0b23c28905e3181e58cda5",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/slot24-target-refs.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/evidence.json",
+      "bytes": 1742478,
+      "records": 86,
+      "unknowns": 0
+    }
+  }
+}

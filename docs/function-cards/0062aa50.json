@@ -1,0 +1,15 @@
+{
+  "address": "0062aa50",
+  "evidence_id": "ev_ab437231c7a1e77c5a702d49419839ed9985584d963dadc43b4f17b3eed33d61",
+  "name": "Staff_UpdateTraining",
+  "role": "Faire progresser la formation et déclencher la fin au seuil.",
+  "callers": "006287a0 état 8, site 00628963 via 0040ae9d.",
+  "inputs": "ECX employé ; progression +224h, destination +220h, indice +244h, paramètres 00a022b4/b8/ac.",
+  "outputs": "RET simple ; progression, expérience et état modifiés indirectement.",
+  "effects": "Ajoute le pas, compare signé ; à égalité ou au-dessus, copie +220h vers +218h, efface +220h et +224h. Message 0x175, +234h=100.0, gain et pourcentage sur cumul, plafond inclusif puis 0062d810. Vérification : tools/staff_experience_caps_x86.py.",
+  "unknowns": [
+    "Notification, 0062ab90 et service appelé à 0062ab36 sautés dans le banc."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

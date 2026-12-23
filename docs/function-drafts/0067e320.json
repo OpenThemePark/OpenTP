@@ -1,0 +1,204 @@
+{
+  "address": "0067e320",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067e320",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_CanPlaceType"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_31be2c1d9a7b714ffc20b7c34b9b9256435da1aa112d898d08e04a44fee3a159",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 520,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0067e320` | `Tile_CanPlaceType` (__thiscall; placement validity for tile+0x8/0xE/0xF/0x10) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_CanPlaceType",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 362,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "`0067e320`) accumulates the cost of the whole stroke in `00b1a2e4` and marks it invalid",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 783,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0067e320` | `Tile_CanPlaceType` | confirmed | `__thiscall`; checks if type param_2 can be placed on tile param_1 (reads +0x8, +0x0E, +0x0F, +0x10) |",
+      "alias": "Tile_CanPlaceType",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00660d80",
+      "006648ae"
+    ],
+    [
+      "00660d80",
+      "006648d0"
+    ],
+    [
+      "0067ad00",
+      "0067ad2b"
+    ],
+    [
+      "0067ad00",
+      "0067af15"
+    ],
+    [
+      "0067ad00",
+      "0067b756"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "0067e45f"
+    ],
+    [
+      "005c0740",
+      "0067e619"
+    ],
+    [
+      "005c17b0",
+      "0067e6d6"
+    ],
+    [
+      "005c17b0",
+      "0067e736"
+    ],
+    [
+      "005c17f0",
+      "0067e4f4"
+    ],
+    [
+      "005d92e0",
+      "0067e9f2"
+    ],
+    [
+      "005d9560",
+      "0067e426"
+    ],
+    [
+      "0064ebe0",
+      "0067e612"
+    ],
+    [
+      "0065cb00",
+      "0067e9ea"
+    ],
+    [
+      "0065cb30",
+      "0067e7c0"
+    ],
+    [
+      "0065cb30",
+      "0067e854"
+    ],
+    [
+      "0065cb30",
+      "0067e9df"
+    ],
+    [
+      "006665e0",
+      "0067e635"
+    ],
+    [
+      "006747d0",
+      "0067e4de"
+    ],
+    [
+      "00674810",
+      "0067e4e9"
+    ],
+    [
+      "006748d0",
+      "0067e5f2"
+    ],
+    [
+      "00674900",
+      "0067e603"
+    ],
+    [
+      "00674900",
+      "0067e620"
+    ],
+    [
+      "0067e240",
+      "0067e5ca"
+    ],
+    [
+      "006856d0",
+      "0067e52f"
+    ],
+    [
+      "006856d0",
+      "0067e55a"
+    ],
+    [
+      "006856d0",
+      "0067e680"
+    ],
+    [
+      "006856d0",
+      "0067e715"
+    ],
+    [
+      "006856d0",
+      "0067e775"
+    ],
+    [
+      "006856d0",
+      "0067e8d5"
+    ],
+    [
+      "00685760",
+      "0067e4fd"
+    ],
+    [
+      "00685760",
+      "0067e6df"
+    ],
+    [
+      "00685760",
+      "0067e73f"
+    ],
+    [
+      "00685810",
+      "0067e68f"
+    ],
+    [
+      "00685810",
+      "0067e8f5"
+    ],
+    [
+      "006858d0",
+      "0067e69e"
+    ],
+    [
+      "006858d0",
+      "0067e904"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

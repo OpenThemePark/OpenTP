@@ -1,0 +1,52 @@
+{
+  "address": "0054f4f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0054f4f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Relationship between the recovered families",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 220,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "- `0x0051ff90` is reachable from a different, wider dispatcher at `0x0054f4f0`:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 392,
+      "match": "adresse",
+      "heading": "Ghidra follow-up: wider dispatcher branch resolutions",
+      "quote": "`0x0054f4f0` can now be tied to several concrete UI constructor families instead of only caption",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 435,
+      "match": "adresse",
+      "heading": "Ghidra follow-up: wider dispatcher branch resolutions",
+      "quote": "- The once “wider dispatcher” around `0x0054f4f0` is not random glue code; it is a genuine",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0054d070",
+      "0054d228"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

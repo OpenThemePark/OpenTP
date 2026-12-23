@@ -1,0 +1,54 @@
+{
+  "address": "0068e7b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0068e7b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "SAM config object offsets (from `Entity_GetSAMConfig`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 291,
+      "match": "adresse",
+      "heading": "SAM config object offsets (from `Entity_GetSAMConfig`)",
+      "quote": "| `+0x78` | int | Gate flag — if non-zero, ride is online/weather gated (checked vs result of `FUN_0068e7b0`) |",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "0060cd90",
+      "0060cda9"
+    ],
+    [
+      "0060cdd0",
+      "0060cdef"
+    ],
+    [
+      "0060ce60",
+      "0060ce7f"
+    ],
+    [
+      "006101e0",
+      "0061023c"
+    ],
+    [
+      "00612740",
+      "006135cd"
+    ],
+    [
+      "00612740",
+      "006135f6"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

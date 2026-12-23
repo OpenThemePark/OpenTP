@@ -10,7 +10,20 @@ public interface IRseRuntimeHost
 
 	void TriggerAnimation( int animationId, int segment, int direction, int channel );
 
+	// WAITANIM requests its selected section before yielding. Hosts can override
+	// this when they have a duration-aware request path; legacy hosts start it
+	// through the existing trigger adapter with the native default direction.
+	void RequestWaitAnimation( int animationId, int section, int channel )
+		=> TriggerAnimation( animationId, section, 0, channel );
+
 	void EmitEvent( int eventType, int param, int value, bool isExtended );
+
+	// TRIGANIM (006a7dbf) publishes the requested clip length into its third
+	// operand when that operand is a variable. Zero means the host has no length.
+	int RequestedAnimationMilliseconds => 0;
+
+	// WAIT4ANIM on a looping clip must end with the current cycle.
+	void FinishAnimationLoop() { }
 
 	// GETANIM (20) / GETANIM_CH (27): current animation frame state; -1 = idle.
 	int GetAnimationState( int animationId, int channel ) => -1;

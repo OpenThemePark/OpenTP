@@ -1,0 +1,15 @@
+{
+  "address": "0047c230",
+  "evidence_id": "ev_29ba901fbc943d4a74f3b4d479efa2957fc4cbc685389407daefcb8aeb940f1b",
+  "name": "Marquer chaque élément d’une chaîne",
+  "role": "Parcourt une chaîne liée et marque chaque élément; nature fonctionnelle inconnue.",
+  "callers": "0047e520 via 0040be1a à 0047e588 si [descripteur]&8.",
+  "inputs": "Le pointeur reçu est celui de l’objet, distinct du descripteur qui conditionne l’appel. La tête est à objet+0x54.",
+  "outputs": "Aucun résultat exploité identifié.",
+  "effects": "Si la liste est vide, retourne immédiatement. Sinon, à 0047c23f, appelle 0047a980(objet, élément) via 0040a993. Pose ensuite le bit 0x200000 à élément+0x08 et relit le lien +0x64 après l’appel (0047c253). Pas de lecture directe de +0x34.",
+  "unknowns": [
+    "Sens du bit 0x200000 et nature des éléments inconnus; aucun sens caméra ou son prouvé."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

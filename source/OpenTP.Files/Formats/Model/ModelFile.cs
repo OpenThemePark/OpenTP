@@ -59,7 +59,7 @@ public partial class ModelFile : BaseFormat
 		public uint TextureIndex { get; set; }
 	}
 
-	public class Mesh
+	public partial class Mesh
 	{
 		public string Name { get; set; } = string.Empty;
 		public uint VertexOffset { get; set; }
@@ -71,6 +71,7 @@ public partial class ModelFile : BaseFormat
 		public uint VertexCount { get; set; }
 		public uint VertexOrderLen { get; set; }
 		public uint VertexOrderOffset { get; set; }
+		public ushort[] VertexOrder { get; set; } = Array.Empty<ushort>();
 		public Vertex[] Vertices { get; set; } = Array.Empty<Vertex>();
 		public uint[] Indices { get; set; } = Array.Empty<uint>();
 		public Vector2[] TexCoords { get; set; } = Array.Empty<Vector2>();
@@ -83,9 +84,9 @@ public partial class ModelFile : BaseFormat
 		/// Index of the parent mesh in the Meshes list, or -1 if this is a root mesh.
 		/// Transform-only helper nodes from the source file are collapsed into the mesh's
 		/// local TransformMatrix during parsing, so this points at the nearest renderable parent.
-		/// Runtime composition is based on observed asset behavior rather than a fully
-		/// verified original-engine rule: child meshes inherit parent translation, while
-		/// each mesh keeps its own local basis from TransformMatrix.
+		/// The original Game.exe hierarchy walker (FUN_00499b30) composes each node's local
+		/// matrix with its current parent transform through FUN_004dbfc0; valid child links
+		/// therefore inherit the complete parent transform.
 		/// </summary>
 		public int ParentIndex { get; set; } = -1;
 
@@ -105,7 +106,13 @@ public partial class ModelFile : BaseFormat
 		public required Matrix4x4 TransformMatrix { get; init; }
 		public required string Name { get; init; }
 		public int VisibleMeshIndex { get; set; } = -1;
+		public bool IsAxisConversion { get; init; }
+		public Matrix4x4 HelperFrame { get; set; } = Matrix4x4.Identity;
 	}
+
+	// A material slot can own several consecutive names, including a
+	// fallback name after the last frame actually referenced by the keys.
+	public Dictionary<int, string[]> TextureSequences { get; } = new();
 
 	public struct FrameData
 	{
@@ -137,6 +144,9 @@ public partial class ModelFile : BaseFormat
 		public required int ParentIndex { get; init; }
 		public required int VisibleMeshIndex { get; init; }
 		public bool IsRenderable => VisibleMeshIndex >= 0;
+		public Matrix4x4 PositionBasis { get; init; } = Matrix4x4.Identity;
+		/// <summary>Invisible ancestors as folded into the mesh transform; absolute position keys are relative to them.</summary>
+		public Matrix4x4 HelperFrame { get; init; } = Matrix4x4.Identity;
 	}
 
 	private static bool TryResolveMaterialFrameIndex(
@@ -486,6 +496,19 @@ public partial class ModelFile : BaseFormat
 				} );
 			}
 
+			TextureSequences.Clear();
+			for ( int i = 0; i < frameData.Count; i++ )
+			{
+				var frame = frameData[i];
+				if ( frame.Value != 1 || frame.willBe1 < 2 || frame.FrameNameOff < textureNameTableOffset ||
+					frame.FrameNameOff + 20L * frame.willBe1 > frameListOffset ) continue;
+				reader.BaseStream.Position = frame.FrameNameOff;
+				var sequence = new string[frame.willBe1];
+				for ( int j = 0; j < sequence.Length; j++ )
+					sequence[j] = Path.GetFileNameWithoutExtension( Encoding.ASCII.GetString( reader.ReadBytes( 20 ) ).TrimEnd( '\0' ).Trim() );
+				TextureSequences[i] = sequence;
+			}
+
 			reader.BaseStream.Seek( 0x70, SeekOrigin.Begin );
 			uint meshPtr = reader.ReadUInt32();
 
@@ -621,6 +644,8 @@ public partial class ModelFile : BaseFormat
 			}
 
 			ResolveNodeHierarchy( reader, stream.Length, parsedNodes, Meshes );
+			BindNodeRoutes( reader, parsedNodes, Meshes );
+			BindHelperRoutes( reader, parsedNodes, Meshes );
 			HierarchyNodes = BuildHierarchyNodes( parsedNodes );
 
 			// Process mesh data
@@ -686,6 +711,9 @@ public partial class ModelFile : BaseFormat
 				{
 					vertexOrder[i] = reader.ReadUInt16();
 				}
+
+				// Preserve the native source-index mapping used by compact vertex tracks.
+				mesh.VertexOrder = vertexOrder;
 
 				// Re-order vertices
 				Vertex[] reorderedVertices = new Vertex[vertexOrder.Length];
@@ -780,7 +808,15 @@ public partial class ModelFile : BaseFormat
 				}
 
 				hasCollapsedHelperParent = true;
-				collapsedTransform = ComposeHiddenHelperTransform( collapsedTransform, parentNode.TransformMatrix, parentNode.Name );
+				// Interior transform nodes carry the local frame of their subtree.
+				// Only boundary helpers can represent an external placement or attachment.
+				bool internalFrame = parsedNodes.TryGetValue( parentNode.ParentOffset, out var ancestor )
+					&& ancestor.VisibleMeshIndex < 0;
+				var helperMatrix = internalFrame
+					? parentNode.TransformMatrix
+					: ResolveHiddenHelperMatrix( collapsedTransform, parentNode.TransformMatrix, parentNode.Name );
+				collapsedTransform *= helperMatrix;
+				node.HelperFrame *= helperMatrix;
 				parentOffset = parentNode.ParentOffset;
 			}
 
@@ -810,6 +846,9 @@ public partial class ModelFile : BaseFormat
 				Name = node.Name,
 				ParentIndex = node.ParentOffset != 0 && indexByOffset.TryGetValue( node.ParentOffset, out int parentIndex ) ? parentIndex : -1,
 				VisibleMeshIndex = node.VisibleMeshIndex,
+				PositionBasis = parsedNodes.TryGetValue( node.ParentOffset, out var parent ) && parent.IsAxisConversion
+					? parent.TransformMatrix : Matrix4x4.Identity,
+				HelperFrame = node.HelperFrame,
 			};
 		}
 
@@ -885,8 +924,17 @@ public partial class ModelFile : BaseFormat
 		if ( relationHits == 0 && flags != 0x200 )
 			return false;
 
+		// Root axis-conversion helpers map authored Z-up coordinates to Y-up.
+		// Their translation is the export pivot. Keep the basis for both the
+		// bind pose and absolute child keys, leaving placement to the instance.
+		bool axisConversion = flags == 0x200 && parentOffset == 0 &&
+			System.Numerics.Vector3.DistanceSquared( System.Numerics.Vector3.TransformNormal( System.Numerics.Vector3.UnitZ, transformMatrix ), System.Numerics.Vector3.UnitY ) < 1e-8f &&
+			System.Numerics.Vector3.DistanceSquared( System.Numerics.Vector3.TransformNormal( System.Numerics.Vector3.UnitY, transformMatrix ), -System.Numerics.Vector3.UnitZ ) < 1e-8f;
+		if ( axisConversion ) transformMatrix.Translation = System.Numerics.Vector3.Zero;
+
 		helperNode = new ParsedNode
 		{
+			IsAxisConversion = axisConversion,
 			Offset = offset,
 			ParentOffset = parentOffset,
 			SiblingOffset = siblingOffset,
@@ -912,7 +960,7 @@ public partial class ModelFile : BaseFormat
 	private static bool IsFinite( float value )
 		=> !float.IsNaN( value ) && !float.IsInfinity( value );
 
-	private static Matrix4x4 ComposeHiddenHelperTransform( Matrix4x4 visibleTransform, Matrix4x4 helperTransform, string helperName )
+	private static Matrix4x4 ResolveHiddenHelperMatrix( Matrix4x4 visibleTransform, Matrix4x4 helperTransform, string helperName )
 	{
 		if ( ShouldCollapseHelperBasisOnly( visibleTransform, helperTransform, helperName ) )
 		{
@@ -921,7 +969,7 @@ public partial class ModelFile : BaseFormat
 			helperTransform.M43 = 0f;
 		}
 
-		return visibleTransform * helperTransform;
+		return helperTransform;
 	}
 
 	private static bool ShouldCollapseHelperBasisOnly( Matrix4x4 visibleTransform, Matrix4x4 helperTransform, string helperName )

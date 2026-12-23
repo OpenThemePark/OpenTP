@@ -1,0 +1,212 @@
+{
+  "address": "00520d00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00520d00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Constructor family: `0x0051ff90`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 161,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051ff90`",
+      "quote": "- It calls `0x8554e0(..., 0x00520b90, 0x00520d00)` and then enables multiple page/option indices.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 181,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051ff90`",
+      "quote": "- The deeper body builder at `0x00520d00` allocates several nested panels in sequence, repeatedly",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 207,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "  - state-bit probing and selected-mode caching in `0x00520d00`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004e82a0",
+      "00520dbf"
+    ],
+    [
+      "004e82a0",
+      "00520f0d"
+    ],
+    [
+      "004e82a0",
+      "00520f55"
+    ],
+    [
+      "00500de0",
+      "00520d67"
+    ],
+    [
+      "00500de0",
+      "00520e30"
+    ],
+    [
+      "00500de0",
+      "00520ea5"
+    ],
+    [
+      "00501fe0",
+      "00520d99"
+    ],
+    [
+      "00501fe0",
+      "00520ee7"
+    ],
+    [
+      "00501fe0",
+      "00520f2f"
+    ],
+    [
+      "00512330",
+      "00520d46"
+    ],
+    [
+      "00512330",
+      "00520e6e"
+    ],
+    [
+      "005133c0",
+      "00520e06"
+    ],
+    [
+      "0084a3e7",
+      "00520d72"
+    ],
+    [
+      "0084a3e7",
+      "00520e3b"
+    ],
+    [
+      "0084a3e7",
+      "00520eb0"
+    ],
+    [
+      "0084a4d2",
+      "00520d86"
+    ],
+    [
+      "0084a4d2",
+      "00520e23"
+    ],
+    [
+      "0084a4d2",
+      "00520e8b"
+    ],
+    [
+      "0084a577",
+      "00520e98"
+    ],
+    [
+      "0084a6bb",
+      "00520ecd"
+    ],
+    [
+      "0084b2de",
+      "00520d5a"
+    ],
+    [
+      "0084b2de",
+      "00520dcf"
+    ],
+    [
+      "0084b2de",
+      "00520e16"
+    ],
+    [
+      "0084b2de",
+      "00520e7e"
+    ],
+    [
+      "0084b2de",
+      "00520f1d"
+    ],
+    [
+      "0084b2de",
+      "00520f65"
+    ],
+    [
+      "0084b65d",
+      "00520d8e"
+    ],
+    [
+      "0084b681",
+      "00520de2"
+    ],
+    [
+      "0084b681",
+      "00520e4a"
+    ],
+    [
+      "0084b681",
+      "00520edc"
+    ],
+    [
+      "0084b681",
+      "00520f24"
+    ],
+    [
+      "0084d6d6",
+      "00520d7a"
+    ],
+    [
+      "0084d6d6",
+      "00520ed5"
+    ],
+    [
+      "00850e60",
+      "00520d1e"
+    ],
+    [
+      "00850ef0",
+      "00520f82"
+    ],
+    [
+      "0086fed9",
+      "00520d2e"
+    ],
+    [
+      "0086fed9",
+      "00520da3"
+    ],
+    [
+      "0086fed9",
+      "00520dee"
+    ],
+    [
+      "0086fed9",
+      "00520e56"
+    ],
+    [
+      "0086fed9",
+      "00520ef1"
+    ],
+    [
+      "0086fed9",
+      "00520f39"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

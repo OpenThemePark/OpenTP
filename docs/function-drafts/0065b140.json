@@ -1,0 +1,176 @@
+{
+  "address": "0065b140",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065b140",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_e818b2604ef650565ecdf084cd469dffcc8ff679f800df0ea852b4f1af6f1806",
+      "tools/rea/particle-tick-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "Static REA `tools/rea/fixed-step-frontier-20261215-r1-evidence/evidence.json`, parent `006598b0`: `006598b0..cb` increments `00ae9b0c` only with the gate open and skips processing for signed result ≤ 1. `006598d2..f9` sign-extends the head, forms `5*index << 6`, loads the next word at `00ae9c04 + offset` and forms `ESI = 00ae9b34 + offset`. `00659bd0..d4` follows the saved nonnegative index. A negative head still reaches `0065aa30` and `0065b140` after admission, unlike the early gate exit. No execution or visible effect inferred.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 99,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Particle expiry, controlled original x86.** REA parents `0065b140` (particle-tick) and `0065b610` (particle-lifecycle) in `tools/rea/*-20261215-r1-evidence/evidence.json`. The second tail call reuses the `00af3954` list; it skips owners with word `+2 != 0`. Signed owner `+6` selects a 52-byte record under `[00ae9b30]`. `0065b18f..198` saves its next word `+30` before `0065b1b8..1bc` decrements DWORD `+20` and branches on sign clear. Expiry is the sign bit of the wrapped result, not a signed comparison on the original value. Record `+26` selects the owner used for counter `+8` and optional spawn (`+98` nonnegative); the global count is `00ae9b08`. `0065b610` unlinks and repurposes `+30` for the previous free head `00af395c`, clearing word `+24` and setting `+32` to -1. The caller follows the saved word at `0065b466..46d`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Full survivor fixture.** `tools/particle_expiry_x86.py --survivors` → `tools/rea/particle-survivors-x86-20261215-r1.json`. Ten full returns from `0065b140`, five lifetime triples crossed with record states 1 and 2. For `[1,0,3]`, live slots 5 and 8 link to each other in both directions after removal of slot 2; 2 points to former free head 11. `0065b388..398` subtracts owner DWORD `+80` from record `+10` (11 to 8 here). State 2 changes to 1 without adding velocity to position this pass; state 1 adds all three updated components (`0065b39b..3be`). Thus the surviving record at slot 8 moves from `(108,200,-300)` to `(101,208,-283)` only in the state-1 fixture. No RNG, secondary spawn, division or bounds accumulation in this selection. Full data/pool byte comparison and ordered unlink calls, not a game session.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Survivor interpolation prefix.** `tools/particle_interpolation_x86.py` → `tools/rea/particle-interpolation-x86-20261215-r1.json`. Original `0065b140` to `0065b2c1` exclusive, one synthetic survivor. Let t be the decremented record DWORD `+20`, d the signed record DWORD `+1c`. With owner `+58=0`, positive signed owner DWORD `+78` selects table index `IDIV(15*t,d)` at `0065b24e`, otherwise index zero. Only indices 0..15 admitted. Mode 2 bypasses this store. Nonzero signed owner word n at `+96` independently enters `0065b27a` for nonnegative t: compute low word of `n-1-IDIV((n-1)*t,d)`, reset to zero if its unsigned value is at least n. For positive `+78`, `0065b2b2` computes `IDIV((s16(owner+74)-s16(owner+a6))*t,d)`; add the second endpoint and store the low word at record `+28`. Otherwise copy the first endpoint. Products wrap to 32 bits before signed division. Nine prefix completions, three zero-divisor and two quotient-overflow #DE stops; pre-fault writes checked across both fixture regions. No RNG path or completion of the rest of the tick claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Particle RNG, controlled full passes.** `tools/particle_expiry_x86.py --rng` → `tools/rea/particle-rng-x86-20261215-r1.json`. The two helpers in the particle-lifecycle bundle share DWORD `00ae9b18`. Both return zero without advancing for zero divisor; otherwise store `(214013 * state + 0x269ec3) mod 2^32`. `0065b5c0` masks the upper word with `0x7fff` before signed remainder; `0065b570` sign-extends the upper word instead. In `0065b140`, an odd owner DWORD `+58` draws with divisor 16 for record `+18`; mode 0 uses the deterministic path, mode 2 preserves the prior field. Unequal signed endpoints `+be/+c6` trigger a masked draw with divisor `end-start` for `+2e`. Nonzero owner byte `+6f` then issues three signed calls in `+84/+88/+8c` order, even for zero arguments. The receipt checks 39 synthetic passes, 318 ordered entries and 243 advances, including a zero-only triple retaining seed 42. A middle expiry does not consume these draws when secondary spawn is suppressed. No inference about engine seeding, unrelated RNG consumers or normal gameplay.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "`tools/particle_lifecycle_x86.py` → `tools/rea/particle-lifecycle-x86-20261215-r1.json`. Four continuous x86 fixtures with owner index 3, owner DWORD `+78` from 0 to 3, free slots 5→2→8. Only the initial owner and free pool are supplied. Three original `00659e20` calls build 8→2→5. A fourth returns −1 with both mapped data regions byte-identical. Original `0065b140` passes keep records alive through remaining zero; the next pass unlinks 8, 2, 5 in order via `0065b610`. The free chain becomes 5→2→8 and the next allocation reuses 5. Checks cover counts, heads, live links in both directions, free forward links, flags and durations. No assertion of reciprocal free links. No execution of the two outer spawn paths, asset loader, secondary spawn, frame scheduling or rendering.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Owner retirement and serial reuse.** `tools/particle_lifecycle_x86.py --retire` → `tools/rea/particle-retirement-x86-20261215-r1.json`. Twelve continuous synthetic scenarios cross both spawn entries, lifetimes 0/2 and initial serials 0/0x1234/0xffff. Starting from counter zero, the first `006598b0` only warms up. The owner timer becomes negative before its particles are gone. `00659a24..30` checks the unsigned count *before* the later `0065b140` pass. Draining returns slots to `00af395c` but leaves the owner active until the next eligible tick. Then `00659d50` clears the owner state and serial and moves slot 3 from `00af3954` to `00af3958`. The same outer entry reuses the owner and all three particles, with the next 16-bit serial.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Loaded LaserRing lifecycle.** Add `--cycle` to the PLB invocation above; receipt `tools/rea/particle-laserring-x86-20261215-r1.json`. In one emulated memory image, call `006598b0` directly after the index 63 spawn. Call 1 warms up. The first particle reaches remaining zero at call 18 and is removed at 19. The still-active owner emits again at 20 (`00659e20 → 0065a800` before `0065aa30 → 0065b140`), reusing slot 0. Remaining zero at 42 precedes removal at 43. Call 44 retires the owner through `00659d50`. The next direct spawn returns `00020000` and the prior handle fails. The test checks ordered events, counters and the partition of all 120 owner and 137 particle slots at every checkpoint. Call numbers are not rendered frames. Exact fixture only: shipped bytes, controlled coordinates, emulated x87, explicit I/O and heap responses, no normal-level activation or Godot rendering.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 111,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "  - `FUN_006598b0` is the main particle update/spawn tick and `FUN_0065b140` is a live-particle update/expiry pass.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 205,
+      "match": "adresse",
+      "heading": "Godot presentation and regression checks",
+      "quote": "(00659ce0), allocation (00659e20), drag and gravity (0065b140), emitter",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 77,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Tirages des particules.** 39 passages x86 de `0065b140`, 318 appels et 243 avances de l’état `00ae9b18`. Les deux fonctions ne traitent pas le signe de la même façon. Détail et limites dans `subsystem-simulation.md`. Aucun nouveau dossier ni port C#.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 298,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  and 0065b140 using r2 first. No additional inference scheduler.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 303,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  link documented. Static only. Luna review of 0065b140 pending; check original",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006598b0",
+      "00659be2"
+    ]
+  ],
+  "callees": [
+    [
+      "0065b570",
+      "0065b2fe"
+    ],
+    [
+      "0065b570",
+      "0065b312"
+    ],
+    [
+      "0065b570",
+      "0065b326"
+    ],
+    [
+      "0065b5c0",
+      "0065b22b"
+    ],
+    [
+      "0065b5c0",
+      "0065b2dd"
+    ],
+    [
+      "0065b610",
+      "0065b1fd"
+    ],
+    [
+      "0065bd10",
+      "0065b1ef"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

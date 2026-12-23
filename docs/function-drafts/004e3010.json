@@ -1,0 +1,61 @@
+{
+  "address": "004e3010",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e3010",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_ebb40e38a8608240861f1d9902cac9284b6650c1e61dda3dce0e8e09ba8bc253",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 437,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch I follows the shared high-fan-in frontier from H. The caller `00481b30` is referenced by three retained parents (`00482290`, `00482710`, `00484760`). Callee `0087066a` is referenced by six retained functions (`0047a5f0`, `0047e2c0`, `0047e5c0`, `0047f220`, `00484760`, `004e3010`) and refreshes a historical ledger entry. Six new shared callees are `0047dd30` (parents `00475570`, `0047e5c0`), `00480d20`, `00480f00`, `004811c0`, and `004da470` (each parents `004814c0`, `00484760`), and `004dc8f0` (parents `00484760`, `004b7ba0`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-i-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-i-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-i-20261214-r1/`. The bundle contains 16 Evidence records, eight unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all eight. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/md2-models.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Routes (park transports)",
+      "quote": "Verified on `Game.exe` (`004ddae0`, `004e3010`, `004e24a0`) and on the bus, monorail, helicopter and seaplane assets.",
+      "alias": null,
+      "sha256": "30be16d97cec902f6568092bbec746ac1845a700da37a463a5a0507ace8f9ba6"
+    }
+  ],
+  "callers": [
+    [
+      "004ddae0",
+      "004de1bf"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "004e3042"
+    ],
+    [
+      "0087066a",
+      "004e3100"
+    ],
+    [
+      "00870692",
+      "004e3022"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

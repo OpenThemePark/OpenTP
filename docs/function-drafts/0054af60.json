@@ -1,0 +1,158 @@
+{
+  "address": "0054af60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0054af60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_RefreshBalanceLabel"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 418,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `0054af60` | `UI_RefreshBalanceLabel` (money text and colour) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "UI_RefreshBalanceLabel",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 387,
+      "match": "adresse",
+      "heading": "Money label",
+      "quote": "`UI_RefreshBalanceLabel` (`0054af60`) prints `$ %d` (`009bbbb4`) or `-$ %d`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "0054b370",
+      "0054b39a"
+    ]
+  ],
+  "callees": [
+    [
+      "0048d470",
+      "0054b1ef"
+    ],
+    [
+      "004d2480",
+      "0054b1a5"
+    ],
+    [
+      "004d4a20",
+      "0054b191"
+    ],
+    [
+      "005c0740",
+      "0054af89"
+    ],
+    [
+      "0064ebb0",
+      "0054af82"
+    ],
+    [
+      "00674900",
+      "0054b21e"
+    ],
+    [
+      "0084a6bb",
+      "0054b01c"
+    ],
+    [
+      "0084a6bb",
+      "0054b030"
+    ],
+    [
+      "0084af26",
+      "0054b108"
+    ],
+    [
+      "0084b544",
+      "0054b0d2"
+    ],
+    [
+      "0084b544",
+      "0054b0e0"
+    ],
+    [
+      "0084b72c",
+      "0054b0b9"
+    ],
+    [
+      "0084b8e6",
+      "0054b0c2"
+    ],
+    [
+      "0084b8e6",
+      "0054b20a"
+    ],
+    [
+      "0084b8e6",
+      "0054b232"
+    ],
+    [
+      "0084baf3",
+      "0054b217"
+    ],
+    [
+      "0084baf3",
+      "0054b249"
+    ],
+    [
+      "0084baf3",
+      "0054b25a"
+    ],
+    [
+      "00850e60",
+      "0054b080"
+    ],
+    [
+      "00850e60",
+      "0054b094"
+    ],
+    [
+      "00850e60",
+      "0054b0a5"
+    ],
+    [
+      "00850ef0",
+      "0054b11f"
+    ],
+    [
+      "00850ef0",
+      "0054b130"
+    ],
+    [
+      "00850ef0",
+      "0054b143"
+    ],
+    [
+      "0086fab0",
+      "0054af9f"
+    ],
+    [
+      "0086fed9",
+      "0054b158"
+    ],
+    [
+      "0086fed9",
+      "0054b177"
+    ],
+    [
+      "0087016e",
+      "0054b068"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

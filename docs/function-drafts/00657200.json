@@ -1,0 +1,62 @@
+{
+  "address": "00657200",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00657200",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Weather_SetWindIntensity"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Intensity Ramp",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 164,
+      "match": "adresse",
+      "heading": "Intensity Ramp",
+      "quote": "`Weather_SetWindIntensity` (`00657200`) plays/adjusts ambient SFX ID `0x21` on `cat_ambient`",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00657200` | `Weather_SetWindIntensity` | confirmed | Play/adjust ambient wind SFX 0x21 at given 0–100% volume |",
+      "alias": "Weather_SetWindIntensity",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "006422be"
+    ],
+    [
+      "006a47b0",
+      "006a4af7"
+    ]
+  ],
+  "callees": [
+    [
+      "00652390",
+      "0065723e"
+    ],
+    [
+      "00652860",
+      "0065722d"
+    ],
+    [
+      "00652d00",
+      "00657257"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

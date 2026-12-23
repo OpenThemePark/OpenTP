@@ -1,0 +1,79 @@
+{
+  "address": "0062b7d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062b7d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Mécanicien : départ tournant de la recherche",
+  "evidence": {
+    "saved": [
+      "ev_82aeb9bf153e0a745dc1f9b7901ee6197f214205baf5cc89692dc31ecd3b903b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 192,
+      "match": "adresse",
+      "heading": "Mécanicien : départ tournant de la recherche",
+      "quote": "`tools/mechanic_cursor_x86.py` : 20 scénarios, candidats synthétiques +a0h=1, réponse de `0062b7d0(1)` injectée à zéro. Dans cette branche, +72h non nul exclut le candidat même pour l’ID du mécanicien. Le plus proche gagne, à égalité le premier visité (`005dad0c`), donc pas forcément le plus petit ID. Ordre inverse rejeté. Ni la cause de panne ni les autres catégories ne sont établies. Reproduire : `set -o pipefail; ~/tools/opentpi-oracle-venv/bin/python -OB tools/mechanic_cursor_x86.py OGData/Game.exe | cmp - tools/rea/mechanic-cursor-20261217-r1.json`. Identique avec `-B`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [
+    [
+      "00555f30",
+      "00555f6e"
+    ],
+    [
+      "00556e30",
+      "00556e61"
+    ],
+    [
+      "00557d70",
+      "00557d9f"
+    ],
+    [
+      "005b2c10",
+      "005b2c77"
+    ],
+    [
+      "005d3a20",
+      "005d3a3d"
+    ],
+    [
+      "005d5f10",
+      "005d5fa3"
+    ],
+    [
+      "005d5f10",
+      "005d5fc9"
+    ],
+    [
+      "005daad0",
+      "005dabd6"
+    ],
+    [
+      "0061d970",
+      "0061d9f3"
+    ],
+    [
+      "00623fb0",
+      "00624065"
+    ],
+    [
+      "00719470",
+      "00719627"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

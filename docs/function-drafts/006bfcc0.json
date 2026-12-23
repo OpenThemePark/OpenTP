@@ -1,0 +1,69 @@
+{
+  "address": "006bfcc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006bfcc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "DisplayManager_ReleaseSurfaces"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `006bfcc0` | `DisplayManager_ReleaseSurfaces` (releases DirectDraw interfaces/surfaces owned by `DAT_00b8f6a4`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "DisplayManager_ReleaseSurfaces",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 441,
+      "match": "adresse",
+      "heading": "`FUN_006bfcc0` — display manager release surfaces",
+      "quote": "#### `FUN_006bfcc0` — display manager release surfaces",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "006beae0",
+      "006beb8d"
+    ],
+    [
+      "006bec10",
+      "006bec1b"
+    ],
+    [
+      "006bec10",
+      "006bec2c"
+    ],
+    [
+      "006bee10",
+      "006bf26d"
+    ],
+    [
+      "006bee10",
+      "006bf8ab"
+    ],
+    [
+      "006bfd90",
+      "006bfd9f"
+    ],
+    [
+      "006de170",
+      "006de227"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

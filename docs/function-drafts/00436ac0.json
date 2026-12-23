@@ -1,0 +1,360 @@
+{
+  "address": "00436ac0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "MessageBus_Subscribe",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "MessageBus_Subscribe"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_ddaeb455f979f3b5dbbc83a4c202839f22ef7b7e30b3ed45f562367e926eb42e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 428,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00436ac0` | `MessageBus_Subscribe` (unsigned-identity-ordered receiver set per message code) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "MessageBus_Subscribe",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 39,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00436ac0` | `MessageBus_Subscribe` | inserts a receiver identity into the event-code-specific ordered set |",
+      "alias": "MessageBus_Subscribe",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 136,
+      "match": "adresse",
+      "heading": "Message-bus ordering and monthly subscribers",
+      "quote": "per message code `0..0x2c`. `MessageBus_Subscribe` (`00436ac0`) inserts the receiver's",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "005af750",
+      "005af761"
+    ],
+    [
+      "005af750",
+      "005af770"
+    ],
+    [
+      "005af750",
+      "005af77f"
+    ],
+    [
+      "005af750",
+      "005af78e"
+    ],
+    [
+      "005bfb70",
+      "005bfc99"
+    ],
+    [
+      "005bfb70",
+      "005bfca8"
+    ],
+    [
+      "005bfb70",
+      "005bfcb7"
+    ],
+    [
+      "005c7400",
+      "005c7471"
+    ],
+    [
+      "005c7400",
+      "005c7480"
+    ],
+    [
+      "005c7400",
+      "005c748f"
+    ],
+    [
+      "005c7400",
+      "005c749e"
+    ],
+    [
+      "005d2100",
+      "005d21c9"
+    ],
+    [
+      "005d2230",
+      "005d2302"
+    ],
+    [
+      "005d23a0",
+      "005d23f5"
+    ],
+    [
+      "005d3230",
+      "005d32f3"
+    ],
+    [
+      "005d4980",
+      "005d49de"
+    ],
+    [
+      "005d9a10",
+      "005d9ae1"
+    ],
+    [
+      "005d9b50",
+      "005d9c2a"
+    ],
+    [
+      "005d9cd0",
+      "005d9d2e"
+    ],
+    [
+      "005da920",
+      "005da947"
+    ],
+    [
+      "005db1b0",
+      "005db2fe"
+    ],
+    [
+      "005db1b0",
+      "005db353"
+    ],
+    [
+      "005db1b0",
+      "005db3ab"
+    ],
+    [
+      "005db1b0",
+      "005db404"
+    ],
+    [
+      "005eedd0",
+      "005eee06"
+    ],
+    [
+      "005eedd0",
+      "005eee15"
+    ],
+    [
+      "005eedd0",
+      "005eee24"
+    ],
+    [
+      "005eedd0",
+      "005eee33"
+    ],
+    [
+      "005eedd0",
+      "005eee42"
+    ],
+    [
+      "00608f00",
+      "0060901b"
+    ],
+    [
+      "0061bbd0",
+      "0061bc29"
+    ],
+    [
+      "0061bbd0",
+      "0061bc38"
+    ],
+    [
+      "0061bbd0",
+      "0061bc47"
+    ],
+    [
+      "00626390",
+      "006264b4"
+    ],
+    [
+      "00626390",
+      "006264c3"
+    ],
+    [
+      "00626390",
+      "006264d2"
+    ],
+    [
+      "00632270",
+      "006322d4"
+    ],
+    [
+      "00632270",
+      "006322e3"
+    ],
+    [
+      "00632270",
+      "006322f2"
+    ],
+    [
+      "00632270",
+      "00632301"
+    ],
+    [
+      "00632270",
+      "00632310"
+    ],
+    [
+      "00632270",
+      "0063231f"
+    ],
+    [
+      "00632270",
+      "0063232e"
+    ],
+    [
+      "00635180",
+      "00635200"
+    ],
+    [
+      "00635180",
+      "00635259"
+    ],
+    [
+      "00635180",
+      "006352b2"
+    ],
+    [
+      "00635a60",
+      "00635a6d"
+    ],
+    [
+      "00635a60",
+      "00635a7c"
+    ],
+    [
+      "00635a60",
+      "00635a8b"
+    ],
+    [
+      "0063a060",
+      "0063a081"
+    ],
+    [
+      "0063a060",
+      "0063a090"
+    ],
+    [
+      "0063a060",
+      "0063a09f"
+    ],
+    [
+      "0063a060",
+      "0063a0ae"
+    ],
+    [
+      "0063a060",
+      "0063a0bd"
+    ],
+    [
+      "0063a060",
+      "0063a0cc"
+    ],
+    [
+      "0063a060",
+      "0063a0db"
+    ],
+    [
+      "0063a060",
+      "0063a0ea"
+    ],
+    [
+      "0063a060",
+      "0063a0f9"
+    ],
+    [
+      "0063a060",
+      "0063a108"
+    ],
+    [
+      "0063a060",
+      "0063a117"
+    ],
+    [
+      "0063a060",
+      "0063a126"
+    ],
+    [
+      "0063a060",
+      "0063a135"
+    ],
+    [
+      "00641420",
+      "0064145c"
+    ],
+    [
+      "007176e0",
+      "007176ed"
+    ],
+    [
+      "007176e0",
+      "007176fc"
+    ],
+    [
+      "007176e0",
+      "0071770b"
+    ],
+    [
+      "007176e0",
+      "0071771a"
+    ],
+    [
+      "007176e0",
+      "00717729"
+    ],
+    [
+      "007176e0",
+      "00717738"
+    ]
+  ],
+  "callees": [
+    [
+      "00436600",
+      "00436b14"
+    ],
+    [
+      "00436600",
+      "00436b93"
+    ],
+    [
+      "00437fe0",
+      "00436b41"
+    ],
+    [
+      "00437fe0",
+      "00436b6e"
+    ],
+    [
+      "00437fe0",
+      "00436baa"
+    ],
+    [
+      "00438490",
+      "00436b82"
+    ],
+    [
+      "006375c0",
+      "00436ae4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

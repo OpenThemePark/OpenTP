@@ -121,6 +121,32 @@ public sealed class RseMachineTests
 	}
 
 	[Fact]
+	public void Channel_animation_ops_take_the_channel_last()
+	{
+		var host = new FakeRseRuntimeHost();
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.TRIGANIM_CH ),
+					RseTestData.Literal( 5 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Literal( 0 ),
+					RseTestData.Literal( 2 ),
+					RseTestData.Opcode( RseOpcode.LOOPANIM_CH ),
+					RseTestData.Literal( 5 ),
+					RseTestData.Literal( 3 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				] ),
+			host );
+
+		machine.Advance( 0, 64 );
+
+		Assert.Equal( ( 5, 1, 0, 2 ), Assert.Single( host.TriggerCalls ) );
+		Assert.Equal( ( 5, 3, 1 ), Assert.Single( host.LoopCalls ) );
+	}
+
+	[Fact]
 	public void Machine_dispatches_animation_and_event_ops_to_host()
 	{
 		var host = new FakeRseRuntimeHost { IsAnimationBusy = true };
@@ -157,11 +183,45 @@ public sealed class RseMachineTests
 		Assert.Equal( ( 2, 7, 99, false ), host.EventCalls[0] );
 	}
 
+	[Fact]
+	public void Machine_waitanim_requests_selected_section_once_before_waiting()
+	{
+		var host = new FakeRseRuntimeHost { BecomeBusyOnTrigger = true };
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.WAITANIM ),
+					RseTestData.Literal( 5 ),
+					RseTestData.Literal( 0 ),
+					RseTestData.Opcode( RseOpcode.EVENT ),
+					RseTestData.Literal( 2 ),
+					RseTestData.Literal( 7 ),
+					RseTestData.Literal( 99 ),
+					RseTestData.Opcode( RseOpcode.END ),
+				] ),
+			host );
+
+		machine.Advance( 0, 64 );
+
+		Assert.Equal( ( 5, 0, 0, -1 ), Assert.Single( host.TriggerCalls ) );
+		Assert.True( machine.IsWaitingForAnimation );
+		Assert.Empty( host.EventCalls );
+
+		host.IsAnimationBusy = false;
+		machine.Advance( 0, 64 );
+
+		Assert.Single( host.TriggerCalls );
+		Assert.Single( host.EventCalls );
+		Assert.False( machine.IsRunning );
+	}
+
 	private sealed class FakeRseRuntimeHost : IRseRuntimeHost
 	{
 		public List<(int animationId, int channel)> FlushCalls { get; } = [];
 
 		public bool IsAnimationBusy { get; set; }
+
+		public bool BecomeBusyOnTrigger { get; set; }
 
 		public List<(int animationId, int section, int channel)> LoopCalls { get; } = [];
 
@@ -187,6 +247,8 @@ public sealed class RseMachineTests
 		public void TriggerAnimation( int animationId, int segment, int direction, int channel )
 		{
 			TriggerCalls.Add( ( animationId, segment, direction, channel ) );
+			if ( BecomeBusyOnTrigger )
+				IsAnimationBusy = true;
 		}
 	}
 }

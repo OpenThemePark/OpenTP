@@ -1,0 +1,255 @@
+{
+  "address": "0043ee20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0043ee20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SaveGame_WriteFile"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 717,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `0043ee20` | `SaveGame_WriteFile` (run `SaveGame_Write` into mem stream, BILZ-compress, write file) | — | confirmed |",
+      "alias": "SaveGame_WriteFile",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "TPI-009 — Un refus de sauvegarde globale peut passer inaperçu",
+      "quote": "**Mécanisme.** Le nom et le mode sont actualisés avant la tentative d’ouverture en 0074C997. L’appel suivant reprend donc le nom refusé comme origine des copies. Après une erreur en 00745AAE, le jeu essaie restart.TPWI en 00745BB3. Le résultat de 0043EE20, appelé en 00745CD8, détermine seul le retour de la routine.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 142,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Save/load system fully mapped for both file formats. **TPWS** (per-park): `SaveGame_WriteFile` (`0043ee20`) writes data into a memory stream via `SaveGame_Write` (`00441060`), BILZ-compresses it (`BILZ_Compress` `007cff80`), and writes the result to disk; `SaveGame_ReadFile` (`0043f370`) inverts this. `SaveGame_Write` emits 17 subsystem chunks in fixed order (GActionRec, World/`DLRW`, scripts/`CSPS`, PAR status/`TRAP`, MessageCentre/`SSEM`, Clock/`KOLC`, VanillaTime/`TNAV`, GameSystem/`SYSG`, RidePhysics/`SYSR`, KartRides/`KART`, FlyingRides/`RYLF`, RSSE/`ESSR`, Camera/`EMAK`, Coasters/`SAOC`, Sound/`NUOS`, Cheat/`STHC`, AdvisorScoring/`CSDA`, UI) with sync markers written after each chunk. **GMS** (global profile): `GMS_WriteFile` (`0074c8f0`) / `GMS_ReadFile` (`0074d110`) delegate to `GMS_SerializeBody` (`0074d840`) which handles STAT/AMTA/MEHT/DTOT/RAHS/MAPS sections in a single read/write function parameterised by direction. `Park_LoadFromFile` (`007451e0`) coordinates loading by reading GMS first, then TPWS. See `docs/decompile/index.md` §Save/Load.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a2ad0",
+      "006a2d34"
+    ],
+    [
+      "00745720",
+      "00745cd8"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b8d0",
+      "0043ef6d"
+    ],
+    [
+      "0043ea60",
+      "0043eebe"
+    ],
+    [
+      "00440a20",
+      "0043eeda"
+    ],
+    [
+      "00441060",
+      "0043ef7e"
+    ],
+    [
+      "004d15a0",
+      "0043ee6c"
+    ],
+    [
+      "004d15a0",
+      "0043eef2"
+    ],
+    [
+      "004d15a0",
+      "0043ef13"
+    ],
+    [
+      "004d15a0",
+      "0043ef56"
+    ],
+    [
+      "004d15a0",
+      "0043ef96"
+    ],
+    [
+      "004d15a0",
+      "0043f0a4"
+    ],
+    [
+      "0064e160",
+      "0043ef63"
+    ],
+    [
+      "007cc390",
+      "0043ee56"
+    ],
+    [
+      "007cc440",
+      "0043eeae"
+    ],
+    [
+      "007cc440",
+      "0043ef01"
+    ],
+    [
+      "007cc440",
+      "0043f1b8"
+    ],
+    [
+      "007cc6e0",
+      "0043efc7"
+    ],
+    [
+      "007cc6e0",
+      "0043f00a"
+    ],
+    [
+      "007cc6e0",
+      "0043f0af"
+    ],
+    [
+      "007cc6e0",
+      "0043f18c"
+    ],
+    [
+      "007cc6e0",
+      "0043f1c3"
+    ],
+    [
+      "007cc960",
+      "0043ee96"
+    ],
+    [
+      "007ce610",
+      "0043ef1f"
+    ],
+    [
+      "007ce610",
+      "0043f071"
+    ],
+    [
+      "007ce670",
+      "0043efe2"
+    ],
+    [
+      "007ce670",
+      "0043f029"
+    ],
+    [
+      "007ce670",
+      "0043f0cb"
+    ],
+    [
+      "007ce670",
+      "0043f0dc"
+    ],
+    [
+      "007ce670",
+      "0043f133"
+    ],
+    [
+      "007ce670",
+      "0043f140"
+    ],
+    [
+      "007ce670",
+      "0043f164"
+    ],
+    [
+      "007ce670",
+      "0043f171"
+    ],
+    [
+      "007ce670",
+      "0043f1a7"
+    ],
+    [
+      "007ce6b0",
+      "0043efbc"
+    ],
+    [
+      "007ce6b0",
+      "0043efff"
+    ],
+    [
+      "007ce6b0",
+      "0043f053"
+    ],
+    [
+      "007ce6b0",
+      "0043f11a"
+    ],
+    [
+      "007ce6b0",
+      "0043f156"
+    ],
+    [
+      "007ce6b0",
+      "0043f181"
+    ],
+    [
+      "007ce6d0",
+      "0043f03b"
+    ],
+    [
+      "007ce6d0",
+      "0043f0ee"
+    ],
+    [
+      "007ce6f0",
+      "0043efa2"
+    ],
+    [
+      "007ce7a0",
+      "0043ef42"
+    ],
+    [
+      "007cfdf0",
+      "0043f092"
+    ],
+    [
+      "007cff80",
+      "0043f05d"
+    ],
+    [
+      "0086fece",
+      "0043f065"
+    ],
+    [
+      "0086fece",
+      "0043f10e"
+    ],
+    [
+      "0086fece",
+      "0043f14a"
+    ],
+    [
+      "0086fed9",
+      "0043efaa"
+    ],
+    [
+      "0086fed9",
+      "0043efed"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

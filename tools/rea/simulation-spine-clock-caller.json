@@ -1,0 +1,8 @@
+[
+  {"id":"screen-release-dispatch-site","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a101b"}},
+  {"id":"screen-release-dispatch-owner","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x006a101b"}},
+  {"id":"game-loop-callsite-instruction","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a46be"}},
+  {"id":"screen-release-wrapper-bytes","tool":"read_bytes","arguments":{"document":"Game.exe","address":"0x0097b26c","length":4}},
+  {"id":"screen-release-init-entry-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x0097b26c"}},
+  {"id":"screen-release-init-entry-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0097b26c"}}
+]

@@ -1,0 +1,55 @@
+{
+  "address": "00481a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00481a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`car+0x100`; it frees neither car nor state. State teardown `00481a70` walks only the normal chain",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00477460",
+      "00477590"
+    ],
+    [
+      "00477660",
+      "0047777a"
+    ]
+  ],
+  "callees": [
+    [
+      "00471fb0",
+      "00481aca"
+    ],
+    [
+      "00473a70",
+      "00481aa0"
+    ],
+    [
+      "004a8a80",
+      "00481abb"
+    ],
+    [
+      "004b6e30",
+      "00481ad6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

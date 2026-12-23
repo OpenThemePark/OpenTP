@@ -1,0 +1,111 @@
+{
+  "address": "008746ec",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "entry",
+  "source": "IMPORTED",
+  "comment": "",
+  "aliases": [
+    "entry"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Binary Facts",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 21,
+      "match": "adresse",
+      "heading": "Binary Facts",
+      "quote": "- Entry point: `0x008746ec`",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 26,
+      "match": "adresse",
+      "heading": "`entry` — `0x008746ec` (CRT startup)",
+      "quote": "## `entry` — `0x008746ec` (CRT startup)",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 41,
+      "match": "adresse",
+      "heading": "Entry / CRT",
+      "quote": "| `008746ec` | `entry` | confirmed | [entry-winmain.md](entry-winmain.md) |",
+      "alias": "entry",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00cd5000",
+      "00cd51fd"
+    ],
+    [
+      "00cd5000",
+      "00cd527b"
+    ]
+  ],
+  "callees": [
+    [
+      "004b5970",
+      "008747c7"
+    ],
+    [
+      "0087043a",
+      "00874791"
+    ],
+    [
+      "00870467",
+      "008747d0"
+    ],
+    [
+      "00874819",
+      "00874751"
+    ],
+    [
+      "00874819",
+      "00874762"
+    ],
+    [
+      "008774ec",
+      "00874757"
+    ],
+    [
+      "008778c8",
+      "00874745"
+    ],
+    [
+      "0087d1a5",
+      "0087476d"
+    ],
+    [
+      "0087e853",
+      "008747e1"
+    ],
+    [
+      "0087f0f7",
+      "008747a3"
+    ],
+    [
+      "0087f14f",
+      "0087478c"
+    ],
+    [
+      "0087f208",
+      "00874787"
+    ],
+    [
+      "0087f455",
+      "0087477d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

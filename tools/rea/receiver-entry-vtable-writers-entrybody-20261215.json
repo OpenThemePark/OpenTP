@@ -1,0 +1,5 @@
+[
+  {"id":"entry-body-init","tool":"analyze_function","arguments":{"procedure":"0x008a2fa0"}},
+  {"id":"entry-field-writers","tool":"procedure_references","arguments":{"procedure":"0x008a2fa0"}},
+  {"id":"entry-body-init-callers","tool":"procedure_callers","arguments":{"procedure":"0x008a2fa0"}}
+]

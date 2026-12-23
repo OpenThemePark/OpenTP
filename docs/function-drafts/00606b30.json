@@ -1,0 +1,47 @@
+{
+  "address": "00606b30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00606b30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Person system — `Person_SimulationTick` (`00649450`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 221,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "`FUN_006a1c70`; if that returns other than `0x11`, it invokes `FUN_00606b30`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "005d65e0",
+      "005d662a"
+    ]
+  ],
+  "callees": [
+    [
+      "00606be0",
+      "00606b6b"
+    ],
+    [
+      "006a5ef0",
+      "00606b4e"
+    ],
+    [
+      "0086fa6d",
+      "00606b58"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

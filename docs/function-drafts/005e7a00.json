@@ -1,0 +1,51 @@
+{
+  "address": "005e7a00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e7a00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Person struct layout (confirmed fields)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Person struct layout (confirmed fields)",
+      "quote": "| `+0x21b` | byte | Sideshow result flag (set by `FUN_005e7a00` in state 0x11; used as admission bool) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0061a540",
+      "0061a688"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e7a18"
+    ],
+    [
+      "006493e0",
+      "005e7a2d"
+    ],
+    [
+      "006b0740",
+      "005e7a58"
+    ],
+    [
+      "006b0780",
+      "005e7a61"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

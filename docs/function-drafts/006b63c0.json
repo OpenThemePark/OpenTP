@@ -1,0 +1,38 @@
+{
+  "address": "006b63c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b63c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Exercised acceptance scenario",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-domain.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Exercised acceptance scenario",
+      "quote": "3. Acknowledge constructor completion through `006b63c0`'s gated completion query.",
+      "alias": null,
+      "sha256": "e5eb6c922a47b7c9c7ca2cd38caa0936e32715cdf09ad550c7eb62e1f787113f"
+    },
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 96,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 11 | `006a96b6–006a96df` | Evaluate/discard scalar; gated completion consume (`0040443f → 006b63c0`) into context +48. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

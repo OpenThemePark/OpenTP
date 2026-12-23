@@ -1,0 +1,182 @@
+{
+  "address": "005bdb90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bdb90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ATM_Update"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 189,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `005bdb90` | `ATM_Update` (per-frame ATM camera animation, states 0–7, returns 1 when done) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "ATM_Update",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-cinematics.md",
+      "line": 71,
+      "match": "adresse",
+      "heading": "ATM_Update — `0x005bdb90`",
+      "quote": "### ATM_Update — `0x005bdb90`",
+      "alias": null,
+      "sha256": "8a24343cd623933bc220a04e144e846a40d0908004987dcdd9bb6a8b63d6e075"
+    }
+  ],
+  "callers": [
+    [
+      "006a5a90",
+      "006a5ab0"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bde0",
+      "005bdbb7"
+    ],
+    [
+      "0041bde0",
+      "005bdc0d"
+    ],
+    [
+      "0041bde0",
+      "005bdc43"
+    ],
+    [
+      "0041bde0",
+      "005bdd03"
+    ],
+    [
+      "0041bde0",
+      "005bdd92"
+    ],
+    [
+      "0041bde0",
+      "005bdebc"
+    ],
+    [
+      "0041bde0",
+      "005bdf63"
+    ],
+    [
+      "0041bde0",
+      "005be430"
+    ],
+    [
+      "0042a340",
+      "005be144"
+    ],
+    [
+      "0042a3b0",
+      "005be049"
+    ],
+    [
+      "004b1450",
+      "005be4c7"
+    ],
+    [
+      "004b1450",
+      "005be52f"
+    ],
+    [
+      "004d15a0",
+      "005bdd56"
+    ],
+    [
+      "004d15a0",
+      "005bdf34"
+    ],
+    [
+      "005223a0",
+      "005be116"
+    ],
+    [
+      "005bef70",
+      "005be022"
+    ],
+    [
+      "00652860",
+      "005be068"
+    ],
+    [
+      "006a26b0",
+      "005be14f"
+    ],
+    [
+      "006b0780",
+      "005be074"
+    ],
+    [
+      "006b0780",
+      "005be07f"
+    ],
+    [
+      "006b0780",
+      "005be08b"
+    ],
+    [
+      "006b0780",
+      "005be0be"
+    ],
+    [
+      "006b0c90",
+      "005be0a7"
+    ],
+    [
+      "006dfee0",
+      "005be1d5"
+    ],
+    [
+      "006e0490",
+      "005be3ac"
+    ],
+    [
+      "0086fa6d",
+      "005be265"
+    ],
+    [
+      "0086fa6d",
+      "005be2e7"
+    ],
+    [
+      "0086fa6d",
+      "005be36a"
+    ],
+    [
+      "0086fab0",
+      "005bdc7c"
+    ],
+    [
+      "0086fab0",
+      "005bddcb"
+    ],
+    [
+      "0086fab0",
+      "005bdef5"
+    ],
+    [
+      "0086fab0",
+      "005bdf9c"
+    ],
+    [
+      "0086fab0",
+      "005be46f"
+    ],
+    [
+      "0086fab0",
+      "005be4a0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

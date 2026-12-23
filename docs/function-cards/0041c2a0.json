@@ -1,0 +1,15 @@
+{
+  "address": "0041c2a0",
+  "evidence_id": "ev_979a4026e79e50b49cec465a06cb89f834ea763bd93d4fb8b0cc42954460b09b",
+  "name": "Initialiser les flux et la table de commandes de relecture",
+  "role": "Construit trois flux embarqués, classe certaines commandes et prépare le premier enregistrement.",
+  "callers": "0041c250 charge le propriétaire global ; 0041c255 appelle le relais 004097aa.",
+  "inputs": "ECX = objet à construire. Les cases non écrites conservent leur état antérieur.",
+  "outputs": "EAX = adresse de l’objet au retour normal (0041c49e). Aucun contrôle du statut des trois ouvertures par cet appelant.",
+  "effects": "Initialise les sous-objets +0x0c, +0x14 et +0x1c, met +0x24 à zéro, écrit 31 classes dont 69 → 6 mais pas 7, active le premier DWORD. Demande trois ouvertures de capacité 512 puis, si autorisé, écrit le code 231 et 128 octets nuls dans le premier flux. Met +8 à zéro. Les deux traces de construction complète sur objet délocalisé conservent +0x50 intact.",
+  "unknowns": [
+    "État final des trois flux si une ouverture échoue ; le reçu de construction complète ne couvre que les ouvertures réussies."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,15 @@
+{
+  "address": "005e9320",
+  "evidence_id": "ev_147adedd7f82f3a43ee9ebf50808a9fb767b5c4a5e2fe798fc12447847ac22f8",
+  "name": "Object_SelectAccessTile",
+  "role": "Choisir une case adjacente admissible, sans calculer un trajet complet.",
+  "callers": "Jardinier 005d2f4c, balayage 0062570f et autres appels via 0040aa6f.",
+  "inputs": "ECX objet ; pile : pointeur de sortie WORD et indice de référence. Emprise, orientation et configuration.",
+  "outputs": "EAX = pointeur de sortie ; WORD nul si aucun choix ; RET 8.",
+  "effects": "Par position : ligne +1, colonne +1, ligne −1, colonne −1. Type 1 ; distance au carré minimale, première égalité conservée. Si non nul écrit via 0065cba0 le masque de la case gagnante vers l’emprise, pas vers la référence. Vérification : tools/access_choice_x86.py et tools/tile_direction_write_x86.py.",
+  "unknowns": [
+    "Configurations hors cache, décalages non nuls et limites de carte non validés."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

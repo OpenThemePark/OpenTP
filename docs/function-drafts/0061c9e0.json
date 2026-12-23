@@ -1,0 +1,62 @@
+{
+  "address": "0061c9e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061c9e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkRating_BuildRideList"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 494,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0061c9e0` | `ParkRating_BuildRideList` (iterates ride-type table; scores rides by excitement/intensity; computes 7-slot weighted percentage breakdown at `+0x2478`) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkRating_BuildRideList",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 346,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "1. `SAMPostBlock_Init` (`0061bbd0`) — **Park attraction tracker/rating**: ch 0x11/0x27/0x21; checks available entity count via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` (`0061c9e0`) to iterate ride-type table and compute 7-slot weighted percentages at +0x2478; calls `ParkRating_ScoreByCategory` (`0061cd80`) to find best-rated ride per category (6 categories × 0x10 bytes at +0x2484)",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0061bbd0",
+      "0061bc13"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c6b0",
+      "0061c9ea"
+    ],
+    [
+      "0043c6d0",
+      "0061caca"
+    ],
+    [
+      "0061fd50",
+      "0061ca26"
+    ],
+    [
+      "0061fe70",
+      "0061ca6c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

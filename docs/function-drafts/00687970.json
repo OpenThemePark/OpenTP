@@ -1,0 +1,143 @@
+{
+  "address": "00687970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00687970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "DynamicFace_AddSquare"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_e3d0f7b7187dc10671f5a1b1e9c7c7b8de1ca0a8f9c9db925e88bb1110795f03",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `00687970` | `DynamicFace_AddSquare` (kind 1 blinks) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "DynamicFace_AddSquare",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 294,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- Leaving the queue tool sets `m_bFlashUnconnectedExit` (ride `+0x12f`, set in `004d2d20`, saved by `005dc430`). While `005e0940` finds no connection, `005e4ae0` adds a square dynamic face (`00687970`) on the neighbour of queue cell ride `+0x48`. Faces of kind 1 are drawn for 7 counter steps and skipped for 2 (`00687753`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004d2940",
+      "004d2a4c"
+    ],
+    [
+      "005e4ae0",
+      "005e4baf"
+    ],
+    [
+      "0060ae00",
+      "0060b083"
+    ],
+    [
+      "0067ad00",
+      "0067afa2"
+    ],
+    [
+      "0067ad00",
+      "0067b183"
+    ],
+    [
+      "0067ad00",
+      "0067b362"
+    ],
+    [
+      "0067ad00",
+      "0067b541"
+    ],
+    [
+      "0067ad00",
+      "0067b72b"
+    ],
+    [
+      "0067ad00",
+      "0067b7a4"
+    ],
+    [
+      "0067ad00",
+      "0067b93a"
+    ],
+    [
+      "0067ad00",
+      "0067badd"
+    ],
+    [
+      "0067ad00",
+      "0067bc80"
+    ],
+    [
+      "0067ad00",
+      "0067be2b"
+    ],
+    [
+      "00680a10",
+      "00680c2c"
+    ],
+    [
+      "00680a10",
+      "00680dc2"
+    ],
+    [
+      "00680a10",
+      "00680f54"
+    ],
+    [
+      "00680a10",
+      "006810e6"
+    ],
+    [
+      "00680a10",
+      "00681280"
+    ],
+    [
+      "00680a10",
+      "006812f3"
+    ],
+    [
+      "00680a10",
+      "00681471"
+    ],
+    [
+      "00680a10",
+      "00681600"
+    ],
+    [
+      "00680a10",
+      "0068178f"
+    ],
+    [
+      "00680a10",
+      "00681926"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00687a42"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

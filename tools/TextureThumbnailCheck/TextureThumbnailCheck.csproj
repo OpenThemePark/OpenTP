@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Skia" Version="11.0.0" />
+    <ProjectReference Include="../../source/OpenTP.Files/OpenTP.Files.csproj" />
+    <Compile Include="../../source/OpenTP.FileTools/MainWindow.TextureDecoding.cs" Link="MainWindow.TextureDecoding.cs" />
+  </ItemGroup>
+</Project>

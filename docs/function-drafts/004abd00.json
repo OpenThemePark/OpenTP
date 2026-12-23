@@ -1,0 +1,80 @@
+{
+  "address": "004abd00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004abd00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Delivered boundary",
+  "evidence": {
+    "siblings": [
+      "ev_5f1944c04a0653244b1b5721dbc319650d6cbfd5b4ecd8be6c6ed328ac35cd83",
+      "../OpenTPI-rea-animation-model-binding-next/rea-1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 25,
+      "match": "adresse",
+      "heading": "Delivered boundary",
+      "quote": "companions. `CloneDescriptor(cloneBase)` implements `004abd00`: exact 0x48 header,",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 62,
+      "match": "adresse",
+      "heading": "Canonical identity and evidence",
+      "quote": "- `004abd00`: `ev_5f1944c04a0653244b1b5721dbc319650d6cbfd5b4ecd8be6c6ed328ac35cd83`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "004abd00 clones 0x48+count(+12)*0x40 bytes plus the payload tail. It publishes",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "2. Direct 004abd00 clones **before** primary flag/node binding, producing the",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "6. Original 004ac0e0 -> 004aafb0 / 004abd00 full clone. Model+10 points at its",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004ac0e0",
+      "004ac2a2"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6df0",
+      "004abd5e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

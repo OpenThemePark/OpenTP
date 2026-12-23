@@ -1,0 +1,151 @@
+{
+  "address": "00485690",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00485690",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_SetRunning"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Named Functions",
+  "evidence": {
+    "saved": [
+      "ev_00023caafb73f180a6a8fbd5f5b6ac51337a6d3b24e3711f267f7335f48acb9d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 299,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00485690` | `Coaster_SetRunning` | suspected | Set coaster running state (param = run mode) |",
+      "alias": "Coaster_SetRunning",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00475570",
+      "004755ef"
+    ],
+    [
+      "00475570",
+      "00475658"
+    ],
+    [
+      "00476e10",
+      "00477071"
+    ],
+    [
+      "004782e0",
+      "00478cdf"
+    ],
+    [
+      "00486720",
+      "00486761"
+    ],
+    [
+      "00486cd0",
+      "00486d11"
+    ],
+    [
+      "00486f30",
+      "00486f72"
+    ],
+    [
+      "00489940",
+      "0048997f"
+    ],
+    [
+      "00489940",
+      "00489ae3"
+    ],
+    [
+      "00489e60",
+      "00489ed0"
+    ],
+    [
+      "0048ab40",
+      "0048ab87"
+    ],
+    [
+      "0048ab40",
+      "0048ac3a"
+    ],
+    [
+      "0048ab40",
+      "0048ad64"
+    ],
+    [
+      "0048b780",
+      "0048ba7f"
+    ],
+    [
+      "0048bd40",
+      "0048be6a"
+    ],
+    [
+      "0048c910",
+      "0048c96e"
+    ],
+    [
+      "0048c910",
+      "0048cb28"
+    ],
+    [
+      "0048cea0",
+      "0048cf48"
+    ],
+    [
+      "0048daa0",
+      "0048dadd"
+    ],
+    [
+      "0048e270",
+      "0048e40e"
+    ],
+    [
+      "004c44a0",
+      "004c4557"
+    ]
+  ],
+  "callees": [
+    [
+      "004cdfa0",
+      "00485721"
+    ],
+    [
+      "004ce0b0",
+      "004856b4"
+    ],
+    [
+      "005e81d0",
+      "004856cf"
+    ],
+    [
+      "006242f0",
+      "004856e8"
+    ],
+    [
+      "006375c0",
+      "004856df"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,6 @@
+[
+ {"id":"controller","tool":"analyze_function","arguments":{"procedure":"0x0041d8c0","detail":"complete"}},
+ {"id":"token-handler-thunk","tool":"analyze_function","arguments":{"procedure":"0x00409aa7","detail":"complete"}},
+ {"id":"controller-bytes","tool":"read_bytes","arguments":{"address":"0x0041d800","length":1536}},
+ {"id":"handler-thunk-bytes","tool":"read_bytes","arguments":{"address":"0x00409aa7","length":5}}
+]

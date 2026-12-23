@@ -1,0 +1,120 @@
+{
+  "address": "005e7890",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e7890",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_ComputeBaseCostRefund"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 416,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005e7890` | `Ride_ComputeBaseCostRefund` (rate × base cost / 100) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Ride_ComputeBaseCostRefund",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 369,
+      "match": "adresse",
+      "heading": "Demolition",
+      "quote": "(`005e7890`): `(uint)(rate * Upgrades[0].CostOfUpgrade) / 100`. The rate comes from",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 168,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Object, path and queue purchase callers, resale | confirmed and connected | `005db1b0`, `0067cb70`, `005e7890`, `005e75f0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 47,
+      "match": "adresse",
+      "heading": "TPI-001 — Une lettre de trop dans le taux de revente",
+      "quote": "**Preuves.** 0043D580, 005E75F0, 005E7890 et 005DE82E. Dossiers `catalogue7`, `catalogue27/sources.tsv`, `economie13/seuils.tsv` et `economie13/objets.tsv`. Le taux et le crédit ont été contrôlés séparément de la suppression effective de l’objet.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "005279e0",
+      "00527a62"
+    ],
+    [
+      "00527b80",
+      "00527ca9"
+    ],
+    [
+      "005289e0",
+      "00528bb6"
+    ],
+    [
+      "0053bc40",
+      "0053bca6"
+    ],
+    [
+      "005421c0",
+      "005422bc"
+    ],
+    [
+      "00555eb0",
+      "00555eb6"
+    ],
+    [
+      "0056d270",
+      "0056d3fe"
+    ],
+    [
+      "0057e280",
+      "0057e449"
+    ],
+    [
+      "005834a0",
+      "0058369b"
+    ],
+    [
+      "005850f0",
+      "005852d8"
+    ],
+    [
+      "0058d0d0",
+      "0058d17c"
+    ],
+    [
+      "00595dd0",
+      "00595e37"
+    ],
+    [
+      "00595f40",
+      "00596032"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e78a8"
+    ],
+    [
+      "005e75f0",
+      "005e78b1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

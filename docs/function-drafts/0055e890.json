@@ -1,0 +1,87 @@
+{
+  "address": "0055e890",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0055e890",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Options_PageAUpdateDiscreteControls"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 284,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0055e890` | `Options_PageAUpdateDiscreteControls` (update page-A slider/discrete labels for IDs `0x1733b/3f`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Options_PageAUpdateDiscreteControls",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1249,
+      "match": "adresse",
+      "heading": "`FUN_0055ef70` — options page A event handler",
+      "quote": "  - event `0x800` by delegating to `FUN_0055e890(...)`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1259,
+      "match": "adresse",
+      "heading": "`FUN_0055e890` — options page A slider/selection updater",
+      "quote": "#### `FUN_0055e890` — options page A slider/selection updater",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0055ef70",
+      "0055ef98"
+    ],
+    [
+      "0055ef70",
+      "0055f004"
+    ],
+    [
+      "0055f2c0",
+      "0055fb22"
+    ],
+    [
+      "0055f2c0",
+      "0055fb76"
+    ]
+  ],
+  "callees": [
+    [
+      "00459ce0",
+      "0055e8cb"
+    ],
+    [
+      "00459d50",
+      "0055e94d"
+    ],
+    [
+      "00500f60",
+      "0055e999"
+    ],
+    [
+      "0084b8e6",
+      "0055e8fd"
+    ],
+    [
+      "0084b8e6",
+      "0055e981"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

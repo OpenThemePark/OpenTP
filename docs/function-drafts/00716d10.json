@@ -1,0 +1,54 @@
+{
+  "address": "00716d10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00716d10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AdvisorMusic_GetSoundGroup"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Music Cue Table — `DAT_00bef1f0`",
+  "evidence": {
+    "saved": [
+      "ev_2b0aa69c78f66b8e731a812e133a0d50a73057a18fceda023f3af05107c29045",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 259,
+      "match": "adresse",
+      "heading": "Music Cue Table — `DAT_00bef1f0`",
+      "quote": "`AdvisorMusic_GetSoundGroup` (`00716d10`) looks up `cue_id` and returns the `sound_group` field (default `0x97`).",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 320,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `00716d10` | `AdvisorMusic_GetSoundGroup` | confirmed | Returns `sound_group` field for a `cue_id` (default `0x97`) |",
+      "alias": "AdvisorMusic_GetSoundGroup",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "0071a9f0",
+      "0071abc1"
+    ],
+    [
+      "0071ad10",
+      "0071ae10"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

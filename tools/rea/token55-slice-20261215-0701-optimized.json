@@ -1,0 +1,5391 @@
+{
+  "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "evidence_ids": {
+    "handler": "ev_dd3a6680091c57edd46b5f7b7aee056f630896ab52270b8eeed8b6d3b7b95c0c",
+    "downstream": "ev_b381452cfaea7cdde45a4421930314039f37d09138342005ba85d1dfae06c71e"
+  },
+  "case_count": 37,
+  "cases": [
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "65fbecdc228381f0a1da3959fb3b1a93b411dd740d023e0256ae82ae3f139d9b",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "65fbecdc228381f0a1da3959fb3b1a93b411dd740d023e0256ae82ae3f139d9b",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "3cd00c069e222c88f78b3b87d7e4188e7a1558dbb5ed14cde507773b07d6b742",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "3cd00c069e222c88f78b3b87d7e4188e7a1558dbb5ed14cde507773b07d6b742",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "65fbecdc228381f0a1da3959fb3b1a93b411dd740d023e0256ae82ae3f139d9b",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "65fbecdc228381f0a1da3959fb3b1a93b411dd740d023e0256ae82ae3f139d9b",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "3cd00c069e222c88f78b3b87d7e4188e7a1558dbb5ed14cde507773b07d6b742",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "3cd00c069e222c88f78b3b87d7e4188e7a1558dbb5ed14cde507773b07d6b742",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "1ba83e9da130fc33db13aeca724adfcb2cc690fb15f10fb449e3b33d9404f0c4",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "1ba83e9da130fc33db13aeca724adfcb2cc690fb15f10fb449e3b33d9404f0c4",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "bb54da2890ad0a513221a8692f4ebe20d4990a747af96966eb110eb2aa0462ce",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "bb54da2890ad0a513221a8692f4ebe20d4990a747af96966eb110eb2aa0462ce",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "1ba83e9da130fc33db13aeca724adfcb2cc690fb15f10fb449e3b33d9404f0c4",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "1ba83e9da130fc33db13aeca724adfcb2cc690fb15f10fb449e3b33d9404f0c4",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "bb54da2890ad0a513221a8692f4ebe20d4990a747af96966eb110eb2aa0462ce",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 0,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "bb54da2890ad0a513221a8692f4ebe20d4990a747af96966eb110eb2aa0462ce",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              0,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "f2a91f25c90857137c58b56803608e19da595dde10ef12010497fc1cead5f114",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "f2a91f25c90857137c58b56803608e19da595dde10ef12010497fc1cead5f114",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "fe03a5abdcfc80a2f0bd80efad485fb0629724ad47b76c17c091eff9b006513f",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "fe03a5abdcfc80a2f0bd80efad485fb0629724ad47b76c17c091eff9b006513f",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "f2a91f25c90857137c58b56803608e19da595dde10ef12010497fc1cead5f114",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "f2a91f25c90857137c58b56803608e19da595dde10ef12010497fc1cead5f114",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "fe03a5abdcfc80a2f0bd80efad485fb0629724ad47b76c17c091eff9b006513f",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 0,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "fe03a5abdcfc80a2f0bd80efad485fb0629724ad47b76c17c091eff9b006513f",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "2309305ef43dbcd3fe42bda34a894ade00bacf2bf8ba92e34247beb9b87310a2",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "2309305ef43dbcd3fe42bda34a894ade00bacf2bf8ba92e34247beb9b87310a2",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "5776dbf9b390230076c91c23fdf762e9c460d9b3501ab9d3bfb7125e3d9a17ef",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "050657731e9b83ffaf551e2a238ecedd978e3c509975f0c641a401031975e07e",
+          "after_sha256": "dcf4ce0703907392d4395c43798f7a0c4a353dbb3d734b398c73d8956a99df05",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 0,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "5776dbf9b390230076c91c23fdf762e9c460d9b3501ab9d3bfb7125e3d9a17ef",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "10bdf4325d1cef33faaac9c7b1cc3ac394d0cae6a209c43c0b2c8e6ce0d03a24",
+          "after_sha256": "cf11061ecc3a36d758f0588e08942db3f3242bbb1537b99bed22ab4035dc33c0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4ce",
+          "00a25634",
+          4,
+          0
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "2309305ef43dbcd3fe42bda34a894ade00bacf2bf8ba92e34247beb9b87310a2",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 0,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          0
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4ce",
+          "00a25634",
+          4,
+          0
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "2309305ef43dbcd3fe42bda34a894ade00bacf2bf8ba92e34247beb9b87310a2",
+          "after_sha256": "e536f4d2a37213cec8c83aca848bd5f0fb6999dde81db7c6c7340c6f85687065",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294950847
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4ce",
+          "00a25634",
+          4,
+          4294950847
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "5776dbf9b390230076c91c23fdf762e9c460d9b3501ab9d3bfb7125e3d9a17ef",
+          "after_sha256": "0ceb8f547a2cd1468430de9ffce26cddc8d827127f77347160e130e79acd2868",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25634",
+              255,
+              191
+            ],
+            [
+              "00a25635",
+              255,
+              191
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 90,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294950847
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4ce",
+          "00a25634",
+          4,
+          4294950847
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "5776dbf9b390230076c91c23fdf762e9c460d9b3501ab9d3bfb7125e3d9a17ef",
+          "after_sha256": "0ceb8f547a2cd1468430de9ffce26cddc8d827127f77347160e130e79acd2868",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25634",
+              255,
+              191
+            ],
+            [
+              "00a25635",
+              255,
+              191
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "0e6d86784ab024c3355a05896d9d8109009f7a50fd5bfd42bf9235906e6bb0d5",
+          "after_sha256": "648b2798904fb47fe16c6b99c3a02820a0044b68569b2a36d9375f58a19827a0",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "0e68aff3044316dc2fe67fa8b3b1facb8b3106ffe41bb837838e22d8217d9889",
+          "after_sha256": "60a266df61c10a090d4f86a4220eda5ac74477d13b6868d0fd0d3db8a83c8022",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              90,
+              156
+            ],
+            [
+              "03007ff9",
+              90,
+              212
+            ],
+            [
+              "03007ffa",
+              90,
+              72
+            ],
+            [
+              "03007ffb",
+              90,
+              0
+            ],
+            [
+              "03007ffc",
+              90,
+              55
+            ],
+            [
+              "03007ffd",
+              90,
+              0
+            ],
+            [
+              "03007ffe",
+              90,
+              0
+            ],
+            [
+              "03007fff",
+              90,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2147483650,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "c88e14b7f75a76d4a6ac86153293f46bfacd43c7f07bc682cab14f9ddadc0b73",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a2560f",
+              128,
+              0
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2147483650,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "2275ea4f3b780d827bc48765380511a17d76efa32f0baedfe4a2e0fff373edde",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ],
+            [
+              "00a25643",
+              128,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "a9c664663bd781f65a3c45595373e839735c2aa633101ffddce883af51b88260",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 4294967293,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554432,
+          1,
+          0,
+          4294967295
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000000",
+          4,
+          4294959103
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "5776dbf9b390230076c91c23fdf762e9c460d9b3501ab9d3bfb7125e3d9a17ef",
+          "after_sha256": "60d3c5ea55da6c8553dfd3180e70a9feac53fef1fe8e9b3cee68e33afe965ed0",
+          "changed_bytes": [
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "514464328c08aa5fb06fd062eaf5736cfcaf8e667e7ad82a2f3b758f0c1c210a",
+          "after_sha256": "392090e2f52316a16d4e4b7d49d955dd4cab585e9313b97a35bfc9f238a36545",
+          "changed_bytes": [
+            [
+              "02000001",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": true,
+        "producer_entry_pointer_replacement_fixture": false
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "e6faa52e833aa50cc8ff737e9ad7e9b855662dbd0db8251bd53561bdc5e82b60",
+          "after_sha256": "e6faa52e833aa50cc8ff737e9ad7e9b855662dbd0db8251bd53561bdc5e82b60",
+          "changed_bytes": []
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "changed_bytes": []
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": {
+        "eip": "0048d4a1",
+        "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)"
+      }
+    },
+    {
+      "inputs": {
+        "gate1": 2,
+        "gate2": 2,
+        "child_flag": 2,
+        "flags": 4294967295,
+        "poison": 165,
+        "null": false,
+        "producer_entry_pointer_replacement_fixture": true
+      },
+      "entries": [
+        "00409aa7",
+        "0048d490",
+        "00407e4b",
+        "0041cd50",
+        "00403e4f",
+        "004748c0"
+      ],
+      "calls": [
+        [
+          "native-producer",
+          10501232,
+          55,
+          1
+        ],
+        [
+          "declared-downstream",
+          "004748c0",
+          33554944,
+          1,
+          0,
+          4294950847
+        ]
+      ],
+      "native_writes": [
+        [
+          "0048d490",
+          "03007ffc",
+          4,
+          55
+        ],
+        [
+          "0048d497",
+          "03007ff8",
+          4,
+          4773020
+        ],
+        [
+          "0048d4a6",
+          "02000200",
+          4,
+          305455103
+        ],
+        [
+          "0048d4ce",
+          "00a25634",
+          4,
+          4294950847
+        ],
+        [
+          "0048d4d8",
+          "00a25640",
+          4,
+          0
+        ],
+        [
+          "0048d4e2",
+          "00a2560c",
+          4,
+          1
+        ]
+      ],
+      "memory": [
+        {
+          "region": "PE",
+          "before_sha256": "5776dbf9b390230076c91c23fdf762e9c460d9b3501ab9d3bfb7125e3d9a17ef",
+          "after_sha256": "d7bc9e7c37d371613730934fa2766d6aa95614c934e103bf0699f1e0ebdde606",
+          "changed_bytes": [
+            [
+              "00a14c35",
+              0,
+              2
+            ],
+            [
+              "00a2560c",
+              2,
+              1
+            ],
+            [
+              "00a25634",
+              255,
+              191
+            ],
+            [
+              "00a25635",
+              255,
+              191
+            ],
+            [
+              "00a25640",
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "region": "objects",
+          "before_sha256": "22615de43c8295f7ec228041ace30f630e27d652366e60178809d0a4ab966a17",
+          "after_sha256": "68efb21bea92970b9af36f98402086444de4785bce5704601d616abbdf1b29ab",
+          "changed_bytes": [
+            [
+              "02000201",
+              255,
+              223
+            ]
+          ]
+        },
+        {
+          "region": "stack",
+          "before_sha256": "4de844062acb57ae54f306e46284cc1dd32e213a3018a43d37eab2bc03c5300f",
+          "after_sha256": "a51e15f38ac84f3531fbf289716014a70eec08152a17c0686072e502ea95143a",
+          "changed_bytes": [
+            [
+              "03007ff8",
+              165,
+              156
+            ],
+            [
+              "03007ff9",
+              165,
+              212
+            ],
+            [
+              "03007ffa",
+              165,
+              72
+            ],
+            [
+              "03007ffb",
+              165,
+              0
+            ],
+            [
+              "03007ffc",
+              165,
+              55
+            ],
+            [
+              "03007ffd",
+              165,
+              0
+            ],
+            [
+              "03007ffe",
+              165,
+              0
+            ],
+            [
+              "03007fff",
+              165,
+              0
+            ]
+          ]
+        }
+      ],
+      "fault": null
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "object bit clear",
+      "address": "0048d4a5",
+      "detected": "complete object effects"
+    },
+    {
+      "name": "gate bypass",
+      "address": "0048d4b4",
+      "detected": "complete PE effects"
+    },
+    {
+      "name": "flag mask",
+      "address": "0048d4d4",
+      "detected": "complete PE effects"
+    }
+  ],
+  "limitations": [
+    "Controlled Unicorn fixture, not original-process/native hardware or game runtime.",
+    "004748c0 body is static evidence only; injected no-op memory service returns sentinel EAX.",
+    "Actual 0041cd50 executes only replay-active guard; recorder fields explicitly admitted.",
+    "Null faults before late null guard; that guard is unreachable for a stable null pointer in this single-thread fixture.",
+    "One explicitly labelled producer-entry pointer replacement fixture, not a native producer effect.",
+    "Complete mapped PE and object postimages compared; all stack changes retained but not stack/register parity.",
+    "No production edits, runtime/9090, project mutation, staging or commit."
+  ]
+}

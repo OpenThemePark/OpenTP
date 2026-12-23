@@ -1,0 +1,223 @@
+{
+  "address": "005d0400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d0400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ShowcaseAnim_Play"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Arrival camera flight",
+  "evidence": {
+    "saved": [
+      "ev_fb30f3396501b3f517ac7ef50948070de87eb12980b51b6463683e1473d11ed7",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "concepts/animation-system.md",
+      "line": 116,
+      "match": "adresse",
+      "heading": "Arrival camera flight",
+      "quote": "The native park opening (`005D0400`) plays the `Camera Path` object (`Info.IsCameraPath`, ids 1798, 2798, 3798 and 4798). Science, water and arabian ship it in `obstacles/Camera.wad`: an invisible node follows a spline of the base model for 500 ticks with its own rotation keys. No shipped park has id 4798; jungle `features/camera.wad` is a decorative security camera. The flight is off by default; `tools/launch_park.gd -- <park> --cameraIntro true` plays it (`LevelLoader.PlayArrivalCamera`), and Escape ends it. The native speed change and advisor message of `005D0400` are not reproduced.",
+      "alias": null,
+      "sha256": "bab05b91530c5695b97ee16c59beae8ff3b9fa36c84c7af1ff4154536a98ba6d"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 489,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005d0400` | `ShowcaseAnim_Play` (play featured-ride animation for park opening; mode 1=slow/0.7× speed, mode 2=race/1.0×; `DAT_00a9d255`=race-mode flag; called from `Screen_ParkRelease` for game modes 0–3 with tile IDs 0xed6/0x706/0xaee/0x12be) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ShowcaseAnim_Play",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "005588f0",
+      "00558908"
+    ],
+    [
+      "00558920",
+      "00558938"
+    ],
+    [
+      "005ef520",
+      "005ef81e"
+    ],
+    [
+      "005f0770",
+      "005f0822"
+    ],
+    [
+      "005f0770",
+      "005f08ba"
+    ],
+    [
+      "005f0f50",
+      "005f1028"
+    ],
+    [
+      "006a43a0",
+      "006a45f8"
+    ],
+    [
+      "006a43a0",
+      "006a4636"
+    ],
+    [
+      "006a43a0",
+      "006a466d"
+    ],
+    [
+      "006a43a0",
+      "006a46a4"
+    ]
+  ],
+  "callees": [
+    [
+      "0041c000",
+      "005d057e"
+    ],
+    [
+      "0041c130",
+      "005d0541"
+    ],
+    [
+      "0041c130",
+      "005d0588"
+    ],
+    [
+      "004313d0",
+      "005d066c"
+    ],
+    [
+      "004d15a0",
+      "005d0553"
+    ],
+    [
+      "004d15a0",
+      "005d059a"
+    ],
+    [
+      "004d15a0",
+      "005d0610"
+    ],
+    [
+      "004d15a0",
+      "005d06a8"
+    ],
+    [
+      "00503ba0",
+      "005d05a2"
+    ],
+    [
+      "00509c20",
+      "005d042e"
+    ],
+    [
+      "0050af20",
+      "005d05a7"
+    ],
+    [
+      "0050b4e0",
+      "005d044f"
+    ],
+    [
+      "005aef20",
+      "005d0682"
+    ],
+    [
+      "005e5b20",
+      "005d0475"
+    ],
+    [
+      "005f01d0",
+      "005d065a"
+    ],
+    [
+      "00647850",
+      "005d0633"
+    ],
+    [
+      "0064ea00",
+      "005d0689"
+    ],
+    [
+      "0064ecd0",
+      "005d0653"
+    ],
+    [
+      "006b0740",
+      "005d05fa"
+    ],
+    [
+      "006b0780",
+      "005d0619"
+    ],
+    [
+      "006f22f0",
+      "005d04d1"
+    ],
+    [
+      "006f22f0",
+      "005d0500"
+    ],
+    [
+      "006f22f0",
+      "005d052f"
+    ],
+    [
+      "00718820",
+      "005d0690"
+    ],
+    [
+      "0071a930",
+      "005d067a"
+    ],
+    [
+      "007bae30",
+      "005d05ac"
+    ],
+    [
+      "0084b8e6",
+      "005d0460"
+    ],
+    [
+      "0084be91",
+      "005d05ce"
+    ],
+    [
+      "0084c63f",
+      "005d05e7"
+    ],
+    [
+      "0084c6b4",
+      "005d05f1"
+    ],
+    [
+      "0085acf1",
+      "005d0467"
+    ],
+    [
+      "0086fab0",
+      "005d0480"
+    ],
+    [
+      "0086fab0",
+      "005d048e"
+    ],
+    [
+      "0086fab0",
+      "005d049c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

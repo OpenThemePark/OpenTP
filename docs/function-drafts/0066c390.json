@@ -1,0 +1,83 @@
+{
+  "address": "0066c390",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0066c390",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Tile_PlacementCheck"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_d0d082277ccf86e4bf73c1faea679efd0312613cfec885139e27381e74f925eb",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 521,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `0066c390` | `Tile_PlacementCheck` (scan rect, count compatible tiles) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Tile_PlacementCheck",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 784,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `0066c390` | `Tile_PlacementCheck` | likely | Scans tile rect, counts compatible tiles, calls `Tile_PlacementValidate` |",
+      "alias": "Tile_PlacementCheck",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0066c690",
+      "0066c6ed"
+    ]
+  ],
+  "callees": [
+    [
+      "004313d0",
+      "0066c54b"
+    ],
+    [
+      "004313d0",
+      "0066c568"
+    ],
+    [
+      "005d9560",
+      "0066c448"
+    ],
+    [
+      "005d9560",
+      "0066c515"
+    ],
+    [
+      "0064ea00",
+      "0066c582"
+    ],
+    [
+      "00652860",
+      "0066c4c1"
+    ],
+    [
+      "00718820",
+      "0066c589"
+    ],
+    [
+      "0071a930",
+      "0066c576"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

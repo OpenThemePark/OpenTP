@@ -1,0 +1,15 @@
+{
+  "address": "00418f60",
+  "evidence_id": "ev_f298050877bf0ae6e5dbdcd48d7568ff8c8c4cb687b5e135ffe872c648c93eb5",
+  "name": "SAM_BuildBindings",
+  "role": "Construire la table associant les descripteurs du schéma aux emplacements de stockage.",
+  "callers": "Initialisation à 0041b32f via 0040493a ; autres schémas à 0041b1bf, 0041b26f, 0041b2cf.",
+  "inputs": "ECX = objet schéma ; vtable +0 pour le descripteur indexé, +4 pour la base de stockage. Aucun argument empilé.",
+  "outputs": "Pointeur de table écrit à ECX+4 ; RET simple, aucun statut utilisé par 0041b32f.",
+  "effects": "Compte jusqu’au type 12, demande 12 octets par entrée. Pour 00a01a60, 588 enregistrements avant sentinelle ; 004190d7 inscrit notamment 00a02260 pour MaxExperience, indice 199. Appelle ensuite 00419830(1). Vérification : tools/staff_sam_binding_x86.py (deux arènes, arrêt avant 00419108).",
+  "unknowns": [
+    "Échec d’allocation, tableaux complexes et effets de l’initialisation finale à confirmer."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,16 @@
+[
+  {"id":"import-byte-scan","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-field-write-scan-20261215-evidence/evidence.json"}},
+  {"id":"candidate-d9d0","tool":"analyze_function","arguments":{"procedure":"0x0089d9d0"}},
+  {"id":"candidate-d9d0-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d9d0"}},
+  {"id":"candidate-d9d0-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d9d0"}},
+  {"id":"candidate-d9d0-references","tool":"procedure_references","arguments":{"procedure":"0x0089d9d0"}},
+  {"id":"candidate-db40","tool":"analyze_function","arguments":{"procedure":"0x0089db40"}},
+  {"id":"candidate-db40-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089db40"}},
+  {"id":"candidate-db40-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089db40"}},
+  {"id":"candidate-db40-references","tool":"procedure_references","arguments":{"procedure":"0x0089db40"}},
+  {"id":"store-d9f1","tool":"inspect_native_instruction","arguments":{"address":"0x0089d9f1"}},
+  {"id":"store-db10","tool":"inspect_native_instruction","arguments":{"address":"0x0089db10"}},
+  {"id":"store-db94","tool":"inspect_native_instruction","arguments":{"address":"0x0089db94"}},
+  {"id":"store-dd63","tool":"inspect_native_instruction","arguments":{"address":"0x0089dd63"}},
+  {"id":"vtable-store-dcca","tool":"inspect_native_instruction","arguments":{"address":"0x0089dcca"}}
+]

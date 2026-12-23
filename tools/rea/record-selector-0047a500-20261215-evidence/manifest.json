@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "selector",
+      "tool": "analyze_function",
+      "evidence_id": "ev_077298e6b076211f7ae81f87af662e68965c390709de67e0d5b8e113ddd3790c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-0047a500-20261215-evidence/selector.json"
+    },
+    {
+      "step": "selector-thunk",
+      "tool": "analyze_function",
+      "evidence_id": "ev_2af35cd936e0bb05a275a08844c050eb05d2a2939c7f62df03be283b8a41a060",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-0047a500-20261215-evidence/selector-thunk.json"
+    },
+    {
+      "step": "selector-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_84853346f0f13b466ff73e4b354b3a6afa6aecaf8a15fba42335f90661c02aa2",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-0047a500-20261215-evidence/selector-callers.json"
+    },
+    {
+      "step": "selector-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_063f110a97faf0d2f3cbd220ee01149500765374379c16856f1132b79e4dd3a3",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-0047a500-20261215-evidence/selector-callees.json"
+    },
+    {
+      "step": "selector-arithmetic-helper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_218f29f3b3db1e06a7730557afb868d6f96ee5e0ce79afb8bb6ffb88bca732ed",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-0047a500-20261215-evidence/selector-arithmetic-helper.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/record-selector-0047a500-20261215-evidence/evidence.json",
+      "bytes": 177135,
+      "records": 5,
+      "unknowns": 0
+    }
+  }
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "fn-0047c690",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0047c690"
+    }
+  },
+  {
+    "id": "fn-004e3a70",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x004e3a70"
+    }
+  },
+  {
+    "id": "fn-0060be00",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0060be00"
+    }
+  },
+  {
+    "id": "fn-006491f0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006491f0"
+    }
+  },
+  {
+    "id": "fn-00650a10",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00650a10"
+    }
+  },
+  {
+    "id": "fn-006598b0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006598b0"
+    }
+  },
+  {
+    "id": "fn-00696770",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x00696770"
+    }
+  },
+  {
+    "id": "fn-006a1c70",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006a1c70"
+    }
+  },
+  {
+    "id": "fn-006a7230",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006a7230"
+    }
+  },
+  {
+    "id": "fn-006af510",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x006af510"
+    }
+  }
+]

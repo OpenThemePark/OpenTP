@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 public partial class LevelLoader
 {
@@ -20,21 +21,28 @@ public partial class LevelLoader
 
 		var parent = EnsurePlacedObjectParent( definition.SubDir );
 		var spawnTimer = Stopwatch.StartNew();
-		var root = InstantiatePlacementTemplate( definition );
+		var root = InstantiatePlacementTemplate( definition, out int animationsBefore );
 		if ( root == null )
 			return null;
 
+		int animationsAfter = _compactTerrainAnimations.Count;
 		root.Name = $"{definition.WadName}_{tileCoord.X}_{tileCoord.Y}";
 		root.SetMeta( "dbg_catalog_id", definition.Id );
 		root.SetMeta( "dbg_catalog_subdir", definition.SubDir );
 		root.SetMeta( "dbg_catalog_wad", definition.WadName );
 		parent.AddChild( root );
 
-		root.GlobalPosition = new Vector3(
-			tileCenter.X + placementAnchor.LocalOffset.X,
-			tileCenter.Y + PlacedObjectLiftY,
-			tileCenter.Z + placementAnchor.LocalOffset.Y );
+		int turns = definition.Metadata.PlacementTurns;
+		float yaw = turns * Mathf.Pi / 2;
+		root.Rotate( Vector3.Up, yaw );
+		var placementPosition = ResolvePlacedObjectWorldPosition( footprint, tileCenter, placementAnchor );
+		placementPosition = AlignModelOrigin( root, placementPosition, footprint, turns );
+		root.GlobalPosition = placementPosition;
+		// Read the finished pose, before the construction clips move it.
+		var opened = OpenFloorUnder( root, footprint );
+		ConformBaseToTerrain( root, footprint, opened );
 		BindObjectInteractionRecursive( root );
+		AttachPlacedObjectAnimationControllers( definition, root, animationsBefore, animationsAfter );
 		TriggerConstructAnimationsUnder( root );
 		spawnTimer.Stop();
 		GD.Print( $"[LevelLoader] placement/{definition.Id}: instanced in {spawnTimer.ElapsedMilliseconds} ms" );
@@ -42,7 +50,100 @@ public partial class LevelLoader
 		return root;
 	}
 
+	public Node3D? PlaceCatalogObjectAtTileById( string objectId, int tileX, int tileY )
+	{
+		var definition = _objectCatalog.Get( objectId );
+		if ( definition?.Metadata == null || !_terrainModule.CanPlaceObject( definition.Metadata, tileX, tileY ) )
+			return null;
+
+		var root = SpawnPlacedCatalogObject( definition, new Vector2I( tileX, tileY ) );
+		if ( root == null )
+			return null;
+
+		if ( !_terrainModule.PlaceObjectFootprint( definition.Metadata, tileX, tileY ) )
+		{
+			root.QueueFree();
+			return null;
+		}
+
+		_terrainModule.RegisterPlacedObject( root, definition.Metadata, tileX, tileY );
+		return root;
+	}
+
+	public Node3D? PlaceCatalogObjectAtScreenPosition( string objectId, float screenX, float screenY )
+	{
+		if ( string.IsNullOrWhiteSpace( objectId ) || _interactionCamera == null ||
+			!_terrainModule.TryProjectMouseToTerrainTileWorld( _interactionCamera, new Vector2( screenX, screenY ), out var tile, out _ ) )
+			return null;
+
+		return PlaceCatalogObjectAtTileById( objectId, tile.X, tile.Y );
+	}
+
+	private void AttachPlacedObjectAnimationControllers(
+		IGameObject definition,
+		Node3D root,
+		int animationsBefore,
+		int animationsAfter )
+	{
+		if ( _fs == null )
+			return;
+
+		string vfsBase = ResolveCategoryDir( definition.SubDir );
+		string companionDir = $"{vfsBase}/{definition.WadName}";
+		bool hasRse = _fs.FileExists( ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.RSE" ) );
+		bool hasHmp = _fs.FileExists( ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.hmp" ) );
+		if ( !hasRse && !hasHmp )
+			return;
+
+		var installedWad = new InstalledLevelWad(
+			RootNode: root,
+			WadName: definition.WadName,
+			Label: definition.Category == ObjectCategory.Feature ? "feature" : definition.Category == ObjectCategory.Sideshow ? "sideshow" : "placed",
+			ObjectInfo: definition.Metadata,
+			VfsBase: vfsBase,
+			WadVfsPath: definition.WadPath,
+			HasRse: hasRse,
+			HasHmp: hasHmp,
+			AnimationsBefore: animationsBefore,
+			AnimationsAfter: animationsAfter,
+			ControllerDriven: true );
+		new LevelRuntimeAttachmentInstaller( this ).AttachControllers( installedWad );
+	}
+
 	private readonly record struct PlacementAnchor( Vector2I AnchorTile, Vector2 LocalOffset );
+
+	private Vector3 ResolvePlacedObjectWorldPosition(
+		IReadOnlyList<PlacementValidator.PlacedShapeCell> footprint,
+		Vector3 tileCenter,
+		PlacementAnchor placementAnchor )
+	{
+		var position = new Vector3(
+			tileCenter.X + placementAnchor.LocalOffset.X,
+			tileCenter.Y,
+			tileCenter.Z + placementAnchor.LocalOffset.Y );
+
+		position.Y = FootprintHeight( footprint, position ) + PlacedObjectLiftY;
+		return position;
+	}
+
+	// Game.exe 004C9B60: halfway between the lowest and highest corner under the object.
+	private float FootprintHeight( IReadOnlyList<PlacementValidator.PlacedShapeCell> footprint, Vector3 fallback )
+	{
+		float lowest = float.MaxValue, highest = float.MinValue;
+		foreach ( var cell in footprint )
+		{
+			var origin = OpenTP.Simulation.World.ParkMapTransform.TileOrigin( cell.TileX, cell.TileY, _bbMinTx, _bbMinTy, TileGrid.TileWorldSize );
+			for ( int corner = 0; corner < 4; corner++ )
+			{
+				var world = ToGlobal( new Vector3( origin.X + (corner & 1) * TileGrid.TileWorldSize, 0, origin.Z - (corner >> 1) * TileGrid.TileWorldSize ) );
+				if ( !TryGetTerrainHeightAtWorldXZ( world.X, world.Z, out float height ) ) continue;
+				lowest = Mathf.Min( lowest, height );
+				highest = Mathf.Max( highest, height );
+			}
+		}
+		if ( lowest <= highest ) return (lowest + highest) * 0.5f;
+		return TryGetTerrainHeightAtWorldXZ( fallback.X, fallback.Z, out float ground ) ? ground : fallback.Y;
+	}
 
 	private static PlacementAnchor ResolvePlacementAnchor(
 		IReadOnlyList<PlacementValidator.PlacedShapeCell> footprint,
@@ -69,7 +170,7 @@ public partial class LevelLoader
 		return new PlacementAnchor( anchorTile, new Vector2( offsetX, offsetZ ) );
 	}
 
-	private void WarmPlacementTemplateCache()
+	private void WarmPlacementTemplateCache( LoadingScreen loading )
 	{
 		if ( _fs == null || string.IsNullOrWhiteSpace( CurrentLevel ) )
 			return;
@@ -78,8 +179,10 @@ public partial class LevelLoader
 		var terrainTextures = GetOrBuildTerrainTextureCache();
 
 		int warmed = 0;
+		int index = 0;
 		foreach ( var definition in _objectCatalog.GetAll() )
 		{
+			loading.Draw( 78 + 18 * index++ / _objectCatalog.Count );
 			if ( definition.Metadata == null || _placementTemplateByObjectId.ContainsKey( definition.Id ) )
 				continue;
 
@@ -113,8 +216,9 @@ public partial class LevelLoader
 		return _placementTemplateRoot;
 	}
 
-	private Node3D? InstantiatePlacementTemplate( IGameObject definition )
+	private Node3D? InstantiatePlacementTemplate( IGameObject definition, out int animationsBefore )
 	{
+		animationsBefore = 0;
 		if ( !_placementTemplateByObjectId.TryGetValue( definition.Id, out var template ) ||
 		     !GodotObject.IsInstanceValid( template ) )
 		{
@@ -123,7 +227,12 @@ public partial class LevelLoader
 				return null;
 		}
 
-		return InstantiateTemplateClone( template, cloneAnimations: true );
+		// Counted only now: a template built on first use registers clips of its own,
+		// and the placed object's script must not drive those hidden ones.
+		animationsBefore = _compactTerrainAnimations.Count;
+		var clone = InstantiateTemplateClone( template, cloneAnimations: true );
+		if (clone != null) ApplyCatalogSign(clone, definition);
+		return clone;
 	}
 
 	private Node3D? BuildPlacementTemplate( IGameObject definition, Dictionary<string, ImageTexture> terrainTextures )
@@ -151,7 +260,11 @@ public partial class LevelLoader
 		root.SetMeta( "dbg_catalog_id", definition.Id );
 		root.SetMeta( "dbg_catalog_subdir", definition.SubDir );
 		root.SetMeta( "dbg_catalog_wad", definition.WadName );
+		root.SetMeta( "dbg_uses_catalog_clips", UsesCatalogClips( definition ) );
 
+		string companionDir = $"{ResolveCategoryDir( definition.SubDir )}/{definition.WadName}";
+		bool controllerDriven = _fs.FileExists( ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.RSE" ) ) ||
+			_fs.FileExists( ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.hmp" ) );
 		var wadOwnTex = GetOrLoadWadTextureCache( definition.WadPath );
 		var wadTexNames = new HashSet<string>( wadOwnTex.Keys, System.StringComparer.OrdinalIgnoreCase );
 		var localTex = new Dictionary<string, ImageTexture>( terrainTextures, System.StringComparer.OrdinalIgnoreCase );
@@ -163,20 +276,46 @@ public partial class LevelLoader
 			localTex,
 			root,
 			$"placed_template/{definition.Id}",
+			rseControlled: controllerDriven,
+			autoPlayCompactAnimations: false,
 			texAnimEnabled: true,
 			wadTexNames: wadTexNames,
-			supplementalMeshNames: definition.Metadata.SupplementalMeshes );
+			supplementalMeshNames: definition.Metadata.SupplementalMeshes,
+			runtimeWadStem: definition.WadName );
 		ApplyCatalogObjectSceneRotation( root, definition.Metadata, definition.WadPath, "placed_template", definition.WadName );
-
-		var companionDir = $"{ResolveCategoryDir( definition.SubDir )}/{definition.WadName}";
-		var sgnPath = ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.sgn" );
-		var sgn = TryLoadSgnFile( sgnPath, definition.WadName );
-		if ( sgn != null )
-			ApplySignsToChildren( root, definition.WadName, sgn, definition.Metadata.Name );
+		RememberModelOrigin( root, definition );
 
 		root.AddChild( new ObjectInteractor() );
 
 		return root;
+	}
+
+	private const string CornerOriginMeta = "dbg_model_origin_on_corner";
+
+	// Models are authored from a footprint corner. The loader moves some of them
+	// to their centre; the others still have their origin on that corner.
+	private void RememberModelOrigin( Node3D root, IGameObject definition )
+	{
+		var path = $"{definition.WadPath}/{definition.WadName}.md2";
+		if ( !_fs.FileExists( path ) )
+			return;
+		var model = new OpenTP.ModelFile( new System.IO.MemoryStream( _fs.ReadAllBytes( path ) ) );
+		var recentring = OpenTP.ModelTransformComposer.FootprintRecentering( model.Meshes );
+		root.SetMeta( CornerOriginMeta, recentring == System.Numerics.Vector3.Zero );
+	}
+
+	// Game.exe puts the origin on the grid corner of the footprint (004C9ED0). From the
+	// footprint centre that corner turns with the object.
+	private static Vector3 AlignModelOrigin( Node3D root, Vector3 centre,
+		IReadOnlyList<PlacementValidator.PlacedShapeCell> footprint, int turns )
+	{
+		if ( !root.HasMeta( CornerOriginMeta ) || !root.GetMeta( CornerOriginMeta ).AsBool() )
+			return centre;
+		int rows = footprint.Max( cell => cell.TileX ) - footprint.Min( cell => cell.TileX ) + 1;
+		int columns = footprint.Max( cell => cell.TileY ) - footprint.Min( cell => cell.TileY ) + 1;
+		if ( turns % 2 != 0 ) (rows, columns) = (columns, rows);
+		var corner = new Vector3( -columns, 0, rows ) * (TileGrid.TileWorldSize * 0.5f);
+		return centre + corner.Rotated( Vector3.Up, turns * Mathf.Pi / 2 );
 	}
 
 	private void TriggerConstructAnimationsUnder( Node3D root )

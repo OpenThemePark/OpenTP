@@ -1,0 +1,84 @@
+{
+  "address": "0054b410",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0054b410",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Simulation Ticks",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 244,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `0054b410` | HUD date label (widget `0x78`, `UITEXT` 956, `MONTHS.str`, two-digit year) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 439,
+      "match": "adresse",
+      "heading": "Park clock and date",
+      "quote": "The HUD date is written by `0054b410` into widget key `0x78` with `UITEXT` 956, whose",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "004f82c0",
+      "004f82d0"
+    ],
+    [
+      "004f8550",
+      "004f85d0"
+    ]
+  ],
+  "callees": [
+    [
+      "0084a4d2",
+      "0054b55b"
+    ],
+    [
+      "0084a6bb",
+      "0054b54e"
+    ],
+    [
+      "0084b8e6",
+      "0054b429"
+    ],
+    [
+      "0084d6d6",
+      "0054b45f"
+    ],
+    [
+      "0084d6d6",
+      "0054b567"
+    ],
+    [
+      "0087016e",
+      "0054b450"
+    ],
+    [
+      "0087016e",
+      "0054b4a4"
+    ],
+    [
+      "008934a0",
+      "0054b47f"
+    ],
+    [
+      "008934a0",
+      "0054b52e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,84 @@
+{
+  "address": "006665e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006665e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Connected Person suffix: layout replay completion",
+  "evidence": {
+    "saved": [
+      "ev_8bb1532a9281523ff4dd71887558bacf30330bf0dea67da9dd7f204ed80c8cfa",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 84,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "- `006665e0`: `ev_8bb1532a9281523ff4dd71887558bacf30330bf0dea67da9dd7f204ed80c8cfa`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "`006665e0(0)` (writes `00af7514=0`). Mode controller+28 selects immediate",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    }
+  ],
+  "callers": [
+    [
+      "0041d8c0",
+      "0041dac4"
+    ],
+    [
+      "004d6330",
+      "004d6561"
+    ],
+    [
+      "00672eb0",
+      "00672f72"
+    ],
+    [
+      "00673230",
+      "00673527"
+    ],
+    [
+      "00673230",
+      "00673842"
+    ],
+    [
+      "00674ef0",
+      "00674fde"
+    ],
+    [
+      "0067ad00",
+      "0067b75d"
+    ],
+    [
+      "0067e320",
+      "0067e635"
+    ],
+    [
+      "00680a10",
+      "006812b3"
+    ],
+    [
+      "00683900",
+      "0068411c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

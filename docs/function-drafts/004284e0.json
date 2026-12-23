@@ -1,0 +1,90 @@
+{
+  "address": "004284e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004284e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkMap_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 513,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004284e0` | `ParkMap_LoadSave` (save-game load path in ParkMap_Create) | suspected | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkMap_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 776,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `004284e0` | `ParkMap_LoadSave` | suspected | Called from ParkMap_Create for save-game load path |",
+      "alias": "ParkMap_LoadSave",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a377b"
+    ]
+  ],
+  "callees": [
+    [
+      "00428690",
+      "004285cb"
+    ],
+    [
+      "004288f0",
+      "004285d6"
+    ],
+    [
+      "0043cab0",
+      "0042850a"
+    ],
+    [
+      "0045c020",
+      "00428580"
+    ],
+    [
+      "004d1580",
+      "004285a2"
+    ],
+    [
+      "00648070",
+      "0042852d"
+    ],
+    [
+      "00744dd0",
+      "00428592"
+    ],
+    [
+      "007ccce0",
+      "0042855b"
+    ],
+    [
+      "007cce10",
+      "004285c4"
+    ],
+    [
+      "007cdad0",
+      "0042856c"
+    ],
+    [
+      "007cdb10",
+      "004285b3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

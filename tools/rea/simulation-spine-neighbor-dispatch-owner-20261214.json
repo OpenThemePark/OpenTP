@@ -1,0 +1,9 @@
+[
+  {"id":"update-dispatch-thunk","tool":"analyze_function","arguments":{"procedure":"0x00402eaa"}},
+  {"id":"update-dispatch-thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x00402eaa"}},
+  {"id":"update-dispatch-thunk-incoming","tool":"procedure_references","arguments":{"procedure":"0x00402eaa","direction":"incoming"}},
+  {"id":"update-dispatch-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00402eaa"}},
+  {"id":"pair-context-owner","tool":"analyze_function","arguments":{"procedure":"0x0063c680"}},
+  {"id":"pair-context-owner-callers","tool":"procedure_callers","arguments":{"procedure":"0x0063c680"}},
+  {"id":"pair-context-owner-refs","tool":"procedure_references","arguments":{"procedure":"0x0063c680","direction":"outgoing"}}
+]

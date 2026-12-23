@@ -1,0 +1,43 @@
+{
+  "address": "0089d7b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089d7b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+  "evidence": {
+    "local": [
+      "ev_1e62495e5858c90edbbf243ac97850679315f990147d300895d24cd5af06ffb4",
+      "tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/session-handoff.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+      "quote": "  before 0089d7b0 prepends each to owner+20. Not proof of later active keys/vtables.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0089d710",
+      "0089d78c"
+    ],
+    [
+      "0089d8a0",
+      "0089d8c8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

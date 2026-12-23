@@ -1,0 +1,55 @@
+{
+  "address": "00870d2b",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "_srand",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "_srand"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "App / Window",
+  "evidence": {
+    "saved": [
+      "ev_cb6c283b817531ed6d3d626b74ce2417a4bed91e51e169f1581bf889caa29715",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "App / Window",
+      "quote": "| `00870d2b` | `_srand` (MSVC CRT state seed; called by `Game_PostInit` with `GetTickCount`) | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "_srand",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Game_PostInit — `0x006a1400`",
+      "quote": "- `GetTickCount()` → MSVC CRT `_srand` (`00870d2b`); this seeds the process-global `_rand` stream used by staff agency selection",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "006a1400",
+      "006a151b"
+    ]
+  ],
+  "callees": [
+    [
+      "00877571",
+      "00870d2b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

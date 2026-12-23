@@ -1,0 +1,277 @@
+{
+  "address": "00718190",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Advisor_UpdateScheduler",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Advisor_UpdateScheduler"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 7,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_e770875e9eb3e172ecdf8d5eba1868599b77b13b9f4515d1d28d7b2b13273867",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 610,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `00718190` | `Advisor_UpdateScheduler` (automatic selection, variant selection, presentation start, and response-history updates) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "Advisor_UpdateScheduler",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 60,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00718190` | `Advisor_UpdateScheduler` | selects automatic advice, chooses a cue variant, updates history, and starts presentation |",
+      "alias": "Advisor_UpdateScheduler",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 524,
+      "match": "nom",
+      "heading": "Response descriptor table",
+      "quote": "`Advisor_UpdateScheduler` selects a cue variant only when message `+0x08` is negative;",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 609,
+      "match": "adresse",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "| `0xb` | Advisor | `FUN_00718190` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 217,
+      "match": "adresse",
+      "heading": "005beee0 — ATM_IsActive",
+      "quote": "- Appelants : 00543100 au site 005431f2 ; 006a43a0 au site 006a43ab ; 006a4fd0 au site 006a530a ; 006a5a90 au site 006a5a96 ; 00718190 au site 00718239 ; 0071bdc0 au site 0071be78",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 96,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- Exact cue-variant selection, cue-ID arithmetic, and response-history writes from `Advisor_UpdateScheduler` (`007183b1`–`00718559`).",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 141,
+      "match": "adresse",
+      "heading": "TPI-007 — Une commande peut annuler la voix d’un autre panneau",
+      "quote": "**Preuves.** 00503AD0, 00503B40 et 00718190. Tables `panneau91/commandes.tsv` et `parole91/chaine.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637704"
+    ],
+    [
+      "00649450",
+      "006494d5"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b780",
+      "00718313"
+    ],
+    [
+      "0041b780",
+      "00718512"
+    ],
+    [
+      "0041b780",
+      "00718593"
+    ],
+    [
+      "0042a3b0",
+      "0071832e"
+    ],
+    [
+      "004313d0",
+      "00718202"
+    ],
+    [
+      "004313d0",
+      "007182f7"
+    ],
+    [
+      "00448da0",
+      "00718530"
+    ],
+    [
+      "00448da0",
+      "007185b1"
+    ],
+    [
+      "00448ea0",
+      "0071861b"
+    ],
+    [
+      "005beee0",
+      "00718239"
+    ],
+    [
+      "005d0820",
+      "00718227"
+    ],
+    [
+      "006493e0",
+      "00718483"
+    ],
+    [
+      "00718820",
+      "0071821a"
+    ],
+    [
+      "00718820",
+      "00718309"
+    ],
+    [
+      "00718f80",
+      "00718356"
+    ],
+    [
+      "0071a930",
+      "00718212"
+    ],
+    [
+      "0071a930",
+      "00718301"
+    ],
+    [
+      "0071a9f0",
+      "00718573"
+    ],
+    [
+      "0071ad10",
+      "007184f2"
+    ],
+    [
+      "0071b6b0",
+      "007181c0"
+    ],
+    [
+      "0071b6b0",
+      "0071825f"
+    ],
+    [
+      "0071b6b0",
+      "00718298"
+    ],
+    [
+      "0071b6b0",
+      "007182d0"
+    ],
+    [
+      "0071b6b0",
+      "00718393"
+    ],
+    [
+      "0071b6b0",
+      "007183d8"
+    ],
+    [
+      "0071b6b0",
+      "00718417"
+    ],
+    [
+      "0071b6b0",
+      "007184b8"
+    ],
+    [
+      "0071b6b0",
+      "00718606"
+    ],
+    [
+      "0071b7e0",
+      "007182b0"
+    ],
+    [
+      "0071b9c0",
+      "007183f0"
+    ],
+    [
+      "0071b9c0",
+      "007184d4"
+    ],
+    [
+      "0071bc20",
+      "00718433"
+    ],
+    [
+      "0071c0b0",
+      "00718278"
+    ],
+    [
+      "0086fa6d",
+      "007181ca"
+    ],
+    [
+      "0086fa6d",
+      "00718269"
+    ],
+    [
+      "0086fa6d",
+      "007182a2"
+    ],
+    [
+      "0086fa6d",
+      "007182da"
+    ],
+    [
+      "0086fa6d",
+      "0071839d"
+    ],
+    [
+      "0086fa6d",
+      "007183e2"
+    ],
+    [
+      "0086fa6d",
+      "00718421"
+    ],
+    [
+      "0086fa6d",
+      "007184c2"
+    ],
+    [
+      "0086fa6d",
+      "00718610"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

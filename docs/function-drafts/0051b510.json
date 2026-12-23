@@ -1,0 +1,191 @@
+{
+  "address": "0051b510",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0051b510",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "quote": "### Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 134,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051b090` -> `0x0051b3e0` / `0x0051b510`",
+      "quote": "- It calls `0x8554e0(..., 0x0051b3e0, 0x0051b510)`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004e82a0",
+      "0051b62c"
+    ],
+    [
+      "004e82a0",
+      "0051b681"
+    ],
+    [
+      "00500de0",
+      "0051b56d"
+    ],
+    [
+      "00500de0",
+      "0051b5cf"
+    ],
+    [
+      "00500de0",
+      "0051b6e6"
+    ],
+    [
+      "00500de0",
+      "0051b760"
+    ],
+    [
+      "00501fe0",
+      "0051b603"
+    ],
+    [
+      "00501fe0",
+      "0051b658"
+    ],
+    [
+      "00512330",
+      "0051b547"
+    ],
+    [
+      "00512dc0",
+      "0051b5b2"
+    ],
+    [
+      "00512dc0",
+      "0051b6c9"
+    ],
+    [
+      "005133c0",
+      "0051b736"
+    ],
+    [
+      "0084a3e7",
+      "0051b578"
+    ],
+    [
+      "0084a3e7",
+      "0051b5da"
+    ],
+    [
+      "0084a3e7",
+      "0051b6f1"
+    ],
+    [
+      "0084a3e7",
+      "0051b76b"
+    ],
+    [
+      "0084a4d2",
+      "0051b5f0"
+    ],
+    [
+      "0084a4d2",
+      "0051b707"
+    ],
+    [
+      "0084a4d2",
+      "0051b753"
+    ],
+    [
+      "0084a4d2",
+      "0051b781"
+    ],
+    [
+      "0084b2de",
+      "0051b560"
+    ],
+    [
+      "0084b2de",
+      "0051b5c2"
+    ],
+    [
+      "0084b2de",
+      "0051b63c"
+    ],
+    [
+      "0084b2de",
+      "0051b691"
+    ],
+    [
+      "0084b2de",
+      "0051b6d9"
+    ],
+    [
+      "0084b2de",
+      "0051b746"
+    ],
+    [
+      "0084b65d",
+      "0051b58a"
+    ],
+    [
+      "0084b681",
+      "0051b5f7"
+    ],
+    [
+      "0084b681",
+      "0051b64c"
+    ],
+    [
+      "0084b681",
+      "0051b6a1"
+    ],
+    [
+      "0084b681",
+      "0051b70e"
+    ],
+    [
+      "0084d6d6",
+      "0051b581"
+    ],
+    [
+      "0086fed9",
+      "0051b52b"
+    ],
+    [
+      "0086fed9",
+      "0051b596"
+    ],
+    [
+      "0086fed9",
+      "0051b60d"
+    ],
+    [
+      "0086fed9",
+      "0051b662"
+    ],
+    [
+      "0086fed9",
+      "0051b6ad"
+    ],
+    [
+      "0086fed9",
+      "0051b71a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

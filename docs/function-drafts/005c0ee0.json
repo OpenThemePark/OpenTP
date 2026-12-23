@@ -1,0 +1,63 @@
+{
+  "address": "005c0ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005c0ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Loan offers and the loans screen (not connected)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 411,
+      "match": "adresse",
+      "heading": "Loan offers and the loans screen (not connected)",
+      "quote": "- `Loan_RefreshAndCopyOffer` (`005c0ee0`) recomputes each offer's availability when it is",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00548e30",
+      "00548e4e"
+    ],
+    [
+      "00549090",
+      "00549188"
+    ],
+    [
+      "00549300",
+      "00549335"
+    ],
+    [
+      "00549750",
+      "0054977f"
+    ],
+    [
+      "005c10a0",
+      "005c10b1"
+    ]
+  ],
+  "callees": [
+    [
+      "005affb0",
+      "005c0f19"
+    ],
+    [
+      "0064eac0",
+      "005c0f12"
+    ],
+    [
+      "0086fab0",
+      "005c0f2c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

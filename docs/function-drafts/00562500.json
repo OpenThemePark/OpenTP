@@ -1,0 +1,450 @@
+{
+  "address": "00562500",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00562500",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Ghidra follow-up: wider dispatcher branch resolutions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 416,
+      "match": "adresse",
+      "heading": "Ghidra follow-up: wider dispatcher branch resolutions",
+      "quote": "- `0x0054f795` calls thunk `0x00407fa4 -> 0x00562500`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 652,
+      "match": "adresse",
+      "heading": "Park family",
+      "quote": "  - `0x00562500` → **Park Awards**",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3057,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "  -> 0x00407fa4  thunk → ParkAwards_Ctor  (0x00562500)",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3060,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "**Constructor: `ParkAwards_Ctor` (thunk at `0x00407fa4`, target `0x00562500`)**",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Park Awards window fully implemented**: `IncParkAwardsDialog` from constructor `0x00562500` + blob `DAT_009c0140`. All assets resolved (award.MD2/awardglow.MD2 + FSH swaps from ui.wad, b_close/b_help/b_cancel buttons). Full event handler decoded and implemented: 8 icon slots each get a 256×256 SubViewport + award.MD2 with a single-texture `filteredCache` keyed to `award{i+1:02d}.fsh`; highlight (0x36C4) is a SubViewport + awardglow.MD2 with 3 pre-built `StandardMaterial3D` frames driven by manual `SetSurfaceOverrideMaterial` calls in `TickGlowAnimation` (3-frame ping-pong at 60ms/frame, 3000ms timeout). `GetUiWadTextures()` cached on `LevelLoader` so all 9 SubViewports share one WAD load. `SetParkName()` + `OpenParkAwards()` wired into `IncBuildLayer`. 9 Ghidra functions named. Camera constants (`AwardIconCameraZ=40`, `AwardIconCameraFov=45`) are tunable once award.MD2 size is confirmed. See `docs/decompile/subsystem-gamescreen-ui.md` §Park Awards.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "00500de0",
+      "005625cd"
+    ],
+    [
+      "00500de0",
+      "00562673"
+    ],
+    [
+      "00500de0",
+      "00562719"
+    ],
+    [
+      "00500de0",
+      "005627bf"
+    ],
+    [
+      "00500de0",
+      "00562865"
+    ],
+    [
+      "00500de0",
+      "0056290b"
+    ],
+    [
+      "00500de0",
+      "005629b1"
+    ],
+    [
+      "00500de0",
+      "00562a57"
+    ],
+    [
+      "00500f60",
+      "00562601"
+    ],
+    [
+      "00500f60",
+      "005626a7"
+    ],
+    [
+      "00500f60",
+      "0056274d"
+    ],
+    [
+      "00500f60",
+      "005627f3"
+    ],
+    [
+      "00500f60",
+      "00562899"
+    ],
+    [
+      "00500f60",
+      "0056293f"
+    ],
+    [
+      "00500f60",
+      "005629e5"
+    ],
+    [
+      "00500f60",
+      "00562a8b"
+    ],
+    [
+      "005013c0",
+      "00562523"
+    ],
+    [
+      "00501cd0",
+      "0056254e"
+    ],
+    [
+      "00503ad0",
+      "00562acc"
+    ],
+    [
+      "00512330",
+      "00562597"
+    ],
+    [
+      "00512330",
+      "00562640"
+    ],
+    [
+      "00512330",
+      "005626e6"
+    ],
+    [
+      "00512330",
+      "0056278c"
+    ],
+    [
+      "00512330",
+      "00562832"
+    ],
+    [
+      "00512330",
+      "005628d8"
+    ],
+    [
+      "00512330",
+      "0056297e"
+    ],
+    [
+      "00512330",
+      "00562a24"
+    ],
+    [
+      "00561c10",
+      "00562ac2"
+    ],
+    [
+      "00562260",
+      "00562abd"
+    ],
+    [
+      "0084a3e7",
+      "005625d8"
+    ],
+    [
+      "0084a3e7",
+      "0056267e"
+    ],
+    [
+      "0084a3e7",
+      "00562724"
+    ],
+    [
+      "0084a3e7",
+      "005627ca"
+    ],
+    [
+      "0084a3e7",
+      "00562870"
+    ],
+    [
+      "0084a3e7",
+      "00562916"
+    ],
+    [
+      "0084a3e7",
+      "005629bc"
+    ],
+    [
+      "0084a3e7",
+      "00562a62"
+    ],
+    [
+      "0084a4d2",
+      "005625b7"
+    ],
+    [
+      "0084a4d2",
+      "0056265d"
+    ],
+    [
+      "0084a4d2",
+      "00562703"
+    ],
+    [
+      "0084a4d2",
+      "005627a9"
+    ],
+    [
+      "0084a4d2",
+      "0056284f"
+    ],
+    [
+      "0084a4d2",
+      "005628f5"
+    ],
+    [
+      "0084a4d2",
+      "0056299b"
+    ],
+    [
+      "0084a4d2",
+      "00562a41"
+    ],
+    [
+      "0084a577",
+      "005625c4"
+    ],
+    [
+      "0084a577",
+      "0056266a"
+    ],
+    [
+      "0084a577",
+      "00562710"
+    ],
+    [
+      "0084a577",
+      "005627b6"
+    ],
+    [
+      "0084a577",
+      "0056285c"
+    ],
+    [
+      "0084a577",
+      "00562902"
+    ],
+    [
+      "0084a577",
+      "005629a8"
+    ],
+    [
+      "0084a577",
+      "00562a4e"
+    ],
+    [
+      "0084a6bb",
+      "005625f5"
+    ],
+    [
+      "0084a6bb",
+      "0056269b"
+    ],
+    [
+      "0084a6bb",
+      "00562741"
+    ],
+    [
+      "0084a6bb",
+      "005627e7"
+    ],
+    [
+      "0084a6bb",
+      "0056288d"
+    ],
+    [
+      "0084a6bb",
+      "00562933"
+    ],
+    [
+      "0084a6bb",
+      "005629d9"
+    ],
+    [
+      "0084a6bb",
+      "00562a7f"
+    ],
+    [
+      "0084b2de",
+      "005625aa"
+    ],
+    [
+      "0084b2de",
+      "00562650"
+    ],
+    [
+      "0084b2de",
+      "005626f6"
+    ],
+    [
+      "0084b2de",
+      "0056279c"
+    ],
+    [
+      "0084b2de",
+      "00562842"
+    ],
+    [
+      "0084b2de",
+      "005628e8"
+    ],
+    [
+      "0084b2de",
+      "0056298e"
+    ],
+    [
+      "0084b2de",
+      "00562a34"
+    ],
+    [
+      "0084b8e6",
+      "00562561"
+    ],
+    [
+      "0084b8e6",
+      "0056256f"
+    ],
+    [
+      "0084b8e6",
+      "00562618"
+    ],
+    [
+      "0084b8e6",
+      "005626be"
+    ],
+    [
+      "0084b8e6",
+      "00562764"
+    ],
+    [
+      "0084b8e6",
+      "0056280a"
+    ],
+    [
+      "0084b8e6",
+      "005628b0"
+    ],
+    [
+      "0084b8e6",
+      "00562956"
+    ],
+    [
+      "0084b8e6",
+      "005629fc"
+    ],
+    [
+      "0084b8e6",
+      "00562aad"
+    ],
+    [
+      "0084d6d6",
+      "0056260c"
+    ],
+    [
+      "0084d6d6",
+      "005626b2"
+    ],
+    [
+      "0084d6d6",
+      "00562758"
+    ],
+    [
+      "0084d6d6",
+      "005627fe"
+    ],
+    [
+      "0084d6d6",
+      "005628a4"
+    ],
+    [
+      "0084d6d6",
+      "0056294a"
+    ],
+    [
+      "0084d6d6",
+      "005629f0"
+    ],
+    [
+      "0084d6d6",
+      "00562a96"
+    ],
+    [
+      "0084dea0",
+      "00562538"
+    ],
+    [
+      "0086fed9",
+      "0056257b"
+    ],
+    [
+      "0086fed9",
+      "00562624"
+    ],
+    [
+      "0086fed9",
+      "005626ca"
+    ],
+    [
+      "0086fed9",
+      "00562770"
+    ],
+    [
+      "0086fed9",
+      "00562816"
+    ],
+    [
+      "0086fed9",
+      "005628bc"
+    ],
+    [
+      "0086fed9",
+      "00562962"
+    ],
+    [
+      "0086fed9",
+      "00562a08"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,50 @@
+{
+  "address": "0041b850",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041b850",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Clock_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "TPWS — Per-park save",
+  "evidence": {
+    "saved": [
+      "ev_36a076d4ad31fbdaefd79a17e26a934ba089b8296917a1a4276314e7f7d39e47",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 729,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `0041b850` | `Clock_LoadSave` | `KOLC` (=CLOK) | confirmed |",
+      "alias": "Clock_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "00441371"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bc90",
+      "0041b86b"
+    ],
+    [
+      "0041bd60",
+      "0041b859"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

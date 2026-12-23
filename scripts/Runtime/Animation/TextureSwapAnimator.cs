@@ -59,7 +59,7 @@ public partial class TextureSwapAnimator : Node
 		foreach ( var s in SurfaceIndices )
 		{
 			if ( Target.GetSurfaceOverrideMaterial( s ) is ShaderMaterial mat )
-				mat.SetShaderParameter( "Color", tex );
+				SurfaceMaterials.SetTexture( mat, tex );
 		}
 	}
 }

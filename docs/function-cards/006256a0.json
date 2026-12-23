@@ -1,0 +1,15 @@
+{
+  "address": "006256a0",
+  "evidence_id": "ev_72d01456b5c580c7990547c7c40d7067ab27b02967c1a07b15627c0974d123d5",
+  "name": "Patrol_CheckObjectAccess",
+  "role": "Vérifier si une case d’accès de l’objet appartient au rectangle.",
+  "callers": "0062c6ea via 0040a736 et 006250b3.",
+  "inputs": "ECX pointe sur les quatre coordonnées, pas sur l’employé ; objet sur pile.",
+  "outputs": "Résultat dans AL ; RET 4.",
+  "effects": "Branche plante : balayage colonne puis ligne, 005e9320 peut écrire la direction. Autre branche : contrôle du voisin calculé par 005d92e0 et test de type 1, sans essayer toutes les directions. Vérification : tools/mechanic_direction_x86.py et tools/patrol_gardener_x86.py.",
+  "unknowns": [
+    "Critères de branchement pour toutes les familles d’objets et autres masques de direction."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

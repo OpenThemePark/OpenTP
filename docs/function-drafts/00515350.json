@@ -1,0 +1,87 @@
+{
+  "address": "00515350",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00515350",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "`FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 657,
+      "match": "adresse",
+      "heading": "`FUN_00501e70` — `lolight`-backed label / lowlight panel helper",
+      "quote": "- Configures text / resource data with `FUN_00515350(param_5)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00501e70",
+      "00501ecf"
+    ],
+    [
+      "00522c20",
+      "00522ce1"
+    ],
+    [
+      "00522c20",
+      "00522d3a"
+    ],
+    [
+      "00522c20",
+      "00522d8f"
+    ],
+    [
+      "00522c20",
+      "00522de4"
+    ],
+    [
+      "00522c20",
+      "00522e39"
+    ],
+    [
+      "00522c20",
+      "00522e8e"
+    ],
+    [
+      "0058a650",
+      "0058a736"
+    ],
+    [
+      "0058a650",
+      "0058a79b"
+    ],
+    [
+      "0058a650",
+      "0058a7fc"
+    ],
+    [
+      "0058a650",
+      "0058a85d"
+    ],
+    [
+      "0058a650",
+      "0058a8be"
+    ],
+    [
+      "0058a650",
+      "0058a91f"
+    ]
+  ],
+  "callees": [
+    [
+      "008702da",
+      "00515361"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

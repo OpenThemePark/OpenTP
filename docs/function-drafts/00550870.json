@@ -1,0 +1,75 @@
+{
+  "address": "00550870",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Weather_RenderSnow",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Weather_RenderSnow"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Weather Type Codes (`+0x70`)",
+  "evidence": {
+    "saved": [
+      "ev_ce7a9f9de99ad02b45f323416af71f259407c4fe122e3fabd77e85ddca40e0d3",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Weather Type Codes (`+0x70`)",
+      "quote": "| 4 | Snow | `Weather_RenderSnow` (`00550870`) |",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 342,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00550870` | `Weather_RenderSnow` | confirmed | Enable emitter `0x52`, select config 2 / resource `0x159` |",
+      "alias": "Weather_RenderSnow",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "006422e6"
+    ],
+    [
+      "00642a80",
+      "00642d78"
+    ]
+  ],
+  "callees": [
+    [
+      "0084b4b9",
+      "00550897"
+    ],
+    [
+      "0084b8e6",
+      "0055087a"
+    ],
+    [
+      "0084b8e6",
+      "00550890"
+    ],
+    [
+      "0084b8e6",
+      "005508a4"
+    ],
+    [
+      "0084baf3",
+      "00550881"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

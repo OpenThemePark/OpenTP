@@ -1,0 +1,13 @@
+{
+  "address": "0065cba0",
+  "evidence_id": "ev_de3d5d0d66978a77b0f76bb94274ab11cae6418ed55aa26336a32dd1cf6f0176",
+  "name": "Écrire l’octet de direction de case",
+  "role": "Remplace la direction sans combinaison avec la valeur précédente.",
+  "callers": "Via 0040a9f2, notamment 005e95da après le calcul de 005e9230 ; autres sites 00661cf1 et 00661eb7.",
+  "inputs": "ECX = case ; octet bas du DWORD empilé.",
+  "outputs": "AL conserve la valeur écrite, sans statut dédié ; RET 4.",
+  "effects": "Écrit uniquement +0x0d à 0065cba4 ; pas de validation du masque. Voir tools/tile_direction_write_x86.py.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

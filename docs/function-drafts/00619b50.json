@@ -1,0 +1,167 @@
+{
+  "address": "00619b50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00619b50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Person_CellEffectTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Layout (stride 10 = 5 shorts)",
+  "evidence": {
+    "saved": [
+      "ev_f51d2c8e195cea012760c3619d1226134ba015eab2e9bf2216cb9f9af48fad12",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 493,
+      "match": "adresse",
+      "heading": "Layout (stride 10 = 5 shorts)",
+      "quote": "| `+0x02` | short | confirmed | **IllnessEffectOnCell** — accumulated into peep `+0x1d4` (illness/nausea, clamped 0–100); confirmed from `Person_CellEffectTick` (`00619b50`) assembly: MapEffect short[1] is the illness delta, accumulated with natural per-frame illness buildup |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 529,
+      "match": "adresse",
+      "heading": "Cell effect accumulation (peep tick)",
+      "quote": "`Person_CellEffectTick` (`00619b50`) reads all five shorts via `MapEffect_GetPtr` and accumulates",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Person AI Object",
+      "quote": "The Person object is what `FUN_006375e0` (type dispatch), `FUN_00619b50` (cell-effect tick), and",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 341,
+      "match": "adresse",
+      "heading": "Key functions (Person AI)",
+      "quote": "| `00619b50` | `Person_CellEffectTick` | confirmed | Type-1 (adult) cell-effect + crime check tick |",
+      "alias": "Person_CellEffectTick",
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x01` | `0x00619b50` → `0x00619ff0` | `0x00619b50`: `0x00619e85`; `0x00619ff0`: `0x0061a09f`, `0x0061a0bb`, `0x0061a0c4`, `0x0061a193` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "006375fc"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7420",
+      "00619bc7"
+    ],
+    [
+      "0060b3f0",
+      "00619e5e"
+    ],
+    [
+      "0060bc90",
+      "00619b56"
+    ],
+    [
+      "0060be00",
+      "00619e76"
+    ],
+    [
+      "0060d0d0",
+      "00619d83"
+    ],
+    [
+      "0060d0d0",
+      "00619d9e"
+    ],
+    [
+      "0060d0d0",
+      "00619db9"
+    ],
+    [
+      "0060fc60",
+      "00619e99"
+    ],
+    [
+      "00611050",
+      "00619b94"
+    ],
+    [
+      "00611d60",
+      "00619eee"
+    ],
+    [
+      "00613d00",
+      "00619eb6"
+    ],
+    [
+      "006375c0",
+      "00619b6d"
+    ],
+    [
+      "006388f0",
+      "00619ebe"
+    ],
+    [
+      "00638960",
+      "00619e52"
+    ],
+    [
+      "006493e0",
+      "00619e85"
+    ],
+    [
+      "0086fab0",
+      "00619d73"
+    ],
+    [
+      "0086fab0",
+      "00619d8e"
+    ],
+    [
+      "0086fab0",
+      "00619da9"
+    ],
+    [
+      "0086fab0",
+      "00619dc4"
+    ],
+    [
+      "0086fab0",
+      "00619e07"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

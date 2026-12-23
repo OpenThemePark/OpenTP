@@ -86,6 +86,19 @@ public partial class LevelLoader
 		return System.Math.Max( 1f, maxTick );
 	}
 
+	private static float GetTransformActiveDurationTicks( OpenTP.ModelFile.CompactTransformPlaybackData playback )
+	{
+		float maxActiveDuration = 0f;
+		foreach ( var track in playback.Tracks )
+		{
+			float activeDuration = track.EndTimeMs - track.StartTimeMs;
+			if ( activeDuration > maxActiveDuration )
+				maxActiveDuration = activeDuration;
+		}
+
+		return maxActiveDuration;
+	}
+
 	private static System.Numerics.Quaternion? SampleRotationTrack( OpenTP.ModelFile.CompactTransformTrack track, float timeTicks )
 	{
 		if ( track.RotationKeyframes.Length == 0 )

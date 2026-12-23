@@ -1,0 +1,107 @@
+{
+  "address": "00489e60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00489e60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_Mode_ReCycle"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "8. Function Table",
+  "evidence": {
+    "saved": [
+      "ev_63ed64134451c28326c0984bc8ef4ab08c3083d5eb90a3de1843c38cb9579c2e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 497,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00489e60` | `Camera_Mode_ReCycle` | likely | Swaps active modes: clears current, applies next from pending mask |",
+      "alias": "Camera_Mode_ReCycle",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 431,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch F traverses upstream through two selected parents, `00486970` and `00486bb0`: eight previously absent callers (`00486cd0`, `00486f30`, `00489e60`, `0048b780`, `0048c0a0`, `0048cea0`, `0048daa0`, `0048e270`) are each referenced by both parent dossiers. A ninth target, `004dd680`, is a caller of the already selected `00870692` and refreshes a historical ledger-only entry. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00474b60",
+      "00474d83"
+    ]
+  ],
+  "callees": [
+    [
+      "00473c20",
+      "00489eb4"
+    ],
+    [
+      "00473c20",
+      "00489fe3"
+    ],
+    [
+      "00485690",
+      "00489ed0"
+    ],
+    [
+      "00485d00",
+      "00489efe"
+    ],
+    [
+      "00486060",
+      "00489f4b"
+    ],
+    [
+      "00486280",
+      "00489f08"
+    ],
+    [
+      "00486480",
+      "00489f55"
+    ],
+    [
+      "00486970",
+      "00489f5f"
+    ],
+    [
+      "00486bb0",
+      "00489f69"
+    ],
+    [
+      "0048ab40",
+      "0048a049"
+    ],
+    [
+      "0048b520",
+      "00489e68"
+    ],
+    [
+      "004b9730",
+      "00489f79"
+    ],
+    [
+      "004f8bc0",
+      "0048a086"
+    ],
+    [
+      "004f8be0",
+      "0048a075"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

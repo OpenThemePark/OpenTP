@@ -1,0 +1,92 @@
+{
+  "address": "004dce10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dce10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Connected acceptance and callback qualification",
+  "evidence": {
+    "saved": [
+      "ev_bde6a674bd9cfa163d2be6eba9d878093b36e94c946ecc7cce1ab3c3cc7f4695",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_8da085eaa72b59b510cd5bb6ecb7d047f2b0440093698cfe8522fb38612a5782",
+      "../OpenTPI-rea-animation-advance-next/rea-readonly/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Connected acceptance and callback qualification",
+      "quote": "not the still-unported `004ddae0`/`004dce10` numerical evaluators.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "Remaining closure gates",
+      "quote": "- connect `0040a6c3 → 004ddae0` continuous record evaluation and `004097c8 → 004dce10` discrete selector-state updates to their correct owner arrays; `004dce10` is not a mesh-matrix writer;",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 231,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  `0x004097c8 -> 0x004dce10`. This narrows the native tick/evaluation route;",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Admission and first remaining dependency",
+      "quote": "004ddae0/004dce10 consumers and their resource-owner arrays. **First binding",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004de670",
+      "004de6d3"
+    ],
+    [
+      "004dfa30",
+      "004dfafd"
+    ],
+    [
+      "004dfa30",
+      "004dfe5f"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "004dce18"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

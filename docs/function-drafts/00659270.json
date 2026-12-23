@@ -1,0 +1,68 @@
+{
+  "address": "00659270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00659270",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Ordered state transitions",
+  "evidence": {
+    "saved": [
+      "ev_d84f6c3ad8b9dad2972b4892314cbef5590884023dae3a750d8119fa4618a76f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-script-tick.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "Ordered state transitions",
+      "quote": "   `00659270`, `006a7230`, `00659110` and their numerical/stack-output contracts",
+      "alias": null,
+      "sha256": "b9cd308dfaa1f3074c10e37eed592db90bf32e6a6ebf62d1f6534a73ffcbfe0d"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Advisor Mixer Envelopes",
+      "quote": "| `007baa30` | Sets the second timed two-component spatial/pan envelope with the same snap/target/duration mechanics. `007baac0` passes its evolving values to local source-position routine `00659270` at `007bac11`; this supports spatial/pan semantics, not `SetVolume`. |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00697e90",
+      "006984e5"
+    ],
+    [
+      "00697e90",
+      "00698a87"
+    ],
+    [
+      "006a6cf0",
+      "006a6f5a"
+    ],
+    [
+      "006a6cf0",
+      "006a6ff2"
+    ],
+    [
+      "006b50f0",
+      "006b5621"
+    ],
+    [
+      "007baac0",
+      "007bac11"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

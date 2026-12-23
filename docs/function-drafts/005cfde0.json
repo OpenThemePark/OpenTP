@@ -1,0 +1,50 @@
+{
+  "address": "005cfde0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005cfde0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideRating_CacheInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 537,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005cfde0` | `RideRating_CacheInit` (zero 0x549 DWORDs then call RideRating_BuildCache) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "RideRating_CacheInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 660,
+      "match": "adresse",
+      "heading": "Section D — Ride Rating Summary Cache",
+      "quote": "called from `RideRating_CacheInit` (`005cfde0`) during `ParkMap_LoadSAM`.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "0064814d"
+    ]
+  ],
+  "callees": [
+    [
+      "005cfeb0",
+      "005cfdf0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

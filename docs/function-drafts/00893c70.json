@@ -1,0 +1,203 @@
+{
+  "address": "00893c70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00893c70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Language_BindTable"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Text Resources",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "Text Resources",
+      "quote": "| `00893c70` | `Language_BindTable` (was `TextRes_LoadStringTable`) | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "Language_BindTable",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 303,
+      "match": "adresse",
+      "heading": "Language initialisation — table ID for UITEXT",
+      "quote": "`Language_LoadAllTables` (`004468e0`) calls `Language_BindTable` (`00893c70`) with:",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 105,
+      "match": "adresse",
+      "heading": "String tables loaded (IDs in hex)",
+      "quote": "| `00893c70` | `Language_BindTable` (type 3 → 00896320; otherwise outputs −1 and 0, RET 12) |",
+      "alias": "Language_BindTable",
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004468e0",
+      "004469f2"
+    ],
+    [
+      "004468e0",
+      "00446a54"
+    ],
+    [
+      "004468e0",
+      "00446ab6"
+    ],
+    [
+      "004468e0",
+      "00446b18"
+    ],
+    [
+      "004468e0",
+      "00446b7a"
+    ],
+    [
+      "004468e0",
+      "00446bdc"
+    ],
+    [
+      "004468e0",
+      "00446c3e"
+    ],
+    [
+      "004468e0",
+      "00446ca0"
+    ],
+    [
+      "004468e0",
+      "00446d02"
+    ],
+    [
+      "004468e0",
+      "00446d64"
+    ],
+    [
+      "004468e0",
+      "00446dc6"
+    ],
+    [
+      "004468e0",
+      "00446e28"
+    ],
+    [
+      "004468e0",
+      "00446e8a"
+    ],
+    [
+      "004468e0",
+      "00446eec"
+    ],
+    [
+      "004468e0",
+      "00446f4e"
+    ],
+    [
+      "004468e0",
+      "00446fb0"
+    ],
+    [
+      "004468e0",
+      "00447012"
+    ],
+    [
+      "004468e0",
+      "00447074"
+    ],
+    [
+      "004468e0",
+      "004470d6"
+    ],
+    [
+      "004468e0",
+      "00447138"
+    ],
+    [
+      "004468e0",
+      "0044719a"
+    ],
+    [
+      "004468e0",
+      "004471fc"
+    ],
+    [
+      "004468e0",
+      "0044725e"
+    ],
+    [
+      "004468e0",
+      "004472c0"
+    ],
+    [
+      "004468e0",
+      "00447322"
+    ],
+    [
+      "004468e0",
+      "00447384"
+    ],
+    [
+      "004468e0",
+      "004473e6"
+    ],
+    [
+      "004468e0",
+      "00447448"
+    ],
+    [
+      "004468e0",
+      "004474aa"
+    ],
+    [
+      "004468e0",
+      "0044750c"
+    ],
+    [
+      "004468e0",
+      "0044756e"
+    ],
+    [
+      "004468e0",
+      "004475d0"
+    ],
+    [
+      "004468e0",
+      "00447632"
+    ],
+    [
+      "004468e0",
+      "00447694"
+    ],
+    [
+      "004468e0",
+      "004476f6"
+    ]
+  ],
+  "callees": [
+    [
+      "00896320",
+      "00893c9c"
+    ],
+    [
+      "008965b0",
+      "00893c85"
+    ],
+    [
+      "008965d0",
+      "00893c7b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,66 @@
+{
+  "address": "005d1850",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d1850",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entertainer_RemoveEffect"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 601,
+      "match": "adresse",
+      "heading": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+      "quote": "| `005d1850` | `Entertainer_RemoveEffect` | 0 (happiness) | Entertainer leaving: remove happiness effect from tile |",
+      "alias": "Entertainer_RemoveEffect",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 769,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d1850` | `Entertainer_RemoveEffect` | confirmed | Entertainer departure: remove happiness MapEffect from tile |",
+      "alias": "Entertainer_RemoveEffect",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00637c40",
+      "00637d1a"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7530",
+      "005d18a0"
+    ],
+    [
+      "00609130",
+      "005d18a7"
+    ],
+    [
+      "00609e20",
+      "005d1893"
+    ],
+    [
+      "0062c900",
+      "005d187d"
+    ],
+    [
+      "0064f0a0",
+      "005d185c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

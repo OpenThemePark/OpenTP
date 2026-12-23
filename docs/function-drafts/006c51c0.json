@@ -1,0 +1,62 @@
+{
+  "address": "006c51c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006c51c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_SetBlendFactors"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 962,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `006c51c0` | `Renderer_SetBlendFactors` | confirmed | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Renderer_SetBlendFactors",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 54,
+      "match": "adresse",
+      "heading": "State word",
+      "quote": "blending from bit `0x100`; `006c51c0` reads the blend factors from the low byte.",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 181,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "006c4fe2 path the setter 006c51c0 extracts the high and low nibbles of",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "006c49d0",
+      "006c4fbe"
+    ],
+    [
+      "006c49d0",
+      "006c4fd2"
+    ],
+    [
+      "006c49d0",
+      "006c4ff0"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,84 @@
+{
+  "address": "008a9450",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008a9450",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_LoadData"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Sound Asset Loading (`008a****` cluster)",
+  "evidence": {
+    "siblings": [
+      "ev_6edd923dbce43ab54b79e1a8577eaf82f952be662d8ba3a13891af0d98dd4dbb",
+      "../OpenTPI-rea-audio-allocation-next/rea5/0x8a9450-parent.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 874,
+      "match": "adresse",
+      "heading": "Sound Asset Loading (`008a****` cluster)",
+      "quote": "| `008a9450` | `Sound_LoadData` (loads sound data, 9 channel params) | suspected | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Sound_LoadData",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 123,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "  → FUN_008a9450(9 params from obj+0x9c–0xb8)  // load sound data",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `008a9450` | `Sound_LoadData` | suspected | Loads sound data into QSOUND channels |",
+      "alias": "Sound_LoadData",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "008a62e0",
+      "008a651c"
+    ],
+    [
+      "008a6c60",
+      "008a6ec3"
+    ]
+  ],
+  "callees": [
+    [
+      "008aa8e0",
+      "008a9614"
+    ],
+    [
+      "008aad60",
+      "008a96e3"
+    ],
+    [
+      "008ab340",
+      "008a9696"
+    ],
+    [
+      "008ab380",
+      "008a95b8"
+    ],
+    [
+      "008ab380",
+      "008a95c4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

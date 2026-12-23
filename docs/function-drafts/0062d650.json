@@ -1,0 +1,86 @@
+{
+  "address": "0062d650",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062d650",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Après refus : application effective de l’état dans le banc",
+  "evidence": {
+    "saved": [
+      "ev_ac10123332e59887f4b9e61d888f6a9e5bced03ada3701d205bff636efa0848b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Après refus : application effective de l’état dans le banc",
+      "quote": "`tools/mechanic_zone_choice_x86.py OGData/Game.exe --state` conserve le trajet et le mouvement aléatoire simulés mais exécute `00628180` jusqu’au retour `0062d85d`. Douze cas : trois refus, mouvement accepté/refusé, état antérieur 0/1. Pour le mouvement accepté, le test de `0062d650` est négatif ici (seuil synthétique `00a02294=0`, +238h=50.0). `+14h` non nul : `005d0f90` inscrit 15 à +20h, +1b4h reçoit 1 à `006285cd`, +23ch reste intact. Le cas alternatif `00628238` peut demander l’état 2 : ne pas généraliser.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected follow-up dossier batch B retains 11 additional inventory-eligible non-thunk entries: `0062c900`, `0062d650`, `0062eb10`, `00638960`, `00638d10`, `00638d50`, `00639aa0`, `0064ed90`, `0065dac0`, `0065dae0`, and `00872f3d`. The plan is `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-plan-20261214.json`; its bundle manifest records 22 Evidence records, including 11 `analyze_function` dossiers, zero unknowns, and target SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`. Independent verification confirms 11 unique entries, nonempty pseudocode, the same Ghidra project fingerprint, and presence in the current full-Evidence scan. This is connected static REA work only; it assigns no gameplay semantics and proves no runtime execution. Bundle and manifest: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-20261214-r1/evidence.json` and `.../manifest.json`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 380,
+      "match": "adresse",
+      "heading": "00628180 — Staff_SetState",
+      "quote": "- Effets : Pour 1 → 0, copie le tick dans +23ch ; 0 → 0 le met à zéro. État 1 peut rediriger vers 2 via 0062d650. Les demandes 0/1 testées inscrivent 3/15 à +20h ; +5d8h reste inchangé dans le banc. Vérification : tools/mechanic_zone_choice_x86.py --state.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "00628180",
+      "0062822f"
+    ]
+  ],
+  "callees": [
+    [
+      "004a63f0",
+      "0062d6b8"
+    ],
+    [
+      "004a63f0",
+      "0062d6ce"
+    ],
+    [
+      "004d15c0",
+      "0062d773"
+    ],
+    [
+      "004d15c0",
+      "0062d794"
+    ],
+    [
+      "0062ba20",
+      "0062d680"
+    ],
+    [
+      "0062eb10",
+      "0062d765"
+    ],
+    [
+      "0086fab0",
+      "0062d65d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

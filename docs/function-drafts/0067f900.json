@@ -1,0 +1,64 @@
+{
+  "address": "0067f900",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f900",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": {
+    "saved": [
+      "ev_172b8dda8b2081d66b520197b20fc234a9e3af5a199cd45f34cdd8bdf56c3b13",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The composite reads are now bounded as well. `005c17b0` returns `DAT_00ade6b4 + 0x11ffd8 + WORD[ECX] * 0x28`. `0067f890` uses that record: it tests `00685760` (`DWORD[ECX+8] ∈ {0xc,0x11}`); when true, a zero `WORD[record+0x10]` returns 0, otherwise it builds a second record from `[00aa1484]` and that index and returns `006856d0` (`DWORD[ECX+8] ∈ {0xb,0xd,0x10,0x12,0x19}`). When the first test is false, it applies `006856d0` to the original record. `0067f900` calls `005c17b0` and tail-jumps to `00685760`, so its result is that state-set test despite the void return shown by its pseudocode. If `0067f890` is true, the parent selects either `WORD[ESI]` or `WORD[record+0x10]`, constructs a separate receiver from `DWORD[DWORD[0x00aa131c]] + 0x120438 + index * 0x28`, then calls `006855e0`; that helper returns whether `(BYTE[ECX+0x0e] & 0x0f) != 0`. The globals' ownership and the indexed record fields remain unnamed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004d2e90",
+      "004d2f21"
+    ],
+    [
+      "004d5b80",
+      "004d5e6d"
+    ],
+    [
+      "00503fd0",
+      "00504461"
+    ],
+    [
+      "005d7b60",
+      "005d7e07"
+    ],
+    [
+      "0065e170",
+      "0065edd5"
+    ]
+  ],
+  "callees": [
+    [
+      "005c17b0",
+      "0067f900"
+    ],
+    [
+      "00685760",
+      "0067f907"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

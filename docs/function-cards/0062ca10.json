@@ -1,0 +1,13 @@
+{
+  "address": "0062ca10",
+  "evidence_id": "ev_9180b5bcbf997639fa33823fe5972bbf6f9bc03f38315f442a9498eaecd673d7",
+  "name": "Staff_CheckIdleWork",
+  "role": "Décider si un employé inactif doit relancer sa recherche de travail.",
+  "callers": "Mécanicien 005da32c, jardinier 005d2b3a et autres métiers via 0040ae52.",
+  "inputs": "ECX employé ; +210h DWORD non signé, +23ch base temporelle, diviseur signé 00a02260, tick [00ade6b0]+1eab40h.",
+  "outputs": "RET simple ; pas de résultat métier consommé.",
+  "effects": "Seuil DWORD = base − trunc((1 − expérience / maximum) × −50). Division x87, conversion 0086fab0, soustraction sur 32 bits. 0062ca57 JBE : seule une valeur non signée strictement supérieure appelle 0062d810 avec le même employé. Aucun compteur incrémenté ici. Vérification : tools/mechanic_zone_choice_x86.py --retry et --ratio (maximum positif).",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

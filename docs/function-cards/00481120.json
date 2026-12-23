@@ -1,0 +1,13 @@
+{
+  "address": "00481120",
+  "evidence_id": "ev_6877358d36e5bab41492195a491c72f64d9c4c2f4d8b36bdaff091c27cece770",
+  "name": "Trouver un élément par sa position dans une liste",
+  "role": "Part du premier élément et avance du nombre de liens demandé. La position zéro désigne la tête.",
+  "callers": "0048d7b0 à 0048d7c4 et 0048d7e9 via 00404bb0 (deux appels vérifiés, pas un inventaire exhaustif).",
+  "inputs": "Base B et compteur n sur 32 bits. Dans le chemin 0x3f, B vaut [00a14c34]+0x3c et n est limité aux 16 bits bas.",
+  "outputs": "EAX contient le pointeur obtenu, éventuellement nul. Les instructions 0048112b..39 et les deux écritures de EAX par l’appelant contredisent le retour void du pseudocode.",
+  "effects": "Lit [B+0x18], puis suit n fois le lien +0x64. Aucune écriture de données ni vérification de longueur : un lien nul au dernier saut est renvoyé ; un saut supplémentaire tenterait une lecture à 0x64. Validation contrôlée des positions 0 à 3 sur trois nœuds : tools/rea/token3f-nodes-20261217-r1.json, sans essai au-delà.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

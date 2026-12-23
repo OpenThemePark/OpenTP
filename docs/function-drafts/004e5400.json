@@ -1,0 +1,38 @@
+{
+  "address": "004e5400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e5400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Confirmed threaded handlers",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 131,
+      "match": "adresse",
+      "heading": "Confirmed threaded handlers",
+      "quote": "| `0040c3bf → 004e5400` | `GOSUB absoluteStreamAddress`; pushes post-operand PC, rewrites PC, then increments `+0x74`. Count >10 only reports; it does not stop the jump. |",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004e3420",
+      "004e5459"
+    ],
+    [
+      "004e3840",
+      "004e5420"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

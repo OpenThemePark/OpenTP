@@ -1,0 +1,132 @@
+{
+  "address": "00657550",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00657550",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_CategoryInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 5,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `00657550` | `Sound_CategoryInit` | confirmed | `006a158e` calls audio setup; six cat_* literals at `009d5ab8..009d5af4` |",
+      "alias": "Sound_CategoryInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 855,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `00657550` | `Sound_CategoryInit` (loads cat_rides/ambient/ui/kids/staff/speech handles) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "Sound_CategoryInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "Sound Category Globals",
+      "quote": "Set by `FUN_00657550` (called from game init) and `Sound_Update` (`006576c0`):",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 316,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `00657550` | `Sound_CategoryInit` | confirmed | Loads cat_rides/ambient/ui/kids/staff/speech handles |",
+      "alias": "Sound_CategoryInit",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 240,
+      "match": "adresse",
+      "heading": "Sound Category Handles",
+      "quote": "Populated by `Sound_CategoryInit` (`00657550`) from two WAD handles at `DAT_00adf620` and `DAT_00adfba8`. Released by `Sound_UnloadCategories` (`006577f0`).",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 323,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `00657550` | `Sound_CategoryInit` | confirmed | Opens two WADs, resolves 6 category handles into `DAT_00ae011c..0x012c` |",
+      "alias": "Sound_CategoryInit",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 639,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Static alias reconciliation: 00755c70/00756e10 online manager, 00657550 audio categories, 005b2db0 restricted active count. No new reviewed contracts. Next: scheduler and clock aliases.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Advisor music system fully mapped**: `AdvisorMusic_Play` (`00716230`) looks up advisor cue IDs in a stride-0x20 table at `DAT_00bef1f0` (terminated by sentinel 9999, filled by `AdvisorMusic_InitCueTable` at `00708bf0`). Each entry holds sound ID, speech reference, animation type (−1=generate/≥0=canned), packed channel/source word (high 16 = global vs scenario music), and sound group. `AdvisorAnim_GenerateSequence` (`00715ab0`) fills a pose-sequence array at `DAT_00bef134` using random weights at `DAT_00bef0d0`. `AdvisorMusic_Update` (`00716ed0`) advances the sequence cursor, cross-fades between track slots, and sets/clears mute flag `0x10` on in-world sound nodes at `DAT_00bef0a4`. Sound category handles (ambient/rides/ui/kids/staff/speech) loaded by `Sound_CategoryInit` (`00657550`). 10 functions named; see `docs/decompile/subsystem-sound.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a1400",
+      "006a158e"
+    ]
+  ],
+  "callees": [
+    [
+      "00455910",
+      "00657569"
+    ],
+    [
+      "00455910",
+      "006575ea"
+    ],
+    [
+      "00651a80",
+      "0065757d"
+    ],
+    [
+      "00651a80",
+      "00657591"
+    ],
+    [
+      "00651a80",
+      "006575a5"
+    ],
+    [
+      "00651a80",
+      "006575b9"
+    ],
+    [
+      "00651a80",
+      "006575cd"
+    ],
+    [
+      "00651a80",
+      "006575fe"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

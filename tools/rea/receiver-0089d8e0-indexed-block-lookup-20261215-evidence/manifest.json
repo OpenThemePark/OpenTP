@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "block-lookup-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_d478dbcb7447be21af0bf06b9f682ebdc7ce484a930e54510330ea5af7d59326",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/block-lookup-analysis.json"
+    },
+    {
+      "step": "block-lookup-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_f315d68d970667c60c2a3b28a39fb55da28d8e839113ecb7280ce1f3170b3256",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/block-lookup-callees.json"
+    },
+    {
+      "step": "block-lookup-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_111cc7eb218fa0c8e8ac30af748bb7f75c64582910085cbf7c574efef837c7f9",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/block-lookup-callers.json"
+    },
+    {
+      "step": "container-ctor-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_57ee0de9903d65b608c1a38a9d25b098888513cb96bfb80514bc49e5e45a590d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/container-ctor-analysis.json"
+    },
+    {
+      "step": "container-ctor-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_23ab5af49c40ca2480b7dd00a56ce3960128d58f41e88605f93ab3cc9f1c3aa8",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/container-ctor-callees.json"
+    },
+    {
+      "step": "container-ctor-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_8b9e1971ca25400109b6714f14a3c45895fbae78de8aaba25c32e61c05548a45",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/container-ctor-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/evidence.json",
+      "bytes": 137129,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

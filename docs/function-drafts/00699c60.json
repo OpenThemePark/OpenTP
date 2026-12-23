@@ -1,0 +1,77 @@
+{
+  "address": "00699c60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00699c60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 370,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `00699c60` | `FUN_00699c60` (peep floor/wall collision + velocity reflection) | likely | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "`Peep_CollisionTick` — `0x00696770`",
+      "quote": "3. Per-peep tail: calls `FUN_00699c60` (floor/collider reposition), `FUN_006998c0` (?),",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "Sub-functions",
+      "quote": "| `FUN_00699c60` | Floor collision: keeps peep within collider bounds; reflects velocity at wall |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00696770",
+      "00696bfd"
+    ]
+  ],
+  "callees": [
+    [
+      "006997a0",
+      "00699c7a"
+    ],
+    [
+      "006997a0",
+      "00699cba"
+    ],
+    [
+      "0086fab0",
+      "00699d2c"
+    ],
+    [
+      "0086fab0",
+      "00699e2c"
+    ],
+    [
+      "0086fab0",
+      "00699f38"
+    ],
+    [
+      "0086fab0",
+      "00699fb2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

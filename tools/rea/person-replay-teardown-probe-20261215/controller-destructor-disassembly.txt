@@ -1,0 +1,56 @@
+
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+0041c600 <.text+0x1b600>:
+  41c600:	6a ff                	push   0xffffffff
+  41c602:	68 d1 56 90 00       	push   0x9056d1
+  41c607:	64 a1 00 00 00 00    	mov    eax,fs:0x0
+  41c60d:	50                   	push   eax
+  41c60e:	64 89 25 00 00 00 00 	mov    DWORD PTR fs:0x0,esp
+  41c615:	51                   	push   ecx
+  41c616:	56                   	push   esi
+  41c617:	8b f1                	mov    esi,ecx
+  41c619:	57                   	push   edi
+  41c61a:	89 74 24 08          	mov    DWORD PTR [esp+0x8],esi
+  41c61e:	68 90 70 9a 00       	push   0x9a7090
+  41c623:	6a 02                	push   0x2
+  41c625:	c7 44 24 1c 02 00 00 	mov    DWORD PTR [esp+0x1c],0x2
+  41c62c:	00 
+  41c62d:	e8 13 78 fe ff       	call   0x403e45
+  41c632:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
+  41c635:	83 c4 08             	add    esp,0x8
+  41c638:	85 c0                	test   eax,eax
+  41c63a:	8d 7e 0c             	lea    edi,[esi+0xc]
+  41c63d:	75 1b                	jne    0x41c65a
+  41c63f:	8b 07                	mov    eax,DWORD PTR [edi]
+  41c641:	8b cf                	mov    ecx,edi
+  41c643:	ff 50 04             	call   DWORD PTR [eax+0x4]
+  41c646:	8b 56 14             	mov    edx,DWORD PTR [esi+0x14]
+  41c649:	8d 4e 14             	lea    ecx,[esi+0x14]
+  41c64c:	ff 52 04             	call   DWORD PTR [edx+0x4]
+  41c64f:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
+  41c652:	8d 4e 1c             	lea    ecx,[esi+0x1c]
+  41c655:	ff 50 04             	call   DWORD PTR [eax+0x4]
+  41c658:	eb 07                	jmp    0x41c661
+  41c65a:	8b 17                	mov    edx,DWORD PTR [edi]
+  41c65c:	8b cf                	mov    ecx,edi
+  41c65e:	ff 52 04             	call   DWORD PTR [edx+0x4]
+  41c661:	8d 4e 1c             	lea    ecx,[esi+0x1c]
+  41c664:	c6 44 24 14 01       	mov    BYTE PTR [esp+0x14],0x1
+  41c669:	e8 02 20 3b 00       	call   0x7ce670
+  41c66e:	8d 4e 14             	lea    ecx,[esi+0x14]
+  41c671:	c6 44 24 14 00       	mov    BYTE PTR [esp+0x14],0x0
+  41c676:	e8 f5 1f 3b 00       	call   0x7ce670
+  41c67b:	8b cf                	mov    ecx,edi
+  41c67d:	c7 44 24 14 ff ff ff 	mov    DWORD PTR [esp+0x14],0xffffffff
+  41c684:	ff 
+  41c685:	e8 e6 1f 3b 00       	call   0x7ce670
+  41c68a:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
+  41c68e:	5f                   	pop    edi
+  41c68f:	5e                   	pop    esi
+  41c690:	64 89 0d 00 00 00 00 	mov    DWORD PTR fs:0x0,ecx
+  41c697:	83 c4 10             	add    esp,0x10
+  41c69a:	c3                   	ret

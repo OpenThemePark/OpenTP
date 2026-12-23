@@ -10,7 +10,44 @@ using System.Linq;
 /// </summary>
 public partial class LevelLoader
 {
-	private const string DebugSignText = "Hello\nWorld";
+	private string _parkName = "";
+	private (Node3D Root, string Name, SgnFile Sign)? _gateSign;
+	private readonly Dictionary<string, FontFile> _signFonts = new(System.StringComparer.OrdinalIgnoreCase);
+	[Export] public string ParkName
+	{
+		get => _parkName;
+		set
+		{
+			_parkName = value?.Trim() ?? "";
+			if (_gateSign is {} gate && IsInstanceValid(gate.Root) && gate.Root.IsInsideTree())
+				ApplySignsToChildren(gate.Root, gate.Name, gate.Sign);
+		}
+	}
+
+	private FontFile? LoadSignFont(string filename)
+	{
+		if (string.IsNullOrWhiteSpace(filename) || System.IO.Path.GetFileName(filename) != filename) return null;
+		if (_signFonts.TryGetValue(filename, out var cached)) return cached;
+		string path = $"fonts/{filename}";
+		if (!_fs.FileExists(path)) return null;
+		var font = new FontFile { Data = _fs.ReadAllBytes(path), Antialiasing = TextServer.FontAntialiasing.Gray };
+		if (font.GetFontName().Length == 0) return null;
+		_signFonts[filename] = font;
+		return font;
+	}
+	private void ApplyCatalogSign(Node3D root, IGameObject definition)
+	{
+		var dir = $"{ResolveCategoryDir(definition.SubDir)}/{definition.WadName}";
+		var path = ResolveCaseInsensitiveCompanionPath(dir, $"{definition.WadName}.sgn");
+		var sgn = TryLoadSgnFile(path, definition.WadName);
+		if (sgn != null)
+			ApplySignsToChildren(root, definition.WadName, sgn,
+				UiText.ObjectSign(definition.Metadata?.Id ?? 0) ?? definition.Metadata?.Name);
+	}
+
+	private int _signGateId;
+	private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SgnFile, byte[]> _signSources = new();
+	private string _signLevel = "";
 
 	/// <summary>
 	/// Load an SGN file from the VFS. Returns null on failure or if not found.
@@ -24,6 +61,7 @@ public partial class LevelLoader
 		{
 			using var stream = new System.IO.MemoryStream( _fs.ReadAllBytes( sgnVfsPath ) );
 			var sgn = SgnFile.Parse( stream );
+			_signSources.Add(sgn, stream.ToArray());
 			
 			return sgn;
 		}
@@ -41,6 +79,7 @@ public partial class LevelLoader
 	/// </summary>
 	internal void ApplySignsToChildren( Node3D root, string objectName, SgnFile sgn, string? displayName = null )
 	{
+		if (DisplayServer.GetName() == "headless") return;
 		var groups = new Dictionary<(MeshInstance3D Mesh, string GroupKey), List<(MeshInstance3D Mesh, int SurfaceIndex, string SurfaceName, int Score, int Sequence)>>(
 			new SignSurfaceGroupComparer() );
 
@@ -75,32 +114,44 @@ public partial class LevelLoader
 			return;
 		}
 
-		var bestGroup = groups
+		var ordered = groups
 			.OrderByDescending( pair => pair.Value.Sum( entry => entry.Score ) + ((pair.Value.Count > 1) ? 150 : 0) )
 			.ThenByDescending( pair => pair.Value.Count )
-			.First().Value
-			.OrderBy( entry => entry.Sequence )
-			.ThenBy( entry => entry.SurfaceName, System.StringComparer.OrdinalIgnoreCase )
+			.Select( pair => pair.Value
+				.OrderBy( entry => entry.Sequence )
+				.ThenBy( entry => entry.SurfaceName, System.StringComparer.OrdinalIgnoreCase )
+				.Select( entry => (entry.Mesh, entry.SurfaceIndex) )
+				.ToList() )
 			.ToList();
 
-		var targets = bestGroup
-			.Select( entry => (entry.Mesh, entry.SurfaceIndex) )
-			.ToList();
+		// A model may carry several boards; each sign1/sign2 pair is a board of its own.
+		var boards = ordered.Where( board => board.Count > 1 ).ToList();
+		if ( boards.Count == 0 )
+			boards.Add( ordered[0] );
+		foreach ( var board in boards )
+			AddSignBoard( root, objectName, sgn, displayName, board );
+	}
+
+	private void AddSignBoard( Node3D root, string objectName, SgnFile sgn, string? displayName,
+		List<(MeshInstance3D Mesh, int SurfaceIndex)> targets )
+	{
 
 		var record = sgn.Records.FirstOrDefault();
 		int w = SanitizeTextureDimension( (int)sgn.Header.Width, 512 );
 		int h = SanitizeTextureDimension( (int)sgn.Header.Height, 256 );
 		bool spansMultipleSurfaces = targets.Count > 1;
-		int textWidth = spansMultipleSurfaces
-			? w
-			: record != null && record.Width > 0
-				? System.Math.Clamp( record.Width, 64, w )
-				: System.Math.Clamp( w / 2, 64, w );
-		int offsetX = spansMultipleSurfaces ? 0 : record?.OffsetX ?? 0;
-		int offsetY = record?.OffsetY ?? 0;
-		int fontSize = GuessFontSizeHint( record?.FontMetrics, textWidth, h );
+		// Adjacent UV panels share one canvas. SGN's negative LOGFONT height
+		// is not a screen-space Y coordinate.
+		int textWidth = spansMultipleSurfaces ? checked(w * 2) : w;
+		int fontSize = record?.OffsetY is < 0 and >= -1024 ? -record.OffsetY : h / 2;
 		var (textColor, outlineColor, outlineSize) = ResolveSignPalette( sgn );
-		string signText = DebugSignText;
+		bool gate = _signGateId > 0 && root.HasMeta("dbg_sam_id") &&
+			root.GetMeta("dbg_sam_id").AsInt32() == _signGateId;
+		if (root.HasMeta("dbg_sam_id")) displayName = UiText.ObjectSign(root.GetMeta("dbg_sam_id").AsInt32()) ?? displayName;
+		if (gate) _gateSign = (root, objectName, sgn);
+		string signText = gate
+			? (string.IsNullOrWhiteSpace(ParkName) ? IslandName(_signLevel) ?? UiText.ObjectSign(_signGateId) ?? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(_signLevel) : ParkName)
+			: (string.IsNullOrWhiteSpace(displayName) ? objectName : displayName.Trim());
 
 		// Resolve font path from the already-loaded font cache. Filename is usually the most stable key.
 		string? fontPath = null;
@@ -111,12 +162,24 @@ public partial class LevelLoader
 		if ( fontPath == null && !string.IsNullOrEmpty( sgn.Header.FontFilename ) )
 			fontPath = GetFontPath( sgn.Header.FontFilename );
 
+		_signSources.TryGetValue(sgn, out var raw);
+		// SGN v101 stores a second face/file pair at 0x1c5/0x205.
+		string secondFile = raw is { Length: >= 0x245 }
+			? System.Text.Encoding.ASCII.GetString(raw, 0x205, 64).Split('\0')[0] : "";
+		// Screenshot-based substitute for the two verified Science boards.
+		// The installed game's GDI font selection has not been traced.
+		bool matchReference = _signLevel.Equals("science", System.StringComparison.OrdinalIgnoreCase)
+			&& (gate || objectName.Equals("bellows", System.StringComparison.OrdinalIgnoreCase));
+		var referenceFace = matchReference ? LoadSignFont("ARIAL.TTF") : null;
 		var renderer = new SignTextRenderer
 		{
 			Name                = $"{objectName}_sign",
 			Text                = signText,
+			StyleData           = raw,
+			SecondFont          = referenceFace ?? LoadSignFont(secondFile),
 			FontPath            = fontPath ?? "",
-			Width               = w,
+			SignFont            = referenceFace ?? LoadSignFont(sgn.Header.FontFilename),
+			Width               = textWidth,
 			Height              = h,
 			Targets             = targets,
 			SplitAcrossTargets  = spansMultipleSurfaces,
@@ -124,7 +187,7 @@ public partial class LevelLoader
 			OutlineColor        = outlineColor,
 			OutlineSize         = outlineSize,
 			FontSize            = fontSize,
-			TextRect            = new Rect2I( (w - textWidth) / 2 + offsetX, offsetY, textWidth, h ),
+			TextRect            = new Rect2I( 0, 0, textWidth, h ),
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment   = VerticalAlignment.Center,
 		};
@@ -133,7 +196,20 @@ public partial class LevelLoader
 		foreach ( var surfaceGroup in targets.GroupBy( target => target.Mesh ) )
 			SuppressTextureSwapAnimators( surfaceGroup.Key, surfaceGroup.Select( target => target.SurfaceIndex ).ToHashSet() );
 
-		GD.Print( $"[LevelLoader] {objectName}: queued sign render for '{signText.Replace( '\n', ' ' )}' on {targets.Count} surface(s) ({w}x{h}, textWidth={textWidth}, fontSize={fontSize})" );
+		if ( OS.IsStdOutVerbose() )
+			GD.Print( $"[LevelLoader] {objectName}: queued sign render for '{signText.Replace( '\n', ' ' )}' on {targets.Count} surface(s) ({textWidth}x{h}, font={renderer.SignFont?.GetFontName() ?? fontPath}, fontSize={fontSize})" );
+	}
+
+	// The island parks are named by their lobby record. Their gate ids are those of the
+	// Theme Park Inc parks, so the sign table would give them the wrong name.
+	private string? IslandName( string level )
+	{
+		var path = $"lobby.wad/{level.ToLowerInvariant()}.txt";
+		if ( !_fs.FileExists( path ) )
+			return null;
+		var island = System.Text.RegularExpressions.Regex.Match( _fs.ReadAllText( path ),
+			@"ISLAND\(\d+,""[^""]+"",""[^""]+"",""[^""]+"",""([^""]+)""" );
+		return island.Success ? island.Groups[1].Value : null;
 	}
 
 	private static int SanitizeTextureDimension( int value, int fallback )
@@ -198,29 +274,6 @@ public partial class LevelLoader
 		return score;
 	}
 
-	private static int GuessFontSizeHint( byte[]? fontMetrics, int textWidth, int textureHeight )
-	{
-		int fallback = System.Math.Clamp( System.Math.Min( textWidth / 3, textureHeight / 5 ), 18, 64 );
-		if ( fontMetrics == null || fontMetrics.Length < sizeof( float ) )
-			return fallback;
-
-		float best = 0f;
-		for ( int offset = 0; offset <= fontMetrics.Length - sizeof( float ); offset += sizeof( float ) )
-		{
-			float value = System.BitConverter.ToSingle( fontMetrics, offset );
-			if ( !float.IsFinite( value ) )
-				continue;
-			if ( value < 8f || value > 96f )
-				continue;
-			if ( value > best )
-				best = value;
-		}
-
-		if ( best <= 0f )
-			return fallback;
-
-		return System.Math.Clamp( (int)System.MathF.Round( best ), 18, 96 );
-	}
 
 	private static (Color TextColor, Color OutlineColor, int OutlineSize) ResolveSignPalette( SgnFile sgn )
 	{

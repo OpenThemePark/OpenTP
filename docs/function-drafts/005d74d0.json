@@ -1,0 +1,115 @@
+{
+  "address": "005d74d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d74d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MapTile_SetSlot"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Queue slot management (state 3 in SimTick)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Queue slot management (state 3 in SimTick)",
+      "quote": "- `MapTile_SetSlot(slot_id, tile_index)` (`005d74d0`) — mark a tile as a queue position",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 409,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005d74d0` | `MapTile_SetSlot` | suspected | Mark tile slot as occupied (queue position) |",
+      "alias": "MapTile_SetSlot",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 126,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Stall entity struct formally documented**: ride/stall entity (type 3) confirmed fields: `+0x16`=ride type ushort, `+0x28`=asset index, `+0x2c`=ride ID, `+0x42`=flags, `+0x54`=capacity metric `(3-queue_state)×33`, `+0xa0`=operational state. Queue tile slots 10–13 placed via `MapTile_SetSlot` (`005d74d0`) / `MapTile_ClearSlot` (`005d74a0`). RideDB param slots: 1=queue count, 7=breakdown flag, 10=queue state, 0xe=elapsed time(ms). `RideDB_GetParam` (`006b0c90`) / `RideDB_SetParam` (`006b0780`) named. 7 new functions named in ride subsystem. See `docs/decompile/subsystem-ride.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d90d0",
+      "005d9124"
+    ],
+    [
+      "005d90d0",
+      "005d9145"
+    ],
+    [
+      "005de780",
+      "005de8a6"
+    ],
+    [
+      "005de780",
+      "005de8f0"
+    ],
+    [
+      "005de780",
+      "005de91e"
+    ],
+    [
+      "005de780",
+      "005de976"
+    ],
+    [
+      "005de780",
+      "005de9ce"
+    ],
+    [
+      "005de780",
+      "005dea84"
+    ],
+    [
+      "005e31b0",
+      "005e3208"
+    ],
+    [
+      "005e31b0",
+      "005e32cd"
+    ],
+    [
+      "005e4790",
+      "005e47f1"
+    ],
+    [
+      "005e4cb0",
+      "005e4e79"
+    ],
+    [
+      "005e78e0",
+      "005e797f"
+    ],
+    [
+      "00616f10",
+      "00616fe8"
+    ],
+    [
+      "00617140",
+      "0061721b"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7560",
+      "005d74dc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

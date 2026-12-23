@@ -1,0 +1,99 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "linked-reader",
+      "tool": "analyze_function",
+      "evidence_id": "ev_09e256c23cde53f6057aa92afc8f751cdc22873c135485729e3a9f1c27e08230",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/linked-reader.json"
+    },
+    {
+      "step": "reader-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_e3fa55faa8855e58b58fdae80dc7e92ac48c43418f87bd312526af1f394d8e07",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/reader-callers.json"
+    },
+    {
+      "step": "container-initializer",
+      "tool": "analyze_function",
+      "evidence_id": "ev_ab361b752c8bcf91bacf03a56f41d1fbe39f5221d223088596072791c6687c4d",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/container-initializer.json"
+    },
+    {
+      "step": "initializer-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_960cf4cfc6d5e16af317f58e2c48cfcac174a813365e9aa225efe65786ac8bcb",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/initializer-callers.json"
+    },
+    {
+      "step": "initializer-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_23d265857e97035a981049ee91bfbec3ae4b18fef4b7ec7534073b7976ff63be",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/initializer-callees.json"
+    },
+    {
+      "step": "slot-check",
+      "tool": "analyze_function",
+      "evidence_id": "ev_332cfcd8219b3a57e376c9e4fcbadb13045d66e86db2136e716e406624955b89",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/slot-check.json"
+    },
+    {
+      "step": "insertion-candidate",
+      "tool": "analyze_function",
+      "evidence_id": "ev_e722237f3e3e66ae1e44f80657a025d8a97c678d427088ec6dc4d23bc5f4903a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/insertion-candidate.json"
+    },
+    {
+      "step": "insertion-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_f7579a1638886c612a3a8b209f2ea5e56d3816fe9a5c2bfffc897191dc613365",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/insertion-callers.json"
+    },
+    {
+      "step": "entry-init-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_a4f40005a6e6ec956801937274fcbcf2df6c24fc9709626aacd7bd15cf78f20a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/entry-init-callers.json"
+    },
+    {
+      "step": "container-ctor",
+      "tool": "analyze_function",
+      "evidence_id": "ev_4fe1bf54b0f7c9b1f88844cf9c2ad84bf043b28d5581f05ddec322bc97663d69",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/container-ctor.json"
+    },
+    {
+      "step": "constructor-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_33d8b45b09caecfa25191095481154bfc6e693753c345457ef73a23c0f2f8840",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/constructor-callers.json"
+    },
+    {
+      "step": "block-init-probe",
+      "tool": "analyze_function",
+      "evidence_id": "ev_71c6c5b0e6551a7c45a2cfc3730df3189964549913c6b0f9af46ebe6de372b40",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/block-init-probe.json"
+    },
+    {
+      "step": "block-init-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_48761a2707b92dad5d20cd6bff2eaa4b89b3af8f6724fc8c0edf5abf69732d45",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/block-init-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-block-chain-writers-20261215-evidence/evidence.json",
+      "bytes": 399981,
+      "records": 19,
+      "unknowns": 0
+    }
+  }
+}

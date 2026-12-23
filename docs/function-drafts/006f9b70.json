@@ -1,0 +1,167 @@
+{
+  "address": "006f9b70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006f9b70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ESP reads, dimensions and blend states",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 164,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "24-byte records allocated by 006f9b70.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "0068e6c0",
+      "0068e6ed"
+    ],
+    [
+      "0068ea60",
+      "0068ee56"
+    ],
+    [
+      "00690970",
+      "00690ad0"
+    ],
+    [
+      "00690c20",
+      "00690d84"
+    ]
+  ],
+  "callees": [
+    [
+      "006c9920",
+      "006f9f62"
+    ],
+    [
+      "006d4630",
+      "006f9db4"
+    ],
+    [
+      "006d4630",
+      "006f9de7"
+    ],
+    [
+      "006e1df0",
+      "006f9c91"
+    ],
+    [
+      "006e1e40",
+      "006f9dc7"
+    ],
+    [
+      "006e1e40",
+      "006f9ebd"
+    ],
+    [
+      "006f2ec0",
+      "006f9cc8"
+    ],
+    [
+      "006f99b0",
+      "006f9f36"
+    ],
+    [
+      "006fa270",
+      "006f9f44"
+    ],
+    [
+      "006fa650",
+      "006f9d50"
+    ],
+    [
+      "00702490",
+      "006f9d93"
+    ],
+    [
+      "00702490",
+      "006f9e73"
+    ],
+    [
+      "00706550",
+      "006f9dda"
+    ],
+    [
+      "00706550",
+      "006f9ed0"
+    ],
+    [
+      "00770aa0",
+      "006f9baa"
+    ],
+    [
+      "00770aa0",
+      "006f9bb9"
+    ],
+    [
+      "00770aa0",
+      "006f9bc4"
+    ],
+    [
+      "00770aa0",
+      "006f9cb1"
+    ],
+    [
+      "00770ad0",
+      "006f9f20"
+    ],
+    [
+      "00770ad0",
+      "006f9f4e"
+    ],
+    [
+      "0086fece",
+      "006f9def"
+    ],
+    [
+      "0086fece",
+      "006f9ea7"
+    ],
+    [
+      "0086fece",
+      "006f9ef0"
+    ],
+    [
+      "0086fece",
+      "006f9efb"
+    ],
+    [
+      "0086fed9",
+      "006f9bdb"
+    ],
+    [
+      "0086fed9",
+      "006f9c26"
+    ],
+    [
+      "0086ff04",
+      "006f9c02"
+    ],
+    [
+      "0086ff04",
+      "006f9c51"
+    ],
+    [
+      "008701dd",
+      "006f9ea1"
+    ],
+    [
+      "008701dd",
+      "006f9eea"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

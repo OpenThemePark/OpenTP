@@ -35,7 +35,12 @@ internal interface ILevelLoadInstallerHost
 	OpenTP.RseFile? TryLoadRseFile( string rsePath, string wadName );
 	OpenTP.HmpFile? TryLoadHmpFile( string hmpPath, string wadName );
 	IReadOnlyList<Node> GetCompactAnimationMetadataNodes( int startIndex, int count );
+	bool StartRseCompactAnimation( Node metadataNode );
+	bool LoopRseCompactAnimation( Node metadataNode );
+	bool IsRseCompactAnimationPlaying( Node metadataNode );
+	void FinishRseCompactAnimationLoop( Node metadataNode );
 	bool TryGetTerrainHeightAtWorldXZ( float worldX, float worldZ, out float worldY );
+	Vector3 EngineOffsetsToLocalOrigin( int engineX, int engineY );
 }
 
 internal sealed record LevelCategoryInstallRequest(
@@ -45,7 +50,6 @@ internal sealed record LevelCategoryInstallRequest(
 	string Label,
 	bool SpecialOnly = false,
 	int WhichUiTypeFilter = -1,
-	bool UseRseControl = true,
 	Func<TpiObjectInfo?, bool>? VisibilityPredicate = null );
 
 internal sealed record LevelWadInstallRequest(
@@ -56,7 +60,6 @@ internal sealed record LevelWadInstallRequest(
 	string Label,
 	bool SpecialOnly,
 	int WhichUiTypeFilter,
-	bool UseRseControl,
 	Func<TpiObjectInfo?, bool>? VisibilityPredicate );
 
 internal sealed record InstalledLevelWad(

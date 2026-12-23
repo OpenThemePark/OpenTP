@@ -1,0 +1,91 @@
+{
+  "address": "00477120",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00477120",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_InitCar"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 660,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `00477120` | `Coaster_InitCar` (init car/train from asset data) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_InitCar",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 292,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00477120` | `Coaster_InitCar` | suspected | Init car/train for a coaster instance |",
+      "alias": "Coaster_InitCar",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "- The load path calls `FUN_00477120` + `FUN_00476e10` + `thunk_FUN_004cbd10` to rebuild each",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00476be0",
+      "00476d34"
+    ],
+    [
+      "004782e0",
+      "00478624"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6df0",
+      "0047714a"
+    ],
+    [
+      "004b6df0",
+      "00477161"
+    ],
+    [
+      "004b6df0",
+      "00477175"
+    ],
+    [
+      "004b6df0",
+      "00477194"
+    ],
+    [
+      "004b7360",
+      "004772d7"
+    ],
+    [
+      "004b7440",
+      "004772bb"
+    ],
+    [
+      "004c3710",
+      "0047728f"
+    ],
+    [
+      "004df1f0",
+      "00477302"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

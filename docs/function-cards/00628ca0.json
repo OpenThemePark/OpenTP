@@ -1,0 +1,15 @@
+{
+  "address": "00628ca0",
+  "evidence_id": "ev_bffdb7f32e4a5ea8242330fb41bb4c2b4f4840fc228b044b533db75e0c7f8ec4",
+  "name": "Staff_ProcessDailyActivity",
+  "role": "Déclencher le calcul quotidien avant les traitements conditionnels.",
+  "callers": "00626626 via 0040cee6, message 0x0b.",
+  "inputs": "ECX employé ; compteurs et +26ch signé.",
+  "outputs": "RET simple ; expérience mise à jour avant la collecte de l’historique par l’appelant.",
+  "effects": "Appelle systématiquement 00629650 à 00628cbd, puis teste +26ch. Retour direct si non positif. La collecte 0062d1a0 est un appel distinct à 0062662d. Vérification : tools/staff_work_gain_x86.py.",
+  "unknowns": [
+    "Traitements et émissions si +26ch est positif."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

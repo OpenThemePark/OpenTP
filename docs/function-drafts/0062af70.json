@@ -1,0 +1,96 @@
+{
+  "address": "0062af70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062af70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_GetCurrentStaff"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 135,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062af70` | `Research_GetCurrentStaff` | likely | Return current active staff slot |",
+      "alias": "Research_GetCurrentStaff",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "004d3980",
+      "004d398c"
+    ],
+    [
+      "00557700",
+      "0055770d"
+    ],
+    [
+      "00557740",
+      "00557746"
+    ],
+    [
+      "005728c0",
+      "00572b23"
+    ],
+    [
+      "005737f0",
+      "00573801"
+    ],
+    [
+      "00573a80",
+      "00573a8a"
+    ],
+    [
+      "005765f0",
+      "0057699c"
+    ],
+    [
+      "00580860",
+      "00580ade"
+    ],
+    [
+      "0058d1c0",
+      "0058d1f9"
+    ],
+    [
+      "0058da50",
+      "0058da94"
+    ],
+    [
+      "0058eb30",
+      "0058ed96"
+    ],
+    [
+      "005919b0",
+      "00591a58"
+    ],
+    [
+      "005937d0",
+      "00593871"
+    ],
+    [
+      "00623fb0",
+      "00624056"
+    ],
+    [
+      "0062bba0",
+      "0062bbad"
+    ],
+    [
+      "00634b00",
+      "00634b50"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,259 @@
+{
+  "address": "007cbb70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cbb70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Provenance and scope",
+  "evidence": {
+    "saved": [
+      "ev_eb14e22e59bd39ab7a17a168992e8d1bde2ee3e4d2d91c7a2d5aa9c1428d15ba",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_75312b2ec5df87f4dbd2c8d1136478ce47b6eda1ad7c9fd7511c5e9b9892051a",
+      "../OpenTPI-rea-lifecycle-20261107-worker-callees/allocation-boundary.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "  only the necessary `007cbb70`, `006b2470`, `007cbb90` direct-callee dossiers,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "| `007cbb70` | `ev_75312b2ec5df87f4dbd2c8d1136478ce47b6eda1ad7c9fd7511c5e9b9892051a` | malloc-image injection; not calloc |",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Construction: `006b1f40`",
+      "quote": "wrapper `007cbb70` calls `_malloc`, not a clearing allocator. Consequently,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-numeric.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Target and retained REA evidence",
+      "quote": "| `rea-final/allocator.json`, `ev_75312b2ec5df87f4dbd2c8d1136478ce47b6eda1ad7c9fd7511c5e9b9892051a` | `007cbb70` forwards nonzero allocation size to `_malloc`; oracle substitutes only allocation storage. |",
+      "alias": null,
+      "sha256": "3b5130746a59380f298af99d2a46a46f0890df289e4ecb489a3ca9a0e7d045dc"
+    },
+    {
+      "page": "decompile/flyingride-rea-numeric.md",
+      "line": 83,
+      "match": "adresse",
+      "heading": "Dynamic sine table initialization",
+      "quote": "3. Requests `0x4000` bytes through `007cbb70` and stores the returned pointer",
+      "alias": null,
+      "sha256": "3b5130746a59380f298af99d2a46a46f0890df289e4ecb489a3ca9a0e7d045dc"
+    },
+    {
+      "page": "decompile/flyingride-rea-numeric.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Why Unicorn alone was insufficient",
+      "quote": "replaces `007cbb70` with a return of reserved table storage and replaces the",
+      "alias": null,
+      "sha256": "3b5130746a59380f298af99d2a46a46f0890df289e4ecb489a3ca9a0e7d045dc"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Island Simulation Struct (0x122c bytes)",
+      "quote": "Allocated by `IslandSim_Create` (`006b1f40`) via `FUN_007cbb70(0x122c)`. Stored as a pointer in",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Initial series and pools, controlled setup.** `tools/particle_init_x86.py` → `tools/rea/particle-init-x86-20261215-r1.json`. REA `particle-init-20261215-r1-evidence` distinguishes `00658bf0` setup → `0040265d` → `00658d40` reset from `00658810` stream handling. Unicorn executes setup with explicit external responses at `00658070` (table pointer only) and `007cbb70` (two mapped heap blocks); no x87 table generation or allocator fidelity claimed. Capacity requests 1, 137 and 32768 yield 100, 137 and 32767 slots. Full byte comparisons verify 120 owners (stride 320), 20 secondary entries (104) and the configured particle pool (52), including forward/backward links and signed end sentinels. Both active heads start at −1, all three free heads at 0. `00658d60` sets ESI to 1; `00658d8a` stores SI to `00ae9b20`. Both serial words and particle RNG read back as 1.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00418f60",
+      "00418f95"
+    ],
+    [
+      "00419b20",
+      "00419b71"
+    ],
+    [
+      "00419c00",
+      "00419c22"
+    ],
+    [
+      "00419cd0",
+      "0041a063"
+    ],
+    [
+      "0041ad90",
+      "0041afed"
+    ],
+    [
+      "0043d1d0",
+      "0043d215"
+    ],
+    [
+      "0043d1d0",
+      "0043d356"
+    ],
+    [
+      "0045bf90",
+      "0045bfb5"
+    ],
+    [
+      "0045c020",
+      "0045c046"
+    ],
+    [
+      "004e38c0",
+      "004e38ed"
+    ],
+    [
+      "004e4410",
+      "004e44da"
+    ],
+    [
+      "004e4410",
+      "004e452e"
+    ],
+    [
+      "004e4410",
+      "004e458c"
+    ],
+    [
+      "004e4810",
+      "004e4833"
+    ],
+    [
+      "004e4810",
+      "004e48ee"
+    ],
+    [
+      "004e4b80",
+      "004e4b96"
+    ],
+    [
+      "004e4b80",
+      "004e4c3c"
+    ],
+    [
+      "005c8fe0",
+      "005c902a"
+    ],
+    [
+      "00651890",
+      "006518a6"
+    ],
+    [
+      "00657b90",
+      "00657c38"
+    ],
+    [
+      "00658660",
+      "00658669"
+    ],
+    [
+      "00658810",
+      "0065892c"
+    ],
+    [
+      "006b1ea0",
+      "006b1ece"
+    ],
+    [
+      "006b1f40",
+      "006b1f72"
+    ],
+    [
+      "006b6720",
+      "006b6869"
+    ],
+    [
+      "006b6720",
+      "006b69bf"
+    ],
+    [
+      "00770bd0",
+      "00770c0e"
+    ],
+    [
+      "007a8090",
+      "007a80fe"
+    ],
+    [
+      "007a8700",
+      "007a8781"
+    ],
+    [
+      "007d2310",
+      "007d2385"
+    ],
+    [
+      "007d6940",
+      "007d6960"
+    ],
+    [
+      "007db5e0",
+      "007db807"
+    ],
+    [
+      "007db5e0",
+      "007db896"
+    ],
+    [
+      "00812d50",
+      "00812dab"
+    ],
+    [
+      "00813260",
+      "008132bc"
+    ],
+    [
+      "00813670",
+      "00813769"
+    ],
+    [
+      "00814840",
+      "00814978"
+    ],
+    [
+      "008332e0",
+      "008332e5"
+    ]
+  ],
+  "callees": [
+    [
+      "00872d9d",
+      "007cbb7a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

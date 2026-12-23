@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenTP;
 
 internal sealed class LevelWadInstaller
@@ -35,17 +36,21 @@ internal sealed class LevelWadInstaller
 			localTex[kv.Key] = kv.Value;
 
 		var itemNode = BuildSubdirectoryItemNode( wadName, objectInfo, request.VisibilityPredicate );
+		if ( request.Label is "feature" or "sideshow" ) itemNode.SetMeta( "dbg_uses_catalog_clips", true );
 		request.Parent.AddChild( itemNode );
 
+		// An explicit zero override is distinct from an absent SAM key.
+		// A fixed model at the world origin already carries its own elevation.
 		ApplySamPosition( objectInfo, itemNode, request.Label, wadName );
-		SnapNodeToTerrainHeight( itemNode );
+		if ( objectInfo?.DontApplyOffset != true || itemNode.Position != Godot.Vector3.Zero )
+			SnapNodeToTerrainHeight( itemNode );
 		ApplyModelSceneRotation( fs, wadVfsPath, objectInfo, itemNode, request.Label, wadName );
 
 		bool hasRse = fs.FileExists( _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.RSE" ) );
 		bool hasHmp = fs.FileExists( _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.hmp" ) );
 
 		bool autoPlayFeatureCompactAnimations = false;
-		bool controllerDriven = request.UseRseControl && ( hasRse || hasHmp );
+		bool controllerDriven = hasRse || hasHmp;
 		bool autoStartTextureAnimations = request.Label == "feature" || hasRse || hasHmp;
 		bool skipRideTemplateMeshes = request.Label == "ride" && objectInfo?.Bumper?.WhichTrackType > 0;
 		int animationsBefore = _host.CompactAnimationCount;
@@ -107,9 +112,13 @@ internal sealed class LevelWadInstaller
 			itemNode.SetMeta( "dbg_sam_category", objectInfo.Category );
 			itemNode.SetMeta( "dbg_ui_type", objectInfo.WhichUiType );
 			itemNode.SetMeta( "dbg_is_obstacle", objectInfo.IsObstacle );
+			itemNode.SetMeta( "dbg_is_camera_path", objectInfo.IsCameraPath );
 			itemNode.SetMeta( "dbg_is_outside_feature", objectInfo.IsOutsideFeature );
 			if ( objectInfo.IsObstacle )
+			{
 				itemNode.SetMeta( "dbg_obstacle_wad", wadName );
+				itemNode.SetMeta( "dbg_delete_after_use", objectInfo.Obstacle?.DeleteAfterUse == true );
+			}
 		}
 
 		return itemNode;
@@ -123,7 +132,9 @@ internal sealed class LevelWadInstaller
 		string label,
 		string wadName )
 	{
-		if ( obj?.DontApplyOffset != true )
+		// World-space obstacles already include the scene basis in their
+		// composed MD2 transforms. A rotating part cannot define world up.
+		if ( obj?.DontApplyOffset != true || obj.IsObstacle )
 			return;
 		if ( IsGateLikeObject( obj, wadName ) )
 			return;
@@ -143,23 +154,22 @@ internal sealed class LevelWadInstaller
 		return wadName.Contains( "gate", StringComparison.OrdinalIgnoreCase );
 	}
 
-	private static void ApplySamPosition( TpiObjectInfo? obj, Node3D node, string label, string wadName )
+	private void ApplySamPosition( TpiObjectInfo? obj, Node3D node, string label, string wadName )
 	{
 		if ( obj == null )
 			return;
 
-		bool hasOverride = obj.EngineMapOffsetX != 0 || obj.EngineMapOffsetY != 0;
-		int tileX = hasOverride ? obj.EngineMapOffsetX : obj.MapOffsetX;
-		int tileY = hasOverride ? obj.EngineMapOffsetY : obj.MapOffsetY;
-		if ( tileX == 0 && tileY == 0 )
+		bool hasOverride = obj.HasEngineMapOffsetOverride;
+		int engineX = hasOverride ? obj.EngineMapOffsetX : obj.MapOffsetX;
+		int engineY = hasOverride ? obj.EngineMapOffsetY : obj.MapOffsetY;
+		if ( engineX == 0 && engineY == 0 )
 			return;
 
-		const float tileSize = TileGrid.TileWorldSize;
-		float worldX = tileX * tileSize;
-		float worldZ = -( tileY * tileSize );
-		node.Position = new Godot.Vector3( worldX, 0, worldZ );
-		GD.Print( $"[LevelLoader] {label}/{wadName}: tile ({tileX},{tileY}) → world ({worldX:F0},{worldZ:F0})"
-			+ ( hasOverride ? " [override]" : " [mapoffset]" ) );
+		var position = _host.EngineOffsetsToLocalOrigin( engineX, engineY );
+		node.Position = position;
+		if ( OS.IsStdOutVerbose() )
+			GD.Print( $"[LevelLoader] {label}/{wadName}: engine offset ({engineX},{engineY}) → world ({position.X:F0},{position.Z:F0})"
+				+ ( hasOverride ? " [override]" : " [mapoffset]" ) );
 	}
 
 	private void SnapNodeToTerrainHeight( Node3D node )
@@ -200,6 +210,10 @@ internal sealed class LevelWadInstaller
 				var model = new OpenTP.ModelFile( stream );
 				if ( model.Meshes.Count == 0 )
 					continue;
+				// A model that ships a route is already in world coordinates, and
+				// its moving body cannot define which way is up.
+				if ( model.Meshes.Any( mesh => mesh.Route != null ) )
+					return false;
 				if ( TryResolveWorldSpaceSceneRotation( model.Meshes, out rotationDegrees ) )
 					return true;
 			}

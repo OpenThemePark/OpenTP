@@ -1,0 +1,106 @@
+{
+  "address": "007a6620",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a6620",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native lobby logic",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "(`007a6620`) creates one hard-coded island; the four-island screen below (vtable",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0050c030",
+      "007a66f3"
+    ],
+    [
+      "0059c640",
+      "007a6703"
+    ],
+    [
+      "0059c750",
+      "007a683e"
+    ],
+    [
+      "00652560",
+      "007a68a5"
+    ],
+    [
+      "00652860",
+      "007a6879"
+    ],
+    [
+      "00652860",
+      "007a689a"
+    ],
+    [
+      "007576f0",
+      "007a66fa"
+    ],
+    [
+      "00797040",
+      "007a6784"
+    ],
+    [
+      "00797b00",
+      "007a6668"
+    ],
+    [
+      "00798920",
+      "007a6679"
+    ],
+    [
+      "00798a00",
+      "007a6696"
+    ],
+    [
+      "00798e40",
+      "007a66cb"
+    ],
+    [
+      "00798e80",
+      "007a66e5"
+    ],
+    [
+      "007a3e10",
+      "007a6767"
+    ],
+    [
+      "007a6f00",
+      "007a6850"
+    ],
+    [
+      "007cc6e0",
+      "007a67b1"
+    ],
+    [
+      "007ccb50",
+      "007a6843"
+    ],
+    [
+      "0086fed9",
+      "007a6729"
+    ],
+    [
+      "008733a0",
+      "007a682b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

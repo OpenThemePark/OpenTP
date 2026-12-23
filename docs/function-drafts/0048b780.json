@@ -1,0 +1,209 @@
+{
+  "address": "0048b780",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048b780",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_RideFollow_Tick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "State transitions",
+  "evidence": {
+    "saved": [
+      "ev_081ede0d671f259faf42c329c66c33a2609f1ef7dd5d389e46f7967f6164e36c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "State transitions",
+      "quote": "  Camera_MoveToTile (0x00487c60) or FUN_0048b780 clears DAT_00a256a8 = 0",
+      "alias": null,
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 490,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048b780` | `Camera_RideFollow_Tick` | likely | Per-move tile update for ride-follow; clears ride ptr on dismount |",
+      "alias": "Camera_RideFollow_Tick",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 355,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "(`00474b60`, `0048b780`), object removal (`00666da0`), `Tile_SetTypeAndMarkSector`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 431,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch F traverses upstream through two selected parents, `00486970` and `00486bb0`: eight previously absent callers (`00486cd0`, `00486f30`, `00489e60`, `0048b780`, `0048c0a0`, `0048cea0`, `0048daa0`, `0048e270`) are each referenced by both parent dossiers. A ninth target, `004dd680`, is a caller of the already selected `00870692` and refreshes a historical ledger-only entry. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-f-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 18 Evidence records, nine unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all nine. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00660560",
+      "0066079d"
+    ],
+    [
+      "00660d80",
+      "00663a89"
+    ]
+  ],
+  "callees": [
+    [
+      "004733a0",
+      "0048b7e7"
+    ],
+    [
+      "00473c20",
+      "0048b7d1"
+    ],
+    [
+      "00473c20",
+      "0048b9c4"
+    ],
+    [
+      "00473c20",
+      "0048ba62"
+    ],
+    [
+      "00480cb0",
+      "0048b8de"
+    ],
+    [
+      "00480cb0",
+      "0048b915"
+    ],
+    [
+      "00480cb0",
+      "0048b971"
+    ],
+    [
+      "00485690",
+      "0048ba7f"
+    ],
+    [
+      "00485d00",
+      "0048baaa"
+    ],
+    [
+      "00486060",
+      "0048badc"
+    ],
+    [
+      "00486280",
+      "0048bab1"
+    ],
+    [
+      "00486480",
+      "0048bae3"
+    ],
+    [
+      "00486720",
+      "0048b9f9"
+    ],
+    [
+      "00486970",
+      "0048baea"
+    ],
+    [
+      "00486bb0",
+      "0048baf1"
+    ],
+    [
+      "00487c60",
+      "0048b832"
+    ],
+    [
+      "00487c60",
+      "0048b885"
+    ],
+    [
+      "004894f0",
+      "0048b7af"
+    ],
+    [
+      "0048bc70",
+      "0048baf8"
+    ],
+    [
+      "0048d2f0",
+      "0048b8d2"
+    ],
+    [
+      "0048d2f0",
+      "0048b909"
+    ],
+    [
+      "0048d2f0",
+      "0048b965"
+    ],
+    [
+      "004a8b40",
+      "0048b860"
+    ],
+    [
+      "004b9730",
+      "0048b9ca"
+    ],
+    [
+      "005c0740",
+      "0048b99d"
+    ],
+    [
+      "005c0760",
+      "0048b93a"
+    ],
+    [
+      "005c0760",
+      "0048b996"
+    ],
+    [
+      "005c07b0",
+      "0048b9a5"
+    ],
+    [
+      "0064ebe0",
+      "0048b925"
+    ],
+    [
+      "0064ebe0",
+      "0048b981"
+    ],
+    [
+      "0066cd60",
+      "0048b83a"
+    ],
+    [
+      "0066ce70",
+      "0048ba1a"
+    ],
+    [
+      "0086fab0",
+      "0048b932"
+    ],
+    [
+      "0086fab0",
+      "0048b98e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

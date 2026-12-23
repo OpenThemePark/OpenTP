@@ -1,0 +1,216 @@
+{
+  "address": "005f0940",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005f0940",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Organisation and accounting — 2026-12-15 21h CET",
+  "evidence": {
+    "saved": [
+      "ev_f54c1bf824f89e12ffb5bee9dcc359857e6e3722bf7b5f232051974811512bbc",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "projects/session-handoff.md",
+      "line": 677,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- 2026-12-20 Mission perimeter preview. Game.exe 0x0074c050 loads the mission indexed by +0x105c. 0x005f0770 selects a showcase from +0x10e0 and +0x10d4/+0x10d0. 0x005f0940 checks +0x10dc then requests extents/extent.%03d. 0x00678b00 consumes 128×128 bytes, clears tile +0x0e bit 0x40 on eligible zero cells and refreshes paths and visuals. No such extents were found in this installation. Preserve that distinction. Only F1 and Trigger obstacle use the debug sandbox approximation. It overlays the cumulative orthogonal BoundaryClicks from the twelve LoadNewHoardings missions on the initial hoardings.map, anchored using the entrance B + (3,0) convention from 0x005d7a70 and 0x00677cf0. Exact edge cells remain unverified. No campaign or save writes, mission evaluation, rewards, physical fence replay or obstacle pose seeking on mission selection.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00532a40",
+      "00532b46"
+    ],
+    [
+      "005f0770",
+      "005f08c9"
+    ],
+    [
+      "005f0f50",
+      "005f11e6"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "005f0c4f"
+    ],
+    [
+      "00435dc0",
+      "005f0c22"
+    ],
+    [
+      "00435e60",
+      "005f0c4a"
+    ],
+    [
+      "004364c0",
+      "005f0d4f"
+    ],
+    [
+      "00436dd0",
+      "005f0c3a"
+    ],
+    [
+      "00436dd0",
+      "005f0db3"
+    ],
+    [
+      "00440830",
+      "005f0c33"
+    ],
+    [
+      "004a5e30",
+      "005f0dcb"
+    ],
+    [
+      "004d15a0",
+      "005f0ca3"
+    ],
+    [
+      "005cd6e0",
+      "005f0c0d"
+    ],
+    [
+      "005eef60",
+      "005f0d02"
+    ],
+    [
+      "006476f0",
+      "005f0cf9"
+    ],
+    [
+      "00648c90",
+      "005f0dd6"
+    ],
+    [
+      "00678b00",
+      "005f0b66"
+    ],
+    [
+      "0074b490",
+      "005f098c"
+    ],
+    [
+      "0074b490",
+      "005f09ef"
+    ],
+    [
+      "0074b490",
+      "005f0a35"
+    ],
+    [
+      "0074b490",
+      "005f0a7f"
+    ],
+    [
+      "0074b490",
+      "005f0b31"
+    ],
+    [
+      "0074b490",
+      "005f0bb7"
+    ],
+    [
+      "0074b490",
+      "005f0c83"
+    ],
+    [
+      "0074b490",
+      "005f0cd6"
+    ],
+    [
+      "0074b490",
+      "005f0d32"
+    ],
+    [
+      "0074c1b0",
+      "005f0cee"
+    ],
+    [
+      "0074c490",
+      "005f0bd3"
+    ],
+    [
+      "0074c8c0",
+      "005f0a4e"
+    ],
+    [
+      "00771420",
+      "005f0acd"
+    ],
+    [
+      "007ccdd0",
+      "005f0ab0"
+    ],
+    [
+      "007cce10",
+      "005f0b7d"
+    ],
+    [
+      "0086f844",
+      "005f0b5c"
+    ],
+    [
+      "0086fed9",
+      "005f096f"
+    ],
+    [
+      "0086fed9",
+      "005f09d2"
+    ],
+    [
+      "0086fed9",
+      "005f0a18"
+    ],
+    [
+      "0086fed9",
+      "005f0a62"
+    ],
+    [
+      "0086fed9",
+      "005f0b17"
+    ],
+    [
+      "0086fed9",
+      "005f0b9a"
+    ],
+    [
+      "0086fed9",
+      "005f0bea"
+    ],
+    [
+      "0086fed9",
+      "005f0c66"
+    ],
+    [
+      "0086fed9",
+      "005f0cb9"
+    ],
+    [
+      "0086fed9",
+      "005f0d15"
+    ],
+    [
+      "0086fed9",
+      "005f0d71"
+    ],
+    [
+      "0086ff04",
+      "005f0d9a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

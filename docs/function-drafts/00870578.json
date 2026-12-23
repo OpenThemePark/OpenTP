@@ -1,0 +1,95 @@
+{
+  "address": "00870578",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00870578",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "13 subsystem blocks",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "3. Vehicle-type registration loop (`thunk_FUN_0043c6b0`/`thunk_FUN_0043c6d0` iterator): compares each SAM record's discriminator string at record `+0x4e4` to four **runtime-supplied discriminator pointers** in this strict order: `DAT_00ad40a0`, `DAT_00aa15f8`, `DAT_00aa1118`, `DAT_00aa14f0`. `FUN_00870578` returning zero is a match; the `if/else-if` chain admits at most one registration per record. A match allocates 0x148 bytes and calls the common constructor `005db1b0` with flag 1, the record's leading WORD, and two zero arguments. The first match stores the returned WORD at `ParkMap+0x1eab66`; the third at `+0x1eab70`; the second and fourth have no visible footer-handle store. All four globals are zero in the executable image and have no statically recoverable direct writer, so their names/type values remain unproven. The separate `\"coaster\"` literal at `009a7b4c` belongs to UI/config code (`00430c20`), not this registration path.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0045bec0",
+      "0045bed0"
+    ],
+    [
+      "00548000",
+      "0054823f"
+    ],
+    [
+      "00548000",
+      "0054827b"
+    ],
+    [
+      "005696c0",
+      "0056973a"
+    ],
+    [
+      "005a5690",
+      "005a58ba"
+    ],
+    [
+      "00648070",
+      "006486a7"
+    ],
+    [
+      "00648070",
+      "00648720"
+    ],
+    [
+      "00648070",
+      "00648771"
+    ],
+    [
+      "00648070",
+      "006487e6"
+    ],
+    [
+      "0064a0b0",
+      "0064a0e9"
+    ],
+    [
+      "0064fb90",
+      "0064fe86"
+    ],
+    [
+      "0079e190",
+      "0079e1ac"
+    ]
+  ],
+  "callees": [
+    [
+      "00873936",
+      "0087060c"
+    ],
+    [
+      "00873936",
+      "0087061a"
+    ],
+    [
+      "008792c8",
+      "008705ed"
+    ],
+    [
+      "00879329",
+      "0087063a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

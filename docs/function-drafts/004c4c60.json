@@ -1,0 +1,143 @@
+{
+  "address": "004c4c60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c4c60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Release paths:** `FUN_004b6f20` (`ev_f6831f3ae7f167a9114cf251bcb08e0558666ff9181f8a42948d59d7a3e4365f`, `/home/bazzite/.hermes/cache/scratch/gates-model-instance-prepare-08/evidence.json`) calls `GlobalFree` on the image's `+0xb0` allocation pointer. `FUN_004c4860` and `FUN_004c4c60` (`ev_d42c6aa9f8eb16235857b3098d951b85780b7a0de3a59b0ee6f2961d13e21541`, `ev_7b65acaca209b0b763982597c6152295588afc4ce65ac7f509521fce4f102530`; `/home/bazzite/.hermes/cache/scratch/gates-model-release-call-sites-02/evidence.json`) call this helper for each entry in an owner array at `+0xdc` with count `+0xa8`, then free the array. `FUN_004c2080` also has a failure cleanup at `0x4c260e–0x4c260f` (`PUSH EDI; CALL 0x402095 -> FUN_004b6f20`) when the loaded model's `+0x98` is zero. These establish the allocation/free mechanisms, but the exact Water owner's array slot and its normal teardown invocation remain untraced.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004b06b0",
+      "004b074c"
+    ],
+    [
+      "007978d0",
+      "007979e0"
+    ],
+    [
+      "00797e00",
+      "00797e67"
+    ]
+  ],
+  "callees": [
+    [
+      "0045caa0",
+      "004c4d06"
+    ],
+    [
+      "0045caa0",
+      "004c4e03"
+    ],
+    [
+      "004a80f0",
+      "004c4e67"
+    ],
+    [
+      "004b6e30",
+      "004c4cc9"
+    ],
+    [
+      "004b6e30",
+      "004c4cdb"
+    ],
+    [
+      "004b6e30",
+      "004c4ced"
+    ],
+    [
+      "004b6e30",
+      "004c4d15"
+    ],
+    [
+      "004b6e30",
+      "004c4d2a"
+    ],
+    [
+      "004b6e30",
+      "004c4d46"
+    ],
+    [
+      "004b6e30",
+      "004c4d5b"
+    ],
+    [
+      "004b6e30",
+      "004c4d79"
+    ],
+    [
+      "004b6e30",
+      "004c4dc6"
+    ],
+    [
+      "004b6e30",
+      "004c4dd8"
+    ],
+    [
+      "004b6e30",
+      "004c4dea"
+    ],
+    [
+      "004b6e30",
+      "004c4e12"
+    ],
+    [
+      "004b6e30",
+      "004c4e27"
+    ],
+    [
+      "004b6e30",
+      "004c4e43"
+    ],
+    [
+      "004b6e30",
+      "004c4e58"
+    ],
+    [
+      "004b6e30",
+      "004c4e76"
+    ],
+    [
+      "004b6f20",
+      "004c4caf"
+    ],
+    [
+      "004b6f20",
+      "004c4dac"
+    ],
+    [
+      "004b6f50",
+      "004c4d73"
+    ],
+    [
+      "004b6f50",
+      "004c4e70"
+    ],
+    [
+      "004cb550",
+      "004c4d8e"
+    ],
+    [
+      "004d0640",
+      "004c4d88"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

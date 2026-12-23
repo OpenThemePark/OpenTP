@@ -1,0 +1,11 @@
+[
+  {"id":"callers-d590","tool":"procedure_callers","arguments":{"procedure":"0x0089d590"}},
+  {"id":"fn-d1d0","tool":"analyze_function","arguments":{"procedure":"0x0089d1d0"}},
+  {"id":"fn-d230","tool":"analyze_function","arguments":{"procedure":"0x0089d230"}},
+  {"id":"fn-d300","tool":"analyze_function","arguments":{"procedure":"0x0089d300"}},
+  {"id":"fn-d340","tool":"analyze_function","arguments":{"procedure":"0x0089d340"}},
+  {"id":"fn-d380","tool":"analyze_function","arguments":{"procedure":"0x0089d380"}},
+  {"id":"fn-fb20","tool":"analyze_function","arguments":{"procedure":"0x0089fb20"}},
+  {"id":"fn-fb80","tool":"analyze_function","arguments":{"procedure":"0x0089fb80"}},
+  {"id":"fn-fc10","tool":"analyze_function","arguments":{"procedure":"0x0089fc10"}}
+]

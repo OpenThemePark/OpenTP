@@ -5,4 +5,6 @@ public enum TerrainCursorTool
 	Delete,
 	Camera,
 	Postcard,
+	Queue,
+	ExitPath,
 }

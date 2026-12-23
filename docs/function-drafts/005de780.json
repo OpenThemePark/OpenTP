@@ -1,0 +1,198 @@
+{
+  "address": "005de780",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005de780",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkObject_CleanupOnRemoval"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 414,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005de780` | `ParkObject_CleanupOnRemoval` (credits the resale amount) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkObject_CleanupOnRemoval",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 368,
+      "match": "adresse",
+      "heading": "Demolition",
+      "quote": "`ParkObject_CleanupOnRemoval` (`005de780`) credits `Ride_ComputeBaseCostRefund`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00637c40",
+      "00637cea"
+    ]
+  ],
+  "callees": [
+    [
+      "00435810",
+      "005de7dd"
+    ],
+    [
+      "00436dd0",
+      "005de829"
+    ],
+    [
+      "0043c700",
+      "005de849"
+    ],
+    [
+      "0043c700",
+      "005deb01"
+    ],
+    [
+      "004e3e90",
+      "005deb4d"
+    ],
+    [
+      "004f8400",
+      "005deba0"
+    ],
+    [
+      "004f9420",
+      "005deb32"
+    ],
+    [
+      "0050f500",
+      "005deb90"
+    ],
+    [
+      "0050f520",
+      "005deab8"
+    ],
+    [
+      "005394f0",
+      "005de812"
+    ],
+    [
+      "005c0760",
+      "005de878"
+    ],
+    [
+      "005cfcf0",
+      "005de7af"
+    ],
+    [
+      "005d74d0",
+      "005de8a6"
+    ],
+    [
+      "005d74d0",
+      "005de8f0"
+    ],
+    [
+      "005d74d0",
+      "005de91e"
+    ],
+    [
+      "005d74d0",
+      "005de976"
+    ],
+    [
+      "005d74d0",
+      "005de9ce"
+    ],
+    [
+      "005d74d0",
+      "005dea84"
+    ],
+    [
+      "005ded20",
+      "005deb39"
+    ],
+    [
+      "005e3990",
+      "005de92b"
+    ],
+    [
+      "005e3990",
+      "005de983"
+    ],
+    [
+      "005e4c90",
+      "005deb23"
+    ],
+    [
+      "005e75f0",
+      "005de852"
+    ],
+    [
+      "005e8ec0",
+      "005deb40"
+    ],
+    [
+      "006375c0",
+      "005de7d0"
+    ],
+    [
+      "00637fe0",
+      "005debcc"
+    ],
+    [
+      "0064ebe0",
+      "005de871"
+    ],
+    [
+      "0064f430",
+      "005de7c4"
+    ],
+    [
+      "00660d80",
+      "005deae6"
+    ],
+    [
+      "006662d0",
+      "005deabf"
+    ],
+    [
+      "00673230",
+      "005deac8"
+    ],
+    [
+      "006af510",
+      "005deb83"
+    ],
+    [
+      "006b0740",
+      "005de8b7"
+    ],
+    [
+      "006b0740",
+      "005de9e3"
+    ],
+    [
+      "006b0c90",
+      "005de8c0"
+    ],
+    [
+      "006b0c90",
+      "005de9ec"
+    ],
+    [
+      "0086fece",
+      "005debc2"
+    ],
+    [
+      "0086fed9",
+      "005de7fb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

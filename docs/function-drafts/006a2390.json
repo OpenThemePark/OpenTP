@@ -1,0 +1,114 @@
+{
+  "address": "006a2390",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "GameSystem_Load",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "GameSystem_Load"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "TPWS — Per-park save",
+  "evidence": {
+    "saved": [
+      "ev_d5451cc2da09f42ba3d7927a44109ffb0099006e080f63db8ba6884a8108938f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 732,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `006a2390` | `GameSystem_Load` | validates `SYSG` upstream | confirmed |",
+      "alias": "GameSystem_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Initialization and save semantics",
+      "quote": "`006a2390` reads the same order. After all nine reads succeed, `006a2524`–`006a254a` rebases the three timestamps on the current process clock using records 7–9; the absolute copies read first are therefore replaced. The port models this completed-read transformation but does not yet claim parity for partial stream-I/O failures.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 100,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact nine-DWORD timing save record order from `006a2160` and successful-load timestamp rebasing from `006a2390`; partial serializer failure behavior remains outside the port.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Timing initialization and completed save/load transform | confirmed and ported as isolated core | `006a2160`, `006a2390`, `006a37cf`–`006a3804`, `006a43f3`–`006a442d` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 58,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- New Ghidra passes also confirmed and named `GameLoop_Update` (`006a4fd0`), `GameSystem_Save` (`006a2160`), and `GameSystem_Load` (`006a2390`), and verified the scheduler at `006a501c`–`006a50fb`, later budget reset at `006a574e`, initialization sites, and nine-record timing save/load transformation.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "0043ff43"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc930",
+      "006a23a7"
+    ],
+    [
+      "007cc930",
+      "006a23d3"
+    ],
+    [
+      "007cc930",
+      "006a23ff"
+    ],
+    [
+      "007cc930",
+      "006a242b"
+    ],
+    [
+      "007cc930",
+      "006a2457"
+    ],
+    [
+      "007cc930",
+      "006a2483"
+    ],
+    [
+      "007cc930",
+      "006a24af"
+    ],
+    [
+      "007cc930",
+      "006a24db"
+    ],
+    [
+      "007cc930",
+      "006a2507"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

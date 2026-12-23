@@ -1,0 +1,54 @@
+{
+  "address": "0063ef10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0063ef10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "State-entry RNG frontier (2026-12-14, static REA)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "accessor: it calls `0063ef10`, `0063dd20`, then `0063ef10` on `person+0xec`,",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00608f00",
+      "00609066"
+    ],
+    [
+      "0060ac80",
+      "0060ad04"
+    ],
+    [
+      "0060b460",
+      "0060b47a"
+    ],
+    [
+      "0060b460",
+      "0060b492"
+    ],
+    [
+      "0060bc90",
+      "0060bd37"
+    ],
+    [
+      "0060bd80",
+      "0060bdbd"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

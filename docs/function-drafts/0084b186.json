@@ -1,0 +1,184 @@
+{
+  "address": "0084b186",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0084b186",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UIWidget_SetPrimaryVisual"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_45ddf2f34b0d589b6218782f775592c4fb209ec46a59bb3a938a6f1b3e54c8a9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 301,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `0084b186` | `UIWidget_SetPrimaryVisual` (attach primitive visual at widget `+0x98`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UIWidget_SetPrimaryVisual",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 628,
+      "match": "adresse",
+      "heading": "`FUN_0084b186` / `FUN_0084b2de` — attach widget visuals",
+      "quote": "#### `FUN_0084b186` / `FUN_0084b2de` — attach widget visuals",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 633,
+      "match": "adresse",
+      "heading": "`FUN_0084b186` / `FUN_0084b2de` — attach widget visuals",
+      "quote": "- `FUN_0084b186(widgetVisual)` stores the primitive at widget `+0x98`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 645,
+      "match": "adresse",
+      "heading": "`FUN_00503090` — `!cbut`-backed button widget helper",
+      "quote": "- Attaches it as the widget visual via `FUN_0084b186(...)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 670,
+      "match": "adresse",
+      "heading": "`FUN_00518ed0` — random-seeded `lolight` root panel helper",
+      "quote": "- Attaches `lolight` as its main visual through `FUN_0084b186(...)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 988,
+      "match": "adresse",
+      "heading": "Construction model supported by executable evidence",
+      "quote": "- Visuals are attached to widgets as primary/secondary layers (`FUN_0084b186`, `FUN_0084b2de`).",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 854,
+      "match": "adresse",
+      "heading": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+      "quote": "| 1 | — | destroys widget (FUN_0084b186) |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "004f47f0",
+      "004f494e"
+    ],
+    [
+      "004f47f0",
+      "004f49eb"
+    ],
+    [
+      "00501d50",
+      "00501dbd"
+    ],
+    [
+      "00503090",
+      "005030f7"
+    ],
+    [
+      "00517400",
+      "00517467"
+    ],
+    [
+      "00518ed0",
+      "00518f77"
+    ],
+    [
+      "0052f440",
+      "0052f480"
+    ],
+    [
+      "0052f440",
+      "0052f4c8"
+    ],
+    [
+      "0054d770",
+      "0054d886"
+    ],
+    [
+      "0054d770",
+      "0054d97b"
+    ],
+    [
+      "0054d770",
+      "0054e51d"
+    ],
+    [
+      "0057ba00",
+      "0057bb33"
+    ],
+    [
+      "0057ba00",
+      "0057bb5a"
+    ],
+    [
+      "0059e230",
+      "0059e2de"
+    ],
+    [
+      "005a0810",
+      "005a0951"
+    ],
+    [
+      "005a0810",
+      "005a096f"
+    ],
+    [
+      "005a4cd0",
+      "005a4e50"
+    ],
+    [
+      "005a6440",
+      "005a654a"
+    ],
+    [
+      "0084deea",
+      "0084e00d"
+    ],
+    [
+      "0084ea0b",
+      "0084ebe0"
+    ]
+  ],
+  "callees": [
+    [
+      "0084b889",
+      "0084b2b3"
+    ],
+    [
+      "0084f8c0",
+      "0084b1b6"
+    ],
+    [
+      "0084fb00",
+      "0084b218"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

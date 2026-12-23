@@ -1,0 +1,180 @@
+{
+  "address": "005e4790",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e4790",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "StallEntity_MaintenanceTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Stall / Attraction Entity (entity type 3)",
+  "evidence": {
+    "saved": [
+      "ev_d3e81e363ec8f4417db8a56f1ff9988e44cf6d0c7b48fa92ca07163407047f8c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 244,
+      "match": "adresse",
+      "heading": "Stall / Attraction Entity (entity type 3)",
+      "quote": "(`005e4790`) and `RideEntity_SimTick` (`005e4cb0`):",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 400,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005e4790` | `StallEntity_MaintenanceTick` | likely | Type-3 entity tick: breakdown/maintenance, state machine on +0xa0 |",
+      "alias": "StallEntity_MaintenanceTick",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 173,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Conséquence isolée.** Après la lecture finale, les deux circuits sont au statut 5, hors sélection, sans lien. Le test 00485BB0 accepte le premier et refuse le second. Le visiteur synthétique seul en file reste en état 14 pour le premier. Pour le second il quitte la file, reçoit la pensée 13 et passe à l’état 6. Les deux anciens témoins de la série 103 ne permettaient pas cette conclusion. Le nettoyage est appelé directement dans le témoin principal. Le passage par 005E4790 exige une liaison préparée. La fréquence et le déclenchement dans une partie normale restent inconnus.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "0063760d"
+    ],
+    [
+      "00649450",
+      "00649642"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e482e"
+    ],
+    [
+      "0043c700",
+      "005e4936"
+    ],
+    [
+      "00475220",
+      "005e4a0a"
+    ],
+    [
+      "00485ad0",
+      "005e4a10"
+    ],
+    [
+      "0048e780",
+      "005e4a16"
+    ],
+    [
+      "004a63f0",
+      "005e47dc"
+    ],
+    [
+      "004cd640",
+      "005e48a1"
+    ],
+    [
+      "004d15a0",
+      "005e4983"
+    ],
+    [
+      "005d74d0",
+      "005e47f1"
+    ],
+    [
+      "005e25b0",
+      "005e48da"
+    ],
+    [
+      "005e3990",
+      "005e49aa"
+    ],
+    [
+      "0061ac40",
+      "005e49e4"
+    ],
+    [
+      "006b0740",
+      "005e479a"
+    ],
+    [
+      "006b0740",
+      "005e47b6"
+    ],
+    [
+      "006b0740",
+      "005e485c"
+    ],
+    [
+      "006b0740",
+      "005e4877"
+    ],
+    [
+      "006b0740",
+      "005e4992"
+    ],
+    [
+      "006b0740",
+      "005e49b7"
+    ],
+    [
+      "006b0740",
+      "005e49fe"
+    ],
+    [
+      "006b0780",
+      "005e47fb"
+    ],
+    [
+      "006b0780",
+      "005e499b"
+    ],
+    [
+      "006b0780",
+      "005e49c0"
+    ],
+    [
+      "006b0c90",
+      "005e47bf"
+    ],
+    [
+      "006b0c90",
+      "005e4865"
+    ],
+    [
+      "006b0c90",
+      "005e4880"
+    ],
+    [
+      "006b0c90",
+      "005e4907"
+    ],
+    [
+      "0086fab0",
+      "005e48e2"
+    ],
+    [
+      "0086fab0",
+      "005e48ee"
+    ],
+    [
+      "0086fab0",
+      "005e491a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

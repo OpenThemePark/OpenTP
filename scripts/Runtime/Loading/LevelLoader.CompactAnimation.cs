@@ -14,6 +14,17 @@ public partial class LevelLoader
 	{
 		var playback = anim.Playback;
 		var transformPlayback = anim.TransformPlayback;
+		bool obstacle = spawned.Instance.GetParent() is Node owner && owner.HasMeta( "dbg_is_obstacle" )
+			&& owner.GetMeta( "dbg_is_obstacle" ).AsBool();
+		bool cameraObject = spawned.Instance.GetParent()?.GetMeta( "dbg_is_camera_path", false ).AsBool() == true;
+		var cameraPath = obstacle || cameraObject ? CompactCameraPath.Find( spawned.Hierarchy, anim, spawned.HelperRoutes, spawned.SourceMeshTransforms ) : null;
+		bool catalogClips = spawned.Instance.GetParent()?.GetMeta( "dbg_uses_catalog_clips", false ).AsBool() == true;
+		bool authoredPose = obstacle || cameraObject || catalogClips || rseControlled;
+		var textures = anim.TextureTracks.Where( track => spawned.Textures.ContainsKey( track.Slot ) )
+			.Select( track => new TextureBinding( track, spawned.Textures[track.Slot] ) ).ToArray();
+		bool hasMotion = cameraPath != null || anim.IsHold || anim.UvTracks.Length > 0 || textures.Length > 0 || anim.PositionTracks.Length > 0 || BindRouteTracks( spawned, anim ).Length > 0 || anim.VisibilityTracks.Length > 0 || (authoredPose && anim.VertexAnimationTracks.Length > 0);
+		if ( playback == null && transformPlayback == null && hasMotion )
+			transformPlayback = new OpenTP.ModelFile.CompactTransformPlaybackData();
 		if ( playback == null && transformPlayback == null )
 		{
 			GD.Print( $"[LevelLoader] {fileName}: no playback decoded (neither morph nor transform)" );
@@ -28,7 +39,9 @@ public partial class LevelLoader
 
 		if ( transformPlayback != null )
 		{
-			transformPlayback = SanitizeTransformPlayback( fileName, transformPlayback, spawned.SourceMeshTransforms.Length, spawned.MeshParentIndices );
+			transformPlayback = SanitizeTransformPlayback( fileName, transformPlayback, spawned.SourceMeshTransforms.Length, spawned.MeshParentIndices, spawned.Hierarchy );
+			if ( transformPlayback == null && hasMotion )
+				transformPlayback = new OpenTP.ModelFile.CompactTransformPlaybackData();
 			if ( transformPlayback == null )
 			{
 				GD.Print( $"[LevelLoader] {fileName}: all transform tracks resolved out-of-range for '{spawned.Instance.Name}'" );
@@ -36,8 +49,7 @@ public partial class LevelLoader
 			}
 		}
 
-		LogCompactAnimationSummary( spawned, fileName, anim, playback, transformPlayback, AnimationTickMs );
-		LogTransformPlaybackBasisDifferences( spawned, fileName, transformPlayback );
+		LogCompactAnimationSummary( spawned, fileName, anim, playback, transformPlayback );
 		var bindingSummary = playback != null
 			? BuildCompactBindingSummary( spawned, playback )
 			: null;
@@ -62,12 +74,15 @@ public partial class LevelLoader
 			.OrderBy( pair => pair.SurfaceIndex )
 			.ToArray();
 
-		bool useBlendShape = playback != null &&
+		// Script-driven and catalog objects alternate morphs and transform rebuilds
+		// on one mesh. Godot requires a fixed blend shape count per surface.
+		bool useBlendShape = playback != null && !catalogClips && !rseControlled &&
 			!_terrainModels.Contains( spawned ) &&
 			TryBuildMorphBlendShape( spawned, animatedSurfaces, fileName );
-		var state = CreateCompactAnimationState( spawned, fileName, anim, metadataNode, groupedTargets, animatedSurfaces, transformPlayback, useBlendShape, rseControlled, autoPlayCompactAnimations );
-		ApplyCompactAnimationMetadata( metadataNode, fileName, anim, playback, transformPlayback, useBlendShape, bindingSummary );
+		var state = CreateCompactAnimationState( spawned, fileName, anim, metadataNode, groupedTargets, animatedSurfaces, transformPlayback, useBlendShape, rseControlled, autoPlayCompactAnimations, authoredPose, textures, cameraObject && cameraPath != null );
+		ApplyCompactAnimationMetadata( metadataNode, fileName, anim, playback, transformPlayback, useBlendShape, bindingSummary, state.TransformDurationTicks );
 
+		state.CameraPath = cameraPath;
 		_compactTerrainAnimations.Add( state );
 		InitializeBoundAnimationState( spawned, state, playback, transformPlayback, bindingSummary );
 		return true;
@@ -78,17 +93,17 @@ public partial class LevelLoader
 		string fileName,
 		OpenTP.ModelFile.CompactAnimationData anim,
 		OpenTP.ModelFile.CompactPlaybackData? playback,
-		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
-		float animationTickMs )
+		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback )
 	{
 		if ( transformPlayback != null )
 		{
 			int meshCount = spawned.SourceMeshTransforms.Length;
-			float totalMs = anim.FrameDurationMs * GetTransformPlaybackDurationTicks( transformPlayback );
-			// UNUSED GD.Print( $"[LevelLoader] {fileName}: transform-track  duration={GetTransformPlaybackDurationTicks( transformPlayback ):F0} units × {anim.FrameDurationMs}ms = {totalMs:F0}ms  tracks={transformPlayback.Tracks.Length}  base-meshes={meshCount}" );
+			bool verbose = OS.IsStdOutVerbose();
 			foreach ( var track in transformPlayback.Tracks )
 			{
 				bool primary = track.TargetMeshIndex >= 0 && track.TargetMeshIndex < meshCount;
+				if ( primary && !verbose )
+					continue;
 				bool remapped = track.SourceTargetMeshIndex != track.TargetMeshIndex;
 				string meshName = primary && track.TargetMeshIndex < spawned.SourceMeshNames.Length
 					? spawned.SourceMeshNames[track.TargetMeshIndex]
@@ -99,37 +114,11 @@ public partial class LevelLoader
 				GD.Print( $"[LevelLoader]   track={track.TrackIndex} target={track.SourceTargetMeshIndex} resolved={track.TargetMeshIndex} mesh='{meshName}' kf={track.RotationKeyframes.Length} t=[{track.StartTimeMs}..{track.EndTimeMs}] [{status}]" );
 			}
 		}
-		else if ( playback != null )
+		else if ( playback != null && OS.IsStdOutVerbose() )
 		{
 			int cycleMs = anim.FrameCount * anim.FrameDurationMs;
 			GD.Print( $"[LevelLoader] {fileName}: morph  frames={anim.FrameCount} × {anim.FrameDurationMs}ms = {cycleMs}ms/cycle  scale16.16=0x{anim.PlaybackScale16_16:X}  affected={playback.AffectedVertexIndices.Length}  base-bindings={spawned.SequentialBindings.Length}" );
 		}
-	}
-
-	private static void LogTransformPlaybackBasisDifferences(
-		SpawnedModelInfo spawned,
-		string fileName,
-		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback )
-	{
-		if ( transformPlayback == null )
-			return;
-
-		var adjustedMeshes = transformPlayback.Tracks
-			.Select( track => track.TargetMeshIndex )
-			.Distinct()
-			.Where( meshIndex =>
-				meshIndex >= 0 &&
-				meshIndex < spawned.LocalMeshTransforms.Length &&
-				meshIndex < spawned.PlaybackLocalMeshTransforms.Length &&
-				DidBasisChange( spawned.LocalMeshTransforms[meshIndex], spawned.PlaybackLocalMeshTransforms[meshIndex] ) )
-			.Select( meshIndex =>
-				meshIndex < spawned.SourceMeshNames.Length
-					? spawned.SourceMeshNames[meshIndex]
-					: meshIndex.ToString() )
-			.ToArray();
-
-		if ( adjustedMeshes.Length > 0 )
-			GD.Print( $"[LevelLoader] {fileName}: playback keeps raw local basis for {string.Join( ", ", adjustedMeshes )}" );
 	}
 
 	private Dictionary<int, List<CompactVertexTarget>> BuildCompactVertexTargetGroups(
@@ -281,18 +270,74 @@ public partial class LevelLoader
 		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		bool useBlendShape,
 		bool rseControlled,
-		bool autoPlayCompactAnimations )
+		bool autoPlayCompactAnimations,
+		bool authoredPose, TextureBinding[] textures, bool cameraClip )
 	{
 		bool idleCompactLoop = IsIdleCompactAnimationFile( fileName );
 		bool constructCompact = IsConstructCompactAnimationFile( fileName );
 		bool defaultIsPlaying = autoPlayCompactAnimations && !rseControlled && !constructCompact;
 		bool defaultShouldLoop = autoPlayCompactAnimations && !constructCompact && ( !rseControlled || idleCompactLoop );
-		float transformDurationTicks = transformPlayback != null
-			? GetTransformPlaybackDurationTicks( transformPlayback )
-			: 0f;
+		float transformDurationTicks = 0f;
+		if ( transformPlayback != null )
+		{
+			transformDurationTicks = GetTransformPlaybackDurationTicks( transformPlayback );
+			if ( (anim.IsHold || textures.Length > 0) && transformPlayback.Tracks.Length == 0 && anim.PositionTracks.Length == 0 && anim.VertexAnimationTracks.Length == 0 )
+				transformDurationTicks = anim.DurationTicks;
+			foreach ( var (_, route) in BindRouteTracks( spawned, anim ) )
+				transformDurationTicks = System.Math.Max( transformDurationTicks, route.Start + route.Percent.Length - 1 );
+			foreach ( var position in anim.PositionTracks )
+				transformDurationTicks = System.Math.Max( transformDurationTicks, position.Times[^1] );
+			foreach ( var track in anim.VertexAnimationTracks )
+				foreach ( var block in track.DeformingBlocks )
+					transformDurationTicks = System.Math.Max( transformDurationTicks, block.FrameTimes[^1] );
+			foreach ( var uv in anim.UvTracks )
+				foreach ( var keys in uv.Ticks )
+					transformDurationTicks = System.Math.Max( transformDurationTicks, keys[^1] );
+			foreach ( var shown in anim.VisibilityTracks )
+				foreach ( var key in shown.Keys )
+					transformDurationTicks = System.Math.Max( transformDurationTicks, System.Math.Abs( (int)key ) );
+		}
+		// The camera node is invisible; the clip still lasts its whole duration.
+		if ( cameraClip )
+			transformDurationTicks = anim.DurationTicks;
+		// A script plays the clip's section [0, duration] (+0x210). Some tracks hold
+		// keys beyond it, such as the Hallow gate rotations at 422 and 600.
+		if ( rseControlled && anim.DurationTicks > 0 )
+			transformDurationTicks = System.Math.Min( transformDurationTicks, anim.DurationTicks );
+
+		var rotationBases = spawned.PlaybackLocalMeshTransforms;
+		if ( authoredPose && transformPlayback != null )
+		{
+			// These clips supply an absolute local orientation. Multiplying it
+			// by the folded bind pose would rotate the moving parts twice.
+			rotationBases = (System.Numerics.Matrix4x4[])rotationBases.Clone();
+			foreach ( var track in transformPlayback.Tracks )
+			{
+				int index = track.TargetMeshIndex;
+				var basis = rotationBases[index];
+				if ( !System.Numerics.Matrix4x4.Decompose( basis, out var scale, out _, out var position ) ) continue;
+				// Keys are relative to the invisible ancestors folded into the mesh: keep
+				// their turn (water road sign -90 degrees, ice cream cornet 180).
+				var frame = spawned.Hierarchy.FirstOrDefault( n => n.VisibleMeshIndex == index )?.HelperFrame ?? System.Numerics.Matrix4x4.Identity;
+				if ( !System.Numerics.Matrix4x4.Decompose( frame, out _, out var turn, out _ ) ) turn = System.Numerics.Quaternion.Identity;
+				rotationBases[index] = System.Numerics.Matrix4x4.CreateFromQuaternion( turn ) *
+					System.Numerics.Matrix4x4.CreateScale( scale ) * System.Numerics.Matrix4x4.CreateTranslation( position );
+			}
+		}
 		return new CompactTerrainAnimationState
 		{
 			AnimationFileName = fileName,
+			UnkeyedMeshes = anim.UnkeyedNodes.Where( n => n < spawned.Hierarchy.Count && spawned.Hierarchy[n].IsRenderable )
+				.Select( n => spawned.Hierarchy[n].VisibleMeshIndex ).ToArray(),
+			Deformations = CompactDeformations.Bind( spawned, anim ),
+			TextureOnly = (anim.IsHold || textures.Length > 0) && anim.Playback == null && transformPlayback?.Tracks.Length == 0 &&
+				anim.PositionTracks.Length == 0 && anim.VertexAnimationTracks.Length == 0 && anim.VisibilityTracks.Length == 0 && anim.UvTracks.Length == 0,
+			Textures = textures,
+			Advisor = anim.TransformPlayback != null && spawned.Instance.GetParent()?.HasMeta( "advisor_dialogue" ) == true
+				? new AdvisorPose( spawned, anim ) : null,
+			Translations = new CompactTranslations( spawned.Hierarchy, anim.PositionTracks, authoredPose ),
+			RouteTracks = BindRouteTracks( spawned, anim ),
+			VisibilityTracks = BindVisibilityTracks( spawned, anim ),
 			Instance = spawned.Instance,
 			Mesh = spawned.Mesh,
 			Surfaces = spawned.Surfaces,
@@ -300,8 +345,10 @@ public partial class LevelLoader
 			FrameWeights = anim.Playback?.FrameWeights ?? System.Array.Empty<float>(),
 			TransformPlayback = transformPlayback,
 			SourceMeshes = spawned.SourceMeshes,
-			LocalMeshTransforms = spawned.LocalMeshTransforms,
-			PlaybackLocalMeshTransforms = spawned.PlaybackLocalMeshTransforms,
+			// Animated geometry must retain its authored local axes, even for
+			// tracks that deform vertices without any rotation keys.
+			LocalMeshTransforms = authoredPose ? spawned.PlaybackLocalMeshTransforms : spawned.LocalMeshTransforms,
+			PlaybackLocalMeshTransforms = rotationBases,
 			InheritParentBasis = spawned.InheritParentBasis,
 			MeshParentIndices = spawned.MeshParentIndices,
 			SourceMeshTransforms = spawned.SourceMeshTransforms,
@@ -327,7 +374,7 @@ public partial class LevelLoader
 		OpenTP.ModelFile.CompactPlaybackData? playback,
 		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		bool useBlendShape,
-		CompactBindingSummary? bindingSummary )
+		CompactBindingSummary? bindingSummary, float durationTicks )
 	{
 		string animKind = transformPlayback != null ? "transform" : "morph";
 		metadataNode.SetMeta( "dbg_anim_file", fileName );
@@ -336,7 +383,7 @@ public partial class LevelLoader
 		metadataNode.SetMeta(
 			"dbg_anim_display_frames",
 			transformPlayback != null
-				? System.Math.Max( 1, (int)System.Math.Ceiling( System.Math.Max( 1f, GetTransformPlaybackDurationTicks( transformPlayback ) ) ) )
+				? System.Math.Max( 1, (int)System.Math.Ceiling( System.Math.Max( 1f, durationTicks ) ) )
 				: System.Math.Max( 1, anim.FrameCount ) );
 		metadataNode.SetMeta( "dbg_anim_frame_ms", anim.FrameDurationMs );
 		metadataNode.SetMeta( "dbg_anim_current_frame", 0 );
@@ -346,6 +393,7 @@ public partial class LevelLoader
 		metadataNode.SetMeta( "dbg_anim_scale16_16", anim.PlaybackScale16_16 );
 		metadataNode.SetMeta( "dbg_anim_tick_ms", AnimationTickMs );
 		metadataNode.SetMeta( "dbg_anim_blend_shape", useBlendShape );
+		metadataNode.SetMeta( "dbg_anim_hold", anim.IsHold );
 		metadataNode.SetMeta( "dbg_anim_surface_count", bindingSummary?.SurfaceEntries.Length ?? 0 );
 		metadataNode.SetMeta( "dbg_anim_surface_summary", bindingSummary != null ? FormatCompactBindingSummary( bindingSummary.SurfaceEntries ) : "" );
 		metadataNode.SetMeta( "dbg_anim_mesh_summary", bindingSummary != null ? FormatCompactBindingSummary( bindingSummary.SourceMeshEntries ) : "" );
@@ -359,9 +407,14 @@ public partial class LevelLoader
 		OpenTP.ModelFile.CompactTransformPlaybackData? transformPlayback,
 		CompactBindingSummary? bindingSummary )
 	{
+		state.MetadataNode.SetMeta( "dbg_anim_init_playing", state.IsPlaying );
 		if ( transformPlayback != null )
 		{
-			RebuildTransformAnimatedMesh( state, 0 );
+			if ( state.IsPlaying )
+			{
+				RebuildTransformAnimatedMesh( state, 0 );
+			}
+
 			float clipMs = state.TransformDurationTicks * state.FrameDurationMs;
 		}
 		else if ( state.UseBlendShape )
@@ -373,7 +426,7 @@ public partial class LevelLoader
 			RebuildAnimatedTerrainMesh( state, playback!.FrameWeights[0] );
 		}
 
-		if ( bindingSummary != null )
+		if ( bindingSummary != null && OS.IsStdOutVerbose() )
 		{
 			string surfaceSummary = FormatCompactBindingSummary( bindingSummary.SurfaceEntries );
 			if ( !string.IsNullOrWhiteSpace( surfaceSummary ) )
@@ -382,10 +435,9 @@ public partial class LevelLoader
 			string meshSummary = FormatCompactBindingSummary( bindingSummary.SourceMeshEntries );
 			if ( !string.IsNullOrWhiteSpace( meshSummary ) )
 				GD.Print( $"[LevelLoader]   affected source meshes: {meshSummary}" );
-
-			if ( bindingSummary.UnmappedCompactIndices > 0 )
-				GD.Print( $"[LevelLoader]   unmapped compact vertices: {bindingSummary.UnmappedCompactIndices}" );
 		}
+		if ( bindingSummary is { UnmappedCompactIndices: > 0 } )
+			GD.Print( $"[LevelLoader] {state.AnimationFileName}: unmapped compact vertices: {bindingSummary.UnmappedCompactIndices}" );
 
 		if ( IsConstructCompactAnimationFile( state.AnimationFileName ) )
 			PrimeConstructAnimationToFinishedPose( state );

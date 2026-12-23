@@ -1,0 +1,7 @@
+[
+  {"id":"game-loop-clock-result-store","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a5025"}},
+  {"id":"game-loop-clock-delta","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a502b"}},
+  {"id":"game-loop-clock-threshold","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a502d"}},
+  {"id":"game-loop-clock-rebase","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a5035"}},
+  {"id":"game-loop-clock-rebase-store","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x006a503b"}}
+]

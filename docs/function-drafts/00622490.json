@@ -1,0 +1,93 @@
+{
+  "address": "00622490",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ScalarInt_GetValue",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ScalarInt_GetValue"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_69a6bc32b1e52fd0386ec3522a3b29ab81e806b62d2acd178359c5fec4b52b5c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 445,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00622490` | `ScalarInt_GetValue` (returns object DWORD `+0x00`) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ScalarInt_GetValue",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 52,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `00622490` | `ScalarInt_GetValue` | returns the DWORD at `+0x00`; monthly rollover calls it on global `00aa012c` |",
+      "alias": "ScalarInt_GetValue",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "results of `00622490` and `Finance_GetBalance` to histories at `+0x1f5b8` and",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "The remaining `00622490` producer is exactly two instructions: load DWORD `[ECX]`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 164,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global scalar snapshot getter | confirmed through explicit environment read | `00622490` reads `[ECX+0x00]`; caller object is global `00aa012c` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00581a90",
+      "00582189"
+    ],
+    [
+      "00582890",
+      "00582a67"
+    ],
+    [
+      "005af220",
+      "005af22f"
+    ],
+    [
+      "007753e0",
+      "0077580c"
+    ],
+    [
+      "00777120",
+      "00777193"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

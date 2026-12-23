@@ -1,0 +1,52 @@
+{
+  "address": "007a93b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a93b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Flying Rides",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 685,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a93b0` | `LobbyManager_Construct (global `0xc0a7ec`)` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/lobby-rendering.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "Native lobby logic",
+      "quote": "| `007a93b0`, `007a95c0` | lobby manager `0xc0a7ec` and its screens | confirmed |",
+      "alias": null,
+      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+    }
+  ],
+  "callers": [
+    [
+      "00792160",
+      "0079229d"
+    ]
+  ],
+  "callees": [
+    [
+      "00791e40",
+      "007a93ce"
+    ],
+    [
+      "0086fed9",
+      "007a93e1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

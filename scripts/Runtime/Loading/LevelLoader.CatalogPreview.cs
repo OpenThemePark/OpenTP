@@ -20,15 +20,17 @@ public partial class LevelLoader
 		return previewNode;
 	}
 
-	private void WarmCatalogPreviewCache()
+	private void WarmCatalogPreviewCache( LoadingScreen loading )
 	{
 		if ( _fs == null || string.IsNullOrWhiteSpace( CurrentLevel ) )
 			return;
 
 		EnsureCatalogPreviewTemplateRoot();
 		int warmed = 0;
+		int index = 0;
 		foreach ( var definition in _objectCatalog.GetAll() )
 		{
+			loading.Draw( 55 + 23 * index++ / _objectCatalog.Count );
 			if ( definition.Metadata == null || _catalogPreviewTemplateByObjectId.ContainsKey( definition.Id ) )
 				continue;
 
@@ -41,6 +43,8 @@ public partial class LevelLoader
 
 	private void ClearCatalogPreviewCache()
 	{
+		_catalogPreviewGeneration++;
+		_catalogPreviewPreparations.Clear();
 		_catalogPreviewTemplateByObjectId.Clear();
 		if ( _catalogPreviewTemplateRoot != null && GodotObject.IsInstanceValid( _catalogPreviewTemplateRoot ) )
 			_catalogPreviewTemplateRoot.QueueFree();
@@ -74,7 +78,9 @@ public partial class LevelLoader
 				return null;
 		}
 
-		return InstantiateTemplateClone( template, cloneAnimations: true );
+		var clone = InstantiateTemplateClone( template, cloneAnimations: true );
+		if (clone != null) ApplyCatalogSign(clone, definition);
+		return clone;
 	}
 
 	internal void ReleaseCatalogPreviewNode( Node3D? previewRoot )
@@ -128,10 +134,13 @@ public partial class LevelLoader
 
 	private Node3D? BuildCatalogPreviewTemplate( IGameObject definition )
 	{
-		var root = CreateCatalogPreviewRoot( definition );
-		if ( root == null )
-			return null;
+		var root = NewCatalogPreviewRoot( definition );
+		foreach ( var _ in PopulateCatalogPreviewRoot( root, definition, parsedModels: null ) ) { }
+		return StoreCatalogPreviewTemplate( definition, root );
+	}
 
+	private Node3D StoreCatalogPreviewTemplate( IGameObject definition, Node3D root )
+	{
 		PauseCompactAnimationsUnder( root );
 		CachePreviewBounds( root );
 		EnsureCatalogPreviewTemplateRoot().AddChild( root );
@@ -139,7 +148,10 @@ public partial class LevelLoader
 		return root;
 	}
 
-	private Node3D? CreateCatalogPreviewRoot( IGameObject definition )
+	private static bool UsesCatalogClips( IGameObject definition )
+		=> definition.Category is ObjectCategory.Feature or ObjectCategory.Sideshow or ObjectCategory.Facility;
+
+	private Node3D NewCatalogPreviewRoot( IGameObject definition )
 	{
 		var root = new Node3D
 		{
@@ -149,9 +161,15 @@ public partial class LevelLoader
 		root.SetMeta( "dbg_catalog_id", definition.Id );
 		root.SetMeta( "dbg_catalog_subdir", definition.SubDir );
 		root.SetMeta( "dbg_catalog_wad", definition.WadName );
+		root.SetMeta( "dbg_uses_catalog_clips", UsesCatalogClips( definition ) );
+		return root;
+	}
 
+	private IEnumerable<int> PopulateCatalogPreviewRoot( Node3D root, IGameObject definition,
+		Dictionary<string, OpenTP.ModelFile>? parsedModels )
+	{
 		if ( _fs == null || string.IsNullOrWhiteSpace( CurrentLevel ) || string.IsNullOrWhiteSpace( definition.WadPath ) )
-			return root;
+			yield break;
 
 		var wadOwnTex = GetOrLoadWadTextureCache( definition.WadPath );
 		var wadTexNames = new HashSet<string>( wadOwnTex.Keys, System.StringComparer.OrdinalIgnoreCase );
@@ -163,7 +181,7 @@ public partial class LevelLoader
 		if ( string.Equals( definition.SubDir, "rides", System.StringComparison.OrdinalIgnoreCase ) )
 			explicitMeshList = TryGetRidePreviewMeshList( definition.WadPath, definition.WadName );
 
-		LoadWadMeshes(
+		foreach ( var step in LoadWadMeshSteps(
 			definition.WadPath,
 			localTex,
 			root,
@@ -174,16 +192,10 @@ public partial class LevelLoader
 			wadTexNames: wadTexNames,
 			supplementalMeshNames: definition.Metadata?.SupplementalMeshes,
 			catalogMode: true,
-			explicitMeshList: explicitMeshList );
+			explicitMeshList: explicitMeshList,
+			parsedModels: parsedModels ) )
+			yield return step;
 		ApplyCatalogObjectSceneRotation( root, definition.Metadata, definition.WadPath, $"catalog/{definition.SubDir}", definition.WadName );
-
-		var companionDir = $"{ResolveCategoryDir( definition.SubDir )}/{definition.WadName}";
-		var sgnPath = ResolveCaseInsensitiveCompanionPath( companionDir, $"{definition.WadName}.sgn" );
-		var sgn = TryLoadSgnFile( sgnPath, definition.WadName );
-		if ( sgn != null )
-			ApplySignsToChildren( root, definition.WadName, sgn, definition.Metadata?.Name );
-
-		return root;
 	}
 
 	private IGameObject? ResolveCatalogDefinition( string subDir, string wadName )
@@ -330,6 +342,17 @@ public partial class LevelLoader
 		return previewMeshList;
 	}
 
+	// "p" + another model of the same archive is its catalog preview, never a placed part.
+	private static bool IsPairedPreview( string stem, HashSet<string> allStems, HashSet<string> normalizedStems )
+	{
+		if ( stem.Length < 2 || (stem[0] != 'p' && stem[0] != 'P') ) return false;
+		var unprefixed = stem.Substring( 1 );
+		// The preview's own idle clip, such as PJunsprayM, leaves with it.
+		if ( unprefixed.EndsWith( "m", System.StringComparison.OrdinalIgnoreCase ) && allStems.Contains( unprefixed[..^1] ) )
+			return true;
+		return allStems.Contains( unprefixed ) || normalizedStems.Contains( NormalizePreviewPairStem( unprefixed ) );
+	}
+
 	private static bool IsRidePreviewMesh(
 		string stem,
 		HashSet<string> allStems,
@@ -337,18 +360,9 @@ public partial class LevelLoader
 		string normalizedWadName,
 		bool hasExactRidePreview )
 	{
-		if ( string.IsNullOrWhiteSpace( stem ) || stem.Length < 2 )
+		if ( !IsPairedPreview( stem, allStems, normalizedStems ) )
 			return false;
-		if ( stem[0] != 'p' && stem[0] != 'P' )
-			return false;
-
-		var unprefixedStem = stem.Substring( 1 );
 		var familyStem = GetPreviewFamilyStem( stem );
-		bool isPairedPreview =
-			allStems.Contains( unprefixedStem ) ||
-			normalizedStems.Contains( NormalizePreviewPairStem( unprefixedStem ) );
-		if ( !isPairedPreview )
-			return false;
 		if ( !hasExactRidePreview )
 			return true;
 		if ( string.Equals( familyStem, normalizedWadName, System.StringComparison.OrdinalIgnoreCase ) )

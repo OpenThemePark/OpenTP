@@ -1,0 +1,57 @@
+{
+  "address": "0065b610",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065b610",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_756655738774ee289f22363e2dc8c94ed8dff99d26025d9307a3cb98bf0942ec",
+      "tools/rea/particle-lifecycle-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 99,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Particle expiry, controlled original x86.** REA parents `0065b140` (particle-tick) and `0065b610` (particle-lifecycle) in `tools/rea/*-20261215-r1-evidence/evidence.json`. The second tail call reuses the `00af3954` list; it skips owners with word `+2 != 0`. Signed owner `+6` selects a 52-byte record under `[00ae9b30]`. `0065b18f..198` saves its next word `+30` before `0065b1b8..1bc` decrements DWORD `+20` and branches on sign clear. Expiry is the sign bit of the wrapped result, not a signed comparison on the original value. Record `+26` selects the owner used for counter `+8` and optional spawn (`+98` nonnegative); the global count is `00ae9b08`. `0065b610` unlinks and repurposes `+30` for the previous free head `00af395c`, clearing word `+24` and setting `+32` to -1. The caller follows the saved word at `0065b466..46d`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "`tools/particle_lifecycle_x86.py` → `tools/rea/particle-lifecycle-x86-20261215-r1.json`. Four continuous x86 fixtures with owner index 3, owner DWORD `+78` from 0 to 3, free slots 5→2→8. Only the initial owner and free pool are supplied. Three original `00659e20` calls build 8→2→5. A fourth returns −1 with both mapped data regions byte-identical. Original `0065b140` passes keep records alive through remaining zero; the next pass unlinks 8, 2, 5 in order via `0065b610`. The free chain becomes 5→2→8 and the next allocation reuses 5. Checks cover counts, heads, live links in both directions, free forward links, flags and durations. No assertion of reciprocal free links. No execution of the two outer spawn paths, asset loader, secondary spawn, frame scheduling or rendering.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 305,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Current receipt r4: 1266/16049 retained. New 0065b610, 0065b570, 0065b5c0",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0065b140",
+      "0065b1fd"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

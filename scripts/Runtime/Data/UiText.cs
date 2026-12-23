@@ -31,6 +31,17 @@ public static class UiText
 {
 	private static string?[] _strings = Array.Empty<string?>();
 	private static bool _loaded;
+	private static string?[] _objectNames = Array.Empty<string?>();
+	public static string? ObjectSign(int id) => ObjectSignNames.Lookup(id, _objectNames);
+	private static string?[] _monthNames = Array.Empty<string?>();
+	private static readonly Dictionary<string, string?[]> _staffNames = new();
+	/// <summary>Entry of a staff name table such as GUARD_NAMES.str.</summary>
+	public static string StaffName( string table, int index )
+		=> _staffNames.TryGetValue( table, out var names ) && (uint)index < (uint)names.Length
+			? names[index] ?? $"{table} {index}" : $"{table} {index}";
+	/// <summary>Short month name of MONTHS.str, 0 = January.</summary>
+	public static string Month( int zeroBased )
+		=> (uint)zeroBased < (uint)_monthNames.Length ? _monthNames[zeroBased] ?? $"[{zeroBased}]" : $"[{zeroBased}]";
 
 	/// <summary>
 	/// Load UITEXT.str and MBToUni.dat for the given language.
@@ -39,6 +50,9 @@ public static class UiText
 	public static void Load( GameLanguage lang )
 	{
 		_loaded  = false;
+		_objectNames = Array.Empty<string?>();
+		_monthNames = Array.Empty<string?>();
+		_staffNames.Clear();
 		_strings = Array.Empty<string?>();
 
 		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
@@ -72,6 +86,15 @@ public static class UiText
 
 		_strings = ParseBfst( uitextData, table );
 		_loaded  = true;
+		try { _objectNames = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/OBJECT_NAMES.str"), table); }
+		catch (Exception ex) { GD.PushWarning($"OBJECT_NAMES: {ex.Message}"); }
+		try { _monthNames = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/MONTHS.str"), table); }
+		catch (Exception ex) { GD.PushWarning($"MONTHS: {ex.Message}"); }
+		foreach (string names in new[] { "HANDYMAN", "MECHANIC", "ENTERTAINER", "GUARD", "RESEARCHER", "GARDENER" })
+		{
+			try { _staffNames[names] = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/{names}_NAMES.str"), table); }
+			catch (Exception ex) { GD.PushWarning($"{names}_NAMES: {ex.Message}"); }
+		}
 		GD.Print( $"[UiText] Loaded {_strings.Length} UITEXT strings for {lang}." );
 	}
 
@@ -95,7 +118,7 @@ public static class UiText
 
 	// ─── Private helpers ────────────────────────────────────────────────────
 
-	private static string LangFolder( GameLanguage lang ) => lang switch
+	internal static string LangFolder( GameLanguage lang ) => lang switch
 	{
 		GameLanguage.English => "English",
 		GameLanguage.French  => "French",

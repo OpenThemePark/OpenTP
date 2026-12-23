@@ -1,0 +1,51 @@
+{
+  "address": "004b6f20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004b6f20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Release paths:** `FUN_004b6f20` (`ev_f6831f3ae7f167a9114cf251bcb08e0558666ff9181f8a42948d59d7a3e4365f`, `/home/bazzite/.hermes/cache/scratch/gates-model-instance-prepare-08/evidence.json`) calls `GlobalFree` on the image's `+0xb0` allocation pointer. `FUN_004c4860` and `FUN_004c4c60` (`ev_d42c6aa9f8eb16235857b3098d951b85780b7a0de3a59b0ee6f2961d13e21541`, `ev_7b65acaca209b0b763982597c6152295588afc4ce65ac7f509521fce4f102530`; `/home/bazzite/.hermes/cache/scratch/gates-model-release-call-sites-02/evidence.json`) call this helper for each entry in an owner array at `+0xdc` with count `+0xa8`, then free the array. `FUN_004c2080` also has a failure cleanup at `0x4c260e–0x4c260f` (`PUSH EDI; CALL 0x402095 -> FUN_004b6f20`) when the loaded model's `+0x98` is zero. These establish the allocation/free mechanisms, but the exact Water owner's array slot and its normal teardown invocation remain untraced.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004c2080",
+      "004c260f"
+    ],
+    [
+      "004c4860",
+      "004c487d"
+    ],
+    [
+      "004c4c60",
+      "004c4caf"
+    ],
+    [
+      "004c4c60",
+      "004c4dac"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6e30",
+      "004b6f2b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,136 @@
+{
+  "address": "005e0940",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e0940",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_IsQueueConnected"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_ca2b1ce785b4cc7de25511e826be14976dcaea2cb1af120405c253d1a515485c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 362,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `005e0940` | `Ride_IsQueueConnected` | partial | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Ride_IsQueueConnected",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 294,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- Leaving the queue tool sets `m_bFlashUnconnectedExit` (ride `+0x12f`, set in `004d2d20`, saved by `005dc430`). While `005e0940` finds no connection, `005e4ae0` adds a square dynamic face (`00687970`) on the neighbour of queue cell ride `+0x48`. Faces of kind 1 are drawn for 7 counter steps and skipped for 2 (`00687753`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 415,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "This path is conditional, not a claim that the predicate executes on every Person tick. `FUN_00615a80` consumes `FUN_0060b460`'s result: only a zero result reaches `FUN_0064fa30`; nonzero there requests state 3, otherwise it requests state 4. Original `E8 rel32` bytes now verify all 83 call sites to thunk `0040a358`, across eight parents: `00467930` (4), `005e0940` (1), `0063c630` (20), `0063f5d0` (16), `0063fb80` (2), `0063fe80` (5), `00640320` (31), and `00640cc0` (4). The wrapper frontier is also byte-checked: seven wrapper-entry `E9 rel32` jumps and 25 incoming transfers (24 CALLs, one JMP), with retained `procedure_references` and xref sets matching. A `GameLoop_Update` call site at `006a5313` reaches wrapper `0040943a → 00467930`, whose direct calls reach `0040a358 → 005d7b60`. The updated read-only acceptance is preserved at `scratch/simulation-spine-neighbor-callpath-acceptance-20261214.json`. This verifies a conditional static path, not execution of the routines or Godot behavior.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004d3200",
+      "004d3241"
+    ],
+    [
+      "004d6330",
+      "004d648f"
+    ],
+    [
+      "004d6330",
+      "004d6501"
+    ],
+    [
+      "004d6330",
+      "004d6549"
+    ],
+    [
+      "005022a0",
+      "0050252d"
+    ],
+    [
+      "0057d370",
+      "0057d3ca"
+    ],
+    [
+      "005b76b0",
+      "005b76fc"
+    ],
+    [
+      "005b7a20",
+      "005b7a69"
+    ],
+    [
+      "005e1ff0",
+      "005e1ffb"
+    ],
+    [
+      "005e4ae0",
+      "005e4b1a"
+    ],
+    [
+      "00660d80",
+      "006647c6"
+    ],
+    [
+      "00660d80",
+      "00664c13"
+    ],
+    [
+      "00660d80",
+      "00664c6e"
+    ],
+    [
+      "00666da0",
+      "00667011"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7b60",
+      "005e09ea"
+    ],
+    [
+      "005d8150",
+      "005e0974"
+    ],
+    [
+      "005d8150",
+      "005e09c9"
+    ],
+    [
+      "005d92e0",
+      "005e099f"
+    ],
+    [
+      "0065cc40",
+      "005e096e"
+    ],
+    [
+      "0065cc40",
+      "005e097e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

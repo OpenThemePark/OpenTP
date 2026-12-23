@@ -1,0 +1,142 @@
+{
+  "address": "006902f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_PickSpriteVariant",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Staff_PickSpriteVariant"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Result and scope",
+  "evidence": {
+    "saved": [
+      "ev_dc97dbcaac6413f71d6ee40682138e4903fcd7239aec779905d819ac64f8e70f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_272b1cfde1c92e3709b6362c5db20ee63e662466ac0a7a7533377bb639a6184b",
+      "../OpenTPI-rea-random-worker-new/0x6902f0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 27,
+      "match": "adresse",
+      "heading": "Result and scope",
+      "quote": "consumer `006902f0` (staff sprite selection). This is a map-owned state cell",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 66,
+      "match": "adresse",
+      "heading": "Evidence and reproducibility",
+      "quote": "| `006902f0` other simulation consumer | `ev_272b1cfde1c92e3709b6362c5db20ee63e662466ac0a7a7533377bb639a6184b` | `0x6902f0.json` |",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 549,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `006902f0` | `Staff_PickSpriteVariant` (lookup sprite variant count from `DAT_009d7008[type*3]`; return `(random>>2) % count`) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Staff_PickSpriteVariant",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 668,
+      "match": "nom",
+      "heading": "Staff Slots",
+      "quote": "| +0x10 | BYTE  | **Sprite variant** (from `Staff_PickSpriteVariant(sprite_id)`) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005d3230",
+      "005d3253"
+    ],
+    [
+      "006064e0",
+      "00606558"
+    ],
+    [
+      "0060c3f0",
+      "0060c8eb"
+    ],
+    [
+      "0060ffb0",
+      "0061001d"
+    ],
+    [
+      "0060ffb0",
+      "0061002c"
+    ],
+    [
+      "0060ffb0",
+      "0061003b"
+    ],
+    [
+      "00612740",
+      "00612f5b"
+    ],
+    [
+      "00612740",
+      "006130a2"
+    ],
+    [
+      "0061aec0",
+      "0061aef2"
+    ],
+    [
+      "006302c0",
+      "0063030a"
+    ],
+    [
+      "006302c0",
+      "00630392"
+    ],
+    [
+      "006302c0",
+      "0063041a"
+    ],
+    [
+      "006302c0",
+      "006304a2"
+    ],
+    [
+      "006302c0",
+      "0063052a"
+    ],
+    [
+      "006302c0",
+      "006305b2"
+    ]
+  ],
+  "callees": [
+    [
+      "006493e0",
+      "00690305"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

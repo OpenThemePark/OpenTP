@@ -1,0 +1,63 @@
+{
+  "address": "007cf3b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cf3b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Per-category SFX load — `FUN_008a6af0`",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 100,
+      "match": "adresse",
+      "heading": "Per-category SFX load — `FUN_008a6af0`",
+      "quote": "  → FUN_007cf3b0(\"SFX.map\", 0)             // find SFX.map in category",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "0044d6b0",
+      "0044d6ea"
+    ],
+    [
+      "00450a20",
+      "00450a33"
+    ],
+    [
+      "00450a20",
+      "00450a57"
+    ],
+    [
+      "007fac90",
+      "007fad0d"
+    ],
+    [
+      "007fac90",
+      "007fad25"
+    ],
+    [
+      "007fac90",
+      "007fad48"
+    ],
+    [
+      "008a6af0",
+      "008a6ba7"
+    ]
+  ],
+  "callees": [
+    [
+      "008715f0",
+      "007cf3db"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

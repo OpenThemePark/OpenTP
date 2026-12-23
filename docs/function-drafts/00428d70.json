@@ -1,0 +1,312 @@
+{
+  "address": "00428d70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00428d70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameScreens_Register"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Phase 1 — Pre-init Startup Sequence",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Phase 1 — Pre-init Startup Sequence",
+      "quote": "| `00428d70` | `GameScreens_Register` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "GameScreens_Register",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 201,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `00428d70` | `GameScreens_Register` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "GameScreens_Register",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Screen Registration — `GameScreens_Register` (`0x00428d70`)",
+      "quote": "## Screen Registration — `GameScreens_Register` (`0x00428d70`)",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 27,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| 2 | `00428d70` | `GameScreens_Register` | Register 14 game screen objects (0x40–0x50 bytes each) | confirmed |",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5b79"
+    ]
+  ],
+  "callees": [
+    [
+      "00428a30",
+      "00428fa2"
+    ],
+    [
+      "0044cd20",
+      "00428f86"
+    ],
+    [
+      "0044cd20",
+      "00428fe3"
+    ],
+    [
+      "0044cd20",
+      "00429039"
+    ],
+    [
+      "0044cd20",
+      "00429083"
+    ],
+    [
+      "0044cd20",
+      "004290cd"
+    ],
+    [
+      "0044cd20",
+      "0042916d"
+    ],
+    [
+      "0044cd20",
+      "004291c3"
+    ],
+    [
+      "0044ced0",
+      "00428f92"
+    ],
+    [
+      "0044ced0",
+      "00428fef"
+    ],
+    [
+      "0044ced0",
+      "004290d9"
+    ],
+    [
+      "0044ced0",
+      "00429179"
+    ],
+    [
+      "0044ced0",
+      "004291cf"
+    ],
+    [
+      "0044d060",
+      "00428e5e"
+    ],
+    [
+      "0044d090",
+      "00428dca"
+    ],
+    [
+      "0044d090",
+      "00428e14"
+    ],
+    [
+      "0044d090",
+      "00428ea8"
+    ],
+    [
+      "0044d090",
+      "00428ef2"
+    ],
+    [
+      "0044d090",
+      "00428f3c"
+    ],
+    [
+      "0044d090",
+      "00429123"
+    ],
+    [
+      "0044e550",
+      "00428db1"
+    ],
+    [
+      "0044e550",
+      "00428dfe"
+    ],
+    [
+      "0044e550",
+      "00429023"
+    ],
+    [
+      "0044e550",
+      "004290b7"
+    ],
+    [
+      "0044e550",
+      "00429157"
+    ],
+    [
+      "0044e690",
+      "00428e92"
+    ],
+    [
+      "0044e690",
+      "00428edc"
+    ],
+    [
+      "0044e8c0",
+      "0042910d"
+    ],
+    [
+      "0044ede0",
+      "00428f26"
+    ],
+    [
+      "0044ef00",
+      "00428fcd"
+    ],
+    [
+      "0044ef00",
+      "004291ad"
+    ],
+    [
+      "0044f020",
+      "00428f70"
+    ],
+    [
+      "0044f2b0",
+      "0042906d"
+    ],
+    [
+      "0044f3d0",
+      "00428e48"
+    ],
+    [
+      "004554e0",
+      "00428dd3"
+    ],
+    [
+      "004554e0",
+      "00428e1d"
+    ],
+    [
+      "004554e0",
+      "00428e67"
+    ],
+    [
+      "004554e0",
+      "00428eb1"
+    ],
+    [
+      "004554e0",
+      "00428efb"
+    ],
+    [
+      "004554e0",
+      "00428f45"
+    ],
+    [
+      "004554e0",
+      "00428f9b"
+    ],
+    [
+      "004554e0",
+      "00428ff8"
+    ],
+    [
+      "004554e0",
+      "00429042"
+    ],
+    [
+      "004554e0",
+      "0042908c"
+    ],
+    [
+      "004554e0",
+      "004290e2"
+    ],
+    [
+      "004554e0",
+      "0042912c"
+    ],
+    [
+      "004554e0",
+      "00429182"
+    ],
+    [
+      "004554e0",
+      "004291d8"
+    ],
+    [
+      "0086fed9",
+      "00428d8d"
+    ],
+    [
+      "0086fed9",
+      "00428dda"
+    ],
+    [
+      "0086fed9",
+      "00428e24"
+    ],
+    [
+      "0086fed9",
+      "00428e6e"
+    ],
+    [
+      "0086fed9",
+      "00428eb8"
+    ],
+    [
+      "0086fed9",
+      "00428f02"
+    ],
+    [
+      "0086fed9",
+      "00428f4c"
+    ],
+    [
+      "0086fed9",
+      "00428fa9"
+    ],
+    [
+      "0086fed9",
+      "00428fff"
+    ],
+    [
+      "0086fed9",
+      "00429049"
+    ],
+    [
+      "0086fed9",
+      "00429093"
+    ],
+    [
+      "0086fed9",
+      "004290e9"
+    ],
+    [
+      "0086fed9",
+      "00429133"
+    ],
+    [
+      "0086fed9",
+      "00429189"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

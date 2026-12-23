@@ -1,0 +1,7 @@
+[
+  {"id":"sound-target","tool":"analyze_function","arguments":{"procedure":"0x00652860","detail":"complete"}},
+  {"id":"sound-thunk","tool":"analyze_function","arguments":{"procedure":"0x00402dab","detail":"complete"}},
+  {"id":"target-callers","tool":"procedure_callers","arguments":{"procedure":"0x00652860"}},
+  {"id":"thunk-callers","tool":"procedure_callers","arguments":{"procedure":"0x00402dab"}},
+  {"id":"target-callees","tool":"procedure_callees","arguments":{"procedure":"0x00652860"}}
+]

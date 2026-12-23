@@ -1,0 +1,176 @@
+{
+  "address": "00652d00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00652d00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Ride Struct Layout (linked list nodes)",
+  "evidence": {
+    "saved": [
+      "ev_4024538e3681bcc5412400c1c8ca3f85fa6fe05f59ad4db63921bb4c57ec2a95",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 83,
+      "match": "adresse",
+      "heading": "Ride Struct Layout (linked list nodes)",
+      "quote": "| `[0x34]` | +0xd0 | DWORD* | FX/effect ptr (freed via `00652d00` on removal) |",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005bd890",
+      "005bd980"
+    ],
+    [
+      "005be980",
+      "005be98b"
+    ],
+    [
+      "005be9d0",
+      "005be9fb"
+    ],
+    [
+      "005bea60",
+      "005bea8d"
+    ],
+    [
+      "005beaf0",
+      "005beb11"
+    ],
+    [
+      "00642ed0",
+      "00642f05"
+    ],
+    [
+      "00642ed0",
+      "00642f2d"
+    ],
+    [
+      "00657010",
+      "00657022"
+    ],
+    [
+      "00657200",
+      "00657257"
+    ],
+    [
+      "00697170",
+      "006975bd"
+    ],
+    [
+      "0069b800",
+      "0069ba10"
+    ],
+    [
+      "006a67f0",
+      "006a67f9"
+    ],
+    [
+      "006ae8b0",
+      "006ae912"
+    ],
+    [
+      "00716bf0",
+      "00716ca7"
+    ],
+    [
+      "0079f350",
+      "0079f418"
+    ],
+    [
+      "0079f350",
+      "0079f421"
+    ],
+    [
+      "0079fb30",
+      "0079fc0a"
+    ],
+    [
+      "0079fb30",
+      "0079fc13"
+    ],
+    [
+      "0079ff00",
+      "0079ffda"
+    ],
+    [
+      "0079ff00",
+      "0079ffe3"
+    ],
+    [
+      "007a4210",
+      "007a4217"
+    ],
+    [
+      "007a4210",
+      "007a4220"
+    ],
+    [
+      "007a5fb0",
+      "007a5fce"
+    ],
+    [
+      "007a5fb0",
+      "007a5fd7"
+    ],
+    [
+      "007a6000",
+      "007a600f"
+    ],
+    [
+      "007a6000",
+      "007a6018"
+    ],
+    [
+      "007a62c0",
+      "007a62e8"
+    ],
+    [
+      "007a62c0",
+      "007a62f1"
+    ],
+    [
+      "007a63e0",
+      "007a6408"
+    ],
+    [
+      "007a63e0",
+      "007a6411"
+    ],
+    [
+      "007a6970",
+      "007a699d"
+    ],
+    [
+      "007a6970",
+      "007a69a6"
+    ],
+    [
+      "007a7580",
+      "007a75ad"
+    ],
+    [
+      "007a7580",
+      "007a75b6"
+    ]
+  ],
+  "callees": [
+    [
+      "0089c8b0",
+      "00652d3d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

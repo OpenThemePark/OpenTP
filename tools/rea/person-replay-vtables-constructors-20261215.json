@@ -1,0 +1,4 @@
+[
+ {"id":"global-init","tool":"analyze_function","arguments":{"procedure":"0x0041c250","detail":"complete"}},
+ {"id":"global-exit","tool":"analyze_function","arguments":{"procedure":"0x0041c280","detail":"complete"}}
+]

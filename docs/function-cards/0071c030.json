@@ -1,0 +1,15 @@
+{
+  "address": "0071c030",
+  "callers": "00718b40 au site 00718b84",
+  "effects": "Table 009de020, pas 0x38, compte signé 009e7198. ID 0x285 ou compte non positif : repli. Arrêt immédiat au premier DWORD +0 égal à 2, avant comparaison de l’ID +4. Première égalité retenue. Aucune mutation. ",
+  "evidence_id": "ev_f95ae603df35f5bb5ef5592a94eb7acdeab8eeee2c31a72480c2d0c54a930f0f",
+  "inputs": "Identifiant DWORD empilé ; RET 4.",
+  "name": "Advisor_IsResponseType1",
+  "outputs": "AL = 1 si le DWORD +8 vaut exactement 1, sinon 0, y compris au repli.",
+  "review": "Astra",
+  "role": "Tester le type 1 d’une réponse du conseiller.",
+  "status": "partial",
+  "unknowns": [
+    "Sens métier du type 1."
+  ]
+}

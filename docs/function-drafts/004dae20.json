@@ -1,0 +1,45 @@
+{
+  "address": "004dae20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dae20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Anim_NormalizeTransform"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Simulation Ticks",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 250,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `004dae20` | `Anim_NormalizeTransform` (normalize 3 column vectors of stride-4 SOA bone transform to prescribed lengths) | confirmed | — |",
+      "alias": "Anim_NormalizeTransform",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 94,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Compact animation function cluster mapped**: `Anim_InterpolateTrack` (`004ddae0`) is the per-track vertex keyframe interpolator (SOA output, AABB update, sound/texture-swap flags). `Anim_InterpolateBones` (`004e1fa0`) is the bone keyframe interpolator (timestamp table lookup, 2-float output per bone). `Anim_WriteTransform` (`004db400`) writes 3 direction vectors into a stride-4 SOA bone transform; `Anim_NormalizeTransform` (`004dae20`) renormalizes them. `Math_Transform3x3_SOA` (`004dceb0`) applies a 3×3 matrix to a stride-4 SOA block in-place. `Entity_AnimPlay` (`00465440`) / `Entity_AnimStop` (`004653a0`) toggle bit 0x10 on WAD model animation sections. `Music_AnimSyncTick` (`00716e30`) is the per-frame music-animation sync hook; `Music_TrackAdvance` (`00715ed0`) dispatches QSOUND calls based on `DAT_00bef068` mode flags; `Music_SyncSceneryAnim` (`00715cf0`) triggers scenery animations on music cue change (ride-type IDs 0x31–0x38, cue dispatch table at `DAT_009dd1e4`/`009dd2a4`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004ddae0",
+      "004de0a7"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

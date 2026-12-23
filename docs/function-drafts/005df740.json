@@ -1,0 +1,100 @@
+{
+  "address": "005df740",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005df740",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Global tick callers (2026-12-09)",
+  "evidence": {
+    "siblings": [
+      "ev_3aa4ef9df20ab9389043ef6b6f131b5ce715485c3bd3690c044191d29b5a38fd",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x5df740.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "Before parsing, `FUN_005db1b0` calls `FUN_005df740(0)`, which uses",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "its other fields, then calls `FUN_005df740(0)` **before** `FUN_005de610`.",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 252,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "`FUN_005df740` looks up the descriptor selected by `+0x16`; according to its",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 256,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "slot; `FUN_005df740` stores the result in object `+0x28` before the RSE is",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Nouvelle tranche native — instance RSE vers owner (2026-12-09).** Sur le `Game.exe` exact, `FUN_005de610` utilise l’objet `+0x16` pour résoudre le chemin `.rse`, mais passe séparément au parseur le premier mot de l’objet : le runtime/list ID attribué par `FUN_00637100`/`FUN_00649270` et copié par `FUN_006375c0`. Dans le constructeur `FUN_005db1b0`, `FUN_005df740(0)` s’exécute avant le parseur; selon le descripteur `+0x16`, il appelle `0x0040a63c → FUN_004c3710` (configuration `0x32f` ou `0x361`) et stocke le slot propriétaire retourné dans l’objet `+0x28`. `FUN_006aec50` résout ensuite le runtime/list ID via le pool de 20 octets `DAT_00aa18b0`, lit le pointeur d’objet puis son champ `+0x28`, et publie le slot dans le contexte RSE `+0xc8`; `TRIGANIM` réutilise ce slot dans `DAT_00a327a4`. La chaîne générique objet-RSE→owner natif est donc établie; restent l’identification du descripteur et du slot spécifiques à `sideshow/arcade`, puis le raccord de cet owner aux sections compactes `arcadem1/arcadem2`. Les neuf appels de création couvrant six routines ont été inspectés, sans attribution à l’objet Arabian. `arcade.sam` indique `Info.Id 3300`, mais cela ne prouve ni le runtime/list ID ni le descripteur `+0x16`. Aucun code runtime n’a été modifié; le saut n’est pas corrigé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "005db1b0",
+      "005db7c9"
+    ],
+    [
+      "0064e460",
+      "0064e4a6"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005df750"
+    ],
+    [
+      "004c3710",
+      "005df86b"
+    ],
+    [
+      "004c44a0",
+      "005df7c6"
+    ],
+    [
+      "004c44a0",
+      "005df82f"
+    ],
+    [
+      "004cbb10",
+      "005df83c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

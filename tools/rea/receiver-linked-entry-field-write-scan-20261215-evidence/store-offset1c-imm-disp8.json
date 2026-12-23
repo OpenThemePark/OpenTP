@@ -1,0 +1,120 @@
+{
+  "evidence_id": "ev_8f359df7a3351b445bd7e98576e7ded0cfe4bbfac332cba38e453afeebd73390",
+  "subject": {
+    "name": "Game.exe",
+    "digest": {
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7"
+    },
+    "local_path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+    "format": "pe",
+    "architecture": "x86"
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "parameters": {
+      "target_kind": "executable",
+      "target_format": "pe",
+      "architecture": "x86",
+      "import_mode": "existing-project-private-copy-v1",
+      "annotation_policy": "read-only-existing-project-v1",
+      "byte_search_boundary": "contiguous-eligible-initialized-blocks-v1",
+      "load_image_observations": "source-mappings-entry-context-relocation-symbol-v3",
+      "function_body_evidence": "complete-inclusive-ranges-v1",
+      "function_references": "complete-body-and-entry-reference-manager-v3",
+      "call_relationship_coverage": "function-body-call-coverage-v5",
+      "function_dossier_coverage": "observed-facets-and-call-relationships-v1",
+      "string_inventory_evidence": "defined-data-coverage-v1",
+      "data_type_observations": "bit-field-base-and-lookup-v1",
+      "location_resolution": "explicit-address-exact-entry-symbol-first-v3",
+      "procedure_search": "primary-and-exact-entry-symbol-names-v1",
+      "procedure_file_offset_resolution": "address-first-unique-target-source-mapping-v2",
+      "instruction_flow_evidence": "decoded-return-pcode-v1",
+      "instruction_status": "unlisted-address-without-decode-v1",
+      "instruction_references": "exact-address-incoming-without-synthetic-entry-v3",
+      "function_boundary_observations": "ghidra-function-boundary-limitations-v4",
+      "existing_project": {
+        "configured_path": "/home/bazzite/Documents/OpenTP-ghidra-12.1.4/OpenTP-12.1.4.gpr",
+        "project_path": "/var/home/bazzite/Documents/OpenTP-ghidra-12.1.4",
+        "project_name": "OpenTP-12.1.4",
+        "program_name": "Game.exe",
+        "sha256": "46f7e796a493b3fb7cadd4a3e80d68f16446951f866a66a32cf3a78ce8b115c7"
+      },
+      "original_analysis": {
+        "completeness": "unknown",
+        "settings": "unknown"
+      },
+      "no_return_repair": "disabled-existing-project",
+      "process_launch": "inspected-jvm-launch-support-v1"
+    },
+    "digest": "cff47527aba5be46df0f83b99bb5880f2aeb006ff188742cfb5fcf6ea6ad6914"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "search_bytes",
+  "parameters": {
+    "pattern": "C7 40 1C 00 00 00 00",
+    "mask": "FF F8 FF 00 00 00 00",
+    "start": "0x0089c000",
+    "end": "0x008a5000",
+    "limit": 1000
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "matches": [
+      {
+        "address": "0x89e7db",
+        "segment": ".text",
+        "file_offset": 4843483,
+        "procedure": {
+          "address": "0x89e7c0",
+          "name": "FUN_0089e7c0"
+        }
+      },
+      {
+        "address": "0x89f490",
+        "segment": ".text",
+        "file_offset": 4846736,
+        "procedure": {
+          "address": "0x89f460",
+          "name": "InitializeObjectAndBlockContainer"
+        }
+      }
+    ],
+    "searched": {
+      "blocks": [
+        {
+          "segment": ".text",
+          "start": "0x89c000",
+          "end": "0x8a5000",
+          "bytes": 36865
+        }
+      ],
+      "bytes": 36865,
+      "skipped_uninitialized": [],
+      "skipped_not_loaded": []
+    },
+    "complete": true,
+    "next_cursor": null
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "This session opens a caller-selected existing Ghidra project through a private copy, without import, auto-analysis or repair scripts. Original analysis completeness and settings are unknown.",
+    "The original project is never opened by Ghidra or modified. The private copy is read-only to bridge operations and deleted on close; original executable bytes are never written.",
+    "The analysis profile records the selected project content fingerprint and program name. The imported program SHA-256 must match the admitted target; the project may contain caller annotations or earlier edits, which are not fresh REA discoveries.",
+    "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "Searches contiguous eligible initialized loader-adjusted memory in provider address order, including across adjacent blocks. Bounds and page coverage ends are inclusive. Uninitialized blocks are listed separately and break search runs. Overlapping matches are included. A cursor resumes the same target, profile and query. Cancellation discards the active search and returns no successful partial page."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+}

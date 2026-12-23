@@ -1,0 +1,637 @@
+{
+  "address": "0051ff90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0051ff90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Confirmed entry thunks into higher-level UI constructors",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Confirmed entry thunks into higher-level UI constructors",
+      "quote": "| `0x0040191f` | `0x0051ff90` | Status/options-style screen with `happygrad.tga` / `ridestatbar.tga` assets |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051ff90`",
+      "quote": "### Constructor family: `0x0051ff90`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 158,
+      "match": "adresse",
+      "heading": "Constructor family: `0x0051ff90`",
+      "quote": "- `0x0051ff90` is entered through thunk `0x0040191f`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "- `0x0051ff90` differs materially:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 220,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "- `0x0051ff90` is reachable from a different, wider dispatcher at `0x0054f4f0`:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 222,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "  - branch `0x0054f52b` calls `0x0040191f -> 0x0051ff90`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 230,
+      "match": "adresse",
+      "heading": "Relationship between the recovered families",
+      "quote": "- That does not identify `0x0051ff90` by name, but it does show the broader dispatcher is",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 254,
+      "match": "adresse",
+      "heading": "BFST caption evidence",
+      "quote": "- `0x0051ff90` exposes staff-facing metric labels:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 313,
+      "match": "adresse",
+      "heading": "BFST neighborhood evidence",
+      "quote": "- The staff-facing `0x0051ff90` family now sits in a much broader executable-backed staff UI text",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 397,
+      "match": "adresse",
+      "heading": "Ghidra follow-up: wider dispatcher branch resolutions",
+      "quote": "- `0x0054f52b` calls thunk `0x0040191f -> 0x0051ff90`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 605,
+      "match": "adresse",
+      "heading": "Staff / employee family",
+      "quote": "- `0x0051ff90` is currently the strongest recovered **staff detail / wage / happiness /",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 990,
+      "match": "adresse",
+      "heading": "Confirmed finance/stat-panel pattern",
+      "quote": "- `0x0051ff90` attaches `ridestatbar.tga` and `happygrad.tga` repeatedly.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004e82a0",
+      "005205c1"
+    ],
+    [
+      "004e82a0",
+      "00520681"
+    ],
+    [
+      "004f8e50",
+      "005204bb"
+    ],
+    [
+      "004fa090",
+      "0051ffad"
+    ],
+    [
+      "004fa090",
+      "00520214"
+    ],
+    [
+      "004fa090",
+      "00520228"
+    ],
+    [
+      "004fa090",
+      "00520242"
+    ],
+    [
+      "004fa090",
+      "00520259"
+    ],
+    [
+      "004fa090",
+      "00520270"
+    ],
+    [
+      "004fa090",
+      "00520287"
+    ],
+    [
+      "004fa090",
+      "0052029c"
+    ],
+    [
+      "004fa090",
+      "005202d3"
+    ],
+    [
+      "004fa090",
+      "00520307"
+    ],
+    [
+      "004fa090",
+      "0052033b"
+    ],
+    [
+      "004fa090",
+      "0052036f"
+    ],
+    [
+      "004fa090",
+      "005203a3"
+    ],
+    [
+      "00500de0",
+      "0052056c"
+    ],
+    [
+      "00500de0",
+      "0052061e"
+    ],
+    [
+      "00500de0",
+      "00520707"
+    ],
+    [
+      "00500de0",
+      "0052078c"
+    ],
+    [
+      "00500f60",
+      "005200bd"
+    ],
+    [
+      "00500f60",
+      "005200f6"
+    ],
+    [
+      "00500f60",
+      "0052012e"
+    ],
+    [
+      "00500f60",
+      "00520167"
+    ],
+    [
+      "00500f60",
+      "005201a0"
+    ],
+    [
+      "00500f60",
+      "005201d8"
+    ],
+    [
+      "00500f60",
+      "005204f4"
+    ],
+    [
+      "00500f60",
+      "00520635"
+    ],
+    [
+      "00500f60",
+      "0052072a"
+    ],
+    [
+      "005013c0",
+      "0051ffbd"
+    ],
+    [
+      "00501cd0",
+      "0051fff1"
+    ],
+    [
+      "00501d50",
+      "00520505"
+    ],
+    [
+      "00501fe0",
+      "00520598"
+    ],
+    [
+      "00501fe0",
+      "00520658"
+    ],
+    [
+      "00503090",
+      "005200c7"
+    ],
+    [
+      "00503090",
+      "00520100"
+    ],
+    [
+      "00503090",
+      "00520138"
+    ],
+    [
+      "00503090",
+      "00520171"
+    ],
+    [
+      "00503090",
+      "005201aa"
+    ],
+    [
+      "00503090",
+      "005201e2"
+    ],
+    [
+      "00503ad0",
+      "005208bb"
+    ],
+    [
+      "00512330",
+      "00520553"
+    ],
+    [
+      "00512330",
+      "00520605"
+    ],
+    [
+      "00512330",
+      "005206e2"
+    ],
+    [
+      "00512330",
+      "00520767"
+    ],
+    [
+      "0051fe60",
+      "005207dc"
+    ],
+    [
+      "0054a880",
+      "0051ffc6"
+    ],
+    [
+      "005afdc0",
+      "005206a5"
+    ],
+    [
+      "005b3530",
+      "00520852"
+    ],
+    [
+      "0064eac0",
+      "0052069e"
+    ],
+    [
+      "0064eac0",
+      "0052084b"
+    ],
+    [
+      "0084a3e7",
+      "00520577"
+    ],
+    [
+      "0084a3e7",
+      "00520629"
+    ],
+    [
+      "0084a3e7",
+      "0052071e"
+    ],
+    [
+      "0084a3e7",
+      "005207a3"
+    ],
+    [
+      "0084b2de",
+      "00520563"
+    ],
+    [
+      "0084b2de",
+      "005205d1"
+    ],
+    [
+      "0084b2de",
+      "00520615"
+    ],
+    [
+      "0084b2de",
+      "00520691"
+    ],
+    [
+      "0084b2de",
+      "005206fe"
+    ],
+    [
+      "0084b2de",
+      "00520783"
+    ],
+    [
+      "0084b8e6",
+      "00520004"
+    ],
+    [
+      "0084b8e6",
+      "0052009a"
+    ],
+    [
+      "0084b8e6",
+      "005200d3"
+    ],
+    [
+      "0084b8e6",
+      "0052010c"
+    ],
+    [
+      "0084b8e6",
+      "00520144"
+    ],
+    [
+      "0084b8e6",
+      "0052017d"
+    ],
+    [
+      "0084b8e6",
+      "005201b6"
+    ],
+    [
+      "0084b8e6",
+      "00520204"
+    ],
+    [
+      "0084b8e6",
+      "005202af"
+    ],
+    [
+      "0084b8e6",
+      "005202e6"
+    ],
+    [
+      "0084b8e6",
+      "0052031a"
+    ],
+    [
+      "0084b8e6",
+      "0052034e"
+    ],
+    [
+      "0084b8e6",
+      "00520382"
+    ],
+    [
+      "0084b8e6",
+      "005203b6"
+    ],
+    [
+      "0084b8e6",
+      "0052046b"
+    ],
+    [
+      "0084b8e6",
+      "0052051d"
+    ],
+    [
+      "0084b8e6",
+      "0052052b"
+    ],
+    [
+      "0084b8e6",
+      "0052058c"
+    ],
+    [
+      "0084b8e6",
+      "005205dd"
+    ],
+    [
+      "0084b8e6",
+      "0052064c"
+    ],
+    [
+      "0084b8e6",
+      "005206f7"
+    ],
+    [
+      "0084b8e6",
+      "00520717"
+    ],
+    [
+      "0084b8e6",
+      "0052073a"
+    ],
+    [
+      "0084b8e6",
+      "0052077c"
+    ],
+    [
+      "0084b8e6",
+      "0052079c"
+    ],
+    [
+      "0084b8e6",
+      "005207b4"
+    ],
+    [
+      "0084b8e6",
+      "005207c9"
+    ],
+    [
+      "0084b8e6",
+      "005207f5"
+    ],
+    [
+      "0084b8e6",
+      "00520801"
+    ],
+    [
+      "0084b8e6",
+      "005208a8"
+    ],
+    [
+      "0084baf3",
+      "005207d0"
+    ],
+    [
+      "0084c63f",
+      "00520082"
+    ],
+    [
+      "0084d0a9",
+      "00520883"
+    ],
+    [
+      "0084d13d",
+      "00520898"
+    ],
+    [
+      "0084d6d6",
+      "00520580"
+    ],
+    [
+      "0084d6d6",
+      "00520640"
+    ],
+    [
+      "0084d6d6",
+      "00520741"
+    ],
+    [
+      "0084d6d6",
+      "005207bb"
+    ],
+    [
+      "0084dea0",
+      "0051ffde"
+    ],
+    [
+      "00851fbf",
+      "0052006b"
+    ],
+    [
+      "008543d4",
+      "005204c9"
+    ],
+    [
+      "008549ce",
+      "00520076"
+    ],
+    [
+      "00854e0a",
+      "005204d0"
+    ],
+    [
+      "008551be",
+      "0052002a"
+    ],
+    [
+      "008551be",
+      "00520035"
+    ],
+    [
+      "008551be",
+      "00520040"
+    ],
+    [
+      "008551be",
+      "0052004b"
+    ],
+    [
+      "008551be",
+      "00520056"
+    ],
+    [
+      "008551be",
+      "00520061"
+    ],
+    [
+      "008554e0",
+      "0052001f"
+    ],
+    [
+      "00856917",
+      "005204e0"
+    ],
+    [
+      "00857513",
+      "005204ec"
+    ],
+    [
+      "00857797",
+      "00520091"
+    ],
+    [
+      "0085ad05",
+      "005203eb"
+    ],
+    [
+      "0085ad05",
+      "005203fe"
+    ],
+    [
+      "0085ad05",
+      "00520411"
+    ],
+    [
+      "0085ad05",
+      "00520424"
+    ],
+    [
+      "0085ad05",
+      "00520437"
+    ],
+    [
+      "0085ad05",
+      "0052044a"
+    ],
+    [
+      "0086fab0",
+      "005206b6"
+    ],
+    [
+      "0086fed9",
+      "00520537"
+    ],
+    [
+      "0086fed9",
+      "005205a2"
+    ],
+    [
+      "0086fed9",
+      "005205e9"
+    ],
+    [
+      "0086fed9",
+      "00520662"
+    ],
+    [
+      "0086fed9",
+      "005206c6"
+    ],
+    [
+      "0086fed9",
+      "0052074b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

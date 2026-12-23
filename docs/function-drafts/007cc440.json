@@ -1,0 +1,225 @@
+{
+  "address": "007cc440",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cc440",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Native load versus state transfer",
+  "evidence": {
+    "saved": [
+      "ev_436cfcd35d39fa0ead3a2275c9cbf8ab2d7850130a45e12530c98430d8f2ae4a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Stream boundary refinement.** Current `--plb` runs execute original `007cc930` and `007cc440` instead of replacing those wrappers. Open `004038a0 → 00770800` remains a fixture. The synthetic stream supplies virtual slot +8 (read count), +4 (close) and +0 (release with argument 1). `007cc944` reads the optional fifth argument after callee cleanup; `007cc950..95a` publishes equality between returned and requested counts through argument 1. The probe checks success for all 131 reads; a deliberately short result fails the harness, not a claim that the loader itself aborts. The same saved input, table and lifecycle receipts still match. Static parents `00658070`, `00658660`, `00770800` in particle-services bundle. Heap backend and physical file opening remain external.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Base stream wrapper, controlled execution.** The current PLB probe reuses the constructor evidence from `person-replay-stream-night-followup.md`, not its derived controller vtable. `007ce610` initializes `00941260` and null +4. After attaching a synthetic backend, each of 131 reads goes through `007cc930 → [00941260+8] → 004026c1 → 0041c550`. The probe checks the wrapper receiver on entry and the distinct backend receiver and identical buffer/count at backend slot +4. `007cc440` calls real `007ce6b0`, then `007ce620`; the backend release is observed once before wrapper deletion with a cleared +4. External responses remain at open, backend read, `007f8c00` and `0086fece` (plus setup heap). This does not identify the physical PLB provider. All existing output receipts still match.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 397,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  Original 007cc930/007cc440 now run in particle_init_x86.py. All four modes",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0043ee20",
+      "0043eeae"
+    ],
+    [
+      "0043ee20",
+      "0043ef01"
+    ],
+    [
+      "0043ee20",
+      "0043f1b8"
+    ],
+    [
+      "0043fad0",
+      "0043fbc2"
+    ],
+    [
+      "0043fad0",
+      "0043fc11"
+    ],
+    [
+      "00441060",
+      "0044113e"
+    ],
+    [
+      "00441060",
+      "00441189"
+    ],
+    [
+      "00441060",
+      "004411ad"
+    ],
+    [
+      "004597c0",
+      "00459a2b"
+    ],
+    [
+      "0045b1d0",
+      "0045b266"
+    ],
+    [
+      "0045b1d0",
+      "0045b299"
+    ],
+    [
+      "0045b1d0",
+      "0045b2b5"
+    ],
+    [
+      "0045b310",
+      "0045b3d7"
+    ],
+    [
+      "0045b310",
+      "0045b3fc"
+    ],
+    [
+      "0045b310",
+      "0045b42b"
+    ],
+    [
+      "0045b310",
+      "0045b447"
+    ],
+    [
+      "0045b500",
+      "0045b595"
+    ],
+    [
+      "0045b500",
+      "0045b5c8"
+    ],
+    [
+      "0045b500",
+      "0045b5e4"
+    ],
+    [
+      "0045b640",
+      "0045b6f8"
+    ],
+    [
+      "0045b640",
+      "0045b71e"
+    ],
+    [
+      "0045b640",
+      "0045b74d"
+    ],
+    [
+      "0045b640",
+      "0045b76a"
+    ],
+    [
+      "00492700",
+      "00492a65"
+    ],
+    [
+      "00492da0",
+      "0049310a"
+    ],
+    [
+      "00493440",
+      "004934c3"
+    ],
+    [
+      "006580e0",
+      "0065833b"
+    ],
+    [
+      "00660d80",
+      "006615b2"
+    ],
+    [
+      "00660d80",
+      "0066176a"
+    ],
+    [
+      "00678b00",
+      "00678cbc"
+    ],
+    [
+      "006a6110",
+      "006a6419"
+    ],
+    [
+      "00716230",
+      "007165d3"
+    ],
+    [
+      "0074bb40",
+      "0074bd6c"
+    ],
+    [
+      "0074c8f0",
+      "0074ca2b"
+    ],
+    [
+      "0074c8f0",
+      "0074ca85"
+    ],
+    [
+      "0074c8f0",
+      "0074cab2"
+    ],
+    [
+      "0074c8f0",
+      "0074cac8"
+    ],
+    [
+      "0074d110",
+      "0074d22a"
+    ],
+    [
+      "0074d110",
+      "0074d27c"
+    ],
+    [
+      "0074d110",
+      "0074d29e"
+    ],
+    [
+      "0074d110",
+      "0074d2c9"
+    ],
+    [
+      "0074d110",
+      "0074d2e2"
+    ],
+    [
+      "007cbe80",
+      "007cbf6c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

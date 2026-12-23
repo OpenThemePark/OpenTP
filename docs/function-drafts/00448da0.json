@@ -1,0 +1,118 @@
+{
+  "address": "00448da0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00448da0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Global park-statistics rollover",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 242,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "Both store count, set valid byte `1`, then reset their timer through `00448da0`.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "005affb0",
+      "005b0162"
+    ],
+    [
+      "005b0210",
+      "005b029c"
+    ],
+    [
+      "005b02e0",
+      "005b0389"
+    ],
+    [
+      "005b03d0",
+      "005b03f5"
+    ],
+    [
+      "005b0b10",
+      "005b0bb7"
+    ],
+    [
+      "005b0c00",
+      "005b0d15"
+    ],
+    [
+      "005b0c00",
+      "005b0d33"
+    ],
+    [
+      "005b13c0",
+      "005b13db"
+    ],
+    [
+      "005b15a0",
+      "005b164b"
+    ],
+    [
+      "005b1690",
+      "005b1718"
+    ],
+    [
+      "005b1770",
+      "005b184f"
+    ],
+    [
+      "005b18b0",
+      "005b196a"
+    ],
+    [
+      "005b2120",
+      "005b21c4"
+    ],
+    [
+      "005b3840",
+      "005b38ab"
+    ],
+    [
+      "005b7b10",
+      "005b7be7"
+    ],
+    [
+      "005bcb10",
+      "005bcbf2"
+    ],
+    [
+      "006302c0",
+      "0063068b"
+    ],
+    [
+      "00630cb0",
+      "00630cbe"
+    ],
+    [
+      "00631b40",
+      "00631e31"
+    ],
+    [
+      "00718190",
+      "00718530"
+    ],
+    [
+      "00718190",
+      "007185b1"
+    ],
+    [
+      "0073d3f0",
+      "0073d410"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

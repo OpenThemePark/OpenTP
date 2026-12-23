@@ -1,0 +1,238 @@
+{
+  "address": "00716230",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00716230",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AdvisorMusic_Play"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Advisor Music Functions",
+  "evidence": {
+    "saved": [
+      "ev_e3e9744e943817996e81a9b76a1af44b7fc721c502f2feeea552d3c3614be1dc",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 317,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `00716230` | `AdvisorMusic_Play` | confirmed | Looks up `cue_id`, plays sample, queues lip-sync + anim |",
+      "alias": "AdvisorMusic_Play",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "Manual advisor responses (2026-12-22)",
+      "quote": "In Game.exe, 00708bf0 initializes response rows. 00716230 copies +0x14 and +0x18 to 00bef08c and 00bef090. 00715ed0 calls 00715cf0 for the primary and optional secondary selectors. 004653a0 shows and 00465440 hides the node found by Model_FindMarkerIndex with mask 0x400. Global advisor.MD2 has marker records at 0x1b168 (20 bytes each), starting at mesh 13. Marker 6 selects security, 10 research, 24 gardening, 11/12 bowler and tie, 13/14 food hat and spatula. The latter hides right hand 21. Most hats hide antennae 19 and 20.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 350,
+      "match": "adresse",
+      "heading": "Manual advisor responses (2026-12-22)",
+      "quote": "00715850 resolves five mouth nodes by name. 00716ed0 alternates speech and silence using signed microsecond boundaries up to -1. During speech a random mouth is held for 100 ms. Silence uses mouth 1. For an M14 entrance, 00716230 sets the epoch to now minus 200 ms and adds 1000 ms to both voice start and lip epoch. 00716ed0 restarts the sample at that deadline, so lip boundaries are relative to audible playback. These are activity timings, not phonemes.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "TPI-003 — Deux répliques pour la même référence",
+      "quote": "**Preuves.** 00716230 et 00716280. Tables `choixvoix42/doublon.tsv` et `locuteurs42/references.tsv`. Les locuteurs proviennent du fichier de correspondance du projet.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Advisor music system fully mapped**: `AdvisorMusic_Play` (`00716230`) looks up advisor cue IDs in a stride-0x20 table at `DAT_00bef1f0` (terminated by sentinel 9999, filled by `AdvisorMusic_InitCueTable` at `00708bf0`). Each entry holds sound ID, speech reference, animation type (−1=generate/≥0=canned), packed channel/source word (high 16 = global vs scenario music), and sound group. `AdvisorAnim_GenerateSequence` (`00715ab0`) fills a pose-sequence array at `DAT_00bef134` using random weights at `DAT_00bef0d0`. `AdvisorMusic_Update` (`00716ed0`) advances the sequence cursor, cross-fades between track slots, and sets/clears mute flag `0x10` on in-world sound nodes at `DAT_00bef0a4`. Sound category handles (ambient/rides/ui/kids/staff/speech) loaded by `Sound_CategoryInit` (`00657550`). 10 functions named; see `docs/decompile/subsystem-sound.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0054d480",
+      "0054d49c"
+    ],
+    [
+      "0071a9f0",
+      "0071abac"
+    ],
+    [
+      "0071ad10",
+      "0071ae04"
+    ],
+    [
+      "00792ec0",
+      "00792f0a"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b780",
+      "0071633d"
+    ],
+    [
+      "0041bc40",
+      "00716349"
+    ],
+    [
+      "00435040",
+      "00716475"
+    ],
+    [
+      "00464db0",
+      "007163ed"
+    ],
+    [
+      "00464db0",
+      "007163f4"
+    ],
+    [
+      "00464db0",
+      "00716428"
+    ],
+    [
+      "00464db0",
+      "0071642f"
+    ],
+    [
+      "00464e00",
+      "00716413"
+    ],
+    [
+      "00464e00",
+      "0071641a"
+    ],
+    [
+      "00465330",
+      "007166e9"
+    ],
+    [
+      "00497880",
+      "0071650e"
+    ],
+    [
+      "00497880",
+      "0071652d"
+    ],
+    [
+      "004d15a0",
+      "007162d5"
+    ],
+    [
+      "004d15a0",
+      "0071663f"
+    ],
+    [
+      "004d15a0",
+      "00716657"
+    ],
+    [
+      "004d15a0",
+      "0071666d"
+    ],
+    [
+      "004d15a0",
+      "007166b2"
+    ],
+    [
+      "004d15a0",
+      "007166c2"
+    ],
+    [
+      "0054d3e0",
+      "00716281"
+    ],
+    [
+      "0054d4d0",
+      "00716289"
+    ],
+    [
+      "005510e0",
+      "007162f1"
+    ],
+    [
+      "005d0820",
+      "007163c3"
+    ],
+    [
+      "00652860",
+      "0071661c"
+    ],
+    [
+      "00652cb0",
+      "00716738"
+    ],
+    [
+      "00653060",
+      "00716627"
+    ],
+    [
+      "00656f60",
+      "007165f5"
+    ],
+    [
+      "00715ab0",
+      "00716681"
+    ],
+    [
+      "00715bc0",
+      "007166a1"
+    ],
+    [
+      "00715ed0",
+      "007167c3"
+    ],
+    [
+      "00770800",
+      "00716536"
+    ],
+    [
+      "007ba870",
+      "007166ca"
+    ],
+    [
+      "007cc440",
+      "007165d3"
+    ],
+    [
+      "007cc5e0",
+      "0071654c"
+    ],
+    [
+      "007cc930",
+      "007165c2"
+    ],
+    [
+      "0086f844",
+      "00716459"
+    ],
+    [
+      "0086ff86",
+      "0071656d"
+    ],
+    [
+      "00872d9d",
+      "007165a1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

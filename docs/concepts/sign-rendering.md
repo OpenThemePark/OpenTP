@@ -4,7 +4,7 @@ summary: Captures the current SGN-driven sign pipeline, including discovery, fon
 kind: concept
 status: partial
 audience: both
-last_verified: 2026-04-08
+last_verified: 2026-12-22
 source_paths:
   - scripts/Runtime/Loading/LevelLoader.SignLoader.cs
   - scripts/Runtime/Loading/LevelLoader.FontLoader.cs
@@ -28,6 +28,8 @@ The current sign pipeline discovers `.sgn` files next to ride, feature, shop, fa
 - `ApplySignsToChildren()` scores candidate sign textures, groups sequential sign-family surfaces such as `sign1` and `sign2`, and builds a `SignTextRenderer`.
 - `SignTextRenderer` uses SGN header size plus the first record's width and offsets to place wrapped text into a transparent texture, then applies that texture to the chosen sign material or splits it across paired sign halves.
 - `BuildCatalogPreviewNode()` runs the same SGN pass for Park HUD previews so the catalog view matches the in-park object more closely.
+
+A model may have several boards (jungle bouncy: `gk_sign1/2` and `sign1/2`). Each paired family gets the text; when a model has no pair, only the best-scoring surface does.
 
 ## Current State
 

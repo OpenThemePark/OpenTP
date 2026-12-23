@@ -1,0 +1,15 @@
+{
+  "address": "0048d7b0",
+  "evidence_id": "ev_30f81b9a481b7e267328adbad25f4256ebf4a8937d6833dc6b5f8a0174706efe",
+  "name": "Relire deux positions successives pour l’événement 0x3f",
+  "role": "Sélectionne deux éléments dans l’ordre du flux et transmet chaque sélection au traitement suivant.",
+  "callers": "0041ddd0, classe 6, branche 0x3f : 0041e311 via 004020d6. Le code 0x45 utilise un autre gestionnaire.",
+  "inputs": "Deux arguments ramenés séparément à leurs 16 bits bas. Le pointeur propriétaire 00a14c34 est relu avant la deuxième sélection.",
+  "outputs": "Deux publications successives à 00a255b0 ; aucun retour exploité par le répartiteur.",
+  "effects": "À chaque étape, appelle 00481120 sur propriétaire+0x3c, publie EAX puis appelle 00487270(1), même si EAX vaut zéro. Les 32 cas de tools/rea/token3f-nodes-20261217-r1.json vérifient les lectures, publications et appels, avec 00487270 simulée.",
+  "unknowns": [
+    "Numérotation établie sur les chemins 00489dd0 et 0048a480, mais pas pour toutes les mutations. Stabilité de l’ordre, borne sur 16 bits et sens en jeu à confirmer. Voir docs/decompile/ride-speed-recorder.md."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

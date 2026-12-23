@@ -1,0 +1,6 @@
+[
+  {"id":"callee-dossier","tool":"analyze_function","arguments":{"procedure":"0x0089c840","detail":"complete"}},
+  {"id":"context-caller","tool":"analyze_function","arguments":{"procedure":"0x00652c40","detail":"complete"}},
+  {"id":"callers-callee","tool":"procedure_callers","arguments":{"procedure":"0x0089c840"}},
+  {"id":"callees-callee","tool":"procedure_callees","arguments":{"procedure":"0x0089c840"}}
+]

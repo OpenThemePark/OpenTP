@@ -1,0 +1,95 @@
+{
+  "address": "005e3970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e3970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Global park-statistics rollover",
+  "evidence": {
+    "saved": [
+      "ev_d978f06325880627259c1d416a1f34ab2579f81fc76d0ffd9121951662bb707a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 263,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "predicate `005e3970` contribute zero. Every other ride sums config DWORDs at",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "005022a0",
+      "0050232d"
+    ],
+    [
+      "00555ff0",
+      "00556016"
+    ],
+    [
+      "005568f0",
+      "0055695a"
+    ],
+    [
+      "00556f10",
+      "00556f16"
+    ],
+    [
+      "005affb0",
+      "005b00ce"
+    ],
+    [
+      "007c46a0",
+      "007c4822"
+    ],
+    [
+      "007c46a0",
+      "007c4875"
+    ],
+    [
+      "007c46a0",
+      "007c48c7"
+    ],
+    [
+      "007c46a0",
+      "007c48f9"
+    ],
+    [
+      "007c4fe0",
+      "007c5178"
+    ],
+    [
+      "007c4fe0",
+      "007c51bb"
+    ],
+    [
+      "007c4fe0",
+      "007c51ec"
+    ],
+    [
+      "007c4fe0",
+      "007c5221"
+    ],
+    [
+      "007c74a0",
+      "007c75b1"
+    ],
+    [
+      "007c7bd0",
+      "007c84ed"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

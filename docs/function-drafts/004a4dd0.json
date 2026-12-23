@@ -1,0 +1,177 @@
+{
+  "address": "004a4dd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a4dd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Terrain_Load"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Executable identity and retained evidence",
+  "evidence": {
+    "siblings": [
+      "ev_3232ecc6458093fc32c4ce32e4d72e072727d3b9119743b8312d269d35bc5359",
+      "../OpenTPI-rea-animation-model-binding-next/0x4a4dd0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 72,
+      "match": "adresse",
+      "heading": "Executable identity and retained evidence",
+      "quote": "| `004a4dd0` distinct base-landscape loading | `ev_3232ecc6458093fc32c4ce32e4d72e072727d3b9119743b8312d269d35bc5359` |",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 532,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004a4dd0` | `Terrain_Load` (main: resolves base.md2, calls MD2_Load, caches scenario config + path-flags, computes normals, loads base.lnd) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Terrain_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 188,
+      "match": "adresse",
+      "heading": "Heightmap origin — `<level>\\Terrain\\base.md2`",
+      "quote": "FUN_004a4dd0 (terrain loader)",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 803,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004a4dd0` | `Terrain_Load` | confirmed | Main terrain loader: resolves `base.md2` path, calls MD2 loader, caches `DAT_00a2b1e4` / `DAT_00a2b214`, computes diagonal normals, loads `base.lnd` textures |",
+      "alias": "Terrain_Load",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004b02e0",
+      "004b035a"
+    ],
+    [
+      "004b02e0",
+      "004b037a"
+    ],
+    [
+      "00797630",
+      "00797693"
+    ]
+  ],
+  "callees": [
+    [
+      "00435040",
+      "004a4dfb"
+    ],
+    [
+      "00461000",
+      "004a4e9d"
+    ],
+    [
+      "0047be60",
+      "004a4ff8"
+    ],
+    [
+      "0047be90",
+      "004a4fcb"
+    ],
+    [
+      "0047be90",
+      "004a4fd5"
+    ],
+    [
+      "004a5270",
+      "004a4f8d"
+    ],
+    [
+      "004a5270",
+      "004a4fe9"
+    ],
+    [
+      "004a5330",
+      "004a505d"
+    ],
+    [
+      "004b7090",
+      "004a5109"
+    ],
+    [
+      "004b71d0",
+      "004a512f"
+    ],
+    [
+      "004b7240",
+      "004a5148"
+    ],
+    [
+      "004c1740",
+      "004a4e32"
+    ],
+    [
+      "004c2080",
+      "004a4e46"
+    ],
+    [
+      "004c2080",
+      "004a4e66"
+    ],
+    [
+      "004d7900",
+      "004a50fa"
+    ],
+    [
+      "004d7c50",
+      "004a50d6"
+    ],
+    [
+      "004d8760",
+      "004a507d"
+    ],
+    [
+      "004d8830",
+      "004a4e1b"
+    ],
+    [
+      "004d9560",
+      "004a4ea8"
+    ],
+    [
+      "006ce3b0",
+      "004a50e0"
+    ],
+    [
+      "006ce3d0",
+      "004a50c3"
+    ],
+    [
+      "00771480",
+      "004a4de6"
+    ],
+    [
+      "0086f844",
+      "004a4e0b"
+    ],
+    [
+      "0086f844",
+      "004a5094"
+    ],
+    [
+      "0086f844",
+      "004a50ab"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

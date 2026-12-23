@@ -1,0 +1,99 @@
+{
+  "address": "006c1960",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006c1960",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Lightning visual renderer",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 277,
+      "match": "adresse",
+      "heading": "Lightning visual renderer",
+      "quote": "   `006c1960`, resets depth zero, generates branches, emits the terminal null-start",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "006c2a70",
+      "006c2ae6"
+    ],
+    [
+      "006c2dd0",
+      "006c2e51"
+    ],
+    [
+      "006c3420",
+      "006c3447"
+    ],
+    [
+      "006d0ee0",
+      "006d0fe6"
+    ],
+    [
+      "006d2c00",
+      "006d2d32"
+    ],
+    [
+      "006e5290",
+      "006e57ab"
+    ],
+    [
+      "006ec260",
+      "006ec2e6"
+    ],
+    [
+      "006ec6c0",
+      "006ec89b"
+    ],
+    [
+      "006ecc50",
+      "006ed24b"
+    ],
+    [
+      "006efd40",
+      "006efe2b"
+    ],
+    [
+      "006f6c20",
+      "006f6e75"
+    ],
+    [
+      "006f6c20",
+      "006f70c6"
+    ],
+    [
+      "006f6c20",
+      "006f72b0"
+    ],
+    [
+      "006fe060",
+      "006fe1b1"
+    ]
+  ],
+  "callees": [
+    [
+      "006f1340",
+      "006c198a"
+    ],
+    [
+      "006f1510",
+      "006c1a0a"
+    ],
+    [
+      "006f1540",
+      "006c1a18"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,115 @@
+{
+  "address": "0062cd30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_ComputeMonthlyWage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Staff_ComputeMonthlyWage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Staff System",
+  "evidence": {
+    "saved": [
+      "ev_1003d36abf21ad4a76dd6e6a6b858e393e9400642a38a670a0ac23f82368a612",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 548,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `0062cd30` | `Staff_ComputeMonthlyWage` (fixed-point experience/max-experience scaling against role MaxWage; round down to 20, minimum 10) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Staff_ComputeMonthlyWage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 666,
+      "match": "nom",
+      "heading": "Staff Slots",
+      "quote": "| +0x08 | DWORD | **Monthly wage** from `Staff_ComputeMonthlyWage`, then modified by agency `InitialWageModifier` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 700,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "`Staff_ComputeMonthlyWage` (`0062cd30`) scales the role's `MaxWage` by",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact `Staff_InitSlot` (`006302c0`) experience/wage/agency/sprite/timeout arithmetic and `Staff_ComputeMonthlyWage` (`0062cd30`) fixed-point rounding, driven by explicit call-site random values.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 54,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006302c0",
+      "00630380"
+    ],
+    [
+      "006302c0",
+      "00630408"
+    ],
+    [
+      "006302c0",
+      "00630490"
+    ],
+    [
+      "006302c0",
+      "00630518"
+    ],
+    [
+      "006302c0",
+      "006305a0"
+    ],
+    [
+      "006302c0",
+      "00630628"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

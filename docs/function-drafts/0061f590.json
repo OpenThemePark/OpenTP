@@ -1,0 +1,44 @@
+{
+  "address": "0061f590",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061f590",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ResearchLab_ClearZoneSlots"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0061f590` | `ResearchLab_ClearZoneSlots` | confirmed | Clear zone researcher slots (entity+0x24 or +0x4c) and reset each researcher's +0x274 lab-assignment flag |",
+      "alias": "ResearchLab_ClearZoneSlots",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "0061f560",
+      "0061f574"
+    ],
+    [
+      "0061ff80",
+      "0061ffba"
+    ],
+    [
+      "0061ff80",
+      "00620138"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

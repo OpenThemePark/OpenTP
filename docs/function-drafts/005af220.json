@@ -1,0 +1,150 @@
+{
+  "address": "005af220",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_RollMonthly",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_RollMonthly"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_82804daa191a1fd96d23105abe800f0cbe28f861b13bed58cccb6124bab7eb0f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 438,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005af220` | `ParkStatistics_RollMonthly` (ordered snapshot/clear/derived-history sequence) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_RollMonthly",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 45,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005af220` | `ParkStatistics_RollMonthly` | snapshots global accumulators and derived metrics in executable order |",
+      "alias": "ParkStatistics_RollMonthly",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 215,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_RollMonthly` (`005af220`–`005af634`). The rollover first appends the",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 105,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact global park-statistics monthly rollover from `ParkStatistics_RollMonthly` (`005af220`–`005af634`): two initial snapshots, twelve ordered append-and-clear operations, five derived snapshots, delayed counter clears, bounded 50-entry sum, and final metric snapshots. Unported producers and the x87 division/`__ftol` boundary remain explicit callbacks.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global park-statistics monthly rollover | confirmed and ported as isolated core | `005aec00`, `005af220`–`005af634`, recent-sum helper `005bc4a0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005aec00",
+      "005aec2e"
+    ]
+  ],
+  "callees": [
+    [
+      "005af940",
+      "005af503"
+    ],
+    [
+      "005affb0",
+      "005af53d"
+    ],
+    [
+      "005b0210",
+      "005af457"
+    ],
+    [
+      "005b02e0",
+      "005af4c9"
+    ],
+    [
+      "005b81f0",
+      "005af5e5"
+    ],
+    [
+      "005ba700",
+      "005af2bb"
+    ],
+    [
+      "005ba700",
+      "005af2d1"
+    ],
+    [
+      "005ba700",
+      "005af2e7"
+    ],
+    [
+      "005ba700",
+      "005af2fd"
+    ],
+    [
+      "005ba700",
+      "005af313"
+    ],
+    [
+      "005ba700",
+      "005af329"
+    ],
+    [
+      "005ba700",
+      "005af33f"
+    ],
+    [
+      "005ba700",
+      "005af355"
+    ],
+    [
+      "005bc4a0",
+      "005af593"
+    ],
+    [
+      "005c0740",
+      "005af279"
+    ],
+    [
+      "00622490",
+      "005af22f"
+    ],
+    [
+      "0064ebb0",
+      "005af272"
+    ],
+    [
+      "0086fab0",
+      "005af5a8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

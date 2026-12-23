@@ -1,0 +1,107 @@
+{
+  "address": "00669aa0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00669aa0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native RSE context-to-owner lookup (2026-12-09)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 269,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "`+0x16` resource key; `FUN_00669aa0` instead passes the low word of",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    }
+  ],
+  "callers": [
+    [
+      "00667cb0",
+      "00668113"
+    ],
+    [
+      "0066e210",
+      "0066e55c"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "00669aca"
+    ],
+    [
+      "004f8400",
+      "00669d0a"
+    ],
+    [
+      "005d98d0",
+      "00669c26"
+    ],
+    [
+      "005db1b0",
+      "00669c6b"
+    ],
+    [
+      "005e4c70",
+      "00669cbd"
+    ],
+    [
+      "005e4c70",
+      "00669cff"
+    ],
+    [
+      "005e8ec0",
+      "00669ce3"
+    ],
+    [
+      "006375c0",
+      "00669ca4"
+    ],
+    [
+      "006375c0",
+      "00669cd3"
+    ],
+    [
+      "006375c0",
+      "00669cf4"
+    ],
+    [
+      "00638120",
+      "00669c41"
+    ],
+    [
+      "006665c0",
+      "00669c9d"
+    ],
+    [
+      "006665c0",
+      "00669cdc"
+    ],
+    [
+      "006665c0",
+      "00669ced"
+    ],
+    [
+      "00694be0",
+      "00669c04"
+    ],
+    [
+      "0086fab0",
+      "00669bcf"
+    ],
+    [
+      "0086fab0",
+      "00669be6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,8 @@
+[
+  {"id":"import-target-and-lifecycle","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-slot24-target-8a51c0-20261215-r2-evidence/evidence.json"}},
+  {"id":"population-loader-vtable-refs","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-00adf080-slot14-20261215-evidence/evidence.json"}},
+  {"id":"loader-wrapper-incoming","tool":"procedure_references","arguments":{"procedure":"0x008a15f0","direction":"incoming"}},
+  {"id":"indexed-lookup-wrapper-incoming","tool":"procedure_references","arguments":{"procedure":"0x0089faa0","direction":"incoming"}},
+  {"id":"entry-reader-incoming","tool":"procedure_references","arguments":{"procedure":"0x0089db40","direction":"incoming"}},
+  {"id":"block-allocator-incoming","tool":"procedure_references","arguments":{"procedure":"0x0089d710","direction":"incoming"}}
+]

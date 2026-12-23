@@ -1,0 +1,66 @@
+{
+  "address": "006748d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006748d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Audio_AddTime"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_aaa3d99f7e7311c526a88df43912427ea0b6cb59a706abbf6c1ab660f9263090",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 322,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `006748d0` | `Audio_AddTime` (DAT_00b1a2e4 += param; global audio time accumulator) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Audio_AddTime",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 478,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x006748d0` | `Audio_AddTime` | confirmed | `DAT_00b1a2e4 += param` — accumulates audio time |",
+      "alias": "Audio_AddTime",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "00475cf0",
+      "004760b3"
+    ],
+    [
+      "00488230",
+      "00488bfb"
+    ],
+    [
+      "00488230",
+      "00488ca4"
+    ],
+    [
+      "0067e320",
+      "0067e5f2"
+    ],
+    [
+      "00683900",
+      "006840d4"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

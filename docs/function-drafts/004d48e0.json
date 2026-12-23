@@ -1,0 +1,56 @@
+{
+  "address": "004d48e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004d48e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Hypothèse utilisateur : zone de travail d’un employé",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Hypothèse utilisateur : zone de travail d’un employé",
+      "quote": "Même grille, mais deux sources distinctes. `004748c0` prend le centre via nœud+0x100 puis +0xc/+0x10 et calcule une marge par `FSQRT` à `00474981`. Les [champs individuels](subsystem-research.md) à +0x24c, +0x250, +0x254, +0x258 sont au contraire lus par paires (colonne, ligne) dans `0062c490`, `0062c4e0`, `0062c510`. La chaîne [d’édition des patrouilles](subsystem-staff-activity-history.md) mentionne l’état 0x0c et la sortie `004d48e0`. Rien ne relie encore ces coins au calcul centré : ne pas assimiler les deux, ni supposer que le rectangle suffit à définir toutes les cases autorisées.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Visitor trigger path (partially recovered)",
+      "quote": "patrol-area editing. Patrol editor close `004d48e0` stages `0x0c → 0x0b` while preserving `+0x1b8`,",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    }
+  ],
+  "callers": [
+    [
+      "0053a3e0",
+      "0053a44f"
+    ],
+    [
+      "0053a640",
+      "0053a6b7"
+    ]
+  ],
+  "callees": [
+    [
+      "00628180",
+      "004d48e9"
+    ],
+    [
+      "00673230",
+      "004d48f2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

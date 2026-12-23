@@ -1,0 +1,253 @@
+{
+  "address": "0084c7ee",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0084c7ee",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "`FUN_00518ed0` — random-seeded `lolight` root panel helper",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 671,
+      "match": "adresse",
+      "heading": "`FUN_00518ed0` — random-seeded `lolight` root panel helper",
+      "quote": "- Writes a callback / user value into slot `0` via `FUN_0084c7ee(0, in_ECX)`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3151,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "3000ms then hidden. Timer via `FUN_0084c7ee` / `FUN_00850d5c`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3176,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "| 0x1e (tick) | `ParkAwards_RefreshRowVisibility()`; glow animation on 0x36c4: 3-frame ping-pong 0→1→2→1→0 at 60ms/frame (FUN_0084c7ee(0, time+0x3c)); hide after 3000ms at frame 0 |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3189,
+      "match": "adresse",
+      "heading": "Unresolved",
+      "quote": "   Glow cycle (FUN_0084c7ee / FUN_00850d5c) + 3000ms timeout unimplemented.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "004f47f0",
+      "004f4965"
+    ],
+    [
+      "004f47f0",
+      "004f4a02"
+    ],
+    [
+      "004f47f0",
+      "004f4a42"
+    ],
+    [
+      "004f47f0",
+      "004f4a58"
+    ],
+    [
+      "004f47f0",
+      "004f4a6e"
+    ],
+    [
+      "004f47f0",
+      "004f4a7e"
+    ],
+    [
+      "004f47f0",
+      "004f4aaf"
+    ],
+    [
+      "0050bcd0",
+      "0050bd11"
+    ],
+    [
+      "0050bcd0",
+      "0050bd4b"
+    ],
+    [
+      "0050bd90",
+      "0050bded"
+    ],
+    [
+      "00510500",
+      "005105fa"
+    ],
+    [
+      "00510500",
+      "0051063b"
+    ],
+    [
+      "00510a80",
+      "00510ab9"
+    ],
+    [
+      "00510cf0",
+      "00510d16"
+    ],
+    [
+      "005115a0",
+      "005116d9"
+    ],
+    [
+      "005115a0",
+      "005116e3"
+    ],
+    [
+      "00516ed0",
+      "00516f04"
+    ],
+    [
+      "00516ed0",
+      "00516f17"
+    ],
+    [
+      "00516ed0",
+      "00516fe2"
+    ],
+    [
+      "00516ed0",
+      "00516ff5"
+    ],
+    [
+      "00516ed0",
+      "00517031"
+    ],
+    [
+      "00517400",
+      "00517472"
+    ],
+    [
+      "00518ed0",
+      "00518f82"
+    ],
+    [
+      "00518ff0",
+      "00519107"
+    ],
+    [
+      "00531670",
+      "0053192e"
+    ],
+    [
+      "0053ad70",
+      "0053ae2b"
+    ],
+    [
+      "0053ee30",
+      "0053ee8b"
+    ],
+    [
+      "00557380",
+      "005573bc"
+    ],
+    [
+      "00557380",
+      "005573c7"
+    ],
+    [
+      "00561c10",
+      "00561d53"
+    ],
+    [
+      "00561c10",
+      "00561d5e"
+    ],
+    [
+      "00561c10",
+      "00561d6d"
+    ],
+    [
+      "00561e60",
+      "00561fe1"
+    ],
+    [
+      "00561e60",
+      "00562021"
+    ],
+    [
+      "0056e640",
+      "0056e902"
+    ],
+    [
+      "005914a0",
+      "00591522"
+    ],
+    [
+      "005914a0",
+      "0059152c"
+    ],
+    [
+      "00591750",
+      "00591788"
+    ],
+    [
+      "00591750",
+      "00591793"
+    ],
+    [
+      "005937d0",
+      "0059383b"
+    ],
+    [
+      "0059d4b0",
+      "0059d78a"
+    ],
+    [
+      "005a2420",
+      "005a2508"
+    ],
+    [
+      "005ab6f0",
+      "005ab74a"
+    ],
+    [
+      "005ab6f0",
+      "005ab84a"
+    ],
+    [
+      "005ab6f0",
+      "005ab8e1"
+    ],
+    [
+      "005ab6f0",
+      "005ab978"
+    ],
+    [
+      "005ab6f0",
+      "005aba0f"
+    ],
+    [
+      "005ab6f0",
+      "005abaa6"
+    ],
+    [
+      "007c3460",
+      "007c35d4"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

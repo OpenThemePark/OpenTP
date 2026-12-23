@@ -1,0 +1,300 @@
+{
+  "address": "006aec50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006aec50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RSE_Script_Load"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 6,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "siblings": [
+      "ev_8d007c373302c5e35c0b4ea9544c5380d9483862ff57c32462f84ab85b04a448",
+      "../OpenTPI-rea-identity-20261107/rea3/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- `005de610` builds the RSE path and `006aec50` binds its ride context.",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 853,
+      "match": "adresse",
+      "heading": "RSE VM — Ride Script Engine",
+      "quote": "| `006aec50` | `RSE_Script_Load` (loads .rse file, allocs 0xf4 context, links into ride list) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
+      "alias": "RSE_Script_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 236,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "matching `FUN_006aec50`. `FUN_005de610` uses the object's 16-bit field at `+0x16`",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 260,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "`FUN_006aec50` uses the runtime/list ID to get the object's pointer from",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/rse-native-context-registry.md",
+      "line": 32,
+      "match": "adresse",
+      "heading": "Implemented boundary",
+      "quote": "  of `006aec50`: zero a real `f4`-byte node, increment count and prepend the node,",
+      "alias": null,
+      "sha256": "75b7f692dc0149194868a0a3717ea7a527ca00bfcade367c6f98e497fb666383"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Function Table",
+      "quote": "| `006aec50` | `RSE_Script_Load` | confirmed | Loads .rse file, allocates 0xf4 context, links into ride list |",
+      "alias": "RSE_Script_Load",
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Nouvelle tranche native — instance RSE vers owner (2026-12-09).** Sur le `Game.exe` exact, `FUN_005de610` utilise l’objet `+0x16` pour résoudre le chemin `.rse`, mais passe séparément au parseur le premier mot de l’objet : le runtime/list ID attribué par `FUN_00637100`/`FUN_00649270` et copié par `FUN_006375c0`. Dans le constructeur `FUN_005db1b0`, `FUN_005df740(0)` s’exécute avant le parseur; selon le descripteur `+0x16`, il appelle `0x0040a63c → FUN_004c3710` (configuration `0x32f` ou `0x361`) et stocke le slot propriétaire retourné dans l’objet `+0x28`. `FUN_006aec50` résout ensuite le runtime/list ID via le pool de 20 octets `DAT_00aa18b0`, lit le pointeur d’objet puis son champ `+0x28`, et publie le slot dans le contexte RSE `+0xc8`; `TRIGANIM` réutilise ce slot dans `DAT_00a327a4`. La chaîne générique objet-RSE→owner natif est donc établie; restent l’identification du descripteur et du slot spécifiques à `sideshow/arcade`, puis le raccord de cet owner aux sections compactes `arcadem1/arcadem2`. Les neuf appels de création couvrant six routines ont été inspectés, sans attribution à l’objet Arabian. `arcade.sam` indique `Info.Id 3300`, mais cela ne prouve ni le runtime/list ID ni le descripteur `+0x16`. Aucun code runtime n’a été modifié; le saut n’est pas corrigé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "005de610",
+      "005de704"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "006af1c4"
+    ],
+    [
+      "0049a3d0",
+      "006af121"
+    ],
+    [
+      "004c9910",
+      "006af1eb"
+    ],
+    [
+      "004c9910",
+      "006af28d"
+    ],
+    [
+      "004d15a0",
+      "006aeccb"
+    ],
+    [
+      "004d15a0",
+      "006aed3d"
+    ],
+    [
+      "004d15a0",
+      "006aed94"
+    ],
+    [
+      "004d15a0",
+      "006aede7"
+    ],
+    [
+      "004d15a0",
+      "006aee3e"
+    ],
+    [
+      "004d15a0",
+      "006aee95"
+    ],
+    [
+      "004d15a0",
+      "006aef2d"
+    ],
+    [
+      "004d15a0",
+      "006aef7c"
+    ],
+    [
+      "004d15a0",
+      "006af08d"
+    ],
+    [
+      "004d15a0",
+      "006af145"
+    ],
+    [
+      "00653170",
+      "006af31c"
+    ],
+    [
+      "006595a0",
+      "006af2ee"
+    ],
+    [
+      "0065bd10",
+      "006af26f"
+    ],
+    [
+      "00770800",
+      "006aec78"
+    ],
+    [
+      "00770aa0",
+      "006aec96"
+    ],
+    [
+      "00770aa0",
+      "006aecb7"
+    ],
+    [
+      "00770aa0",
+      "006aed20"
+    ],
+    [
+      "00770aa0",
+      "006aed7b"
+    ],
+    [
+      "00770aa0",
+      "006aedbc"
+    ],
+    [
+      "00770aa0",
+      "006aedca"
+    ],
+    [
+      "00770aa0",
+      "006aee23"
+    ],
+    [
+      "00770aa0",
+      "006aee7a"
+    ],
+    [
+      "00770aa0",
+      "006aeed2"
+    ],
+    [
+      "00770aa0",
+      "006aeee1"
+    ],
+    [
+      "00770aa0",
+      "006aeef0"
+    ],
+    [
+      "00770aa0",
+      "006aeeff"
+    ],
+    [
+      "00770aa0",
+      "006aef10"
+    ],
+    [
+      "00770aa0",
+      "006aef50"
+    ],
+    [
+      "00770aa0",
+      "006aef64"
+    ],
+    [
+      "00770aa0",
+      "006aef9f"
+    ],
+    [
+      "00770ad0",
+      "006af32b"
+    ],
+    [
+      "007ca490",
+      "006aecd5"
+    ],
+    [
+      "007ca490",
+      "006aed4a"
+    ],
+    [
+      "007ca490",
+      "006aeda1"
+    ],
+    [
+      "007ca490",
+      "006aedf4"
+    ],
+    [
+      "007ca490",
+      "006aee4b"
+    ],
+    [
+      "007ca490",
+      "006aeea2"
+    ],
+    [
+      "007ca490",
+      "006aef3a"
+    ],
+    [
+      "007ca490",
+      "006aef89"
+    ],
+    [
+      "007ca490",
+      "006af09a"
+    ],
+    [
+      "007ca490",
+      "006af152"
+    ],
+    [
+      "0086fab0",
+      "006af248"
+    ],
+    [
+      "0086fab0",
+      "006af258"
+    ],
+    [
+      "0086fab0",
+      "006af268"
+    ],
+    [
+      "0086fab0",
+      "006af2c7"
+    ],
+    [
+      "0086fab0",
+      "006af2d7"
+    ],
+    [
+      "0086fab0",
+      "006af2e7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

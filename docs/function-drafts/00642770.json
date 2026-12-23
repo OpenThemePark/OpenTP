@@ -1,0 +1,119 @@
+{
+  "address": "00642770",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherSystem_GenerateScheduledWeather",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherSystem_GenerateScheduledWeather"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_e965e7815c6b294709ff45a2c3e8b62d13c6f08d27b74cced1754234bbf3c72f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 479,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00642770` | `WeatherSystem_GenerateScheduledWeather` (seasonal probability/RNG scheduler) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherSystem_GenerateScheduledWeather",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 81,
+      "match": "adresse",
+      "heading": "Monthly scheduling",
+      "quote": "end-month value it calls `WeatherSystem_GenerateScheduledWeather` (`00642770`).",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Schedule generation (`00642770`)",
+      "quote": "### Schedule generation (`00642770`)",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 336,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00642770` | `WeatherSystem_GenerateScheduledWeather` | confirmed | Seasonal probability/RNG state machine filling the scheduled record |",
+      "alias": "WeatherSystem_GenerateScheduledWeather",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact scheduled-weather generation from `00642770`–`00642962`, including boundary gating, cumulative probability reads, the December `00a024e0`–`00a024ec` indexing, exclusive quality ranges, descriptor writes, and CRT `rand()` call order.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Scheduled-weather generator | confirmed and ported as isolated core | `00642770`–`00642962`; raw config-address reads and CRT RNG remain explicit dependencies |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00641f60",
+      "0064209b"
+    ]
+  ],
+  "callees": [
+    [
+      "006089c0",
+      "0064279a"
+    ],
+    [
+      "00608dc0",
+      "006427e4"
+    ],
+    [
+      "00870d38",
+      "006427fd"
+    ],
+    [
+      "00870d38",
+      "00642819"
+    ],
+    [
+      "00870d38",
+      "00642861"
+    ],
+    [
+      "00870d38",
+      "006428a9"
+    ],
+    [
+      "00870d38",
+      "006428ed"
+    ],
+    [
+      "00870d38",
+      "00642929"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

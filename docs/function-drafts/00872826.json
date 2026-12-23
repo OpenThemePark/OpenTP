@@ -1,0 +1,126 @@
+{
+  "address": "00872826",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00872826",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Evidence and reproducibility",
+  "evidence": {
+    "saved": [
+      "ev_e438cab0316f05385efeb9b74ef1796e140919b213396e23bd6d8e7e7744a794",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_c8d676cf86f4e755c764a76e97b91b27cad657a2513f577b862c4c4b6d131a31",
+      "../OpenTPI-rea-random-worker-new/0x872826.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Evidence and reproducibility",
+      "quote": "| `00872826` seed source dossier | `ev_c8d676cf86f4e755c764a76e97b91b27cad657a2513f577b862c4c4b6d131a31` | `0x872826.json`, parent in `seed-rea/evidence.json` |",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "Seeding: proven assignment, external clock policy",
+      "quote": "`00648159` calls `00872826`; **`00648166` directly stores EAX at",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "Seeding: proven assignment, external clock policy",
+      "quote": "`00872826` calls `GetLocalTime` and `GetSystemTime`, obtains or reuses a",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-cinematics.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Movie_PlayParkTheme — `006a1930`",
+      "quote": "Plays a park-theme intro movie. Reads scenario flags via `FUN_00872826` + `FUN_00872bfc`.",
+      "alias": null,
+      "sha256": "8a24343cd623933bc220a04e144e846a40d0908004987dcdd9bb6a8b63d6e075"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 706,
+      "match": "adresse",
+      "heading": "Simulation state words immediately before the footer",
+      "quote": "| `+0x1EAB3C` | DWORD | Shared ParkMap RNG state used by `ParkMap_NextRandom` (`006493e0`). The map initializer stores the raw return from `00872826` at `00648166`; seed generation depends on local/system time and timezone data. Save path `FUN_0064a230` writes this 4-byte cell under `mRandomSeed` (`0064a769`–`0064a793`); load path `FUN_0064bc00` reads it under the same label (`0064c0f2`–`0064c11d`). | `docs/decompile/flyingride-rea-random.md` |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 723,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "initializer stores the result of `00872826` directly into this cell at `00648166`;",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 361,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — RNG partagé et persistance (2026-12-13).** Les preuves natives ciblées montrent le DWORD RNG partagé à `ParkMap+0x1eab3c`, adjacent au ParkTurn `+0x1eab40`; `ParkMap_NextRandom` (`006493e0`) met à jour ce mot par LCG 32 bits puis ROR 13 et retourne la valeur absolue signée sans stocker cette absolue. Le chemin d’initialisation `00648070` stocke directement à `00648166` le résultat de `00872826`, dépendant de l’heure/date système et du fuseau : aucun seed fixe n’est prouvé. Les appels vérifiés par plusieurs sous-systèmes utilisent `[00aa1484]`, donc partagent le même état du ParkMap sélectionné; l’ordre exhaustif des tirages n’est pas établi. Le propriétaire Save/Load est maintenant prouvé : `FUN_0064a230` écrit et `FUN_0064bc00` restaure les cellules 4-octets `ParkMap+0x1eab3c` (`mRandomSeed`, appels archive `0064a769`–`0064a793` / `0064c0f2`–`0064c11d`) et `+0x1eab40` (`mGameTick`, `0064a4bd`–`0064a4e7` / `0064be19`–`0064be44`). `ParkMap_Init` passe `ECX=ParkMap+0x428` à `GameTime_Construct` (`006474e7`–`006474f1`); le wrapper `FUN_005d6500` sérialise ce sous-objet au même offset et les chemins save/load lui transmettent respectivement mode 1 et 0. `GameTime_SaveLoad` traite six champs séparément et quitte au premier échec; aucun rollback n’est visible dans cette méthode. Cela établit l’état natif et sa persistance, mais pas le mapping vers `TPWS save.Clock.RawValue`, ni une transaction atomique globale. Le core RNG existe, mais aucun service RNG/GameTime/ParkMap partagé et restauré n’est connecté au runtime. Prochaine gate : terminer la preuve des effets imbriqués et du séquencement RNG dans le callback complet; connecter l’état ParkMap/GameTime/RNG au scheduler sans callbacks factices, puis vérifier un scénario en Godot MCP. Le chunk `TPWS KOLC` reste opaque et ne doit pas restaurer l’heure avant mapping natif démontré.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "00648159"
+    ],
+    [
+      "006a1400",
+      "006a14d4"
+    ],
+    [
+      "006a1930",
+      "006a1967"
+    ],
+    [
+      "00781080",
+      "00781240"
+    ],
+    [
+      "0078e0f0",
+      "0078e0fa"
+    ],
+    [
+      "0078e190",
+      "0078e19a"
+    ],
+    [
+      "00791ee0",
+      "00791f3d"
+    ]
+  ],
+  "callees": [
+    [
+      "0087d975",
+      "008728ef"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

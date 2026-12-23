@@ -4,7 +4,7 @@ summary: Reusable ports of verified Theme Park Inc simulation functions, shared 
 kind: project
 status: active
 audience: both
-last_verified: 2026-09-21
+last_verified: 2026-12-23
 source_paths:
   - source/OpenTP.Simulation
   - source/OpenTP.Simulation.Tests
@@ -32,6 +32,10 @@ related:
 
 - `source/OpenTP.Simulation/Audio/SoundPlayAtPositionCore.cs`
 - `source/OpenTP.Simulation/Finance/BankAccountCore.cs`
+- `source/OpenTP.Simulation/Finance/BankruptcyCore.cs`
+- `source/OpenTP.Simulation/Finance/ParkEconomyTuning.cs`
+- `source/OpenTP.Simulation/Finance/ConstructionCostCore.cs`
+- `source/OpenTP.Simulation/Finance/MoneyDisplayCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorQueueFilterCore.cs`
 - `source/OpenTP.Simulation/Advisor/AdvisorCueVariantCore.cs`
@@ -39,6 +43,7 @@ related:
 - `source/OpenTP.Simulation/Advisor/AdvisorResponseModeFilterCore.cs`
 - `source/OpenTP.Simulation/Visitors/PersonCosScore.cs`
 - `source/OpenTP.Simulation/Staff/StaffCandidateGenerator.cs`
+- `source/OpenTP.Simulation/Staff/StaffCandidatePool.cs`
 - `source/OpenTP.Simulation/Staff/StaffMonthlyPayrollCore.cs`
 - `source/OpenTP.Simulation/Staff/StaffStrikeMonthlyCore.cs`
 - `source/OpenTP.Simulation/Rides/RideMonthlyAccountingCore.cs`
@@ -64,6 +69,8 @@ related:
 - `source/OpenTP.Simulation/Timing/GameLoopFixedStepCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeFunnyClockCore.cs`
 - `source/OpenTP.Simulation/Timing/GameTimeCalendarEventCore.cs`
+- `source/OpenTP.Simulation/Timing/ParkCalendarClock.cs`
+- `source/OpenTP.Simulation/Timing/ParkMessageBus.cs`
 
 ## Dependencies
 
@@ -120,7 +127,7 @@ The invented generic ledger, 30-day accounting cycle, automatic advisor prose, f
 
 ## Godot Integration
 
-Gameplay ports remain disconnected from Godot until each original caller and event order is known. In particular, construction/path/land purchases, staff hiring, payroll, finance UI, and automatic advisor display are not driven by substitute OpenTPI rules.
+Gameplay ports are connected only once their original caller and event order are known. Connected: the park account, construction, path and queue spending and resale; the fixed-step calendar; the hiring pool and candidate placement; the monthly wages, running costs, account close and bankruptcy. Land purchases, the finance screens, revenue and automatic advisor display remain disconnected rather than driven by substitute OpenTPI rules.
 
 ## Fidelity Boundary
 
@@ -134,7 +141,7 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Integer money and initial cash 50,000 | confirmed/configured | `BankAccountInfo.InitialCash` |
 | Finance object state and direct income/withdrawal transitions | confirmed as isolated ports | Ghidra `005bfd50`, `005c0760`, `005c07b0` |
 | Loan take, installment, payoff, and query arithmetic | confirmed as isolated ports | Ghidra `005c0b10`, `005c0fc0`, `005c10f0`, `005c1230`–`005c1300` |
-| Per-employee payroll orchestration | confirmed and ported as isolated core | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |
+| Per-employee payroll orchestration | confirmed and connected (salary effects not ported) | `00626390`, `006265c0`; wage `+0x214`, statistics `+0x1fa58` |
 | Global park-statistics monthly rollover | confirmed and ported as isolated core | `005aec00`, `005af220`–`005af634`, recent-sum helper `005bc4a0` |
 | Two cached global entity-count producers | confirmed and ported as isolated cores | `005b0210`–`005b02aa`, `005b02e0`–`005b0399` |
 | Global type-1 `+0x1bc` average producer | confirmed and ported as isolated core | `005af940`–`005afa13`; x87/`__ftol` operations explicit |
@@ -158,7 +165,8 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Monthly x87 quotient conversion | not active | precision-sensitive MSVC `__ftol` remains an explicit dependency |
 | Staff monthly salary/morale effects | not active | role-dispatched body `0062cda0` remains to be ported |
 | Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |
-| Object/path/queue/land purchase callers | not active | authored prices are known, consuming functions and event order still pending |
+| Object, path and queue purchase callers, resale | confirmed and connected | `005db1b0`, `0067cb70`, `005e7890`, `005e75f0` |
+| Land purchase caller | not active | price known, native path not traced |
 | Advisor queue insertion/replacement core | confirmed and ported | Ghidra `00718820`, `00718e90` |
 | Advisor response filter control flow | confirmed and ported as isolated core | Ghidra `00718b40`, `0071b9c0`, `0071bac0`–`0071bd20` |
 | Advisor descriptor static construction/lookup | confirmed and ported | Ghidra `00729530`, `0071b770`; 37,240-byte SHA-256 golden test |
@@ -166,12 +174,12 @@ Gameplay ports remain disconnected from Godot until each original caller and eve
 | Advisor cue variant/history arithmetic | confirmed and ported as isolated core | assembly `007183b1`–`00718559`, helpers `0071a9f0`/`0071ad10` |
 | Advisor scoring/dispatch | not active | 664 score callbacks, post-SAM `+0x34`, timing/history producers, scheduler state, and presentation still pending |
 | Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |
-| Full staff-pool RNG call sequence and hiring | not active | unique-name retry loop `006300f0` and runtime sprite counts still pending |
+| Staff hiring pool and candidate placement | confirmed and connected; buildings as targets not active | `00631f30`, `00631b40`, `00630d10`, `006319e0`, `004d4eb0` |
 | Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |
 | Full visitor eligibility and post-modifiers | not active | helper calls and `__ftol` expressions still being typed |
 | Accounting-period trigger | confirmed as isolated event chain | `006083d0` month event `0x0c` → `00436dd0` → finance receiver `005c08e0` → `005c0b10` |
-| Ride/stall monthly accounting | confirmed and ported as isolated core | `005defff`–`005df19c`; statistics offsets `+0x6e8..+0x14c7` |
-| Post-close bankruptcy notification | not active | `005c0b10` tail still requires typing |
+| Ride/stall monthly accounting | confirmed and connected (running cost) | `005defff`–`005df19c`; statistics offsets `+0x6e8..+0x14c7` |
+| Post-close bankruptcy notification | confirmed and connected | `005c0b10` tail, `00608d50`, `005c08e0` |
 
 The fidelity rule is now binary: a behavior is either supported by executable/SAM evidence and covered by a parity test, or it is not connected to gameplay.
 
@@ -188,5 +196,5 @@ dotnet build OpenTP.csproj
 2. Reproduce funny-time/FILETIME conversion and the shared message-bus receiver registration, then connect the now-proven `0x0c` finance path without bypassing other monthly receivers.
 3. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.
 4. Recover the x87 loan-payment initialization formula and connect admission collection only after all external statistics side effects are typed.
-5. Rebuild the original staff pool lifecycle around the isolated arithmetic, including shared RNG ownership, sprite-count loading, unique-name retries, expiry, refresh, and hiring transitions.
+5. Give employees their native movement, work states and animation, then the strike state machine `006330b0` and the salary effects `0062cda0`.
 6. Port advisor score callbacks by their proven domain dependencies, map post-SAM resolver `0073d480`, then connect timing/history and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.

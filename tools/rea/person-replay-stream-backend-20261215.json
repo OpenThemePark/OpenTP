@@ -1,0 +1,6 @@
+[
+ {"id":"backend-constructor","tool":"analyze_function","arguments":{"procedure":"0x007f8ce0","detail":"complete"}},
+ {"id":"backend-release","tool":"analyze_function","arguments":{"procedure":"0x007f8c00","detail":"complete"}},
+ {"id":"stream-destructor","tool":"analyze_function","arguments":{"procedure":"0x007ce670","detail":"complete"}},
+ {"id":"stream-bind","tool":"analyze_function","arguments":{"procedure":"0x007ce720","detail":"complete"}}
+]

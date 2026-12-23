@@ -1,0 +1,50 @@
+{
+  "address": "00893910",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00893910",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "TextRes_Open"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Text Resources",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Text Resources",
+      "quote": "| `00893910` | `TextRes_Open` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "TextRes_Open",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "String tables loaded (IDs in hex)",
+      "quote": "| `00893910` | `TextRes_Open` |",
+      "alias": "TextRes_Open",
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004468e0",
+      "004468f9"
+    ]
+  ],
+  "callees": [
+    [
+      "007d0bf0",
+      "00893927"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

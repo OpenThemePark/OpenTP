@@ -1,0 +1,110 @@
+{
+  "address": "00659e20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00659e20",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_6be322d65fea91738a50cd90adef0588183ae9db566f6086e850bc9f39418410",
+      "tools/rea/particle-tick-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 111,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Connected allocation through reuse.** The two spawn paths call `0065bbe0` and `00659e20` at `0065be35/0065c016` and `0065b817/0065b98b`, respectively (static only). `00659e2a` calls `0065a800`: pop free head `00af395c`, insert at owner word `+6`, and link the old live head back to the new slot. `00659e61..74` increments global and owner counts, sets state 2 and stores owner index. `00659ebc..cf` stores remaining and initial duration but substitutes 1 for a zero divisor, not for the remaining lifetime. REA: particle-allocation and particle-tick parent bundles.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 113,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "`tools/particle_lifecycle_x86.py` → `tools/rea/particle-lifecycle-x86-20261215-r1.json`. Four continuous x86 fixtures with owner index 3, owner DWORD `+78` from 0 to 3, free slots 5→2→8. Only the initial owner and free pool are supplied. Three original `00659e20` calls build 8→2→5. A fourth returns −1 with both mapped data regions byte-identical. Original `0065b140` passes keep records alive through remaining zero; the next pass unlinks 8, 2, 5 in order via `0065b610`. The free chain becomes 5→2→8 and the next allocation reuses 5. Checks cover counts, heads, live links in both directions, free forward links, flags and durations. No assertion of reciprocal free links. No execution of the two outer spawn paths, asset loader, secondary spawn, frame scheduling or rendering.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Loaded LaserRing lifecycle.** Add `--cycle` to the PLB invocation above; receipt `tools/rea/particle-laserring-x86-20261215-r1.json`. In one emulated memory image, call `006598b0` directly after the index 63 spawn. Call 1 warms up. The first particle reaches remaining zero at call 18 and is removed at 19. The still-active owner emits again at 20 (`00659e20 → 0065a800` before `0065aa30 → 0065b140`), reusing slot 0. Remaining zero at 42 precedes removal at 43. Call 44 retires the owner through `00659d50`. The next direct spawn returns `00020000` and the prior handle fails. The test checks ordered events, counters and the partition of all 120 owner and 137 particle slots at every checkpoint. Call numbers are not rendered frames. Exact fixture only: shipped bytes, controlled coordinates, emulated x87, explicit I/O and heap responses, no normal-level activation or Godot rendering.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 110,
+      "match": "adresse",
+      "heading": "Current Knowledge",
+      "quote": "  - `FUN_0065bd10` and `FUN_0065b6e0` are generic particle-spawn entrypoints that accept a primary particle index `< 0x69`, seed a live emitter from the PLB-backed runtime definition store, and then call `FUN_00659e20` to allocate live particle instances.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 205,
+      "match": "adresse",
+      "heading": "Godot presentation and regression checks",
+      "quote": "(00659ce0), allocation (00659e20), drag and gravity (0065b140), emitter",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Allocation et réutilisation — r5.** 1 269/16 049 dossiers disponibles (7,9070 %), écart 6 756 ; cumul élargi 1 533 dont 264 sans témoin disponible. Trois nouveaux parents REA. `tools/particle_lifecycle_x86.py` exécute quatre cycles contrôlés sans réinitialiser les listes entre allocation, saturation, expiration et réutilisation. Entrée directe dans `00659e20`, pas dans le chargeur ni dans Godot.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  control. r4 unchanged. Next: connect allocation to expiry: retained 00659e20 calls",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "006598b0",
+      "00659ba9"
+    ],
+    [
+      "006598b0",
+      "00659bc2"
+    ],
+    [
+      "0065b6e0",
+      "0065b98b"
+    ],
+    [
+      "0065bd10",
+      "0065c016"
+    ]
+  ],
+  "callees": [
+    [
+      "0065a800",
+      "00659e2a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

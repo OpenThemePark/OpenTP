@@ -1,0 +1,58 @@
+{
+  "address": "00727670",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00727670",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-002 — Une ligne interrompt la lecture des priorités du conseiller",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "TPI-002 — Une ligne interrompt la lecture des priorités du conseiller",
+      "quote": "**Preuves.** 0071B6B0, 00727670 et 00723B60. Dossiers `services18` et `priorites19`, notamment `priorites19/paramètres.tsv`, `priorites19/conditions.tsv` et `priorites19/tours.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "005b5110",
+      "0072768a"
+    ],
+    [
+      "005b5590",
+      "007276a6"
+    ],
+    [
+      "005b5590",
+      "007276c3"
+    ],
+    [
+      "0064ea90",
+      "00727683"
+    ],
+    [
+      "0064ea90",
+      "0072769f"
+    ],
+    [
+      "0064ea90",
+      "007276bc"
+    ],
+    [
+      "00650890",
+      "00727673"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

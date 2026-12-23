@@ -1,0 +1,70 @@
+{
+  "address": "00488f80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00488f80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_ComputeAudioDelta"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 311,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00488f80` | `Camera_ComputeAudioDelta` (audio timing delta for ride proximity) | likely | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "Camera_ComputeAudioDelta",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 467,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00488f80` | `Camera_ComputeAudioDelta` | likely | Computes audio timing delta for ride proximity |",
+      "alias": "Camera_ComputeAudioDelta",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "00488230",
+      "00488b75"
+    ]
+  ],
+  "callees": [
+    [
+      "00480cb0",
+      "00488ff0"
+    ],
+    [
+      "00480cb0",
+      "00489021"
+    ],
+    [
+      "0048d2f0",
+      "00488fe4"
+    ],
+    [
+      "0048d2f0",
+      "00489015"
+    ],
+    [
+      "0086fab0",
+      "00488faf"
+    ],
+    [
+      "0086fab0",
+      "00488fc2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

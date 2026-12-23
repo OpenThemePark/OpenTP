@@ -1,0 +1,4 @@
+[
+ {"id":"other-caller-analysis","tool":"analyze_function","arguments":{"procedure":"0x005bd890","detail":"complete"}},
+ {"id":"other-caller-callees","tool":"procedure_callees","arguments":{"procedure":"0x005bd890"}}
+]

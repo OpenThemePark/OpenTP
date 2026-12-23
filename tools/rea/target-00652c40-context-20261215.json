@@ -1,0 +1,9 @@
+[
+  {"id":"native-target","tool":"analyze_function","arguments":{"procedure":"0x00652c40","detail":"complete"}},
+  {"id":"thunk0040c63a","tool":"analyze_function","arguments":{"procedure":"0x0040c63a","detail":"complete"}},
+  {"id":"callers-target","tool":"procedure_callers","arguments":{"procedure":"0x00652c40"}},
+  {"id":"callers-thunk","tool":"procedure_callers","arguments":{"procedure":"0x0040c63a"}},
+  {"id":"callees-target","tool":"procedure_callees","arguments":{"procedure":"0x00652c40"}},
+  {"id":"callees-thunk","tool":"procedure_callees","arguments":{"procedure":"0x0040c63a"}},
+  {"id":"parent-caller-0047a1e0","tool":"analyze_function","arguments":{"procedure":"0x0047a1e0","detail":"complete"}}
+]

@@ -1,0 +1,75 @@
+{
+  "address": "005bf470",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bf470",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-008 — Le chargeur peut accepter une sauvegarde GMS incomplète",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "TPI-008 — Le chargeur peut accepter une sauvegarde GMS incomplète",
+      "quote": "**Observation en émulation.** Les treize sauvegardes GMS du corpus atteignent normalement 005BF470. Une coupure juste après DTOT empêche la lecture des actions. Remplacer le marqueur RAHS suivant par XXXX empêche aussi de passer à la suite. Les treize fichiers sont modifiés uniquement dans la mémoire du banc. Pour les sept missions non nulles, 0074D110 renvoie 1 dans les trois configurations. Les six missions zéro restent à 0 à cause de la lecture de mission décrite dans reprise39.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0074d840",
+      "0074ed8b"
+    ]
+  ],
+  "callees": [
+    [
+      "00441da0",
+      "005bf4b2"
+    ],
+    [
+      "00441da0",
+      "005bf515"
+    ],
+    [
+      "00441da0",
+      "005bf58e"
+    ],
+    [
+      "00441da0",
+      "005bf5ee"
+    ],
+    [
+      "007cc930",
+      "005bf5ad"
+    ],
+    [
+      "007cc930",
+      "005bf609"
+    ],
+    [
+      "007cc960",
+      "005bf4d1"
+    ],
+    [
+      "007cc960",
+      "005bf52c"
+    ],
+    [
+      "0086fece",
+      "005bf568"
+    ],
+    [
+      "0086fed9",
+      "005bf628"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

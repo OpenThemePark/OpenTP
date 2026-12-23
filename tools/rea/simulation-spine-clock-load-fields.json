@@ -1,0 +1,4 @@
+[
+  {"id":"clock-load-field-first","tool":"analyze_function","arguments":{"procedure":"0x0041bda0"}},
+  {"id":"clock-load-field-second","tool":"analyze_function","arguments":{"procedure":"0x0041bcd0"}}
+]

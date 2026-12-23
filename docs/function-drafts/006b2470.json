@@ -1,0 +1,180 @@
+{
+  "address": "006b2470",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b2470",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 5,
+  "section": "Connected domain, not just isolated helpers",
+  "evidence": {
+    "siblings": [
+      "ev_66eb64853bfed2ee3e731e541d54033aa5426f8897cf80bf7291829e5d112ad2",
+      "../OpenTPI-rea-identity-20261107/rea4/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-domain.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Connected domain, not just isolated helpers",
+      "quote": "  the port of `006b2470`.",
+      "alias": null,
+      "sha256": "e5eb6c922a47b7c9c7ca2cd38caa0936e32715cdf09ad550c7eb62e1f787113f"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "  only the necessary `007cbb70`, `006b2470`, `007cbb90` direct-callee dossiers,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 48,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "| `006b2470` | `ev_66eb64853bfed2ee3e731e541d54033aa5426f8897cf80bf7291829e5d112ad2` | `ConfigureSlotModel` |",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "Slot allocation: `006b2080`",
+      "quote": "`ConfigureSlotModel` reproduces `006b2470`: zero model handle or equal cached raw",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Verification",
+      "quote": "missing-method assertion reds for destruction and full `006b2470` setup. The",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 160,
+      "match": "adresse",
+      "heading": "Required native boundaries",
+      "quote": "| Animation | `006b2470(owner, slot, animation, 0, flag)` |",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 36,
+      "match": "adresse",
+      "heading": "Implemented operations",
+      "quote": "`006b2470(index,0,10,0,0)`, clears formation, plays the exact mode sound,",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `006b2470` transition and `Sound_PlayAtPos(0,DAT_00ae0120,0xbb,x,y,z)`.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x5c)",
+      "quote": "| +0xcc/+0xd0/+0xd4 | +0x128/+0x12c/+0x130 | DWORD ×3 | Cached animation request ID, argument, and mode; maintained by `006b2470` |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "006b2080",
+      "006b2357"
+    ],
+    [
+      "006b25f0",
+      "006b26c3"
+    ],
+    [
+      "006b25f0",
+      "006b26ed"
+    ],
+    [
+      "006b25f0",
+      "006b2920"
+    ],
+    [
+      "006b25f0",
+      "006b294a"
+    ],
+    [
+      "006b25f0",
+      "006b2f5a"
+    ],
+    [
+      "006b25f0",
+      "006b2f84"
+    ],
+    [
+      "006b25f0",
+      "006b302b"
+    ],
+    [
+      "006b25f0",
+      "006b3158"
+    ],
+    [
+      "006b25f0",
+      "006b3182"
+    ],
+    [
+      "006b25f0",
+      "006b3286"
+    ],
+    [
+      "006b25f0",
+      "006b32b0"
+    ],
+    [
+      "006b25f0",
+      "006b348b"
+    ],
+    [
+      "006b25f0",
+      "006b34b5"
+    ],
+    [
+      "006b25f0",
+      "006b35b0"
+    ],
+    [
+      "006b25f0",
+      "006b35de"
+    ],
+    [
+      "006b5ff0",
+      "006b6051"
+    ]
+  ],
+  "callees": [
+    [
+      "004df610",
+      "006b24f5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

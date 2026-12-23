@@ -1,0 +1,60 @@
+{
+  "address": "0041c600",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0041c600",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Teardown is a different operation",
+  "evidence": {
+    "local": [
+      "ev_f3505c595b940e38789273f31bfb9532f5aefe149dc9da7722617f7dc450c026",
+      "tools/rea/person-replay-stream-operations-20261215-evidence-r2/controller-destructor.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Teardown is a different operation",
+      "quote": "Ghidra `0041c600` calls wrapper slot+4 (007ce6b0) on +0c/+14/+1c when",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 384,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "now retains those objects through `0041c600 → 007f8c00 → 007f8d50/007f8d70 →",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004d15a0",
+      "0041c62d"
+    ],
+    [
+      "007ce670",
+      "0041c669"
+    ],
+    [
+      "007ce670",
+      "0041c676"
+    ],
+    [
+      "007ce670",
+      "0041c685"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

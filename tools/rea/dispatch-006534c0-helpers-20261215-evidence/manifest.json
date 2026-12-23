@@ -1,0 +1,57 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "helper-c8b0-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_ab467c3fb42d197fcffa8ad6b3105076664c6c746c7e8e4917c954f6a852cf4e",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/helper-c8b0-analysis.json"
+    },
+    {
+      "step": "helper-c8b0-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_a46acb43b9d0bd827b073db61faafc2fbe62cd3b831b3b622177fef95881bef8",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/helper-c8b0-callers.json"
+    },
+    {
+      "step": "helper-c8b0-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_8c981446843dc446d432c43f2662620ef19fae7c8415640a336c112ab6f8616d",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/helper-c8b0-callees.json"
+    },
+    {
+      "step": "helper-fc80-analysis",
+      "tool": "analyze_function",
+      "evidence_id": "ev_7320b716190cde46a5cf33f1cdb362ac99935164c075d96a3e20f42c51b5208e",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/helper-fc80-analysis.json"
+    },
+    {
+      "step": "helper-fc80-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_528ffd029f593e239eaf8bd33c066aa67ef5c214b1cebe1bf92b0ab921366bb9",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/helper-fc80-callers.json"
+    },
+    {
+      "step": "helper-fc80-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_1c5a51b9d55326e54f9239db66d108a5ca4c9fa1df6f323a129eba3e1bb6220e",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/helper-fc80-callees.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/dispatch-006534c0-helpers-20261215-evidence/evidence.json",
+      "bytes": 116796,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

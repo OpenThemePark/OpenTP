@@ -1,0 +1,139 @@
+{
+  "address": "0048a480",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048a480",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_Entity_Unlink"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 6,
+  "section": "Quand le numéro correspond-il à la position ?",
+  "evidence": {
+    "saved": [
+      "ev_bd3ac45722743e5b429d212e62d5490d07c83e809cb235862b5e5752116d1410",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 293,
+      "match": "adresse",
+      "heading": "Quand le numéro correspond-il à la position ?",
+      "quote": "La suppression `0048a480` (r11 `ev_bd3ac45722743e5b429d212e62d5490d07c83e809cb235862b5e5752116d1410`) relie les voisins à `0048a4f4..50b`, corrige la tête du propriétaire à +0x54 si nécessaire (`0048a50e..16`), puis renumérote directement à partir du suivant (`0048a5e5..0048a611`, sans appel à `00489dd0`). Un nouveau premier élément repart donc de zéro ; après une suppression interne, le suffixe reprend au numéro du précédent plus un.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 492,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048a480` | `Camera_Entity_Unlink` | likely | Removes entity from camera's path chain; updates prev/next links |",
+      "alias": "Camera_Entity_Unlink",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "calls this path via `00477460`/`00477660`; individual runtime removal `0048a480` unlinks a car before",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 181,
+      "match": "adresse",
+      "heading": "0048d7b0 — Relire deux positions successives pour l’événement 0x3f",
+      "quote": "- Inconnues : Numérotation établie sur les chemins 00489dd0 et 0048a480, mais pas pour toutes les mutations. Stabilité de l’ordre, borne sur 16 bits et sens en jeu à confirmer. Voir docs/decompile/ride-speed-recorder.md.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Priorité du 17 décembre 2026 — comprendre avant de porter",
+      "quote": "[Vitesse et enregistrement](../decompile/ride-speed-recorder.md) : le code 0x45 transporte la valeur brute sur deux octets. Lecteur 0x45 : huit cas x86 contrôlés, dont 0xffff transmis comme 65535 ; traitement 0047e520 simulé. Lecture depuis le répartiteur : six longueurs de préfixe testées avec classe produite par le constructeur natif émulé. Émission : sept cas x86, six relectures en mémoire ; un code manquant exclu. Les retours courts ne stoppent pas les demandes suivantes. Les relais de lecture et d’écriture transmettent les comptes partiels sans les corriger. Le contrôleur peut reboucler après succès si +0x30 vaut zéro ; reprise du backend mémoire démontrée dans quatre essais contrôlés (deux témoins, deux échecs CRT isolés), sans réparation de l’octet manquant. Deux séquences courtes consomment le code suivant comme octet haut ; suffixe 07 ensuite testé isolément : 1 ou 3 octets consommés selon la case initiale, EAX=1 dans les deux cas. Case 07 globale nulle au chargement et après le préfixe isolé. Deux traces de construction complète sur objet délocalisé conservent la valeur initiale ; aucun accès à +0x50 sur 16 démarrages et 18 cas contrôleur instrumentés, hors effets moteur injectés. Les mêmes 18 cas incluent désormais 60 passages natifs dans le gestionnaire 55, jusqu’à la frontière simulée 004748c0. Valeur en partie réelle non établie. Le code voisin 0x3f sélectionne deux positions de liste, malgré un retour omis par le décompilateur. Gestionnaire 0x3f vérifié sur 32 cas x86 contrôlés, hors traitement final 00487270. Analyse statique de ce dernier : il peut mémoriser une première sélection, annuler ou demander l’enregistrement de la paire. La renumérotation après retrait explique la correspondance conditionnelle entre numéro et position (0048a480). La routine et le bloc de renumérotation concordent sur cinq entrées x86 ; suppression complète non testée.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 467,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Astra static: 00489dd0 card reviewed; 0048a480 renumbers inline after unlink.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00474f80",
+      "00474f9a"
+    ],
+    [
+      "00487270",
+      "004874f2"
+    ],
+    [
+      "0048a790",
+      "0048a880"
+    ],
+    [
+      "0048a790",
+      "0048a99a"
+    ]
+  ],
+  "callees": [
+    [
+      "00471970",
+      "0048a6c4"
+    ],
+    [
+      "00471a40",
+      "0048a6d0"
+    ],
+    [
+      "00473a70",
+      "0048a68a"
+    ],
+    [
+      "00473c20",
+      "0048a6e0"
+    ],
+    [
+      "004748c0",
+      "0048a6d8"
+    ],
+    [
+      "0047c1f0",
+      "0048a66a"
+    ],
+    [
+      "004878f0",
+      "0048a49a"
+    ],
+    [
+      "00487b90",
+      "0048a6a0"
+    ],
+    [
+      "004a8b40",
+      "0048a6ba"
+    ],
+    [
+      "004ce0b0",
+      "0048a4c2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

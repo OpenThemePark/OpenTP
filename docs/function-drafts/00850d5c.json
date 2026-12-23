@@ -1,0 +1,224 @@
+{
+  "address": "00850d5c",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00850d5c",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Proven findings",
+  "evidence": {
+    "saved": [
+      "ev_7e46383725607a2379d7f09eb718ddeed1aeee2182b86b3256e93f4aec65e805",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3151,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "3000ms then hidden. Timer via `FUN_0084c7ee` / `FUN_00850d5c`.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3189,
+      "match": "adresse",
+      "heading": "Unresolved",
+      "quote": "   Glow cycle (FUN_0084c7ee / FUN_00850d5c) + 3000ms timeout unimplemented.",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "005070a0",
+      "005071eb"
+    ],
+    [
+      "005070a0",
+      "005073a8"
+    ],
+    [
+      "0050aa30",
+      "0050aaa9"
+    ],
+    [
+      "0050ace0",
+      "0050ad04"
+    ],
+    [
+      "0050ace0",
+      "0050ad2a"
+    ],
+    [
+      "0050ae00",
+      "0050aea9"
+    ],
+    [
+      "0050ae00",
+      "0050aec0"
+    ],
+    [
+      "00516c90",
+      "00516ca1"
+    ],
+    [
+      "00516ed0",
+      "00516ee9"
+    ],
+    [
+      "00516ed0",
+      "00516f09"
+    ],
+    [
+      "00516ed0",
+      "00516f96"
+    ],
+    [
+      "00516ed0",
+      "00516fb9"
+    ],
+    [
+      "00516ed0",
+      "00516fe7"
+    ],
+    [
+      "00517310",
+      "00517394"
+    ],
+    [
+      "00517a10",
+      "00517ab4"
+    ],
+    [
+      "00561c10",
+      "00561d63"
+    ],
+    [
+      "00561e60",
+      "00561fae"
+    ],
+    [
+      "00561e60",
+      "00561ffd"
+    ],
+    [
+      "00561e60",
+      "00562014"
+    ],
+    [
+      "00570830",
+      "00570944"
+    ],
+    [
+      "00570830",
+      "005709ad"
+    ],
+    [
+      "007c3460",
+      "007c35bb"
+    ],
+    [
+      "007c3460",
+      "007c35c4"
+    ],
+    [
+      "0084c846",
+      "0084c947"
+    ],
+    [
+      "0084cabd",
+      "0084cb0d"
+    ],
+    [
+      "0084cabd",
+      "0084cb2a"
+    ],
+    [
+      "0084d85c",
+      "0084d9ba"
+    ],
+    [
+      "0084d85c",
+      "0084da7b"
+    ],
+    [
+      "0084d85c",
+      "0084dad0"
+    ],
+    [
+      "00853940",
+      "00853978"
+    ],
+    [
+      "0085399e",
+      "008539d3"
+    ],
+    [
+      "00853ab5",
+      "00853abe"
+    ],
+    [
+      "00853ab5",
+      "00853ade"
+    ],
+    [
+      "00853b7c",
+      "00853b8d"
+    ],
+    [
+      "00853c0e",
+      "00853c15"
+    ],
+    [
+      "0085b5f7",
+      "0085b61e"
+    ],
+    [
+      "0085b5f7",
+      "0085b641"
+    ],
+    [
+      "0085b5f7",
+      "0085b691"
+    ],
+    [
+      "0085b5f7",
+      "0085b6db"
+    ],
+    [
+      "0085b6ed",
+      "0085b701"
+    ],
+    [
+      "0085b901",
+      "0085b9a1"
+    ],
+    [
+      "0085b901",
+      "0085b9be"
+    ],
+    [
+      "0085c623",
+      "0085c694"
+    ],
+    [
+      "0085c70d",
+      "0085c766"
+    ],
+    [
+      "0085ca24",
+      "0085ca4a"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

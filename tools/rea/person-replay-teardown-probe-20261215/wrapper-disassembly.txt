@@ -1,0 +1,52 @@
+
+OGData/Game.exe:     format de fichier pei-i386
+
+
+Déassemblage de la section .text :
+
+007ce670 <.text+0x3cd670>:
+  7ce670:	c7 01 60 12 94 00    	mov    DWORD PTR [ecx],0x941260
+  7ce676:	e9 35 00 00 00       	jmp    0x7ce6b0
+  7ce67b:	90                   	nop
+  7ce67c:	90                   	nop
+  7ce67d:	90                   	nop
+  7ce67e:	90                   	nop
+  7ce67f:	90                   	nop
+  7ce680:	56                   	push   esi
+  7ce681:	57                   	push   edi
+  7ce682:	8b 7c 24 0c          	mov    edi,DWORD PTR [esp+0xc]
+  7ce686:	8b f1                	mov    esi,ecx
+  7ce688:	3b fe                	cmp    edi,esi
+  7ce68a:	74 10                	je     0x7ce69c
+  7ce68c:	8b 06                	mov    eax,DWORD PTR [esi]
+  7ce68e:	ff 50 04             	call   DWORD PTR [eax+0x4]
+  7ce691:	8b 4f 04             	mov    ecx,DWORD PTR [edi+0x4]
+  7ce694:	51                   	push   ecx
+  7ce695:	8b ce                	mov    ecx,esi
+  7ce697:	e8 84 00 00 00       	call   0x7ce720
+  7ce69c:	8b c6                	mov    eax,esi
+  7ce69e:	5f                   	pop    edi
+  7ce69f:	5e                   	pop    esi
+  7ce6a0:	c2 04 00             	ret    0x4
+  7ce6a3:	90                   	nop
+  7ce6a4:	90                   	nop
+  7ce6a5:	90                   	nop
+  7ce6a6:	90                   	nop
+  7ce6a7:	90                   	nop
+  7ce6a8:	90                   	nop
+  7ce6a9:	90                   	nop
+  7ce6aa:	90                   	nop
+  7ce6ab:	90                   	nop
+  7ce6ac:	90                   	nop
+  7ce6ad:	90                   	nop
+  7ce6ae:	90                   	nop
+  7ce6af:	90                   	nop
+  7ce6b0:	56                   	push   esi
+  7ce6b1:	8b f1                	mov    esi,ecx
+  7ce6b3:	8b 4e 04             	mov    ecx,DWORD PTR [esi+0x4]
+  7ce6b6:	85 c9                	test   ecx,ecx
+  7ce6b8:	74 0c                	je     0x7ce6c6
+  7ce6ba:	e8 41 a5 02 00       	call   0x7f8c00
+  7ce6bf:	c7 46 04 00 00 00 00 	mov    DWORD PTR [esi+0x4],0x0
+  7ce6c6:	5e                   	pop    esi
+  7ce6c7:	c3                   	ret

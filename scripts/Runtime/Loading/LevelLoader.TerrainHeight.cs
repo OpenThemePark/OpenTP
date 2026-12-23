@@ -175,8 +175,9 @@ public partial class LevelLoader
 		const float tileSize = TileGrid.TileWorldSize;
 		var inverse = GlobalTransform.AffineInverse();
 		var local = inverse * new Vector3( worldX, 0f, worldZ );
-		float sampleTy = local.X / tileSize;
-		float sampleTx = -local.Z / tileSize;
+		var relativeTile = OpenTP.Simulation.World.ParkMapTransform.WorldToRelativeTile( local.X, local.Z, tileSize );
+		float sampleTx = relativeTile.MapX;
+		float sampleTy = relativeTile.MapY;
 		if ( float.IsNaN( sampleTy ) || float.IsNaN( sampleTx ) )
 			return false;
 

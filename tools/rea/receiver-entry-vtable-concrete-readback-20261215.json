@@ -1,0 +1,10 @@
+[
+  {"id":"import-entry-lifecycle","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/evidence.json"}},
+  {"id":"container-vtable-948ca4","tool":"read_bytes","arguments":{"address":"0x00948ca4","length":80}},
+  {"id":"entry-vtable-948e70","tool":"read_bytes","arguments":{"address":"0x00948e70","length":48}},
+  {"id":"entry-vtable-948e18","tool":"read_bytes","arguments":{"address":"0x00948e18","length":48}},
+  {"id":"entry-vtable-948dc0","tool":"read_bytes","arguments":{"address":"0x00948dc0","length":48}},
+  {"id":"entry-vtable-948d68","tool":"read_bytes","arguments":{"address":"0x00948d68","length":48}},
+  {"id":"entry-vtable-948d10","tool":"read_bytes","arguments":{"address":"0x00948d10","length":48}},
+  {"id":"entry-vtable-948cb8","tool":"read_bytes","arguments":{"address":"0x00948cb8","length":48}}
+]

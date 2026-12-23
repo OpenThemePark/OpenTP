@@ -1,0 +1,82 @@
+{
+  "address": "005d1380",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d1380",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entertainer_StartWork_Path"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 598,
+      "match": "adresse",
+      "heading": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+      "quote": "| `005d1380` | `Entertainer_StartWork_Path` | 0 (happiness) | Variant with path params; also sets `entity+0x1c0` name string |",
+      "alias": "Entertainer_StartWork_Path",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 766,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d1380` | `Entertainer_StartWork_Path` | confirmed | Variant with path init + name string at entity+0x1c0 |",
+      "alias": "Entertainer_StartWork_Path",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004d4eb0",
+      "004d5079"
+    ]
+  ],
+  "callees": [
+    [
+      "005d1000",
+      "005d13f6"
+    ],
+    [
+      "005d1a30",
+      "005d145f"
+    ],
+    [
+      "005d7500",
+      "005d144e"
+    ],
+    [
+      "00626190",
+      "005d13bb"
+    ],
+    [
+      "00629860",
+      "005d1466"
+    ],
+    [
+      "0062c900",
+      "005d1422"
+    ],
+    [
+      "0062c970",
+      "005d13ff"
+    ],
+    [
+      "0064f050",
+      "005d13d8"
+    ],
+    [
+      "008934a0",
+      "005d1488"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

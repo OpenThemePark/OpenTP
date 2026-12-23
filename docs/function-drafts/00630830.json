@@ -1,0 +1,77 @@
+{
+  "address": "00630830",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00630830",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkMap_VtableInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 512,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00630830` | `ParkMap_VtableInit` (multi-inheritance vtable + zero sentinel at +0x418) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "ParkMap_VtableInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 56,
+      "match": "adresse",
+      "heading": "Structure",
+      "quote": "The header is a C++ object with MSVC multi-inheritance layout. `ParkMap_VtableInit` (`00630830`)",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Structure",
+      "quote": "| `ParkMap_VtableInit` | `00630830` | `+0x000` | ~0x20 | MSVC multi-inheritance vtable header |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 72,
+      "match": "adresse",
+      "heading": "Structure",
+      "quote": "thunked through `00402a1d -> 00630830` at `006474e0`. Thus GameTime is at",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 775,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `00630830` | `ParkMap_VtableInit` | confirmed | MSVC multi-inheritance vtable setup + zero sentinel slot at +0x418 |",
+      "alias": "ParkMap_VtableInit",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "006474c0",
+      "006474e0"
+    ]
+  ],
+  "callees": [
+    [
+      "0086ff04",
+      "00630842"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,13 @@
+[
+  {"id":"import-allocator-dossier","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-allocator-dispatch-followup-20261215-evidence/evidence.json"}},
+  {"id":"import-indexed-lookup","tool":"import_evidence_bundle","arguments":{"path":"/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-0089d8e0-indexed-block-lookup-20261215-evidence/evidence.json"}},
+  {"id":"entry-initializer","tool":"analyze_function","arguments":{"procedure":"0x0089d7b0"}},
+  {"id":"entry-initializer-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d7b0"}},
+  {"id":"entry-initializer-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089d7b0"}},
+  {"id":"block-allocator-helper","tool":"analyze_function","arguments":{"procedure":"0x0089d850"}},
+  {"id":"block-allocator-helper-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d850"}},
+  {"id":"entry-list-cleanup","tool":"analyze_function","arguments":{"procedure":"0x0089d7e0"}},
+  {"id":"entry-list-cleanup-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d7e0"}},
+  {"id":"entry-block-removal","tool":"analyze_function","arguments":{"procedure":"0x0089d8a0"}},
+  {"id":"entry-block-removal-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d8a0"}}
+]

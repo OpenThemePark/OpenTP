@@ -1,0 +1,15 @@
+{
+  "address": "005beee0",
+  "callers": "00543100 au site 005431f2 ; 006a43a0 au site 006a43ab ; 006a4fd0 au site 006a530a ; 006a5a90 au site 006a5a96 ; 00718190 au site 00718239 ; 0071bdc0 au site 0071be78",
+  "effects": "Lecture seule ; EAX supérieur non défini par cette fonction.",
+  "evidence_id": "ev_1ce049ff1c8f70626010d6406489849aa7740b881314177642a18524a70857d6",
+  "inputs": "ECX = objet ; aucun argument empilé.",
+  "name": "ATM_IsActive",
+  "outputs": "AL = octet brut +2fh, sans normalisation ; RET simple.",
+  "review": "Astra",
+  "role": "Lire le drapeau attribué au distributeur.",
+  "status": "partial",
+  "unknowns": [
+    "Sens des valeurs du drapeau."
+  ]
+}

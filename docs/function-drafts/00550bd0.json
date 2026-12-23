@@ -1,0 +1,107 @@
+{
+  "address": "00550bd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00550bd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_ToggleOverlayWidget"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 281,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00550bd0` | `UI_ToggleOverlayWidget` (toggle transient overlay widget `DAT_00a60118`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_ToggleOverlayWidget",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 746,
+      "match": "adresse",
+      "heading": "`FUN_00550bd0` / `FUN_00550cc0` — modal widget visibility toggle",
+      "quote": "#### `FUN_00550bd0` / `FUN_00550cc0` — modal widget visibility toggle",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 749,
+      "match": "adresse",
+      "heading": "`FUN_00550bd0` / `FUN_00550cc0` — modal widget visibility toggle",
+      "quote": "- `FUN_00550bd0` toggles that state and lazily creates or destroys widget `DAT_00a60118`.",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004f8530",
+      "004f8539"
+    ],
+    [
+      "0050ace0",
+      "0050ad9f"
+    ],
+    [
+      "0050af20",
+      "0050af29"
+    ],
+    [
+      "0050afc0",
+      "0050b00c"
+    ],
+    [
+      "0050b1c0",
+      "0050b1d4"
+    ],
+    [
+      "0050b2b0",
+      "0050b303"
+    ],
+    [
+      "0050b330",
+      "0050b37c"
+    ],
+    [
+      "00550a10",
+      "00550b3c"
+    ],
+    [
+      "00571eb0",
+      "00571f16"
+    ]
+  ],
+  "callees": [
+    [
+      "005027b0",
+      "00550c84"
+    ],
+    [
+      "0084baf3",
+      "00550c6b"
+    ],
+    [
+      "0084be91",
+      "00550c19"
+    ],
+    [
+      "0084c63f",
+      "00550c2e"
+    ],
+    [
+      "0084c6b4",
+      "00550c3b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

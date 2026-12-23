@@ -1,0 +1,63 @@
+{
+  "address": "004e1fa0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e1fa0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Anim_InterpolateBones"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Simulation Ticks",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 248,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `004e1fa0` | `Anim_InterpolateBones` (per-bone keyframe lerp; bone timestamps at puVar6[3]; data at puVar6[4] stride 8; SOA output at entity+0x3c+0x68, stride 0x20 per 4-bone group; param3=0 overwrite/1 additive) | confirmed | — |",
+      "alias": "Anim_InterpolateBones",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "formats/md2-models.md",
+      "line": 80,
+      "match": "adresse",
+      "heading": "Texture coordinate keys",
+      "quote": "Compact tracks with flag `0x10000` animate UVs (water, lava; `004DDAE0` calls `004E1FA0`). Track `+0x2c` points to `u32 count`, `u32 pairs`, `u32`, `u32 ticks`, `u32 values`. There is one entry per render vertex of the target node's mesh, in base-mesh order: `pairs` holds `u16 first`, `u16 keys`; `ticks` holds `u16` key times; `values` holds absolute `float2` UVs, interpolated linearly. In such a record `+0x2c` is not a morph descriptor. The additive mode of `004E1FA0`, used when blending, is not reproduced.",
+      "alias": null,
+      "sha256": "30be16d97cec902f6568092bbec746ac1845a700da37a463a5a0507ace8f9ba6"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 94,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Compact animation function cluster mapped**: `Anim_InterpolateTrack` (`004ddae0`) is the per-track vertex keyframe interpolator (SOA output, AABB update, sound/texture-swap flags). `Anim_InterpolateBones` (`004e1fa0`) is the bone keyframe interpolator (timestamp table lookup, 2-float output per bone). `Anim_WriteTransform` (`004db400`) writes 3 direction vectors into a stride-4 SOA bone transform; `Anim_NormalizeTransform` (`004dae20`) renormalizes them. `Math_Transform3x3_SOA` (`004dceb0`) applies a 3×3 matrix to a stride-4 SOA block in-place. `Entity_AnimPlay` (`00465440`) / `Entity_AnimStop` (`004653a0`) toggle bit 0x10 on WAD model animation sections. `Music_AnimSyncTick` (`00716e30`) is the per-frame music-animation sync hook; `Music_TrackAdvance` (`00715ed0`) dispatches QSOUND calls based on `DAT_00bef068` mode flags; `Music_SyncSceneryAnim` (`00715cf0`) triggers scenery animations on music cue change (ride-type IDs 0x31–0x38, cue dispatch table at `DAT_009dd1e4`/`009dd2a4`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004ddae0",
+      "004de401"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fab0",
+      "004e1ffa"
+    ],
+    [
+      "0086fab0",
+      "004e2104"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

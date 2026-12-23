@@ -1,0 +1,7 @@
+[
+ {"id":"backend-vtable","tool":"read_bytes","arguments":{"address":"0x00941a10","length":44}},
+ {"id":"read-inventory","tool":"resolve_containing_procedure","arguments":{"address":"0x007f8dd0"}},
+ {"id":"seek-inventory","tool":"resolve_containing_procedure","arguments":{"address":"0x007f8fb0"}},
+ {"id":"read-bytes","tool":"read_bytes","arguments":{"address":"0x007f8dd0","length":194}},
+ {"id":"seek-bytes","tool":"read_bytes","arguments":{"address":"0x007f8fb0","length":124}}
+]

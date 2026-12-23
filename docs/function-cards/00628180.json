@@ -1,0 +1,15 @@
+{
+  "address": "00628180",
+  "evidence_id": "ev_2bd6e5c43612194dcdbc2678106fa17a23a3dba744e5f9e6a9c42e0b07e57d34",
+  "name": "Staff_SetState",
+  "role": "Appliquer une transition commune aux employés, avec effets spécifiques par état.",
+  "callers": "005da169 via 00407a9f, sortie éditeur 004d48e9, dépose 00629ce0.",
+  "inputs": "ECX employé ; état demandé DWORD sur pile, ancien état +1b4h.",
+  "outputs": "RET 4 ; état effectif en mémoire, parfois redirection.",
+  "effects": "Pour 1 → 0, copie le tick dans +23ch ; 0 → 0 le met à zéro. État 1 peut rediriger vers 2 via 0062d650. Les demandes 0/1 testées inscrivent 3/15 à +20h ; +5d8h reste inchangé dans le banc. Vérification : tools/mechanic_zone_choice_x86.py --state.",
+  "unknowns": [
+    "Autres états de la table, conditions de repos et variantes de service +14h."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

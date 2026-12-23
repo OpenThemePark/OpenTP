@@ -19,11 +19,23 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_init_key_map()
 	_server = TCPServer.new()
-	var err: int = _server.listen(PORT, "127.0.0.1")
+	var port := PORT
+	var configured := OS.get_environment("OPENTPI_MCP_PORT")
+	if not configured.is_empty():
+		if not configured.is_valid_int() or configured.to_int() < 1 or configured.to_int() > 65535:
+			push_warning("Ignoring invalid OPENTPI_MCP_PORT, using %d" % PORT)
+		else:
+			port = configured.to_int()
+	var err := _server.listen(port, "127.0.0.1")
 	if err != OK:
-		push_error("McpInteractionServer: Failed to listen on port %d, error: %d" % [PORT, err])
+		_server = null
+		set_process(false)
+		if err == ERR_ALREADY_IN_USE:
+			print("McpInteractionServer: port %d busy, continuing without MCP for this instance. Set OPENTPI_MCP_PORT to use another port." % port)
+		else:
+			push_error("McpInteractionServer: cannot listen on port %d: %s" % [port, error_string(err)])
 		return
-	print("McpInteractionServer: Listening on 127.0.0.1:%d" % PORT)
+	print("McpInteractionServer: Listening on 127.0.0.1:%d" % port)
 
 
 func _process(_delta: float) -> void:
@@ -127,6 +139,8 @@ func _handle_command(json_str: String) -> void:
 			_cmd_set_property(params)
 		"call_method":
 			_cmd_call_method(params)
+		"spawn_catalog_object":
+			_cmd_spawn_catalog_object(params)
 		"get_node_info":
 			_cmd_get_node_info(params)
 		"instantiate_scene":
@@ -171,6 +185,8 @@ func _handle_command(json_str: String) -> void:
 			_cmd_get_camera()
 		"set_camera":
 			_cmd_set_camera(params)
+		"focus_sam_object":
+			_cmd_focus_sam_object(params)
 		"raycast":
 			await _cmd_raycast(params)
 		"get_audio":
@@ -646,6 +662,44 @@ func _cmd_call_method(params: Dictionary) -> void:
 	var args: Array = params.get("args", [])
 	var result: Variant = node.callv(method_name, args)
 	_send_response({"success": true, "result": _variant_to_json(result)})
+
+
+func _cmd_spawn_catalog_object(params: Dictionary) -> void:
+	var object_id: String = str(params.get("object_id", ""))
+	if object_id.is_empty():
+		_send_response({"error": "object_id is required"})
+		return
+
+	var loader: Node = get_tree().root.get_node_or_null("/root/root/LevelLoader")
+	if loader == null:
+		_send_response({"error": "LevelLoader is unavailable"})
+		return
+
+	var placed: Variant = null
+	var location: Dictionary = {}
+	if params.has("screen_x") and params.has("screen_y") and loader.has_method("PlaceCatalogObjectAtScreenPosition"):
+		var screen_x: float = float(params["screen_x"])
+		var screen_y: float = float(params["screen_y"])
+		placed = loader.call("PlaceCatalogObjectAtScreenPosition", object_id, screen_x, screen_y)
+		location = {"screen_x": screen_x, "screen_y": screen_y}
+	elif params.has("tile_x") and params.has("tile_y") and loader.has_method("PlaceCatalogObjectAtTileById"):
+		var tile_x: int = int(params["tile_x"])
+		var tile_y: int = int(params["tile_y"])
+		placed = loader.call("PlaceCatalogObjectAtTileById", object_id, tile_x, tile_y)
+		location = {"tile_x": tile_x, "tile_y": tile_y}
+	else:
+		_send_response({"error": "Provide both screen_x/screen_y or tile_x/tile_y"})
+		return
+
+	if placed == null:
+		var failure: Dictionary = {"error": "Object is unknown or position cannot accept this placement", "object_id": object_id}
+		failure.merge(location)
+		_send_response(failure)
+		return
+
+	var response: Dictionary = {"success": true, "object_id": object_id, "node_path": str((placed as Node).get_path())}
+	response.merge(location)
+	_send_response(response)
 
 
 # --- Get Node Info ---
@@ -1423,6 +1477,24 @@ func _cmd_get_camera() -> void:
 
 
 # --- Set Camera ---
+func _cmd_focus_sam_object(params: Dictionary) -> void:
+	var sam_id: int = int(params.get("sam_id", -1))
+	if sam_id < 0:
+		_send_response({"error": "sam_id must be a non-negative integer"})
+		return
+
+	for node in get_tree().root.find_children("*", "", true, false):
+		if node.has_method("FocusSamObject"):
+			var focused: bool = bool(node.call("FocusSamObject", sam_id))
+			if focused:
+				_send_response({"success": true, "sam_id": sam_id})
+			else:
+				_send_response({"success": false, "sam_id": sam_id, "error": "No visible loaded instance found for this SAM id"})
+			return
+
+	_send_response({"error": "DebugMenu.FocusSamObject is unavailable"})
+
+
 func _cmd_set_camera(params: Dictionary) -> void:
 	var cam2d: Camera2D = get_viewport().get_camera_2d()
 	var cam3d: Camera3D = get_viewport().get_camera_3d()
@@ -4418,4 +4490,4 @@ func _exit_tree() -> void:
 	if _server != null:
 		_server.stop()
 		_server = null
-	print("McpInteractionServer: Stopped")
+		print("McpInteractionServer: Stopped")

@@ -1,0 +1,473 @@
+{
+  "address": "006101e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Person_COS_Score",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Person_COS_Score"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "Remaining Ghidra Work",
+  "evidence": {
+    "saved": [
+      "ev_aa871a0301f4bf0cb8a18bf5e3501ee3731ea1d9ec77d07b78e4bcd7a6b56a28",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 579,
+      "match": "nom",
+      "heading": "Remaining Ghidra Work",
+      "quote": "- Type the seven `Person_COS_Score` weight globals and finish its x87 price modifiers. Its two lookup tables are now exported and ported.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 496,
+      "match": "adresse",
+      "heading": "Layout (stride 10 = 5 shorts)",
+      "quote": "| `+0x08` | short | confirmed | **NearbyAttractionBonus** — subtracts from effective ride distance in peep ride-selection scoring (COS); controlled by SAM field `\"fireworks\"` / nearby-attraction flag (`FUN_006101e0`). Debug string: `\"\\t- dist (inc. nearby fireworks): %d\\n\"` at `0x009d113c`. |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 613,
+      "match": "nom",
+      "heading": "Reader functions (callers of `MapEffect_GetPtr`)",
+      "quote": "| `Person_COS_Score` | Ride selection: reads short[4] (nearby-attraction bonus); subtracts from distance |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 345,
+      "match": "adresse",
+      "heading": "Key functions (Person AI)",
+      "quote": "| `006101e0` | `Person_COS_Score` | confirmed | Cost-of-Selection: weighted score for ride/stall candidate selection |",
+      "alias": "Person_COS_Score",
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 572,
+      "match": "nom",
+      "heading": "COS scoring factors and weights",
+      "quote": "`Person_COS_Score` computes a weighted average of 7 factors, each with a global weight:",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact seven-component arithmetic block from `Person_COS_Score` (`006101e0`), including the 121-byte and 21-byte tables extracted from the executable.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Visitor seven-factor arithmetic and tables | confirmed and ported | Ghidra `006101e0`, data `0093e5e8`/`0093e664` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 197,
+      "match": "nom",
+      "heading": "Next Gameplay Slice",
+      "quote": "3. Finish typing all `Person_COS_Score` helper returns and x87 price modifiers, then port the guards and post-modifier sequence.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 54,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 121,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **COS scoring fully mapped** (`Person_COS_Score` `006101e0`): 7-factor weighted average — excitement match, distance (÷MapEffect short[4]), queue closeness, illness, toilet, hunger, thirst. Stall SAM config offsets confirmed: `+0xcc`=capacity gate, `+0x200`=ThirstEffect, `+0x204`=HungerEffect, `+0x21c`=usage category, `+0x244`=capacity flag, `+0x2ac`=price, `+0x4e4`=name string, `+0xf0–0xfc`=weather multipliers, `+0x110–118`=scoring-mode multipliers. Scoring-mode table at `DAT_0093e5e8`. Entity is-toilet flag: `+0x42 & 1`. 4 new stall functions named. SAM config table added to subsystem-ride.md.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 122,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **`Person_ApplyStallResult` (`00612740`) decompiled and named; all peep need stats definitively confirmed**: `Person_COS_Score` assembly (`FLD [EBX+0x1c8]`/`FLD [EBX+0x1cc]`/`FLD [EBX+0x1d0]`/`FLD [EBX+0x1d4]`) + log strings confirm exact field roles: `+0x1c8`=**Thirst** (ThirstEffect lookup, SAM+0x200), `+0x1cc`=**Hunger** (HungerEffect lookup, SAM+0x204), `+0x1d0`=**Toilet need** (cleared to 0 after toilet use; SAM+0x214 from food stalls), `+0x1d4`=**Illness/nausea** (COS illness score, toilet stalls only; set to 95.0f post-toilet). `+0x1d8`=food/drink satisfaction NEW (SAM+0x210; not thirst or hunger). Natural buildup per 16 frames confirmed in `Person_CellEffectTick`: hunger/thirst += `_DAT_0093ad1c`, toilet need += `_DAT_0093a034`. MapEffect: short[0]→happiness, short[1]→illness, short[2]→hunger. 9 new SAM config offsets confirmed: `+0x198`=nausea factor, `+0x208`=illness delta, `+0x210`=food/drink delta, `+0x214`=toilet need delta (from eating), `+0x218`=prize tier (0–4), `+0x228/22c/230`=prize values by tier, `+0x600`=ride category (0/1/2). SAM config table in subsystem-ride.md updated; Person struct in subsystem-peep.md updated.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00610080",
+      "006100e5"
+    ],
+    [
+      "006114b0",
+      "00611643"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00610343"
+    ],
+    [
+      "004d15a0",
+      "006104cd"
+    ],
+    [
+      "004d15a0",
+      "0061056b"
+    ],
+    [
+      "004d15a0",
+      "00610584"
+    ],
+    [
+      "004d15a0",
+      "00610602"
+    ],
+    [
+      "004d15a0",
+      "006106b1"
+    ],
+    [
+      "004d15a0",
+      "00610760"
+    ],
+    [
+      "004d15a0",
+      "006107d0"
+    ],
+    [
+      "004d15a0",
+      "0061083f"
+    ],
+    [
+      "004d15a0",
+      "006108f2"
+    ],
+    [
+      "004d15a0",
+      "0061091e"
+    ],
+    [
+      "004d15a0",
+      "0061096c"
+    ],
+    [
+      "004d15a0",
+      "006109c4"
+    ],
+    [
+      "004d15a0",
+      "00610c62"
+    ],
+    [
+      "004d15a0",
+      "00610d09"
+    ],
+    [
+      "004d15a0",
+      "00610d38"
+    ],
+    [
+      "005d7420",
+      "006104a4"
+    ],
+    [
+      "005df6d0",
+      "00610217"
+    ],
+    [
+      "005df6d0",
+      "0061024c"
+    ],
+    [
+      "005df6d0",
+      "00610326"
+    ],
+    [
+      "005df6d0",
+      "00610382"
+    ],
+    [
+      "005df6d0",
+      "006103e7"
+    ],
+    [
+      "005df6d0",
+      "006104d7"
+    ],
+    [
+      "005df6d0",
+      "0061061b"
+    ],
+    [
+      "005df6d0",
+      "00610693"
+    ],
+    [
+      "005df6d0",
+      "006106ca"
+    ],
+    [
+      "005df6d0",
+      "00610742"
+    ],
+    [
+      "005df6d0",
+      "00610928"
+    ],
+    [
+      "005df6d0",
+      "00610939"
+    ],
+    [
+      "005df6d0",
+      "00610976"
+    ],
+    [
+      "005df6d0",
+      "00610987"
+    ],
+    [
+      "005df6d0",
+      "006109e3"
+    ],
+    [
+      "005df6d0",
+      "006109f4"
+    ],
+    [
+      "005df6d0",
+      "00610a28"
+    ],
+    [
+      "005df6d0",
+      "00610a39"
+    ],
+    [
+      "005df6d0",
+      "00610a6d"
+    ],
+    [
+      "005df6d0",
+      "00610a7e"
+    ],
+    [
+      "005df6d0",
+      "00610ab8"
+    ],
+    [
+      "005df6d0",
+      "00610ac9"
+    ],
+    [
+      "005df6d0",
+      "00610aec"
+    ],
+    [
+      "005df6d0",
+      "00610b6c"
+    ],
+    [
+      "005df6d0",
+      "00610b7b"
+    ],
+    [
+      "005df6d0",
+      "00610b9e"
+    ],
+    [
+      "005df8d0",
+      "006108fc"
+    ],
+    [
+      "005e0260",
+      "00610535"
+    ],
+    [
+      "005e0520",
+      "00610269"
+    ],
+    [
+      "005e0520",
+      "00610275"
+    ],
+    [
+      "005e41d0",
+      "0061058f"
+    ],
+    [
+      "005e41d0",
+      "006105da"
+    ],
+    [
+      "005e8fe0",
+      "006104eb"
+    ],
+    [
+      "005e8fe0",
+      "00610500"
+    ],
+    [
+      "006242f0",
+      "006101fd"
+    ],
+    [
+      "006375c0",
+      "006101f4"
+    ],
+    [
+      "006375c0",
+      "006102f9"
+    ],
+    [
+      "006375c0",
+      "0061030d"
+    ],
+    [
+      "006375c0",
+      "00610bc6"
+    ],
+    [
+      "006375c0",
+      "00610bf2"
+    ],
+    [
+      "006375c0",
+      "00610c16"
+    ],
+    [
+      "006375c0",
+      "00610c40"
+    ],
+    [
+      "006375c0",
+      "00610c71"
+    ],
+    [
+      "006375c0",
+      "00610c9b"
+    ],
+    [
+      "006375c0",
+      "00610cbf"
+    ],
+    [
+      "006375c0",
+      "00610ce7"
+    ],
+    [
+      "006375c0",
+      "00610d18"
+    ],
+    [
+      "0064eb80",
+      "006103ac"
+    ],
+    [
+      "0064eb80",
+      "006103bd"
+    ],
+    [
+      "0064eb80",
+      "006103ce"
+    ],
+    [
+      "0064eb80",
+      "006109d6"
+    ],
+    [
+      "0064eb80",
+      "00610a1b"
+    ],
+    [
+      "0064eb80",
+      "00610a60"
+    ],
+    [
+      "0064eb80",
+      "00610aa5"
+    ],
+    [
+      "0068e7b0",
+      "0061023c"
+    ],
+    [
+      "0086fab0",
+      "00610610"
+    ],
+    [
+      "0086fab0",
+      "0061067c"
+    ],
+    [
+      "0086fab0",
+      "006106bf"
+    ],
+    [
+      "0086fab0",
+      "0061072b"
+    ],
+    [
+      "0086fab0",
+      "0061077c"
+    ],
+    [
+      "0086fab0",
+      "006107be"
+    ],
+    [
+      "0086fab0",
+      "006107ec"
+    ],
+    [
+      "0086fab0",
+      "0061082d"
+    ],
+    [
+      "0086fab0",
+      "0061095d"
+    ],
+    [
+      "0086fab0",
+      "006109b5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

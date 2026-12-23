@@ -1,0 +1,85 @@
+{
+  "address": "007baac0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007baac0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Advisor Mixer Envelopes",
+  "evidence": {
+    "saved": [
+      "ev_553d1d5407953b4025ba76863d0a07ec6b6663646d8af9b06ab9d2cdaec5c70e",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 338,
+      "match": "adresse",
+      "heading": "Advisor Mixer Envelopes",
+      "quote": "| `007ba960` | Sets the first timed two-component envelope: `(group, snap, a, b, duration)`. With `snap`, the current pair is initialized immediately; otherwise the prior target is used. Pump `007baac0` linearly interpolates it using the advisor music clock. It is not established as direct volume/gain. |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Advisor Mixer Envelopes",
+      "quote": "| `007baa30` | Sets the second timed two-component spatial/pan envelope with the same snap/target/duration mechanics. `007baac0` passes its evolving values to local source-position routine `00659270` at `007bac11`; this supports spatial/pan semantics, not `SetVolume`. |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00716e30",
+      "00716e82"
+    ],
+    [
+      "00716e30",
+      "00716ea3"
+    ]
+  ],
+  "callees": [
+    [
+      "00659270",
+      "007bac11"
+    ],
+    [
+      "00691120",
+      "007bab85"
+    ],
+    [
+      "00691150",
+      "007bab9d"
+    ],
+    [
+      "007156e0",
+      "007baadd"
+    ],
+    [
+      "0086fab0",
+      "007bab7d"
+    ],
+    [
+      "0086fab0",
+      "007babf0"
+    ],
+    [
+      "0086fab0",
+      "007bac08"
+    ],
+    [
+      "00870692",
+      "007bab72"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

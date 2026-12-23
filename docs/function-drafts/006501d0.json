@@ -1,0 +1,91 @@
+{
+  "address": "006501d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006501d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 282,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "second draws three times in state `+0x2c0==1` when `FUN_006501d0()!=0`, or once",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00615710",
+      "0061571f"
+    ],
+    [
+      "00619ff0",
+      "0061a08a"
+    ]
+  ],
+  "callees": [
+    [
+      "004f9420",
+      "0065033c"
+    ],
+    [
+      "006b0740",
+      "00650205"
+    ],
+    [
+      "006b0740",
+      "00650242"
+    ],
+    [
+      "006b0740",
+      "0065028a"
+    ],
+    [
+      "006b0740",
+      "006502c3"
+    ],
+    [
+      "006b0740",
+      "00650312"
+    ],
+    [
+      "006b0740",
+      "00650349"
+    ],
+    [
+      "006b0780",
+      "0065024b"
+    ],
+    [
+      "006b0780",
+      "006502cc"
+    ],
+    [
+      "006b0780",
+      "00650352"
+    ],
+    [
+      "006b0c90",
+      "0065020e"
+    ],
+    [
+      "006b0c90",
+      "00650293"
+    ],
+    [
+      "006b0c90",
+      "0065031b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

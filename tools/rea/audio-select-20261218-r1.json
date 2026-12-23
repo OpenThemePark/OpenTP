@@ -1,0 +1,1 @@
+{"sha": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7", "scope": "Exercise the native selection/cleanup logic; allocation, constructors, virtual services injected.", "cases": [[0, null, 1], [1, null, 1], [-1, 0, 2], [-1, 1, 2], [-1, -1, 0], [-1, -2147483648, 0], [-2147483648, 0, 2], [-2147483648, 1, 2], [-2147483648, -1, 0], [-2147483648, -2147483648, 0]]}

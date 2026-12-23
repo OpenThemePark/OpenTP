@@ -1,0 +1,211 @@
+{
+  "address": "007ce610",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ce610",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "Constructor → vtable → backend",
+  "evidence": {
+    "local": [
+      "ev_1bd94fd1b77d41e637427dc5fa789372683a38d3ef5e4ad076a6dc2e1a539d0b",
+      "tools/rea/person-replay-stream-binding-20261215-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/person-replay-stream-night-followup.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Constructor → vtable → backend",
+      "quote": "  at controller+0c/+14/+1c with `007ce610`, then assigns **0093a0f0** to each.",
+      "alias": null,
+      "sha256": "04ef34c341cf8df81fdc53c0642ee2facbd8ce5f3bd8173d363ed99e76001b46"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 291,
+      "match": "adresse",
+      "heading": "Screenshot system",
+      "quote": "- Captures frames via `FUN_007ce610()` / `FUN_007ce6b0()`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Base stream wrapper, controlled execution.** The current PLB probe reuses the constructor evidence from `person-replay-stream-night-followup.md`, not its derived controller vtable. `007ce610` initializes `00941260` and null +4. After attaching a synthetic backend, each of 131 reads goes through `007cc930 → [00941260+8] → 004026c1 → 0041c550`. The probe checks the wrapper receiver on entry and the distinct backend receiver and identical buffer/count at backend slot +4. `007cc440` calls real `007ce6b0`, then `007ce620`; the backend release is observed once before wrapper deletion with a cleared +4. External responses remain at open, backend read, `007f8c00` and `0086fece` (plus setup heap). This does not identify the physical PLB provider. All existing output receipts still match.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 406,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  particle-assets.md. Next: identify concrete stream vtable from retained 007ce610",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 408,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "- Base stream 007ce610 + vtable 00941260 exercised for PLB. All four modes",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0041c2a0",
+      "0041c2ca"
+    ],
+    [
+      "0041c2a0",
+      "0041c2e6"
+    ],
+    [
+      "0041c2a0",
+      "0041c300"
+    ],
+    [
+      "0043d580",
+      "0043d5d1"
+    ],
+    [
+      "0043d890",
+      "0043d8cd"
+    ],
+    [
+      "0043e340",
+      "0043e3a6"
+    ],
+    [
+      "0043ee20",
+      "0043ef1f"
+    ],
+    [
+      "0043ee20",
+      "0043f071"
+    ],
+    [
+      "0043f370",
+      "0043f392"
+    ],
+    [
+      "0043f370",
+      "0043f5bc"
+    ],
+    [
+      "0044cd20",
+      "0044cd96"
+    ],
+    [
+      "00491220",
+      "0049124b"
+    ],
+    [
+      "006785d0",
+      "006785d3"
+    ],
+    [
+      "0068ea60",
+      "0068eaba"
+    ],
+    [
+      "00690970",
+      "00690a88"
+    ],
+    [
+      "00690c20",
+      "00690d3c"
+    ],
+    [
+      "006a2040",
+      "006a205c"
+    ],
+    [
+      "006a2ad0",
+      "006a2aec"
+    ],
+    [
+      "006a4fd0",
+      "006a56c7"
+    ],
+    [
+      "00758640",
+      "007586cc"
+    ],
+    [
+      "00770800",
+      "00770838"
+    ],
+    [
+      "00770bd0",
+      "00770c56"
+    ],
+    [
+      "007cc390",
+      "007cc3c7"
+    ],
+    [
+      "007d6af0",
+      "007d6b10"
+    ],
+    [
+      "007d6c60",
+      "007d6c80"
+    ],
+    [
+      "007d6d10",
+      "007d6d30"
+    ],
+    [
+      "007faaa0",
+      "007fab08"
+    ],
+    [
+      "008333f0",
+      "00833425"
+    ],
+    [
+      "008334b0",
+      "008334e5"
+    ],
+    [
+      "00893a00",
+      "00893a6b"
+    ],
+    [
+      "008963c0",
+      "00896414"
+    ],
+    [
+      "008a06b0",
+      "008a07d3"
+    ],
+    [
+      "008a7b40",
+      "008a7b60"
+    ],
+    [
+      "008a7d80",
+      "008a7d9f"
+    ],
+    [
+      "008ae1d0",
+      "008ae1fe"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

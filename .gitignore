@@ -18,3 +18,13 @@ OpenTPI.lock*
 docs-site/node_modules/
 docs-site/dist/
 docs-site/.astro/
+
+# Third-party editor plugin, test output and local session state
+addons/ziva_agent/
+**/TestResults/
+__pycache__/
+tools/session-state/
+*.old.*
+
+# Separate git repository with its own history
+tools/orbit-catalogue/

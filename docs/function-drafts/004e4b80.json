@@ -1,0 +1,47 @@
+{
+  "address": "004e4b80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e4b80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Constructors and spawners",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "Constructors and spawners",
+      "quote": "`004e4b80` clones an existing record by copying all 0x118 bytes, then overwrites `+0x88/+0x8c/+0x90`",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    }
+  ],
+  "callers": [
+    [
+      "00502b60",
+      "00502c98"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb70",
+      "004e4b96"
+    ],
+    [
+      "007cbb70",
+      "004e4c3c"
+    ],
+    [
+      "007cbb90",
+      "004e4c78"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

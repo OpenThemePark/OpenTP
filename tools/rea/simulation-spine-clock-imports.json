@@ -1,0 +1,11 @@
+[
+  {"id":"timer-init-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x007ccb30"}},
+  {"id":"timer-init-target-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x007cca30"}},
+  {"id":"timer-source-wrapper-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x007ccb50"}},
+  {"id":"qpc-import-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00c68e74"}},
+  {"id":"qpf-import-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00c68e78"}},
+  {"id":"timegettime-import-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00c69370"}},
+  {"id":"qpc-import-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00c68e74"}},
+  {"id":"qpf-import-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00c68e78"}},
+  {"id":"timegettime-import-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00c69370"}}
+]

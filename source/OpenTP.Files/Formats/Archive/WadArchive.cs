@@ -241,7 +241,9 @@ public sealed class WadArchive : IArchive
 				return internalDirectory.Children.OfType<T>().FirstOrDefault( x => string.Equals( x.Name, dir, StringComparison.CurrentCultureIgnoreCase ) );
 			}
 
-			internalDirectory = internalDirectory.Children.OfType<ArchiveDirectory>().First( x => string.Equals( x.Name, dir, StringComparison.CurrentCultureIgnoreCase ) );
+			internalDirectory = internalDirectory.Children.OfType<ArchiveDirectory>().FirstOrDefault( x => string.Equals( x.Name, dir, StringComparison.CurrentCultureIgnoreCase ) );
+			if ( internalDirectory == null )
+				return null;
 		}
 
 		throw new FileNotFoundException( $"File not found: {internalPath}" );

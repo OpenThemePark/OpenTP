@@ -5,7 +5,7 @@ public sealed partial class RseMachine
     private RseNativeInstructionContext? _nativeInstructionBinding;
     /// <summary>
     /// One original-dispatch instruction, never a slice or Advance(delta, 1).
-    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 17, 18, 28, 31..35, 37..39, 44, 45, 47, 49, 50, 52, 53, 64, 95, 96. See rse-native-instruction-tick.md.
+    /// Admitted handlers: 1, 2, 3, 5, 6, 7, 16, 17, 18, 28, 31..35, 37..39, 44, 45, 47, 49, 50, 52, 53, 64, 95, 96. See rse-native-instruction-tick.md.
     /// Caller owns scheduler budget decrement, cleanup, shared clock and all services.
     /// </summary>
     public void ExecuteNativeInstruction(RseNativeInstructionContext context)
@@ -22,7 +22,7 @@ public sealed partial class RseMachine
                 or RseOpcode.BRANCH or RseOpcode.BRANCH_Z or RseOpcode.BRANCH_NZ
                 or RseOpcode.BRANCH_NV or RseOpcode.BRANCH_PV => 1,
             RseOpcode.WAITANIM or RseOpcode.LOOPANIM or RseOpcode.RAND or RseOpcode.ADD or RseOpcode.COPY or RseOpcode.CMP => 2,
-            RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
+            RseOpcode.TRIGANIM or RseOpcode.SUB or RseOpcode.DIV or RseOpcode.MOD => 3,
             RseOpcode.CRIT_LOCK or RseOpcode.CRIT_UNLOCK or RseOpcode.ENDSLICE or RseOpcode.END => 0,
             _ => throw new NotSupportedException($"Native single-instruction opcode {instruction.Opcode} is not admitted"),
         };
@@ -122,7 +122,7 @@ public sealed partial class RseMachine
         if (instruction.Opcode is RseOpcode.GETTIME or RseOpcode.GETTIMER or RseOpcode.SETTIMER or RseOpcode.RAND)
             if (Tagged(Program.Source.Words[pc + 1])) ValidateVariable(Program.Source.Words[pc + 1]);
 
-        bool animation = instruction.Opcode is RseOpcode.WAITANIM or RseOpcode.LOOPANIM;
+        bool animation = instruction.Opcode is RseOpcode.TRIGANIM or RseOpcode.WAITANIM or RseOpcode.LOOPANIM;
         float animationFactor = 0;
         IRseNativeAnimationRuntimeHost? animationHost = null;
         if (animation)
@@ -133,6 +133,8 @@ public sealed partial class RseMachine
                 throw new NotSupportedException("Native animation requires explicit PC53/nearest startup admission");
             for (int operand = 1; operand <= 2; operand++)
                 if (Tagged(Program.Source.Words[pc + operand])) ValidateVariable(Program.Source.Words[pc + operand]);
+            if (instruction.Opcode == RseOpcode.TRIGANIM && Tagged(Program.Source.Words[pc + 3]))
+                ValidateVariable(Program.Source.Words[pc + 3]);
             // 006a73b3..006a73d8: cached before operand fetches or callbacks.
             double product = unchecked((short)context.Read(0xc0)) * (double)BitConverter.UInt32BitsToSingle(0x3c23d70a);
             animationFactor = (float)(product + 0.5d);
@@ -167,6 +169,40 @@ public sealed partial class RseMachine
         context.Write(0x3c, unchecked((uint)(pc + 1 + arity)));
         switch (instruction.Opcode)
         {
+            case RseOpcode.TRIGANIM:
+            {
+                // 006a7dbf: two decoded selectors, then a raw optional result
+                // destination. The trigger starts a native request but does not
+                // rewind/yield like WAITANIM (17).
+                context.Write(0x3c, unchecked((uint)(pc + 2)));
+                int triggerAnimationId = Scalar(Program.Source.Words[pc + 1]);
+                context.Write(0x3c, unchecked((uint)(pc + 3)));
+                int triggerSection = Scalar(Program.Source.Words[pc + 2]);
+                context.Write(0x3c, unchecked((uint)successor));
+                uint triggerDestination = Program.Source.Words[pc + 3];
+
+                // Native WORD store at context+e4; retain the adjacent high word.
+                context.Write(0xe4, (context.Read(0xe4) & 0xffff0000u) | 1000u);
+                uint asset = context.Read(0xc8);
+                uint returned = asset == 0 ? 0 : animationHost!.RequestNativeAnimation(context,
+                    context.Read32(unchecked(0xa327a4u + asset * 4u)), triggerAnimationId, triggerSection,
+                    0, BitConverter.SingleToUInt32Bits(animationFactor), 0);
+
+                // 006a7e84..006a7e9a: signed subtract/clamp; result is also
+                // optionally copied to the raw tagged variable destination.
+                int triggerDuration = unchecked((int)(returned - 300u));
+                if (triggerDuration < 300) triggerDuration = 300;
+                context.Write(0x48, unchecked((uint)triggerDuration));
+                if (Tagged(triggerDestination)) context.WriteVariable((int)(triggerDestination & 0xffffffu), triggerDuration);
+
+                // Native clock callback precedes FILD of the live +48 cell.
+                uint start = context.AbsoluteClock();
+                int liveDuration = unchecked((int)context.Read(0x48));
+                long delay = (long)(liveDuration / (double)animationFactor);
+                context.Write(0xa4, unchecked(start + (uint)delay));
+                context.Write(0xa8, 0xffff);
+                break;
+            }
             case RseOpcode.WAITANIM:
             case RseOpcode.LOOPANIM:
                 // 006a7eee / 006a8045: first scalar is read with PC at

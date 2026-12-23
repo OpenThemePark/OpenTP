@@ -1,0 +1,49 @@
+{
+  "address": "006b5f30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b5f30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SetActive"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Command/address contract",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-script-bridge.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "Command/address contract",
+      "quote": "| 14 | `006a9708–006a972f` | Decode active value, existing SetActive (`0040bbd6 → 006b5f30`), including mode-3 disabling no-op. |",
+      "alias": null,
+      "sha256": "3d5c8a31685865d899f21e46baa74b677c05668ac4e94f600dcb16fb51b0f569"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 32,
+      "match": "adresse",
+      "heading": "Implemented operations",
+      "quote": "| `006b5f30` | `SetActive` | Nonzero enables, copies `+4` to `+0`, sets `+0x38`. Zero is ignored in mode 3; otherwise makes active count 1, clears timers of nonzero states, negates positive cursors only on state-1 slots and clears `+0x38`. |",
+      "alias": "SetActive",
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "Exact first missing movement service",
+      "quote": "  `006a96e0..006a9707 -> 006b6430`, mode `006b5ff0`, active `006b5f30`.",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    }
+  ],
+  "callers": [],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

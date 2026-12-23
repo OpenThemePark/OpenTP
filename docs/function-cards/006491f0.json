@@ -1,0 +1,13 @@
+{
+  "address": "006491f0",
+  "evidence_id": "ev_0bf9d8ea1aee56298e820be8ddd4d98c6d12961e2ac4c5a9acd303cf38b1e688",
+  "name": "Retirer un nœud actif et le remettre en réserve",
+  "role": "Raccorde les voisins et remet le nœud en tête de la liste libre. L’allocation inverse est documentée pour 00649270 dans docs/decompile/native-animation-request.md.",
+  "callers": "Appelée par 00649450 au site 00649858, via 00409bbf.",
+  "inputs": "ECX : nœud de liste. Son premier DWORD contient le pointeur p vers l’objet, distinct du nœud.",
+  "outputs": "Aucun résultat de retour documenté.",
+  "effects": "Raccorde les voisins aux offsets +8 et +0c : si +8 est non nul, écrit son +0c avec l’autre voisin ; si +0c est non nul, écrit son +8 avec l’autre ; sinon, la tête 00aa116c reçoit le voisin +8. Efface ensuite les deux liens, empile le nœud via +10 sur 00ad39a4, appelle 00638160([nœud]) via 00401393, puis efface [nœud]. 00638160 → 0040cdfb → 007ca4e0 : si p est nul, aucun effet sur l’allocateur. Sinon décrémente le compteur global 00c59680 avant le contrôle, puis 00405605 → 007ca1e0 avec ECX=00c59650. Pour H=p−0x10, si ([H+4] & 0xff00) ≠ 0xca00, retour à 007ca294 sans réinsertion. Sinon marque [H+4]=0xaaaa, retire H de sa liste et le réinsère par adresse dans la liste des blocs libres (007ca204..23b). Fusionne avec le précédent puis le suivant si contigus et différents de la sentinelle ECX_initial+4, en récupérant 0x10 octets par en-tête absorbé (007ca23e..292). Il s’agit d’un réemploi interne, pas d’une restitution directe au système.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

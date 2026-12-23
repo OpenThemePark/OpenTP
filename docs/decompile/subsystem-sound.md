@@ -15,7 +15,7 @@ related:
 # Sound System
 
 > **Scope:** Asset loading plus the confirmed positioned-request wrapper. The runtime audio
-> engine is QSOUND / QMIXER.DLL (dynamically loaded via `LoadLibraryA`/`GetProcAddress`).
+> engine is QSOUND / QMIXER.DLL (28 named PE imports).
 > OpenTP uses its own audio engine, so final device dispatch remains an external boundary.
 
 ---
@@ -172,7 +172,17 @@ Bank object layout (0x34 bytes):
 
 Call flow: `Sound_Update` → `Sound_LoadCategory` (per category) → `SFX_LoadCategory` → `SFX_LoadFull`
 
-`DAT_00adf080` = shared D3D/QSOUND device object. `Sound_LoadCategory` calls vtable+4 on it to route to QSOUND.
+`DAT_00adf080` is the sound wrapper on this path. Sharing with D3D is not established.
+
+### Backend selection — `008ac400` / `Sound_SelectBackend` (working name)
+
+`0089e447` and `0089e54d` supply the backend field at +18h. ECX is the factory; stack: status output, address of backend pointer, init argument, first constructor argument. Allocate 0x50, construct via `008bba70` (vtable `009504e8`), publish and invoke +18h (`008bbae0`). Test the signed DWORD at the returned pointer, not EAX itself. Zero or positive keeps the first backend. Negative invokes `008ac520` (slot +1ch, deleting destructor if still present, clear pointer), then allocates 0x28 and constructs via `008ba8d0`. Its vtable `00950300` slot +18h leads to `008babf0`, whose `008bac0b` calls `QMIXER.DLL!QSWaveMixInitEx` via `00c691a8`. Second failure cleans up again and returns status −1 with null backend. Either success writes 0. EAX returns the status pointer; RET 16.
+
+`tools/audio_select_x86.py` exercises ten signed cases with both virtual init services, constructors and allocations injected. The selector and cleanup wrappers execute natively. Result codes in `tools/rea/audio-select-20261218-r1.json`: 1 first, 2 QMIXER, 0 neither. Allocation failure, hardware availability, first backend identity and actual selection in a game remain unverified. Do not equate DLL presence with primary use.
+
+### Volume dispatch — conditional static evidence
+
+`00652560` (`Sound_SubmitMixerCommands`) checks `00adf07c` and `00adf088`. The setters at `00652240`, `00652270`, `006522a0` mark `00ae01c0` dirty and store DWORD settings. `00652614` invokes `0089c8b0` → `0089fc80` with descriptor `0093ed38`. Its slot 0 (`0089c650`) scales by float32 0.01; `008a0c70` stores the result in channel 1, then `0089ed40` dispatches `00948fe8` to `0089cce0`. It iterates records of stride 0x8c, computes a level via `008a2e90` and calls backend slot +80h at `0089cd2f`. For vtable `00950300` (store `008ba904`), this is `008bb670`: validates channel and level 0..127, looks up a WORD at `009fb620`, calls `QMIXER.DLL!QSWaveMixSetVolume` via `00c69154`. See `tools/audio_volume_route.py`. No live backend selection or audible output verified.
 
 ## Positioned category-sound wrapper
 
@@ -195,6 +205,18 @@ to the Godot runtime.
 
 ---
 
+## Park scape (`scape.omp`)
+
+`006a6110` reads `levels/<park>/scape.omp` ([layout](../formats/scape-ambient.md)) and dispatches each record:
+
+| Type | Call | Effect |
+|---|---|---|
+| 1 | `00652a90` | positioned category sound with a seventh argument `value[6] * 2 >> 10`; park-bank records also go to `005bf380` (not traced) |
+| 2 | `0065bd10` | particle emitter of definition `value[1]` |
+| 3 | `00652860`, then `006530e0` | positioned sound, then an X/Z rectangle on the returned voice (`0089d1d0` stores it and sets flag `0x1000`) |
+
+Positions are shifted right by 10 for sounds. `0065bd10` receives the raw values.
+
 ## Advisor Response System
 
 > **Scope:** This is **not** general park background music. It is the in-game advisor's speech/music pipeline — triggered when the advisor has a response to deliver. General ambient/ride/UI SFX are handled by the category system above.
@@ -215,7 +237,7 @@ Callers: `FUN_0071ad10` and `FUN_0071a9f0` (advisor response trigger — check `
 | `DAT_00ae011c` | `cat_kids` | Kids area SFX |
 | `DAT_00ae0128` | `cat_staff` | Staff SFX |
 
-Populated by `Sound_LoadCategories` (`00657550`) from two WAD handles at `DAT_00adf620` and `DAT_00adfba8`. Released by `Sound_UnloadCategories` (`006577f0`).
+Populated by `Sound_CategoryInit` (`00657550`) from two WAD handles at `DAT_00adf620` and `DAT_00adfba8`. Released by `Sound_UnloadCategories` (`006577f0`).
 
 ### Music Cue Table — `DAT_00bef1f0`
 
@@ -228,8 +250,8 @@ struct AdvisorMusicCue {
     int  speech_ref;     // +0x08 — speech sample index for lip file lookup
     int  anim_type;      // +0x0c — -1 = procedurally generated; ≥0 = canned sequence slot
     int  channel_packed; // +0x10 — high 16: music source (0=global/speech, 1=scenario); low 16: channel slot
-    int  special_check;  // +0x14 — 0x29a triggers special path; -1 = normal
-    int  extra;          // +0x18 — extended param
+    int  costume;        // +0x14 — primary marker, -1 theme, 0x29a special path
+    int  accessory;      // +0x18 — optional second marker or award selector
     int  sound_group;    // +0x1c — advisor sound group ID (default 0x97)
 };
 ```
@@ -298,7 +320,7 @@ Populated at init by `AdvisorMusic_Init` (`00715850`) via `thunk_FUN_0049a510(ch
 | `00716d10` | `AdvisorMusic_GetSoundGroup` | confirmed | Returns `sound_group` field for a `cue_id` (default `0x97`) |
 | `00715ab0` | `AdvisorAnim_GenerateSequence` | confirmed | Random pose sequence generator — fills `DAT_00bef134` from duration |
 | `00715bc0` | `AdvisorAnim_SetCannedSequence` | confirmed | Loads fixed animation sequence from cue table data |
-| `00657550` | `Sound_LoadCategories` | confirmed | Opens two WADs, resolves 6 category handles into `DAT_00ae011c..0x012c` |
+| `00657550` | `Sound_CategoryInit` | confirmed | Opens two WADs, resolves 6 category handles into `DAT_00ae011c..0x012c` |
 | `006577f0` | `Sound_UnloadCategories` | confirmed | Releases all 6 category handles |
 
 Random ambient music (menu/lobby): `AdvisorMusic_Stop` picks one of three tracks `0x46e`/`0x46f`/`0x470` when `DAT_00bf7240` and `DAT_00bf7241` are both clear (non-speech, non-special mode).
@@ -306,7 +328,7 @@ Random ambient music (menu/lobby): `AdvisorMusic_Stop` picks one of three tracks
 ### Advisor Mixer Envelopes
 
 `AdvisorMusic_TrackAdvance` (`00715ed0`) controls a local mixer group; its calls are not direct
-QMIXER DLL imports. `QMIXER.DLL` and `QSWaveMixSetSourcePosition` appear as dynamic-loader
+QMIXER DLL imports. `QMIXER.DLL` and `QSWaveMixSetSourcePosition` appear as PE import
 strings at `00c69f40` and `00c6a030` respectively (`QSWaveMixSetVolume` at `00c69f90`), but the
 advisor path stages state in the game-local mixer first.
 
@@ -320,3 +342,17 @@ advisor path stages state in the game-local mixer first.
 `00716054/8f/d7/134`. Its observed envelope pairs include `(0,0)`, `(-0.8,-0.8)` and the spatial
 pairs `(+0.6,+0.4)`, `(+0.2,+0.2)`, `(0,0)` with fixed durations `2.0`, `0.2`, and `2.0` on
 separate branches. Exact perceptual gain and profile semantics remain unproven.
+
+### Manual advisor responses (2026-12-22)
+
+In Game.exe, 00708bf0 initializes response rows. 00716230 copies +0x14 and +0x18 to 00bef08c and 00bef090. 00715ed0 calls 00715cf0 for the primary and optional secondary selectors. 004653a0 shows and 00465440 hides the node found by Model_FindMarkerIndex with mask 0x400. Global advisor.MD2 has marker records at 0x1b168 (20 bytes each), starting at mesh 13. Marker 6 selects security, 10 research, 24 gardening, 11/12 bowler and tie, 13/14 food hat and spatula. The latter hides right hand 21. Most hats hide antennae 19 and 20.
+
+00715850 resolves five mouth nodes by name. 00716ed0 alternates speech and silence using signed microsecond boundaries up to -1. During speech a random mouth is held for 100 ms. Silence uses mouth 1. For an M14 entrance, 00716230 sets the epoch to now minus 200 ms and adds 1000 ms to both voice start and lip epoch. 00716ed0 restarts the sample at that deadline, so lip boundaries are relative to audible playback. These are activity timings, not phonemes.
+
+F1 Advisor uses global SP numbers directly. This tests the global costume branch and generated movements. It bypasses queue decisions, theme substitutions, theme-specific preset movements, award swaps and responses where the sound and LIP references differ. The original response ID and the sound ID are distinct.
+
+### Global advisor movement and debug selection
+
+00465330 requests group 5, movement minus one. 004e0b20 computes integer milliseconds as ticks times 1000 divided by 30. 00715ab0 generates M14, gestures, M15. The duration table at 00715850 zeroes M14 only for planning. 00715bc0 reads 20-word rows from 009dd350. Global SP_0127 uses row 11 (14,11,1,12,1,15) and SP_0204 row 16 (14,11,9,15). Empty rows fall back to generation. Playback completion and channel advancement are separate in 00716ed0.
+
+Global advisor.MD2 has animated non-renderable parents 33 (head), 34 (right hand, screen left), 35 (left hand). The M14/M15 clips animate these without direct hand rotations. The dialogue path unfolds their static frames, then composes the sampled parent transforms after local hand rotations. Godot lighting on the white gloves is a presentation choice, not a reconstruction of native light coefficients.

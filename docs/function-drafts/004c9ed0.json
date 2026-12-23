@@ -1,0 +1,94 @@
+{
+  "address": "004c9ed0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c9ed0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_SetWorldPosition"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_5cb2e1d1270f2638adf6d52761a0d830167135f440a71506ca9fc917cab33926",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_b138fbaadb362d444928892a6521745b8664e3ef93992dcf52c892959c222636",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x4c9ed0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 365,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004c9ed0` | `Ride_SetWorldPosition` (tile col/row → world X/Z via terrain origin) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_SetWorldPosition",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 530,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `004c9ed0` | `Ride_SetWorldPosition` (col/row → world X/Z using terrain origin+scale) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Ride_SetWorldPosition",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 267,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- `004c9ed0` puts the model origin on a grid corner: `X = column * cellSizeX + originX`, `Z = row * cellSizeZ + originZ`. Models are authored from that corner (base plate `x 0..width`, `z 0..depth`, parts centred over it).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 801,
+      "match": "adresse",
+      "heading": "Terrain Functions",
+      "quote": "| `004c9ed0` | `Ride_SetWorldPosition` | confirmed | Converts tile (col,row) to world (X,Z) and writes to ride object; uses terrain origin/scale |",
+      "alias": "Ride_SetWorldPosition",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 390,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `004c9ed0` | `Ride_SetWorldPosition` | confirmed | Tile (col,row) → world (X,Z) → writes to ride object |",
+      "alias": "Ride_SetWorldPosition",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "004c3710",
+      "004c39da"
+    ],
+    [
+      "004ca100",
+      "004ca1c6"
+    ]
+  ],
+  "callees": [
+    [
+      "004da8f0",
+      "004ca062"
+    ],
+    [
+      "0086fab0",
+      "004c9fcd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

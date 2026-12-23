@@ -1,0 +1,105 @@
+{
+  "address": "006adbd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006adbd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Ride_RenderSprites"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 309,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `006adbd0` | `Ride_RenderSprites` (queue ride car sprites for render, per-frame) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_RenderSprites",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 344,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `006adbd0` | `Ride_RenderSprites` (per-frame: queue car sprites from seat array) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Ride_RenderSprites",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "5.  Ride_RenderSprites (006adbd0)   — render ride car sprites",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "`Ride_RenderSprites` — `0x006adbd0`",
+      "quote": "### `Ride_RenderSprites` — `0x006adbd0`",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 388,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006adbd0` | `Ride_RenderSprites` | confirmed | Per-frame sprite queue for all ride cars |",
+      "alias": "Ride_RenderSprites",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a525c"
+    ],
+    [
+      "006a5a90",
+      "006a5c58"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bde0",
+      "006adc30"
+    ],
+    [
+      "0049a3d0",
+      "006adc6a"
+    ],
+    [
+      "0060ab70",
+      "006ade26"
+    ],
+    [
+      "006adf10",
+      "006adce5"
+    ],
+    [
+      "006adf40",
+      "006adca0"
+    ],
+    [
+      "006adf70",
+      "006ade47"
+    ],
+    [
+      "0086fab0",
+      "006add39"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

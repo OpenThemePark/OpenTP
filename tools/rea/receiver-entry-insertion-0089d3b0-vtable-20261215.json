@@ -1,0 +1,5 @@
+[
+  {"id":"entry-vtable-slot24-corrected","tool":"analyze_function","arguments":{"procedure":"0x008a3330"}},
+  {"id":"entry-vtable-slot24-refs","tool":"procedure_references","arguments":{"procedure":"0x008a3330"}},
+  {"id":"entry-vtable-slot10-refs","tool":"procedure_references","arguments":{"procedure":"0x008a35b0"}}
+]

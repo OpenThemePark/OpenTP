@@ -1,0 +1,4 @@
+[
+  {"id":"caller006b0d50","tool":"analyze_function","arguments":{"procedure":"0x006b0d50","detail":"complete"}},
+  {"id":"callees006b0d50","tool":"procedure_callees","arguments":{"procedure":"0x006b0d50"}}
+]

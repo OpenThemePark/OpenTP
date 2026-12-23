@@ -1,0 +1,253 @@
+{
+  "binary": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "unicorn": "2.1.4",
+  "cases": [
+    {
+      "inputs": [
+        1,
+        7,
+        1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b24e",
+        "0x65b27a",
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000c0ab0700000000000000a5a50300bd02a5a50600a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        2,
+        7,
+        1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b24e",
+        "0x65b27a",
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50200c0ab0700000001000000a5a503002e02a5a50600a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        7,
+        1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b24e",
+        "0x65b27a",
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50600c0ab0700000003000000a5a503001001a5a50400a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        7,
+        7,
+        1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b24e",
+        "0x65b27a",
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50c00c0ab0700000006000000a5a5030063ffa5a50100a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        8,
+        7,
+        1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b24e",
+        "0x65b27a",
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50f00c0ab0700000007000000a5a50300d3fea5a50000a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        7,
+        -1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b27a"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000c0ab0700000003000000a5a50300d3fea5a50400a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        -301,
+        701
+      ],
+      "idiv": [],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000c0ab0000000003000000a5a50300d3fea5a50000a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        -7,
+        1,
+        2,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b27a",
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5f9ffffff03000000a5a503006a04a5a50000a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        0,
+        1,
+        0,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b24e"
+      ],
+      "fault": true,
+      "stop": "0x65b24e",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000003000000a5a50300a5a5a5a5a5a5a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        0,
+        1,
+        2,
+        7,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b27a"
+      ],
+      "fault": true,
+      "stop": "0x65b27a",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000003000000a5a50300a5a5a5a5a5a5a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        4,
+        0,
+        1,
+        2,
+        0,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b2b2"
+      ],
+      "fault": true,
+      "stop": "0x65b2b2",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000003000000a5a50300a5a5a5a50000a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        65537,
+        -1,
+        1,
+        2,
+        0,
+        -32768,
+        0
+      ],
+      "idiv": [
+        "0x65b2b2"
+      ],
+      "fault": true,
+      "stop": "0x65b2b2",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5ffffffff00000100a5a50300a5a5a5a50000a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        65537,
+        11,
+        1,
+        2,
+        0,
+        32767,
+        -32768
+      ],
+      "idiv": [
+        "0x65b2b2"
+      ],
+      "fault": false,
+      "stop": "0x65b2c1",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50b00000000000100a5a50300bb68a5a50000a5a5ffffa5a5"
+    },
+    {
+      "inputs": [
+        131073,
+        -1,
+        1,
+        2,
+        16385,
+        -301,
+        701
+      ],
+      "idiv": [
+        "0x65b27a"
+      ],
+      "fault": true,
+      "stop": "0x65b27a",
+      "record": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5ffffffff00000200a5a50300a5a5a5a5a5a5a5a5ffffa5a5"
+    }
+  ]
+}

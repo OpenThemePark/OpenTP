@@ -1,0 +1,129 @@
+{
+  "address": "00486280",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00486280",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "CamMode2_ConstrainX_Init"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_1853a03fbbc9997ee23f64079283f83e2194c193f0f59bf16c2b5c8318557834",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 324,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00486280` | `CamMode2_ConstrainX_Init` (initialises mode-2 X-constrain) | confirmed | [subsystem-camera.md](subsystem-camera.md) |",
+      "alias": "CamMode2_ConstrainX_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 481,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x00486280` | `CamMode2_ConstrainX_Init` | confirmed | Initialises mode-2 X-constrain; sets targets, ranges, scale |",
+      "alias": "CamMode2_ConstrainX_Init",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 427,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch D follows the direct callee frontier of batch-A/B/C dossiers, again resolving wrappers through the pinned `thunk_target` chain. It analyzes 26 new inventory-eligible non-thunk addresses: `0041d120`, `0041d1b0`, `00486aa0`, `0048af40`, `0041cd50`, `00472230`, `00473b90`, `00473bc0`, `004748c0`, `00480cb0`, `00486720`, `004877f0`, `00487830`, `00487880`, `00489940`, `0048afb0`, `0048aff0`, `0048d2f0`, `004cdfa0`, `004ce0b0`, `004e46a0`, `0052fd60`, `005d8260`, `005e0a50`, `0063e3a0`, and `0068e8d0`. Four candidates were independently referenced by two selected parents: `0041d120` (`00485d00`, `00486280`), `0041d1b0` (`00486060`, `00486480`), `00486aa0` (`00486970`, `00486bb0`), and `0048af40` (`0048ab40`, `0048b520`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 52 Evidence records, 26 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching Ghidra project fingerprint, eligible non-thunk entrypoints, and presence of all 26 dossiers in the current scan. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00486720",
+      "0048679c"
+    ],
+    [
+      "00486cd0",
+      "00486d4c"
+    ],
+    [
+      "00486f30",
+      "00486fae"
+    ],
+    [
+      "00489940",
+      "004899b8"
+    ],
+    [
+      "00489e60",
+      "00489f08"
+    ],
+    [
+      "0048b780",
+      "0048bab1"
+    ],
+    [
+      "0048bd40",
+      "0048bea5"
+    ],
+    [
+      "0048c0a0",
+      "0048c22f"
+    ],
+    [
+      "0048c910",
+      "0048c9a7"
+    ],
+    [
+      "0048c910",
+      "0048cb61"
+    ],
+    [
+      "0048cea0",
+      "0048cf80"
+    ],
+    [
+      "0048daa0",
+      "0048db0c"
+    ],
+    [
+      "0048e270",
+      "0048e449"
+    ]
+  ],
+  "callees": [
+    [
+      "0041d120",
+      "004862fb"
+    ],
+    [
+      "004b9730",
+      "004863d4"
+    ],
+    [
+      "004b9730",
+      "004863f3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

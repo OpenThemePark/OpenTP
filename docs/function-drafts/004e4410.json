@@ -1,0 +1,93 @@
+{
+  "address": "004e4410",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e4410",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Globals and lifecycle",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 38,
+      "match": "adresse",
+      "heading": "Globals and lifecycle",
+      "quote": "retirement, or CSPS loader `004e4410` (which does free old live records before rebuild). Game",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Destruction and active lookup",
+      "quote": "replacement `004e4410`, scheduler cleanup after state 4 becomes strictly eligible, or immediate",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    },
+    {
+      "page": "decompile/subsystem-parkscript-vm.md",
+      "line": 192,
+      "match": "adresse",
+      "heading": "Save/load",
+      "quote": "Reader `004e4410` validates `TPCS` and stride, reads the length and occupancy values, allocates",
+      "alias": null,
+      "sha256": "cef8d92256a33e8faf33d69b22579e442ce1ba09c9a0894f0b7d1acb4ec61f9d"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "0043fc81"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb70",
+      "004e44da"
+    ],
+    [
+      "007cbb70",
+      "004e452e"
+    ],
+    [
+      "007cbb70",
+      "004e458c"
+    ],
+    [
+      "007cbb90",
+      "004e4454"
+    ],
+    [
+      "007cbb90",
+      "004e446c"
+    ],
+    [
+      "007cc930",
+      "004e4484"
+    ],
+    [
+      "007cc930",
+      "004e4498"
+    ],
+    [
+      "007cc930",
+      "004e44cc"
+    ],
+    [
+      "007cc930",
+      "004e44fb"
+    ],
+    [
+      "007cc930",
+      "004e4553"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

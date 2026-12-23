@@ -1,0 +1,99 @@
+{
+  "address": "00448b60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00448b60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Game_PostInit — `0x006a1400`",
+  "evidence": {
+    "saved": [
+      "ev_69d2e04cc5b89095331148a224147b125f71cdbceb69859ea47f6523a6eca898",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Game_PostInit — `0x006a1400`",
+      "quote": "- `FUN_00448b60(\"data_init\", 500)` → `SplashScreen_Update(obj, \"data_init\", 500)` — splash screen state machine init",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "00440a20",
+      "00440a53"
+    ],
+    [
+      "00451590",
+      "004515b0"
+    ],
+    [
+      "004c1e20",
+      "004c1e2c"
+    ],
+    [
+      "004cac10",
+      "004cb19b"
+    ],
+    [
+      "00508a70",
+      "00508b50"
+    ],
+    [
+      "00508fb0",
+      "00509036"
+    ],
+    [
+      "00508fb0",
+      "005090b6"
+    ],
+    [
+      "0050a210",
+      "0050a4ee"
+    ],
+    [
+      "006a1400",
+      "006a15c3"
+    ],
+    [
+      "006a1780",
+      "006a17b7"
+    ],
+    [
+      "006a3150",
+      "006a3348"
+    ],
+    [
+      "006f99b0",
+      "006f9a59"
+    ],
+    [
+      "0074d110",
+      "0074d347"
+    ],
+    [
+      "0074d110",
+      "0074d372"
+    ],
+    [
+      "0078c900",
+      "0078c90a"
+    ],
+    [
+      "0078ca20",
+      "0078ca2a"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

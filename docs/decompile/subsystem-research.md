@@ -33,15 +33,15 @@ per-staff state for salary, progress, fatigue, and navigation.
 | Global | Role |
 |--------|------|
 | `DAT_00a022cc` | Fatigue completion threshold (half = rest trigger) |
-| `DAT_00a02254` | Tiredness threshold (below = rest not needed) |
-| `DAT_00a02258` | Morale penalty per tick when no rest area found |
-| `DAT_00a0225c` | Research progress penalty when path to rest is blocked |
-| `DAT_00a02260` | Max salary cap |
-| `DAT_00a02270` | Salary motivation base multiplier |
-| `DAT_00a02274` | Max morale bonus cap |
-| `DAT_00a02278` | Motivation multiplier (salary → progress rate) |
-| `DAT_00a0227c` | Max per-tick progress bonus cap |
-| `DAT_00a0229c` | Rest area capacity limit |
+| `DAT_00a02254` | `AllStaffConstants.RestLevel` |
+| `DAT_00a02258` | `AllStaffConstants.HappyHitCosNoRestArea` |
+| `DAT_00a0225c` | `AllStaffConstants.HappyHitCosRoomInaccessible` |
+| `DAT_00a02260` | `AllStaffConstants.MaxExperience` |
+| `DAT_00a02270` | `AllStaffConstants.MinRecuperationRate` |
+| `DAT_00a02274` | `AllStaffConstants.MaxRecuperationRate` |
+| `DAT_00a02278` | `AllStaffConstants.MinHappinessRecuperationRate` |
+| `DAT_00a0227c` | `AllStaffConstants.MaxHappinessRecuperationRate` |
+| `DAT_00a0229c` | `AllStaffConstants.StaffRoomCapacity` |
 | `DAT_00a02600/04` | Strike destination world coords (X/Z base) |
 | `DAT_00a02608/0c` | Strike destination range (X/Z modulus for random offset) |
 | `DAT_00a02418` | Tier bonus table A (stride 0x24; index = `+0x244 * 0x24`) |
@@ -69,18 +69,19 @@ Anchored at the block returned by `Research_Init`.
 | +0x4c | WORD[20] | Available item IDs (to research) |
 | +0x1a0 | DWORD | Strike flag (0=normal, 1=on strike — "I'm fed up, I'm going on strike") |
 | +0x1b4 | DWORD | **State machine** (see table below) |
-| +0x210 | DWORD | Current researcher salary |
+| +0x210 | DWORD | Staff experience (see subsystem-peep.md) |
+| +0x214 | DWORD | Monthly wage (`006265de..00626617`) |
 | +0x230 | float | Research progress [0.0–100.0] (decremented each tick in state 1; advanced in state 3) |
 | +0x234 | float | Secondary progress accumulator |
 | +0x238 | float | Morale / experience float [0.0–100.0] |
-| +0x23c | DWORD | Completion threshold counter (checked by `Research_CheckCompletion`) |
+| +0x23c | DWORD | State-dependent tick base (1 → 0: map tick; 0 → 0: zero); read by `Staff_CheckIdleWork` |
 | +0x244 | DWORD | Researcher tier/specialty index (indexes into tier bonus tables) |
 | +0x248 | SHORT | Rest area entity slot |
 | +0x27c | SHORT | Research room entity slot |
 | +0x27e | BYTE | Navigation flag |
 | +0x24c | DWORD | Patrol zone min col |
-| +0x250 | DWORD | Patrol zone max col |
-| +0x254 | DWORD | Patrol zone min row |
+| +0x250 | DWORD | Patrol zone min row (0062c490, first corner) |
+| +0x254 | DWORD | Patrol zone max col (0062c490, second corner) |
 | +0x258 | DWORD | Patrol zone max row |
 | +0x2480 | — | 7-slot research category pool (stride 16 bytes) |
 | +0x5d2 | SHORT | Guard: target entity slot |
@@ -94,7 +95,7 @@ Anchored at the block returned by `Research_Init`.
 
 | State | Meaning |
 |-------|---------|
-| 0 | Idle — fires event 0xa9; calls `Research_CheckCompletion` |
+| 0 | Idle — fires event 0xa9; calls `Staff_CheckIdleWork` |
 | 1 | Active research — fires event 0xa8; calls `Research_UpdateFatigue`; decrements `+0x230` by `DAT_0093ad1c` |
 | 2 | Walking to rest area — calls `Research_TryRest` |
 | 3 | Active with progress bonus — calls `Research_AdvanceProgress` |
@@ -111,20 +112,20 @@ Anchored at the block returned by `Research_Init`.
 |---------|------|------------|------|
 | `0061bb30` | `Research_Init` | confirmed | Block 5 init: allocate struct; build 2×20-WORD item arrays at +0x24/+0x4c; 7-slot pool at +0x2480 |
 | `0061b620` | `Research_Tick` | confirmed | Per-tick state machine; drives all states; calls sub-functions below |
-| `0062ca10` | `Research_CheckCompletion` | likely | State 0: check if `+0x23c` passed threshold; call `Staff_DispatchWork` if passed |
+| `0062ca10` | `Staff_CheckIdleWork` | shared idle gate | Dispatch work only when unsigned map tick exceeds adjusted +0x23c (see [probe](ride-speed-recorder.md)) |
 | `0062bba0` | `Research_UpdateFatigue` | confirmed | Shared fatigue check for all staff types; if strike threshold exceeded → set `+0x1a0=1`, random walk; else → rest area (state 2) or research room (state 0x19) |
-| `0062b3e0` | `Research_ProgressNoStaff` | likely | Update `+0x230` (progress) and `+0x238` (morale) using `(1 - salary/max)` factor when no staff assigned |
-| `0062a1c0` | `Research_AdvanceProgress` | confirmed | State 3: advance `+0x230`, `+0x234`, `+0x238` with salary+tier bonuses; at 100.0 calls `Staff_DispatchWork` |
+| `0062b3e0` | `Research_ProgressNoStaff` | likely | Update `+0x230` (progress) and `+0x238` (morale) using `(1 - experience/max)` factor when no staff assigned |
+| `0062a1c0` | `Research_AdvanceProgress` | confirmed | State 3: advance `+0x230`, `+0x234`, `+0x238` with experience+tier terms; at 100.0 calls `Staff_DispatchWork` |
 | `0062d810` | `Staff_DispatchWork` | confirmed | Route to per-type work tick by byte at `param+0x02` (4=Mechanic, 5=Handyman, 6=Entertainer, 7=Guard, 8=Researcher, 0x14=Gardener); then rest-area check |
 | `005da3d0` | `Mechanic_FindWork` | confirmed | Find broken ride (`+0x5d8`=target slot); Advisor msg 0x43; navigate; state via `FUN_005da150` |
 | `005d52a0` | `Handyman_FindWork` | confirmed | Find dirty loo (`+0x5da`) or burning bin (`+0x5dc`); state via `FUN_005d5630` |
 | `005d1a30` | `Entertainer_FindWork` | confirmed | Find attraction; "Too tired to entertain"; park mode 1/2 branch; state via `FUN_005d1d30` |
 | `005d3c10` | `Guard_FindWork` | confirmed | Minimal: check park mode flag; state via `FUN_005d3e70` |
 | `0061b820` | `Researcher_FindWork` | confirmed | Find research room; "Too tired to research"; decrement `+0x230`; state 0x19 = walk to room |
-| `005d28c0` | `Gardener_FindWork` | confirmed | Find dry plant (`+0x5d8`); "Gardener found dry plant"; state 0x1f via `FUN_005d0f90` |
+| `005d28c0` | `Gardener_FindWork` | confirmed | Find dry plant (`+0x5d8`); "Gardener found dry plant"; direct store of 0x1f at +0x1b4 (`005d2967`); `005d0f90` writes 15 at +0x20 instead (see [watering](ride-speed-recorder.md)) |
 | `00629ef0` | `Research_TryRest` | confirmed | State 2: navigate to rest area slot at `+0x248`; join if capacity < `DAT_00a0229c` (state 3); else penalise progress |
 | `0062e0e0` | `Research_FindRoom` | likely | Walk entity list from ParkMap `+0x1eab88`; find first entity with flag 0x200 (research room); write slot to output |
-| `00628180` | `Research_SetState` | likely | Set state machine field `+0x1b4`; transition helper called by all sub-functions |
+| `00628180` | `Staff_SetState` | partial | Shared state transitions at `+0x1b4`; see [reviewed contracts](../projects/function-status.md) |
 | `0062c110` | `Research_FindNearestRoom` | likely | Find nearest research room to researcher's current position |
 | `0062ba20` | `Research_FindNearestRest` | likely | Find nearest rest area entity slot |
 | `0062eb10` | `Research_PathTo` | likely | Set navigation target (entity slot + tile coords) |
@@ -216,7 +217,7 @@ ResearchLab_Tick (every 6 frames):
 
 ## Progress Model
 
-The salary ratio `r = salary / max_salary` drives all progress rates:
+The ratio `r = staff[+0x210] / DAT_00a02260` uses the experience field, not monthly wage:
 
 - **With staff (state 3):** base rate = `DAT_00a02270 + r`; tier bonus from `DAT_00a02418[tier×0x24]`; updates `+0x230`, `+0x234`, `+0x238`.
 - **No staff:** rate = `(1 - r) × DAT_0093afc8`; updates `+0x230` and `+0x238` using different multipliers.
@@ -240,7 +241,7 @@ Progress and morale are both clamped to `[0.0, 100.0]`.
 | 0x14 | `Gardener_FindWork` | Gardener — find dry plant |
 
 Note: the byte at `+0x02` is a staff action type distinct from the `Staff_InitSlot` type enum
-(0=Mechanic, 1=Handyman, 2=Guard, 3=Entertainer, 4=Researcher, 5=Gardener). The mapping is
+(0=Handyman, 1=Mechanic, 2=Entertainer, 3=Guard, 4=Researcher, 5=Gardener). The mapping is
 confirmed by string literals in each target function.
 
 ---

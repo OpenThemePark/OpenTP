@@ -9,13 +9,14 @@ public class BaseFileSystem
 	private readonly Dictionary<string, Type> archiveHandlers = new();
 	private readonly Dictionary<string, IArchive> archiveCache = new();
 
-	public BaseFileSystem( string relativePath )
+	/// <param name="disabledMods">Folder names under mods/ to leave unmounted.</param>
+	public BaseFileSystem( string relativePath, IReadOnlySet<string>? disabledMods = null )
 	{
 		if ( !Directory.Exists( relativePath ) )
 			Directory.CreateDirectory( relativePath );
 
 		basePath = Path.GetFullPath( relativePath, Directory.GetCurrentDirectory() );
-		searchRoots = DiscoverSearchRoots( basePath );
+		searchRoots = DiscoverSearchRoots( basePath, disabledMods );
 	}
 
 	public IReadOnlyList<string> MountedRoots => searchRoots;
@@ -365,7 +366,7 @@ public class BaseFileSystem
 		return watcher;
 	}
 
-	private static List<string> DiscoverSearchRoots( string basePath )
+	private static List<string> DiscoverSearchRoots( string basePath, IReadOnlySet<string>? disabledMods )
 	{
 		var roots = new List<string>();
 		var modsPath = Path.Combine( basePath, "mods" );
@@ -373,7 +374,8 @@ public class BaseFileSystem
 		{
 			foreach ( var modDir in Directory.GetDirectories( modsPath )
 						 .OrderByDescending( path => Path.GetFileName( path ), StringComparer.OrdinalIgnoreCase ) )
-				roots.Add( modDir );
+				if ( disabledMods?.Contains( Path.GetFileName( modDir ) ) != true )
+					roots.Add( modDir );
 		}
 
 		roots.Add( basePath );

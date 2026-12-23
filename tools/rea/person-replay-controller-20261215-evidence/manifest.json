@@ -1,0 +1,45 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "controller",
+      "tool": "analyze_function",
+      "evidence_id": "ev_8c1d4e4a0e61a7212a60cd1a76b7b15cd5d465f6f725631a511ef040a7ad2604",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-controller-20261215-evidence/controller.json"
+    },
+    {
+      "step": "token-handler-thunk",
+      "tool": "analyze_function",
+      "evidence_id": "ev_44d22ce5496287ef49d9ea68fd0116163e3522b0cee269a9bdfd392f14613e4c",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-controller-20261215-evidence/token-handler-thunk.json"
+    },
+    {
+      "step": "controller-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_5c2f376a85b85758dbcf75c33b3defa1548911dd89f9dd7bb8c72575384bc968",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-controller-20261215-evidence/controller-bytes.json"
+    },
+    {
+      "step": "handler-thunk-bytes",
+      "tool": "read_bytes",
+      "evidence_id": "ev_228c94987482662edf4b6c8d806847c75a7492a4aee5ae915c65e39826310bc3",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-controller-20261215-evidence/handler-thunk-bytes.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/person-replay-controller-20261215-evidence/evidence.json",
+      "bytes": 342291,
+      "records": 4,
+      "unknowns": 0
+    }
+  }
+}

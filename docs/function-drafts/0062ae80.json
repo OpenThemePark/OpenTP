@@ -1,0 +1,59 @@
+{
+  "address": "0062ae80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062ae80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Visitor trigger path (partially recovered)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-staff-activity-history.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "Visitor trigger path (partially recovered)",
+      "quote": "State `0x26` display entry is null/undefined. `0062ae80` is the frozen-mode dispatcher reached from",
+      "alias": null,
+      "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    }
+  ],
+  "callers": [
+    [
+      "006287a0",
+      "00628970"
+    ]
+  ],
+  "callees": [
+    [
+      "005d1d30",
+      "0062aeba"
+    ],
+    [
+      "005d29d0",
+      "0062aed4"
+    ],
+    [
+      "005d3e70",
+      "0062aee1"
+    ],
+    [
+      "005d5630",
+      "0062aec7"
+    ],
+    [
+      "005da150",
+      "0062aeee"
+    ],
+    [
+      "0061b7f0",
+      "0062aefb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

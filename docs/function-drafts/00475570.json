@@ -1,0 +1,129 @@
+{
+  "address": "00475570",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00475570",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_69ebd12dc0b51a0f9395a06e8456de323190a2b9fd4bb685396376e39a6649c0",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 435,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch H expands upstream from the two retained parents `0086fab0` and `00870692`: 16 previously absent callers are each referenced by both dossiers. It also analyzes the shared callee `00475570`, called by selected parents `00487270` and `0048cea0`, plus two historical ledger-only entries: `004790c0` is a caller of `004793c0` and a callee of `0047f220`, while `0047ffb0` is also a callee of `0047f220`. Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-h-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-h-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-h-20261214-r1/`. The bundle contains 38 Evidence records, 19 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all 19. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 437,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "Batch I follows the shared high-fan-in frontier from H. The caller `00481b30` is referenced by three retained parents (`00482290`, `00482710`, `00484760`). Callee `0087066a` is referenced by six retained functions (`0047a5f0`, `0047e2c0`, `0047e5c0`, `0047f220`, `00484760`, `004e3010`) and refreshes a historical ledger entry. Six new shared callees are `0047dd30` (parents `00475570`, `0047e5c0`), `00480d20`, `00480f00`, `004811c0`, and `004da470` (each parents `004814c0`, `00484760`), and `004dc8f0` (parents `00484760`, `004b7ba0`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-i-plan-20261214.json`; source bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-i-20261214-r1/evidence.json`; durable byte-identical plan, manifest and Evidence copies: `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-batch-i-20261214-r1/`. The bundle contains 16 Evidence records, eight unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching project fingerprint, eligible non-thunk entrypoints, and current full-Evidence presence for all eight. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00474ff0",
+      "00475067"
+    ],
+    [
+      "00475220",
+      "00475282"
+    ],
+    [
+      "00476be0",
+      "00476d13"
+    ],
+    [
+      "004782e0",
+      "00478935"
+    ],
+    [
+      "0047c640",
+      "0047c65d"
+    ],
+    [
+      "0047c640",
+      "0047c669"
+    ],
+    [
+      "0047c640",
+      "0047c675"
+    ],
+    [
+      "0047c6e0",
+      "0047c6fe"
+    ],
+    [
+      "0047c6e0",
+      "0047c70f"
+    ],
+    [
+      "004871f0",
+      "00487237"
+    ],
+    [
+      "00487270",
+      "00487658"
+    ],
+    [
+      "0048cea0",
+      "0048cef3"
+    ]
+  ],
+  "callees": [
+    [
+      "0047ca40",
+      "00475700"
+    ],
+    [
+      "0047cb70",
+      "00475690"
+    ],
+    [
+      "0047cb70",
+      "00475699"
+    ],
+    [
+      "0047cb70",
+      "004756dd"
+    ],
+    [
+      "0047cb70",
+      "004756e6"
+    ],
+    [
+      "0047dd30",
+      "004755d3"
+    ],
+    [
+      "0047de90",
+      "00475632"
+    ],
+    [
+      "00485690",
+      "004755ef"
+    ],
+    [
+      "00485690",
+      "00475658"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

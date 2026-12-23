@@ -1,0 +1,212 @@
+{
+  "address": "005ea020",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "RideStatistics_SaveLoad",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "RideStatistics_SaveLoad"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_e9d4bc533f4f085fe590f3e4fbdfea40f55b80a57ea7312964228c496fb65a12",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 434,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005ea020` | `RideStatistics_SaveLoad` | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "RideStatistics_SaveLoad",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 330,
+      "match": "adresse",
+      "heading": "Monthly accounting and statistics history",
+      "quote": "`+0x24c`. `RideStatistics_SaveLoad` (`005ea020`) serializes these fields.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 405,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005ea020` | `RideStatistics_SaveLoad` | confirmed | Serialize the optional per-ride history object |",
+      "alias": "RideStatistics_SaveLoad",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005dc430",
+      "005dd516"
+    ],
+    [
+      "005dc430",
+      "005ddf0d"
+    ]
+  ],
+  "callees": [
+    [
+      "0045bb20",
+      "005ea159"
+    ],
+    [
+      "0045bb20",
+      "005ea2fb"
+    ],
+    [
+      "0045bca0",
+      "005ea11d"
+    ],
+    [
+      "0045bca0",
+      "005ea13b"
+    ],
+    [
+      "0045bca0",
+      "005ea2ba"
+    ],
+    [
+      "0045bca0",
+      "005ea2dd"
+    ],
+    [
+      "005ba2b0",
+      "005ea575"
+    ],
+    [
+      "005bc120",
+      "005ea057"
+    ],
+    [
+      "005bc120",
+      "005ea075"
+    ],
+    [
+      "005bc120",
+      "005ea1ec"
+    ],
+    [
+      "005bc120",
+      "005ea20f"
+    ],
+    [
+      "005bc2a0",
+      "005ea093"
+    ],
+    [
+      "005bc2a0",
+      "005ea22d"
+    ],
+    [
+      "005c1340",
+      "005ea171"
+    ],
+    [
+      "005c1340",
+      "005ea197"
+    ],
+    [
+      "005c1340",
+      "005ea30f"
+    ],
+    [
+      "005c1340",
+      "005ea334"
+    ],
+    [
+      "005ea720",
+      "005ea368"
+    ],
+    [
+      "005ea720",
+      "005ea38b"
+    ],
+    [
+      "005ea720",
+      "005ea3ae"
+    ],
+    [
+      "005ea720",
+      "005ea3d1"
+    ],
+    [
+      "005ea720",
+      "005ea3f4"
+    ],
+    [
+      "005ea720",
+      "005ea417"
+    ],
+    [
+      "005ea720",
+      "005ea43a"
+    ],
+    [
+      "005ea720",
+      "005ea45d"
+    ],
+    [
+      "005ea720",
+      "005ea480"
+    ],
+    [
+      "005ea720",
+      "005ea4a3"
+    ],
+    [
+      "005ea720",
+      "005ea4c6"
+    ],
+    [
+      "005eac40",
+      "005ea4e9"
+    ],
+    [
+      "005eac40",
+      "005ea50c"
+    ],
+    [
+      "005eac40",
+      "005ea52f"
+    ],
+    [
+      "005eac40",
+      "005ea552"
+    ],
+    [
+      "005eac40",
+      "005ea598"
+    ],
+    [
+      "005eb1f0",
+      "005ea0ab"
+    ],
+    [
+      "005eb1f0",
+      "005ea0d5"
+    ],
+    [
+      "005eb1f0",
+      "005ea245"
+    ],
+    [
+      "005eb1f0",
+      "005ea272"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

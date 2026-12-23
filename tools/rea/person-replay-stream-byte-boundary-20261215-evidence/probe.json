@@ -1,0 +1,128 @@
+{
+  "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "cases": [
+    {
+      "offset": 0,
+      "origin": 0,
+      "requested": 0,
+      "absent": false,
+      "position": 0,
+      "returned": 0,
+      "image_sha256": "20f1c1452cb4db4855be9d4b3dbe4b5883f94c92d176a70ebf35c18598c5e335"
+    },
+    {
+      "offset": 0,
+      "origin": 0,
+      "requested": 3,
+      "absent": false,
+      "position": 0,
+      "returned": 3,
+      "image_sha256": "c64d3a084a88e8ed5f980747023b921a4dce5dd9ae7d47617b51712573242e25"
+    },
+    {
+      "offset": 0,
+      "origin": 0,
+      "requested": 5,
+      "absent": false,
+      "position": 0,
+      "returned": 5,
+      "image_sha256": "42a0141d19dfcbec2dbb102e1c84a1adfaced7ae2f0c7950b6709ce227c04e9c"
+    },
+    {
+      "offset": 0,
+      "origin": 0,
+      "requested": 9,
+      "absent": false,
+      "position": 0,
+      "returned": 9,
+      "image_sha256": "a41f342759bdea69c16cc9778f41b94a199bb97eeefb5300013e36649ab1b1b4"
+    },
+    {
+      "offset": 0,
+      "origin": 0,
+      "requested": 20,
+      "absent": false,
+      "position": 0,
+      "returned": 12,
+      "image_sha256": "fba51e7bb7e2044e9ab9eb88aa0be746d95354ec6d1eaebce06b439c69b36095"
+    },
+    {
+      "offset": 0,
+      "origin": 2,
+      "requested": 4,
+      "absent": false,
+      "position": 12,
+      "returned": 0,
+      "image_sha256": "289c761cb4b0969fe14e14b6676454c6de6584c2dfabaae9347a607fd7757703"
+    },
+    {
+      "offset": -2,
+      "origin": 2,
+      "requested": 4,
+      "absent": false,
+      "position": 10,
+      "returned": 2,
+      "image_sha256": "1789c4c8eb87638637574a6780b237d7c3005ba19b797310e5cc924c04957f2d"
+    },
+    {
+      "offset": 2,
+      "origin": 1,
+      "requested": 4,
+      "absent": false,
+      "position": 5,
+      "returned": 4,
+      "image_sha256": "dbc280c1282dbffdf74b8eff1083ce0b409a26e7f30a7bb9a3447315a0ff74d7"
+    },
+    {
+      "offset": -8,
+      "origin": 1,
+      "requested": 4,
+      "absent": false,
+      "position": 0,
+      "returned": 4,
+      "image_sha256": "e97d2987cb618f7a0960a86b3eefd9d6b2106089494592f8f70237ef749bbbb5"
+    },
+    {
+      "offset": 99,
+      "origin": 0,
+      "requested": 4,
+      "absent": false,
+      "position": 12,
+      "returned": 0,
+      "image_sha256": "289c761cb4b0969fe14e14b6676454c6de6584c2dfabaae9347a607fd7757703"
+    },
+    {
+      "offset": 2147483647,
+      "origin": 1,
+      "requested": 4,
+      "absent": false,
+      "position": 0,
+      "returned": 4,
+      "image_sha256": "e97d2987cb618f7a0960a86b3eefd9d6b2106089494592f8f70237ef749bbbb5"
+    },
+    {
+      "offset": 4,
+      "origin": 7,
+      "requested": 4,
+      "absent": false,
+      "position": 3,
+      "returned": 4,
+      "image_sha256": "02c3688b6c7594202258dff249aa667c99aa53880b170e8f89383efa5d730777"
+    },
+    {
+      "offset": 0,
+      "origin": 0,
+      "requested": 4,
+      "absent": true,
+      "position": 0,
+      "returned": 4294967295,
+      "image_sha256": "825fca8d54fc23aeaca5ec38faead5a304cfe546b082457e8a3bfdc12f4cd401"
+    }
+  ],
+  "negative_control": "detected seek cursor mutation",
+  "limitations": [
+    "Synthetic wrapper/backend/two-block admission; original vtables and method bodies.",
+    "No allocator, recording writer, release, scheduler or replay handler execution.",
+    "No managed port or visual/runtime integration."
+  ]
+}

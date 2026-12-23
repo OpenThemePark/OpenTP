@@ -1,0 +1,98 @@
+{
+  "address": "00641420",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherSystem_Construct",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherSystem_Construct"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_f972ce4b6458edf1c2db8217313318e83ffe57daa6ace029815f8fdfcbe41796",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 475,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00641420` | `WeatherSystem_Construct` (block 7: type-`0x0f` weather singleton; subscribes to monthly message `0x0c`) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherSystem_Construct",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 337,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 7 | `+0x1EAB58` | `0x80` | `WeatherSystem_Construct` (`00641420`) | type-`0x0f` weather singleton: monthly scheduling/current-weather records and message-`0x0c` subscription |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 678,
+      "match": "adresse",
+      "heading": "Weather system (SAM block 7) — separate from Section D",
+      "quote": "SAM block 7 (`0x80` bytes) calls `WeatherSystem_Construct` (`00641420`) — this operates on a",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 32,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "Its constructor is `WeatherSystem_Construct` (`00641420`), and its message receiver",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 334,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00641420` | `WeatherSystem_Construct` | confirmed | Construct type-`0xf` entity and subscribe to monthly message `0x0c` |",
+      "alias": "WeatherSystem_Construct",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "006484d4"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "0064145c"
+    ],
+    [
+      "00440830",
+      "00641455"
+    ],
+    [
+      "00637100",
+      "00641434"
+    ],
+    [
+      "00642a80",
+      "0064147e"
+    ],
+    [
+      "006ea7c0",
+      "006414af"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

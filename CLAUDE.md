@@ -29,8 +29,10 @@
 Local SDK path for this environment:
 
 ```bash
-/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin/dotnet
+/home/bazzite/.dotnet/dotnet
 ```
+
+(Microsoft build via `dotnet-install.sh`. Don't use Homebrew `dotnet@8` for Godot: its RPATH pulls Homebrew OpenSSL and crashes against the system libcrypto.)
 
 Use that binary if `dotnet` is not on `PATH`.
 

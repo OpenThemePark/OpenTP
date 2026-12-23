@@ -1,0 +1,150 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public partial class LevelLoader
+{
+	// Debug sandbox only. Game.exe 005f0770 selects the showcase, 005f0940
+	// checks +10dc and reads extent.%03d (+105c) through 00678b00.
+	// These files are absent here. BoundaryClicks describes the authored outline,
+	// not a verified copy of the native byte mask. Never write campaign state.
+	internal const int MissionCount = 18;
+	public int PreviewMission { get; private set; }
+	internal event Action? PreviewChanged;
+	private readonly HashSet<int> _manualExpansions = new();
+	private readonly List<PreviewRegion> _previewRegions = new();
+	internal int PreviewRegionCount => _previewRegions.Count;
+	internal int OpenRegionCount => _previewRegions.Count( r => r.Open );
+	internal string PreviewDetails => string.Join( ", ", _previewRegions.Where( r => r.Open ).Select( r => $"Miss{r.Number:00}" ) );
+
+	private sealed class PreviewRegion( int number )
+	{
+		public readonly int Number = number;
+		public bool Open;
+		public readonly List<ShaderMaterial> Materials = new();
+		public readonly List<Vector2I> BuildLocks = new();
+		public readonly List<Vector2I> TerrainLocks = new();
+	}
+
+	public void SelectPreviewMission( int number )
+	{
+		if ( number < 0 || number >= MissionCount ) return;
+		PreviewMission = number;
+		_manualExpansions.Clear();
+		RefreshMissionPreview();
+	}
+
+	private Dictionary<Vector2I, PreviewRegion> PrepareMissionPreview(
+		HashSet<Vector2I> visualLocks, HashSet<Vector2I> buildLocks, HashSet<Vector2I> floor )
+	{
+		var regions = new Dictionary<Vector2I, PreviewRegion>();
+		int theme = CurrentLevel.ToLowerInvariant() switch { "arabian" => 0, "science" => 1, "water" => 2, _ => -1 };
+		if ( theme < 0 || visualLocks.Count == 0 ) return regions;
+
+		// 005d7a70 and 00677cf0 anchor clicks at entrance B + (3,0).
+		// The map stores SAM Y along tile X, as in ParseHoardings.
+		var entrance = SamLoader.LoadLevel( $"levels/{CurrentLevel}" ).FixedItems;
+		var offset = GetHoardingsMapSampleOffset( CurrentLevel );
+		var origin = new Vector2I( entrance.EntranceBY, entrance.EntranceBX + 3 ) - offset;
+		// Include initially lit ground as a source along the perimeter. Some
+		// strips only touch the starting park, separated by water on both sides.
+		var candidates = visualLocks.Union( floor ).ToArray();
+		for ( int i = 0; i < MissionCount; i++ )
+		{
+			var mission = SamLoader.LoadMission( $"missions/miss{i:00}.sam" );
+			if ( mission == null || !mission.LoadNewHoardings || mission.EndingTheme != theme ||
+				mission.BoundaryClicks.Count < 3 ) continue;
+			int id = mission.BlockingObstacle?.Type ?? mission.ObstacleOpenedId;
+			var region = new PreviewRegion( i );
+			_previewRegions.Add( region );
+			// Each contour includes previous expansions. Assign each locked tile
+			// once so an out-of-order menu trigger opens only its own addition.
+			foreach ( var cell in candidates )
+			{
+				if ( regions.ContainsKey( cell ) || !InsideBoundary( cell - origin, mission.BoundaryClicks ) ) continue;
+				regions.Add( cell, region );
+			}
+			foreach ( var item in GetNode<Node>( "obstacles" ).GetChildren() )
+			{
+				if ( !item.HasMeta( "dbg_sam_id" ) || !TryGetMetadataInt( item, "dbg_sam_id", out int samId ) ||
+					samId != id || item.GetNodeOrNull<GodotRideVM>( $"{item.Name}_rse" ) is not {} vm ) continue;
+				vm.ObstaclePresentationActive += active =>
+				{
+					if ( active || region.Open || !_previewRegions.Contains( region ) ) return;
+					_manualExpansions.Add( region.Number );
+					while ( PreviewMission + 1 < MissionCount && _manualExpansions.Remove( PreviewMission ) )
+						PreviewMission++;
+					RefreshMissionPreview();
+				};
+			}
+		}
+		// The final SAM contour stops short of the physical fence. Extend the
+		// nearest region across unassigned base.MD2 floor only, never across
+		// missing ground or through a different mission's boundary.
+		var frontier = new Queue<Vector2I>( regions.Keys.Where( floor.Contains ) );
+		while ( frontier.TryDequeue( out var cell ) )
+		{
+			Extend( cell + Vector2I.Left );
+			Extend( cell + Vector2I.Right );
+			Extend( cell + Vector2I.Up );
+			Extend( cell + Vector2I.Down );
+
+			void Extend( Vector2I next )
+			{
+				if ( regions.ContainsKey( next ) || !floor.Contains( next ) ) return;
+				regions.Add( next, regions[cell] );
+				frontier.Enqueue( next );
+			}
+		}
+
+		// Keep the initial hoardings.map authoritative, including on rewind.
+		foreach ( var cell in floor )
+			if ( !visualLocks.Contains( cell ) ) regions.Remove( cell );
+
+		foreach ( var (cell, region) in regions )
+		{
+			if ( buildLocks.Contains( cell ) ) region.BuildLocks.Add( cell );
+			if ( _parkLockManagedBrightnessTiles.Contains( cell ) ) region.TerrainLocks.Add( cell );
+		}
+		return regions;
+	}
+
+	private static bool InsideBoundary( Vector2I tile, List<(int X, int Y)> points )
+	{
+		// All shipped boundaries are orthogonal. Cross vertical edges at
+		// tile centre, counting the lower end only, including the closing edge.
+		bool inside = false;
+		var previous = points[^1];
+		foreach ( var point in points )
+		{
+			if ( (point.Y > tile.X) != (previous.Y > tile.X) && point.X > tile.Y )
+				inside = !inside;
+			previous = point;
+		}
+		return inside;
+	}
+
+	private void RefreshMissionPreview()
+	{
+		bool changed = false;
+		foreach ( var region in _previewRegions )
+		{
+			bool open = region.Number < PreviewMission || _manualExpansions.Contains( region.Number );
+			if ( open == region.Open ) continue;
+			region.Open = open;
+			changed = true;
+			float light = open ? FloorTileBrightness : LockedHoardingTileBrightness;
+			foreach ( var material in region.Materials ) material.SetShaderParameter( "TileBrightness", light );
+			foreach ( var cell in region.TerrainLocks )
+			{
+				if ( open ) _terrainBrightnessByMapCoord.Remove( cell );
+				else _terrainBrightnessByMapCoord[cell] = NormalizeFloorBrightnessFactor( light );
+			}
+			_terrainModule.SetPreviewLocks( region.BuildLocks, !open );
+			GD.Print( $"[MissionPreview] Miss{region.Number:00} open={open} buildLocks={region.BuildLocks.Count}" );
+		}
+		if ( changed ) ApplyTerrainBrightnessMask( preservePose: true );
+		PreviewChanged?.Invoke();
+	}
+}

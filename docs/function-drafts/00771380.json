@@ -1,0 +1,80 @@
+{
+  "address": "00771380",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00771380",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Engine_GetHandle"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Engine / Subsystem Init",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Engine / Subsystem Init",
+      "quote": "| `00771380` | `Engine_GetHandle` | suspected | todo |",
+      "alias": "Engine_GetHandle",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5a00"
+    ],
+    [
+      "004cb5c0",
+      "004cb5c5"
+    ],
+    [
+      "004cb640",
+      "004cb66b"
+    ],
+    [
+      "004cb760",
+      "004cb77b"
+    ],
+    [
+      "004cb870",
+      "004cb9c8"
+    ],
+    [
+      "006a1400",
+      "006a1664"
+    ],
+    [
+      "00746a30",
+      "00746a5e"
+    ],
+    [
+      "0075afa0",
+      "0075b124"
+    ],
+    [
+      "0075bdd0",
+      "0075bebc"
+    ],
+    [
+      "00776070",
+      "007760a7"
+    ],
+    [
+      "00776140",
+      "00776177"
+    ],
+    [
+      "00776c40",
+      "00776cc1"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

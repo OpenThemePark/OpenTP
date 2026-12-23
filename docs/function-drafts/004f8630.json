@@ -1,0 +1,45 @@
+{
+  "address": "004f8630",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004f8630",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_LoadSave"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 743,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `004f8630` | `UI_LoadSave` (last TPWS UI slot; currently a no-op stub) | — | confirmed |",
+      "alias": "UI_LoadSave",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 457,
+      "match": "adresse",
+      "heading": "`UI_LoadSave` — `0x004f8630`",
+      "quote": "#### `UI_LoadSave` — `0x004f8630`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "004419e6"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

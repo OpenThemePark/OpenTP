@@ -1,0 +1,33 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "helper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_5a03a4b3f12fc44f34fe29c2b020bf669874000d27c421d9252f95b25591fde7",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/helper-00657950-contract-20261215-r1/helper.json"
+    },
+    {
+      "step": "wrapper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_2aa03c0ef1baf24641915285152279afb54edfaae9af40b1040b9025adb6e034",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/helper-00657950-contract-20261215-r1/wrapper.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/helper-00657950-contract-20261215-r1/evidence.json",
+      "bytes": 78695,
+      "records": 4,
+      "unknowns": 0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "address": "005e31b0",
+  "evidence_id": "ev_61d3bb4f8d1288b959542a60d08d64afb208c6815607a8dfdcc563a401c1fb37",
+  "name": "Object_CompleteService",
+  "role": "Finaliser le traitement de l’objet ; utilisé notamment pour une plante.",
+  "callers": "005d2b0c et 005d2d7f ; autres sites 005d57ce et 005d5837.",
+  "inputs": "ECX objet traité ; état et services du monde.",
+  "outputs": "RET simple ; modifications de l’objet.",
+  "effects": "Sur le chemin jardinier, écrit 100.0 à +54h, efface le propriétaire +72h et le champ +78h. Ne pas déduire une animation de ces écritures. Vérification : tools/patrol_water_x86.py.",
+  "unknowns": [
+    "Types autres que plante et effets des services simulés."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -1,0 +1,227 @@
+{
+  "address": "005b81f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_ComputeCompositeScore",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_ComputeCompositeScore"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_68df4b8ec32bd0450d8fb8805d393d75049ac6ef0c9f84a2800270c79dec3cc5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 444,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005b81f0` | `ParkStatistics_ComputeCompositeScore` (eleven ordered capped components) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_ComputeCompositeScore",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 51,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005b81f0` | `ParkStatistics_ComputeCompositeScore` | eleven-component monthly score with capped entity scans and helper metrics |",
+      "alias": "ParkStatistics_ComputeCompositeScore",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 229,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "it uses zero. That value and the result of `005b81f0` are appended at `+0x21d08` and",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_ComputeCompositeScore` (`005b81f0`–`005b8599`) builds eleven signed",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 109,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact eleven-component composite score from `005b81f0`–`005b8599`, including duplicated below-cap scans/calls, signed scaling, caps, predicate order, and final wrapping addition order.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 149,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global composite monthly score | confirmed and ported as isolated core | `005b81f0`–`005b8599`; entity resolution dependencies explicit |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005af220",
+      "005af5e5"
+    ]
+  ],
+  "callees": [
+    [
+      "004f93e0",
+      "005b83e3"
+    ],
+    [
+      "004f93e0",
+      "005b8449"
+    ],
+    [
+      "004f93e0",
+      "005b84b8"
+    ],
+    [
+      "005b2db0",
+      "005b84f6"
+    ],
+    [
+      "005b2db0",
+      "005b8508"
+    ],
+    [
+      "005b2db0",
+      "005b8516"
+    ],
+    [
+      "005b2db0",
+      "005b8528"
+    ],
+    [
+      "005b2db0",
+      "005b8536"
+    ],
+    [
+      "005b2db0",
+      "005b8548"
+    ],
+    [
+      "005b2db0",
+      "005b8556"
+    ],
+    [
+      "005b5590",
+      "005b82e6"
+    ],
+    [
+      "005b5590",
+      "005b82fe"
+    ],
+    [
+      "005b5590",
+      "005b831e"
+    ],
+    [
+      "005b5590",
+      "005b8333"
+    ],
+    [
+      "005b5590",
+      "005b834a"
+    ],
+    [
+      "005b5590",
+      "005b835b"
+    ],
+    [
+      "005b5590",
+      "005b8372"
+    ],
+    [
+      "005b5590",
+      "005b8381"
+    ],
+    [
+      "005b5590",
+      "005b8396"
+    ],
+    [
+      "005b5590",
+      "005b83a5"
+    ],
+    [
+      "005b8690",
+      "005b83da"
+    ],
+    [
+      "005b8690",
+      "005b8440"
+    ],
+    [
+      "005b8690",
+      "005b84af"
+    ],
+    [
+      "0060be00",
+      "005b8231"
+    ],
+    [
+      "0060be00",
+      "005b8294"
+    ],
+    [
+      "00649060",
+      "005b8204"
+    ],
+    [
+      "00649060",
+      "005b826c"
+    ],
+    [
+      "00649060",
+      "005b83c1"
+    ],
+    [
+      "00649060",
+      "005b8429"
+    ],
+    [
+      "00649060",
+      "005b8498"
+    ],
+    [
+      "006490a0",
+      "005b8247"
+    ],
+    [
+      "006490a0",
+      "005b82aa"
+    ],
+    [
+      "006490a0",
+      "005b8405"
+    ],
+    [
+      "006490a0",
+      "005b846b"
+    ],
+    [
+      "006490a0",
+      "005b84db"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

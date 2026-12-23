@@ -1,0 +1,300 @@
+{
+  "address": "0071b6b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0071b6b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Advisor_LoadSAM"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Advisor System",
+  "evidence": {
+    "saved": [
+      "ev_655c6520713c449b98f824aaf61bc44d0185ba08bc4d83c17ce25b165f2d46b5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 607,
+      "match": "adresse",
+      "heading": "Advisor System",
+      "quote": "| `0071b6b0` | `Advisor_LoadSAM` (loads `data/advisor/advisor.sam`; lazy init via `DAT_00c64dc7 & 1` singleton guard; vtable at `PTR_LAB_0093a590`) | confirmed | — |",
+      "alias": "Advisor_LoadSAM",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "TPI-002 — Une ligne interrompt la lecture des priorités du conseiller",
+      "quote": "**Preuves.** 0071B6B0, 00727670 et 00723B60. Dossiers `services18` et `priorites19`, notamment `priorites19/paramètres.tsv`, `priorites19/conditions.tsv` et `priorites19/tours.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 118,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Advisor system mapped**: `Advisor_LoadSAM` (`0071b6b0`) loads `data/advisor/advisor.sam`. `CAdvisor_ReceiveMessage` (`00719470`) dispatches messages 5/8/0xe/0x11/0x13/0x17. `Advisor_QueueMessage` (`00718820`) manages an 8-slot priority queue. `Advisor_BuildMessage` (`0071a930`) constructs the 0x18-byte message struct; `+0x10` is its comparison priority, not a speech handle. `Advisor_FindResponseDescriptor` (`0071b770`) searches `DAT_009de020`, whose descriptors have stride `0x38`; response ID is at `+0x04`, response type at `+0x08`, and the count is `DAT_009e7198`. `DAT_00a13ab4` is instead the stride-`0xb0` entity/WAD table used by animation and speech playback.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "004404ae"
+    ],
+    [
+      "00441060",
+      "00441938"
+    ],
+    [
+      "00538030",
+      "00538456"
+    ],
+    [
+      "005b9b70",
+      "005b9d62"
+    ],
+    [
+      "005b9f10",
+      "005ba102"
+    ],
+    [
+      "00616790",
+      "006167f9"
+    ],
+    [
+      "00718190",
+      "007181c0"
+    ],
+    [
+      "00718190",
+      "0071825f"
+    ],
+    [
+      "00718190",
+      "00718298"
+    ],
+    [
+      "00718190",
+      "007182d0"
+    ],
+    [
+      "00718190",
+      "00718393"
+    ],
+    [
+      "00718190",
+      "007183d8"
+    ],
+    [
+      "00718190",
+      "00718417"
+    ],
+    [
+      "00718190",
+      "007184b8"
+    ],
+    [
+      "00718190",
+      "00718606"
+    ],
+    [
+      "00718820",
+      "00718846"
+    ],
+    [
+      "00718990",
+      "007189be"
+    ],
+    [
+      "00718ab0",
+      "00718adc"
+    ],
+    [
+      "00718b40",
+      "00718b6c"
+    ],
+    [
+      "00718b40",
+      "00718bca"
+    ],
+    [
+      "00718b40",
+      "00718c34"
+    ],
+    [
+      "00718b40",
+      "00718c88"
+    ],
+    [
+      "00718b40",
+      "00718ceb"
+    ],
+    [
+      "00718b40",
+      "00718d41"
+    ],
+    [
+      "00718b40",
+      "00718d7b"
+    ],
+    [
+      "00718e90",
+      "00718ecc"
+    ],
+    [
+      "00718f80",
+      "00718fbe"
+    ],
+    [
+      "00719470",
+      "00719840"
+    ],
+    [
+      "00719470",
+      "007198f5"
+    ],
+    [
+      "00719470",
+      "00719977"
+    ],
+    [
+      "00719470",
+      "00719a2b"
+    ],
+    [
+      "00719470",
+      "00719ac0"
+    ],
+    [
+      "00719470",
+      "00719b7f"
+    ],
+    [
+      "00719470",
+      "00719c17"
+    ],
+    [
+      "00719470",
+      "00719cd6"
+    ],
+    [
+      "00719470",
+      "00719d5f"
+    ],
+    [
+      "00719470",
+      "00719dee"
+    ],
+    [
+      "00719470",
+      "00719ead"
+    ],
+    [
+      "00719470",
+      "00719f36"
+    ],
+    [
+      "00719470",
+      "00719fc5"
+    ],
+    [
+      "00719470",
+      "0071a058"
+    ],
+    [
+      "00719470",
+      "0071a0f5"
+    ],
+    [
+      "00719470",
+      "0071a16f"
+    ],
+    [
+      "00719470",
+      "0071a216"
+    ],
+    [
+      "0071a890",
+      "0071a8ab"
+    ],
+    [
+      "0071a930",
+      "0071a974"
+    ],
+    [
+      "0071a9f0",
+      "0071aa3d"
+    ],
+    [
+      "0071a9f0",
+      "0071aa68"
+    ],
+    [
+      "0071a9f0",
+      "0071aacf"
+    ],
+    [
+      "0071a9f0",
+      "0071ab11"
+    ],
+    [
+      "0071a9f0",
+      "0071ab4d"
+    ],
+    [
+      "0071ad10",
+      "0071ad54"
+    ],
+    [
+      "0071ad10",
+      "0071ad96"
+    ],
+    [
+      "0071ad10",
+      "0071add2"
+    ],
+    [
+      "0071b470",
+      "0071b495"
+    ],
+    [
+      "0073d310",
+      "0073d346"
+    ],
+    [
+      "0073d310",
+      "0073d37f"
+    ]
+  ],
+  "callees": [
+    [
+      "00418f60",
+      "0071b6d9"
+    ],
+    [
+      "00419b20",
+      "0071b6f5"
+    ],
+    [
+      "004d15a0",
+      "0071b704"
+    ],
+    [
+      "0073d480",
+      "0071b711"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

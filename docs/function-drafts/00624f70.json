@@ -1,0 +1,59 @@
+{
+  "address": "00624f70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00624f70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Dépose et recherche de travail",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 150,
+      "match": "adresse",
+      "heading": "Dépose et recherche de travail",
+      "quote": "`tools/patrol_drop_x86.py` : 3 métiers × 4 rectangles. Après retour simulé, les coins initiaux sont réécrits avant `00624f70` seulement si le premier indice diffère de 1 **et** le second de 16384. Sinon, bornes globales dans ces essais, même avec un seul coin extrême. Contrôle négatif OR rejeté. Carte synthétique, liste du mécanicien vide, branche de dépose déjà choisie, arrêt avant reconstruction ou au retour. Ni sélection effective d’une tâche, ni persistance après la dépose démontrées. Reproduire : `set -o pipefail; ~/tools/opentpi-oracle-venv/bin/python -OB tools/patrol_drop_x86.py OGData/Game.exe | cmp - tools/rea/patrol-drop-20261217-r1.json`. Identique avec `-B`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [
+    [
+      "004d47a0",
+      "004d47c8"
+    ],
+    [
+      "00629b20",
+      "00629cb4"
+    ],
+    [
+      "00629b20",
+      "00629d78"
+    ],
+    [
+      "0062c3c0",
+      "0062c407"
+    ]
+  ],
+  "callees": [
+    [
+      "005d9560",
+      "0062506e"
+    ],
+    [
+      "00625170",
+      "006250bf"
+    ],
+    [
+      "006256a0",
+      "006250b3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

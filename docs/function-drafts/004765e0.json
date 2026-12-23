@@ -1,0 +1,147 @@
+{
+  "address": "004765e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004765e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_SimTick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 656,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `004765e0` | `Coaster_SimTick` (per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events; called from `GameLoop_Update`) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_SimTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "Car / Train Subobject",
+      "quote": "| `[0x40]` | +0x100 | `CoasterRideState*` | Per-dispatch ride-state object; consumed by `Coaster_SimTick` (`004765e0`) and its visual/controller path, not a static asset descriptor |",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004765e0` consumes only the active association: it refreshes/rebuilds the group and clears",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "(`00475f91..00476006`). `004765e0` conditionally performs the inverse operation, not promotion:",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 288,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `004765e0` | `Coaster_SimTick` | confirmed | Per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events. Called from `GameLoop_Update` + `Screen_ATMLoop` |",
+      "alias": "Coaster_SimTick",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 317,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "16. Coaster_SimTick (004765e0)      — roller coaster physics step",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 120,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Roller coaster system mapped**: Coaster linked list at `DAT_00a14c28` (next `[0x06]`); each entry holds a car list (`[0x15]`), pylon flat array (`[0x4a]`), and spline handle (`[0x05]`). Ride asset ID at `[0x04]`. Cars have a segment short array at car+0xb4. Pylons carry cross-sections with float spline arrays. `Coasters_LoadSave` write/load confirmed; load path calls `Coaster_InitCar` + `Coaster_SetupTrack` + `Coaster_BuildSpline` to rebuild geometry. **Simulation tick now found**: `Coaster_SimTick` (`004765e0`) is called from `GameLoop_Update`; it iterates the coaster list, calls `Coaster_AdvanceCarSegment` (`004769e0`) on the active car when it is ready (car flag `0x8000`), manages the dispatch queue at coaster`[0x1a]`, and triggers `Coaster_StartRide` on queued ride segments. New struct fields: `[0x02]`=active car count, `[0x07]`=first segment ptr, `[0x09]`=tail segment ptr, `[0x1a]`=dispatch queue slot, `[0x1b]`=active car ptr. Five additional helper functions named: `Coaster_FindSegmentAtPos`, `Coaster_FindSegmentByTile`, `Coaster_GetSplineByTag`, `Coaster_FindByAssetID`, `Coaster_GetLeadCarFrame`. See `docs/decompile/subsystem-coaster.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0048ff00",
+      "0049093e"
+    ],
+    [
+      "00660560",
+      "00660ba5"
+    ],
+    [
+      "006a4fd0",
+      "006a56af"
+    ],
+    [
+      "006a5a90",
+      "006a5d07"
+    ]
+  ],
+  "callees": [
+    [
+      "00471970",
+      "00476729"
+    ],
+    [
+      "00471a40",
+      "00476737"
+    ],
+    [
+      "00471a40",
+      "00476848"
+    ],
+    [
+      "00472a70",
+      "0047670b"
+    ],
+    [
+      "00472a70",
+      "004767dc"
+    ],
+    [
+      "00476970",
+      "00476828"
+    ],
+    [
+      "004769e0",
+      "004766ec"
+    ],
+    [
+      "004769e0",
+      "004767bd"
+    ],
+    [
+      "0047c1f0",
+      "004766c2"
+    ],
+    [
+      "0047c1f0",
+      "00476762"
+    ],
+    [
+      "00489dd0",
+      "00476868"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

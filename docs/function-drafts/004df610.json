@@ -1,0 +1,263 @@
+{
+  "address": "004df610",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004df610",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 7,
+  "section": "Explicit admissions, not native implementations",
+  "evidence": {
+    "saved": [
+      "ev_39a62585cdcbfd3a70e4bf130fd3b5fdde42a7cb96a4712d2ae9cf70ae06a514",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-j-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_05994d2e1a1ddcf7b7711c77958f9636c951a5ee022b29b5c2c252150306b6db",
+      "../OpenTPI-rea-animation-advance-next/ev_05994d2e1a1ddcf7b7711c77958f9636c951a5ee022b29b5c2c252150306b6db.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-model-acceptance.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Explicit admissions, not native implementations",
+      "quote": "| `004df610` configuration | Logs and asserts only raw initial `(0,0,0)` as **unmapped fixture**. No HMP open/close/held mapping, animation application, or native equivalent is claimed. |",
+      "alias": null,
+      "sha256": "d707b4153005e303d681d6fac6c978119c53825e90db107c7aa02e22c22f17fc"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "- `ConfigureModel` resolves the native model-table entry for `004df610`.",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 217,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "  it can call `FUN_004df610(owner, 5, 0, param, 1.0, 0)` up to three times. Direct",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 223,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- `FUN_004df610` selects its model-owned channel from `[owner+0x10] + 0x38 * arg6`;",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "`004022a7 -> 004df610`, the idle-entry branch of `004df220`, and restart=1 in",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 55,
+      "match": "adresse",
+      "heading": "Identity and evidence",
+      "quote": "|004df610|`ev_05994d2e1a1ddcf7b7711c77958f9636c951a5ee022b29b5c2c252150306b6db`|",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 30,
+      "match": "adresse",
+      "heading": "Exact action, not animation advancement",
+      "quote": "capture callback did not implement any of those behaviors. `004df610` writes",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 62,
+      "match": "adresse",
+      "heading": "Evidence",
+      "quote": "implementation. Existing request parent `004df610` is retained separately in",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    },
+    {
+      "page": "decompile/rse-native-instruction-tick.md",
+      "line": 483,
+      "match": "adresse",
+      "heading": "Native animation boundary (16 / 17 / 18)",
+      "quote": "`004022a7` tail-jumps to `004df610`; that callee indexes the last argument's",
+      "alias": null,
+      "sha256": "68bd8c118bdc473c3e1b5cdb3a91f26fdb575d1af7dbc32507075d4d37343354"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Dispatch natif TRIGANIM vérifié (Game.exe, 2026-12-07; asset binding affiné le 2026-12-08).** Le dispatch à `0x006a73a0` indexe la table `0x006ab5f0` par opcode; l’entrée 16 à `0x006ab630` pointe sur le handler `0x006a7dbf`. Son chemin transmet les sélecteurs au request core; la table de compagnons de `FUN_004c2080` et le choix de descripteur dans `FUN_004df220` établissent pour Arabian `(5,0)→arcadem1` et `(5,1)→arcadem2`. La troisième opérande est une destination optionnelle, alimentée par la durée si tag variable `0x40`; la durée est aussi publiée dans `context+0x48`. Le thunk `0x004022a7` saute à `0x004df610` et reçoit le facteur de vitesse du VM. Le code managed diverge : `RseMachine.TriggerAnimation` interprète l’opérande 3 comme `direction`, puis `GodotRideVM` ignore `animationId`. Pour ces appels Arcade la valeur est littérale zéro, donc cette divergence n’explique pas encore le saut. Le mapping slot/section est maintenant établi; l’équivalence du contrôleur HMP et des poses visibles ne l’est pas.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche REA — chemin natif de tick/évaluateur (2026-12-09).** Sur le `Game.exe` exact (SHA-256 documenté ci-dessus), les références et pseudocodes REA/Ghidra 12.1.4 établissent que `FUN_004e0450` (atteint via thunk `0x0040a902`) peut requêter `(5,0)` par `FUN_004df610` sous une condition d’état, jusqu’à trois fois, puis avance les enregistrements owner par `FUN_004dfa30`. Ce dernier rejoint l’évaluateur continu `0x0040a6c3 → 0x004ddae0` et l’actualisation discrète `0x004097c8 → 0x004dce10`. Cela identifie un chemin natif plausible mais pas encore le lien entre un owner Arcade, les sections `(5,0)/(5,1)` et les nœuds compacts Godot. Le même évaluateur est aussi appelé par `FUN_004de670` via `FUN_004a7120`, lui-même appelé depuis `FUN_004a6e50` dans le chemin de cache HMP : cette utilisation cache ne prouve pas une sémantique d’animation et ne justifie pas de reconnecter le HMP.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 306,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**État de la tranche :** pas de changement runtime ni de code de playback, car owner et record Arcade non identifiés; aucune modification de scheduler, timebase ou binding. Le saut reste non corrigé. Les dossiers REA/Ghidra 12.1.4 déjà conservés pour le `Game.exe` exact, complétés par un nouveau désassemblage x86 direct, précisent la portée : dans `FUN_004dfa30`, le facteur `0,03` n’est utilisé que dans la branche ordinaire quand le flag owner `+4 & 0x8000` est clair; le chemin où ce flag est actif résout un descripteur, itère ses records 0x40-octets et appelle `FUN_004ddae0`. Ce sampler, sous les flags record `0x1000/0x4000`, applique des pondérations à trois composantes, mais le désassemblage x86 confirme à haute confiance que les deux termes de chaque composante lisent le même record `R=base+12*(mappedIndex+edi)`: x `[R]` aux adresses `0x004ddbfc` et `0x004ddc07`, y `[R+4]`, z `[R+8]`. La branche d’accumulation exige aussi `(param_2+0x30)&4 != 0` et un compte non nul à `[esi+0x58]`; elle ne lit donc pas d’échantillon voisin distinct dans ce chemin, sans établir pour autant la sémantique complète de la fonction ni un lien à l’Arcade. Ce n’est pas une preuve de Slerp ni de consommation des quaternions compactes. Les requêtes d’appelants REA sont vides et ne constituent pas une preuve d’absence d’autres callers. Le fallback owner initial n’avait pas résolu `owner+0x0e`; la vérification direct-PE ultérieure de `FUN_004e0450` confirme que, dans cette update-path, `word [owner+0x0e]` est le compte, `[owner+0x10]` la base des records, et le pointeur avance par pas de `0x38` avant l’appel au thunk `0x004025e5 → 0x004dfa30`. Un désassemblage direct de `FUN_004df610` montre qu’il sélectionne aussi un canal via `[owner+0x10] + 0x38*arg6`; requête et avance parcourent donc la même liste de canaux pour un owner donné. Cela ne lie toujours aucun de ces records à l’Arcade ni aux sections `(5,0)/(5,1)`. La preuve est conservée dans `/home/bazzite/.hermes/cache/scratch/arcade-owner-request-channel-20261210.disasm`. Le scan `.text` n’a trouvé aucun `CALL`/`JMP` direct ni pointeur brut little-endian vers `0x004dfa30`; cette observation n’exclut pas les appels par thunk (celui-ci est vérifié). Les artefacts directs supplémentaires sont `/home/bazzite/.hermes/cache/scratch/arcade-owner-tick-path-20261210.disasm` et `/home/bazzite/.hermes/cache/scratch/arcade-owner-direct-caller-scan-20261210.txt`. Aucune analyse p-code fraîche n’a été produite car `GHIDRA_INSTALL_DIR` n’est pas configuré dans l’environnement de probe. Aucun lien Arcade owner→record→`arcadem1/2` ni correspondance `EndTimeMs=35` vers clés80/100 n’est établi; la timebase `AnimationTickMs` reste une hypothèse managée, pas un mapping natif. Le saut n’est donc pas corrigé. Prochaine gate : rattacher le propriétaire/record natif effectivement chargé pour l’Arcade aux descripteurs des sections0/1, puis seulement comparer interpolation et borne de piste; ne pas modifier scheduler, timebase ou binding sans ce lien.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004650b0",
+      "004650f8"
+    ],
+    [
+      "00465330",
+      "0046536a"
+    ],
+    [
+      "0047dd30",
+      "0047de12"
+    ],
+    [
+      "004c3710",
+      "004c38c1"
+    ],
+    [
+      "004c3710",
+      "004c38d8"
+    ],
+    [
+      "004cc0e0",
+      "004cc4d3"
+    ],
+    [
+      "004e0450",
+      "004e048b"
+    ],
+    [
+      "0065d330",
+      "0065d40f"
+    ],
+    [
+      "0066a3d0",
+      "0066a4f5"
+    ],
+    [
+      "0066a3d0",
+      "0066a518"
+    ],
+    [
+      "0066a6d0",
+      "0066a7fa"
+    ],
+    [
+      "0066a6d0",
+      "0066a81d"
+    ],
+    [
+      "0066d480",
+      "0066d85f"
+    ],
+    [
+      "0066d480",
+      "0066d889"
+    ],
+    [
+      "0066db10",
+      "0066dcd6"
+    ],
+    [
+      "00685a70",
+      "00685be7"
+    ],
+    [
+      "00693cf0",
+      "00693e89"
+    ],
+    [
+      "00693f20",
+      "00694039"
+    ],
+    [
+      "006940b0",
+      "006941bf"
+    ],
+    [
+      "00697170",
+      "006975a9"
+    ],
+    [
+      "00697e90",
+      "006985b5"
+    ],
+    [
+      "00697e90",
+      "00698c01"
+    ],
+    [
+      "00697e90",
+      "00698c85"
+    ],
+    [
+      "0069a3f0",
+      "0069a5fc"
+    ],
+    [
+      "006b2470",
+      "006b24f5"
+    ],
+    [
+      "00716ed0",
+      "00717096"
+    ],
+    [
+      "00797540",
+      "00797576"
+    ]
+  ],
+  "callees": [
+    [
+      "004b7280",
+      "004df64f"
+    ],
+    [
+      "004df220",
+      "004df785"
+    ],
+    [
+      "0086fab0",
+      "004df6f5"
+    ],
+    [
+      "0086fab0",
+      "004df742"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

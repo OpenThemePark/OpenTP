@@ -1,0 +1,112 @@
+{
+  "address": "00642550",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherLightning_GenerateGeometry",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherLightning_GenerateGeometry"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_4bb9675d5fb279e8ddb57b2c9e069b681fbcff4323662f916253217e3a948020",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 478,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00642550` | `WeatherLightning_GenerateGeometry` (four-RNG ground/upper bolt points) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherLightning_GenerateGeometry",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 173,
+      "match": "adresse",
+      "heading": "Lightning / Thunder",
+      "quote": "1. Calls `WeatherLightning_GenerateGeometry` (`00642550`) — compute lightning bolt geometry",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 189,
+      "match": "adresse",
+      "heading": "Lightning / Thunder",
+      "quote": "`WeatherLightningGeometryCore` ports `00642550`–`006426f6`. The function reads map",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 345,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00642550` | `WeatherLightning_GenerateGeometry` | confirmed | Four-RNG ground/upper lightning point generator; exact arithmetic ported |",
+      "alias": "WeatherLightning_GenerateGeometry",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact four-RNG lightning geometry from `00642550`–`006426f6`, including unsigned map extents, `0x3fffffff` masks, x87 operation order, delayed ground-point clamps, and the unread third argument.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 158,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Weather lightning geometry | confirmed and ported as isolated core | `00642550`–`006426f6`; four serialized ParkMap RNG calls and x87-to-float stores preserved |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 124,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Weather tick fully composed in isolation** (entity type `0xf`): `WeatherSystem_Tick` (`00642230`) now has an exact simulation orchestrator for `0064223b`–`006424a5`. `WeatherLightning_GenerateGeometry` (`00642550`) consumes four ordered ParkMap RNG values, uses unsigned map extents, creates ground/Y=300 bolt endpoints, and clamps only the ground point after the upper point is computed. The 16-entry producer (`006edc50`) and its descending consumer (`006ec4c0`) are ported as isolated presentation queue cores, including lifetime expiry compaction and explicit early-failure behavior. Thunder preserves the Z/Y/X x87 `__ftol` conversion and exact `Sound_PlayAtPos` (`00652860`) request; only x87 brightness conversion and final renderer/audio device dispatches remain external, and nothing is connected to Godot. See `docs/decompile/subsystem-weather.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00642230",
+      "0064232b"
+    ]
+  ],
+  "callees": [
+    [
+      "006493e0",
+      "006425c5"
+    ],
+    [
+      "006493e0",
+      "006425fe"
+    ],
+    [
+      "006493e0",
+      "00642631"
+    ],
+    [
+      "006493e0",
+      "0064266e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

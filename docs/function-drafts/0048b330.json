@@ -1,0 +1,70 @@
+{
+  "address": "0048b330",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0048b330",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Camera_AutoMode_Select"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "8. Function Table",
+  "evidence": {
+    "saved": [
+      "ev_f56fb23061fe9d7f12300a4fb739f38adb632fa45473f19d1e1d2573c9ec3f89",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-camera.md",
+      "line": 498,
+      "match": "adresse",
+      "heading": "8. Function Table",
+      "quote": "| `0x0048b330` | `Camera_AutoMode_Select` | likely | Auto-selects mode 1 or 2 based on entity heading bit 0x80 |",
+      "alias": "Camera_AutoMode_Select",
+      "sha256": "0e80bbf096c57c2b20b310b280b80a8c32b328c9fd925f0b702a330d36e23160"
+    }
+  ],
+  "callers": [
+    [
+      "0052edf0",
+      "0052ee13"
+    ],
+    [
+      "0052ee40",
+      "0052ee68"
+    ],
+    [
+      "0052f570",
+      "0052f671"
+    ],
+    [
+      "0052f570",
+      "0052f756"
+    ]
+  ],
+  "callees": [
+    [
+      "0048ab40",
+      "0048b353"
+    ],
+    [
+      "0048ab40",
+      "0048b3a5"
+    ],
+    [
+      "0048ab40",
+      "0048b3c1"
+    ],
+    [
+      "0048ab40",
+      "0048b3cf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

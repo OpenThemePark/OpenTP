@@ -1,0 +1,71 @@
+{
+  "address": "00478090",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00478090",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 231,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "Dans rappel126, les sept chargements testés ne passent pas par 00478090. Sur Science, l’appel manuel après chargement offre huit visiteurs à l’entrée et écarte les treize déjà placés. Sur Arabian à 2153, le même appel manuel avec les trains courants réinscrit seulement 133 à l’entrée. Aucun rétablissement automatique de la sortie démontré.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 247,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "**Série 130.** Les deux maillages Arabian sont reconstruits au premier passage de la boucle, avec profils SAM et matrices de fermeture issues des pylônes en pose locale. Sur les 19 branches, 152 retours de 00475900 et 2 432 passages par 006A5057 sont contrôlés. Les six passages de 00478090 correspondent aux six appels imposés. Dans les trois reprises après paiement, réinsérer artificiellement 133 en sortie provoque un nouveau débit de 20. Ce résultat décrit la contre-épreuve et ne démontre aucun double débit spontané.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0047c4a0",
+      "00478221"
+    ],
+    [
+      "004fa090",
+      "00478115"
+    ],
+    [
+      "004fa090",
+      "00478236"
+    ],
+    [
+      "006375c0",
+      "004780d7"
+    ],
+    [
+      "006375c0",
+      "00478159"
+    ],
+    [
+      "006b0740",
+      "004780e8"
+    ],
+    [
+      "006b0c90",
+      "004780f9"
+    ],
+    [
+      "006b0c90",
+      "00478105"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

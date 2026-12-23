@@ -1,0 +1,101 @@
+{
+  "address": "006580e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006580e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Native load versus state transfer",
+  "evidence": {
+    "local": [
+      "ev_7fcef21bf2ef64c8403f673c8c5b9a394a0a38fc5e519f2170f3e8b125e9f4bf",
+      "tools/rea/particle-stream-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "`006580e0` reads the two count/stride pairs, both tables and the footer. The original loader is distinct from `006586b0`/`00658810`, which write/check DWORD `0x5054434c` and transfer runtime blocks including the `0x8b60` bytes of definitions. A raw PLB begins with `0x69`, not this state marker. Evidence: particle-stream and particle-init bundles under `tools/rea/`.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 87,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**PLB — r7.** 1 275/16 049 dossiers disponibles (7,9444 %), écart 6 750. Le chargeur x86 `006580e0` a consommé le vrai `Tp2.plb` et `0065bd10` a créé une particule pour l’index 63. Contrôle du bloc complet après normalisation. E/S et tas simulés, sans rendu Godot. Voir `docs/formats/particle-assets.md`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a33a0"
+    ]
+  ],
+  "callees": [
+    [
+      "00658d40",
+      "0065837d"
+    ],
+    [
+      "00770800",
+      "006580fb"
+    ],
+    [
+      "007cc440",
+      "0065833b"
+    ],
+    [
+      "007cc4f0",
+      "006581e1"
+    ],
+    [
+      "007cc4f0",
+      "006582bd"
+    ],
+    [
+      "007cc930",
+      "00658128"
+    ],
+    [
+      "007cc930",
+      "00658153"
+    ],
+    [
+      "007cc930",
+      "006581a1"
+    ],
+    [
+      "007cc930",
+      "00658201"
+    ],
+    [
+      "007cc930",
+      "00658232"
+    ],
+    [
+      "007cc930",
+      "0065827d"
+    ],
+    [
+      "007cc930",
+      "006582dd"
+    ],
+    [
+      "007cc930",
+      "006582fd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

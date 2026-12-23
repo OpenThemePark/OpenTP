@@ -1,0 +1,175 @@
+{
+  "address": "00685760",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00685760",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": {
+    "saved": [
+      "ev_9b5290c1fb7ba4ccdf79eb4c8a878f7c09a13569512e6a1dd6f543857c90db89",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The composite reads are now bounded as well. `005c17b0` returns `DAT_00ade6b4 + 0x11ffd8 + WORD[ECX] * 0x28`. `0067f890` uses that record: it tests `00685760` (`DWORD[ECX+8] ∈ {0xc,0x11}`); when true, a zero `WORD[record+0x10]` returns 0, otherwise it builds a second record from `[00aa1484]` and that index and returns `006856d0` (`DWORD[ECX+8] ∈ {0xb,0xd,0x10,0x12,0x19}`). When the first test is false, it applies `006856d0` to the original record. `0067f900` calls `005c17b0` and tail-jumps to `00685760`, so its result is that state-set test despite the void return shown by its pseudocode. If `0067f890` is true, the parent selects either `WORD[ESI]` or `WORD[record+0x10]`, constructs a separate receiver from `DWORD[DWORD[0x00aa131c]] + 0x120438 + index * 0x28`, then calls `006855e0`; that helper returns whether `(BYTE[ECX+0x0e] & 0x0f) != 0`. The globals' ownership and the indexed record fields remain unnamed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004d32f0",
+      "004d34d5"
+    ],
+    [
+      "004d5b80",
+      "004d5ea5"
+    ],
+    [
+      "0065dbb0",
+      "0065dbf1"
+    ],
+    [
+      "0065de00",
+      "0065de4a"
+    ],
+    [
+      "0065e170",
+      "0065e58a"
+    ],
+    [
+      "0065e170",
+      "0065ee8b"
+    ],
+    [
+      "00660d80",
+      "00661054"
+    ],
+    [
+      "00660d80",
+      "00661073"
+    ],
+    [
+      "00660d80",
+      "006631f7"
+    ],
+    [
+      "00660d80",
+      "0066381f"
+    ],
+    [
+      "00660d80",
+      "00663d1d"
+    ],
+    [
+      "00660d80",
+      "00663e9e"
+    ],
+    [
+      "00660d80",
+      "00663fc6"
+    ],
+    [
+      "0066a9e0",
+      "0066aa81"
+    ],
+    [
+      "0066b6e0",
+      "0066b703"
+    ],
+    [
+      "0066b6e0",
+      "0066b738"
+    ],
+    [
+      "0066b6e0",
+      "0066b824"
+    ],
+    [
+      "0066b6e0",
+      "0066ba9d"
+    ],
+    [
+      "00676710",
+      "00676ddd"
+    ],
+    [
+      "00677220",
+      "006778f5"
+    ],
+    [
+      "00678b00",
+      "00678c04"
+    ],
+    [
+      "00679ab0",
+      "00679b28"
+    ],
+    [
+      "00679db0",
+      "00679e18"
+    ],
+    [
+      "0067ad00",
+      "0067ad85"
+    ],
+    [
+      "0067ad00",
+      "0067bf85"
+    ],
+    [
+      "0067ad00",
+      "0067c022"
+    ],
+    [
+      "0067ad00",
+      "0067c11d"
+    ],
+    [
+      "0067e320",
+      "0067e4fd"
+    ],
+    [
+      "0067e320",
+      "0067e6df"
+    ],
+    [
+      "0067e320",
+      "0067e73f"
+    ],
+    [
+      "0067ee90",
+      "0067f16c"
+    ],
+    [
+      "0067f890",
+      "0067f89b"
+    ],
+    [
+      "0067f900",
+      "0067f907"
+    ],
+    [
+      "0067f920",
+      "0067f92b"
+    ],
+    [
+      "007c41c0",
+      "007c4300"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

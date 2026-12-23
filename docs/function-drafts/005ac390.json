@@ -1,0 +1,99 @@
+{
+  "address": "005ac390",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005ac390",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PlacedEntities_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 469,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005ac390` | `PlacedEntities_Init` (block 4: 0x400+4+22 entity slots; −1M.0f unplaced sentinel; config +0x24–+0x34) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "PlacedEntities_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 334,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 4 | `+0x1EAB54` | `0x22878` | `PlacedEntities_Init` (`005ac390`) | ch 0xd: 0x400 entity slots + 4 special + 22 table; −1M.0f unplaced sentinels |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 620,
+      "match": "adresse",
+      "heading": "PlacedEntities Catalog (SAM block 4)",
+      "quote": "The 0x22878-byte placed-entity catalog is the largest SAM block. It is not stored inside the ParkMap block — it is a separate allocation initialised by `PlacedEntities_Init` (`005ac390`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "006483ff"
+    ]
+  ],
+  "callees": [
+    [
+      "005ac9b0",
+      "005ac3b6"
+    ],
+    [
+      "005af750",
+      "005ac859"
+    ],
+    [
+      "005bab50",
+      "005ac3ce"
+    ],
+    [
+      "005bbcb0",
+      "005ac691"
+    ],
+    [
+      "006089c0",
+      "005ac738"
+    ],
+    [
+      "006089c0",
+      "005ac767"
+    ],
+    [
+      "006089c0",
+      "005ac796"
+    ],
+    [
+      "006089c0",
+      "005ac7c5"
+    ],
+    [
+      "006089c0",
+      "005ac7f4"
+    ],
+    [
+      "006089c0",
+      "005ac823"
+    ],
+    [
+      "00637100",
+      "005ac3a7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

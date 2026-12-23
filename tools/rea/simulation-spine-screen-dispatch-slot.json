@@ -1,0 +1,4 @@
+[
+  {"id":"screen-dispatch-slot-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00b8bc58"}},
+  {"id":"screen-dispatch-slot-name","tool":"address_name","arguments":{"document":"Game.exe","address":"0x00b8bc58"}}
+]

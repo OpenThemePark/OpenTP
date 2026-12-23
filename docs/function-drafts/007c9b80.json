@@ -1,0 +1,67 @@
+{
+  "address": "007c9b80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007c9b80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Reader functions (callers of `MapEffect_GetPtr`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 612,
+      "match": "adresse",
+      "heading": "Reader functions (callers of `MapEffect_GetPtr`)",
+      "quote": "| `FUN_007c9b80` | Security: reads short[3] (security level); updates patrol path |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "007c46a0",
+      "007c4c23"
+    ],
+    [
+      "007c4fe0",
+      "007c6329"
+    ]
+  ],
+  "callees": [
+    [
+      "005d7420",
+      "007c9d55"
+    ],
+    [
+      "006ca2a0",
+      "007c9c26"
+    ],
+    [
+      "006ca2a0",
+      "007c9da3"
+    ],
+    [
+      "006ca2a0",
+      "007c9dc5"
+    ],
+    [
+      "007bf1a0",
+      "007c9d77"
+    ],
+    [
+      "007c45b0",
+      "007c9c04"
+    ],
+    [
+      "007c9a70",
+      "007c9bb9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

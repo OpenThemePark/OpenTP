@@ -1,0 +1,106 @@
+{
+  "address": "008a6af0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008a6af0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SFX_LoadCategory"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Sound Asset Loading (`008a****` cluster)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 869,
+      "match": "adresse",
+      "heading": "Sound Asset Loading (`008a****` cluster)",
+      "quote": "| `008a6af0` | `SFX_LoadCategory` (opens SDT + SFX.map, calls SFX_LoadFull) | likely | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "SFX_LoadCategory",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "Per-category SFX load — `FUN_008a6af0`",
+      "quote": "### Per-category SFX load — `FUN_008a6af0`",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 164,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `008a6af0` | `SFX_LoadCategory` | likely | Opens SDT + SFX.map, calls SFX_LoadFull |",
+      "alias": "SFX_LoadCategory",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "007ccc70",
+      "008a6b57"
+    ],
+    [
+      "007ccc70",
+      "008a6b8f"
+    ],
+    [
+      "007ccce0",
+      "008a6b18"
+    ],
+    [
+      "007cce10",
+      "008a6bf8"
+    ],
+    [
+      "007cce10",
+      "008a6c06"
+    ],
+    [
+      "007cce10",
+      "008a6c16"
+    ],
+    [
+      "007cce10",
+      "008a6c24"
+    ],
+    [
+      "007cce10",
+      "008a6c42"
+    ],
+    [
+      "007cf3b0",
+      "008a6ba7"
+    ],
+    [
+      "007cf450",
+      "008a6b33"
+    ],
+    [
+      "007cf5d0",
+      "008a6b4d"
+    ],
+    [
+      "007cf5d0",
+      "008a6bc2"
+    ],
+    [
+      "007cf600",
+      "008a6b85"
+    ],
+    [
+      "008a6c60",
+      "008a6bea"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

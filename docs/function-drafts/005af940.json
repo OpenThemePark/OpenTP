@@ -1,0 +1,131 @@
+{
+  "address": "005af940",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkStatistics_ComputeType1Value01bcAverage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkStatistics_ComputeType1Value01bcAverage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_9cd1f2ce4f280997ae90eb6eb916d145b4a554b4214e11b5542d4e761b528d1f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 442,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` (masked x87 entity-field average) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkStatistics_ComputeType1Value01bcAverage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005af940` | `ParkStatistics_ComputeType1Value01bcAverage` | x87 average of masked `+0x1bc` values for eligible type-1 entities |",
+      "alias": "ParkStatistics_ComputeType1Value01bcAverage",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 222,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`005b02e0(0)`, the float result of `005af940(0)`, and `005affb0(0)` to histories at",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 247,
+      "match": "adresse",
+      "heading": "Global park-statistics rollover",
+      "quote": "`ParkStatistics_ComputeType1Value01bcAverage` (`005af940`–`005afa13`) first calls",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact gate, entity filtering, low-byte mask, accumulation order, and final division from the x87 average producer at `005af940`–`005afa13`; CRT/x87 conversions remain explicit boundaries.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Global type-1 `+0x1bc` average producer | confirmed and ported as isolated core | `005af940`–`005afa13`; x87/`__ftol` operations explicit |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "0054c560",
+      "0054c5e5"
+    ],
+    [
+      "005af220",
+      "005af503"
+    ],
+    [
+      "005c4dd0",
+      "005c5015"
+    ],
+    [
+      "00721360",
+      "0072138e"
+    ],
+    [
+      "007217d0",
+      "00721828"
+    ],
+    [
+      "00723ce0",
+      "00723d29"
+    ]
+  ],
+  "callees": [
+    [
+      "0060be00",
+      "005af9a4"
+    ],
+    [
+      "00649060",
+      "005af978"
+    ],
+    [
+      "006490a0",
+      "005af9df"
+    ],
+    [
+      "0064fa30",
+      "005af949"
+    ],
+    [
+      "0086fab0",
+      "005af9b3"
+    ],
+    [
+      "0086fab0",
+      "005af9c9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,136 @@
+{
+  "address": "005bfb70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "AdmissionFee_Init",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "AdmissionFee_Init"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_eb007ccced9ef2260129adfe5fb3565ad85d3817c0cb2202d832a7b2660a6df9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 483,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `005bfb70` | `AdmissionFee_Init` (block 8: entrance fee tiers; log \"Admission fee set to %d\"; 3 event queues) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "AdmissionFee_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Verified Ghidra Pass",
+      "quote": "| `005bfb70` | `AdmissionFee_Init` | initializes the finance/admission block and logs the configured fee |",
+      "alias": "AdmissionFee_Init",
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 73,
+      "match": "nom",
+      "heading": "Finance Object",
+      "quote": "Confirmed fields from `AdmissionFee_Init`, `AdmissionFee_Set`, and `Loan_PayOff`:",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 337,
+      "match": "adresse",
+      "heading": "Settings and account creation",
+      "quote": "not loaded here. `AdmissionFee_Init` (`005bfb70`) then copies `00a020bc`",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 471,
+      "match": "nom",
+      "heading": "Authored Economy Constants",
+      "quote": "Eight authored loans range from 10,000 to 100,000, with APRs from 18% to 23% and durations from 24 to 48 months. Installment and payoff transitions are now mapped. `AdmissionFee_Init` computes each monthly repayment with this exact x87 operation order:",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 338,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 8 | `+0x1EAB5A` | `0x130` | `AdmissionFee_Init` (`005bfb70`) | ch 0x10: entrance fee tiers (log: \"Admission fee set to %d\"); 3 event queues |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "0064851c"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "005bfc99"
+    ],
+    [
+      "00436ac0",
+      "005bfca8"
+    ],
+    [
+      "00436ac0",
+      "005bfcb7"
+    ],
+    [
+      "00440830",
+      "005bfc92"
+    ],
+    [
+      "00440830",
+      "005bfca1"
+    ],
+    [
+      "00440830",
+      "005bfcb0"
+    ],
+    [
+      "004d15a0",
+      "005bfc81"
+    ],
+    [
+      "00637100",
+      "005bfb90"
+    ],
+    [
+      "0086fab0",
+      "005bfc59"
+    ],
+    [
+      "00871c00",
+      "005bfc3f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

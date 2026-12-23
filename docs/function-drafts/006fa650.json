@@ -1,0 +1,91 @@
+{
+  "address": "006fa650",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006fa650",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ESP reads, dimensions and blend states",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "ESP reads, dimensions and blend states",
+      "quote": "006fa650 stores width/height at frame +8 as a float, zero for zero height.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "006f9b70",
+      "006f9d50"
+    ]
+  ],
+  "callees": [
+    [
+      "006c0d10",
+      "006fa688"
+    ],
+    [
+      "006c0dd0",
+      "006fa743"
+    ],
+    [
+      "006c0e00",
+      "006fa74f"
+    ],
+    [
+      "006c0e20",
+      "006fa72e"
+    ],
+    [
+      "006c9920",
+      "006fa7eb"
+    ],
+    [
+      "006fa4f0",
+      "006fa7ab"
+    ],
+    [
+      "00770aa0",
+      "006fa6b3"
+    ],
+    [
+      "00770aa0",
+      "006fa6c1"
+    ],
+    [
+      "00770aa0",
+      "006fa6cf"
+    ],
+    [
+      "00770aa0",
+      "006fa6dd"
+    ],
+    [
+      "00770aa0",
+      "006fa6ee"
+    ],
+    [
+      "00770aa0",
+      "006fa6fd"
+    ],
+    [
+      "00770aa0",
+      "006fa715"
+    ],
+    [
+      "0086fed9",
+      "006fa66c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

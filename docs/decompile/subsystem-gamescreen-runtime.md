@@ -300,8 +300,8 @@ Executed once per frame (after fixed-step simulation) inside `GameLoop_Update` (
 
 ```
 1.  Camera lerp  → thunk_FUN_00652b70 (SetCamera: x/y/z + look-at + up vectors)
-2.  Renderer_FlushState (00652560)  — flush pending D3D state changes
-3.  Music_Update (00716ed0)         — ambient music playlist tick
+2.  Sound_SubmitMixerCommands (00652560) — sends descriptors 0093ed1c..0093ed38 via 0089c8b0 on 00adf080; volume branch reaches QSWaveMixSetVolume if the active backend uses vtable 00950300
+3.  AdvisorMusic_Update (00716ed0) — advisor sequence and audio tick
 4.  UI_CursorUpdate (0050aa30)      — process keyboard/mouse input, fire UI events, render software cursor
 5.  Ride_RenderSprites (006adbd0)   — render ride car sprites
 6.  Ride_PosInterp (0064e380, frac=(cur−last_31ms)×scale1) — smooth ride-entity visual positions
@@ -317,14 +317,14 @@ Executed once per frame (after fixed-step simulation) inside `GameLoop_Update` (
 16. Coaster_SimTick (004765e0)      — roller coaster physics step
 ```
 
-### Music_Update — `0x00716ed0`
+### AdvisorMusic_Update — `0x00716ed0`
 
-Per-frame ambient music system. Manages playlist with random track selection and timed cue playback.
+`00717036..007170d5` reads and updates cursor `00bef184` over the advisor sequence at `00bef134` (see [sound](subsystem-sound.md)). This is not evidence for a generic ambient playlist. The remaining audio labels below are provisional.
 
 | Global | Role |
 |--------|------|
 | `00bef074` | Active flag |
-| `00bef1bc` | Playlist pointer |
+| `00bef1bc` | Pointer; playlist interpretation unverified |
 | `00bef088` | Current channel handle |
 | `00ae012c` | Stream entry 1 |
 | `00ae0138` | Stream entry 2 |
@@ -1417,7 +1417,7 @@ globals and coaster editor camera mode. Calls `Movie_StopCurrent()` when enterin
 ## Sound System (QSOUND / QMIXER.DLL)
 
 The real audio engine is **QSOUND** (third-party DirectSound wrapper, `QMIXER.DLL`).
-Loaded dynamically via `LoadLibraryA`/`GetProcAddress` — no static import entry.
+The PE import directory lists 28 QMIXER.DLL imports, including QSWaveMixSetVolume at IAT 00c69154.
 
 Key string evidence (all in Ghidra image):
 - `"QSOUND"` at `0x009a68a0`

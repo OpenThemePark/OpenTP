@@ -1,0 +1,6 @@
+[
+  {"id":"clock-save-call-owner","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x00441371"}},
+  {"id":"clock-save-call-inspect","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x00441371"}},
+  {"id":"archive-dword-io","tool":"analyze_function","arguments":{"procedure":"0x007cc960"}},
+  {"id":"archive-dword-io-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x007cc960"}}
+]

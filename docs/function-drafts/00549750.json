@@ -1,0 +1,90 @@
+{
+  "address": "00549750",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00549750",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "LoanMenu_PopulateRows"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 559,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00549750` | `LoanMenu_PopulateRows` (available and outstanding loan lists) | likely | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "LoanMenu_PopulateRows",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 417,
+      "match": "adresse",
+      "heading": "Loan offers and the loans screen (not connected)",
+      "quote": "- The screen (`00549900`, rows `00549750`) has two lists, available (UITEXT 403) and",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00548ea0",
+      "00548ed4"
+    ],
+    [
+      "00548f10",
+      "00548f44"
+    ],
+    [
+      "00549900",
+      "00549a59"
+    ],
+    [
+      "0054a730",
+      "0054a75a"
+    ]
+  ],
+  "callees": [
+    [
+      "00500ef0",
+      "005497c5"
+    ],
+    [
+      "00500ef0",
+      "00549829"
+    ],
+    [
+      "005c0ee0",
+      "0054977f"
+    ],
+    [
+      "0064ebe0",
+      "00549778"
+    ],
+    [
+      "00855b60",
+      "00549874"
+    ],
+    [
+      "00856517",
+      "0054975d"
+    ],
+    [
+      "008935a0",
+      "005497bf"
+    ],
+    [
+      "008935a0",
+      "00549823"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

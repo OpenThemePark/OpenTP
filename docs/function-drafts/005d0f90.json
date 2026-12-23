@@ -1,0 +1,280 @@
+{
+  "address": "005d0f90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d0f90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Staff_SetNavMode"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 6,
+  "section": "Staff System",
+  "evidence": {
+    "saved": [
+      "ev_49a9daebf3e4fc752d75539a20fde8708be3329d4acc432acd82686bb7a791ff",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 564,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `005d0f90` | `Staff_SetNavMode` (set staff navigation/animation mode; called by all per-type state setters) | likely | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Staff_SetNavMode",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 160,
+      "match": "adresse",
+      "heading": "Après la réservation : entrée en action et modification de la plante",
+      "quote": "`tools/patrol_water_x86.py` conserve la mémoire issue de la sélection après dépose, sans recréer la cible. Il appelle ensuite séparément `005d2a60` (pas de marche, de reprise du répartiteur précédent ni de restauration de zone). Sa table `005d2b68/005d2b4c` dirige `+1b4=0x1f` vers `005d2ac5 → 005d2c70` et `0x20` vers `005d2ace`, pas vers la copie `005d2d40`. Ne pas déduire ces phases des seuls libellés de l’interface. `005d0f90` écrit le champ distinct +20h.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Après refus : application effective de l’état dans le banc",
+      "quote": "`tools/mechanic_zone_choice_x86.py OGData/Game.exe --state` conserve le trajet et le mouvement aléatoire simulés mais exécute `00628180` jusqu’au retour `0062d85d`. Douze cas : trois refus, mouvement accepté/refusé, état antérieur 0/1. Pour le mouvement accepté, le test de `0062d650` est négatif ici (seuil synthétique `00a02294=0`, +238h=50.0). `+14h` non nul : `005d0f90` inscrit 15 à +20h, +1b4h reçoit 1 à `006285cd`, +23ch reste intact. Le cas alternatif `00628238` peut demander l’état 2 : ne pas généraliser.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 370,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`+0x2c`, chooses descriptor checks and a conditional `005d0f90` write on",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 552,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "tail JMP to `005d0f90`, whose complete body is `MOV EAX,[ESP+4];",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005d28c0` | `Gardener_FindWork` | confirmed | Find dry plant (`+0x5d8`); \"Gardener found dry plant\"; direct store of 0x1f at +0x1b4 (`005d2967`); `005d0f90` writes 15 at +0x20 instead (see [watering](ride-speed-recorder.md)) |",
+      "alias": null,
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 297,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The setter's preceding `00406a37 → 005d0f90` helper only writes",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 129,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person→ParkMap RNG path statically linked**: The full ordinary `Person_TypeDispatch` loop is reached only after `FUN_005beea0()==0`, and is additionally gated by the status returned from `FUN_006a1c70`, raw `DAT_00c65b80`, ParkMap sub-mode, and active list-entry flags; meanings of the raw status values remain unresolved. Immediate handler branches for entity types `0x01`, `0x04`–`0x08`, `0x0f`, and `0x14` contain conditional calls through thunk `0x0040a92f` to the shared `ParkMap_NextRandom` (`0x006493e0`), updating persisted `ParkMap+0x1eab3c` (`mRandomSeed`). The setter wrapper `0x004096e2` has 46 caller functions; the main state tick never directly requests state 3, but its state-2 helper `00615a80` conditionally does so after `0060b460()==0` and `0064fa30()!=0`. State-3 helper `00615b40` also contains a conditional direct RNG draw before requesting state 5. The state-3 setter first writes `person+0x20=3` through `00406a37 → 005d0f90` (no nested calls), then makes exactly one RNG call. `0060b460` is an effectful gate (nested calls, clears `+0x1b0`, and writes `+0x2c` before returning 0); `0064fa30` is a call-free DWORD read at map `+0x1eab44`. These are static paths, not observed execution; `0063e8d0` has flag, zero-denominator and signed scaled-quotient paths to `0x10000`; `0063dd20` mutates the subobject and invokes indirect callbacks before storing that helper’s result. `0063a690` is pair subtraction; `0063f5d0` decodes neighbor pairs and calls `005d7b60` for direction checks, with a possible `00aa0f44` write. `005d7b60` now establishes byte coordinates, a low-byte direction, a DWORD mode and separate source/neighbor record receivers (stride 0x48); outward boundaries return 1 and are rejected by the outer predicate. ECX receivers omitted in pseudocode distinguish apparently repeated getters. The new call-free leaves prove `0067f6b0` tests receiver DWORD+8==4 and `005c17b0` indexes a 0x28-byte table using receiver WORD+0; neither consumes RNG. The caller uses WORD[returned record+0x10] to construct a different receiver for `006855e0`. `006855e0` proves a call-free low-nibble test of receiver BYTE+0xe (EAX 0/1, no RNG). `004666e0` reads `DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value, `0x1000`, and `1`, then normalizes EAX. Field meanings and indirect callback effects remain unresolved. Whole-tick nested draw order/count and alternate-handler paths remain incomplete; no Godot RNG service is connected. See `docs/decompile/subsystem-simulation.md` and `docs/decompile/subsystem-peep.md`. Follow-up `0049a3d0` is a call-free record scan returning the first matching zero-based index or `0xffffffff`; `004666e0` therefore returns 0 only for index 0 and 1 for later matches or no match. No RNG is consumed by that nested scan; the mode-2 caller passes the first type-3 linked entity’s DWORD+0x28, not a tile/list index, and immediately inverts the result (`005d7d81..005d7d96`). Fresh instruction Evidence: `simulation-spine-edge-index-20261214-0722-r2`; mode-2 neighbor admission is now qualified: `0067f720` rejects BYTE+0xf bit 2 set with DWORD+0x24 zero; `0067f600` admits entity traversal for DWORD+8==9, otherwise falling through to `005d7d0d`. Both leaves are read-only and consume no RNG. Evidence: `simulation-spine-neighbor-gates-20261214-0755/evidence.json`. The direct fallback gates from `005d7d0d` are now documented; ownership of the global bases, gameplay meaning, other branches, and indirect callback effects remain unresolved.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d1d30",
+      "005d1dbb"
+    ],
+    [
+      "005d2480",
+      "005d24c8"
+    ],
+    [
+      "005d28c0",
+      "005d2962"
+    ],
+    [
+      "005d29d0",
+      "005d2a03"
+    ],
+    [
+      "005d29d0",
+      "005d2a21"
+    ],
+    [
+      "005d2a60",
+      "005d2b16"
+    ],
+    [
+      "005d2c70",
+      "005d2ccc"
+    ],
+    [
+      "005d2d40",
+      "005d2d89"
+    ],
+    [
+      "005d4100",
+      "005d421b"
+    ],
+    [
+      "005d43d0",
+      "005d44a6"
+    ],
+    [
+      "005d4620",
+      "005d4646"
+    ],
+    [
+      "005d4ad0",
+      "005d4b18"
+    ],
+    [
+      "005d5630",
+      "005d5655"
+    ],
+    [
+      "005d5630",
+      "005d56a3"
+    ],
+    [
+      "005d5710",
+      "005d57df"
+    ],
+    [
+      "005d5710",
+      "005d5841"
+    ],
+    [
+      "005d5cf0",
+      "005d5d3c"
+    ],
+    [
+      "005d5e50",
+      "005d5e99"
+    ],
+    [
+      "005da150",
+      "005da17a"
+    ],
+    [
+      "005da150",
+      "005da21f"
+    ],
+    [
+      "006066e0",
+      "0060670f"
+    ],
+    [
+      "006066e0",
+      "00606757"
+    ],
+    [
+      "006066e0",
+      "006067a1"
+    ],
+    [
+      "006068c0",
+      "006068e0"
+    ],
+    [
+      "00606910",
+      "00606937"
+    ],
+    [
+      "00606960",
+      "00606972"
+    ],
+    [
+      "006069c0",
+      "006069d7"
+    ],
+    [
+      "006069c0",
+      "00606a21"
+    ],
+    [
+      "0060ab70",
+      "0060abd1"
+    ],
+    [
+      "0060b460",
+      "0060b5f3"
+    ],
+    [
+      "0060b6e0",
+      "0060b6e5"
+    ],
+    [
+      "0060d120",
+      "0060d160"
+    ],
+    [
+      "0060fb30",
+      "0060fba9"
+    ],
+    [
+      "0061a540",
+      "0061a5c3"
+    ],
+    [
+      "0061a540",
+      "0061a5d7"
+    ],
+    [
+      "0061a540",
+      "0061a60b"
+    ],
+    [
+      "0061a540",
+      "0061a65b"
+    ],
+    [
+      "0061a540",
+      "0061a66f"
+    ],
+    [
+      "0061a540",
+      "0061a6cc"
+    ],
+    [
+      "0061a540",
+      "0061a825"
+    ],
+    [
+      "0061a540",
+      "0061a960"
+    ],
+    [
+      "0061a540",
+      "0061a99d"
+    ],
+    [
+      "0061a540",
+      "0061a9e7"
+    ],
+    [
+      "0061a540",
+      "0061aa3a"
+    ],
+    [
+      "00628180",
+      "006285c8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,47 @@
+{
+  "address": "005c9250",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005c9250",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Loan offers and the loans screen (not connected)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 422,
+      "match": "adresse",
+      "heading": "Loan offers and the loans screen (not connected)",
+      "quote": "them to tile `+0x2a`) become tile types and `0x40` flags after `005c9250` and the grid",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "0064e650",
+      "0064e6c0"
+    ]
+  ],
+  "callees": [
+    [
+      "00423f60",
+      "005c9273"
+    ],
+    [
+      "005c8fe0",
+      "005c9284"
+    ],
+    [
+      "00770800",
+      "005c925e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

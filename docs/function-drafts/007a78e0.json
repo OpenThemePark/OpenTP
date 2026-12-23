@@ -1,0 +1,121 @@
+{
+  "address": "007a78e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007a78e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Flying Rides",
+  "evidence": {
+    "siblings": [
+      "ev_969a880334effaefa04f3ce61eb891d379925824da548d21368a62f3e0ed06a6",
+      "../OpenTPI-rea-identity-20261107/rea6/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 678,
+      "match": "adresse",
+      "heading": "Flying Rides",
+      "quote": "| `007a78e0` | `FUN_007a78e0` (walk island list; call `FlyingRide_ParseScript` per entry) | likely | [subsystem-flyingride.md](subsystem-flyingride.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `007a78e0` | `FUN_007a78e0` | likely | Walk island list; call `FlyingRide_ParseScript` per entry |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "007a7380",
+      "007a7391"
+    ]
+  ],
+  "callees": [
+    [
+      "0042acd0",
+      "007a79e3"
+    ],
+    [
+      "0045c020",
+      "007a799a"
+    ],
+    [
+      "00755c70",
+      "007a795f"
+    ],
+    [
+      "00755c70",
+      "007a7a23"
+    ],
+    [
+      "00762730",
+      "007a7979"
+    ],
+    [
+      "00762730",
+      "007a7a54"
+    ],
+    [
+      "007a8700",
+      "007a7a5e"
+    ],
+    [
+      "007cc6e0",
+      "007a7ada"
+    ],
+    [
+      "007ccce0",
+      "007a7983"
+    ],
+    [
+      "007cce10",
+      "007a79ab"
+    ],
+    [
+      "007cdad0",
+      "007a792a"
+    ],
+    [
+      "007cdad0",
+      "007a79b4"
+    ],
+    [
+      "007cdad0",
+      "007a79c2"
+    ],
+    [
+      "007cdb10",
+      "007a7a6c"
+    ],
+    [
+      "007cdb10",
+      "007a7a7a"
+    ],
+    [
+      "007cdb10",
+      "007a7a8b"
+    ],
+    [
+      "0086fed9",
+      "007a7948"
+    ],
+    [
+      "0086fed9",
+      "007a7a0c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

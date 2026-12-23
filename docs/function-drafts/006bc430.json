@@ -1,0 +1,40 @@
+{
+  "address": "006bc430",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006bc430",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Obj_SetName"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 574,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `006bc430` | `Obj_SetName` (copy string into obj+0xc inline buf; write back-ptr at obj+0x8c) | likely | — |",
+      "alias": "Obj_SetName",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006a2040",
+      "006a20c8"
+    ],
+    [
+      "006a4fd0",
+      "006a5735"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,59 @@
+{
+  "address": "0064fa50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0064fa50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "State-entry RNG frontier (2026-12-14, static REA)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 535,
+      "match": "adresse",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "In `0x00615b40`, when `0064fa30()==0 && 0064fa50()==1`, a zero",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0054c4d0",
+      "0054c503"
+    ],
+    [
+      "0054c560",
+      "0054c792"
+    ],
+    [
+      "00615b40",
+      "00615b60"
+    ],
+    [
+      "00616790",
+      "006167b2"
+    ],
+    [
+      "0062bba0",
+      "0062bbcf"
+    ]
+  ],
+  "callees": [
+    [
+      "006b0740",
+      "0064fa75"
+    ],
+    [
+      "006b0c90",
+      "0064fa7e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

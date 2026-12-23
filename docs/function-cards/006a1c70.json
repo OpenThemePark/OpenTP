@@ -1,0 +1,13 @@
+{
+  "address": "006a1c70",
+  "evidence_id": "ev_8aca6de0ecfaa8b1bbe4ed07cfc169b836411c88f5c334632395ce305cf430b3",
+  "name": "Lire le numéro de l’écran actif",
+  "role": "Renvoie l’identifiant de l’écran courant. Screen_Switch le stocke à 006a11e4 (docs/decompile/subsystem-gamescreen-runtime.md, Screen_Switch).",
+  "callers": "00649450 appelle via 004055ec à 0064952f puis compare le résultat à 0x11 à 00649534.",
+  "inputs": "Aucun argument. Lit la variable globale 00b8b91c.",
+  "outputs": "Retourne le DWORD situé à 00b8b91c dans EAX.",
+  "effects": "Aucune écriture observée.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

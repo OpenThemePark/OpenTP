@@ -1,0 +1,45 @@
+{
+  "address": "005f6db0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005f6db0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Chat_OnTimeout"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 794,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `005f6db0` | `Chat_OnTimeout` | suspected | todo |",
+      "alias": "Chat_OnTimeout",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a3a4f"
+    ]
+  ],
+  "callees": [
+    [
+      "00777e40",
+      "005f6db9"
+    ],
+    [
+      "00777e60",
+      "005f6dc8"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

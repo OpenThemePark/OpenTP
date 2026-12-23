@@ -1,0 +1,160 @@
+{
+  "address": "005e4cb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e4cb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideEntity_SimTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Stall / Attraction Entity (entity type 3)",
+  "evidence": {
+    "saved": [
+      "ev_65e5d80f11e75156dc94cb2deff067443b9ac24d3d507f9244eed7a72f592b10",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 244,
+      "match": "adresse",
+      "heading": "Stall / Attraction Entity (entity type 3)",
+      "quote": "(`005e4790`) and `RideEntity_SimTick` (`005e4cb0`):",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 401,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005e4cb0` | `RideEntity_SimTick` | likely | Type-3 entity tick: queue slots, speed tier, capacity metric |",
+      "alias": "RideEntity_SimTick",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "TPI-004 — Bellows peut se déclarer ouvert dans un parc fermé",
+      "quote": "**Preuves.** Science 271e96, objets 40, 42 et 37. 005E3400, 005DA280 et 005E4CB0. Tables `parc89/bilan.tsv` et `cycle90/etats.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637614"
+    ],
+    [
+      "00649450",
+      "00649649"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e4fd8"
+    ],
+    [
+      "005d74a0",
+      "005e4eb1"
+    ],
+    [
+      "005d74a0",
+      "005e4ee1"
+    ],
+    [
+      "005d74a0",
+      "005e4f11"
+    ],
+    [
+      "005d74a0",
+      "005e4f41"
+    ],
+    [
+      "005d74d0",
+      "005e4e79"
+    ],
+    [
+      "005e3cc0",
+      "005e4f9b"
+    ],
+    [
+      "005e5960",
+      "005e4cd1"
+    ],
+    [
+      "00619980",
+      "005e4fff"
+    ],
+    [
+      "00636d10",
+      "005e4f8c"
+    ],
+    [
+      "006375c0",
+      "005e4f73"
+    ],
+    [
+      "0064ea60",
+      "005e4f85"
+    ],
+    [
+      "0064eb80",
+      "005e4cfc"
+    ],
+    [
+      "006b0740",
+      "005e4cec"
+    ],
+    [
+      "006b0740",
+      "005e4d11"
+    ],
+    [
+      "006b0740",
+      "005e4fa4"
+    ],
+    [
+      "006b0780",
+      "005e4d91"
+    ],
+    [
+      "006b0780",
+      "005e4de1"
+    ],
+    [
+      "006b0780",
+      "005e500d"
+    ],
+    [
+      "006b0c90",
+      "005e4d1a"
+    ],
+    [
+      "006b0c90",
+      "005e4da0"
+    ],
+    [
+      "006b0c90",
+      "005e4daa"
+    ],
+    [
+      "006b0c90",
+      "005e4fae"
+    ],
+    [
+      "0086fab0",
+      "005e4d88"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

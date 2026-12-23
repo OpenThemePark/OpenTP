@@ -1,0 +1,63 @@
+{
+  "address": "005d2c70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d2c70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Après la réservation : entrée en action et modification de la plante",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 160,
+      "match": "adresse",
+      "heading": "Après la réservation : entrée en action et modification de la plante",
+      "quote": "`tools/patrol_water_x86.py` conserve la mémoire issue de la sélection après dépose, sans recréer la cible. Il appelle ensuite séparément `005d2a60` (pas de marche, de reprise du répartiteur précédent ni de restauration de zone). Sa table `005d2b68/005d2b4c` dirige `+1b4=0x1f` vers `005d2ac5 → 005d2c70` et `0x20` vers `005d2ace`, pas vers la copie `005d2d40`. Ne pas déduire ces phases des seuls libellés de l’interface. `005d0f90` écrit le champ distinct +20h.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [
+    [
+      "005d2a60",
+      "005d2ac7"
+    ]
+  ],
+  "callees": [
+    [
+      "005d0f90",
+      "005d2ccc"
+    ],
+    [
+      "005e37f0",
+      "005d2ca7"
+    ],
+    [
+      "0060b460",
+      "005d2c88"
+    ],
+    [
+      "00628180",
+      "005d2ce3"
+    ],
+    [
+      "00628180",
+      "005d2cf5"
+    ],
+    [
+      "006375c0",
+      "005d2c99"
+    ],
+    [
+      "00638960",
+      "005d2d03"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

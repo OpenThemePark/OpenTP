@@ -1,0 +1,7 @@
+[
+  {"id":"screen-frame-tick-thunk-inspect","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x004092dc"}},
+  {"id":"screen-frame-tick-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x004092dc"}},
+  {"id":"screen-frame-tick-thunk-owner","tool":"resolve_containing_procedure","arguments":{"document":"Game.exe","address":"0x004092dc"}},
+  {"id":"screen-transition-thunk-inspect","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x00404e53"}},
+  {"id":"screen-transition-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00404e53"}}
+]

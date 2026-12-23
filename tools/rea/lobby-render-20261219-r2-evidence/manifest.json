@@ -1,0 +1,45 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "scene-object",
+      "tool": "analyze_function",
+      "evidence_id": "ev_5405efe831c1e4ed0db418b3eb025d878805540e08d6f4dab219daf442533367",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r2-evidence/scene-object.json"
+    },
+    {
+      "step": "island-postinit",
+      "tool": "analyze_function",
+      "evidence_id": "ev_f887b29e69f966081960a1bfa1a7ae9293fdb2f2293e23a9de4a34bba7d728f7",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r2-evidence/island-postinit.json"
+    },
+    {
+      "step": "model-postinit",
+      "tool": "analyze_function",
+      "evidence_id": "ev_ae7ea54736a7b463fc7fc56ad4a5aeabd269bf7b7c406b69a2bb3cd6d0c049ab",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r2-evidence/model-postinit.json"
+    },
+    {
+      "step": "model-heading",
+      "tool": "analyze_function",
+      "evidence_id": "ev_886045dea1832ca11f9f318ed4a3c8fab6df0c6b8d791a1cc0ec75fb3772d413",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r2-evidence/model-heading.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r2-evidence/evidence.json",
+      "bytes": 295831,
+      "records": 8,
+      "unknowns": 0
+    }
+  }
+}

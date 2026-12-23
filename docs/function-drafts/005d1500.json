@@ -1,0 +1,65 @@
+{
+  "address": "005d1500",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d1500",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entertainer_Assign"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 599,
+      "match": "adresse",
+      "heading": "Writer functions (callers of `MapEffect_AddSource`/`MapEffect_RemoveSource`)",
+      "quote": "| `005d1500` | `Entertainer_Assign` | 0 (happiness) | Simpler StartWork variant (no path, no rotation) |",
+      "alias": "Entertainer_Assign",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 767,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d1500` | `Entertainer_Assign` | confirmed | Minimal StartWork variant — no path, no costume rotation |",
+      "alias": "Entertainer_Assign",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "005d1000",
+      "005d1533"
+    ],
+    [
+      "005d1a30",
+      "005d159a"
+    ],
+    [
+      "005d7500",
+      "005d1589"
+    ],
+    [
+      "0062c900",
+      "005d155d"
+    ],
+    [
+      "0062c970",
+      "005d153c"
+    ],
+    [
+      "0064f050",
+      "005d1513"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

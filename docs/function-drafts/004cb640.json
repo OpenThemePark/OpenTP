@@ -1,0 +1,99 @@
+{
+  "address": "004cb640",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004cb640",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideSign_LoadBySlot"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 377,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004cb640` | `RideSign_LoadBySlot` (load sign for ride at index in DAT_00a327a4; guards on DAT_00a101e0) | confirmed | [subsystem-sign.md](subsystem-sign.md) |",
+      "alias": "RideSign_LoadBySlot",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sign.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "`RideSign_LoadBySlot` (`004cb640`) — confirmed",
+      "quote": "### `RideSign_LoadBySlot` (`004cb640`) — confirmed",
+      "alias": null,
+      "sha256": "8abebdc39641a4ed009db675a575253ea3bda5ba54cf118e7986c6e0864be454"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 96,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Ride sign subsystem fully mapped**: `RideSign_Render` (`004cac10`) uses Windows GDI (`GetDC`/`ReleaseDC` + `thunk_FUN_007b9b00`) to rasterize the ride name (split on space across two lines) into `sign1.tga`/`sign2.tga` texture slots in the ride model. Pre-rendered `.sgn` image cache is checked first (by name hash, then literal name). `RideSign_LoadAll` (`004cb870`) walks the park entity list at park load; `RideSign_LoadBySlot`/`LoadBySlotNamed` (`004cb640`/`004cb760`) are per-ride variants. Fonts loaded from `<exedir>Data\\Fonts`. Sign system gated by `DAT_00a101e0`. See `docs/decompile/subsystem-sign.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "0041ef10",
+      "0041f0e8"
+    ],
+    [
+      "00510e20",
+      "00511116"
+    ],
+    [
+      "00531260",
+      "005313e2"
+    ],
+    [
+      "0053b270",
+      "0053b2fc"
+    ],
+    [
+      "005e8f00",
+      "005e8f9e"
+    ],
+    [
+      "005e9050",
+      "005e916c"
+    ],
+    [
+      "00660d80",
+      "0066179e"
+    ],
+    [
+      "00667cb0",
+      "006681e7"
+    ]
+  ],
+  "callees": [
+    [
+      "004cac10",
+      "004cb6ea"
+    ],
+    [
+      "005df6d0",
+      "004cb64f"
+    ],
+    [
+      "00771380",
+      "004cb66b"
+    ],
+    [
+      "0086f844",
+      "004cb6ac"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

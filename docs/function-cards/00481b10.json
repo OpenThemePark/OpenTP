@@ -1,0 +1,13 @@
+{
+  "address": "00481b10",
+  "evidence_id": "ev_661ba44016bb728d69c1b755f6d227079c914f1a4195529c124edfcac1675ffa",
+  "name": "Retour immédiat sans traitement",
+  "role": "Ne fait aucun traitement dans ce binaire. Le relais est 0040ae57 ; sa destination 00481b10 est un RET, pas un nouveau saut.",
+  "callers": "00473c20 à 00473c26, via 0040ae57.",
+  "inputs": "À 00473c25, l’appelant empile le pointeur d’objet ESI. La fonction ne le lit pas.",
+  "outputs": "EAX conservé, aucun résultat produit.",
+  "effects": "Seule instruction : C3 à 00481b10. RET dépile l’adresse de retour, sans écriture de données. L’appelant retire son argument à 00473c31.",
+  "unknowns": [],
+  "status": "understood",
+  "review": "Astra"
+}

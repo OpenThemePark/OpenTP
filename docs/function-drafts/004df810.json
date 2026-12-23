@@ -1,0 +1,71 @@
+{
+  "address": "004df810",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004df810",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameLoop_UpdateDeltaTime"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "siblings": [
+      "ev_3dd9a47556826b5cc683d759df627697dab3550fd08a18732750028e6f7f4819",
+      "../OpenTPI-rea-animation-advance-next/rea-readonly-callers/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 173,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `004df810` | `GameLoop_UpdateDeltaTime` (compute frame delta: `(cur−prev_tick) × scale → DAT_00a485f0; also writes DAT_00a485e8`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "GameLoop_UpdateDeltaTime",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 370,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- Time step (`004df810`): `DAT_00a485f0` is elapsed milliseconds times `0.001`, so a wall rises in 5 s and sinks in 3.3 s (`004aae10`).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "0043f900",
+      "0043f953"
+    ],
+    [
+      "004c5770",
+      "004c5804"
+    ],
+    [
+      "006a4fd0",
+      "006a500d"
+    ],
+    [
+      "006a5a90",
+      "006a5b45"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b780",
+      "004df84c"
+    ],
+    [
+      "0041bde0",
+      "004df81f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -4,7 +4,7 @@ summary: Layout and accessor functions for the 1.9 MB park map block (DAT_00aa14
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-26
+last_verified: 2026-12-23
 source_paths:
   - OGData/Game.exe
 related:
@@ -59,33 +59,54 @@ that writes two vtable pointers into the first 0x20 bytes.
 
 Three sub-objects are initialised by `ParkMap_Init` before the section arrays:
 
-| Init fn | Address | Size | Role |
-|---------|---------|------|------|
-| `ParkMap_VtableInit` | `00630830` | ~0x20 | MSVC multi-inheritance vtable header |
-| `GameTime_Init` | `00607e90` | 8 DWORDs (0x20) | In-game clock and bank balance |
-| `FUN_005bc640` | `005bc640` | 4 DWORDs (0x10) | Small state sub-object (initial state = 5) |
+| Init fn | Address | ParkMap offset | Size | Role |
+|---------|---------|---------------|------|------|
+| `ParkMap_VtableInit` | `00630830` | `+0x000` | ~0x20 | MSVC multi-inheritance vtable header |
+| `GameTime_Construct` | `00607e90` | `+0x428` | 0x20 | In-game clock state |
+| `FUN_005bc640` | `005bc640` | `+0x44c` | 0x10 | Small state sub-object (initial state = 5) |
 
-Exact byte offsets of the sub-objects within the 0x418 range are not yet confirmed (the thunk calls
-in `ParkMap_Init` pass pointers derived from `param_1` but with offsets not directly visible after
-decompilation). The vtable header starts at `+0x000`.
+`ParkMap_Init` saves `this` in ESI; the constructor call at `006474e7` loads
+`ECX=ESI+0x428` and calls thunk `00403a44 -> 00607e90` at `006474f1`. The state
+sub-object uses `ECX=ESI+0x44c` at `006474f6` before thunk `004061c2 -> 005bc640`
+at `006474fc`. The vtable initializer receives the ParkMap base in ECX and is
+thunked through `00402a1d -> 00630830` at `006474e0`. Thus GameTime is at
+`ParkMap+0x428`, after the `0x418` header and before the section arrays beginning
+at `+0x460`.
 
 ### GameTime sub-object (8 DWORDs)
 
-Initialised by `GameTime_Init` (`00607e90`):
+Initialised by `GameTime_Construct` (`00607e90`):
 
-| Field index | Initial value | Role |
-|-------------|--------------|------|
-| `[0]` | `0` | — |
-| `[1]` | `0` | — |
-| `[2]` | `0` | — |
-| `[3]` | `0` | — |
-| `[4]` | `0` | — |
-| `[5]` | `0xFFFFFFFF` | — |
-| `[6]` | `0` | — |
-| `[7]` | `15000` | Initial bank balance (or opening budget) |
+| Field index | Constructor result | Serialized field / role |
+|-------------|--------------------|-------------------------|
+| `[0..1]` (`+0x00`) | FILETIME for 2000-01-01 00:00:00 | `mFunnyTimeStart` |
+| `[2..3]` (`+0x08`) | FILETIME converted from `GetLocalTime()` | `mSessionStart` |
+| `[4]` (`+0x10`) | `0` | `mMonthAtLastUpdate` (zero-based) |
+| `[5]` (`+0x14`) | `0xFFFFFFFF` | `mDayAtLastUpdate` (unset sentinel) |
+| `[6]` (`+0x18`) | `0` | `mYearAtLastUpdate` |
+| `[7]` (`+0x1c`) | `15000` | `mFunnySecsPerRealSec` |
 
-`GetLocalTime()` is called to seed a timestamp struct; default fallback date is **Jan 1 2000**
-(via `FUN_007d9140(buf, 2000,1,1,0,0,0,0)`).
+`GameTime_Construct` (`00607e90`) first calls `FUN_007d9140` with `ECX=this+0` and
+2000-01-01, setting `mFunnyTimeStart`; it then obtains local time and calls the helper
+with `ECX=this+8`, setting `mSessionStart`. `GameTime_SaveLoad` (`00607f70`) names and
+serializes these fields. Thus the current local time is the session-start timestamp,
+not the funny-time origin; the value `15000` at `+0x1c` is the funny-seconds-per-real-
+second scale, not a bank balance.
+
+The ParkMap archive wrapper `FUN_005d6500` calls `GameTime_SaveLoad` with
+`ECX=ParkMap+0x428` at `005d6537`–`005d653d`; it calls the neighboring sub-object
+at `+0x44c` afterward. Both map archive paths route through thunk `00408e31`:
+save-side `FUN_0064a230` pushes mode `1` at `0064abff` and calls it at `0064ac08`;
+load-side `FUN_0064bc00` initializes `EBX=0` at `0064bc28`, pushes that mode at
+`0064c57d`, and calls it at `0064c581`. `GameTime_SaveLoad` reads
+or writes its six fields individually, in order `mFunnyTimeStart`, `mSessionStart`,
+year, month, day, scale; it returns failure at the first failed field/size check.
+No rollback is visible in that method or its wrapper, so a failed load is not an
+all-or-nothing transaction. This native archive is not yet mapped to TPWS
+`save.Clock.RawValue`: the current `TpwsSaveFile.ParseClockChunk` exposes the
+first DWORD of its separate `Clock`/`KOLC` chunk as a signed raw value, and the
+LevelLoader adapter stores/logs it without restoring these six fields or
+`mGameTick`.
 
 ### State sub-object (4 DWORDs)
 
@@ -238,6 +259,53 @@ Path connection bits are recalculated by `Terrain_UpdatePathFlags` after every t
 
 ---
 
+## Placed objects on sloped ground
+
+Static reading of `Game.exe` (2026-12-22). No instruction found that writes the corner heightmap after load. The object's ground plate is deformed, and it replaces the floor under it.
+
+- Placement (`004c3710`) takes the height from `004c9b60`: (minimum + maximum) / 2 of the corner heights under the occupied footprint tiles.
+- `004c9ed0` puts the model origin on a grid corner: `X = column * cellSizeX + originX`, `Z = row * cellSizeZ + originZ`. Models are authored from that corner (base plate `x 0..width`, `z 0..depth`, parts centred over it).
+- When the object type is prepared, `004cf450` marks the footprint boundary edges (table `00a414dc`, 40 x 40) and calls `004ce600` in collect mode. It records base vertices that lie on those edges at model height 0: grid corners for the main pass (tolerance 0.01), any point on a grid line (tolerance 0.1) for mesh records flagged `0x40`. Model flag `+0x30 & 0x100` records every corner.
+- At placement, `004ce470` calls `004ce600` in apply mode: each recorded vertex gets `Y = terrain height at its XZ - object height + Y`. Meshes flagged `0x20000` are draped entirely. That flag comes from bit `0x10000` of the model's per-node table (`+0x7c`, count `+0x48`, 20 bytes per entry), translated by `00499720`.
+- Plate tiles are triangle fans around a vertex one unit inside the tile. That vertex stays at the object height, so the slope to the rim is one unit wide.
+- The footprint loop of `004c3710` then rewrites the occupied tiles (`flags & 6 | shape bits | 0x281`, which sets the cutout bit `0x1`), and `006e41f0` (called from `004c3710`, failure message "Could not blend base for ride") builds blended textures for them.
+
+OpenTPI runtime:
+
+- A model that the loader did not centre has its origin placed on the footprint's grid corner (`LevelLoader.PlacedCatalogObjects.cs`), at the native (minimum + maximum) / 2 height.
+- `LevelLoader.BaseConform.cs` moves base vertices on the footprint rim to the terrain and keeps them there across animation poses. It takes every rim vertex on a grid line, not only the corners, and does not drape `0x20000` meshes.
+- The same file reshapes the floor under the footprint. Tiles the plate covers are redrawn from the plate's triangles with their ground texture, instead of the native blended textures. Other footprint tiles keep their quad, with vertices inside the footprint at the object height. Freeing the object restores the floor. The heightmap used by gameplay code is unchanged.
+
+## Ride queues
+
+Static reading of `Game.exe` (2026-12-22).
+
+- `0065cd80` loads the models of the level's `queue.wad` into the table at `009d6048`: `quedead`, `quedead`, `questra`, `quebnd2`, `quebnd1`, `queend`, `quebin1`, `quebin2`. `0065cea0` places one with rotation `(360 - angle) % 360` through `004c3710` (flags `0x33a`).
+- `0067fb80` / `0067fce0` update one cell. `0067ee90` picks piece and angle from the cell's neighbour mask (cell `+0xc`): queue table `009d5c90`, path table `009d5d18`. Bits: `0x01` row - 1, `0x04` column + 1, `0x10` row + 1, `0x40` column - 1. The bit assignment matches the rail openings of the models.
+
+| Piece | Mask (angle) |
+|---|---|
+| `questra` | `0x11` (0), `0x44` (90) |
+| `quedead` | `0x10` (0), `0x40` (90), `0x01` (180), `0x04` (270) |
+| `quebnd2` | `0x14` (0), `0x50` (90), `0x41` (180), `0x05` (270) |
+
+- Under further direction tests a bend becomes `quebnd1`. A queue cell that joins a path cell takes the piece three indices up: `queend`, `quebin1`, `quebin2`.
+- Cell `+0xd` (`0065cc40`) is a direction byte; `005d92e0` returns the neighbour in that direction.
+- Leaving the queue tool sets `m_bFlashUnconnectedExit` (ride `+0x12f`, set in `004d2d20`, saved by `005dc430`). While `005e0940` finds no connection, `005e4ae0` adds a square dynamic face (`00687970`) on the neighbour of queue cell ride `+0x48`. Faces of kind 1 are drawn for 7 counter steps and skipped for 2 (`00687753`).
+
+OpenTPI runtime (`ParkTerrainRuntime.Queues.cs`, `LevelLoader.QueuePieces.cs`, `ParkCursorController.Queue.cs`):
+
+- The fixed path tiles before the park gate (map value `8`) cannot be removed; new paths may start on them, cross them and end on them.
+- Only objects with `Info.HasQueue` (the rides) get a queue; shops, sideshows and features get a plain path stub. Placing a ride with a separate entrance lays the first queue tile and opens the queue tool. A click extends the queue in a straight stroke from its end. Escape leaves the tool and keeps the tiles; clicking the end again resumes.
+- The straight piece's arch is turned away from the ride, and `quebnd1` is used for bends that turn anticlockwise. Both are OpenTPI choices: the native bend and arch tests are not reconstructed.
+- Queue models are centred on their tile and draped on the floor. The native ground texture under a queue cell is not reproduced.
+- The red selector flashes on the last tile of an unfinished queue, and on the exit tile while no path tile touches it, with the 7:2 pattern at an assumed 30 steps per second. The placement follows how the original game looks to a player; the static reading above puts the face on a neighbour named by the queue cell's direction byte, so which cell ride `+0x48` holds is not settled (partial).
+- Connecting a queue plays `connectPath`, turns the view toward the exit (Camera option, off by default; up to 180 degrees) and draws the exit path. Turning back once the exit reaches a path is a requested difference from the original.
+- Demolishing a queue tile removes it and every tile beyond it; demolishing the ride removes the queue.
+- `tools/test_ride_queue.gd` drives the whole sequence with mouse clicks.
+- Path and queue previews are blue up to the first tile that refuses the stroke, red from there on. Over an attraction the tiles lie on top of its model. Both follow a capture of the original game; the native height rule is not reconstructed, OpenTPI uses the top of the model.
+- The Delete key selects the demolition tool. Its preview also covers each touched attraction and its queue. The ride's exit path stays unless it is inside the selection.
+
 ## SAM File Loading
 
 The park map is populated from `.SAM` level files by `ParkMap_LoadSAM` (`00648070`).
@@ -275,7 +343,7 @@ ushort to the footer for each.
 
 **Post-block sequence** (after all 13 blocks):
 
-1. `SAMPostBlock_Init` (`0061bbd0`) — **Park attraction tracker/rating**: ch 0x11/0x27/0x21; checks available entity count via `PlacedEntities_CountByType(8)`; calls `ParkRating_BuildRideList` (`0061c9e0`) to iterate ride-type table and compute 7-slot weighted percentages at +0x2478; calls `ParkRating_ScoreByCategory` (`0061cd80`) to find best-rated ride per category (6 categories × 0x10 bytes at +0x2484)
+1. `SAMPostBlock_Init` (`0061bbd0`) — **Park attraction tracker/rating**: ch 0x11/0x27/0x21; checks available entity count via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` (`0061c9e0`) to iterate ride-type table and compute 7-slot weighted percentages at +0x2478; calls `ParkRating_ScoreByCategory` (`0061cd80`) to find best-rated ride per category (6 categories × 0x10 bytes at +0x2484)
 2. `SharesGame_Init` (`00620930`) — **"Shares Game Init"**: stock market for online mode; sets share price from `DAT_00a0216c/68/70`
 3. Vehicle-type registration loop (`thunk_FUN_0043c6b0`/`thunk_FUN_0043c6d0` iterator): compares each SAM record's discriminator string at record `+0x4e4` to four **runtime-supplied discriminator pointers** in this strict order: `DAT_00ad40a0`, `DAT_00aa15f8`, `DAT_00aa1118`, `DAT_00aa14f0`. `FUN_00870578` returning zero is a match; the `if/else-if` chain admits at most one registration per record. A match allocates 0x148 bytes and calls the common constructor `005db1b0` with flag 1, the record's leading WORD, and two zero arguments. The first match stores the returned WORD at `ParkMap+0x1eab66`; the third at `+0x1eab70`; the second and fourth have no visible footer-handle store. All four globals are zero in the executable image and have no statically recoverable direct writer, so their names/type values remain unproven. The separate `"coaster"` literal at `009a7b4c` belongs to UI/config code (`00430c20`), not this registration path.
 4. `thunk_FUN_00693270` — peep AI init (sine table + GlobalAlloc collision buffers)
@@ -341,11 +409,9 @@ Field names confirmed from `Tile_SaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad
 | Code | Meaning |
 |------|---------|
 | `0` | Not yet placed (default after bulk zero) |
-| `1` | Empty / grass (also used as "demolish to empty") |
-| `3` | Terrain / landscape |
-| `4` | Path |
-| `9` | Path + terrain hybrid |
-| `10` | Path variant |
+| `1` | Path (`Tile_SetType`, `0067cb70`, debits `Costs.PathCell`) |
+| `3` | Queue (`Tile_SetType` debits `Costs.QueueCell`) |
+| `4`, `9`, `10` | Not re-verified. `Tile_SetType` treats them alike when a queue tile becomes path. Earlier labels ("path", "path hybrid", "path variant") are unconfirmed |
 | `0x15` | Ride / entity occupant |
 | Others (`0xb`–`0x13`, `0x16`–`0x19`) | Connection types (from path-node/ride junction context) |
 
@@ -630,6 +696,26 @@ SAM block 7 (`0x80` bytes) calls `WeatherSystem_Construct` (`00641420`) — this
 
 ---
 
+## Simulation state words immediately before the footer
+
+These two DWORDs are map-owned and adjacent. The separate GameTime sub-object is
+at `ParkMap+0x428` (see above), not at either of these offsets.
+
+| Offset | Type | Role | Native evidence |
+|--------|------|------|-----------------|
+| `+0x1EAB3C` | DWORD | Shared ParkMap RNG state used by `ParkMap_NextRandom` (`006493e0`). The map initializer stores the raw return from `00872826` at `00648166`; seed generation depends on local/system time and timezone data. Save path `FUN_0064a230` writes this 4-byte cell under `mRandomSeed` (`0064a769`–`0064a793`); load path `FUN_0064bc00` reads it under the same label (`0064c0f2`–`0064c11d`). | `docs/decompile/flyingride-rea-random.md` |
+| `+0x1EAB40` | DWORD | ParkMap turn / archive label `mGameTick`; incremented by `Person_SimulationTick` at `0064945d`, then read by `GameTime_UpdateCalendar` at `006083f1`. The save and load paths persist/restore this 4-byte cell (`0064a4bd`–`0064a4e7`, `0064be19`–`0064be44`). | `docs/decompile/subsystem-simulation.md` |
+
+On the observed creation path, `FUN_00428440` stores the constructor result in
+`DAT_00aa1484` at `0x00428488`, then passes that same pointer in ECX to thunk
+`0x00406230` → `FUN_00647680`; `FUN_00647680` stores it in `DAT_00ade6b0` at
+`0x00647683`. `GameTime_UpdateCalendar` reads `DAT_00ade6b0 + 0x1eab40`, tying
+its calendar input to this ParkMap's `mGameTick`. This proves the alias on the
+observed initialization path, not that all lifecycle writers or map transitions
+have been exhausted. REA Evidence: `FUN_00428440` `ev_977ceb92ba171c11e522c63db2ba61d12259c240f6abfda4432359a6d801ea50`,
+`FUN_00647680` `ev_4f19343f48fc8223b0a28cb5b5aeeb28369bdd2ee3cf50976e96e11aca64aeed`,
+store instruction `ev_a5388a3e9fe85046a9405602cdabe3cbcc96b3cf21ccbfe2ba51c3f00f864a01`.
+
 ## Footer (`+0x1EAB44`–`+0x1EAB90`)
 
 > Note: The footer begins before the nominal `+0x1EAB60` boundary — `+0x1EAB44` lies physically
@@ -685,7 +771,7 @@ SAM block 7 (`0x80` bytes) calls `WeatherSystem_Construct` (`00641420`) — this
 | `005d3b40` | `Guard_UpdateTile` | confirmed | Guard tile move: remove old security effect, add new |
 | `005d3390` | `Guard_RemoveEffect` | confirmed | Guard departure: remove security MapEffect from tile; clears patrol dest at entity+0x5d2 if arrived |
 | `00648070` | `ParkMap_LoadSAM` | confirmed | Opens Standard.sam, loads 13 subsystem blocks, writes footer status ushorts |
-| `00607e90` | `GameTime_Init` | confirmed | Init 8-DWORD game-time sub-object; default date Jan 1 2000, balance=15000 |
+| `00607e90` | `GameTime_Construct` | confirmed | Init 8-DWORD game-time sub-object; funny-time origin Jan 1 2000, `mFunnySecsPerRealSec`=15000 |
 | `00630830` | `ParkMap_VtableInit` | confirmed | MSVC multi-inheritance vtable setup + zero sentinel slot at +0x418 |
 | `004284e0` | `ParkMap_LoadSave` | suspected | Called from ParkMap_Create for save-game load path |
 | `005d7260` | `Tile_BoundsCheck` | confirmed | Returns 1 if (col,row) in [0,127]×[0,127] |

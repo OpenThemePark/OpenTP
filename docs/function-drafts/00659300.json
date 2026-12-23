@@ -1,0 +1,93 @@
+{
+  "address": "00659300",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00659300",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Cleanup and destruction",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "Cleanup and destruction",
+      "quote": "`CleanupSlot` (`006b5000`) releases nonzero `slot+c4` through `00659300`, clears it,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "- Release callbacks retain the distinct `00659300`, `004c46f0`, `00652cb0`",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `00659300` resource release and `0065bd10` creation, returning the raw handle.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 393,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "zeros subslot `+0xc4` through `00401ac3 → 00659300`, removes owned asset-table reference/index",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "005d90d0",
+      "005d9152"
+    ],
+    [
+      "00693f20",
+      "00693fdc"
+    ],
+    [
+      "0069b800",
+      "0069ba22"
+    ],
+    [
+      "006b5000",
+      "006b502d"
+    ],
+    [
+      "006b5ff0",
+      "006b60e8"
+    ],
+    [
+      "006b5ff0",
+      "006b610a"
+    ],
+    [
+      "006b5ff0",
+      "006b614e"
+    ],
+    [
+      "006b5ff0",
+      "006b61ce"
+    ],
+    [
+      "007ba870",
+      "007ba8fd"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

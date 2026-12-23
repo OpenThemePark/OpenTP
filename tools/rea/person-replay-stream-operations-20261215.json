@@ -1,0 +1,7 @@
+[
+ {"id":"stream-read","tool":"analyze_function","arguments":{"procedure":"0x0041c550","detail":"complete"}},
+ {"id":"stream-seek","tool":"analyze_function","arguments":{"procedure":"0x007ce6d0","detail":"complete"}},
+ {"id":"stream-close","tool":"analyze_function","arguments":{"procedure":"0x007ce6b0","detail":"complete"}},
+ {"id":"controller-destructor","tool":"analyze_function","arguments":{"procedure":"0x0041c600","detail":"complete"}},
+ {"id":"stream-open","tool":"analyze_function","arguments":{"procedure":"0x007ce7a0","detail":"complete"}}
+]

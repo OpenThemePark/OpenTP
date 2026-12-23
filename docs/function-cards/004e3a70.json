@@ -1,0 +1,13 @@
+{
+  "address": "004e3a70",
+  "callers": "006a50b3 et 006a5be8 via 004031e3 aux ticks pairs ; la cadence est imposée par les appelants.",
+  "effects": "Remet la somme à zéro. Si actif, stocke le temps à 00a48690. Parcourt les indices 1 à borne exclue, borne relue après chaque tour. Ignore les cases vides et temps <= +7ch signé. Si +18h vaut 4, revérifie activation et indice, efface le pointeur puis libère via 007cbb90. Sinon appelle 0040bad7 → 004e3580, cumule EAX puis écrit temps global relu + délai +80h à +7ch. Un état 4 produit pendant cet appel ne libère pas immédiatement la case.",
+  "evidence_id": "ev_5729202d70130b3f1c483aa2e940077d5225364c83c624f482013cf65f32d6d8",
+  "inputs": "Aucun argument ; activation 00a486a8, tableau 00a48684, borne 00a48688, temps fourni par 0040519b.",
+  "name": "ParkScriptVM_SchedulerTick",
+  "outputs": "RET simple ; EAX = somme DWORD 00a4869c des retours de l’exécuteur, zéro si inactif.",
+  "review": "Astra",
+  "role": "Exécuter les scripts arrivés à échéance, sans se limiter aux animations.",
+  "status": "understood",
+  "unknowns": []
+}

@@ -1,0 +1,196 @@
+{
+  "address": "005022a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005022a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+  "evidence": {
+    "saved": [
+      "ev_ba814a9f6c482baf604308b419f72f878b152ca25a12600bbf2734af66cbe9b4",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "TPI-012 — Le total du circuit apcoast dépasse les références retrouvées",
+      "quote": "**Effet mesuré.** Sur 74,28 après pose, changer seulement le total de 3 à 0 fait passer 00485BB0 de 0 à 1 malgré le lien restant. La série 103 donne le même refus pour 1, 2 et 3 au statut 5. À zéro et avec les autres préconditions satisfaites, 005022A0 donne 0 au lieu de 31. Le visiteur synthétique seul en file passe de 14 à 6 avec la pensée 13 dans les cas de refus. Après abandon au statut 7, le refus persiste même à zéro. Aucun refus imputable au seul surplus dans ces deux cas. La portée en partie reste inconnue. Le service graphique du nouveau pylône est simulé. La branche de sortie forcée sur station déjà marquée est un contrôle distinct.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0051a550",
+      "0051a5a9"
+    ],
+    [
+      "005289e0",
+      "00528c32"
+    ],
+    [
+      "0053bc40",
+      "0053bcb6"
+    ],
+    [
+      "00541550",
+      "005415b1"
+    ],
+    [
+      "005421c0",
+      "00542312"
+    ],
+    [
+      "0056d270",
+      "0056d477"
+    ],
+    [
+      "0057e280",
+      "0057e459"
+    ],
+    [
+      "005834a0",
+      "0058373e"
+    ],
+    [
+      "005850f0",
+      "005852e7"
+    ],
+    [
+      "0058d0d0",
+      "0058d0de"
+    ],
+    [
+      "005e1ff0",
+      "005e211a"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005022b9"
+    ],
+    [
+      "00485b30",
+      "00502353"
+    ],
+    [
+      "00485b70",
+      "00502368"
+    ],
+    [
+      "005e07b0",
+      "005024ea"
+    ],
+    [
+      "005e0940",
+      "0050252d"
+    ],
+    [
+      "005e37f0",
+      "005023cf"
+    ],
+    [
+      "005e37f0",
+      "00502444"
+    ],
+    [
+      "005e37f0",
+      "0050249d"
+    ],
+    [
+      "005e38e0",
+      "005023dc"
+    ],
+    [
+      "005e38e0",
+      "00502451"
+    ],
+    [
+      "005e38e0",
+      "005024aa"
+    ],
+    [
+      "005e38e0",
+      "005024d0"
+    ],
+    [
+      "005e3950",
+      "005024c5"
+    ],
+    [
+      "005e3970",
+      "0050232d"
+    ],
+    [
+      "005e3b70",
+      "005023f7"
+    ],
+    [
+      "005e3b90",
+      "0050238d"
+    ],
+    [
+      "005e3c20",
+      "005024f5"
+    ],
+    [
+      "005e3c20",
+      "0050256c"
+    ],
+    [
+      "005e7aa0",
+      "00502517"
+    ],
+    [
+      "00634210",
+      "005023b7"
+    ],
+    [
+      "00634210",
+      "0050242c"
+    ],
+    [
+      "00634210",
+      "00502485"
+    ],
+    [
+      "0064e940",
+      "005023b0"
+    ],
+    [
+      "0064e940",
+      "00502425"
+    ],
+    [
+      "0064e940",
+      "0050247e"
+    ],
+    [
+      "0064eb80",
+      "005022f6"
+    ],
+    [
+      "0064fa30",
+      "00502559"
+    ],
+    [
+      "006b0740",
+      "005022cc"
+    ],
+    [
+      "006b0c90",
+      "005022d5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

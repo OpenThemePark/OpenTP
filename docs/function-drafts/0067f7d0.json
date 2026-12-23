@@ -1,0 +1,47 @@
+{
+  "address": "0067f7d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f7d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Direction du voisin : pas de recherche exhaustive",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "Direction du voisin : pas de recherche exhaustive",
+      "quote": "`tools/mechanic_direction_x86.py` exécute `0062c6b0` sur le même indice 1547, sans simuler la direction, le voisin ni le filtre. Cas +42h nul, `00b1a94c` nul. Si +0c est nul, `005d8150` décale le bit unique de +0d de quatre rangs vers le demi-octet opposé. Avec +0c valant 05h ou 50h et +0d désignant un des deux bits, le chemin `0067f7d0` puis `0062585e` garde l’autre bit. `005d92e0` sélectionne un seul vecteur ; les huit initialisations natives sont exécutées sans l’enregistrement CRT. À partir du masque 1 puis par doublement, les déplacements sont (0,−1), (1,−1), (1,0), (1,1), (0,1), (−1,1), (−1,0), (−1,−1).",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    }
+  ],
+  "callers": [
+    [
+      "006256a0",
+      "00625851"
+    ],
+    [
+      "006752f0",
+      "006755f8"
+    ]
+  ],
+  "callees": [
+    [
+      "0065cb00",
+      "0067f7d4"
+    ],
+    [
+      "0065cbf0",
+      "0067f7dd"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,12 @@
+[
+  {"id":"entry-0093ece0-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089c970","detail":"complete"}},
+  {"id":"entry-0093ece0-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089c970"}},
+  {"id":"entry-0093ece0-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089c970"}},
+  {"id":"entry-0093ece0-direct-analysis","tool":"analyze_function","arguments":{"procedure":"0x008a1650","detail":"complete"}},
+  {"id":"entry-0093ece0-direct-callees","tool":"procedure_callees","arguments":{"procedure":"0x008a1650"}},
+  {"id":"entry-0093ece4-analysis","tool":"analyze_function","arguments":{"procedure":"0x0089c0f0","detail":"complete"}},
+  {"id":"entry-0093ece4-callees","tool":"procedure_callees","arguments":{"procedure":"0x0089c0f0"}},
+  {"id":"entry-0093ece4-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089c0f0"}},
+  {"id":"entry-0093ece4-direct-analysis","tool":"analyze_function","arguments":{"procedure":"0x008a05c0","detail":"complete"}},
+  {"id":"entry-0093ece4-direct-callees","tool":"procedure_callees","arguments":{"procedure":"0x008a05c0"}}
+]

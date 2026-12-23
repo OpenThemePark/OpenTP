@@ -1,0 +1,86 @@
+{
+  "address": "006ebd10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006ebd10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_GenerateLightningBranches"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Lightning visual renderer",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 283,
+      "match": "adresse",
+      "heading": "Lightning visual renderer",
+      "quote": "4. `006ebd10` always invokes that point helper, consumes one gate draw and one final",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 350,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006ebd10` | `Renderer_GenerateLightningBranches` | confirmed | Recursive visual bolt-segment generator |",
+      "alias": "Renderer_GenerateLightningBranches",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "006ebd10",
+      "006ebfd9"
+    ],
+    [
+      "006ebd10",
+      "006ec0c0"
+    ],
+    [
+      "006ebd10",
+      "006ec12b"
+    ],
+    [
+      "006ec260",
+      "006ec312"
+    ]
+  ],
+  "callees": [
+    [
+      "006eaf60",
+      "006ebff3"
+    ],
+    [
+      "006eaf60",
+      "006ec0a8"
+    ],
+    [
+      "006eaf60",
+      "006ec112"
+    ],
+    [
+      "006eb8b0",
+      "006ebd2e"
+    ],
+    [
+      "006ebd10",
+      "006ebfd9"
+    ],
+    [
+      "006ebd10",
+      "006ec0c0"
+    ],
+    [
+      "006ebd10",
+      "006ec12b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

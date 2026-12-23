@@ -1,0 +1,119 @@
+{
+  "address": "004defa0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004defa0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Result and limits",
+  "evidence": {
+    "saved": [
+      "ev_55454635316dcdd80c974671f2746d16cdf96d15e89b81ac8948be9351f44e3a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_07141fb66c1a42c45b01f61907b914ab9857da02d518311885c157d02e4f7fa3",
+      "../OpenTPI-rea-animation-section-next/rea/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "The next required engine service is **`00409b79 -> 004defa0`**, reached by",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 163,
+      "match": "adresse",
+      "heading": "Verification and controlled managed connection",
+      "quote": "committed `NativeAnimationRequestCore` → the declared `00409b79 -> 004defa0`",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 210,
+      "match": "adresse",
+      "heading": "Verification and controlled managed connection",
+      "quote": "**Still external:** actual `004defa0` section application, active/immediate carry",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 3,
+      "match": "adresse",
+      "heading": "",
+      "quote": "summary: Actual 004defa0 flag writes connected to WAIT and LOOP requests in controlled raw-image acceptance, not rendering or queue advancement.",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Outcome, not a whole-animation claim",
+      "quote": "`NativeAnimationSectionCore.Apply` ports **00409b79 JMP 004defa0**, previously",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Outcome, not a whole-animation claim",
+      "quote": "another engine function, or draws anything. There is **no callback inside 004defa0**.",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 55,
+      "match": "adresse",
+      "heading": "Original identity and focused evidence",
+      "quote": "|004defa0|`ev_07141fb66c1a42c45b01f61907b914ab9857da02d518311885c157d02e4f7fa3`|",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 58,
+      "match": "adresse",
+      "heading": "Original identity and focused evidence",
+      "quote": "Original PE disassembly corroborates the full 004defa0..004df10f body. The native",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "decompile/native-scheduler-asset-control.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Whole-animation-chain gate remains open",
+      "quote": "requests, section application `00409b79 -> 004defa0`, progression/queue",
+      "alias": null,
+      "sha256": "2fb534f08990e07d233d4970ee0d4f5a7ff1515001b5dcaf0fe5a0c9f1a34b03"
+    }
+  ],
+  "callers": [
+    [
+      "004a0950",
+      "004a09b5"
+    ],
+    [
+      "004df220",
+      "004df3bb"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

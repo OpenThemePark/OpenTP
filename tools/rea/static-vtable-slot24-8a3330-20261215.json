@@ -1,0 +1,6 @@
+[
+  {"id":"static-slot24-function","tool":"analyze_function","arguments":{"procedure":"0x008a3330"}},
+  {"id":"static-slot24-callers","tool":"procedure_callers","arguments":{"procedure":"0x008a3330"}},
+  {"id":"static-slot24-callees","tool":"procedure_callees","arguments":{"procedure":"0x008a3330"}},
+  {"id":"static-slot24-references","tool":"procedure_references","arguments":{"procedure":"0x008a3330"}}
+]

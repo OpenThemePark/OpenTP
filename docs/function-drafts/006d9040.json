@@ -1,0 +1,162 @@
+{
+  "address": "006d9040",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006d9040",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Texture_Load"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 964,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `006d9040` | `Texture_Load` | confirmed | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Texture_Load",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Loading",
+      "quote": "| `006d9040` | Reads a texture: tries the name with an `FSH` extension, then the TGA file. |",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    }
+  ],
+  "callers": [
+    [
+      "006d9de0",
+      "006d9eb5"
+    ],
+    [
+      "006dafb0",
+      "006db07b"
+    ],
+    [
+      "006fa880",
+      "006fa89b"
+    ],
+    [
+      "006fa880",
+      "006fa8df"
+    ]
+  ],
+  "callees": [
+    [
+      "006c0970",
+      "006d923a"
+    ],
+    [
+      "006c0a50",
+      "006d9255"
+    ],
+    [
+      "006c0bc0",
+      "006d926e"
+    ],
+    [
+      "006c0be0",
+      "006d9285"
+    ],
+    [
+      "006c0c00",
+      "006d929c"
+    ],
+    [
+      "006c0c20",
+      "006d92a8"
+    ],
+    [
+      "006c0c40",
+      "006d92b4"
+    ],
+    [
+      "006d96d0",
+      "006d952e"
+    ],
+    [
+      "006e1df0",
+      "006d90d6"
+    ],
+    [
+      "006e1df0",
+      "006d9368"
+    ],
+    [
+      "006e1df0",
+      "006d94d9"
+    ],
+    [
+      "006e1e40",
+      "006d94e9"
+    ],
+    [
+      "006e1e40",
+      "006d9560"
+    ],
+    [
+      "006f2ec0",
+      "006d906d"
+    ],
+    [
+      "007070c0",
+      "006d9331"
+    ],
+    [
+      "00770800",
+      "006d9093"
+    ],
+    [
+      "00770800",
+      "006d9322"
+    ],
+    [
+      "00770aa0",
+      "006d90ae"
+    ],
+    [
+      "00770aa0",
+      "006d90f0"
+    ],
+    [
+      "00770aa0",
+      "006d933f"
+    ],
+    [
+      "00770aa0",
+      "006d937e"
+    ],
+    [
+      "00770ad0",
+      "006d90f6"
+    ],
+    [
+      "00770ad0",
+      "006d9384"
+    ],
+    [
+      "00770ad0",
+      "006d9398"
+    ],
+    [
+      "00770b00",
+      "006d90d0"
+    ],
+    [
+      "0086fed9",
+      "006d9222"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

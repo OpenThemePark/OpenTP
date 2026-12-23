@@ -1,0 +1,91 @@
+{
+  "address": "00477660",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00477660",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "calls this path via `00477460`/`00477660`; individual runtime removal `0048a480` unlinks a car before",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "0043f370",
+      "0043f699"
+    ],
+    [
+      "004b06b0",
+      "004b06d7"
+    ]
+  ],
+  "callees": [
+    [
+      "0047c3b0",
+      "004777b9"
+    ],
+    [
+      "0047c3b0",
+      "004777c5"
+    ],
+    [
+      "0047d8f0",
+      "0047770f"
+    ],
+    [
+      "0047de90",
+      "004776ea"
+    ],
+    [
+      "00481a30",
+      "00477774"
+    ],
+    [
+      "00481a70",
+      "0047777a"
+    ],
+    [
+      "004b6e30",
+      "004776ba"
+    ],
+    [
+      "004b6e30",
+      "00477756"
+    ],
+    [
+      "004b6e30",
+      "00477762"
+    ],
+    [
+      "004b6e30",
+      "0047776e"
+    ],
+    [
+      "004b6e30",
+      "004777cb"
+    ],
+    [
+      "004c46f0",
+      "00477717"
+    ],
+    [
+      "004cbdf0",
+      "00477694"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

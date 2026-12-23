@@ -1,0 +1,63 @@
+{
+  "address": "004769e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004769e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_AdvanceCarSegment"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 657,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `004769e0` | `Coaster_AdvanceCarSegment` (advance active car to next segment; update segment ptrs; decrement active count) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_AdvanceCarSegment",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 289,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `004769e0` | `Coaster_AdvanceCarSegment` | confirmed | Advance active car to next segment; update front/tail ptrs; decrement active count; call `thunk_FUN_00489dd0` on new segment |",
+      "alias": "Coaster_AdvanceCarSegment",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 120,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Roller coaster system mapped**: Coaster linked list at `DAT_00a14c28` (next `[0x06]`); each entry holds a car list (`[0x15]`), pylon flat array (`[0x4a]`), and spline handle (`[0x05]`). Ride asset ID at `[0x04]`. Cars have a segment short array at car+0xb4. Pylons carry cross-sections with float spline arrays. `Coasters_LoadSave` write/load confirmed; load path calls `Coaster_InitCar` + `Coaster_SetupTrack` + `Coaster_BuildSpline` to rebuild geometry. **Simulation tick now found**: `Coaster_SimTick` (`004765e0`) is called from `GameLoop_Update`; it iterates the coaster list, calls `Coaster_AdvanceCarSegment` (`004769e0`) on the active car when it is ready (car flag `0x8000`), manages the dispatch queue at coaster`[0x1a]`, and triggers `Coaster_StartRide` on queued ride segments. New struct fields: `[0x02]`=active car count, `[0x07]`=first segment ptr, `[0x09]`=tail segment ptr, `[0x1a]`=dispatch queue slot, `[0x1b]`=active car ptr. Five additional helper functions named: `Coaster_FindSegmentAtPos`, `Coaster_FindSegmentByTile`, `Coaster_GetSplineByTag`, `Coaster_FindByAssetID`, `Coaster_GetLeadCarFrame`. See `docs/decompile/subsystem-coaster.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004765e0",
+      "004766ec"
+    ],
+    [
+      "004765e0",
+      "004767bd"
+    ]
+  ],
+  "callees": [
+    [
+      "00489dd0",
+      "00476a4b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

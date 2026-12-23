@@ -24,6 +24,13 @@ public partial class CamcorderCamera : Camera3D
 	private bool _hasBounds;
 	private Vector2 _boundsMin;
 	private Vector2 _boundsMax;
+	private StaticBody3D? _solids;
+
+	// Its own physics layer, so nothing else ever sees the walls.
+	private const uint SolidLayer = 1u << 19;
+	private const float BodyRadius = 2.2f;
+	// Knee and chest height: below that is ground clutter, above it the eye.
+	private static readonly float[] ProbeHeights = { 2.0f, 4.5f };
 
 	/// <summary>Fired when the camcorder exits (Escape pressed or deactivated).</summary>
 	[Signal]
@@ -39,6 +46,10 @@ public partial class CamcorderCamera : Camera3D
 				return;
 
 			_isActive = value;
+			if ( _isActive )
+				BuildSolids();
+			else
+				DropSolids();
 			Input.MouseMode = _isActive
 				? Input.MouseModeEnum.Captured
 				: Input.MouseModeEnum.Visible;
@@ -104,14 +115,6 @@ public partial class CamcorderCamera : Camera3D
 		if ( !_isActive )
 			return;
 
-		// Check for escape to exit
-		if ( Input.IsActionJustPressed( "ui_cancel" ) )
-		{
-			_isActive = false;
-			EmitSignal( SignalName.CamcorderExited );
-			return;
-		}
-
 		// Handle movement input (Arrow keys or ZQSD for AZERTY keyboards)
 		var motion = Vector2.Zero;
 
@@ -139,6 +142,15 @@ public partial class CamcorderCamera : Camera3D
 	{
 		if ( !_isActive )
 			return;
+
+		// Taken here, ahead of the pause menu, which would otherwise open and leave the view stuck.
+		if ( ev.IsActionPressed( "ui_cancel" ) )
+		{
+			IsActive = false;
+			EmitSignal( SignalName.CamcorderExited );
+			GetViewport().SetInputAsHandled();
+			return;
+		}
 
 		if ( ev is not InputEventMouseMotion motion )
 			return;
@@ -182,7 +194,7 @@ public partial class CamcorderCamera : Camera3D
 			forward = forward.Normalized();
 		if ( right.LengthSquared() > 0.000001f )
 			right = right.Normalized();
-		_groundPosition += ( right * localMotion.X + forward * localMotion.Y ) * MoveSpeed * speedMultiplier * delta;
+		_groundPosition += KeepDry( Slide( ( right * localMotion.X + forward * localMotion.Y ) * MoveSpeed * speedMultiplier * delta ) );
 		ClampGroundPosition();
 		UpdateGroundHeightFromTerrain();
 		ApplyGroundTransform();
@@ -200,6 +212,99 @@ public partial class CamcorderCamera : Camera3D
 
 		_yaw = Mathf.Atan2( -delta.X, -delta.Z );
 		ApplyGroundTransform();
+	}
+
+	// Rivers, lakes and walls stop the walker unless an opened bridge crosses them.
+	private Vector3 KeepDry( Vector3 step )
+	{
+		// Already in one (the view was opened there): let the walker out.
+		if ( _terrainHeightSource == null || !_terrainHeightSource.CanWalkAt( _groundPosition ) )
+			return step;
+
+		foreach ( var move in new[] { step, new Vector3( step.X, 0f, 0f ), new Vector3( 0f, 0f, step.Z ) } )
+			if ( move.LengthSquared() > 0.000001f &&
+				 _terrainHeightSource.CanWalkAt( _groundPosition + move + move.Normalized() * BodyRadius ) )
+				return move;
+
+		return Vector3.Zero;
+	}
+
+	// The park as it stands when the view opens: every visible mesh, baked into one static body.
+	private void BuildSolids()
+	{
+		DropSolids();
+		if ( _terrainHeightSource == null || !GodotObject.IsInstanceValid( _terrainHeightSource ) )
+			return;
+
+		var faces = new System.Collections.Generic.List<Vector3>();
+		foreach ( var node in _terrainHeightSource.FindChildren( "*", nameof( MeshInstance3D ), true, false ) )
+		{
+			if ( node is not MeshInstance3D { Mesh: not null } mesh || !mesh.IsVisibleInTree() ||
+				 mesh.HasMeta( "dbg_ignore_interactor" ) )
+				continue;
+			var transform = mesh.GlobalTransform;
+			foreach ( var vertex in mesh.Mesh.GetFaces() )
+				faces.Add( transform * vertex );
+		}
+
+		if ( faces.Count == 0 )
+			return;
+
+		_solids = new StaticBody3D { Name = "camcorder_solids", CollisionLayer = SolidLayer, CollisionMask = 0, TopLevel = true };
+		var shape = new ConcavePolygonShape3D { BackfaceCollision = true };
+		shape.SetFaces( faces.ToArray() );
+		_solids.AddChild( new CollisionShape3D { Shape = shape } );
+		AddChild( _solids );
+	}
+
+	private void DropSolids()
+	{
+		_solids?.QueueFree();
+		_solids = null;
+	}
+
+	// Stops a step at walls and slides along them. Ground, floors and water are walked over.
+	private Vector3 Slide( Vector3 step )
+	{
+		for ( int pass = 0; pass < 3; pass++ )
+		{
+			if ( step.LengthSquared() < 0.000001f || !TryHitWall( step, out var normal ) )
+				return step;
+			float into = step.Dot( normal );
+			if ( into >= 0f )
+				break;
+			step -= normal * into;
+		}
+		return Vector3.Zero;
+	}
+
+	// The wall a body of BodyRadius would run into along this step, as its flat normal towards the walker.
+	private bool TryHitWall( Vector3 step, out Vector3 normal )
+	{
+		normal = default;
+		var direction = step.Normalized();
+		var reach = step + direction * BodyRadius;
+		var side = direction.Cross( Vector3.Up ) * BodyRadius * 0.7f;
+		var space = GetWorld3D().DirectSpaceState;
+		float nearest = float.MaxValue;
+
+		foreach ( float height in ProbeHeights )
+		foreach ( var offset in new[] { Vector3.Zero, side, -side } )
+		{
+			var from = _groundPosition + Vector3.Up * height + offset;
+			var hit = space.IntersectRay( PhysicsRayQueryParameters3D.Create( from, from + reach, SolidLayer ) );
+			if ( hit.Count == 0 )
+				continue;
+			var surface = (Vector3)hit["normal"];
+			float distance = from.DistanceSquaredTo( (Vector3)hit["position"] );
+			if ( Mathf.Abs( surface.Y ) > 0.7f || distance >= nearest )
+				continue;
+			var flat = new Vector3( surface.X, 0f, surface.Z ).Normalized();
+			normal = flat.Dot( direction ) > 0f ? -flat : flat;
+			nearest = distance;
+		}
+
+		return nearest < float.MaxValue;
 	}
 
 	private void ApplyGroundTransform()
@@ -220,6 +325,18 @@ public partial class CamcorderCamera : Camera3D
 
 	private void UpdateGroundHeightFromTerrain()
 	{
+		// On a bridge the floor is the deck, not the river bed below it.
+		if ( _solids != null && _terrainHeightSource != null &&
+			 _terrainHeightSource.IsOpenDeck( _terrainHeightSource.MapTileAt( _groundPosition ) ) )
+		{
+			var from = _groundPosition + Vector3.Up * 4f;
+			var hit = GetWorld3D().DirectSpaceState.IntersectRay(
+				PhysicsRayQueryParameters3D.Create( from, from + Vector3.Down * 30f, SolidLayer ) );
+			if ( hit.Count > 0 && Mathf.Abs( ( (Vector3)hit["normal"] ).Y ) > 0.7f )
+				_groundPosition.Y = ( (Vector3)hit["position"] ).Y;
+			return;
+		}
+
 		if ( _terrainHeightSource != null &&
 			 GodotObject.IsInstanceValid( _terrainHeightSource ) &&
 			 _terrainHeightSource.TryGetTerrainHeightAtWorldXZ( _groundPosition.X, _groundPosition.Z, out float terrainY ) )

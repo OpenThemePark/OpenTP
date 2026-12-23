@@ -1,0 +1,81 @@
+{
+  "address": "0050ae00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0050ae00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "WinScreen_Dismiss"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Park end",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 395,
+      "match": "adresse",
+      "heading": "Park end",
+      "quote": "| `0050ae00` | `WinScreen_Dismiss` | confirmed | [park-end.md](park-end.md) |",
+      "alias": "WinScreen_Dismiss",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 53,
+      "match": "adresse",
+      "heading": "Won park (`0064a0b0`)",
+      "quote": "on Escape (`0050ace0` game over, `0050ae00` win). The win callback also removes",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "004311e0",
+      "0050ae85"
+    ],
+    [
+      "005027b0",
+      "0050ae91"
+    ],
+    [
+      "0053f0c0",
+      "0050ae4e"
+    ],
+    [
+      "0064a1f0",
+      "0050ae59"
+    ],
+    [
+      "0084d7f9",
+      "0050aed5"
+    ],
+    [
+      "0085049f",
+      "0050ae41"
+    ],
+    [
+      "0085049f",
+      "0050ae6b"
+    ],
+    [
+      "0085049f",
+      "0050ae7d"
+    ],
+    [
+      "00850d5c",
+      "0050aea9"
+    ],
+    [
+      "00850d5c",
+      "0050aec0"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

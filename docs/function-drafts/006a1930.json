@@ -1,0 +1,78 @@
+{
+  "address": "006a1930",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a1930",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Movie_PlayParkTheme"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 215,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a1930` | `Movie_PlayParkTheme` (8-variant TGQ, selected by scenario flags &0x80000007) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Movie_PlayParkTheme",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-cinematics.md",
+      "line": 141,
+      "match": "adresse",
+      "heading": "Movie_PlayParkTheme — `006a1930`",
+      "quote": "### Movie_PlayParkTheme — `006a1930`",
+      "alias": null,
+      "sha256": "8a24343cd623933bc220a04e144e846a40d0908004987dcdd9bb6a8b63d6e075"
+    }
+  ],
+  "callers": [
+    [
+      "006a30c0",
+      "006a30ca"
+    ]
+  ],
+  "callees": [
+    [
+      "00651220",
+      "006a1acf"
+    ],
+    [
+      "00770d10",
+      "006a1a27"
+    ],
+    [
+      "007ccce0",
+      "006a1a10"
+    ],
+    [
+      "007ccdd0",
+      "006a1952"
+    ],
+    [
+      "007cce10",
+      "006a1a40"
+    ],
+    [
+      "007cce10",
+      "006a1ae6"
+    ],
+    [
+      "00872826",
+      "006a1967"
+    ],
+    [
+      "00872bfc",
+      "006a1971"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

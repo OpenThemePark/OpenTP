@@ -1,0 +1,54 @@
+{
+  "address": "007070a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "CPU_ReadTimestampCounterLow",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "CPU_ReadTimestampCounterLow"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Renderer lightning queue (`006edc50`)",
+  "evidence": {
+    "saved": [
+      "ev_00720d5c9f6bf18f5e407147485b0941f91eea7c669480b8a0ffaa8e3c2e4188",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 217,
+      "match": "adresse",
+      "heading": "Renderer lightning queue (`006edc50`)",
+      "quote": "`007070a0` and forces bit 0 to one. DWORD `+0x28` is not written. It then stores",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 354,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `007070a0` | `CPU_ReadTimestampCounterLow` | confirmed | Return low DWORD of `RDTSC`; used as an optional visual seed |",
+      "alias": "CPU_ReadTimestampCounterLow",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "006ec4c0",
+      "006ec5fb"
+    ],
+    [
+      "006edc50",
+      "006edcaf"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,65 @@
+{
+  "address": "00499920",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00499920",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Canonical identity and evidence",
+  "evidence": {
+    "siblings": [
+      "ev_b5dd26b65269798c062281ca2aa997bc486e8ce70480d5d0bc1315a3ccdd5b20",
+      "../OpenTPI-rea-animation-model-binding-next/rea-5/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 64,
+      "match": "adresse",
+      "heading": "Canonical identity and evidence",
+      "quote": "- `00499920`: `ev_b5dd26b65269798c062281ca2aa997bc486e8ce70480d5d0bc1315a3ccdd5b20`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "4. **00499720 -> 00499920**, producing actual owner+28 and traversal state.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "00499720",
+      "00499852"
+    ],
+    [
+      "00499920",
+      "004999c2"
+    ]
+  ],
+  "callees": [
+    [
+      "00499920",
+      "004999c2"
+    ],
+    [
+      "004d15a0",
+      "004999ac"
+    ],
+    [
+      "004d15a0",
+      "004999e6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

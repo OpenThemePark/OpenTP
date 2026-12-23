@@ -1,0 +1,72 @@
+{
+  "address": "0043c8a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0043c8a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "siblings": [
+      "ev_d0222148ec14e80e49b172020aafe38e6fc853add2cc2478c3d151cf3dcedf84",
+      "../OpenTPI-rea-identity-20261107/rea10/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 56,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- `0043c8a0 → 0043e6b0` resolves English fallback names using 16-byte records",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    }
+  ],
+  "callers": [
+    [
+      "0043d890",
+      "0043dd3b"
+    ],
+    [
+      "0052ffc0",
+      "00530024"
+    ],
+    [
+      "0057ca20",
+      "0057cbe3"
+    ],
+    [
+      "00594d80",
+      "00594e76"
+    ],
+    [
+      "00750b30",
+      "00750c41"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "0043c8ba"
+    ],
+    [
+      "0043e660",
+      "0043c8ad"
+    ],
+    [
+      "0043e6b0",
+      "0043c904"
+    ],
+    [
+      "008702da",
+      "0043c8df"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

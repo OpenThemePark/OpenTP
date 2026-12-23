@@ -49,7 +49,14 @@ public interface ILevelAnimationService
 	void SeekAnimationBatch( List<(Node MetadataNode, float Fraction)> parts );
 }
 
-public readonly record struct DestroyPlacedContentResult( int PathsRemoved, int ObjectsRemoved, int ObjectTilesCleared )
+public readonly record struct DestroyedPlacedObject( string SimulationId, TpiObjectInfo Metadata );
+
+public readonly record struct DestroyPlacedContentResult(
+	int PathsRemoved,
+	int ObjectsRemoved,
+	int ObjectTilesCleared,
+	IReadOnlyList<DestroyedPlacedObject>? RemovedObjectDetails = null,
+	IReadOnlyList<DemolishedAttraction>? Demolished = null )
 {
 	public int TotalRemoved => PathsRemoved + ObjectTilesCleared;
 	public bool RemovedAnyPaths => PathsRemoved > 0;
@@ -65,9 +72,33 @@ public interface IParkTerrainRuntime
 	void RegisterPlacedObject( Node3D root, TpiObjectInfo obj, int tileX, int tileY );
 	bool CanPlacePathTiles( IReadOnlyList<Vector2I> coords );
 	int PlacePathTiles( IReadOnlyList<Vector2I> coords );
+	/// <summary>Tiles of this stroke that are not paths yet.</summary>
+	bool CanStandStaff( Vector2I coord );
+	int CountNewPathTiles( IReadOnlyList<Vector2I> coords );
+	/// <summary>Queue tiles a stroke from the queue's end would add.</summary>
+	int CountQueueCells( Vector2I ride, IReadOnlyList<Vector2I> stroke );
 	int PlacePathTiles( IReadOnlyList<TerrainPathPlacement> placements );
+	bool StartQueue( Vector2I ride, Vector2I cell, Vector2I entrance, Vector2I? exit );
+	Vector2I? QueueEnd( Vector2I ride );
+	Vector2I? RideExit( Vector2I ride );
+	Vector2I? UnfinishedQueueAt( Vector2I tile );
+	bool IsQueueConnected( Vector2I ride );
+	IEnumerable<(Node3D Root, bool Connected)> QueuedRides();
+	IEnumerable<(Vector2I Ride, Vector2I Tile)> UnfinishedQueues();
+	IEnumerable<(Vector2I Ride, Vector2I Tile)> UnconnectedExits();
+	QueueLayResult PlanQueue( Vector2I ride, IReadOnlyList<Vector2I> stroke );
+	QueueLayResult LayQueue( Vector2I ride, IReadOnlyList<Vector2I> stroke );
+	bool TryConnectQueues( IReadOnlyCollection<Vector2I> newPaths );
+	bool JoinsOtherPath( IReadOnlyCollection<Vector2I> tiles );
+	bool IsNormalPath( Vector2I coord );
+
+	/// <summary>River, lake or wall in base.map: not walked on.</summary>
+	bool IsWaterOrWall( Vector2I coord );
 	DestroyPlacedContentResult DestroyPlacedContentInRect( Vector2I a, Vector2I b );
+	IReadOnlyList<Vector2I> DemolitionExtras( Vector2I a, Vector2I b );
+	bool TryGetObjectTop( Vector2I tile, out float worldY );
 	bool CanPurchaseLandInRect( Vector2I a, Vector2I b );
+	int CountPurchasableLandInRect( Vector2I a, Vector2I b );
 	int PurchaseLandInRect( Vector2I a, Vector2I b );
 	bool TryProjectMouseToTerrainTileWorld( Camera3D? camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 worldCenter );
 	bool TryGetTerrainTileWorldCenter( int tx, int ty, out Vector3 worldCenter );

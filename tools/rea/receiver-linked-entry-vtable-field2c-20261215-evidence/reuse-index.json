@@ -1,0 +1,233 @@
+{
+  "reuse_only": true,
+  "plan": "../receiver-linked-entry-vtable-field2c-20261215.json",
+  "retained_evidence": [
+    {
+      "id": "ev_d51765b6a004c93ca5e86ce6bb3677a1955df18e6a24f9592ef52c5d9c4b845d",
+      "file": "entry-lookup.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_12de8e4d57e817cfd132b162dc04e20593e19272d1403f16734971884910c21f",
+      "file": "lookup-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_f400ac82c36afbda70819f82e45e19a6167cbd2774a5e49ad2699cdeb366fe57",
+      "file": "validator-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_f0ea52e5fbff801e97fb3f412bad9ddebb0a6f807d5fcef2423b8756be2eca0d",
+      "file": "container-ctor.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_1c407ffd1432f62d3adf710efb69a9499116f42010d63efa757ed553086b5566",
+      "file": "ctor-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_eb25e7ae9ad82967658551a0fd4a6cf9ac459ed0ceea66b25f763dbeb1539556",
+      "file": "related-ctor.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_bc013643c243dcf7e3636f9e0ed2fed46ccfcf41ef8a0d10e175be63e8744f42",
+      "file": "related-ctor-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_32a6b73dc735133731b5ba12bd09170024abbe8d38f684b9cc64ba241d94eabe",
+      "file": "lookup-writers.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_0c46ae45c0880c4d556f511b4cb425ddfd29990283586cf5739b476ca422cd62",
+      "file": "followup/block-helper.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_f1aaa1d3544bf670ad36c4cdc8a5e06ec0dfe04e7a3aa9bc261769bba499fdc9",
+      "file": "followup/block-helper-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_5b6654346971d23a8f7a7f8da0fd93e605ad143684062bd51c5ea3aab7a89f50",
+      "file": "followup/container-init.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_102dacaace520d24a8a55f4c001e1d742d1f67378476ffa877c61f571eceecdd",
+      "file": "followup/container-init-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_c47e520323f53c4f9e781a2fc27027073532a28279581c8cc339843d4dc60907",
+      "file": "followup/allocation-head-refs.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_21b5707ddb4312e66226cc330c12bac21c8df8e13633445ad2f2c57f14a86737",
+      "file": "entry-lifecycle/entry-initialize.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_8384fe40d79f7ac1c11af1c9d68f5fafa8319cac59cb74cd362ba2e8808d883e",
+      "file": "entry-lifecycle/entry-destroy.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_4c6524de8b8876f8f5a9e3336cf11f83d757edfe37c2025fd1a48ce1c0624ba0",
+      "file": "entry-lifecycle/entry-init-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_d0802e811de870728aed55fce043d6b293ad3ded2a413164ba70de3f46392e4c",
+      "file": "entry-lifecycle/entry-init-refs.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_c5d2abab39633994925c65ea135a3857d924b83ae8c91ad47aaf8d2797dd5e6d",
+      "file": "entry-lifecycle/entry-destroy-refs.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_debf455f1014fc5a61b01519aa5be2eb4799e31714559db36eab33a6fd4c384e",
+      "file": "slot-target/entry-slot24-target.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_0bf8ad37ca8ac7e8f2a09ab3a5aa9a6885fe96a102e00aeee23dbcbb125fce4e",
+      "file": "slot-target/entry-slot24-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_2ebb78fe54586e7ed4194f240d4a19352f09e5b19a73a6b74659e17b480fe741",
+      "file": "entry-body/entry-body-init.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_4dbd61895ada256b20958b562bb17427d5bdeca26b77411b5af4292b3652a141",
+      "file": "entry-body/entry-field-writers.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_ced2b9678ed6d059917334dda8a3e9f110b941b2a7ecfbedf77b512748519124",
+      "file": "entry-body/entry-body-init-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_d478dbcb7447be21af0bf06b9f682ebdc7ce484a930e54510330ea5af7d59326",
+      "file": "reused-receiver-0089d8e0-indexed-block-lookup-20261215-evidence/block-lookup-analysis.json",
+      "operation": "analyze_function"
+    },
+    {
+      "id": "ev_f315d68d970667c60c2a3b28a39fb55da28d8e839113ecb7280ce1f3170b3256",
+      "file": "reused-receiver-0089d8e0-indexed-block-lookup-20261215-evidence/block-lookup-callees.json",
+      "operation": "procedure_callees"
+    },
+    {
+      "id": "ev_111cc7eb218fa0c8e8ac30af748bb7f75c64582910085cbf7c574efef837c7f9",
+      "file": "reused-receiver-0089d8e0-indexed-block-lookup-20261215-evidence/block-lookup-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_57ee0de9903d65b608c1a38a9d25b098888513cb96bfb80514bc49e5e45a590d",
+      "file": "reused-receiver-0089d8e0-indexed-block-lookup-20261215-evidence/container-ctor-analysis.json",
+      "operation": "analyze_function"
+    },
+    {
+      "id": "ev_23ab5af49c40ca2480b7dd00a56ce3960128d58f41e88605f93ab3cc9f1c3aa8",
+      "file": "reused-receiver-0089d8e0-indexed-block-lookup-20261215-evidence/container-ctor-callees.json",
+      "operation": "procedure_callees"
+    },
+    {
+      "id": "ev_8b9e1971ca25400109b6714f14a3c45895fbae78de8aaba25c32e61c05548a45",
+      "file": "reused-receiver-0089d8e0-indexed-block-lookup-20261215-evidence/container-ctor-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_8020fa683edf4a3b12fda728bf53d2485cabea73352deafc1bbd7afdd78b66d2",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-function.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_35dad3d044de8fb1069652be4bc3d65a58419adbfbf1e961056e4ebe71c4252d",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_3a5a349ed769066beec734def428e098688668e8b29554cf3ec559bb2a80feed",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-callees.json",
+      "operation": "procedure_callees"
+    },
+    {
+      "id": "ev_9dfe3a921d02f7639055ec2658c21d9d95d1338af72e05814a0fadf96f19409a",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-insertion-refs.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_4c6524de8b8876f8f5a9e3336cf11f83d757edfe37c2025fd1a48ce1c0624ba0",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/entry-initializer-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_0e84eddbce8287d2ff6cf525a440bb989f8284309ca7ca42097c39f3d399240e",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/parent/entry-insertion-caller.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_564ab3f35220d40479d5ad9ee1d9a1caaf026259889bd6cfacf180bf6902c71a",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/parent/entry-insertion-parent-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_04e52aa117aac937afd335e7137e04b7b084d4ebcd2615f1387b296f3a4e7e3f",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/parent/entry-insertion-parent-callees.json",
+      "operation": "procedure_callees"
+    },
+    {
+      "id": "ev_d0802e811de870728aed55fce043d6b293ad3ded2a413164ba70de3f46392e4c",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/parent/entry-dfe0-context-refs.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_1f6741f111c0f2366f6d5a873e512d5db47e4bcf80d9def4c53a6e296150d067",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/populator/entry-populator.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_4f889d37891dcac9f5e72145e89d2df47c8b19a41bbd99dcec0ede35fada64e7",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/populator/entry-populator-callers.json",
+      "operation": "procedure_callers"
+    },
+    {
+      "id": "ev_4b4dbc8c6debe744067c4bb9a677605ce341c2b99b344318d016d2473c078aed",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/populator/entry-populator-refs.json",
+      "operation": "procedure_references"
+    },
+    {
+      "id": "ev_8b6e0e87226addb514fed4be014e7a38fc83bdbb5d28fd29747e53da0becabea",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/entry-populator-helper.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_f0de120a4c08647ef9ac90c77781d7cf14eb53d25f3b0220b22d0afb511968ee",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/entry-populator-secondary.json",
+      "operation": "inspect_analysis_view"
+    },
+    {
+      "id": "ev_1121373c91dc74f200efc96c4820d5fb4d873f964ff25bc953b7475aca3b54fa",
+      "file": "reused-receiver-entry-insertion-0089d3b0-followup-20261215-evidence/method-callees/entry-entry-refresh.json",
+      "operation": "inspect_analysis_view"
+    }
+  ],
+  "interpretation": {
+    "indexed_lookup": "0x0089d8e0 returns linked block entry after head+8 traversal, offset 0x0c + 0x50*remainder",
+    "validator": "0x0089d590 compares entry+0x2c to full lookup key",
+    "vtable_scope": "0x00948ec8 is established only for 0x0089dfe0 initialized objects; no proven identity with lookup-returned entry",
+    "slot24": "do not resolve candidate unless returned-entry vtable identity proven",
+    "other_table": "0x0089d3b0 uses receiver+0x3c/+0x40 pool/table; not evidence for linked-block entry writers"
+  }
+}

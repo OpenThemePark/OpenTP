@@ -1,0 +1,110 @@
+{
+  "address": "005da280",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005da280",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Entity Type Codes (byte at `+0x02`)",
+  "evidence": {
+    "saved": [
+      "ev_24c1b338bf10ced931f34390f0778eba8134772da4008dcc55fe05579680cdfa",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 604,
+      "match": "adresse",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "| `4` | Mechanic | `FUN_00628050` + `FUN_005da280` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 272,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x04` | `0x00628050` → `0x005da280` | `0x005da2a7`, `0x005da30f` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "TPI-004 — Bellows peut se déclarer ouvert dans un parc fermé",
+      "quote": "**Preuves.** Science 271e96, objets 40, 42 et 37. 005E3400, 005DA280 et 005E4CB0. Tables `parc89/bilan.tsv` et `cycle90/etats.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637625"
+    ]
+  ],
+  "callees": [
+    [
+      "005da3d0",
+      "005da2de"
+    ],
+    [
+      "005da650",
+      "005da2e7"
+    ],
+    [
+      "005da7c0",
+      "005da2f0"
+    ],
+    [
+      "0060b460",
+      "005da2c5"
+    ],
+    [
+      "0060be90",
+      "005da2be"
+    ],
+    [
+      "0060be90",
+      "005da325"
+    ],
+    [
+      "006287a0",
+      "005da335"
+    ],
+    [
+      "00629ef0",
+      "005da2f9"
+    ],
+    [
+      "0062a1c0",
+      "005da302"
+    ],
+    [
+      "0062b3e0",
+      "005da2d5"
+    ],
+    [
+      "0062ca10",
+      "005da32c"
+    ],
+    [
+      "006493e0",
+      "005da2a7"
+    ],
+    [
+      "006493e0",
+      "005da30f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

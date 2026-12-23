@@ -1,0 +1,15 @@
+{
+  "address": "005c1270",
+  "callers": "0071ff70 au site 0071ffd8",
+  "effects": "P = ECX+34h+20h×i. Si DWORD[P−4] non nul, compare le produit ([P−12]−[P])×[P−8] modulo 2³² en non signé. Ignore zéro ; égalité conserve le premier. Aucune écriture objet.",
+  "evidence_id": "ev_50aad76234b18cb038bebe47430e1b340fa7a3fe001827759ea292b01fc5fc47",
+  "inputs": "ECX = objet ; aucun argument empilé.",
+  "name": "Loan_FindSmallestPayoff",
+  "outputs": "EAX = indice 0..7 ou 0xffffffff si aucun candidat.",
+  "review": "Astra",
+  "role": "Choisir le premier minimum non nul parmi huit soldes calculés.",
+  "status": "partial",
+  "unknowns": [
+    "Unités des champs financiers."
+  ]
+}

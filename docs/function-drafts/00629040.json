@@ -1,0 +1,159 @@
+{
+  "address": "00629040",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00629040",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Withdrawals and affordability",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "(`00682ee0`, kart and water track cells) and `00629040` (not read). No withdrawal for",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "00557810",
+      "00557882"
+    ],
+    [
+      "00559860",
+      "005598ee"
+    ],
+    [
+      "0059a8d0",
+      "0059a8d6"
+    ],
+    [
+      "0059a900",
+      "0059aa5a"
+    ]
+  ],
+  "callees": [
+    [
+      "004d2480",
+      "0062931d"
+    ],
+    [
+      "004d2480",
+      "006293de"
+    ],
+    [
+      "004d2480",
+      "00629406"
+    ],
+    [
+      "004d4a20",
+      "0062930d"
+    ],
+    [
+      "004d4a20",
+      "0062937f"
+    ],
+    [
+      "004d4a20",
+      "006293cd"
+    ],
+    [
+      "005c07b0",
+      "00629423"
+    ],
+    [
+      "0060b700",
+      "00629472"
+    ],
+    [
+      "0062b010",
+      "00629062"
+    ],
+    [
+      "0062b010",
+      "006290c4"
+    ],
+    [
+      "0062b010",
+      "00629115"
+    ],
+    [
+      "0062b010",
+      "00629165"
+    ],
+    [
+      "0062b010",
+      "006291b6"
+    ],
+    [
+      "0062b010",
+      "00629207"
+    ],
+    [
+      "0062b010",
+      "00629254"
+    ],
+    [
+      "00634390",
+      "006292cb"
+    ],
+    [
+      "00636b10",
+      "00629467"
+    ],
+    [
+      "006375c0",
+      "00629455"
+    ],
+    [
+      "00637c40",
+      "00629479"
+    ],
+    [
+      "0064e940",
+      "0062927b"
+    ],
+    [
+      "0064ea60",
+      "00629460"
+    ],
+    [
+      "0064eac0",
+      "0062942e"
+    ],
+    [
+      "0064ebe0",
+      "0062941c"
+    ],
+    [
+      "0086fed9",
+      "006292de"
+    ],
+    [
+      "0086fed9",
+      "006292f6"
+    ],
+    [
+      "0086fed9",
+      "00629365"
+    ],
+    [
+      "0086fed9",
+      "0062939a"
+    ],
+    [
+      "0086fed9",
+      "006293b6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

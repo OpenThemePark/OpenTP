@@ -1,0 +1,62 @@
+{
+  "address": "00870fe3",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00870fe3",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GetModuleFileName_wrapper"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Pseudocode (Ghidra, annotated)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/entry-winmain.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Pseudocode (Ghidra, annotated)",
+      "quote": "    FUN_00870fe3(buf, 0x104);       // GetModuleFileName → exe path",
+      "alias": null,
+      "sha256": "50f8c411a419ab079022b0af74f5cc74cd592db9b8c7b09c01f7e4d345d5ff47"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 105,
+      "match": "adresse",
+      "heading": "App / Window",
+      "quote": "| `00870fe3` | `GetModuleFileName_wrapper` | suspected | todo |",
+      "alias": "GetModuleFileName_wrapper",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b59d9"
+    ],
+    [
+      "0087ee8c",
+      "0087ef26"
+    ]
+  ],
+  "callees": [
+    [
+      "00871033",
+      "00870ff5"
+    ],
+    [
+      "008792c8",
+      "00870fe6"
+    ],
+    [
+      "00879329",
+      "00870ffe"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

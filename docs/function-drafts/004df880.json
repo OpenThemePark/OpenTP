@@ -1,0 +1,63 @@
+{
+  "address": "004df880",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004df880",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entity_AnimIsComplete"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": {
+    "saved": [
+      "ev_e765f159cc7ec310e1e17adb841fb78dfba7be93556d508db03e8e0234cea824",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 269,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `004df880` | `Entity_AnimIsComplete` (poll per-entity animation slots at `entity+0x10`; returns true when all slot states==0xc) | confirmed | — |",
+      "alias": "Entity_AnimIsComplete",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 488,
+      "match": "adresse",
+      "heading": "Entity Animation Slot Layout",
+      "quote": "Confirmed from `Entity_AnimIsComplete` (`004df880`) and `Entity_AnimSlotQuery` (`004e09a0`).",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 577,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `004df880` | `Entity_AnimIsComplete` | confirmed | Poll entity animation slot completion |",
+      "alias": "Entity_AnimIsComplete",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004e0450",
+      "004e046d"
+    ],
+    [
+      "004e0450",
+      "004e049a"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

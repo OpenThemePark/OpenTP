@@ -43,6 +43,7 @@ related:
 - [HMP animation state data](formats/hmp-animation.md)
 - [RSE scripts](formats/rse-scripts.md)
 - [Particle assets](formats/particle-assets.md)
+- [Park scape (`scape.omp`)](formats/scape-ambient.md)
 - [SAM settings](formats/sam.md)
 - [Sound assets](formats/sound-assets.md)
 - [Sign definition (`.sgn`)](formats/sign-definition.md)

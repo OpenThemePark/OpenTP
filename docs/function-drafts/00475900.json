@@ -1,0 +1,141 @@
+{
+  "address": "00475900",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00475900",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Entity_AnimationRenderTick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 331,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00475900` | `Entity_AnimationRenderTick` (walk entity list DAT_00a14c28, advance UV anim, call thunk_FUN_00481b30 per entity) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Entity_AnimationRenderTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 311,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "10. Entity_AnimationRenderTick (00475900) — walk entity list, advance UV anim frames, queue render sprites",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1387,
+      "match": "adresse",
+      "heading": "Entity_AnimationRenderTick — `0x00475900`",
+      "quote": "### Entity_AnimationRenderTick — `0x00475900`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 247,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "**Série 130.** Les deux maillages Arabian sont reconstruits au premier passage de la boucle, avec profils SAM et matrices de fermeture issues des pylônes en pose locale. Sur les 19 branches, 152 retours de 00475900 et 2 432 passages par 006A5057 sont contrôlés. Les six passages de 00478090 correspondent aux six appels imposés. Dans les trois reprises après paiement, réinsérer artificiellement 133 en sortie provoque un nouveau débit de 20. Ce résultat décrit la contre-épreuve et ne démontre aucun double débit spontané.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 257,
+      "match": "adresse",
+      "heading": "TPI-014 — Un visiteur de King Tut paie après évacuation avant la montée",
+      "quote": "Onze appels directs de 00475900 après le chargement atteignent 00475C12, avec 44 traitements de train. Les files vides le restent. Les deux témoins conservent 133 et aucune branche ne le place dans une voiture. À 2153, le premier appel seul ne débite rien. La suite de boucle de la série 130 et ce premier appel direct constituent deux expériences différentes. Les contrôles figurent dans sy132/liaisons.tsv, anneaux.tsv et passagers.tsv. La continuité en exécution interactive reste ouverte.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0048ff00",
+      "0048ff0e"
+    ],
+    [
+      "0048ff00",
+      "00490939"
+    ],
+    [
+      "00490bf0",
+      "0049101b"
+    ],
+    [
+      "00490bf0",
+      "00491087"
+    ],
+    [
+      "00660560",
+      "00660b55"
+    ],
+    [
+      "00660560",
+      "00660b66"
+    ],
+    [
+      "00660560",
+      "00660ba0"
+    ],
+    [
+      "006a4fd0",
+      "006a52e8"
+    ],
+    [
+      "006a5a90",
+      "006a5cdb"
+    ]
+  ],
+  "callees": [
+    [
+      "0041cec0",
+      "00475959"
+    ],
+    [
+      "00475cf0",
+      "0047593e"
+    ],
+    [
+      "0047a1e0",
+      "00475bbf"
+    ],
+    [
+      "0047a1e0",
+      "00475be5"
+    ],
+    [
+      "0047d260",
+      "00475bb8"
+    ],
+    [
+      "0047f220",
+      "004759a4"
+    ],
+    [
+      "00481b30",
+      "00475965"
+    ],
+    [
+      "004dc9c0",
+      "004759b9"
+    ],
+    [
+      "00870692",
+      "00475a18"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

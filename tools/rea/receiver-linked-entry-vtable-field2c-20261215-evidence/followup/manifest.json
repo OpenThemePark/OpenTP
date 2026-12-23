@@ -1,0 +1,51 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "block-helper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_bfb2557ab9bd98a63ee63038963bd84c1e9a6c61903b066e5040800f9d279540",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/followup/block-helper.json"
+    },
+    {
+      "step": "block-helper-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_f1aaa1d3544bf670ad36c4cdc8a5e06ec0dfe04e7a3aa9bc261769bba499fdc9",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/followup/block-helper-callers.json"
+    },
+    {
+      "step": "container-init",
+      "tool": "analyze_function",
+      "evidence_id": "ev_3ec6b9026a8609d5f51c7fb19049f7dda83a9c35fc0eee7695bc1a56ed21082f",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/followup/container-init.json"
+    },
+    {
+      "step": "container-init-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_102dacaace520d24a8a55f4c001e1d742d1f67378476ffa877c61f571eceecdd",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/followup/container-init-callers.json"
+    },
+    {
+      "step": "allocation-head-refs",
+      "tool": "procedure_references",
+      "evidence_id": "ev_c47e520323f53c4f9e781a2fc27027073532a28279581c8cc339843d4dc60907",
+      "file": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/followup/allocation-head-refs.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-entry-vtable-writers-20261215-evidence/followup/evidence.json",
+      "bytes": 146578,
+      "records": 7,
+      "unknowns": 0
+    }
+  }
+}

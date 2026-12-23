@@ -1,0 +1,192 @@
+{
+  "address": "00562260",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00562260",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Proven findings",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3072,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "- Calls `ParkAwards_RefreshRowVisibility` (`0x00562260`).",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 3141,
+      "match": "adresse",
+      "heading": "Proven findings",
+      "quote": "**`ParkAwards_RefreshRowVisibility` (`0x00562260`)**",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00561e60",
+      "00561f81"
+    ],
+    [
+      "00562500",
+      "00562abd"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a3b0",
+      "00562294"
+    ],
+    [
+      "0042a880",
+      "0056228e"
+    ],
+    [
+      "0074f690",
+      "0056229b"
+    ],
+    [
+      "007508a0",
+      "005622a6"
+    ],
+    [
+      "007508a0",
+      "005622e1"
+    ],
+    [
+      "007508a0",
+      "0056231c"
+    ],
+    [
+      "007508a0",
+      "00562357"
+    ],
+    [
+      "007508a0",
+      "00562392"
+    ],
+    [
+      "007508a0",
+      "005623cd"
+    ],
+    [
+      "007508a0",
+      "00562408"
+    ],
+    [
+      "007508a0",
+      "00562443"
+    ],
+    [
+      "0084b8e6",
+      "0056226d"
+    ],
+    [
+      "0084b8e6",
+      "0056227b"
+    ],
+    [
+      "0084b8e6",
+      "005622bc"
+    ],
+    [
+      "0084b8e6",
+      "005622cf"
+    ],
+    [
+      "0084b8e6",
+      "005622f7"
+    ],
+    [
+      "0084b8e6",
+      "0056230a"
+    ],
+    [
+      "0084b8e6",
+      "00562332"
+    ],
+    [
+      "0084b8e6",
+      "00562345"
+    ],
+    [
+      "0084b8e6",
+      "0056236d"
+    ],
+    [
+      "0084b8e6",
+      "00562380"
+    ],
+    [
+      "0084b8e6",
+      "005623a8"
+    ],
+    [
+      "0084b8e6",
+      "005623bb"
+    ],
+    [
+      "0084b8e6",
+      "005623e3"
+    ],
+    [
+      "0084b8e6",
+      "005623f6"
+    ],
+    [
+      "0084b8e6",
+      "0056241e"
+    ],
+    [
+      "0084b8e6",
+      "00562431"
+    ],
+    [
+      "0084b8e6",
+      "00562459"
+    ],
+    [
+      "0084baf3",
+      "005622c3"
+    ],
+    [
+      "0084baf3",
+      "005622fe"
+    ],
+    [
+      "0084baf3",
+      "00562339"
+    ],
+    [
+      "0084baf3",
+      "00562374"
+    ],
+    [
+      "0084baf3",
+      "005623af"
+    ],
+    [
+      "0084baf3",
+      "005623ea"
+    ],
+    [
+      "0084baf3",
+      "00562425"
+    ],
+    [
+      "0084baf3",
+      "00562460"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

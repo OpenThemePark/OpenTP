@@ -1,0 +1,51 @@
+{
+  "address": "00631490",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00631490",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Hiring pool",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 746,
+      "match": "adresse",
+      "heading": "Hiring pool",
+      "quote": "  reached its `MaxInPark` is blocked (`00631490`). Roles are drawn with a ParkMap",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00630d10",
+      "0063120f"
+    ],
+    [
+      "00631410",
+      "00631415"
+    ],
+    [
+      "00631b40",
+      "00631c07"
+    ]
+  ],
+  "callees": [
+    [
+      "00649060",
+      "006314c2"
+    ],
+    [
+      "006490a0",
+      "006315ca"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,49 @@
+{
+  "address": "004aa740",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004aa740",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Hoarding_Animate"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 352,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004aa740` | `Hoarding_Animate` (staggered rise, alternate heights) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Hoarding_Animate",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 369,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- Animation (`004aa740`): with progress `p` and panel `i` of `n`, the rise is `clamp(4p - 3.2 i / n, 0, 1)`, times `0.8` for every second panel; full height is 10. The bottom texture coordinate follows the rise, so the picture slides out of the ground. With more than 16 panels the last ones stop slightly short.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "004aacd0",
+      "004aad1d"
+    ],
+    [
+      "004aae10",
+      "004aaea7"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,83 @@
+{
+  "address": "0089d710",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089d710",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Conditional producers and dispatch (2026-12-15)",
+  "evidence": {
+    "local": [
+      "ev_d0cf73122bfd6ee08e8d069b0056c31ded534e0ea32d173e5b0a2fe7a0f6e4d8",
+      "tools/rea/receiver-entry-allocate-caller-20261215-evidence/evidence.json"
+    ],
+    "siblings": [
+      "ev_8de52fe6933a2a140ea4545172791771f732f3db77a65428d39da0904f7067fe",
+      "../OpenTPI-rea-audio-allocation-next/rea3/0x89d710-parent.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 470,
+      "match": "adresse",
+      "heading": "Conditional producers and dispatch (2026-12-15)",
+      "quote": "**Static facts.** `0089f4be` publishes the container at `outer+0x20`; both `00948f60` and the replacement `00948c78` (`0089ca3c`) expose `+0x10 → 0089f8e0` and `+0x14 → 0089faa0`. Creation, load and lookup read that field separately (`0089fa03`, `008a162e`, `0089faac`). `0089d630` and `0089db40` reach `0089d710`: `0089d76b` publishes the head, `0089d762` appends via `block+8`, `0089d786` initializes each `entry+0x2c` from the counter. `0089d704` adds the incremented container generation shifted by 16; the loader instead finds a free slot by low word (`0089d6d0`) and restores the full key at `0089dd63`. `0089d590` compares the full key after indexed lookup. `0089d35d` dispatches on the entry, not its container.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+      "quote": "  0089d710 publishes head at 0089d76b or tail link at 0089d762. From block+0xc,",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
+      "quote": "- Next: execute 0089d710 twice with controlled 0089d850 allocation, then feed the",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "Durable local shift — 2026-12-15 (current, main bf8f540)",
+      "quote": "- `python3 -B tools/project_atlas.py --update` then `python3 -B tools/project_atlas.py 0089d710`",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0089d630",
+      "0089d65f"
+    ],
+    [
+      "0089db40",
+      "0089dc57"
+    ]
+  ],
+  "callees": [
+    [
+      "0089d7b0",
+      "0089d78c"
+    ],
+    [
+      "0089d850",
+      "0089d723"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

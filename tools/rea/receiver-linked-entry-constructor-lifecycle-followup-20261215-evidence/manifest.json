@@ -1,0 +1,87 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "import-allocator-dossier",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/import-allocator-dossier.json"
+    },
+    {
+      "step": "import-indexed-lookup",
+      "tool": "import_evidence_bundle",
+      "evidence_id": null,
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/import-indexed-lookup.json"
+    },
+    {
+      "step": "entry-initializer",
+      "tool": "analyze_function",
+      "evidence_id": "ev_1e62495e5858c90edbbf243ac97850679315f990147d300895d24cd5af06ffb4",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-initializer.json"
+    },
+    {
+      "step": "entry-initializer-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_a2401d60006be3c6ad9a419002d4a8e0da0241fa30932d1a5b006638ee992738",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-initializer-callers.json"
+    },
+    {
+      "step": "entry-initializer-callees",
+      "tool": "procedure_callees",
+      "evidence_id": "ev_8b9afbaa232d96829c95f8e098f403c3a71e957bdb2d1a41c2b1749e58cf62ae",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-initializer-callees.json"
+    },
+    {
+      "step": "block-allocator-helper",
+      "tool": "analyze_function",
+      "evidence_id": "ev_db077d40db06790e4b457c61cbd1ceb7a023549538d967547b460fb63fed7795",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/block-allocator-helper.json"
+    },
+    {
+      "step": "block-allocator-helper-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_fa477f9dfdb06bae222e25e99f0eb81c593ac6a5c6bca90ee46c5ddc7ae45e1a",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/block-allocator-helper-callers.json"
+    },
+    {
+      "step": "entry-list-cleanup",
+      "tool": "analyze_function",
+      "evidence_id": "ev_fb998dd845f42ef2d9e241bcb8e8dafc39edb7953038b55a48c01970f7f86ab4",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-list-cleanup.json"
+    },
+    {
+      "step": "entry-list-cleanup-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_3eff0a2d3bb2515299fb0dbcb1aae9df32bfca686ac6fe75fabd1b127964d075",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-list-cleanup-callers.json"
+    },
+    {
+      "step": "entry-block-removal",
+      "tool": "analyze_function",
+      "evidence_id": "ev_18734cd7c4cb2ef3fb1203706960407b3ef505f3c463718a251a311a491c1d63",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-block-removal.json"
+    },
+    {
+      "step": "entry-block-removal-callers",
+      "tool": "procedure_callers",
+      "evidence_id": "ev_af61af01191962a609f1349918e295b01551b94fee19e886810a54ddcad9a2c4",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/entry-block-removal-callers.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/receiver-linked-entry-constructor-lifecycle-followup-20261215-evidence/evidence.json",
+      "bytes": 1355130,
+      "records": 65,
+      "unknowns": 0
+    }
+  }
+}

@@ -8,6 +8,15 @@ public partial class PauseMenu : CanvasLayer
 	private Control _quickPauseRoot = null!;
 	private Control _menuRoot = null!;
 	private OptionsMenuDialog _optionsDialog = null!;
+	private IncPersonnelFileDialog _personnelFileDialog = null!;
+	private LevelLoader? _loader;
+
+	public void Init( LevelLoader loader )
+	{
+		_loader = loader;
+		if ( _personnelFileDialog != null )
+			_personnelFileDialog.Init( loader );
+	}
 
 	public override void _Ready()
 	{
@@ -18,15 +27,19 @@ public partial class PauseMenu : CanvasLayer
 		_menuRoot = BuildPauseMenu();
 		_optionsDialog = new OptionsMenuDialog();
 		_optionsDialog.Init( GetTree().Root );
+		_personnelFileDialog = new IncPersonnelFileDialog();
+		if ( _loader != null )
+			_personnelFileDialog.Init( _loader );
 		AddChild( _quickPauseRoot );
 		AddChild( _menuRoot );
 		AddChild( _optionsDialog );
+		AddChild( _personnelFileDialog );
 	}
 
 	// Loaded once; null if the font file is not yet extracted.
 	private static FontFile? _biglaFont;
 
-	private static FontFile? LoadBiglaFont()
+	internal static FontFile? LoadBiglaFont()
 	{
 		if ( _biglaFont != null )
 			return _biglaFont;
@@ -102,11 +115,12 @@ public partial class PauseMenu : CanvasLayer
 
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuLoad ).Replace( '\n', ' ' ), null );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuSave ).Replace( '\n', ' ' ), null );
-		AddMenuItem( vbox, UiText.Get( UiString.SelectNewPlayer ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.SelectNewPlayer ).Replace( '\n', ' ' ), OpenPersonnelFile );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuConnect ).Replace( '\n', ' ' ), null );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuOptions ).Replace( '\n', ' ' ), OpenOptions );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuCoasterKit ).Replace( '\n', ' ' ), null );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuResume ).Replace( '\n', ' ' ), () => SetPaused( false ) );
+		AddMenuItem( vbox, GameOptions.Language == GameLanguage.French ? "Menu principal" : "Main menu", ReturnToMainMenu );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuQuit ).Replace( '\n', ' ' ), () => GetTree().Quit() );
 
 		return root;
@@ -157,6 +171,14 @@ public partial class PauseMenu : CanvasLayer
 		}
 
 		parent.AddChild( button );
+	}
+
+	private void ReturnToMainMenu()
+	{
+		if ( _loader == null )
+			return;
+		SetPaused( false );
+		_loader.CallDeferred( nameof( LevelLoader.Reload ), "menu" );
 	}
 
 	public override void _UnhandledInput( InputEvent e )
@@ -236,5 +258,11 @@ public partial class PauseMenu : CanvasLayer
 	private void OpenOptions()
 	{
 		_optionsDialog.Open();
+	}
+
+	private void OpenPersonnelFile()
+	{
+		_menuRoot.Visible = false;
+		_personnelFileDialog.Open();
 	}
 }

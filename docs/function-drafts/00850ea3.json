@@ -1,0 +1,88 @@
+{
+  "address": "00850ea3",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00850ea3",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+  "evidence": {
+    "saved": [
+      "ev_e901853459286dafc600c76cf0bb860c0e03ec4447ea528e2939e64b50bfb45b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 857,
+      "match": "adresse",
+      "heading": "Confirmed: UI_LoadLayoutBlob / UI_ParseWidgetTree opcode format",
+      "quote": "| 4.1 | rect/panel | FUN_00850ea3(bbox) |",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0084af26",
+      "0084afc9"
+    ],
+    [
+      "0084b074",
+      "0084b0a9"
+    ],
+    [
+      "0084b6a3",
+      "0084b6ec"
+    ],
+    [
+      "0084b72c",
+      "0084b775"
+    ],
+    [
+      "0084deea",
+      "0084e13e"
+    ],
+    [
+      "0084ea0b",
+      "0084ed2a"
+    ],
+    [
+      "00851810",
+      "00851867"
+    ],
+    [
+      "008549ce",
+      "00854ada"
+    ],
+    [
+      "00855224",
+      "00855315"
+    ],
+    [
+      "00856fd9",
+      "008571b9"
+    ],
+    [
+      "00858808",
+      "0085893a"
+    ],
+    [
+      "0085a694",
+      "0085a723"
+    ]
+  ],
+  "callees": [
+    [
+      "00851b30",
+      "00850ead"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

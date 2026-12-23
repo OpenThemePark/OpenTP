@@ -1,0 +1,120 @@
+{
+  "address": "0062ab90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062ab90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Formation : deux plafonnements distincts",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 228,
+      "match": "adresse",
+      "heading": "Formation : deux plafonnements distincts",
+      "quote": "En revanche, le suffixe `00629731` de `00629650` reçoit ici le gain dans EAX ; à égalité ou au-dessus il écrit le plafond moins un (`00629747..4c`). Avec 95 + 5 et plafond fictif 100 : 99 contre 100. `tools/staff_experience_caps_x86.py` : 20 cas, salaire inchangé, hypothèse de plafonds identiques rejetée. Ne pas extrapoler à tout gain hors formation. Notification, `0062ab90` et appel `0062ab36` sautés ; arrêt à l’entrée du travail. Reçu `tools/rea/staff-experience-caps-20261218-r1.json` identique en `-B/-OB`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 431,
+      "match": "adresse",
+      "heading": "0062aa50 — Staff_UpdateTraining",
+      "quote": "- Inconnues : Notification, 0062ab90 et service appelé à 0062ab36 sautés dans le banc.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "0062aa50",
+      "0062aacf"
+    ]
+  ],
+  "callees": [
+    [
+      "00435dc0",
+      "0062ac63"
+    ],
+    [
+      "00435e60",
+      "0062accf"
+    ],
+    [
+      "00436440",
+      "0062abbf"
+    ],
+    [
+      "00436dd0",
+      "0062ac1a"
+    ],
+    [
+      "00436dd0",
+      "0062acbe"
+    ],
+    [
+      "005cefb0",
+      "0062ac4d"
+    ],
+    [
+      "005d1000",
+      "0062ad35"
+    ],
+    [
+      "00628180",
+      "0062ad3e"
+    ],
+    [
+      "006375c0",
+      "0062abb2"
+    ],
+    [
+      "00639aa0",
+      "0062ace8"
+    ],
+    [
+      "0064ed90",
+      "0062acdc"
+    ],
+    [
+      "006b0740",
+      "0062ad0c"
+    ],
+    [
+      "006b0780",
+      "0062ad20"
+    ],
+    [
+      "006b0c90",
+      "0062ad16"
+    ],
+    [
+      "0086fed9",
+      "0062abdd"
+    ],
+    [
+      "0086fed9",
+      "0062ac29"
+    ],
+    [
+      "0086fed9",
+      "0062ac81"
+    ],
+    [
+      "0086ff04",
+      "0062ac03"
+    ],
+    [
+      "0086ff04",
+      "0062aca7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

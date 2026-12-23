@@ -1,0 +1,50 @@
+{
+  "address": "00497380",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00497380",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Memory_PreAlloc"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Phase 1 — Pre-init Startup Sequence",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 63,
+      "match": "adresse",
+      "heading": "Phase 1 — Pre-init Startup Sequence",
+      "quote": "| `00497380` | `Memory_PreAlloc` | likely | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "Memory_PreAlloc",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| 4 | `00497380` | `Memory_PreAlloc` | Pre-allocate 4KB heap via `FUN_004dc860(0x1000)` | likely |",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5b88"
+    ]
+  ],
+  "callees": [
+    [
+      "004dc860",
+      "00497385"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, unshaded, blend_mix;
+render_mode cull_disabled, unshaded, blend_mix, depth_prepass_alpha;
 
 uniform sampler2D Color : source_color, filter_linear_mipmap, repeat_enable;
 

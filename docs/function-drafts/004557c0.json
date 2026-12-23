@@ -1,0 +1,66 @@
+{
+  "address": "004557c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004557c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Native load versus state transfer",
+  "evidence": {
+    "local": [
+      "ev_0c0d9df9898d1bfaf61006d80ed65b12f2e6d29852effca131aba9d036a08471",
+      "tools/rea/plb-open-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Open fallback (static).** `tools/fixed_step_frontier.py --plb-open` checks 19 direct calls from `00770800` against r8, retaining E9 paths in `plb-open-20261215-r1-edges.json`. `00770851` reaches `00455990` (receiver +4); its non-null result becomes ECX at `00770864` for `0044d390` (receiver +38). The fallback instead reloads ECX from `00a0658c` at `007709bc` before `007709d0 → 004064ec → 004557c0`. The latter reads `[ECX]`, then head +4 if non-null. It captures node +4 before calling the object at node +0 via vtable +8 with both incoming arguments and `80000001`. Only EAX exactly 1 succeeds (`004557eb`); exhaustion returns zero. This does not identify a concrete provider or prove which route opens the shipped PLB. No native open call executed.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 71,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Fallback execution, controlled only.** `tools/plb_fallback_x86.py` → `tools/rea/plb-fallback-x86-20261215-r1.json`. Ten original `004064ec → 004557c0` runs with synthetic nodes and virtual responders. Clearing the first node’s link inside its callback does not suppress the second call. Replacing the second node’s object changes the next receiver and result: the next **node** is retained, not its object. Empty paths return zero; 2 and −1 do not count as success. The probe checks call order, ECX, stack arguments and cleanup, preserved registers and the complete fixture page. It does not execute the surrounding open service, a real provider or a disk read.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Ouverture PLB — r9.** 1 282/16 049 dossiers disponibles (7,9880 %), écart 6 743. Quatre nouveaux parents après contrôle des appels directs de `00770800`. Le repli `004557c0` parcourt des objets par appel virtuel ; fournisseur réel non identifié. Analyse statique uniquement.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 402,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  004557c0 with two virtual providers, including saved-next mutation and non-1",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00770800",
+      "007709d0"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

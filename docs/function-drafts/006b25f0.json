@@ -1,0 +1,490 @@
+{
+  "address": "006b25f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b25f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PeepGroup_MovementTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 9,
+  "section": "Original evidence",
+  "evidence": {
+    "siblings": [
+      "ev_b9859fc63d94c73c3f8a4535abd5f1fef67346967ddb749c5411a9a227402395",
+      "../OpenTPI-rea-flyingride-evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-angle.md",
+      "line": 71,
+      "match": "adresse",
+      "heading": "Original evidence",
+      "quote": "| `006b25f0` movement and both FPATAN sites | `ev_b9859fc63d94c73c3f8a4535abd5f1fef67346967ddb749c5411a9a227402395` |",
+      "alias": null,
+      "sha256": "c08354b51d8b108917a478feedd40fb48a4cb077a38cfcaf382535b77a20c634"
+    },
+    {
+      "page": "decompile/flyingride-rea-domain.md",
+      "line": 31,
+      "match": "adresse",
+      "heading": "Connected domain, not just isolated helpers",
+      "quote": "- `FlyingRideDomainCore.TickAll` implements the outer `006b25f0` table order:",
+      "alias": null,
+      "sha256": "e5eb6c922a47b7c9c7ca2cd38caa0936e32715cdf09ad550c7eb62e1f787113f"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 3,
+      "match": "adresse",
+      "heading": "",
+      "quote": "summary: Per-island states 1 through 9, integer kinematics, ordered native boundaries, and original-instruction differential fixtures for 006b25f0.",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 18,
+      "match": "adresse",
+      "heading": "FlyingRide movement: `006b25f0`",
+      "quote": "# FlyingRide movement: `006b25f0`",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 23,
+      "match": "adresse",
+      "heading": "Delivered scope, not whole-game parity",
+      "quote": "**per-present-owner body** of `006b25f0`, including its twenty-slot scan, all",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-movement.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "Differential verification and TDD",
+      "quote": "pefile 2024.8.26. The external generator executes `006b25f0` itself and the real",
+      "alias": null,
+      "sha256": "ea41dba5aa5a41ca46c3d02a99cd6d15fbeea97671ac90b679913d63646a5580"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 23,
+      "match": "adresse",
+      "heading": "Result and scope",
+      "quote": "The `NextRandom` boundaries reached from `006b2080`, `006b25f0`, and",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-terrain-angle-integration.md",
+      "line": 66,
+      "match": "adresse",
+      "heading": "Executable evidence",
+      "quote": "- `006b25f0`: movement dispatcher/integration, including angle calls at",
+      "alias": null,
+      "sha256": "dee7487811596d7748b08256b415a505fa6157225505c5c8575237ee005fb3f5"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `006b25f0` | `PeepGroup_MovementTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "PeepGroup_MovementTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 342,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `006b25f0` | `PeepGroup_MovementTick` (every-2-tick: 9-state AI for 100 groups × 20 peeps) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "PeepGroup_MovementTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 107,
+      "match": "adresse",
+      "heading": "Peep Sub-slot Array (20 × 0xe4 bytes starting at island+0x5c)",
+      "quote": "| +0x68/+0x70 | +0xc4/+0xcc | DWORD ×2 | Horizontal X/Z velocity, derived from heading and forward speed by `006b25f0` |",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "### Movement dispatcher and states (`006b25f0`)",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 130,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "`006b25f0` (thunk `0040223e`) iterates islands 1..99 and each 20-slot array at",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 218,
+      "match": "adresse",
+      "heading": "`PeepGroup_MovementTick` — `0x006b25f0`",
+      "quote": "### `PeepGroup_MovementTick` — `0x006b25f0`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Tick Architecture",
+      "quote": "| 2 ticks | `PeepGroup_MovementTick` | `006b25f0` | PeepGroup pathfinding state machine |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "PeepGroup System — `PeepGroup_MovementTick` (`006b25f0`)",
+      "quote": "## PeepGroup System — `PeepGroup_MovementTick` (`006b25f0`)",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 573,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `006b25f0` | `PeepGroup_MovementTick` | likely | PeepGroup pathfinding every 2 ticks |",
+      "alias": "PeepGroup_MovementTick",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a50ae"
+    ],
+    [
+      "006a5a90",
+      "006a5be3"
+    ]
+  ],
+  "callees": [
+    [
+      "004a8760",
+      "006b2c80"
+    ],
+    [
+      "004a8760",
+      "006b2d58"
+    ],
+    [
+      "004a8760",
+      "006b2e35"
+    ],
+    [
+      "004a8760",
+      "006b2f0d"
+    ],
+    [
+      "006493e0",
+      "006b2af9"
+    ],
+    [
+      "006493e0",
+      "006b3361"
+    ],
+    [
+      "006493e0",
+      "006b3375"
+    ],
+    [
+      "006493e0",
+      "006b33a4"
+    ],
+    [
+      "006493e0",
+      "006b33ea"
+    ],
+    [
+      "006493e0",
+      "006b3419"
+    ],
+    [
+      "00652390",
+      "006b270f"
+    ],
+    [
+      "00652390",
+      "006b296c"
+    ],
+    [
+      "00652390",
+      "006b2a9a"
+    ],
+    [
+      "00652390",
+      "006b2fa6"
+    ],
+    [
+      "00652390",
+      "006b304d"
+    ],
+    [
+      "00652390",
+      "006b31a4"
+    ],
+    [
+      "00652390",
+      "006b32d2"
+    ],
+    [
+      "00652390",
+      "006b34d7"
+    ],
+    [
+      "00652390",
+      "006b3628"
+    ],
+    [
+      "00652c40",
+      "006b3bed"
+    ],
+    [
+      "006b0cd0",
+      "006b26ce"
+    ],
+    [
+      "006b0cd0",
+      "006b26f8"
+    ],
+    [
+      "006b0cd0",
+      "006b292b"
+    ],
+    [
+      "006b0cd0",
+      "006b2955"
+    ],
+    [
+      "006b0cd0",
+      "006b2a83"
+    ],
+    [
+      "006b0cd0",
+      "006b2f65"
+    ],
+    [
+      "006b0cd0",
+      "006b2f8f"
+    ],
+    [
+      "006b0cd0",
+      "006b3036"
+    ],
+    [
+      "006b0cd0",
+      "006b3163"
+    ],
+    [
+      "006b0cd0",
+      "006b318d"
+    ],
+    [
+      "006b0cd0",
+      "006b3291"
+    ],
+    [
+      "006b0cd0",
+      "006b32bb"
+    ],
+    [
+      "006b0cd0",
+      "006b3496"
+    ],
+    [
+      "006b0cd0",
+      "006b34c0"
+    ],
+    [
+      "006b0cd0",
+      "006b35bb"
+    ],
+    [
+      "006b0cd0",
+      "006b35f6"
+    ],
+    [
+      "006b0cd0",
+      "006b3611"
+    ],
+    [
+      "006b2080",
+      "006b2619"
+    ],
+    [
+      "006b2470",
+      "006b26c3"
+    ],
+    [
+      "006b2470",
+      "006b26ed"
+    ],
+    [
+      "006b2470",
+      "006b2920"
+    ],
+    [
+      "006b2470",
+      "006b294a"
+    ],
+    [
+      "006b2470",
+      "006b2f5a"
+    ],
+    [
+      "006b2470",
+      "006b2f84"
+    ],
+    [
+      "006b2470",
+      "006b302b"
+    ],
+    [
+      "006b2470",
+      "006b3158"
+    ],
+    [
+      "006b2470",
+      "006b3182"
+    ],
+    [
+      "006b2470",
+      "006b3286"
+    ],
+    [
+      "006b2470",
+      "006b32b0"
+    ],
+    [
+      "006b2470",
+      "006b348b"
+    ],
+    [
+      "006b2470",
+      "006b34b5"
+    ],
+    [
+      "006b2470",
+      "006b35b0"
+    ],
+    [
+      "006b2470",
+      "006b35de"
+    ],
+    [
+      "006b41f0",
+      "006b273d"
+    ],
+    [
+      "006b41f0",
+      "006b2796"
+    ],
+    [
+      "006b41f0",
+      "006b3468"
+    ],
+    [
+      "006b4310",
+      "006b3244"
+    ],
+    [
+      "006b4310",
+      "006b325c"
+    ],
+    [
+      "006b5000",
+      "006b3012"
+    ],
+    [
+      "0086fab0",
+      "006b2786"
+    ],
+    [
+      "0086fab0",
+      "006b287a"
+    ],
+    [
+      "0086fab0",
+      "006b29b5"
+    ],
+    [
+      "0086fab0",
+      "006b2c88"
+    ],
+    [
+      "0086fab0",
+      "006b2d60"
+    ],
+    [
+      "0086fab0",
+      "006b2e3d"
+    ],
+    [
+      "0086fab0",
+      "006b2f15"
+    ],
+    [
+      "0086fab0",
+      "006b2fef"
+    ],
+    [
+      "0086fab0",
+      "006b3230"
+    ],
+    [
+      "0086fab0",
+      "006b331b"
+    ],
+    [
+      "0086fab0",
+      "006b3520"
+    ],
+    [
+      "0086fab0",
+      "006b37aa"
+    ],
+    [
+      "0086fab0",
+      "006b38b9"
+    ],
+    [
+      "0086fab0",
+      "006b395d"
+    ],
+    [
+      "0086fab0",
+      "006b3a0b"
+    ],
+    [
+      "0086fab0",
+      "006b3a6a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

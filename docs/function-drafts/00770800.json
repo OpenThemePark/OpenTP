@@ -1,0 +1,220 @@
+{
+  "address": "00770800",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00770800",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "MD2 file to descriptor `+78`",
+  "evidence": {
+    "local": [
+      "ev_6ab3ed65c5b48c377aeb4199908859568eb037d034bf0a5d40dce2fc69edaab2",
+      "tools/rea/particle-services-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 93,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   `00770800/004d9d00/00770aa0/00770ad0`, checks magic `1cd15d46`, and accepts",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Stream boundary refinement.** Current `--plb` runs execute original `007cc930` and `007cc440` instead of replacing those wrappers. Open `004038a0 → 00770800` remains a fixture. The synthetic stream supplies virtual slot +8 (read count), +4 (close) and +0 (release with argument 1). `007cc944` reads the optional fifth argument after callee cleanup; `007cc950..95a` publishes equality between returned and requested counts through argument 1. The probe checks success for all 131 reads; a deliberately short result fails the harness, not a claim that the loader itself aborts. The same saved input, table and lifecycle receipts still match. Static parents `00658070`, `00658660`, `00770800` in particle-services bundle. Heap backend and physical file opening remain external.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 69,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Open fallback (static).** `tools/fixed_step_frontier.py --plb-open` checks 19 direct calls from `00770800` against r8, retaining E9 paths in `plb-open-20261215-r1-edges.json`. `00770851` reaches `00455990` (receiver +4); its non-null result becomes ECX at `00770864` for `0044d390` (receiver +38). The fallback instead reloads ECX from `00a0658c` at `007709bc` before `007709d0 → 004064ec → 004557c0`. The latter reads `[ECX]`, then head +4 if non-null. It captures node +4 before calling the object at node +0 via vtable +8 with both incoming arguments and `80000001`. Only EAX exactly 1 succeeds (`004557eb`); exhaustion returns zero. This does not identify a concrete provider or prove which route opens the shipped PLB. No native open call executed.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Ouverture PLB — r9.** 1 282/16 049 dossiers disponibles (7,9880 %), écart 6 743. Quatre nouveaux parents après contrôle des appels directs de `00770800`. Le repli `004557c0` parcourt des objets par appel virtuel ; fournisseur réel non identifié. Analyse statique uniquement.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 410,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  see particle-assets.md. Next: follow 00770800 object attachment to 007ce720",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "00460a10",
+      "00460aa4"
+    ],
+    [
+      "004a6e50",
+      "004a6e63"
+    ],
+    [
+      "004c1740",
+      "004c18b9"
+    ],
+    [
+      "004d6f20",
+      "004d6f40"
+    ],
+    [
+      "004d9d20",
+      "004d9d2a"
+    ],
+    [
+      "005c9250",
+      "005c925e"
+    ],
+    [
+      "006580e0",
+      "006580fb"
+    ],
+    [
+      "006aec50",
+      "006aec78"
+    ],
+    [
+      "006bba20",
+      "006bba36"
+    ],
+    [
+      "006c0a50",
+      "006c0a5f"
+    ],
+    [
+      "006d9040",
+      "006d9093"
+    ],
+    [
+      "006d9040",
+      "006d9322"
+    ],
+    [
+      "00716230",
+      "00716536"
+    ],
+    [
+      "00770bd0",
+      "00770bf2"
+    ],
+    [
+      "00770d10",
+      "00770d38"
+    ],
+    [
+      "007a8090",
+      "007a80e4"
+    ],
+    [
+      "007a8700",
+      "007a8767"
+    ],
+    [
+      "007b8ff0",
+      "007b8ffe"
+    ]
+  ],
+  "callees": [
+    [
+      "0044d390",
+      "00770866"
+    ],
+    [
+      "0044d840",
+      "007708c1"
+    ],
+    [
+      "004557c0",
+      "007709d0"
+    ],
+    [
+      "00455990",
+      "00770851"
+    ],
+    [
+      "007ccce0",
+      "00770899"
+    ],
+    [
+      "007ccce0",
+      "00770963"
+    ],
+    [
+      "007ccce0",
+      "007709b7"
+    ],
+    [
+      "007ccdd0",
+      "00770879"
+    ],
+    [
+      "007ccdd0",
+      "0077088a"
+    ],
+    [
+      "007cce10",
+      "007708f8"
+    ],
+    [
+      "007cce10",
+      "00770906"
+    ],
+    [
+      "007cce10",
+      "00770917"
+    ],
+    [
+      "007cce10",
+      "0077093a"
+    ],
+    [
+      "007cce10",
+      "00770948"
+    ],
+    [
+      "007cce10",
+      "00770959"
+    ],
+    [
+      "007cce10",
+      "00770994"
+    ],
+    [
+      "007cce10",
+      "007709e7"
+    ],
+    [
+      "007ce610",
+      "00770838"
+    ],
+    [
+      "0086fed9",
+      "0077081e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

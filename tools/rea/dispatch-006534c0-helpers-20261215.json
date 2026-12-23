@@ -1,0 +1,46 @@
+[
+  {
+    "id": "helper-c8b0-analysis",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089c8b0",
+      "detail": "complete"
+    }
+  },
+  {
+    "id": "helper-c8b0-callers",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089c8b0"
+    }
+  },
+  {
+    "id": "helper-c8b0-callees",
+    "tool": "procedure_callees",
+    "arguments": {
+      "procedure": "0x0089c8b0"
+    }
+  },
+  {
+    "id": "helper-fc80-analysis",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0089fc80",
+      "detail": "complete"
+    }
+  },
+  {
+    "id": "helper-fc80-callers",
+    "tool": "procedure_callers",
+    "arguments": {
+      "procedure": "0x0089fc80"
+    }
+  },
+  {
+    "id": "helper-fc80-callees",
+    "tool": "procedure_callees",
+    "arguments": {
+      "procedure": "0x0089fc80"
+    }
+  }
+]

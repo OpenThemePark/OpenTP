@@ -10,6 +10,7 @@ public partial class ParkCursorController : Node
 	private const string CURSOR_NO_PLACE = "res://OGData/Data/ui/cursors/Cnog.tga";
 	private const string CURSOR_ERASE = "res://OGData/Data/ui/cursors/Cera.tga";
 	private const string CURSOR_CAMERA = "res://OGData/Data/ui/cursors/Ccam.tga";
+	private const string CURSOR_QUEUE = "res://OGData/Data/ui/cursors/Cque.tga";
 	private const int CursorFrameCount = 4;
 	private const double CursorFrameDurationSeconds = 0.2d;
 	private const int CursorScale = 2;
@@ -48,6 +49,7 @@ public partial class ParkCursorController : Node
 	}
 
 	private const float PreviewLiftY = 1.6f;
+	private ArrayMesh? _raisedPreviewMesh;
 
 	private GameUiContext _context = null!;
 	private IncBuildLayer _buildLayer = null!;
@@ -74,6 +76,7 @@ public partial class ParkCursorController : Node
 	private CursorAnimation? _cursorNoPlace;
 	private CursorAnimation? _cursorErase;
 	private CursorAnimation? _cursorCamera;
+	private CursorAnimation? _cursorQueue;
 	private TerrainCursorTool _lastCursorToolState = TerrainCursorTool.Pointer;
 	private bool _lastPlacementValidState = true;
 	private CursorAnimation? _activeCursorAnimation;
@@ -87,8 +90,7 @@ public partial class ParkCursorController : Node
 		Name = "ParkCursorController";
 		ProcessMode = ProcessModeEnum.Always;
 
-		_previewRoot = new Node3D { Name = "cursor_preview" };
-		_context.Terrain.SceneRoot.AddChild( _previewRoot );
+		EnsurePreviewRoot();
 
 		// Load cursors from OGData
 		LoadCursors();
@@ -116,12 +118,40 @@ public partial class ParkCursorController : Node
 
 	public void SetTool( TerrainCursorTool tool )
 	{
+		EndRideConnection();
 		_tool = tool;
 		_pendingPlacementObject = null;
 		_pendingLandPurchaseObject = null;
+		CancelStaffPlacement();
 		ClearAnchors();
 		HidePreview();
 		UpdateCursor( isPlacementValid: true );
+	}
+
+	/// <summary>Raised when the controller goes back to selection by itself, for the tool palette.</summary>
+	public event System.Action? SelectionRestored;
+
+	private bool _awayFromPark;
+
+	// Coming back from the camcorder or the free camera always lands on the selection tool.
+	private void RestoreSelectionAfterViews()
+	{
+		bool away = _context.CamcorderCamera?.Current == true || _context.ParkCamera?.IsFreeCam == true;
+		if ( _awayFromPark && !away )
+		{
+			SetTool( TerrainCursorTool.Pointer );
+			SelectionRestored?.Invoke();
+		}
+		_awayFromPark = away;
+	}
+
+	// W turns the object being placed by a quarter turn; the model, its tiles and its doors follow.
+	private void TurnPendingObject()
+	{
+		var pending = _pendingPlacementObject!;
+		_pendingPlacementObject = new TpiGameObject( pending.SubDir, pending.WadName, pending.WadPath,
+			pending.Metadata!.Turned( pending.Metadata.PlacementTurns + 1 ) );
+		HidePreview();
 	}
 
 	public void BeginObjectPlacement( IGameObject definition )
@@ -129,6 +159,8 @@ public partial class ParkCursorController : Node
 		if ( definition.Metadata == null && !IsLandPurchaseDefinition( definition ) )
 			return;
 
+		EndRideConnection();
+		CancelStaffPlacement();
 		if ( IsLandPurchaseDefinition( definition ) )
 		{
 			_tool = TerrainCursorTool.Pointer;
@@ -148,7 +180,11 @@ public partial class ParkCursorController : Node
 
 	public override void _Process( double delta )
 	{
+		EnsurePreviewRoot();
 		AdvanceCursorAnimation( delta );
+		FlashUnfinishedQueues( delta );
+		SyncRideOpenings();
+		RestoreSelectionAfterViews();
 
 		if ( !ShouldProcessCursor() )
 		{
@@ -168,10 +204,19 @@ public partial class ParkCursorController : Node
 			return;
 		}
 
+		if ( _pendingStaffSlot != null )
+		{
+			bool canStand = _context.Terrain.CanStandStaff( hoveredTile );
+			SyncPreview( new[] { hoveredTile }, PreviewKind.Path, canStand );
+			UpdateCursor( canStand );
+			return;
+		}
+
 		if ( _pendingPlacementObject?.Metadata != null )
 		{
 			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
-			bool canPlace = _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
+			bool canPlace = _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) &&
+				CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) );
 			SyncObjectPreview( previewTiles, canPlace );
 			UpdateCursor( canPlace );
 			return;
@@ -197,17 +242,16 @@ public partial class ParkCursorController : Node
 					_pathAnchor.HasValue
 						? BuildOrthogonalPath( _pathAnchor.Value, hoveredTile, disableLPositioning: true )
 						: BuildOrthogonalPath( hoveredTile, hoveredTile, disableLPositioning: true );
-				SyncPreview(
-					pathTiles,
-					PreviewKind.Path,
-					_context.Terrain.CanPlacePathTiles( pathTiles ) );
+				SyncPathPreview( pathTiles );
+				break;
+			case TerrainCursorTool.Queue:
+				ProcessQueuePreview( hoveredTile );
+				break;
+			case TerrainCursorTool.ExitPath:
+				ProcessExitPreview( hoveredTile );
 				break;
 			case TerrainCursorTool.Delete:
-				SyncPreview(
-					_deleteAnchor.HasValue
-						? BuildRectangleEdge( _deleteAnchor.Value, hoveredTile )
-						: BuildRectangleEdge( hoveredTile, hoveredTile ),
-					PreviewKind.Delete );
+				SyncDeletePreview( _deleteAnchor ?? hoveredTile, hoveredTile );
 				break;
 			default:
 				HidePreview();
@@ -222,31 +266,45 @@ public partial class ParkCursorController : Node
 
 		if ( ev is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape )
 		{
+			if ( _tool is TerrainCursorTool.Queue or TerrainCursorTool.ExitPath )
+			{
+				LeaveRideConnection();
+				GetViewport()?.SetInputAsHandled();
+				return;
+			}
 			_pendingPlacementObject = null;
 			_pendingLandPurchaseObject = null;
+			// Cancelling a candidate must not also open the pause menu over the park.
+			if ( _pendingStaffSlot != null )
+				GetViewport()?.SetInputAsHandled();
+			CancelStaffPlacement();
 			ClearAnchors();
 			HidePreview();
+			return;
+		}
+
+		if ( ev is InputEventKey { Pressed: true, Echo: false, Keycode: Key.W } && _pendingPlacementObject?.Metadata != null )
+		{
+			TurnPendingObject();
+			GetViewport()?.SetInputAsHandled();
 			return;
 		}
 
 		if ( ev is not InputEventMouseButton mouse || !mouse.Pressed )
 			return;
 
-		if ( mouse.ButtonIndex == MouseButton.Right )
-		{
-			_pendingPlacementObject = null;
-			_pendingLandPurchaseObject = null;
-			ClearAnchors();
-			HidePreview();
-			GetViewport()?.SetInputAsHandled();
-			return;
-		}
-
 		if ( mouse.ButtonIndex != MouseButton.Left || IsPointerOverBlockingUi() )
 			return;
 
 		if ( !TryGetHoveredTile( out var hoveredTile, out var worldPoint ) )
 			return;
+
+		if ( _pendingStaffSlot != null )
+		{
+			HandleStaffPlacementClick( hoveredTile );
+			GetViewport()?.SetInputAsHandled();
+			return;
+		}
 
 		if ( _pendingPlacementObject != null )
 		{
@@ -264,6 +322,18 @@ public partial class ParkCursorController : Node
 
 		switch ( _tool )
 		{
+			case TerrainCursorTool.Pointer:
+				if ( TryResumeQueue( hoveredTile ) )
+					GetViewport()?.SetInputAsHandled();
+				break;
+			case TerrainCursorTool.Queue:
+				HandleQueueClick( hoveredTile );
+				GetViewport()?.SetInputAsHandled();
+				break;
+			case TerrainCursorTool.ExitPath:
+				HandleExitPathClick( hoveredTile );
+				GetViewport()?.SetInputAsHandled();
+				break;
 			case TerrainCursorTool.Path:
 				HandlePathClick( hoveredTile );
 				GetViewport()?.SetInputAsHandled();
@@ -273,7 +343,7 @@ public partial class ParkCursorController : Node
 				GetViewport()?.SetInputAsHandled();
 				break;
 			case TerrainCursorTool.Camera:
-				ActivateCamcorderAt( worldPoint );
+				ActivateCamcorderAt( OutsideAttraction( hoveredTile, worldPoint ) );
 				SetTool( TerrainCursorTool.Pointer );
 				GetViewport()?.SetInputAsHandled();
 				break;
@@ -325,11 +395,14 @@ public partial class ParkCursorController : Node
 	{
 		if ( !_pathAnchor.HasValue )
 		{
+			if ( TryResumeQueue( hoveredTile ) )
+				return;
+
 			var initialPath = BuildOrthogonalPath( hoveredTile, hoveredTile );
-			if ( !_context.Terrain.CanPlacePathTiles( initialPath ) )
+			if ( !CanLayPath( initialPath ) )
 			{
 				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
-				SyncPreview( initialPath, PreviewKind.Path, false );
+				SyncPathPreview( initialPath );
 				return;
 			}
 
@@ -340,15 +413,15 @@ public partial class ParkCursorController : Node
 		}
 
 		var previewTiles = BuildOrthogonalPath( _pathAnchor.Value, hoveredTile, disableLPositioning: true );
-		if ( !_context.Terrain.CanPlacePathTiles( previewTiles ) )
+		if ( !CanLayPath( previewTiles ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
-			SyncPreview( previewTiles, PreviewKind.Path, false );
+			SyncPathPreview( previewTiles );
 			return;
 		}
-
-		_context.Terrain.PlacePathTiles( previewTiles );
-		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
+		LayPaidPath( previewTiles );
+		UiSoundPlayer.Play( _context.Terrain.TryConnectQueues( previewTiles )
+			? UiSoundPlayer.UiSound.ConnectPath : UiSoundPlayer.UiSound.LayPath );
 		_pathAnchor = null;
 		HidePreview();
 	}
@@ -359,15 +432,19 @@ public partial class ParkCursorController : Node
 		if ( !_deleteAnchor.HasValue )
 		{
 			_deleteAnchor = hoveredTile;
-			SyncPreview( BuildRectangleEdge( hoveredTile, hoveredTile ), PreviewKind.Delete );
+			SyncDeletePreview( hoveredTile, hoveredTile );
 			return;
 		}
 
 		var destroyed = _context.Terrain.DestroyPlacedContentInRect( _deleteAnchor.Value, hoveredTile );
-		if ( destroyed.RemovedAnyPaths )
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.TearUp );
+		if ( _context.Loader.Finance is { } finance && destroyed.Demolished is { } demolished )
+			foreach ( var attraction in demolished )
+				finance.RefundDemolition( attraction, _context.Loader.ParkTimeTicks );
+		// An attraction going up drowns the tearing of paths: one sound only.
 		if ( destroyed.RemovedAnyObjects )
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Bomb );
+		else if ( destroyed.RemovedAnyPaths )
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.TearUp );
 		_deleteAnchor = null;
 		HidePreview();
 	}
@@ -377,12 +454,12 @@ public partial class ParkCursorController : Node
 		if ( _pendingPlacementObject?.Metadata == null )
 			return;
 
-		if ( !_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) )
+		if ( !_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) ||
+			!CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return;
 		}
-
 		var placedNode = _context.Loader.SpawnPlacedCatalogObject( _pendingPlacementObject, hoveredTile );
 		if ( placedNode == null )
 		{
@@ -398,7 +475,8 @@ public partial class ParkCursorController : Node
 		}
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
-		PlaceObjectAttachmentPaths( _pendingPlacementObject.Metadata, hoveredTile );
+		_context.Loader.Finance?.PayObject( _pendingPlacementObject.Metadata );
+		bool queueStarted = PlaceObjectAttachmentPaths( _pendingPlacementObject.Metadata, hoveredTile );
 		var (shapeWidth, shapeHeight) = PlacementValidator.GetShapeSize( _pendingPlacementObject.Metadata.Shape );
 		if ( shapeWidth <= 0 )
 			shapeWidth = 1;
@@ -412,6 +490,30 @@ public partial class ParkCursorController : Node
 
 		_pendingPlacementObject = null;
 		HidePreview();
+		if ( queueStarted )
+			BeginQueue( hoveredTile );
+	}
+
+	private bool CanAfford( int cost ) => _context.Loader.Finance?.CanAfford( cost ) ?? true;
+
+	/// <summary>The catalogue only hands out objects the park can pay for (0057fb10).</summary>
+	public bool CanSelectFromCatalogue( IGameObject definition )
+		=> definition.Metadata is not { } info || CanAfford( ParkFinance.CataloguePrice( info ) );
+
+	private int PathCost( IReadOnlyList<Vector2I> tiles )
+		=> _context.Loader.Finance is { } finance
+			? _context.Terrain.CountNewPathTiles( tiles ) * finance.Tuning.Costs.PathCell : 0;
+
+	// A stroke the park cannot pay in full is refused as a whole (0065e170).
+	private bool CanLayPath( IReadOnlyList<Vector2I> tiles )
+		=> _context.Terrain.CanPlacePathTiles( tiles ) && CanAfford( PathCost( tiles ) );
+
+	private void LayPaidPath( IReadOnlyList<Vector2I> tiles )
+	{
+		int fresh = _context.Terrain.CountNewPathTiles( tiles );
+		_context.Terrain.PlacePathTiles( tiles );
+		if ( _context.Loader.Finance is { } finance )
+			finance.PayTiles( fresh, finance.Tuning.Costs.PathCell );
 	}
 
 	private void HandleLandPurchaseClick( Vector2I hoveredTile )
@@ -440,6 +542,26 @@ public partial class ParkCursorController : Node
 		HidePreview();
 	}
 
+	// The walker cannot start inside a building or in the water: take the nearest free tile.
+	private Vector3 OutsideAttraction( Vector2I tile, Vector3 worldPoint )
+	{
+		bool Taken( Vector2I at ) => _context.Terrain.TryGetObjectTop( at, out _ ) || _context.Terrain.IsWaterOrWall( at );
+		if ( !Taken( tile ) )
+			return worldPoint;
+
+		for ( int ring = 1; ring <= 8; ring++ )
+		for ( int y = -ring; y <= ring; y++ )
+		for ( int x = -ring; x <= ring; x++ )
+		{
+			var next = tile + new Vector2I( x, y );
+			if ( Mathf.Max( Mathf.Abs( x ), Mathf.Abs( y ) ) == ring && !Taken( next ) &&
+				 _context.Terrain.TryGetTerrainTileWorldCenter( next.X, next.Y, out var centre ) )
+				return centre;
+		}
+
+		return worldPoint;
+	}
+
 	private void ActivateCamcorderAt( Vector3 worldPoint )
 	{
 		if ( _context.CamcorderCamera == null || _context.ParkCamera == null )
@@ -447,6 +569,7 @@ public partial class ParkCursorController : Node
 
 		_context.CamcorderCamera.GroundPosition = worldPoint;
 		_context.CamcorderCamera.Yaw = _context.ParkCamera.GlobalRotation.Y;
+		_buildLayer.PlayCameraStaticTransition();
 		_context.ParkCamera.Current = false;
 		_context.CamcorderCamera.Current = true;
 		_context.CamcorderCamera.IsActive = true;
@@ -461,14 +584,58 @@ public partial class ParkCursorController : Node
 			return;
 
 		_context.CamcorderCamera.CamcorderExited -= OnCamcorderExited;
+		_buildLayer.PlayCameraStaticTransition();
 		_buildLayer.SetBottomBarVisible( true );
 		_context.CamcorderCamera.Current = false;
 		_context.ParkCamera.Current = true;
 		_context.CamcorderCamera.IsActive = false;
 	}
 
+	private void EnsurePreviewRoot()
+	{
+		var sceneRoot = _context.Terrain.SceneRoot;
+		if ( _previewRoot != null && GodotObject.IsInstanceValid( _previewRoot ) )
+		{
+			if ( _previewRoot.GetParent() == sceneRoot )
+				return;
+			_previewRoot.QueueFree();
+		}
+
+		_previewTiles.Clear();
+		_previewMeshes.Clear();
+		_queueMarkers.Clear();
+		_previewRoot = new Node3D { Name = "cursor_preview" };
+		sceneRoot.AddChild( _previewRoot );
+	}
+
+	private void SyncPathPreview( IReadOnlyList<Vector2I> stroke )
+		=> SyncStrokePreview( stroke, length => _context.Terrain.CanPlacePathTiles( new[] { stroke[length - 1] } ) &&
+			CanAfford( PathCost( System.Linq.Enumerable.ToList( System.Linq.Enumerable.Take( stroke, length ) ) ) ) );
+
+	// Blue up to the first obstacle of the stroke, red from there on.
+	private void SyncStrokePreview( IReadOnlyList<Vector2I> stroke, System.Func<int, bool> isValidUpTo )
+	{
+		int valid = 0;
+		while ( valid < stroke.Count && isValidUpTo( valid + 1 ) )
+			valid++;
+
+		SyncPreview( stroke, PreviewKind.Path );
+		for ( int i = valid; i < stroke.Count; i++ )
+			if ( _previewTiles.TryGetValue( stroke[i], out var tile ) && GodotObject.IsInstanceValid( tile ) )
+				tile.SetSurfaceOverrideMaterial( 0, _pathPreviewInvalidMaterial );
+	}
+
+	// The outline of the dragged rectangle, plus everything it takes with it.
+	private void SyncDeletePreview( Vector2I from, Vector2I to )
+	{
+		var tiles = BuildRectangleEdge( from, to );
+		tiles.AddRange( _context.Terrain.DemolitionExtras( from, to ) );
+		SyncPreview( tiles, PreviewKind.Delete );
+	}
+
 	private void SyncPreview( IReadOnlyList<Vector2I> tiles, PreviewKind kind, bool isValid = true )
 	{
+		EnsurePreviewRoot();
 		var active = new HashSet<Vector2I>( tiles );
 		foreach ( var coord in active )
 		{
@@ -488,8 +655,17 @@ public partial class ParkCursorController : Node
 			}
 
 			tile.Visible = true;
-			tile.Mesh = GetOrCreatePreviewMesh( coord, worldCenter );
-			tile.GlobalPosition = worldCenter;
+			// Over an attraction the selector lies on top of it instead of hiding underneath.
+			if ( _context.Terrain.TryGetObjectTop( coord, out float top ) )
+			{
+				tile.Mesh = _raisedPreviewMesh ??= BuildPreviewMesh( null );
+				tile.GlobalPosition = new Vector3( worldCenter.X, top, worldCenter.Z );
+			}
+			else
+			{
+				tile.Mesh = GetOrCreatePreviewMesh( coord, worldCenter );
+				tile.GlobalPosition = worldCenter;
+			}
 			tile.SetSurfaceOverrideMaterial( 0, ResolvePreviewMaterial( kind, isValid ) );
 		}
 
@@ -502,6 +678,7 @@ public partial class ParkCursorController : Node
 
 	private void SyncObjectPreview( IReadOnlyList<ObjectPreviewTile> tiles, bool canPlace )
 	{
+		EnsurePreviewRoot();
 		var active = new HashSet<Vector2I>();
 		foreach ( var preview in tiles )
 		{
@@ -622,7 +799,7 @@ public partial class ParkCursorController : Node
 		var edgeStates = new Dictionary<PlacementEdge, EdgePreviewEdgeState>();
 		foreach ( var cell in cells )
 		{
-			if ( !TryResolveMarkerEdge( cell, shapeHeight, out var edge, out bool isEntrance, out bool isExit ) )
+			if ( !TryResolveMarkerEdge( cell, shapeHeight, obj.PlacementTurns, out var edge, out bool isEntrance, out bool isExit ) )
 				continue;
 
 			if ( !edgeStates.TryGetValue( edge, out var state ) )
@@ -759,7 +936,8 @@ public partial class ParkCursorController : Node
 		return mesh;
 	}
 
-	private ArrayMesh BuildPreviewMesh( Vector3 worldCenter )
+	// Follows the ground around worldCenter, or is flat when there is none.
+	private ArrayMesh BuildPreviewMesh( Vector3? worldCenter )
 	{
 		const float half = TileGrid.TileWorldSize * 0.5f;
 		float y00 = GetPreviewVertexYOffset( worldCenter, -half, half );
@@ -795,8 +973,11 @@ public partial class ParkCursorController : Node
 		return mesh;
 	}
 
-	private float GetPreviewVertexYOffset( Vector3 worldCenter, float localX, float localZ )
+	private float GetPreviewVertexYOffset( Vector3? ground, float localX, float localZ )
 	{
+		if ( ground is not { } worldCenter )
+			return PreviewLiftY;
+
 		float worldX = worldCenter.X + localX;
 		float worldZ = worldCenter.Z + localZ;
 		if ( _context.Loader.TryGetTerrainHeightAtWorldXZ( worldX, worldZ, out float terrainY ) )
@@ -808,6 +989,7 @@ public partial class ParkCursorController : Node
 	private static bool TryResolveMarkerEdge(
 		PlacementValidator.PlacedShapeCell cell,
 		int shapeHeight,
+		int turns,
 		out PlacementEdge edge,
 		out bool isEntrance,
 		out bool isExit )
@@ -823,6 +1005,14 @@ public partial class ParkCursorController : Node
 		int northDistance = cell.SourceRow;
 		int southDistance = shapeHeight - 1 - cell.SourceRow;
 		edge = northDistance < southDistance ? PlacementEdge.North : PlacementEdge.South;
+		for ( int turn = 0; turn < turns; turn++ )
+			edge = edge switch
+			{
+				PlacementEdge.North => PlacementEdge.West,
+				PlacementEdge.West => PlacementEdge.South,
+				PlacementEdge.South => PlacementEdge.East,
+				_ => PlacementEdge.North,
+			};
 		return true;
 	}
 
@@ -911,22 +1101,32 @@ public partial class ParkCursorController : Node
 		return material;
 	}
 
-	private void PlaceObjectAttachmentPaths( TpiObjectInfo obj, Vector2I anchor )
+	// Lays the path stubs of a new object. A ride's separate entrance starts a queue instead.
+	private bool PlaceObjectAttachmentPaths( TpiObjectInfo obj, Vector2I anchor )
 	{
 		var placements = new Dictionary<Vector2I, TerrainPathPlacement>();
+		Vector2I? entrance = null, entranceDoor = null, exit = null;
 		foreach ( var attachment in BuildObjectAttachmentMarkers( obj, anchor ) )
 		{
-			var kind = attachment.HasEntrance && !attachment.HasExit
-				? TerrainPathTileKind.Queue
-				: TerrainPathTileKind.Normal;
+			var direction = GetAttachmentConnectionDirection( attachment.Edge );
+			if ( obj.HasQueue && attachment.HasEntrance && !attachment.HasExit && entrance == null )
+			{
+				entrance = attachment.Coord;
+				entranceDoor = ParkTerrainRuntime.NeighbourTile( attachment.Coord, direction );
+				continue;
+			}
+			if ( attachment.HasExit && !attachment.HasEntrance )
+				exit ??= attachment.Coord;
 			placements[attachment.Coord] = new TerrainPathPlacement(
 				attachment.Coord,
-				kind,
-				GetAttachmentConnectionDirection( attachment.Edge ) );
+				TerrainPathTileKind.Normal,
+				direction );
 		}
 
 		if ( placements.Count > 0 )
 			_context.Terrain.PlacePathTiles( new List<TerrainPathPlacement>( placements.Values ) );
+
+		return entrance is { } cell && _context.Terrain.StartQueue( anchor, cell, entranceDoor!.Value, exit );
 	}
 
 	private static List<ObjectAttachmentMarker> BuildObjectAttachmentMarkers( TpiObjectInfo obj, Vector2I anchor )
@@ -955,7 +1155,7 @@ public partial class ParkCursorController : Node
 		var edgeStates = new Dictionary<PlacementEdge, EdgePreviewEdgeState>();
 		foreach ( var cell in cells )
 		{
-			if ( !TryResolveMarkerEdge( cell, shapeHeight, out var edge, out bool isEntrance, out bool isExit ) )
+			if ( !TryResolveMarkerEdge( cell, shapeHeight, obj.PlacementTurns, out var edge, out bool isEntrance, out bool isExit ) )
 				continue;
 
 			if ( !edgeStates.TryGetValue( edge, out var state ) )
@@ -1031,6 +1231,7 @@ public partial class ParkCursorController : Node
 		_cursorNoPlace = LoadCursorTexture( CURSOR_NO_PLACE, "no-place" );
 		_cursorErase = LoadCursorTexture( CURSOR_ERASE, "erase" );
 		_cursorCamera = LoadCursorTexture( CURSOR_CAMERA, "camera" );
+		_cursorQueue = LoadCursorTexture( CURSOR_QUEUE, "queue" );
 	}
 
 	private static CursorAnimation? LoadCursorTexture( string path, string label )
@@ -1145,6 +1346,7 @@ public partial class ParkCursorController : Node
 			{
 				TerrainCursorTool.Delete => _cursorErase,
 				TerrainCursorTool.Camera => _cursorCamera,
+				TerrainCursorTool.Queue => _cursorQueue,
 				_ => _cursorNormal,  // Pointer, Path, Postcard
 			};
 

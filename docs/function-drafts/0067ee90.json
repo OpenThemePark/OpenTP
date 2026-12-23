@@ -1,0 +1,127 @@
+{
+  "address": "0067ee90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067ee90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PathTile_SelectPiece"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_32b1eeef5a40461115c67cf2374db0379253769372a18485b195304f11388f14",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 360,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `0067ee90` | `PathTile_SelectPiece` (neighbour mask to piece and angle; queue and path tables) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "PathTile_SelectPiece",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 284,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- `0067fb80` / `0067fce0` update one cell. `0067ee90` picks piece and angle from the cell's neighbour mask (cell `+0xc`): queue table `009d5c90`, path table `009d5d18`. Bits: `0x01` row - 1, `0x04` column + 1, `0x10` row + 1, `0x40` column - 1. The bit assignment matches the rail openings of the models.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0067fb80",
+      "0067fb98"
+    ]
+  ],
+  "callees": [
+    [
+      "005c17b0",
+      "0067f165"
+    ],
+    [
+      "005c17f0",
+      "0067f177"
+    ],
+    [
+      "005c17f0",
+      "0067f19f"
+    ],
+    [
+      "005d8150",
+      "0067f157"
+    ],
+    [
+      "005d81b0",
+      "0067f1b6"
+    ],
+    [
+      "005d92e0",
+      "0067f13e"
+    ],
+    [
+      "0065cb00",
+      "0067ee99"
+    ],
+    [
+      "0065cb00",
+      "0067ef5d"
+    ],
+    [
+      "0065cb00",
+      "0067f03b"
+    ],
+    [
+      "0065cb00",
+      "0067f085"
+    ],
+    [
+      "0065cb00",
+      "0067f12e"
+    ],
+    [
+      "0065cb00",
+      "0067f14f"
+    ],
+    [
+      "0065cbf0",
+      "0067ef66"
+    ],
+    [
+      "0065cbf0",
+      "0067f044"
+    ],
+    [
+      "0065cc40",
+      "0067eead"
+    ],
+    [
+      "0065cc40",
+      "0067f07c"
+    ],
+    [
+      "006855e0",
+      "0067f1a6"
+    ],
+    [
+      "00685760",
+      "0067f16c"
+    ],
+    [
+      "00870d38",
+      "0067f0fc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

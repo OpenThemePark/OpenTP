@@ -1,0 +1,86 @@
+{
+  "address": "006b1ea0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006b1ea0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Math_InitSineTable"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Target and retained REA evidence",
+  "evidence": {
+    "siblings": [
+      "ev_b7b6051a555d73f4797a921799f4ebc297d2aea3a8e5f745189ad101f7bf2b4a",
+      "../OpenTPI-rea-numeric-worker-new/rea-init/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-numeric.md",
+      "line": 62,
+      "match": "adresse",
+      "heading": "Target and retained REA evidence",
+      "quote": "| `rea-init/sine-initializer.json`, `ev_b7b6051a555d73f4797a921799f4ebc297d2aea3a8e5f745189ad101f7bf2b4a` | Complete `006b1ea0..006b1f1e` assembly, pseudocode and direct callees. |",
+      "alias": null,
+      "sha256": "3b5130746a59380f298af99d2a46a46f0890df289e4ecb489a3ca9a0e7d045dc"
+    },
+    {
+      "page": "decompile/flyingride-rea-numeric.md",
+      "line": 79,
+      "match": "adresse",
+      "heading": "Dynamic sine table initialization",
+      "quote": "REA assembly proves that `006b1ea0`:",
+      "alias": null,
+      "sha256": "3b5130746a59380f298af99d2a46a46f0890df289e4ecb489a3ca9a0e7d045dc"
+    },
+    {
+      "page": "decompile/flyingride-rea-services-adapter.md",
+      "line": 71,
+      "match": "adresse",
+      "heading": "Numerical admission and bindings",
+      "quote": "| `ReadSineTable(index)` | `FlyingRideNumericCore.ReadSineTable`, original `006b1ea0` initialization, captured 4096 DWORDs; callers retain native masking |",
+      "alias": null,
+      "sha256": "8b10f4ec87d642fd2d47d1259bfb5014df35ea4bff496e92cf292c40cd9eab4a"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 193,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006b1ea0` | `Math_InitSineTable` (one-shot, allocs 16KB fsin table) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Math_InitSineTable",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 786,
+      "match": "adresse",
+      "heading": "AI / Pathfinding Init",
+      "quote": "`FUN_00693270` (`006b1ea0` = `Math_InitSineTable` already named) initialises the peep AI system:",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a3362"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb70",
+      "006b1ece"
+    ],
+    [
+      "0086fab0",
+      "006b1efb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,67 @@
+{
+  "address": "00693550",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00693550",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "KartRides_ClearAll"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 639,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `00693550` | `KartRides_ClearAll` (clear all active tracks and peeps; reset collider pool) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "KartRides_ClearAll",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 131,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00693550` | `KartRides_ClearAll` | confirmed | Clears all active tracks; resets collider pool |",
+      "alias": "KartRides_ClearAll",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 227,
+      "match": "adresse",
+      "heading": "Named Kart functions",
+      "quote": "| `00693550` | `KartRides_ClearAll` | confirmed | Reset all kart slots |",
+      "alias": "KartRides_ClearAll",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "0043f370",
+      "0043f694"
+    ]
+  ],
+  "callees": [
+    [
+      "00693a20",
+      "00693677"
+    ],
+    [
+      "00694b00",
+      "00693719"
+    ],
+    [
+      "0069b800",
+      "00693660"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

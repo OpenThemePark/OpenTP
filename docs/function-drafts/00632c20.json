@@ -1,0 +1,113 @@
+{
+  "address": "00632c20",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "StaffStrike_ProcessMonthly",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "StaffStrike_ProcessMonthly"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 5,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_23d5df444c944b0b35a5380dee7d0f69c61caf2f41cd4079190da2f48e0df556",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 463,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00632c20` | `StaffStrike_ProcessMonthly` (six-category populated/turn guards, then consider/advance or end strike) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "StaffStrike_ProcessMonthly",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Monthly staff-strike cadence",
+      "quote": "The previously named security-level update at `00632c20` is instead",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 315,
+      "match": "nom",
+      "heading": "Monthly staff-strike cadence",
+      "quote": "`StaffStrike_ProcessMonthly`, called by `StaffEventManager_ReceiveMessage` for `0x0c`.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 714,
+      "match": "nom",
+      "heading": "Candidate and wage globals",
+      "quote": "to candidate/staff type IDs `1, 0, 3, 2, 4, 5`. `StaffStrike_ProcessMonthly`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 715,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "(`00632c20`) skips empty categories and duplicate ParkMap turns, stores the current",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 126,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact six-category monthly staff-strike cadence from `StaffStrike_ProcessMonthly` (`00632c20`), including signed population guards, duplicate-turn suppression, turn-write order, and the active-strike end branch.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 167,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff strike monthly cadence | confirmed and ported as isolated core | `00632c20`; full decision/state machine `006330b0` remains external |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Monthly staff-strike cadence corrected and ported in isolation**: `StaffEventManager_ReceiveMessage` event `0x0c` calls `StaffStrike_ProcessMonthly` (`00632c20`), not a security-level update. It processes six non-empty categories in Mechanic→Handyman→Guard→Entertainer→Researcher→Gardener order, suppresses duplicate ParkMap turns, and either calls `006330b0` or ends the active strike. The outer cadence is tested; the full strike-decision body remains disconnected.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006323c0",
+      "006323ed"
+    ]
+  ],
+  "callees": [
+    [
+      "006330b0",
+      "00632cb8"
+    ],
+    [
+      "006342b0",
+      "00632cae"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

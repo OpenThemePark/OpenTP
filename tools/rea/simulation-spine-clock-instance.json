@@ -1,0 +1,7 @@
+[
+  {"id":"clock-instance-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00a03bc0"}},
+  {"id":"clock-current-time-dossier","tool":"analyze_function","arguments":{"procedure":"0x0041bde0"}},
+  {"id":"clock-current-time-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0041bde0"}},
+  {"id":"clock-object-init-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0041b930"}},
+  {"id":"clock-object-read-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x0041b9d0"}}
+]

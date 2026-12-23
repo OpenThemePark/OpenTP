@@ -1,0 +1,63 @@
+{
+  "address": "0049a700",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0049a700",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Declared, unimplemented engine boundaries",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-tour-controls.md",
+      "line": 63,
+      "match": "adresse",
+      "heading": "Declared, unimplemented engine boundaries",
+      "quote": "- `0049a700` attach and `0049a820` detach, including original entity+8 resolution.",
+      "alias": null,
+      "sha256": "1a779d26f090baf448779d1f8fa6f306f6d5940fef79493a0a758df90e1ee5e2"
+    }
+  ],
+  "callers": [
+    [
+      "0047cd70",
+      "0047ce7d"
+    ],
+    [
+      "006990a0",
+      "00699222"
+    ],
+    [
+      "0069a250",
+      "0069a2a5"
+    ],
+    [
+      "006adf70",
+      "006ae099"
+    ],
+    [
+      "006b5d20",
+      "006b5dfc"
+    ]
+  ],
+  "callees": [
+    [
+      "004e4810",
+      "0049a76c"
+    ],
+    [
+      "004e4810",
+      "0049a7c3"
+    ],
+    [
+      "0060ffb0",
+      "0049a747"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,123 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "fn-0062ca10",
+      "tool": "analyze_function",
+      "evidence_id": "ev_9180b5bcbf997639fa33823fe5972bbf6f9bc03f38315f442a9498eaecd673d7",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-0062ca10.json"
+    },
+    {
+      "step": "fn-00629650",
+      "tool": "analyze_function",
+      "evidence_id": "ev_a9ea4dd28eeb03855628a2581c9f90587c9bcbf534bcd4ff2a6e8c59ef370e31",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-00629650.json"
+    },
+    {
+      "step": "fn-00419b20",
+      "tool": "analyze_function",
+      "evidence_id": "ev_2075021b7da515a39119dde1587f0a7b68a457a941113f9f30518c94543262ae",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-00419b20.json"
+    },
+    {
+      "step": "fn-005daad0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_b18e56324c8dde168a1ead410aed04a0826b22f5acae333e744d1d0cc9f52005",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-005daad0.json"
+    },
+    {
+      "step": "fn-005e9320",
+      "tool": "analyze_function",
+      "evidence_id": "ev_147adedd7f82f3a43ee9ebf50808a9fb767b5c4a5e2fe798fc12447847ac22f8",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-005e9320.json"
+    },
+    {
+      "step": "fn-0062c6b0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_9efb1421cc6254bc41128c33b1641f58f382797bc193bd378c73f567e9fc753a",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-0062c6b0.json"
+    },
+    {
+      "step": "fn-006256a0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_72d01456b5c580c7990547c7c40d7067ab27b02967c1a07b15627c0974d123d5",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-006256a0.json"
+    },
+    {
+      "step": "fn-005d28c0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_3dc796beeef726c3f955a98e2eda752a23f25be36e64076f1faf3349fc9f0287",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-005d28c0.json"
+    },
+    {
+      "step": "fn-005d2dc0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_2bfc5db6c94210857f0d5a58d11a6fb90bf1de24a177ddce3017bed2669d9355",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-005d2dc0.json"
+    },
+    {
+      "step": "fn-00629b20",
+      "tool": "analyze_function",
+      "evidence_id": "ev_24e00cd85a4603d637509d002f2ef1975cfdcee94bd5c22a15af218d0001d67e",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-00629b20.json"
+    },
+    {
+      "step": "fn-0062c720",
+      "tool": "analyze_function",
+      "evidence_id": "ev_7d3262737771f96b785ba20757ee8179ea445dacc7658ee9db871d3a24d19713",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-0062c720.json"
+    },
+    {
+      "step": "fn-0062c610",
+      "tool": "analyze_function",
+      "evidence_id": "ev_d821ffaf06482d0bd8106db0bdd0ae6c1df7b0f4d3869a9fa6ab82fd1088ef63",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-0062c610.json"
+    },
+    {
+      "step": "fn-0062c490",
+      "tool": "analyze_function",
+      "evidence_id": "ev_baabfc625ce46e102eecc2c8bb8480520d6615d2dbc0712955a7d64c8d778014",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-0062c490.json"
+    },
+    {
+      "step": "fn-00609f70",
+      "tool": "analyze_function",
+      "evidence_id": "ev_a39b33d30681b30730682532c75a84108757419b72b1301987f5e686f5cc24b1",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-00609f70.json"
+    },
+    {
+      "step": "fn-005e9230",
+      "tool": "analyze_function",
+      "evidence_id": "ev_d2f762025c502b6134dbe83d6eb2bfef4cb968021b13e68fe7b0bf8dbab4d1f4",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-005e9230.json"
+    },
+    {
+      "step": "fn-005e31b0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_61d3bb4f8d1288b959542a60d08d64afb208c6815607a8dfdcc563a401c1fb37",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-005e31b0.json"
+    },
+    {
+      "step": "fn-006287a0",
+      "tool": "analyze_function",
+      "evidence_id": "ev_fef30c0e4dec450ea972bdc11589d201d81212d73b3f914ada0146f43fc4fb5a",
+      "file": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/fn-006287a0.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/home/bazzite/Documents/repos/OpenTPI-buzzy-understanding-r1/tools/rea/staff-cards-20261218-r1-evidence/evidence.json",
+      "bytes": 4468299,
+      "records": 34,
+      "unknowns": 0
+    }
+  }
+}

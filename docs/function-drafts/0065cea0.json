@@ -1,0 +1,63 @@
+{
+  "address": "0065cea0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065cea0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Queue_PlacePiece"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_3cd1885f9b586d94cbeb4414d8e3ce38217f7176afa20588dda637da21879f30",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 359,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `0065cea0` | `Queue_PlacePiece` (piece index, rotation, `PlacedObject_Create` flags `0x33a`) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "Queue_PlacePiece",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 283,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- `0065cd80` loads the models of the level's `queue.wad` into the table at `009d6048`: `quedead`, `quedead`, `questra`, `quebnd2`, `quebnd1`, `queend`, `quebin1`, `quebin2`. `0065cea0` places one with rotation `(360 - angle) % 360` through `004c3710` (flags `0x33a`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "0067fb80",
+      "0067fc30"
+    ],
+    [
+      "0067fce0",
+      "0067fd30"
+    ]
+  ],
+  "callees": [
+    [
+      "004c3710",
+      "0065cf3e"
+    ],
+    [
+      "004c44a0",
+      "0065cf09"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

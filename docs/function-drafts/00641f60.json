@@ -1,0 +1,148 @@
+{
+  "address": "00641f60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "WeatherSystem_ReceiveMessage",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "WeatherSystem_ReceiveMessage"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_5329fc0fafb4067663dd768d3eb4129cc55b849c0f2120020a6c64918f09309c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 476,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00641f60` | `WeatherSystem_ReceiveMessage` (monthly scheduled-weather apply/generate/advisor routing) | confirmed | [subsystem-weather.md](subsystem-weather.md) |",
+      "alias": "WeatherSystem_ReceiveMessage",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 680,
+      "match": "adresse",
+      "heading": "Weather system (SAM block 7) — separate from Section D",
+      "quote": "`0x0f`; its receiver `00641f60` handles the monthly weather schedule documented in",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "is `WeatherSystem_ReceiveMessage` (`00641f60`). The constructor subscribes the entity",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 73,
+      "match": "nom",
+      "heading": "Monthly scheduling",
+      "quote": "For message `0x0c`, `WeatherSystem_ReceiveMessage` obtains the current absolute month",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00641f60` | `WeatherSystem_ReceiveMessage` | confirmed | Apply/generate scheduled weather on monthly message |",
+      "alias": "WeatherSystem_ReceiveMessage",
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 112,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Exact weather message-`0x0c` apply/broadcast/end-month/generate/advisor orchestration from `00641f60`–`00642167`.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 152,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Monthly weather scheduling receiver | confirmed and ported as isolated core | `00641f60`–`00642167` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "00637970",
+      "00637a4e"
+    ]
+  ],
+  "callees": [
+    [
+      "004313d0",
+      "006420e1"
+    ],
+    [
+      "00435510",
+      "00641ff3"
+    ],
+    [
+      "004355d0",
+      "006420f5"
+    ],
+    [
+      "00436dd0",
+      "0064204e"
+    ],
+    [
+      "00436dd0",
+      "00642150"
+    ],
+    [
+      "006089c0",
+      "00641fb5"
+    ],
+    [
+      "00642770",
+      "0064209b"
+    ],
+    [
+      "00642a80",
+      "00641fda"
+    ],
+    [
+      "0071a930",
+      "006420eb"
+    ],
+    [
+      "0086fed9",
+      "00642011"
+    ],
+    [
+      "0086fed9",
+      "00642114"
+    ],
+    [
+      "0086ff04",
+      "00642037"
+    ],
+    [
+      "0086ff04",
+      "0064213a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

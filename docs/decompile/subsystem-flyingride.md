@@ -282,7 +282,7 @@ Allocated via `operator_new(0x5c)` for each `FLYINGMESH` keyword; constructed by
 |-------------|-------------|------|------|
 | `[0x00]` | +0x00 | vtable* | vtable `&PTR_LAB_00940d08` |
 | `[0x01]` | +0x04 | DWORD | 0 |
-| `[0x02]` | +0x08 | INT | speed level: `clamp((DAT_00a03aec × param_2) / 100, 1, param_2)` |
+| `[0x02]` | +0x08 | INT | population: `clamp((DAT_00a03aec × param_2) / 100, 1, param_2)`; `00799cd0` spawns up to it ([lobby](lobby-rendering.md)) |
 | `[0x03]` | +0x0c | DWORD | 0 |
 | `[0x04]` | +0x10 | DWORD* | vtable method at `+0x14` (set from param_3 object) |
 | `[0x09]` | +0x24 | DWORD* | vtable method at `+0x14` (set from param_3 object) |

@@ -1,0 +1,297 @@
+{
+  "address": "006a47b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a47b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Screen_GameLoad"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a47b0` | `Screen_GameLoad` (slot 2, loading/transition) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Screen_GameLoad",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 42,
+      "match": "adresse",
+      "heading": "Screen Dispatch Table — `DAT_00b8bc30` (base)",
+      "quote": "| 0xb | `bc5c` | `Screen_GameLoad` (`006a47b0`) | Game loading / mode transition |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "00429ff0",
+      "006a4923"
+    ],
+    [
+      "0042a360",
+      "006a494d"
+    ],
+    [
+      "0042a360",
+      "006a49d6"
+    ],
+    [
+      "0042a360",
+      "006a4a3f"
+    ],
+    [
+      "004652a0",
+      "006a4891"
+    ],
+    [
+      "004b06b0",
+      "006a492a"
+    ],
+    [
+      "004cdf60",
+      "006a48d0"
+    ],
+    [
+      "004d15a0",
+      "006a4860"
+    ],
+    [
+      "004e3930",
+      "006a4932"
+    ],
+    [
+      "0050a6b0",
+      "006a4919"
+    ],
+    [
+      "0050a9b0",
+      "006a4912"
+    ],
+    [
+      "0050b4e0",
+      "006a4885"
+    ],
+    [
+      "0050bf40",
+      "006a4a05"
+    ],
+    [
+      "0050bf40",
+      "006a4a13"
+    ],
+    [
+      "0050bf40",
+      "006a4a1f"
+    ],
+    [
+      "0050bf40",
+      "006a4a2d"
+    ],
+    [
+      "0050c030",
+      "006a4a5d"
+    ],
+    [
+      "0050c030",
+      "006a4b69"
+    ],
+    [
+      "0052fb80",
+      "006a4815"
+    ],
+    [
+      "0056ab10",
+      "006a486d"
+    ],
+    [
+      "005f63b0",
+      "006a4b51"
+    ],
+    [
+      "00652420",
+      "006a4af0"
+    ],
+    [
+      "00652560",
+      "006a47d3"
+    ],
+    [
+      "00652cb0",
+      "006a47ba"
+    ],
+    [
+      "00657010",
+      "006a4aeb"
+    ],
+    [
+      "00657100",
+      "006a47ce"
+    ],
+    [
+      "00657200",
+      "006a4af7"
+    ],
+    [
+      "006578c0",
+      "006a4aff"
+    ],
+    [
+      "00658f60",
+      "006a48d5"
+    ],
+    [
+      "00658f60",
+      "006a4b04"
+    ],
+    [
+      "006a2a10",
+      "006a48cb"
+    ],
+    [
+      "006a5ef0",
+      "006a47f5"
+    ],
+    [
+      "006a5ef0",
+      "006a4832"
+    ],
+    [
+      "006a5ef0",
+      "006a48f2"
+    ],
+    [
+      "006a5ef0",
+      "006a496a"
+    ],
+    [
+      "006a5ef0",
+      "006a49ad"
+    ],
+    [
+      "006a5ef0",
+      "006a4a9c"
+    ],
+    [
+      "006a5ef0",
+      "006a4b2b"
+    ],
+    [
+      "006a5ef0",
+      "006a4b90"
+    ],
+    [
+      "006a5ff0",
+      "006a4982"
+    ],
+    [
+      "006a5ff0",
+      "006a49c6"
+    ],
+    [
+      "006a5ff0",
+      "006a4ab5"
+    ],
+    [
+      "006a5ff0",
+      "006a4ba9"
+    ],
+    [
+      "006ae860",
+      "006a4b09"
+    ],
+    [
+      "006b58f0",
+      "006a4b0e"
+    ],
+    [
+      "006db780",
+      "006a48ae"
+    ],
+    [
+      "006dbe30",
+      "006a48c6"
+    ],
+    [
+      "006dc300",
+      "006a48b9"
+    ],
+    [
+      "007025f0",
+      "006a48a1"
+    ],
+    [
+      "00715a00",
+      "006a488a"
+    ],
+    [
+      "00744e10",
+      "006a4880"
+    ],
+    [
+      "007753e0",
+      "006a4a26"
+    ],
+    [
+      "00776c40",
+      "006a4a34"
+    ],
+    [
+      "00777120",
+      "006a4a1a"
+    ],
+    [
+      "007ca560",
+      "006a4bae"
+    ],
+    [
+      "0086fa6d",
+      "006a47ff"
+    ],
+    [
+      "0086fa6d",
+      "006a483c"
+    ],
+    [
+      "0086fa6d",
+      "006a48fc"
+    ],
+    [
+      "0086fa6d",
+      "006a4974"
+    ],
+    [
+      "0086fa6d",
+      "006a49b7"
+    ],
+    [
+      "0086fa6d",
+      "006a4aa6"
+    ],
+    [
+      "0086fa6d",
+      "006a4b35"
+    ],
+    [
+      "0086fa6d",
+      "006a4b9a"
+    ],
+    [
+      "0086fece",
+      "006a4b57"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

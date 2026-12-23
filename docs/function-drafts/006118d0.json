@@ -1,0 +1,203 @@
+{
+  "address": "006118d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006118d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Person_RideExitResult"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Cell effect accumulation (peep tick)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 544,
+      "match": "adresse",
+      "heading": "Cell effect accumulation (peep tick)",
+      "quote": "Peep `+0x1bc` = happiness confirmed via `FUN_006118d0` (object-use result handler: prints",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 239,
+      "match": "adresse",
+      "heading": "Person AI Object",
+      "quote": "`FUN_006118d0` (ride-use result) all operate on. Person objects are stored as a linked list accessible",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 261,
+      "match": "adresse",
+      "heading": "Person struct layout (confirmed fields)",
+      "quote": "| `+0x1bc` | float | **Happiness** (0.0–100.0) — confirmed via `\"Person %d: Happiness changed by %d since using object %d\"` (`FUN_006118d0`) and MapEffect accumulator |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 269,
+      "match": "adresse",
+      "heading": "Person struct layout (confirmed fields)",
+      "quote": "| `+0x1ec` | int | Ride-type-0 visit count (incremented on ride exit: `FUN_006118d0`) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 301,
+      "match": "adresse",
+      "heading": "Person struct layout (confirmed fields)",
+      "quote": "| `+0x2dc` | float | Secondary float stat (decreased on sideshow loss in `FUN_006118d0`) |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 343,
+      "match": "adresse",
+      "heading": "Key functions (Person AI)",
+      "quote": "| `006118d0` | `Person_RideExitResult` | confirmed | Apply happiness delta from using an object; log ride-use counts |",
+      "alias": "Person_RideExitResult",
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00619980",
+      "00619a8e"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "00611ae3"
+    ],
+    [
+      "0043c700",
+      "00611bcf"
+    ],
+    [
+      "004d15a0",
+      "00611a14"
+    ],
+    [
+      "004d15a0",
+      "00611b12"
+    ],
+    [
+      "005aede0",
+      "00611a86"
+    ],
+    [
+      "005aede0",
+      "00611ac4"
+    ],
+    [
+      "005df6d0",
+      "0061190b"
+    ],
+    [
+      "005df6d0",
+      "00611949"
+    ],
+    [
+      "005df6d0",
+      "00611967"
+    ],
+    [
+      "005df6d0",
+      "00611a1e"
+    ],
+    [
+      "005df6d0",
+      "00611a3d"
+    ],
+    [
+      "005df6d0",
+      "00611a8d"
+    ],
+    [
+      "005e5da0",
+      "00611942"
+    ],
+    [
+      "005e61d0",
+      "00611acb"
+    ],
+    [
+      "0060d0d0",
+      "00611960"
+    ],
+    [
+      "006126d0",
+      "0061193b"
+    ],
+    [
+      "00612740",
+      "006119a1"
+    ],
+    [
+      "006375c0",
+      "006118e4"
+    ],
+    [
+      "006375c0",
+      "006119d5"
+    ],
+    [
+      "006375c0",
+      "006119e9"
+    ],
+    [
+      "00638960",
+      "00611afc"
+    ],
+    [
+      "00638960",
+      "00611be3"
+    ],
+    [
+      "0064eac0",
+      "00611a7f"
+    ],
+    [
+      "0064eac0",
+      "00611abd"
+    ],
+    [
+      "006b0740",
+      "0061197b"
+    ],
+    [
+      "006b0c90",
+      "00611984"
+    ],
+    [
+      "0086fab0",
+      "006119ac"
+    ],
+    [
+      "0086fab0",
+      "006119bf"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

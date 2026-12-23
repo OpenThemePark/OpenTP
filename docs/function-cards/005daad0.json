@@ -1,0 +1,15 @@
+{
+  "address": "005daad0",
+  "evidence_id": "ev_b18e56324c8dde168a1ead410aed04a0826b22f5acae333e744d1d0cc9f52005",
+  "name": "Mechanic_SelectWorkCandidate",
+  "role": "Classer les objets candidats avant le filtre de zone.",
+  "callers": "005da41d depuis Mechanic_FindWork via 0040b6ae.",
+  "inputs": "ECX gestionnaire obtenu via 0064e9a0 ; pile : pointeur de sortie, ID mécanicien sur 16 bits. Tête ParkMap+1eab88h.",
+  "outputs": "Écrit un WORD ID ou zéro et rend son pointeur en EAX ; RET 8.",
+  "effects": "Curseur gestionnaire +14h distinct des liens objets +14h. Départ après le curseur valide, successeur nul initial : résultat zéro. Dans la branche +a0h=1, +72h non nul exclut le candidat ; plus petite distance au carré, première égalité conservée. Deux catégories de minima. Vérification : tools/mechanic_cursor_x86.py et tools/mechanic_zone_choice_x86.py.",
+  "unknowns": [
+    "Autres critères de panne et priorité métier complète des deux catégories."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

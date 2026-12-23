@@ -1,0 +1,70 @@
+{
+  "address": "00717370",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00717370",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Advisor_SaveState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 739,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `00717370` | `Advisor_SaveState` (inner magic `ADV_`=`0x5f564441`; writes 0x17c bytes of advisor state from `DAT_00bef068`; \"SVDA\" marker is reversed `ADVS`) | `SVDA` | confirmed |",
+      "alias": "Advisor_SaveState",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 141,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- `CSPS` TPWS save chunk (`FUN_004e4300`) identified as `ParkScriptVM_SaveState`: secondary threaded-code VM with inner magic `TPCS`, a dynamically grown slot array (initial capacity 100) of 0x118-byte records, PC at `[0x08]`, stream base at `[0x14]`, and states 1/2/3/4. The `SVDA` chunk (`FUN_00717370`) identified as `Advisor_SaveState`: inner magic `ADV_`, writes 0x17c bytes of advisor state from `DAT_00bef068`; the \"Coasters\" log label was a copy-paste error in the game code.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00441060",
+      "004417bd"
+    ]
+  ],
+  "callees": [
+    [
+      "007cc960",
+      "0071738d"
+    ],
+    [
+      "007cc960",
+      "007173a9"
+    ],
+    [
+      "007cc960",
+      "007173c0"
+    ],
+    [
+      "007cc960",
+      "007173e0"
+    ],
+    [
+      "007cc960",
+      "007173fb"
+    ],
+    [
+      "007cc960",
+      "0071741d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

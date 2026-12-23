@@ -31,6 +31,10 @@ public partial class ObjectInteractor : Node3D
 	private Vector3 _objectCenter = Vector3.Zero;
 	private Vector2 _contextMenuPressPosition = Vector2.Zero;
 	private float _contextMenuMaxDragDistanceSq;
+	private bool _hasLastHoverProbe;
+	private Vector2 _lastHoverMousePosition;
+	private Vector3 _lastHoverCameraPosition;
+	private Vector3 _lastHoverCameraRotation;
 
 	public Camera3D? Camera
 	{
@@ -71,7 +75,22 @@ public partial class ObjectInteractor : Node3D
 		if ( viewport == null )
 			return;
 
-		UpdateHoverState( IsMouseOver( viewport.GetMousePosition() ) );
+		var mousePosition = viewport.GetMousePosition();
+		var cameraPosition = _camera.GlobalPosition;
+		var cameraRotation = _camera.GlobalRotation;
+		if ( _hasLastHoverProbe &&
+			 mousePosition.IsEqualApprox( _lastHoverMousePosition ) &&
+			 cameraPosition.IsEqualApprox( _lastHoverCameraPosition ) &&
+			 cameraRotation.IsEqualApprox( _lastHoverCameraRotation ) )
+		{
+			return;
+		}
+
+		_hasLastHoverProbe = true;
+		_lastHoverMousePosition = mousePosition;
+		_lastHoverCameraPosition = cameraPosition;
+		_lastHoverCameraRotation = cameraRotation;
+		UpdateHoverState( IsMouseOver( mousePosition ) );
 	}
 
 	public override void _Input( InputEvent ev )
@@ -147,6 +166,7 @@ public partial class ObjectInteractor : Node3D
 
 		CacheOriginalMaterials();
 		_objectCenter = GetBounds().GetCenter();
+		_hasLastHoverProbe = false;
 		_isInitialized = true;
 	}
 
@@ -418,14 +438,18 @@ public partial class ObjectInteractor : Node3D
 			CornerRadiusBottomRight = 8,
 		} );
 		contextMenu.AddItem( "Call an engineer", MenuCallEngineerId );
-		contextMenu.AddItem( "Open/Close", MenuOpenCloseId );
+		var gate = EntranceGate;
+		string openLabel = gate != null ? gate.GateOpen ? "Close" : "Open"
+			: RideVm?.IsUnbuiltSpecial == true ? "Open" : "Open/Close";
+		contextMenu.AddItem( openLabel, MenuOpenCloseId );
+		if ( gate != null ) contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, gate.GateBusy );
 		contextMenu.AddItem( "Edit entrance", MenuEditEntranceId );
 		contextMenu.AddSeparator();
 		contextMenu.AddItem( "[DEBUG] Animations", MenuShowAnimationsId );
 		contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, !hasAnimations || AnimationWindow == null );
-		if ( isObstacle || isGateLike )
+		if ( isObstacle || (isGateLike && gate == null) )
 		{
-			contextMenu.AddItem( isGateLike ? "[DEBUG] Trigger gate animation" : "[DEBUG] Trigger obstacle animation", MenuTriggerObstacleAnimationId );
+			contextMenu.AddItem( isObstacle ? "Trigger obstacle" : "[DEBUG] Trigger gate animation", MenuTriggerObstacleAnimationId );
 			contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, ParentObject == null || _animations == null );
 		}
 		contextMenu.AddSeparator();
@@ -447,7 +471,13 @@ public partial class ObjectInteractor : Node3D
 				GD.Print( $"[{parentName}] Calling engineer..." );
 				break;
 			case MenuOpenCloseId:
-				if ( IsObstacleObject() || IsGateLikeObject() )
+				if ( EntranceGate is {} gate )
+				{
+					if ( !gate.GateBusy ) gate.SetGateOpen( !gate.GateOpen );
+				}
+				else if ( RideVm is { IsUnbuiltSpecial: true } ride )
+					ride.BuildSpecial();
+				else if ( IsObstacleObject() || IsGateLikeObject() )
 					TriggerInteractiveDebugAnimation();
 				else
 					GD.Print( $"[{parentName}] Opening/Closing..." );
@@ -470,6 +500,11 @@ public partial class ObjectInteractor : Node3D
 				break;
 		}
 	}
+
+	private GodotRideVM? RideVm => ParentObject is {} parent
+		? parent.GetNodeOrNull<GodotRideVM>( $"{parent.Name}_rse" ) : null;
+
+	private GodotRideVM? EntranceGate => RideVm is { IsEntranceGate: true } vm ? vm : null;
 
 	private bool IsObstacleObject()
 		=> ParentObject != null

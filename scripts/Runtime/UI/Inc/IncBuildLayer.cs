@@ -9,8 +9,10 @@ public partial class IncBuildLayer : CanvasLayer
 	private IncBottomBar _bottomBar = null!;
 	private IncAttractDialog _attractDialog = null!;
 	private IncAttractionListDialog _attractListDialog = null!;
+	private IncHireStaffDialog _hireStaffDialog = null!;
 	private IncParkAwardsDialog _parkAwardsDialog = null!;
 	private IncResearchLabDialog _researchLabDialog = null!;
+	private IncCameraStaticOverlay _cameraStaticOverlay = null!;
 	private IncMd2Button _menuButton = null!;
 	private ParkCursorController? _cursorController;
 
@@ -29,6 +31,7 @@ public partial class IncBuildLayer : CanvasLayer
 		root.AddChild( _attractDialog );
 		_attractDialog.Init( loader, scale );
 		_attractDialog.PlaceRequested += OnPlaceRequested;
+		_attractDialog.CanPlace = definition => _cursorController?.CanSelectFromCatalogue( definition ) ?? true;
 
 		_parkAwardsDialog = new IncParkAwardsDialog();
 		root.AddChild( _parkAwardsDialog );
@@ -37,6 +40,11 @@ public partial class IncBuildLayer : CanvasLayer
 		_attractListDialog = new IncAttractionListDialog();
 		root.AddChild( _attractListDialog );
 		_attractListDialog.Init( loader, scale );
+
+		_hireStaffDialog = new IncHireStaffDialog();
+		root.AddChild( _hireStaffDialog );
+		_hireStaffDialog.Init( loader, scale );
+		_hireStaffDialog.HireRequested = slot => _cursorController?.BeginStaffPlacement( slot );
 
 		_researchLabDialog = new IncResearchLabDialog();
 		root.AddChild( _researchLabDialog );
@@ -58,6 +66,9 @@ public partial class IncBuildLayer : CanvasLayer
 		_menuButton.ZIndex = 80;
 		_menuButton.Pressed += OpenGameMenu;
 		root.AddChild( _menuButton );
+
+		_cameraStaticOverlay = new IncCameraStaticOverlay();
+		root.AddChild( _cameraStaticOverlay );
 	}
 
 	public void BindCursorController( ParkCursorController cursorController )
@@ -78,6 +89,11 @@ public partial class IncBuildLayer : CanvasLayer
 		_parkAwardsDialog.Open();
 	}
 
+	public void PlayCameraStaticTransition()
+	{
+		_cameraStaticOverlay.Play();
+	}
+
 	private void OnBottomBarCommand( string commandId )
 	{
 		switch ( commandId )
@@ -87,6 +103,9 @@ public partial class IncBuildLayer : CanvasLayer
 				break;
 			case "attract_list":
 				_attractListDialog.Open();
+				break;
+			case "staff_hire":
+				_hireStaffDialog.Open();
 				break;
 			case "park_awards":
 				_parkAwardsDialog.Open();

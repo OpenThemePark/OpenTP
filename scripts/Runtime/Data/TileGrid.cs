@@ -38,6 +38,8 @@ public class TileGrid
 	// ── State ──────────────────────────────────────────────────────────────────
 
 	private readonly byte[] _tiles = new byte[Width * Height];
+	// The map as shipped: placing paths rewrites _tiles.
+	private readonly byte[] _baseMap = new byte[Width * Height];
 
 	// ── Construction ───────────────────────────────────────────────────────────
 
@@ -56,6 +58,7 @@ public class TileGrid
 
 		var grid = new TileGrid();
 		System.Array.Copy( data, HeaderSize, grid._tiles, 0, Width * Height );
+		System.Array.Copy( data, HeaderSize, grid._baseMap, 0, Width * Height );
 		return grid;
 	}
 
@@ -103,6 +106,9 @@ public class TileGrid
 
 	/// <summary>Tile is the entrance gate.</summary>
 	public bool IsEntrance( int x, int y ) => InBounds( x, y ) && _tiles[y * Width + x] == 0x08;
+
+	/// <summary>A river of the shipped map: base.map stores it as 0x03, under science and jungle's bridges.</summary>
+	public bool IsRiver( int x, int y ) => InBounds( x, y ) && _baseMap[y * Width + x] == 0x03;
 
 	// ── Mutation helpers ───────────────────────────────────────────────────────
 

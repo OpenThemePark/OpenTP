@@ -1,0 +1,77 @@
+{
+  "address": "004d7830",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004d7830",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "MD2 file to descriptor `+78`",
+  "evidence": {
+    "siblings": [
+      "ev_30f3dee856cb742cd0a58625a11f4a12fb3082134599c18a50c08eacdf91f49a",
+      "../OpenTPI-rea-animation-model-binding-next/0x4d7830.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   `004d7830` path also calls `004d6f20`, then `004b6ee0`.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 190,
+      "match": "adresse",
+      "heading": "Heightmap origin — `<level>\\Terrain\\base.md2`",
+      "quote": "      → FUN_004d7830(path, …)                        // open + read raw bytes",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "004c2080",
+      "004c21fd"
+    ],
+    [
+      "005082d0",
+      "00508687"
+    ],
+    [
+      "00508860",
+      "00508949"
+    ],
+    [
+      "00508a70",
+      "00508c1d"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6ee0",
+      "004d7855"
+    ],
+    [
+      "004d6f20",
+      "004d7846"
+    ],
+    [
+      "004d7900",
+      "004d7875"
+    ],
+    [
+      "004d8e50",
+      "004d7864"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

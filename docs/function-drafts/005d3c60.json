@@ -1,0 +1,133 @@
+{
+  "address": "005d3c60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d3c60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Entity Type Codes (byte at `+0x02`)",
+  "evidence": {
+    "saved": [
+      "ev_100ca6737dd6d7d05e9a7fe6c1bc677fc175f6fb4fa5b3a7547126e4e7392b4f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 607,
+      "match": "adresse",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "| `7` | Security Guard | `FUN_005d3b40` + `FUN_005d3c60` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 275,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "| `0x07` | `0x005d3b40` → `0x005d3c60` | `0x005d3cf5`, `0x005d3d81` |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637669"
+    ]
+  ],
+  "callees": [
+    [
+      "005d3e70",
+      "005d3ce7"
+    ],
+    [
+      "005d3e70",
+      "005d3d53"
+    ],
+    [
+      "005d3e70",
+      "005d3d5f"
+    ],
+    [
+      "005d4100",
+      "005d3c84"
+    ],
+    [
+      "005d43d0",
+      "005d3c8e"
+    ],
+    [
+      "005d4620",
+      "005d3c98"
+    ],
+    [
+      "005d7a70",
+      "005d3ccf"
+    ],
+    [
+      "00609f70",
+      "005d3d46"
+    ],
+    [
+      "0060b460",
+      "005d3ca2"
+    ],
+    [
+      "0060b460",
+      "005d3d13"
+    ],
+    [
+      "0060be90",
+      "005d3d0c"
+    ],
+    [
+      "0060be90",
+      "005d3d98"
+    ],
+    [
+      "006287a0",
+      "005d3da9"
+    ],
+    [
+      "00629ef0",
+      "005d3d69"
+    ],
+    [
+      "0062a1c0",
+      "005d3d73"
+    ],
+    [
+      "0062b3e0",
+      "005d3d23"
+    ],
+    [
+      "0062bba0",
+      "005d3d2d"
+    ],
+    [
+      "0062ca10",
+      "005d3d9f"
+    ],
+    [
+      "0062eac0",
+      "005d3cda"
+    ],
+    [
+      "006493e0",
+      "005d3cf5"
+    ],
+    [
+      "006493e0",
+      "005d3d81"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

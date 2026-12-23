@@ -1,0 +1,67 @@
+{
+  "address": "0061e980",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061e980",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ResearchLab_Tick"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Named Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0061e980` | `ResearchLab_Tick` | confirmed | Entity type 0xe tick (every 6 frames): aggregate researcher productivity per zone → ResearchProject_ApplyProgress |",
+      "alias": "ResearchLab_Tick",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "TPI-006 — Une recherche peut aboutir sans débit cumulé",
+      "quote": "**Preuves.** 0061E980 et 0061FF80. Tables `projet92/projets.tsv`, `projet92/cycles.tsv`, `projet92/limites.tsv` et `projet92/messages.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **All major entity types fully resolved**: type `0xc` = `TagSystem_Tick` — timed park message linked list; type `0xf` = `WeatherSystem_Tick`; type `0xe` = **Research Lab entity** (`ResearchLab_Tick` `0061e980`) — 2-zone building where researchers (state `+0x1b4 == 0x18`) accumulate productivity into a research project, unlocking rides on completion via `RideUnlock_FindByType` (`005cfcf0`, 25-entry unlock table at `DAT_00a09728`). Project sub-struct: `+0x10`=ride type, `+0x13`=tier, `+0x14`=goal, `+0x1c`=progress. 4 new functions named: `ResearchLab_Tick`, `ResearchProject_ApplyProgress`, `ResearchLab_ClearZoneSlots`, `RideUnlock_FindByType`. Research doc updated with full entity/project/unlock-table layout. Type `0x16` (`SpecialRide_AutoTrigger`) still TBD.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006375e0",
+      "00637718"
+    ]
+  ],
+  "callees": [
+    [
+      "00576fe0",
+      "0061e9e1"
+    ],
+    [
+      "0061ff80",
+      "0061ea71"
+    ],
+    [
+      "0062e4c0",
+      "0061ea26"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

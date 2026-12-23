@@ -1,0 +1,75 @@
+{
+  "address": "00608d50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00608d50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameTime_ElapsedSinceTurn"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 558,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00608d50` | `GameTime_ElapsedSinceTurn` (turns to 100 ns funny time) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "GameTime_ElapsedSinceTurn",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 400,
+      "match": "adresse",
+      "heading": "Bankruptcy condition",
+      "quote": "zero. The elapsed time is `GameTime_ElapsedSinceTurn` (`00608d50`): turns times funny",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Post-close bankruptcy notification | confirmed and connected | `005c0b10` tail, `00608d50`, `005c08e0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005b05d0",
+      "005b06e3"
+    ],
+    [
+      "005c0870",
+      "005c08a7"
+    ],
+    [
+      "005c0b10",
+      "005c0c7b"
+    ]
+  ],
+  "callees": [
+    [
+      "00871a30",
+      "00608d75"
+    ],
+    [
+      "00871e20",
+      "00608d6a"
+    ],
+    [
+      "00871e20",
+      "00608d83"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,87 @@
+{
+  "evidence_id": "ev_5c2f376a85b85758dbcf75c33b3defa1548911dd89f9dd7bb8c72575384bc968",
+  "subject": {
+    "name": "Game.exe",
+    "digest": {
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7"
+    },
+    "local_path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+    "format": "pe",
+    "architecture": "x86"
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "parameters": {
+      "target_kind": "executable",
+      "target_format": "pe",
+      "architecture": "x86",
+      "import_mode": "existing-project-private-copy-v1",
+      "annotation_policy": "read-only-existing-project-v1",
+      "byte_search_boundary": "contiguous-eligible-initialized-blocks-v1",
+      "load_image_observations": "source-mappings-entry-context-relocation-symbol-v3",
+      "function_body_evidence": "complete-inclusive-ranges-v1",
+      "function_references": "complete-body-and-entry-reference-manager-v3",
+      "call_relationship_coverage": "function-body-call-coverage-v5",
+      "function_dossier_coverage": "observed-facets-and-call-relationships-v1",
+      "string_inventory_evidence": "defined-data-coverage-v1",
+      "data_type_observations": "bit-field-base-and-lookup-v1",
+      "location_resolution": "explicit-address-exact-entry-symbol-first-v3",
+      "procedure_search": "primary-and-exact-entry-symbol-names-v1",
+      "procedure_file_offset_resolution": "address-first-unique-target-source-mapping-v2",
+      "instruction_flow_evidence": "decoded-return-pcode-v1",
+      "instruction_status": "unlisted-address-without-decode-v1",
+      "instruction_references": "exact-address-incoming-without-synthetic-entry-v3",
+      "function_boundary_observations": "ghidra-function-boundary-limitations-v4",
+      "existing_project": {
+        "configured_path": "/var/home/bazzite/Documents/repos/OpenTPI/OpenTP.gpr",
+        "project_path": "/var/home/bazzite/Documents/repos/OpenTPI",
+        "project_name": "OpenTP",
+        "program_name": "Game.exe",
+        "sha256": "d6bfd3c7588600315d1ee55e5db4eab77bb4b32b6d9dd71f9e595893f7131e8b"
+      },
+      "original_analysis": {
+        "completeness": "unknown",
+        "settings": "unknown"
+      },
+      "no_return_repair": "disabled-existing-project",
+      "process_launch": "inspected-jvm-launch-support-v1"
+    },
+    "digest": "6080f67d86e8d42dd5447011f81d9d42500d931fb72c1e341dfb3258358f73c4"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "read_bytes",
+  "parameters": {
+    "address": "0x0041d800",
+    "length": 1536
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "address": "0x41d800",
+    "requested_bytes": 1536,
+    "returned_bytes": 1536,
+    "bytes_hex": "568bf18b462485c075778b442408c74624010000008946288b0d8414aa00e807d6feffc7801c010000000000008b460485c075278b462883f802740583f801751a8b56148d4e146a006a00ff52108b461c8d4e1c6a006a00ff50108b560c8d4e0c6a006a00ff52106894719a0068d2029649e8ce65feff83c4088bcee8acaafeff5ec204009090909090909090909090cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5355568bf133ed396e240f84af0300008b4630506854769a0068d2029649e86265feff83c40c6830769a006a02e85365feff83c408680c769a006a02e84465feff83c40868f4759a006a02e83565feff83c40868dc759a006a02e82665feff83c40868b8759a006a02e81765feff83c40868a0759a006a02e80865feff83c408688c759a006a02e8f964feff83c4086870759a006a02e8ea64feff83c4086850759a006a02e8db64feff83c4086830759a006a02e8cc64feff83c408680c759a006a02e8bd64feff83c40868ec749a006a02e8ae64feff83c40868cc749a006a02e89f64feff83c40868a8749a006a02e89064feff83c4086880749a006a02e88164feff83c4086864749a006a02e87264feff83c4086844749a006a02e86364feff83c4086824749a006a02e85464feff83c4086808749a006a02e84564feff83c40868e8739a006a02e83664feff83c40868c4739a006a02e82764feff83c40868a0739a006a02e81864feff83c4086874739a006a02e80964feff83c4086850739a006a02e8fa63feff83c408682c739a006a02e8eb63feff83c4086804739a006a02e8dc63feff83c40868e4729a006a02e8cd63feff83c40868c4729a006a02e8be63feff83c40868a4729a006a02e8af63feff83c4086878729a006a02e8a063feff83c408684c729a006a02e89163feff83c4086810729a006a02e88263feff55e8d19ffeff8b462883c40c3bc50f840e0100000f8ea201000083f8020f8f990100008b0d8414aa008b463057bb010000008bb940ab1e0085c00f85b10000008beb5768e4719a006a02e83363feff83c40c8bcee8af6efeff85c0740c8b463085c074dee9880000008b560c8d4e0c6a026a00ff52108b460485c0751a8b46148d4e146a026a00ff50108b561c8d4e1c6a026a00ff5210c7462400000000895e08e8f4e0feffe8efe0feffe8eae0feffe8e5e0feffe8e0e0feffe8dbe0feffe8d6e0feffe8d1e0feffe8e234feff8b0d8414aa00e88ed2feff68bc719a0068d202964989981c010000e89462feff83c4088b56308b4e284a3bcb8956308bc25f0f85b600000085ed0f84ae00000083f8020f86a5000000c74630020000005e5d5bc38bcee8df6dfeff85c0740b8bcee8d46dfeff85c075f58b460c8d4e0c6a0255ff5010396e0475188b56148d4e146a0255ff52108b461c8d4e1c6a0255ff5010bb01000000896e24895e08e829e0feffe824e0feffe81fe0feffe81ae0feffe815e0feffe810e0feffe80be0feffe806e0feffe81734feff8b0d8414aa00e8c3d1feff68bc719a0068d202964989981c010000e8c961feff83c4085e5d5bc390909090909090909090909090ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccb801000000c390909090909090909090ccccccccccccccccccccccccccccccccb801000000c390909090909090909090cccccccccccccccccccccccccccccccc81eca8000000538bd955568b430c8d730c578d4c24306a01518bceff500883f801740d5f5e5d33c05b81c4a8000000c3",
+    "complete": true
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "This session opens a caller-selected existing Ghidra project through a private copy, without import, auto-analysis or repair scripts. Original analysis completeness and settings are unknown.",
+    "The original project is never opened by Ghidra or modified. The private copy is read-only to bridge operations and deleted on close; original executable bytes are never written.",
+    "The analysis profile records the selected project content fingerprint and program name. The imported program SHA-256 must match the admitted target; the project may contain caller annotations or earlier edits, which are not fresh REA discoveries.",
+    "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "Bytes reflect Ghidra's initialized memory, including loader fixups. Reads stop at an unmapped or uninitialized byte and report completeness explicitly."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+}

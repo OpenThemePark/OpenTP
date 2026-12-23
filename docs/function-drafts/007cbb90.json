@@ -1,0 +1,273 @@
+{
+  "address": "007cbb90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007cbb90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Provenance and scope",
+  "evidence": {
+    "saved": [
+      "ev_bd40999155e87b30c414d367a4c38b83626903a58dee2a3c639b21546514f633",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_39d71172cc7e7095707717adbb3abda222747f6ad463a199b6a9ca6020e55a22",
+      "../OpenTPI-rea-lifecycle-20261107-worker-callees/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "  only the necessary `007cbb70`, `006b2470`, `007cbb90` direct-callee dossiers,",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 50,
+      "match": "adresse",
+      "heading": "Provenance and scope",
+      "quote": "| `007cbb90` | `ev_39d71172cc7e7095707717adbb3abda222747f6ad463a199b6a9ca6020e55a22` | ordered external image-release callback |",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "  resource identities; the image-release callback represents `007cbb90`.",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 558,
+      "match": "adresse",
+      "heading": "ParkScriptVM Scheduler (`004e3a70`)",
+      "quote": "- `+0x18` = state: `4` = expired (freed via `FUN_007cbb90`)",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 30,
+      "match": "adresse",
+      "heading": "00419b20 — SAM_LoadFile",
+      "quote": "- Effets : Demande taille à 007cc5f0 puis taille+1 octets. Lecture 007cbe80, terminaison NUL à 00419bab, appel 00419cd0, libération 007cbb90 sur chemin normal. Option nulle : initialisation demandée au parseur. Vérification : PE 00419b20..00419bc6 ; tools/staff_sam_value_x86.py teste le parseur seul.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 210,
+      "match": "adresse",
+      "heading": "004e3a70 — ParkScriptVM_SchedulerTick",
+      "quote": "- Effets : Remet la somme à zéro. Si actif, stocke le temps à 00a48690. Parcourt les indices 1 à borne exclue, borne relue après chaque tour. Ignore les cases vides et temps <= +7ch signé. Si +18h vaut 4, revérifie activation et indice, efface le pointeur puis libère via 007cbb90. Sinon appelle 0040bad7 → 004e3580, cumule EAX puis écrit temps global relu + délai +80h à +7ch. Un état 4 produit pendant cet appel ne libère pas immédiatement la case.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "004191d0",
+      "004191e9"
+    ],
+    [
+      "00419830",
+      "004199f6"
+    ],
+    [
+      "00419b20",
+      "00419bb7"
+    ],
+    [
+      "00419c00",
+      "00419c8d"
+    ],
+    [
+      "00419cd0",
+      "00419fe9"
+    ],
+    [
+      "00419cd0",
+      "0041a0da"
+    ],
+    [
+      "0043c010",
+      "0043c0a8"
+    ],
+    [
+      "0043c570",
+      "0043c608"
+    ],
+    [
+      "0043cdc0",
+      "0043cddb"
+    ],
+    [
+      "0043d1d0",
+      "0043d429"
+    ],
+    [
+      "0045bf90",
+      "0045bfe2"
+    ],
+    [
+      "0045c020",
+      "0045c06f"
+    ],
+    [
+      "004e3930",
+      "004e3976"
+    ],
+    [
+      "004e3930",
+      "004e398e"
+    ],
+    [
+      "004e3a70",
+      "004e3ae7"
+    ],
+    [
+      "004e3e90",
+      "004e3ebe"
+    ],
+    [
+      "004e4410",
+      "004e4454"
+    ],
+    [
+      "004e4410",
+      "004e446c"
+    ],
+    [
+      "004e4810",
+      "004e4929"
+    ],
+    [
+      "004e4b80",
+      "004e4c78"
+    ],
+    [
+      "005c8fe0",
+      "005c9089"
+    ],
+    [
+      "005c8fe0",
+      "005c90b3"
+    ],
+    [
+      "005c8fe0",
+      "005c91aa"
+    ],
+    [
+      "006518d0",
+      "006518e6"
+    ],
+    [
+      "00658030",
+      "00658055"
+    ],
+    [
+      "00658690",
+      "00658699"
+    ],
+    [
+      "00658810",
+      "0065888a"
+    ],
+    [
+      "006b57b0",
+      "006b5891"
+    ],
+    [
+      "006b58f0",
+      "006b590c"
+    ],
+    [
+      "006b58f0",
+      "006b59f5"
+    ],
+    [
+      "006b6720",
+      "006b673c"
+    ],
+    [
+      "006b6720",
+      "006b67c4"
+    ],
+    [
+      "007a8090",
+      "007a84d4"
+    ],
+    [
+      "007a8700",
+      "007a8ef7"
+    ],
+    [
+      "007d2310",
+      "007d25b3"
+    ],
+    [
+      "007d2310",
+      "007d25db"
+    ],
+    [
+      "007d6990",
+      "007d699b"
+    ],
+    [
+      "007db5e0",
+      "007db85a"
+    ],
+    [
+      "007db5e0",
+      "007dbafa"
+    ],
+    [
+      "00812d50",
+      "00812f2e"
+    ],
+    [
+      "00812d50",
+      "00812fd1"
+    ],
+    [
+      "00813260",
+      "008132ef"
+    ],
+    [
+      "00813430",
+      "0081344b"
+    ],
+    [
+      "00813670",
+      "008137bf"
+    ],
+    [
+      "00814840",
+      "008149ef"
+    ],
+    [
+      "00833300",
+      "00833309"
+    ]
+  ],
+  "callees": [
+    [
+      "0086ff86",
+      "007cbb95"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

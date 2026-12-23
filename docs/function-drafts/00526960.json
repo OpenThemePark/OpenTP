@@ -1,0 +1,103 @@
+{
+  "address": "00526960",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00526960",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Park end",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 392,
+      "match": "adresse",
+      "heading": "Park end",
+      "quote": "| `00526960` | popup dismissal dispatch (`0x5d` win, `0x5e` bankrupt, `0x5f` dismissed) | confirmed | [park-end.md](park-end.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 32,
+      "match": "adresse",
+      "heading": "Native triggers",
+      "quote": "| `00526960`, `00527420` | popup dismissal by message type: `0x5d` win (`0064a0b0`), `0x5e` bankrupt (`00649e60(0)`), `0x5f` dismissed (`00649e60(1)`) | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "00501cd0",
+      "00526996"
+    ],
+    [
+      "00501cd0",
+      "00526a04"
+    ],
+    [
+      "00501cd0",
+      "00526a61"
+    ],
+    [
+      "00501cd0",
+      "00526abd"
+    ],
+    [
+      "005511b0",
+      "00526aa5"
+    ],
+    [
+      "00649e60",
+      "005269d2"
+    ],
+    [
+      "00649e60",
+      "00526a35"
+    ],
+    [
+      "00649e60",
+      "00526a4b"
+    ],
+    [
+      "00649e60",
+      "00526a99"
+    ],
+    [
+      "0064a0b0",
+      "005269b0"
+    ],
+    [
+      "0064a0b0",
+      "00526a1f"
+    ],
+    [
+      "0064a0b0",
+      "00526a7c"
+    ],
+    [
+      "0084d7f9",
+      "00526ae9"
+    ],
+    [
+      "0085049f",
+      "0052698f"
+    ],
+    [
+      "0085049f",
+      "005269fd"
+    ],
+    [
+      "0085049f",
+      "00526a5a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

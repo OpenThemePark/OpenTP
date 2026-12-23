@@ -1,0 +1,78 @@
+{
+  "address": "006a4ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a4ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Screen_LoadComplete"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "saved": [
+      "ev_71ecf161765e6f84512bf50915a709da073ceecc848041ed6531c8f2253e8341",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 181,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a4ee0` | `Screen_LoadComplete` (screen 0xf, load done → screen 10) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Screen_LoadComplete",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 46,
+      "match": "adresse",
+      "heading": "Screen Dispatch Table — `DAT_00b8bc30` (base)",
+      "quote": "| 0xf | `bc6c` | `Screen_LoadComplete` (`006a4ee0`) | Load done; → screen 10 |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0042a340",
+      "006a4f71"
+    ],
+    [
+      "00652560",
+      "006a4ef2"
+    ],
+    [
+      "00652cb0",
+      "006a4eea"
+    ],
+    [
+      "006a2ad0",
+      "006a4f7b"
+    ],
+    [
+      "006a5ef0",
+      "006a4f1f"
+    ],
+    [
+      "006a5ef0",
+      "006a4f51"
+    ],
+    [
+      "0086fa6d",
+      "006a4f29"
+    ],
+    [
+      "0086fa6d",
+      "006a4f5b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

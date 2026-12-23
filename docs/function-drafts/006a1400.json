@@ -1,0 +1,191 @@
+{
+  "address": "006a1400",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a1400",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Game_PostInit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Phase 1 — Pre-init Startup Sequence",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 68,
+      "match": "adresse",
+      "heading": "Phase 1 — Pre-init Startup Sequence",
+      "quote": "| `006a1400` | `Game_PostInit` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "Game_PostInit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| 9 | `006a1400` | `Game_PostInit` | Full renderer init, load `data_init`, set start screen | confirmed |",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "Game_PostInit — `0x006a1400`",
+      "quote": "## Game_PostInit — `0x006a1400`",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5bbf"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b930",
+      "006a1423"
+    ],
+    [
+      "0041bde0",
+      "006a1630"
+    ],
+    [
+      "00423e50",
+      "006a1488"
+    ],
+    [
+      "00423e70",
+      "006a147d"
+    ],
+    [
+      "00423fb0",
+      "006a149f"
+    ],
+    [
+      "00430c20",
+      "006a14ba"
+    ],
+    [
+      "00435130",
+      "006a148e"
+    ],
+    [
+      "00448b60",
+      "006a15c3"
+    ],
+    [
+      "0045c020",
+      "006a166f"
+    ],
+    [
+      "004cbec0",
+      "006a145b"
+    ],
+    [
+      "004d15a0",
+      "006a1470"
+    ],
+    [
+      "004d15c0",
+      "006a1502"
+    ],
+    [
+      "00509d80",
+      "006a15d8"
+    ],
+    [
+      "00651770",
+      "006a155f"
+    ],
+    [
+      "00651c00",
+      "006a1532"
+    ],
+    [
+      "00651f30",
+      "006a1557"
+    ],
+    [
+      "00652210",
+      "006a1566"
+    ],
+    [
+      "00652240",
+      "006a1571"
+    ],
+    [
+      "00652270",
+      "006a1589"
+    ],
+    [
+      "006522a0",
+      "006a157d"
+    ],
+    [
+      "00652560",
+      "006a15aa"
+    ],
+    [
+      "00652860",
+      "006a15a2"
+    ],
+    [
+      "00657550",
+      "006a158e"
+    ],
+    [
+      "0068a5c0",
+      "006a15af"
+    ],
+    [
+      "006f89b0",
+      "006a15ce"
+    ],
+    [
+      "006f92e0",
+      "006a15e2"
+    ],
+    [
+      "00715850",
+      "006a163a"
+    ],
+    [
+      "00771380",
+      "006a1664"
+    ],
+    [
+      "0078e260",
+      "006a1463"
+    ],
+    [
+      "007cdad0",
+      "006a1653"
+    ],
+    [
+      "007cdb10",
+      "006a1686"
+    ],
+    [
+      "0086f844",
+      "006a14f5"
+    ],
+    [
+      "00870d2b",
+      "006a151b"
+    ],
+    [
+      "00872826",
+      "006a14d4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

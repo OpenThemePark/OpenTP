@@ -44,6 +44,8 @@ Detailed historic binary notes remain available in the archive.
 
 ## Current Knowledge
 
+- SDT byte `+27` of an entry header is the sound type: `36`/`37` are MP2, `2` is raw 22050 Hz 16-bit PCM (50 `.wav` entries, including `mk_bus_1.wav`). The runtime reads both.
+
 - Tooling coverage is better than runtime coverage.
 - Sound archive inspection is a mature FileTools feature.
 - Runtime sound reconstruction is still secondary to file-format support.

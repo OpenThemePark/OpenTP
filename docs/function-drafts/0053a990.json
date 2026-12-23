@@ -1,0 +1,168 @@
+{
+  "address": "0053a990",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0053a990",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ghidra follow-up: wider dispatcher branch resolutions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 414,
+      "match": "adresse",
+      "heading": "Ghidra follow-up: wider dispatcher branch resolutions",
+      "quote": "- `0x0054f784` calls thunk `0x00401d16 -> 0x0053a990`",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-ui.md",
+      "line": 554,
+      "match": "adresse",
+      "heading": "Visitor / peep family",
+      "quote": "- `0x0053a990` is now a recovered **Visitor Info** constructor:",
+      "alias": null,
+      "sha256": "868fa4ee6763a458b62c6e7e83f11ce9d76630f8d5134fc2c900836709961a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00506280",
+      "005065ec"
+    ],
+    [
+      "0054c4d0",
+      "0054c519"
+    ],
+    [
+      "0054c560",
+      "0054c7a8"
+    ],
+    [
+      "005511b0",
+      "00551520"
+    ]
+  ],
+  "callees": [
+    [
+      "00500de0",
+      "0053aaa2"
+    ],
+    [
+      "00500f60",
+      "0053aad6"
+    ],
+    [
+      "005013c0",
+      "0053a9b6"
+    ],
+    [
+      "00501cd0",
+      "0053a9d6"
+    ],
+    [
+      "00501d50",
+      "0053aa30"
+    ],
+    [
+      "00501e70",
+      "0053ab4b"
+    ],
+    [
+      "00502750",
+      "0053aa1f"
+    ],
+    [
+      "00503ad0",
+      "0053abc1"
+    ],
+    [
+      "00512330",
+      "0053aa6b"
+    ],
+    [
+      "0064ebe0",
+      "0053ab59"
+    ],
+    [
+      "0064fa30",
+      "0053ab89"
+    ],
+    [
+      "0084a3e7",
+      "0053aaad"
+    ],
+    [
+      "0084a4d2",
+      "0053aa8c"
+    ],
+    [
+      "0084a577",
+      "0053aa99"
+    ],
+    [
+      "0084a6bb",
+      "0053aaca"
+    ],
+    [
+      "0084b2de",
+      "0053aa7f"
+    ],
+    [
+      "0084b8e6",
+      "0053a9e9"
+    ],
+    [
+      "0084b8e6",
+      "0053aa43"
+    ],
+    [
+      "0084b8e6",
+      "0053aaf1"
+    ],
+    [
+      "0084b8e6",
+      "0053ab7c"
+    ],
+    [
+      "0084c63f",
+      "0053a9f5"
+    ],
+    [
+      "0084d6d6",
+      "0053aae1"
+    ],
+    [
+      "0084dea0",
+      "0053a9cb"
+    ],
+    [
+      "0085b402",
+      "0053ab98"
+    ],
+    [
+      "0085b402",
+      "0053abad"
+    ],
+    [
+      "0085cc73",
+      "0053ab1c"
+    ],
+    [
+      "0085cd3c",
+      "0053ab28"
+    ],
+    [
+      "0086fed9",
+      "0053aa4f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

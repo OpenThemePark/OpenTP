@@ -1,0 +1,78 @@
+{
+  "address": "0062e0e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062e0e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_FindRoom"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Research System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 596,
+      "match": "adresse",
+      "heading": "Research System",
+      "quote": "| `0062e0e0` | `Research_FindRoom` (walk entity list from ParkMap +0x1eab88; find first entity flag 0x200 research-room marker) | likely | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Research_FindRoom",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062e0e0` | `Research_FindRoom` | likely | Walk entity list from ParkMap `+0x1eab88`; find first entity with flag 0x200 (research room); write slot to output |",
+      "alias": "Research_FindRoom",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    }
+  ],
+  "callers": [
+    [
+      "0061aec0",
+      "0061af63"
+    ],
+    [
+      "0061b070",
+      "0061b121"
+    ],
+    [
+      "0061b280",
+      "0061b2eb"
+    ],
+    [
+      "0061b620",
+      "0061b6bb"
+    ],
+    [
+      "0061b820",
+      "0061b854"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15c0",
+      "0062e0fd"
+    ],
+    [
+      "004d15c0",
+      "0062e1ad"
+    ],
+    [
+      "004d15c0",
+      "0062e1c9"
+    ],
+    [
+      "0062eb10",
+      "0062e198"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

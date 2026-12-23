@@ -1,0 +1,81 @@
+{
+  "address": "00634730",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00634730",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SecurityGuard_AssignToZone"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 461,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00634730` | `SecurityGuard_AssignToZone` (assign guard patrol zone for entity slot) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "SecurityGuard_AssignToZone",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006323c0",
+      "00632514"
+    ],
+    [
+      "006323c0",
+      "00632563"
+    ]
+  ],
+  "callees": [
+    [
+      "006241b0",
+      "00634772"
+    ],
+    [
+      "0062b8e0",
+      "00634753"
+    ],
+    [
+      "0062b9e0",
+      "00634810"
+    ],
+    [
+      "0062b9e0",
+      "0063481c"
+    ],
+    [
+      "0062b9e0",
+      "00634837"
+    ],
+    [
+      "0062ba00",
+      "0063484a"
+    ],
+    [
+      "006348c0",
+      "006347ae"
+    ],
+    [
+      "00634980",
+      "006347fa"
+    ],
+    [
+      "00634a40",
+      "006347d4"
+    ],
+    [
+      "00634b00",
+      "0063485e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,55 @@
+{
+  "address": "005e3780",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e3780",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Jardinier : réservation hors zone après dépose",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 156,
+      "match": "adresse",
+      "heading": "Jardinier : réservation hors zone après dépose",
+      "quote": "Si le trajet est accepté, `005e3780` écrit l’identifiant 7 et le tick 1234 dans la plante (+72h/+74h) ; l’employé reçoit 11 à +5d8h, 0x1f à +1b4h et 15 à +20h. Si refusé, pas de réservation. La case intérieure `(3,7)` sert de témoin. Huit cas ; l’hypothèse de maintien du filtre après dépose est rejetée. Fatigue, service de portée, accès, réponse de trajet, diagnostic et `0060b3f0` simulés. Pas de marche, d’arrosage ni de retour observés. Reproduction : `set -o pipefail; ~/tools/opentpi-oracle-venv/bin/python -OB tools/patrol_gardener_x86.py OGData/Game.exe | cmp - tools/rea/patrol-gardener-20261217-r1.json`. Identique avec `-B`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 260,
+      "match": "adresse",
+      "heading": "005d2dc0 — Gardener_SelectAndReservePlant",
+      "quote": "- Effets : Vérifie indicateur +43h, propriétaire, zone et distance. Demande accès 005e9320 puis trajet 0062eac0. 005d2fb6 appelle 005e3780 : propriétaire +72h et tick +74h. Un trajet refusé ne suffit pas à réserver. Vérification : tools/patrol_gardener_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "005d2dc0",
+      "005d2fb6"
+    ],
+    [
+      "005d5f10",
+      "005d6161"
+    ],
+    [
+      "005d6230",
+      "005d63ee"
+    ],
+    [
+      "005da3d0",
+      "005da492"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

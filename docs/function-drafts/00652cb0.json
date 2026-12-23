@@ -1,0 +1,151 @@
+{
+  "address": "00652cb0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00652cb0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 3,
+  "section": "Explicit admissions, not native implementations",
+  "evidence": {
+    "saved": [
+      "ev_fadd1727e52e8b6d0cf671a3e17fb6fddc48d61c92a5923666c935c902a32488",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_a64af81453d9c44a190c7a484ea67f93cb8f80319f2b1e35b8b88d661ed2ccd8",
+      "../OpenTPI-rea-resource-next/batch/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-model-acceptance.md",
+      "line": 126,
+      "match": "adresse",
+      "heading": "Explicit admissions, not native implementations",
+      "quote": "| `00657950` resource creation / `00652cb0` release | Explicit distinct bookkeeping fixture handles; no native resource core, controllers, or external allocations claimed. |",
+      "alias": null,
+      "sha256": "d707b4153005e303d681d6fac6c978119c53825e90db107c7aa02e22c22f17fc"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 117,
+      "match": "adresse",
+      "heading": "Cleanup and destruction",
+      "quote": "island `+0c` with wrap32, releases nonzero `slot+e0` through `00652cb0`, and clears",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "- Release callbacks retain the distinct `00659300`, `004c46f0`, `00652cb0`",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 395,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "through `0040cf1d → 00652cb0`; it decrements parent `island+0x0c` once per cleanup. These fields",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    }
+  ],
+  "callers": [
+    [
+      "0047a310",
+      "0047a328"
+    ],
+    [
+      "0047a310",
+      "0047a340"
+    ],
+    [
+      "005be810",
+      "005be820"
+    ],
+    [
+      "005be810",
+      "005be838"
+    ],
+    [
+      "005bef70",
+      "005bf198"
+    ],
+    [
+      "005bef70",
+      "005bf24c"
+    ],
+    [
+      "00657010",
+      "0065702b"
+    ],
+    [
+      "00657100",
+      "0065710a"
+    ],
+    [
+      "00657130",
+      "0065719a"
+    ],
+    [
+      "006a47b0",
+      "006a47ba"
+    ],
+    [
+      "006a4ee0",
+      "006a4eea"
+    ],
+    [
+      "006a4fd0",
+      "006a539c"
+    ],
+    [
+      "006a4fd0",
+      "006a5434"
+    ],
+    [
+      "006a6560",
+      "006a6569"
+    ],
+    [
+      "006ae8b0",
+      "006aeb02"
+    ],
+    [
+      "006b5000",
+      "006b509b"
+    ],
+    [
+      "00716230",
+      "00716738"
+    ],
+    [
+      "00716950",
+      "00716a06"
+    ],
+    [
+      "00716950",
+      "00716b42"
+    ],
+    [
+      "00716bf0",
+      "00716cb7"
+    ]
+  ],
+  "callees": [
+    [
+      "0089c8b0",
+      "00652ce5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

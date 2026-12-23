@@ -1,0 +1,129 @@
+{
+  "address": "00756a80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00756a80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "OnlineManager_Reset"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 788,
+      "match": "adresse",
+      "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
+      "quote": "| `00756a80` | `OnlineManager_Reset` | suspected | todo |",
+      "alias": "OnlineManager_Reset",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5a7c"
+    ],
+    [
+      "006a4cd0",
+      "006a4d70"
+    ]
+  ],
+  "callees": [
+    [
+      "0059e3a0",
+      "00756b1e"
+    ],
+    [
+      "005a6e30",
+      "00756b19"
+    ],
+    [
+      "00757e40",
+      "00756aaa"
+    ],
+    [
+      "00758420",
+      "00756aff"
+    ],
+    [
+      "00759170",
+      "00756b06"
+    ],
+    [
+      "0075a690",
+      "00756b0d"
+    ],
+    [
+      "0075b8c0",
+      "00756b14"
+    ],
+    [
+      "007cce10",
+      "00756c51"
+    ],
+    [
+      "007cce10",
+      "00756c99"
+    ],
+    [
+      "007cce10",
+      "00756cc9"
+    ],
+    [
+      "007cce10",
+      "00756cd9"
+    ],
+    [
+      "007cce10",
+      "00756d06"
+    ],
+    [
+      "007cdb10",
+      "00756ca9"
+    ],
+    [
+      "007cdb10",
+      "00756cb9"
+    ],
+    [
+      "007cdb10",
+      "00756ce9"
+    ],
+    [
+      "007cdb10",
+      "00756cf9"
+    ],
+    [
+      "007cdb10",
+      "00756d14"
+    ],
+    [
+      "007cdb10",
+      "00756d21"
+    ],
+    [
+      "007cdb10",
+      "00756d30"
+    ],
+    [
+      "0086fece",
+      "00756b40"
+    ],
+    [
+      "0086fece",
+      "00756c28"
+    ],
+    [
+      "0086fece",
+      "00756c7c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

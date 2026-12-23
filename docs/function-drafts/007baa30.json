@@ -1,0 +1,51 @@
+{
+  "address": "007baa30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007baa30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Next Priority Queue",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 988,
+      "match": "adresse",
+      "heading": "Next Priority Queue",
+      "quote": "8. **`thunk_FUN_007ba870`/`007ba960`/`007baa30`** — QSOUND API wrappers called by `Music_TrackAdvance`; parameter semantics partially inferred (channel, mode, volume/pan) but not yet confirmed against QMIXER docs.",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Advisor Mixer Envelopes",
+      "quote": "| `007baa30` | Sets the second timed two-component spatial/pan envelope with the same snap/target/duration mechanics. `007baac0` passes its evolving values to local source-position routine `00659270` at `007bac11`; this supports spatial/pan semantics, not `SetVolume`. |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "00715ed0",
+      "0071607e"
+    ],
+    [
+      "00715ed0",
+      "007160b9"
+    ],
+    [
+      "00715ed0",
+      "0071615e"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

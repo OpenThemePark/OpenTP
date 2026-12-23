@@ -1,0 +1,829 @@
+{
+  "address": "006493e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "ParkMap_NextRandom",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "ParkMap_NextRandom"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 15,
+  "section": "Result and scope",
+  "evidence": {
+    "saved": [
+      "ev_08ab208a299f15c05bbd8b5b1e95fd5f5fd039c92f225f2aa04f6889bebc75a3",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_fa1f09e32f5df2aacf40e634bbdbcc6271ae9545eae92db9fea5b6c3a4931468",
+      "../OpenTPI-rea-random-worker-new/0x6493e0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Result and scope",
+      "quote": "`006b5ff0` call `0040a92f`, a five-byte unconditional jump to `006493e0`.",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Evidence and reproducibility",
+      "quote": "| `006493e0` generator dossier | `ev_fa1f09e32f5df2aacf40e634bbdbcc6271ae9545eae92db9fea5b6c3a4931468` | `0x6493e0.json`, parent in `rea/evidence.json` |",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-random.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Exact storage and output contract",
+      "quote": "| `0040a92f` | `JMP 006493e0`; no argument/state adaptation |",
+      "alias": null,
+      "sha256": "5cc9d81d0b1b2b5a52cdc3f0f0dc75d147dd175ce7ed135d32f28c3d919450b6"
+    },
+    {
+      "page": "decompile/flyingride-rea-services-adapter.md",
+      "line": 45,
+      "match": "adresse",
+      "heading": "Shared map cell",
+      "quote": "`0040a92f -> 006493e0`, map pointer `[00aa1484]`, and cell `ParkMap+1eab3c`.",
+      "alias": null,
+      "sha256": "8b10f4ec87d642fd2d47d1259bfb5014df35ea4bff496e92cf292c40cd9eab4a"
+    },
+    {
+      "page": "decompile/flyingride-script-model-acceptance.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Explicit fixtures and first missing boundaries",
+      "quote": "`006ab2f7..006ab338`, GETTIME `006a75d5..006a7612`, and map RNG `006493e0`.",
+      "alias": null,
+      "sha256": "b244fa3b6de5b460fa16de57a9f6fa99c254293229bb23c71a106d6d1a6eec33"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 562,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `006493e0` | `ParkMap_NextRandom` (map-owned RNG cell at ParkMap+0x1eab3c; archived/restored as 4-byte `mRandomSeed`; stores LCG+rotate state, returns signed absolute value) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "ParkMap_NextRandom",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/rse-native-clock-random.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "Native operation and failure order",
+      "quote": "| RAND 28 | `006a8c47..006a8c9c`, tail `006a75f6` | Fetch raw destination, raw bound; draw through `0040a92f -> 006493e0`; logical unsigned SHR1; signed remainder by `sign_extend_16(rawBound)+1`; publish result; write only tagged destination. |",
+      "alias": null,
+      "sha256": "5bdda5713fa35d06080a093de9832e0a65139cedb0fbe17a80904ea6d59c6a17"
+    },
+    {
+      "page": "decompile/rse-native-dispatch-integration.md",
+      "line": 58,
+      "match": "adresse",
+      "heading": "Original executable evidence",
+      "quote": "RAND's map draw is `0040a92f -> 006493e0` using ParkMap `+1eab3c`.",
+      "alias": null,
+      "sha256": "9901109444a7a709f47917124d733616233863fbb6810531ba89ce406a14c69a"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 527,
+      "match": "nom",
+      "heading": "Response descriptor table",
+      "quote": "then range normalization, or `ParkMap_NextRandom() % variant_count`. Values outside",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "Movement dispatcher and states (`006b25f0`)",
+      "quote": "The proven RNG `0040a92f → 006493e0` is `s = ror(s*0x19660d + 0x3c6ef35f,13)` followed by absolute",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 706,
+      "match": "adresse",
+      "heading": "Simulation state words immediately before the footer",
+      "quote": "| `+0x1EAB3C` | DWORD | Shared ParkMap RNG state used by `ParkMap_NextRandom` (`006493e0`). The map initializer stores the raw return from `00872826` at `00648166`; seed generation depends on local/system time and timezone data. Save path `FUN_0064a230` writes this 4-byte cell under `mRandomSeed` (`0064a769`–`0064a793`); load path `FUN_0064bc00` reads it under the same label (`0064c0f2`–`0064c11d`). | `docs/decompile/flyingride-rea-random.md` |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 538,
+      "match": "nom",
+      "heading": "State-entry RNG frontier (2026-12-14, static REA)",
+      "quote": "`ParkMap_NextRandom` draw, passes `draw & 1` to `005d7a70`, then requests state 5 after `0060b7f0`.",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 620,
+      "match": "nom",
+      "heading": "Entity Type Codes (byte at `+0x02`)",
+      "quote": "`ParkMap_NextRandom` state at `ParkMap+0x1eab3c` (`mRandomSeed`). They are",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 670,
+      "match": "nom",
+      "heading": "Staff Slots",
+      "quote": "| +0x18 | DWORD | **Candidate timeout**: `ParkMap_NextRandom() % (StaffTimeoutTime >> 1) + StaffTimeoutTime` |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 722,
+      "match": "adresse",
+      "heading": "Candidate and wage globals",
+      "quote": "`ParkMap_NextRandom` (`006493e0`), whose state is `ParkMap+0x1eab3c`. The map",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 264,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "through thunk `0x0040a92f` → `ParkMap_NextRandom` (`0x006493e0`). A direct-caller",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 481,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "- `+0x1EAB3C`: map-owned RNG state consumed by `ParkMap_NextRandom` (`006493e0`); current map pointer selects the shared stream. The initializer stores a time/timezone-helper result at `00648166`. The native archive writes it as `mRandomSeed` in `FUN_0064a230` and restores it in `FUN_0064bc00`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 119,
+      "match": "nom",
+      "heading": "Applying a descriptor (`00642a80`)",
+      "quote": "path calls `ParkMap_NextRandom`, takes its unsigned remainder modulo 90, evaluates",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 191,
+      "match": "nom",
+      "heading": "Lightning / Thunder",
+      "quote": "multiplies both by `10.0f`, then consumes four `ParkMap_NextRandom` values in ground-X,",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 361,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — RNG partagé et persistance (2026-12-13).** Les preuves natives ciblées montrent le DWORD RNG partagé à `ParkMap+0x1eab3c`, adjacent au ParkTurn `+0x1eab40`; `ParkMap_NextRandom` (`006493e0`) met à jour ce mot par LCG 32 bits puis ROR 13 et retourne la valeur absolue signée sans stocker cette absolue. Le chemin d’initialisation `00648070` stocke directement à `00648166` le résultat de `00872826`, dépendant de l’heure/date système et du fuseau : aucun seed fixe n’est prouvé. Les appels vérifiés par plusieurs sous-systèmes utilisent `[00aa1484]`, donc partagent le même état du ParkMap sélectionné; l’ordre exhaustif des tirages n’est pas établi. Le propriétaire Save/Load est maintenant prouvé : `FUN_0064a230` écrit et `FUN_0064bc00` restaure les cellules 4-octets `ParkMap+0x1eab3c` (`mRandomSeed`, appels archive `0064a769`–`0064a793` / `0064c0f2`–`0064c11d`) et `+0x1eab40` (`mGameTick`, `0064a4bd`–`0064a4e7` / `0064be19`–`0064be44`). `ParkMap_Init` passe `ECX=ParkMap+0x428` à `GameTime_Construct` (`006474e7`–`006474f1`); le wrapper `FUN_005d6500` sérialise ce sous-objet au même offset et les chemins save/load lui transmettent respectivement mode 1 et 0. `GameTime_SaveLoad` traite six champs séparément et quitte au premier échec; aucun rollback n’est visible dans cette méthode. Cela établit l’état natif et sa persistance, mais pas le mapping vers `TPWS save.Clock.RawValue`, ni une transaction atomique globale. Le core RNG existe, mais aucun service RNG/GameTime/ParkMap partagé et restauré n’est connecté au runtime. Prochaine gate : terminer la preuve des effets imbriqués et du séquencement RNG dans le callback complet; connecter l’état ParkMap/GameTime/RNG au scheduler sans callbacks factices, puis vérifier un scénario en Godot MCP. Le chunk `TPWS KOLC` reste opaque et ne doit pas restaurer l’heure avant mapping natif démontré.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 367,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — branche Person→RNG partagé (2026-12-14, statique REA).** `Person_TypeDispatch` (`0x006375e0`) switches on entity byte `+0x02`; the current direct-edge cross-match with thunk `0x0040a92f` identifies conditional shared-map-RNG callsites in handlers for types `0x01`, `0x04`–`0x08`, `0x0f` and `0x14`. The thunk reaches `ParkMap_NextRandom` (`0x006493e0`); the thunk has 64 direct caller functions, while this table covers only the immediate dispatcher handlers. The draws update ParkMap `+0x1eab3c`, persisted as `mRandomSeed`. Entry to this full dispatch path is gated by the zero result of `FUN_005beea0`, `FUN_006a1c70()!=0x11`, `DAT_00c65b80!=3`, ParkMap sub-mode not equal to 4, and active list-entry flags; meanings of the raw status values remain unproven. Callsite details and per-handler conditions are in `docs/decompile/subsystem-simulation.md`; no fixed draw count, whole-tick order, or Godot RNG integration is established. **État :** new direct call edges documented; nested RNG consumers and alternate-handler paths unresolved; runtime unchanged. Prochaine gate : trace the nested RNG-consuming state helpers and the nonzero-byte alternate path, then close ordered state/save-reload behavior before wiring the RNG/calendar cores to Godot. REA Evidence: `Person_TypeDispatch` `ev_58300ec55b2ad8dde1575eca010d41fcc94469c9f74051b44672fce2f1d63654`; thunk callers `ev_f78088df0a23bfd0c29173e99833e78794ebce14c92d96eae6209378fc2d07e`; handler dossiers `/home/bazzite/.hermes/cache/scratch/simulation-spine-person-rng-consumers-20261214-r1/evidence.json`; Weather `ev_5f0784e2dca7e64c276ffa98e99de3da7e129c906ed19d5bd4bb2bc42a2ada04`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Microsoft CRT `rand()` and `ParkMap_NextRandom` (`006493e0`) recurrences as separate stateful generators.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 176,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff candidate arithmetic and RNG recurrences | confirmed as isolated ports | Ghidra `006302c0`, `0062cd30`, `006493e0`, `006902f0`; Standard.sam |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 113,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Staff candidate arithmetic corrected and isolated**: slot types are 0=Handyman, 1=Mechanic, 2=Entertainer, 3=Guard, 4=Researcher, 5=Gardener. In `Staff_InitSlot`, +0x08 is monthly wage, +0x0c agency tier, +0x18 candidate timeout, and +0x1c experience. Agency selection uses CRT `_rand`; sprite, experience, name retries, and timeout use the map-owned `ParkMap_NextRandom` cell (`ParkMap+0x1eab3c`, native archive field `mRandomSeed`, save/load verified). The arithmetic, both generators and the call sequence drive the hiring pool (next item). See `docs/decompile/subsystem-peep.md` §Staff Slots.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 129,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person→ParkMap RNG path statically linked**: The full ordinary `Person_TypeDispatch` loop is reached only after `FUN_005beea0()==0`, and is additionally gated by the status returned from `FUN_006a1c70`, raw `DAT_00c65b80`, ParkMap sub-mode, and active list-entry flags; meanings of the raw status values remain unresolved. Immediate handler branches for entity types `0x01`, `0x04`–`0x08`, `0x0f`, and `0x14` contain conditional calls through thunk `0x0040a92f` to the shared `ParkMap_NextRandom` (`0x006493e0`), updating persisted `ParkMap+0x1eab3c` (`mRandomSeed`). The setter wrapper `0x004096e2` has 46 caller functions; the main state tick never directly requests state 3, but its state-2 helper `00615a80` conditionally does so after `0060b460()==0` and `0064fa30()!=0`. State-3 helper `00615b40` also contains a conditional direct RNG draw before requesting state 5. The state-3 setter first writes `person+0x20=3` through `00406a37 → 005d0f90` (no nested calls), then makes exactly one RNG call. `0060b460` is an effectful gate (nested calls, clears `+0x1b0`, and writes `+0x2c` before returning 0); `0064fa30` is a call-free DWORD read at map `+0x1eab44`. These are static paths, not observed execution; `0063e8d0` has flag, zero-denominator and signed scaled-quotient paths to `0x10000`; `0063dd20` mutates the subobject and invokes indirect callbacks before storing that helper’s result. `0063a690` is pair subtraction; `0063f5d0` decodes neighbor pairs and calls `005d7b60` for direction checks, with a possible `00aa0f44` write. `005d7b60` now establishes byte coordinates, a low-byte direction, a DWORD mode and separate source/neighbor record receivers (stride 0x48); outward boundaries return 1 and are rejected by the outer predicate. ECX receivers omitted in pseudocode distinguish apparently repeated getters. The new call-free leaves prove `0067f6b0` tests receiver DWORD+8==4 and `005c17b0` indexes a 0x28-byte table using receiver WORD+0; neither consumes RNG. The caller uses WORD[returned record+0x10] to construct a different receiver for `006855e0`. `006855e0` proves a call-free low-nibble test of receiver BYTE+0xe (EAX 0/1, no RNG). `004666e0` reads `DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value, `0x1000`, and `1`, then normalizes EAX. Field meanings and indirect callback effects remain unresolved. Whole-tick nested draw order/count and alternate-handler paths remain incomplete; no Godot RNG service is connected. See `docs/decompile/subsystem-simulation.md` and `docs/decompile/subsystem-peep.md`. Follow-up `0049a3d0` is a call-free record scan returning the first matching zero-based index or `0xffffffff`; `004666e0` therefore returns 0 only for index 0 and 1 for later matches or no match. No RNG is consumed by that nested scan; the mode-2 caller passes the first type-3 linked entity’s DWORD+0x28, not a tile/list index, and immediately inverts the result (`005d7d81..005d7d96`). Fresh instruction Evidence: `simulation-spine-edge-index-20261214-0722-r2`; mode-2 neighbor admission is now qualified: `0067f720` rejects BYTE+0xf bit 2 set with DWORD+0x24 zero; `0067f600` admits entity traversal for DWORD+8==9, otherwise falling through to `005d7d0d`. Both leaves are read-only and consume no RNG. Evidence: `simulation-spine-neighbor-gates-20261214-0755/evidence.json`. The direct fallback gates from `005d7d0d` are now documented; ownership of the global bases, gameplay meaning, other branches, and indirect callback effects remain unresolved.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d1a30",
+      "005d1ac4"
+    ],
+    [
+      "005d1c80",
+      "005d1c89"
+    ],
+    [
+      "005d1cc0",
+      "005d1cc9"
+    ],
+    [
+      "005d1d30",
+      "005d1d63"
+    ],
+    [
+      "005d1e20",
+      "005d1ecd"
+    ],
+    [
+      "005d1e20",
+      "005d1f23"
+    ],
+    [
+      "005d2a60",
+      "005d2a87"
+    ],
+    [
+      "005d2be0",
+      "005d2be9"
+    ],
+    [
+      "005d3c60",
+      "005d3cf5"
+    ],
+    [
+      "005d3c60",
+      "005d3d81"
+    ],
+    [
+      "005d4020",
+      "005d4029"
+    ],
+    [
+      "005d4060",
+      "005d4069"
+    ],
+    [
+      "005d4100",
+      "005d4260"
+    ],
+    [
+      "005d5130",
+      "005d5187"
+    ],
+    [
+      "005d5130",
+      "005d5197"
+    ],
+    [
+      "005d52a0",
+      "005d5395"
+    ],
+    [
+      "005d52a0",
+      "005d53a5"
+    ],
+    [
+      "005d52a0",
+      "005d54b2"
+    ],
+    [
+      "005d5710",
+      "005d5737"
+    ],
+    [
+      "005d5710",
+      "005d5869"
+    ],
+    [
+      "005d5960",
+      "005d5969"
+    ],
+    [
+      "005d5ed0",
+      "005d5ed9"
+    ],
+    [
+      "005d8c80",
+      "005d8e14"
+    ],
+    [
+      "005d8c80",
+      "005d8e42"
+    ],
+    [
+      "005da280",
+      "005da2a7"
+    ],
+    [
+      "005da280",
+      "005da30f"
+    ],
+    [
+      "005da5e0",
+      "005da5e9"
+    ],
+    [
+      "005da880",
+      "005da889"
+    ],
+    [
+      "005e0cb0",
+      "005e0d34"
+    ],
+    [
+      "005e1100",
+      "005e1136"
+    ],
+    [
+      "005e7a00",
+      "005e7a2d"
+    ],
+    [
+      "00608f00",
+      "00608fa4"
+    ],
+    [
+      "00609f70",
+      "0060a010"
+    ],
+    [
+      "00609f70",
+      "0060a34c"
+    ],
+    [
+      "00609f70",
+      "0060a3da"
+    ],
+    [
+      "00609f70",
+      "0060a3ea"
+    ],
+    [
+      "00609f70",
+      "0060a7a5"
+    ],
+    [
+      "00609f70",
+      "0060a7be"
+    ],
+    [
+      "0060c3f0",
+      "0060c5a7"
+    ],
+    [
+      "0060c3f0",
+      "0060c5de"
+    ],
+    [
+      "0060c3f0",
+      "0060c5f0"
+    ],
+    [
+      "0060c3f0",
+      "0060c6a5"
+    ],
+    [
+      "0060c3f0",
+      "0060c744"
+    ],
+    [
+      "0060c3f0",
+      "0060c76a"
+    ],
+    [
+      "0060c3f0",
+      "0060c790"
+    ],
+    [
+      "0060c3f0",
+      "0060c7c8"
+    ],
+    [
+      "0060c3f0",
+      "0060c7d3"
+    ],
+    [
+      "0060c3f0",
+      "0060ca29"
+    ],
+    [
+      "0060c3f0",
+      "0060ca44"
+    ],
+    [
+      "00612740",
+      "00612aec"
+    ],
+    [
+      "00612740",
+      "00612bcf"
+    ],
+    [
+      "00612740",
+      "00612f22"
+    ],
+    [
+      "00612740",
+      "00612f7e"
+    ],
+    [
+      "00612740",
+      "00612f89"
+    ],
+    [
+      "00612740",
+      "00613134"
+    ],
+    [
+      "00614a40",
+      "00614a70"
+    ],
+    [
+      "00614a40",
+      "00614b8a"
+    ],
+    [
+      "00614a40",
+      "00614c03"
+    ],
+    [
+      "00615710",
+      "00615731"
+    ],
+    [
+      "00615710",
+      "0061574d"
+    ],
+    [
+      "00615710",
+      "00615756"
+    ],
+    [
+      "006157d0",
+      "00615807"
+    ],
+    [
+      "00615b40",
+      "00615bbc"
+    ],
+    [
+      "00615d50",
+      "00615df5"
+    ],
+    [
+      "00615d50",
+      "00615e02"
+    ],
+    [
+      "00615e90",
+      "00615f04"
+    ],
+    [
+      "00616a10",
+      "00616a27"
+    ],
+    [
+      "00616f10",
+      "0061701d"
+    ],
+    [
+      "00616f10",
+      "00617079"
+    ],
+    [
+      "006176c0",
+      "00617cf1"
+    ],
+    [
+      "006176c0",
+      "00617d0c"
+    ],
+    [
+      "00618790",
+      "006188af"
+    ],
+    [
+      "00618790",
+      "006188c7"
+    ],
+    [
+      "00618790",
+      "006188e2"
+    ],
+    [
+      "00619b50",
+      "00619e85"
+    ],
+    [
+      "00619ff0",
+      "0061a09f"
+    ],
+    [
+      "00619ff0",
+      "0061a0bb"
+    ],
+    [
+      "00619ff0",
+      "0061a0c4"
+    ],
+    [
+      "00619ff0",
+      "0061a193"
+    ],
+    [
+      "0061a540",
+      "0061a5e2"
+    ],
+    [
+      "0061b620",
+      "0061b640"
+    ],
+    [
+      "0061b620",
+      "0061b743"
+    ],
+    [
+      "0061ba40",
+      "0061ba49"
+    ],
+    [
+      "0062a4c0",
+      "0062a4cc"
+    ],
+    [
+      "0062bba0",
+      "0062bbfc"
+    ],
+    [
+      "0062bba0",
+      "0062bc1b"
+    ],
+    [
+      "0062bba0",
+      "0062bc2a"
+    ],
+    [
+      "0062bba0",
+      "0062bc47"
+    ],
+    [
+      "0062bba0",
+      "0062bd49"
+    ],
+    [
+      "0062bba0",
+      "0062be16"
+    ],
+    [
+      "0062c720",
+      "0062c7c2"
+    ],
+    [
+      "0062c720",
+      "0062c7d5"
+    ],
+    [
+      "0062ca90",
+      "0062cb9a"
+    ],
+    [
+      "0062ca90",
+      "0062cbb5"
+    ],
+    [
+      "0062ca90",
+      "0062cbd5"
+    ],
+    [
+      "006300f0",
+      "0063010a"
+    ],
+    [
+      "006302c0",
+      "00630327"
+    ],
+    [
+      "006302c0",
+      "006303af"
+    ],
+    [
+      "006302c0",
+      "00630437"
+    ],
+    [
+      "006302c0",
+      "006304bf"
+    ],
+    [
+      "006302c0",
+      "00630547"
+    ],
+    [
+      "006302c0",
+      "006305cf"
+    ],
+    [
+      "006302c0",
+      "00630696"
+    ],
+    [
+      "00631b40",
+      "00631dc6"
+    ],
+    [
+      "00642230",
+      "00642397"
+    ],
+    [
+      "00642230",
+      "006423dd"
+    ],
+    [
+      "00642550",
+      "006425c5"
+    ],
+    [
+      "00642550",
+      "006425fe"
+    ],
+    [
+      "00642550",
+      "00642631"
+    ],
+    [
+      "00642550",
+      "0064266e"
+    ],
+    [
+      "00642a80",
+      "00642cdf"
+    ],
+    [
+      "00684a50",
+      "00684ff2"
+    ],
+    [
+      "006902f0",
+      "00690305"
+    ],
+    [
+      "00690370",
+      "0069039b"
+    ],
+    [
+      "00696770",
+      "00696bcb"
+    ],
+    [
+      "00697170",
+      "0069781f"
+    ],
+    [
+      "00697170",
+      "0069788b"
+    ],
+    [
+      "0069a710",
+      "0069a753"
+    ],
+    [
+      "0069a710",
+      "0069a76f"
+    ],
+    [
+      "0069a710",
+      "0069a877"
+    ],
+    [
+      "0069a710",
+      "0069aa49"
+    ],
+    [
+      "0069a710",
+      "0069aae5"
+    ],
+    [
+      "0069a710",
+      "0069aba1"
+    ],
+    [
+      "0069a710",
+      "0069abd3"
+    ],
+    [
+      "0069a710",
+      "0069ae58"
+    ],
+    [
+      "0069a710",
+      "0069b091"
+    ],
+    [
+      "006b2080",
+      "006b20d0"
+    ],
+    [
+      "006b2080",
+      "006b2132"
+    ],
+    [
+      "006b2080",
+      "006b2146"
+    ],
+    [
+      "006b2080",
+      "006b2179"
+    ],
+    [
+      "006b2080",
+      "006b21a7"
+    ],
+    [
+      "006b2080",
+      "006b21da"
+    ],
+    [
+      "006b2080",
+      "006b22b8"
+    ],
+    [
+      "006b25f0",
+      "006b2af9"
+    ],
+    [
+      "006b25f0",
+      "006b3361"
+    ],
+    [
+      "006b25f0",
+      "006b3375"
+    ],
+    [
+      "006b25f0",
+      "006b33a4"
+    ],
+    [
+      "006b25f0",
+      "006b33ea"
+    ],
+    [
+      "006b25f0",
+      "006b3419"
+    ],
+    [
+      "006b4310",
+      "006b43aa"
+    ],
+    [
+      "006b5ff0",
+      "006b60be"
+    ],
+    [
+      "00718190",
+      "00718483"
+    ],
+    [
+      "00725090",
+      "007250e2"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,50 @@
+{
+  "address": "006530e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006530e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_SetArea"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006530e0` | `Sound_SetArea` (X/Z rectangle of a voice) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Sound_SetArea",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Park scape (`scape.omp`)",
+      "quote": "| 3 | `00652860`, then `006530e0` | positioned sound, then an X/Z rectangle on the returned voice (`0089d1d0` stores it and sets flag `0x1000`) |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "006a6110",
+      "006a62f0"
+    ]
+  ],
+  "callees": [
+    [
+      "0089c8b0",
+      "00653139"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

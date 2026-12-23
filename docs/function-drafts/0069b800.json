@@ -1,0 +1,123 @@
+{
+  "address": "0069b800",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0069b800",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Sub-functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Sub-functions",
+      "quote": "| `FUN_0069b800` | Transition to next ride/attraction segment |",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "00693550",
+      "00693660"
+    ],
+    [
+      "00693b90",
+      "00693c06"
+    ],
+    [
+      "006946b0",
+      "00694771"
+    ],
+    [
+      "006948d0",
+      "00694991"
+    ],
+    [
+      "00697170",
+      "0069761f"
+    ],
+    [
+      "0069b720",
+      "0069b7bd"
+    ]
+  ],
+  "callees": [
+    [
+      "004c46f0",
+      "0069b89a"
+    ],
+    [
+      "004c46f0",
+      "0069b8af"
+    ],
+    [
+      "004d15c0",
+      "0069ba6c"
+    ],
+    [
+      "006375c0",
+      "0069b9de"
+    ],
+    [
+      "00649060",
+      "0069b929"
+    ],
+    [
+      "006490a0",
+      "0069b965"
+    ],
+    [
+      "00652c40",
+      "0069b9c5"
+    ],
+    [
+      "00652d00",
+      "0069ba10"
+    ],
+    [
+      "00657950",
+      "0069b991"
+    ],
+    [
+      "00659300",
+      "0069ba22"
+    ],
+    [
+      "0065bd10",
+      "0069b886"
+    ],
+    [
+      "0069b5a0",
+      "0069b818"
+    ],
+    [
+      "0086fab0",
+      "0069b866"
+    ],
+    [
+      "0086fab0",
+      "0069b872"
+    ],
+    [
+      "0086fab0",
+      "0069b87e"
+    ],
+    [
+      "0086fab0",
+      "0069b9ab"
+    ],
+    [
+      "0086fab0",
+      "0069b9bb"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

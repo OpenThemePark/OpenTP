@@ -1,0 +1,71 @@
+{
+  "address": "00648b10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00648b10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "ParkMap Functions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 788,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `00648b10` | `FUN_00648b10` | suspected | Partial teardown: sets sub-mode, walks entity list, clears pending entities |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00429ff0",
+      "00429ffe"
+    ]
+  ],
+  "callees": [
+    [
+      "004d2480",
+      "00648b2f"
+    ],
+    [
+      "005d72a0",
+      "00648b52"
+    ],
+    [
+      "006375c0",
+      "00648ba3"
+    ],
+    [
+      "00637c40",
+      "00648b92"
+    ],
+    [
+      "0063d990",
+      "00648c21"
+    ],
+    [
+      "00649310",
+      "00648c08"
+    ],
+    [
+      "00650a10",
+      "00648bf4"
+    ],
+    [
+      "006933a0",
+      "00648c26"
+    ],
+    [
+      "0086fece",
+      "00648b35"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,66 @@
+{
+  "address": "0071ff70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0071ff70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "005c1270 — Loan_FindSmallestPayoff",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "projects/function-status.md",
+      "line": 227,
+      "match": "adresse",
+      "heading": "005c1270 — Loan_FindSmallestPayoff",
+      "quote": "- Appelants : 0071ff70 au site 0071ffd8",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "005c0740",
+      "0071ffbe"
+    ],
+    [
+      "005c1230",
+      "0071fff8"
+    ],
+    [
+      "005c1270",
+      "0071ffd8"
+    ],
+    [
+      "005c1300",
+      "0071ffa8"
+    ],
+    [
+      "0064ebb0",
+      "0071ffa1"
+    ],
+    [
+      "0064ebb0",
+      "0071ffb7"
+    ],
+    [
+      "0064ebb0",
+      "0071ffd1"
+    ],
+    [
+      "0064ebb0",
+      "0071fff1"
+    ],
+    [
+      "00674280",
+      "0071ff80"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,92 @@
+{
+  "address": "004b6ee0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004b6ee0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Executable identity and retained evidence",
+  "evidence": {
+    "siblings": [
+      "ev_544d8321adab39346b4e9d62e3598ba2a9ed17861f8dfd4b91cedcc7be039156",
+      "../OpenTPI-rea-animation-model-binding-next/0x4b6ee0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 68,
+      "match": "adresse",
+      "heading": "Executable identity and retained evidence",
+      "quote": "| `004b6ee0` wrapper construction | `ev_544d8321adab39346b4e9d62e3598ba2a9ed17861f8dfd4b91cedcc7be039156` |",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 90,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   path `004c1e20` constructs a wrapper with `004b6ee0`. The alternate",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 91,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "   `004d7830` path also calls `004d6f20`, then `004b6ee0`.",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/flyingride-native-terrain-source.md",
+      "line": 97,
+      "match": "adresse",
+      "heading": "MD2 file to descriptor `+78`",
+      "quote": "4. `004b6ee0` allocates a zeroed `0x40` wrapper and stores the relocated file",
+      "alias": null,
+      "sha256": "5b8407c1a0786b5e644a7dc621a1da69a58b0bb6acd27913fe7fb4778c4a6458"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "1. 004d6f20 loader/relocation and 004b6ee0 original primary wrapper.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "0045c2b0",
+      "0045c3c9"
+    ],
+    [
+      "004c1e20",
+      "004c1fca"
+    ],
+    [
+      "004d7830",
+      "004d7855"
+    ],
+    [
+      "004d78b0",
+      "004d78bb"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6df0",
+      "004b6eef"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

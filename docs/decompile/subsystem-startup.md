@@ -39,8 +39,8 @@ After step 9: `DAT_00a2c9f4 |= 4` — phase 2 begins.
 
 | Address | Name | Role |
 |---------|------|------|
-| `00755c70` | `Sound_Create` | Lazy-init sound object (0x404 bytes) |
-| `00756e10` | `Sound_Update` | Per-frame sound tick |
+| `00755c70` | `OnlineManager_Initialize` | Initializes allocated storage at `004b5bed`; NEWS/FTP strings `009e96e0`, `009e96bc` |
+| `00756e10` | `OnlineManager_UploadTick` | `004b5bfe` uses the manager stored at `00bfe21c`; checks +104h and +324h |
 | `006a1e10` | `GameLoop_Tick` | Frame timing + screen dispatch via `(*DAT_00b8ac34)()` |
 
 ---
@@ -102,7 +102,7 @@ Text resource helpers:
 | `00893990` | `TextRes_SetLanguage` |
 | `00893bc0` | `TextRes_LoadMBtoUnicode` |
 | `00893c10` | `TextRes_LoadUnicodeToMB` |
-| `00893c70` | `TextRes_LoadStringTable` |
+| `00893c70` | `Language_BindTable` (type 3 → 00896320; otherwise outputs −1 and 0, RET 12) |
 | `00893cd0` | `TextRes_LoadFontTable` |
 | `00893fe0` | `TextRes_Finalize` |
 
@@ -172,7 +172,7 @@ One-shot. Runs once when phase 1 completes. Sets `DAT_00b8c028 = 1` (init done f
 
 - **Build date: `Jan 5 2001 10:18:14`** (confirmed via format string)
 - `GetTickCount()` → MSVC CRT `_srand` (`00870d2b`); this seeds the process-global `_rand` stream used by staff agency selection
-- Renderer init chain: `0x00651c00` – `0x006522a0` cluster (thunks, not directly decompilable)
+- `00651c00` initializes the sound wrapper; `00652240`, `00652270`, `006522a0` stage mixer settings. See subsystem-sound.md.
 - `FUN_00448b60("data_init", 500)` → `SplashScreen_Update(obj, "data_init", 500)` — splash screen state machine init
 - Starting screen: `DAT_00b8b91c = 9` (normal) or `4` (dialog mode)
 - Screen dispatch pointer: `DAT_00b8ac34 = DAT_00b8bc54` (or `bc40` for dialog)

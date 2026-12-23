@@ -1,0 +1,116 @@
+{
+  "address": "00658810",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00658810",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 4,
+  "section": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+  "evidence": {
+    "local": [
+      "ev_9534ff3aa1c43fea283b088028787db5d45f6804890dfde3fe2df66695b475e3",
+      "tools/rea/particle-init-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 125,
+      "match": "adresse",
+      "heading": "SFX Animation — `SFX_AnimationTick` (`006598b0`)",
+      "quote": "**Initial series and pools, controlled setup.** `tools/particle_init_x86.py` → `tools/rea/particle-init-x86-20261215-r1.json`. REA `particle-init-20261215-r1-evidence` distinguishes `00658bf0` setup → `0040265d` → `00658d40` reset from `00658810` stream handling. Unicorn executes setup with explicit external responses at `00658070` (table pointer only) and `007cbb70` (two mapped heap blocks); no x87 table generation or allocator fidelity claimed. Capacity requests 1, 137 and 32768 yield 100, 137 and 32767 slots. Full byte comparisons verify 120 owners (stride 320), 20 secondary entries (104) and the configured particle pool (52), including forward/backward links and signed end sentinels. Both active heads start at −1, all three free heads at 0. `00658d60` sets ESI to 1; `00658d8a` stores SI to `00ae9b20`. Both serial words and particle RNG read back as 1.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "formats/particle-assets.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "`006580e0` reads the two count/stride pairs, both tables and the footer. The original loader is distinct from `006586b0`/`00658810`, which write/check DWORD `0x5054434c` and transfer runtime blocks including the `0x8b60` bytes of definitions. A raw PLB begins with `0x69`, not this state marker. Evidence: particle-stream and particle-init bundles under `tools/rea/`.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "Purpose",
+      "quote": "**Initialisation — r6.** 1 272/16 049 dossiers disponibles (7,9257 %), écart 6 753. Trois nouveaux parents REA. `tools/particle_init_x86.py` relie l’initialisation aux premières créations sur trois capacités ; série initiale 1, puis 2 après réutilisation. Table et tas simulés, définition synthétique. Le chemin de flux `00658810` reste statique.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 360,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  fixture boundaries explicit. Next: inspect 00658810 and actual PLB parser/header",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 367,
+      "match": "adresse",
+      "heading": "Organisation and accounting — 2026-12-15 21h CET",
+      "quote": "  00658810 is state transfer, not PLB. Next: follow loaded LaserRing through",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0043fad0",
+      "0043fd0c"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb70",
+      "0065892c"
+    ],
+    [
+      "007cbb90",
+      "0065888a"
+    ],
+    [
+      "007cc930",
+      "00658837"
+    ],
+    [
+      "007cc930",
+      "0065886c"
+    ],
+    [
+      "007cc930",
+      "006588a0"
+    ],
+    [
+      "007cc930",
+      "006588d0"
+    ],
+    [
+      "007cc930",
+      "006588e3"
+    ],
+    [
+      "007cc930",
+      "00658913"
+    ],
+    [
+      "007cc930",
+      "0065894b"
+    ],
+    [
+      "007cc930",
+      "0065896a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,55 @@
+{
+  "address": "0067f6f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f6f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": {
+    "saved": [
+      "ev_dc96c7acd925f6c413bfcf671b93f70cdef2c698e26b8258c3424dc72339125c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The false `0067f600` result enters the `005d7d0d` fall-through in `FUN_005d7b60`. Its first three short-circuit calls use `ECX=ESI` and branch to a `true` return at `005d7ee9`: `0067eca0(0x40)` tests `(WORD[ECX+0x0e] & 0x40) != 0`; `0067f780` tests `DWORD[ECX+8] ∈ {2,5,7,8}`; `0067f590` tests `DWORD[ECX+8] == 2`. The later calls deliberately switch between ESI and EDI, so the same helper does not necessarily inspect the same record. `0067f5b0` tests `DWORD[ECX+8] == 1`, `0067f5d0` tests `DWORD[ECX+8] ∈ {3,9}`, `0067f6b0` tests `==4`, `0067f620` tests `==10`, `0067f600` tests `==9`, and `0067f6d0` tests `==0`. The additional helpers `0067f6f0` and `0067f750` are also call-free predicates elsewhere in this parent: respectively `(DWORD[ECX+8] == 0x1e && DWORD[ECX+0x24] == 0)` and `DWORD[ECX+8] ∈ {0x1e,0x20}`; they are not the first three fall-through checks.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "004675a0",
+      "00467622"
+    ],
+    [
+      "004d5b80",
+      "004d5e53"
+    ],
+    [
+      "00503fd0",
+      "0050444b"
+    ],
+    [
+      "005b7e40",
+      "005b7fe9"
+    ],
+    [
+      "005d7b60",
+      "005d7c57"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

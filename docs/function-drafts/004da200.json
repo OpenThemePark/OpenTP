@@ -1,0 +1,196 @@
+{
+  "address": "004da200",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004da200",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Matrix inheritance: exact branch gates",
+  "evidence": {
+    "saved": [
+      "ev_29b25a717978b581562ca3151f268a49be74bd8f5fb0a5ff0db41eea9dea16d1",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 61,
+      "match": "adresse",
+      "heading": "Matrix inheritance: exact branch gates",
+      "quote": "gets an initial matrix via `004da200`, and starts from the loaded image+78 root.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 278,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Downstream geometry-preparation path, freshly traced with REA (2026-12-13).** In `FUN_004e0450`, let `iVar2 = *(int *)(param_1+8)`; it can call `thunk_FUN_00499ab0` after its optional normal-generation loop when `*(int *)(iVar2+0x28) != 0`, `((param3 & 8) == 0 || (*(byte *)(*(int *)(iVar2+4)+0x30) & 4) != 0)`, and `(*(uint *)(param_1+4) & 0x20000000) == 0`. `FUN_00499ab0` loads the root at `*(int *)(*(int *)(iVar2+4)+0x78)`, obtains a matrix through `FUN_004da200`, and passes the output table `*(int *)(*(int *)(iVar2+0x28)+4)` into recursive `FUN_00499b30`. In its node mode (`*node & 0x20000000`), `FUN_00499b30` reads positions/normals through the parent/root pointer in `node[1]`, at offsets `+0x60/+0x64`, transforms vertices, and copies a 16-DWORD block to the output pointer stored at `outputTable + (meshIndex-startIndex)*0x14 + 4`. In the opposite node-flag branch it calls `thunk_FUN_004dbfc0`; the separately analyzed helper composes a 4×4 transform matrix, not a draw submission. `FUN_00499b30` can call `FUN_004dffc0(node)` only when both `*node & 0x10000000` and `*node & 0x10000` are set. `FUN_0049a0a0` performs the observed weighted 3-vector arithmetic; `FUN_00499350` writes a transform record through its helper chain. These are intermediate mesh/vertex-preparation operations, **not** proof of a final draw.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "0045c2b0",
+      "0045c58c"
+    ],
+    [
+      "00464db0",
+      "00464dc8"
+    ],
+    [
+      "00464e00",
+      "00464e18"
+    ],
+    [
+      "00464e50",
+      "00464e74"
+    ],
+    [
+      "00466de0",
+      "00466e5f"
+    ],
+    [
+      "00466de0",
+      "00466e69"
+    ],
+    [
+      "00466de0",
+      "00466e73"
+    ],
+    [
+      "00467930",
+      "00469568"
+    ],
+    [
+      "0046db70",
+      "0046dc83"
+    ],
+    [
+      "0047ffb0",
+      "0047ffd1"
+    ],
+    [
+      "00499350",
+      "00499434"
+    ],
+    [
+      "00499ab0",
+      "00499acb"
+    ],
+    [
+      "0049b140",
+      "0049b5bd"
+    ],
+    [
+      "0049b810",
+      "0049bc31"
+    ],
+    [
+      "004a5e30",
+      "004a627d"
+    ],
+    [
+      "004a7120",
+      "004a7393"
+    ],
+    [
+      "004a7120",
+      "004a750d"
+    ],
+    [
+      "004a8d60",
+      "004a9206"
+    ],
+    [
+      "004aaae0",
+      "004aab18"
+    ],
+    [
+      "004b8d20",
+      "004b8f23"
+    ],
+    [
+      "004cc0e0",
+      "004cc434"
+    ],
+    [
+      "004cca50",
+      "004cca63"
+    ],
+    [
+      "004cd370",
+      "004cd37d"
+    ],
+    [
+      "004cd640",
+      "004cd64d"
+    ],
+    [
+      "004ce470",
+      "004ce4ac"
+    ],
+    [
+      "004cf450",
+      "004cf66e"
+    ],
+    [
+      "004cf450",
+      "004cf7b7"
+    ],
+    [
+      "004d9560",
+      "004d956a"
+    ],
+    [
+      "004e68a0",
+      "004e68ad"
+    ],
+    [
+      "004e68a0",
+      "004e68b9"
+    ],
+    [
+      "004e68a0",
+      "004e68c2"
+    ],
+    [
+      "004e68a0",
+      "004e68ce"
+    ],
+    [
+      "004e68a0",
+      "004e68da"
+    ],
+    [
+      "004e78d0",
+      "004e79e7"
+    ],
+    [
+      "004e82a0",
+      "004e83b7"
+    ],
+    [
+      "00688de0",
+      "00688faa"
+    ],
+    [
+      "00797180",
+      "0079719b"
+    ],
+    [
+      "00798490",
+      "007984b8"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

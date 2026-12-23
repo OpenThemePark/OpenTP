@@ -1,0 +1,113 @@
+{
+  "address": "006a4cd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a4cd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Screen_Quit"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `006a4cd0` | `Screen_Quit` (slot 3, full teardown + quit flag) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Screen_Quit",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 43,
+      "match": "adresse",
+      "heading": "Screen Dispatch Table — `DAT_00b8bc30` (base)",
+      "quote": "| 0xc | `bc60` | `Screen_Quit` (`006a4cd0`) | Full teardown + WinMain quit flag |",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0042a100",
+      "006a4d30"
+    ],
+    [
+      "004d2480",
+      "006a4db1"
+    ],
+    [
+      "0050bf40",
+      "006a4cd2"
+    ],
+    [
+      "0050bf40",
+      "006a4ce4"
+    ],
+    [
+      "005f63b0",
+      "006a4cfc"
+    ],
+    [
+      "005f63b0",
+      "006a4dd1"
+    ],
+    [
+      "006577f0",
+      "006a4d10"
+    ],
+    [
+      "0074b8c0",
+      "006a4d50"
+    ],
+    [
+      "00756a80",
+      "006a4d70"
+    ],
+    [
+      "00775060",
+      "006a4d90"
+    ],
+    [
+      "00777120",
+      "006a4ceb"
+    ],
+    [
+      "0086fece",
+      "006a4d02"
+    ],
+    [
+      "0086fece",
+      "006a4d36"
+    ],
+    [
+      "0086fece",
+      "006a4d56"
+    ],
+    [
+      "0086fece",
+      "006a4d76"
+    ],
+    [
+      "0086fece",
+      "006a4d96"
+    ],
+    [
+      "0086fece",
+      "006a4db7"
+    ],
+    [
+      "0086fece",
+      "006a4dd7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

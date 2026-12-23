@@ -1,0 +1,195 @@
+---
+title: Lobby islands, camera and park entry
+summary: TXT-authored island placement, native lobby camera states and key-locked park entry.
+kind: reference
+status: active
+audience: both
+last_verified: 2026-12-23
+source_paths:
+  - OGData/Data/lobby.wad
+  - scripts/Runtime/Loading/LevelLoader.Lobby.cs
+  - scripts/Runtime/Rendering/LobbySkyPreview.cs
+  - scripts/Runtime/Lobby/LobbyController.cs
+  - scripts/Runtime/Lobby/LobbyFlyers.cs
+  - scripts/Runtime/Lobby/LobbyAtmosphere.cs
+  - scripts/Runtime/Rendering/Weather/PrecipitationEffect.cs
+  - scripts/Runtime/Rendering/Weather/LightningEffect.cs
+  - tools/test_lobby.gd
+  - tools/runtime_lobby_load_test.py
+related:
+  - subsystem-flyingride.md
+  - flyingride-identity.md
+---
+
+# Lobby islands, camera and park entry
+
+The level `lobby` (debug Level selector, `--level lobby`) loads `lobby.wad`, never
+`levels/lobby/terrain.wad`. No park tile floor, saved park, catalog or RSE script
+is fabricated.
+
+## Shipped layout
+
+`lobby.wad/lobby.txt` contains ten ISLANDCAMERAPOSITION entries. The four island
+TXT records select IDs 0–3. Positions below are the original X/Z coordinates:
+
+| Entry | ID | X/Z | Island / gate models | Heading | Focus height | SKYCOLOUR |
+|---|---:|---|---|---:|---:|---|
+| jungle.txt | 0 | 400,400 | jun_isle / jun_gate | 90 | 12.5 | 243,203,191 |
+| fantasy.txt | 1 | 600,400 | fan_isle / fan_gate | 270 | 17.5 | 5,170,255 |
+| hallow.txt | 2 | 600,600 | hal_isle / hal_gate | 180 | 38 | 4,44,12 |
+| space.txt | 3 | 400,600 | spa_isle / spa_gate | 0 | 35 | 125,8,8 |
+
+Each ISLAND record names `data\lobby\terrain` as its model directory. Geometry
+and material images are read through the shared renderer from `lobby.wad/terrain`
+and its `textures` directory. `terrain/qickload.txt` identifies Base.MD2 plus the
+island/gate and animation assets. The scene loads Base.MD2, the eight TXT-named
+island and gate meshes, and their compact clips: island idle M1/M2, gate M1
+(open) and M2 (close). `fan_isleM1/M2` use an unsupported payload and stay still.
+
+## Native evidence for interpretation
+
+Retained REA parents and assembly: `tools/rea/lobby-render-20261219-r1-evidence/`
+(config parser, island constructor, scene init), `-r2-evidence/` (mesh creation,
+heading setter), `-r4-evidence/` (camera/sky consumer), `-r5-evidence/` (heading
+axis selector). The r3 attempt stopped on an absent Ghidra function; r4 exports
+its successful parents. No original executable or canonical Ghidra project edits.
+
+- `007a8090` parses ISLANDCAMERAPOSITION and stores its two floats to
+  receiver `+0x1c+id*4` and `+0x44+id*4`, rejecting indices outside 0..9.
+- `007a8700`, with the existing parser-stack regression, reads those fields into
+  the first/third components of the constructor vector. The final ISLAND float
+  supplies the middle component, not a scale.
+- `007a3e10` copies the vector to entity `+0x3c/+0x40/+0x44`. At `007a3ed1`
+  it explicitly zeroes the local copy's middle component before placement at
+  `007a3f38`. Thus island **root Y is zero**; 12.5/17.5/38/35 are not island elevation.
+- `007a3f0c..007a3f2b` converts the first float to radians and calls the heading
+  setter `00797420`. That calls `004dab70` with axis-table index 2; original PE
+  table `009af908+8` points at `009ae65c`, the string `Y`.
+- Original `004da8f0..004da967` mixes X/Z as `X'=X*cos+Z*sin`,
+  `Z'=Z*cos-X*sin`. The existing renderer's `(X,Y,-Z)` conversion consequently
+  requires **negative Godot Y rotation**, not positive. Rendering uses Godot
+  trigonometry, not a claim of native lookup-table numerical parity.
+- `007a4cd0` selects a nearest island by distance to its retained focus triple;
+  its tail copies that island's sky channels to renderer `+0x50/+0x54/+0x58`.
+  The SKYCOLOUR parser stores channels as 16.16. Godot uses RGB / 255.
+
+## Native lobby logic
+
+Read from `Game.exe` with the headless Ghidra project. TPI's own theme screen
+(`007a6620`) creates one hard-coded island; the four-island screen below (vtable
+`0x940f88`) is the Theme Park World one. No direct code path that activates it in
+TPI was found.
+
+| Address | Behaviour | Confidence |
+|---|---|---|
+| `007a93b0`, `007a95c0` | lobby manager `0xc0a7ec` and its screens | confirmed |
+| `007a6150` | islands kept sorted by island id | confirmed |
+| `007a4320`, `007a4cd0` | base screen: Left/Right arrows change island, Enter enters | confirmed |
+| `007a62c0`, `007a63e0` | next and previous, only while orbiting, wrapping | confirmed |
+| `007a7260`, `0059c100` | HUD shows the island name and `id + 1` | confirmed |
+| `007a4cd0` state 0 | angle += dt * SPINSPEED; radius SPINRADIUS, height VERTICALOFFSET | confirmed |
+| `007a4cd0` state 1 | turn the short way to heading + π, step dt * 0.05 (`0x93ab38`), then play gate clip 0 | confirmed |
+| `007a4cd0` state 2 | radius -= dt*radius*0.07, height -= dt*height*0.6, fade to black, load at radius 8 | confirmed |
+| `007a7300` | cancel: back to orbit; during the dive the gate closes (clip 1) | confirmed |
+| `007a3e10` | an island plays one of its two clips at random when idle | likely |
+| `007a4cd0` tail | sky colour of the selected island | confirmed |
+
+### Free camera, flyers and weather
+
+| Address | Behaviour | Confidence |
+|---|---|---|
+| `007a4320` | free camera box: centre (500,75,500), size (400,50,400), speed 1, look speed 2 | confirmed |
+| `007a4cd0` free branch | used while no saved game is chosen: heading eases by `dt*0.1` towards a random point of the box, a new one within 10 units; the look point accelerates to the nearest island | confirmed |
+| `007999a0`, `00799cd0` | FLYINGMESH(dir, model, count, box x, y, z, speed): box centred 50 above the island | confirmed |
+| `00799230`, `00799650` | one flyer: clip 0 looped, same easing as the camera, new goal within sqrt(500) units | confirmed |
+| `007a4cd0` | LIGHTNING(m): each frame, `(rand & m) == 1` strikes from height 500, ±50 around the chosen island, ±10 at the ground, with global lobby sound 1 (thunder) | confirmed |
+| `007a4cd0` | RAINY: density `1e17 / d^4` from the mean horizontal distance² `d` to rainy islands, none below 20, at most 400 | confirmed |
+| `007a62c0`, `007a63e0` | the chosen island plays two loops: lobby music event 1 and lobby effects event 2 | likely |
+| `007a4cd0` | each frame 1 chance in 16 of lobby effects event 3, 4 or 5 | confirmed |
+
+Events are in `levels/<park>/Sound/cat_locallobby{sfx,music}{SFX,BANK}.map`,
+thunder in `global/sound/cat_globallobbysfx*`.
+
+`lobby.txt`: ISLANDFOV 100, SPINSPEED 0.02, SPINRADIUS 70, VERTICALOFFSET 20.
+
+`Keys.CostToEnter` in `levels/*/global.sam` is 1 (jungle), 1 (hallow), 3 (fantasy)
+and 5 (space). TPI's `Game.exe` does not read it. Public guides for Theme Park
+World say three golden tickets earn one golden key and five keys open every park,
+so the costs are thresholds that are not spent (probable):
+[Giant Bomb](https://giantbomb.com/wiki/Games/Sim_Theme_Park),
+[TV Tropes](https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/SimThemePark),
+[speedrun.com](https://www.speedrun.com/sim_theme_park/guides/wj1v5).
+
+## OpenTPI lobby
+
+`LobbyController.cs` ports the three camera states, island cycling, the gate and
+the key lock, then calls `LevelLoader.Reload(park)`.
+
+Choices that are not proven:
+
+- the native time unit `dt` (`DAT_00c064ec+8`) was not traced; 100 ms is used
+  for the camera and the flyers, chosen against the pace of the original;
+- the writer of the orbit position was not located, so the arrival from the sky
+  (6 s), the travel between islands (2.2 s) and the way back after a cancel
+  (1.5 s) are eased OpenTPI paths, not the native ones;
+- frame-based dice (calls, lightning) are rolled 30 times a second;
+- the orbit camera looks at `(island X, focus height, island Z)` from radius and
+  height; the native position writer was not located;
+- in Godot coordinates the gate side is `-heading`, measured on the shipped models;
+- ISLANDFOV is used as the horizontal field of view;
+- the music is the selected park's `Sound/LobbyMusicHD.sdt`;
+- the golden key, its sparkles, the key icon and the button layout are OpenTPI
+  drawings: `lobby.wad` has no key model;
+- back and Escape while orbiting return to OpenTPI's title screen;
+- keys are a session value, 1 at start, settable in the debug menu (Attractions
+  tab). Golden tickets are not earned.
+
+Butterflies, bats, lightning with thunder, rain and the island sounds follow the
+table above. Rain and bolts are OpenTPI's own effects (`PrecipitationEffect`,
+`LightningEffect`), not the native renderer's. Not ported: the park naming dialog
+shown on Enter (`005a5690`) and the online globe.
+
+Island models keep their authored turns. The static-basis clean-up used for park
+objects laid a jungle palm trunk (`Box69`) and both Hallow gate leaves flat.
+
+`tools/test_lobby.gd` covers cycling, the lock, cancel, the dive, both directions
+between lobby and park, and building after arrival.
+
+## Godot adaptation and boundaries
+
+The four island frames are `(X,0,-Z)`, with negative authored heading.
+
+Camera setup (`007a5ea0`, `007a73c0`) uses ambient `0x444444`, directional
+`0xeeeeee` and a fog of colour `0x44ddff` from 50 to 250 (confirmed).
+`Data/Sky/skytop.tga` is a cloud texture registered under `data\Sky`.
+
+The level-owned `LobbySkyPreview` draws its own sky: that cloud texture scrolling
+over a horizon of the fog colour, tinted by the selected island's `SKYCOLOUR` and
+darkened in a storm, with depth fog from 50 to 250 so the sea fades into it. The
+cloud layout, the tint weights and the storm darkening are OpenTPI choices. The
+park camera switches fog off, so the lobby switches it on and restores the
+previous background, fog and sky-box visibility when unloaded.
+
+GTicket and the separate globe directory have no admitted placement in this
+four-island layout.
+
+## Verification
+
+`python3 -B tools/runtime_lobby_load_test.py --choices`, default repeated-load
+mode, `--ui` (actual pointer click; leaves lobby visible), and `--layout` (four
+positions/headings plus SKYCOLOUR). Requires a running rebuilt Godot on local MCP
+9090; avoid concurrent camera input during the camera-frustum assertion. Initial
+negative runs found demo/no lobby choice, zero lobby models, missing TXT roots
+and black sky. After implementation: four authored frames, 9 meshes and 151
+texture-bound surfaces, no generated park floor. One source material in Spa_isle
+has an unresolved frame offset (existing parser diagnostic); texture binding
+counts include the shared renderer's fallback and are not an all-texel fidelity claim.
+
+`dotnet build OpenTP.csproj --no-restore -v minimal`: zero errors, the three
+inherited nullable warnings. Existing Files and Simulation suites passed 1832 and
+946 respectively, including final reruns after the TXT extension. The native parser
+static regression passed 2/2. All four live SKYCOLOUR values and park environment
+restoration passed `tools/runtime_lobby_sky_test.py`; the Water reload interaction
+regression also passed. `tools/validate_docs.py` reports seven unrelated inherited
+page errors; this page is not among them.
+The original registry parser is also covered by `tools/test_island_parser_dataflow.py`.

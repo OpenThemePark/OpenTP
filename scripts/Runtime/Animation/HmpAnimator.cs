@@ -2,18 +2,10 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Drives M-file compact animations from an HMP per-frame state table.
-///
-/// Attached as a child of the obstacle/feature Node3D by LevelLoader when an HMP
-/// file is found alongside the meshes.  Steps through the HMP idle table by default,
-/// mapping each part's byte value (0..TotalFrames) to a normalised animation fraction
-/// and calling <see cref="LevelLoader.SeekAnimation"/> to position each M-file.
-///
-/// State machine:
-///   Idle     — loop through IdleTable steps, calling SeekAnimation each step
-///   Opening  — play TransitionTable once forward
-///   Held     — loop HeldTable (or hold last step)
-///   Closing  — play TransitionTable in reverse
+/// Legacy experimental adapter for treating an HMP's three byte sections as state
+/// tables and seeking associated compact animations. Original HMPs matching the
+/// native terrain-cache signature are not animation tables and must not be attached
+/// here. The original-game semantics of this state machine remain unproven.
 /// </summary>
 public partial class HmpAnimator : Node
 {
@@ -43,6 +35,13 @@ public partial class HmpAnimator : Node
 	/// <summary>Global playback multiplier. Values above 1 run faster.</summary>
 	public double PlaybackSpeedMultiplier { get; set; } = 1.0;
 
+	/// <summary>
+	/// Some HMP files contain only one transition row, usually already at the target
+	/// pose.  Interpolate those rows over this duration instead of snapping 0 -> 100.
+	/// </summary>
+	[Export]
+	public double SingleStepTransitionMs { get; set; } = 700.0;
+
 	// ── Runtime state ─────────────────────────────────────────────────────────
 
 	public HmpState CurrentState { get; private set; } = HmpState.Idle;
@@ -50,6 +49,12 @@ public partial class HmpAnimator : Node
 
 	private double _elapsedMs;
 	private bool   _transitionForward = true;
+	private bool   _smoothTransitionActive;
+	private double _smoothTransitionElapsedMs;
+	private double _smoothTransitionDurationMs;
+	private HmpState _smoothTransitionCompleteState = HmpState.Idle;
+	private readonly Dictionary<int, float> _smoothTransitionStartFractions = new();
+	private readonly Dictionary<int, float> _smoothTransitionTargetFractions = new();
 
 	// ── Public triggers ───────────────────────────────────────────────────────
 
@@ -61,10 +66,15 @@ public partial class HmpAnimator : Node
 	{
 		if ( !AnimationsEnabled ) return;
 		if ( CurrentState is HmpState.Opening or HmpState.Held ) return;
+		var previousState = CurrentState;
+		int previousStep = StepIndex;
 		CurrentState = HmpState.Opening;
 		StepIndex    = 0;
 		_transitionForward = true;
 		_elapsedMs   = 0;
+		if ( TryBeginSmoothSingleStepTransition( previousState, previousStep, opening: true ) )
+			return;
+
 		ApplyCurrentStep();
 	}
 
@@ -76,10 +86,15 @@ public partial class HmpAnimator : Node
 	{
 		if ( !AnimationsEnabled ) return;
 		if ( CurrentState is HmpState.Closing or HmpState.Idle ) return;
+		var previousState = CurrentState;
+		int previousStep = StepIndex;
 		CurrentState = HmpState.Closing;
 		StepIndex    = GetStepCount( HmpState.Closing ) - 1;
 		_transitionForward = false;
 		_elapsedMs   = 0;
+		if ( TryBeginSmoothSingleStepTransition( previousState, previousStep, opening: false ) )
+			return;
+
 		ApplyCurrentStep();
 	}
 
@@ -90,6 +105,7 @@ public partial class HmpAnimator : Node
 	{
 		if ( !AnimationsEnabled ) return;
 		if ( CurrentState == HmpState.Held ) return;
+		_smoothTransitionActive = false;
 		CurrentState = HmpState.Held;
 		StepIndex    = 0;
 		_elapsedMs   = 0;
@@ -109,6 +125,7 @@ public partial class HmpAnimator : Node
 		{
 			// RSE requested looping the open/held section.
 			if ( CurrentState is HmpState.Opening ) return; // let transition finish
+			_smoothTransitionActive = false;
 			CurrentState = HmpState.Held;
 			StepIndex    = 0;
 			ApplyCurrentStep();
@@ -118,6 +135,7 @@ public partial class HmpAnimator : Node
 			// RSE requested looping the idle/closed section (section==2 or default).
 			if ( CurrentState is HmpState.Closing ) return; // let transition finish
 			if ( CurrentState is HmpState.Idle ) return;    // already idle
+			_smoothTransitionActive = false;
 			CurrentState = HmpState.Idle;
 			StepIndex    = 0;
 			ApplyCurrentStep();
@@ -140,6 +158,19 @@ public partial class HmpAnimator : Node
 		if ( !AnimationsEnabled || HmpData == null || AnimationService == null || PartBindings.Count == 0 ) return;
 
 		double speed = System.Math.Max( 0.01, PlaybackSpeedMultiplier );
+		if ( _smoothTransitionActive )
+		{
+			_smoothTransitionElapsedMs += delta * 1000.0 * speed;
+			float progress = (float)System.Math.Clamp(
+				_smoothTransitionElapsedMs / System.Math.Max( 1.0, _smoothTransitionDurationMs ),
+				0.0,
+				1.0 );
+			ApplySmoothTransition( progress );
+			if ( progress >= 1.0f )
+				CompleteSmoothTransition();
+			return;
+		}
+
 		double stepRateMs = System.Math.Max( 0.1, StepRateMs );
 		_elapsedMs += delta * 1000.0 * speed;
 		if ( _elapsedMs < stepRateMs ) return;
@@ -203,10 +234,17 @@ public partial class HmpAnimator : Node
 	{
 		if ( HmpData == null || AnimationService == null ) return;
 
+		ApplyFractions( partIndex => GetFraction( CurrentState, StepIndex, partIndex ) );
+	}
+
+	private void ApplyFractions( System.Func<int, float> fractionForPart )
+	{
+		if ( AnimationService == null ) return;
+
 		if ( PartBindings.Count <= 1 )
 		{
 			foreach ( var (metaNode, partIndex) in PartBindings )
-				AnimationService.SeekAnimation( metaNode, GetFraction( CurrentState, StepIndex, partIndex ) );
+				AnimationService.SeekAnimation( metaNode, ScaleHmpFractionToActiveDuration( metaNode, fractionForPart( partIndex ) ) );
 			return;
 		}
 
@@ -215,9 +253,101 @@ public partial class HmpAnimator : Node
 		// rebuild instead of each overwriting the previous.
 		var batch = new System.Collections.Generic.List<(Node MetadataNode, float Fraction)>( PartBindings.Count );
 		foreach ( var (metaNode, partIndex) in PartBindings )
-			batch.Add( (metaNode, GetFraction( CurrentState, StepIndex, partIndex )) );
+			batch.Add( (metaNode, ScaleHmpFractionToActiveDuration( metaNode, fractionForPart( partIndex ) )) );
 
 		AnimationService.SeekAnimationBatch( batch );
+	}
+
+	private float ScaleHmpFractionToActiveDuration( Node metadataNode, float fraction )
+	{
+		if ( AnimationService is IHmpAnimationTimebaseProvider timebaseProvider )
+			fraction *= timebaseProvider.GetHmpActiveDurationScale( metadataNode );
+		return Mathf.Clamp( fraction, 0f, 1f );
+	}
+
+	private bool TryBeginSmoothSingleStepTransition( HmpState previousState, int previousStep, bool opening )
+	{
+		if ( HmpData == null || HmpData.TransitionStepCount > 1 || PartBindings.Count == 0 )
+			return false;
+
+		_smoothTransitionStartFractions.Clear();
+		_smoothTransitionTargetFractions.Clear();
+		foreach ( var (_, partIndex) in PartBindings )
+		{
+			float start = GetCurrentPoseFraction( previousState, previousStep, partIndex );
+			_smoothTransitionStartFractions[partIndex] = start;
+			_smoothTransitionTargetFractions[partIndex] = GetSingleStepTransitionTargetFraction( opening, partIndex, start );
+		}
+
+		_smoothTransitionActive = true;
+		_smoothTransitionElapsedMs = 0;
+		_smoothTransitionDurationMs = System.Math.Max( 1.0, SingleStepTransitionMs );
+		_smoothTransitionCompleteState = opening ? HmpState.Held : HmpState.Idle;
+		ApplySmoothTransition( 0f );
+		return true;
+	}
+
+	private float GetCurrentPoseFraction( HmpState state, int step, int partIndex )
+	{
+		if ( _smoothTransitionActive &&
+		     _smoothTransitionStartFractions.TryGetValue( partIndex, out var start ) &&
+		     _smoothTransitionTargetFractions.TryGetValue( partIndex, out var target ) )
+		{
+			float progress = (float)System.Math.Clamp(
+				_smoothTransitionElapsedMs / System.Math.Max( 1.0, _smoothTransitionDurationMs ),
+				0.0,
+				1.0 );
+			return Mathf.Lerp( start, target, SmoothStep( progress ) );
+		}
+
+		return GetFraction( state, step, partIndex );
+	}
+
+	private float GetSingleStepTransitionTargetFraction( bool opening, int partIndex, float start )
+	{
+		if ( HmpData == null )
+			return opening ? 1f : 0f;
+
+		if ( opening )
+		{
+			float target = HmpData.TransitionStepCount > 0
+				? HmpData.GetTransitionFraction( HmpData.TransitionStepCount - 1, partIndex )
+				: 1f;
+			if ( System.Math.Abs( target - start ) > 0.0001f )
+				return target;
+			return HmpData.HeldStepCount > 0 ? HmpData.GetHeldFraction( 0, partIndex ) : 1f;
+		}
+
+		return HmpData.IdleStepCount > 0 ? HmpData.GetIdleFraction( 0, partIndex ) : 0f;
+	}
+
+	private void ApplySmoothTransition( float progress )
+	{
+		float eased = SmoothStep( progress );
+		ApplyFractions( partIndex =>
+		{
+			_smoothTransitionStartFractions.TryGetValue( partIndex, out var start );
+			if ( !_smoothTransitionTargetFractions.TryGetValue( partIndex, out var target ) )
+				target = start;
+			return Mathf.Lerp( start, target, eased );
+		} );
+	}
+
+	private void CompleteSmoothTransition()
+	{
+		_smoothTransitionActive = false;
+		_smoothTransitionStartFractions.Clear();
+		_smoothTransitionTargetFractions.Clear();
+		CurrentState = _smoothTransitionCompleteState;
+		StepIndex = 0;
+		_elapsedMs = 0;
+		ApplyCurrentStep();
+	}
+
+	private static float SmoothStep( float value )
+	{
+		float t = Mathf.Clamp( value, 0f, 1f );
+		return t * t * ( 3f - 2f * t );
 	}
 
 	private float GetFraction( HmpState state, int step, int partIndex ) => state switch

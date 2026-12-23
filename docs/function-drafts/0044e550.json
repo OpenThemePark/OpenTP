@@ -1,0 +1,93 @@
+{
+  "address": "0044e550",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0044e550",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Screen_Construct"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 198,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0044e550` | `Screen_Construct` | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Screen_Construct",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00428d70",
+      "00428db1"
+    ],
+    [
+      "00428d70",
+      "00428dfe"
+    ],
+    [
+      "00428d70",
+      "00429023"
+    ],
+    [
+      "00428d70",
+      "004290b7"
+    ],
+    [
+      "00428d70",
+      "00429157"
+    ],
+    [
+      "00429310",
+      "00429370"
+    ],
+    [
+      "00429310",
+      "004298b0"
+    ],
+    [
+      "00429310",
+      "00429920"
+    ],
+    [
+      "00429310",
+      "00429990"
+    ],
+    [
+      "00429310",
+      "00429a00"
+    ]
+  ],
+  "callees": [
+    [
+      "007712a0",
+      "0044e5ae"
+    ],
+    [
+      "007ccdd0",
+      "0044e575"
+    ],
+    [
+      "007ccdd0",
+      "0044e585"
+    ],
+    [
+      "007d0360",
+      "0044e5f1"
+    ],
+    [
+      "0086fed9",
+      "0044e5c4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

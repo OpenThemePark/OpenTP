@@ -1,0 +1,189 @@
+{
+  "address": "008a6c60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_008a6c60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "SFX_LoadFull"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Sound Asset Loading (`008a****` cluster)",
+  "evidence": {
+    "siblings": [
+      "ev_2f656bc385b84bcec0c7382a7fd9728f5950e1ed09a560c9a8c9e9c0b870c32b",
+      "../OpenTPI-rea-audio-allocation-next/rea3/0x8a6c60-parent.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 870,
+      "match": "adresse",
+      "heading": "Sound Asset Loading (`008a****` cluster)",
+      "quote": "| `008a6c60` | `SFX_LoadFull` (BANK.map + SFX.map + sound data load) | likely | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "SFX_LoadFull",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 103,
+      "match": "adresse",
+      "heading": "Per-category SFX load — `FUN_008a6af0`",
+      "quote": "  → FUN_008a6c60(...)                      // full load",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 106,
+      "match": "adresse",
+      "heading": "Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "quote": "### Full SFX/BANK load — `FUN_008a6c60` (`__thiscall`)",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 165,
+      "match": "adresse",
+      "heading": "Sound Functions",
+      "quote": "| `008a6c60` | `SFX_LoadFull` | likely | Loads BANK.map + SFX.map + sound data |",
+      "alias": "SFX_LoadFull",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "008a6af0",
+      "008a6bea"
+    ]
+  ],
+  "callees": [
+    [
+      "007ccce0",
+      "008a6cb1"
+    ],
+    [
+      "007ccce0",
+      "008a6ce9"
+    ],
+    [
+      "007ccdd0",
+      "008a6d45"
+    ],
+    [
+      "007cce10",
+      "008a6eec"
+    ],
+    [
+      "007cce10",
+      "008a6efd"
+    ],
+    [
+      "007cce10",
+      "008a6f12"
+    ],
+    [
+      "007cce10",
+      "008a6f23"
+    ],
+    [
+      "007cce10",
+      "008a716a"
+    ],
+    [
+      "007cf450",
+      "008a6d85"
+    ],
+    [
+      "007cf600",
+      "008a6d99"
+    ],
+    [
+      "0081f750",
+      "008a6d31"
+    ],
+    [
+      "0086fed9",
+      "008a6d12"
+    ],
+    [
+      "0089fe50",
+      "008a6de0"
+    ],
+    [
+      "0089fe50",
+      "008a7144"
+    ],
+    [
+      "008a6910",
+      "008a6d05"
+    ],
+    [
+      "008a6a20",
+      "008a6c92"
+    ],
+    [
+      "008a7b40",
+      "008a6e32"
+    ],
+    [
+      "008a7d80",
+      "008a6e6d"
+    ],
+    [
+      "008a8450",
+      "008a6ed4"
+    ],
+    [
+      "008a8470",
+      "008a6cd7"
+    ],
+    [
+      "008a9110",
+      "008a6e0a"
+    ],
+    [
+      "008a93b0",
+      "008a7052"
+    ],
+    [
+      "008a9450",
+      "008a6ec3"
+    ],
+    [
+      "008aa830",
+      "008a70ca"
+    ],
+    [
+      "008aaa20",
+      "008a6f77"
+    ],
+    [
+      "008aaa20",
+      "008a6fa4"
+    ],
+    [
+      "008aaa20",
+      "008a6fd3"
+    ],
+    [
+      "008aade0",
+      "008a70fb"
+    ],
+    [
+      "008ab120",
+      "008a7040"
+    ],
+    [
+      "008ab1b0",
+      "008a70bc"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

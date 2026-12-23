@@ -1,0 +1,10 @@
+[
+  {"id":"timer-global-xrefs-address","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00c59a30"}},
+  {"id":"timer-global-divisor-xrefs-address","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00c59a34"}},
+  {"id":"timer-setup-instruction-a","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x007cca3c"}},
+  {"id":"timer-setup-instruction-b","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x007cca9a"}},
+  {"id":"timer-setup-instruction-c","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x007ccaa6"}},
+  {"id":"timer-setup-instruction-d","tool":"inspect_native_instruction","arguments":{"document":"Game.exe","address":"0x007ccb40"}},
+  {"id":"screen-release-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x00401514"}},
+  {"id":"game-loop-thunk-xrefs","tool":"xrefs","arguments":{"document":"Game.exe","address":"0x004058bc"}}
+]

@@ -1,0 +1,58 @@
+{
+  "address": "005c0e10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "AdmissionFee_Collect",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "AdmissionFee_Collect"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_6ec68a473826ce5a1dddaa6f065f1fa7f27797a83aade5801cbfea91366b46d9",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 420,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005c0e10` | `AdmissionFee_Collect` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "AdmissionFee_Collect",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00615e90",
+      "00615fa7"
+    ]
+  ],
+  "callees": [
+    [
+      "005aef40",
+      "005c0e7e"
+    ],
+    [
+      "0064eac0",
+      "005c0e28"
+    ],
+    [
+      "0064eac0",
+      "005c0e50"
+    ],
+    [
+      "0064eac0",
+      "005c0e77"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

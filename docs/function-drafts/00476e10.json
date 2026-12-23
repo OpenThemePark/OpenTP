@@ -1,0 +1,151 @@
+{
+  "address": "00476e10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00476e10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Coaster_SetupTrack"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Roller Coasters",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 661,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `00476e10` | `Coaster_SetupTrack` (setup track geometry) | suspected | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "Coaster_SetupTrack",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 150,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`00476be0 → 00476e10` invokes cached construction once on a freshly zeroed coaster: it has a single",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "caller and `00476e10` skips its setup entirely when `coaster+0x40!=0`. `Coasters_LoadSave`",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "and calls `00476e10` without freeing its state-list/cache fields. `004782e0` itself never writes either",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 155,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`+0x68`. In `00476e10`, normal list creation depends on `0049a3d0(asset,0x400000,key)`: it linearly",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 293,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `00476e10` | `Coaster_SetupTrack` | suspected | Setup track from asset data |",
+      "alias": "Coaster_SetupTrack",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "- The load path calls `FUN_00477120` + `FUN_00476e10` + `thunk_FUN_004cbd10` to rebuild each",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00476be0",
+      "00476d6d"
+    ],
+    [
+      "004782e0",
+      "0047864c"
+    ]
+  ],
+  "callees": [
+    [
+      "0046f140",
+      "00476f9a"
+    ],
+    [
+      "004716f0",
+      "00476f4c"
+    ],
+    [
+      "004716f0",
+      "00476fbf"
+    ],
+    [
+      "004716f0",
+      "00477035"
+    ],
+    [
+      "00473420",
+      "00476f8a"
+    ],
+    [
+      "00473420",
+      "00476ff4"
+    ],
+    [
+      "00473420",
+      "00477051"
+    ],
+    [
+      "004748c0",
+      "00477059"
+    ],
+    [
+      "00481b10",
+      "0047705f"
+    ],
+    [
+      "00485690",
+      "00477071"
+    ],
+    [
+      "0049a3d0",
+      "00476e7f"
+    ],
+    [
+      "0066c690",
+      "00476f3b"
+    ],
+    [
+      "0086fab0",
+      "00476f17"
+    ],
+    [
+      "0086fab0",
+      "00476f28"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

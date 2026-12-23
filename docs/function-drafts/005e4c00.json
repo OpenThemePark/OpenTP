@@ -1,0 +1,47 @@
+{
+  "address": "005e4c00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e4c00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Lost park (`00649e60`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/park-end.md",
+      "line": 42,
+      "match": "adresse",
+      "heading": "Lost park (`00649e60`)",
+      "quote": "| 3 | every ride (entity type 3, flag 4): `005e4c00` sets script variable 4 (`VAR_BREAKSTAT`) to 1 | confirmed |",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    }
+  ],
+  "callers": [
+    [
+      "00649e60",
+      "00649ee9"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "005e4c0a"
+    ],
+    [
+      "006b0740",
+      "005e4c1a"
+    ],
+    [
+      "006b0780",
+      "005e4c23"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

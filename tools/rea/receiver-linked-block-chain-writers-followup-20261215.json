@@ -1,0 +1,9 @@
+[
+  {"id":"batch-dispatcher","tool":"analyze_function","arguments":{"procedure":"0x0089d430"}},
+  {"id":"batch-dispatcher-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d430"}},
+  {"id":"constructor-owner","tool":"analyze_function","arguments":{"procedure":"0x0089ca00"}},
+  {"id":"constructor-owner-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089ca00"}},
+  {"id":"allocate-and-link-candidate","tool":"analyze_function","arguments":{"procedure":"0x0089d340"}},
+  {"id":"allocate-link-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089d340"}},
+  {"id":"ctor-code-callers","tool":"procedure_callers","arguments":{"procedure":"0x0089cd70"}}
+]

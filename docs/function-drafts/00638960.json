@@ -1,0 +1,274 @@
+{
+  "address": "00638960",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00638960",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Outer Person caller closure — static only",
+  "evidence": {
+    "saved": [
+      "ev_1b9db8a1b85986f969fc48e701fea48319e99dee72e785efaec81a4ab88f27bb",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected follow-up dossier batch B retains 11 additional inventory-eligible non-thunk entries: `0062c900`, `0062d650`, `0062eb10`, `00638960`, `00638d10`, `00638d50`, `00639aa0`, `0064ed90`, `0065dac0`, `0065dae0`, and `00872f3d`. The plan is `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-plan-20261214.json`; its bundle manifest records 22 Evidence records, including 11 `analyze_function` dossiers, zero unknowns, and target SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`. Independent verification confirms 11 unique entries, nonempty pseudocode, the same Ghidra project fingerprint, and presence in the current full-Evidence scan. This is connected static REA work only; it assigns no gameplay semantics and proves no runtime execution. Bundle and manifest: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-b-20261214-r1/evidence.json` and `.../manifest.json`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Outer Person caller closure — static only",
+      "quote": "The connected batch C extends the direct callee frontier of the retained batch-A/B parent dossiers after resolving each wrapper through the pinned `thunk_target` chain. It analyzes 22 eligible non-thunk functions: 20 new dossier addresses (`004e3e90`, `004e4810`, `00485690`, `00485d00`, `00486060`, `00486280`, `00486480`, `00486970`, `00486bb0`, `0048ab40`, `0048b520`, `004a63f0`, `004b9730`, `004db4f0`, `004f8be0`, `005d81f0`, `0060b8e0`, `0060bb50`, `0062ba20`, `0063ee80`) and two refreshed historical ledger-only dossiers (`004dbfc0`, `00870692`). The two multi-parent candidates are `004e3e90` (four selected parents: `005d1000`, `005d1050`, `00638960`, `00638d10`) and `004e4810` (two: `005d1000`, `00638960`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-c-20261214-r2/evidence.json`; manifest: `.../manifest.json`. The bundle contains 44 Evidence records, 22 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode for all 22, the pinned `Game.exe` SHA-256, matching Ghidra project fingerprint, non-thunk eligibility, and presence in the current full-Evidence scan. This documents static connectivity only; no gameplay semantics or runtime execution are claimed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 470,
+      "match": "adresse",
+      "heading": "0062c720 — Staff_FindPatrolTile",
+      "quote": "- Effets : Tire deux coordonnées, vérifie la grille et le type 1, demande 0062eb10 au centre de la case. Au plus 30 essais ; diagnostic 009d2ad8 puis 00638960 à l’échec. Vérification : tools/patrol_return_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "005d2c70",
+      "005d2d03"
+    ],
+    [
+      "005d59d0",
+      "005d5a62"
+    ],
+    [
+      "005d59d0",
+      "005d5a94"
+    ],
+    [
+      "005d5c10",
+      "005d5cad"
+    ],
+    [
+      "005d5d70",
+      "005d5e0a"
+    ],
+    [
+      "005da650",
+      "005da730"
+    ],
+    [
+      "005da650",
+      "005da757"
+    ],
+    [
+      "00609f70",
+      "00609fea"
+    ],
+    [
+      "00609f70",
+      "0060a495"
+    ],
+    [
+      "0060fc60",
+      "0060fe58"
+    ],
+    [
+      "0060ff10",
+      "0060ff1a"
+    ],
+    [
+      "006118d0",
+      "00611afc"
+    ],
+    [
+      "006118d0",
+      "00611be3"
+    ],
+    [
+      "00612740",
+      "006132da"
+    ],
+    [
+      "00612740",
+      "00613612"
+    ],
+    [
+      "00612740",
+      "00613697"
+    ],
+    [
+      "00612740",
+      "006136c8"
+    ],
+    [
+      "00614520",
+      "0061453a"
+    ],
+    [
+      "00614a40",
+      "00614f1a"
+    ],
+    [
+      "00614a40",
+      "00615183"
+    ],
+    [
+      "00614a40",
+      "006151c3"
+    ],
+    [
+      "00615e90",
+      "00615ee8"
+    ],
+    [
+      "00615e90",
+      "00615f21"
+    ],
+    [
+      "00616280",
+      "00616380"
+    ],
+    [
+      "00616520",
+      "006165f4"
+    ],
+    [
+      "00616ac0",
+      "00616b93"
+    ],
+    [
+      "00616ac0",
+      "00616c38"
+    ],
+    [
+      "00617140",
+      "0061724e"
+    ],
+    [
+      "00617440",
+      "006174c9"
+    ],
+    [
+      "006176c0",
+      "0061789d"
+    ],
+    [
+      "006176c0",
+      "00617afc"
+    ],
+    [
+      "006176c0",
+      "00617b9b"
+    ],
+    [
+      "006176c0",
+      "00617bd7"
+    ],
+    [
+      "006176c0",
+      "00617c35"
+    ],
+    [
+      "006176c0",
+      "00617ca2"
+    ],
+    [
+      "00617f80",
+      "0061800b"
+    ],
+    [
+      "006197f0",
+      "006198ee"
+    ],
+    [
+      "00619b50",
+      "00619e52"
+    ],
+    [
+      "00628180",
+      "006285a8"
+    ],
+    [
+      "006287a0",
+      "00628865"
+    ],
+    [
+      "006287a0",
+      "00628907"
+    ],
+    [
+      "00629ef0",
+      "0062a0a6"
+    ],
+    [
+      "0062a470",
+      "0062a482"
+    ],
+    [
+      "0062a4c0",
+      "0062a625"
+    ],
+    [
+      "0062a740",
+      "0062a752"
+    ],
+    [
+      "0062a7c0",
+      "0062a8dc"
+    ],
+    [
+      "0062bba0",
+      "0062bcb0"
+    ],
+    [
+      "0062bba0",
+      "0062be26"
+    ],
+    [
+      "0062c720",
+      "0062c87d"
+    ],
+    [
+      "0062dcb0",
+      "0062dd66"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00638bc8"
+    ],
+    [
+      "004e3e90",
+      "00638a0a"
+    ],
+    [
+      "004e4810",
+      "00638a9b"
+    ],
+    [
+      "006a5ef0",
+      "006389d8"
+    ],
+    [
+      "0086fa6d",
+      "006389e2"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

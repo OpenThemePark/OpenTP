@@ -1,0 +1,112 @@
+{
+  "address": "0089db40",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089db40",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Conditional producers and dispatch (2026-12-15)",
+  "evidence": {
+    "local": [
+      "ev_e529746a7ab330559378568aef3c46e1d08017f83f9029365f057d454078056f",
+      "tools/rea/receiver-entry-allocate-caller-20261215-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 470,
+      "match": "adresse",
+      "heading": "Conditional producers and dispatch (2026-12-15)",
+      "quote": "**Static facts.** `0089f4be` publishes the container at `outer+0x20`; both `00948f60` and the replacement `00948c78` (`0089ca3c`) expose `+0x10 → 0089f8e0` and `+0x14 → 0089faa0`. Creation, load and lookup read that field separately (`0089fa03`, `008a162e`, `0089faac`). `0089d630` and `0089db40` reach `0089d710`: `0089d76b` publishes the head, `0089d762` appends via `block+8`, `0089d786` initializes each `entry+0x2c` from the counter. `0089d704` adds the incremented container generation shifted by 16; the loader instead finds a free slot by low word (`0089d6d0`) and restores the full key at `0089dd63`. `0089d590` compares the full key after indexed lookup. `0089d35d` dispatches on the entry, not its container.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "008a15f0",
+      "008a1633"
+    ]
+  ],
+  "callees": [
+    [
+      "007ccb50",
+      "0089db72"
+    ],
+    [
+      "0089d160",
+      "0089dbaf"
+    ],
+    [
+      "0089d690",
+      "0089dd66"
+    ],
+    [
+      "0089d6d0",
+      "0089dc9d"
+    ],
+    [
+      "0089d710",
+      "0089dc57"
+    ],
+    [
+      "0089df10",
+      "0089dd08"
+    ],
+    [
+      "0089df10",
+      "0089dd3a"
+    ],
+    [
+      "0089dfa0",
+      "0089dd29"
+    ],
+    [
+      "008a2fa0",
+      "0089dcc5"
+    ],
+    [
+      "008a2fa0",
+      "0089dcd4"
+    ],
+    [
+      "008a2fa0",
+      "0089dce3"
+    ],
+    [
+      "008a2fa0",
+      "0089dcf6"
+    ],
+    [
+      "008a2fa0",
+      "0089dd16"
+    ],
+    [
+      "008a4820",
+      "0089dd57"
+    ],
+    [
+      "008a6290",
+      "0089dc13"
+    ],
+    [
+      "008a6290",
+      "0089dd7e"
+    ],
+    [
+      "008a86d0",
+      "0089dd85"
+    ],
+    [
+      "008a8890",
+      "0089dc1a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

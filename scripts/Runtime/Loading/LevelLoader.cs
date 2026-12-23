@@ -14,6 +14,9 @@ using System.Diagnostics;
 /// </summary>
 public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 {
+	[Export] public bool PreloadCatalog { get; set; }
+	/// <summary>Cycles the park transports for animation testing; not the original schedule.</summary>
+	[Export] public bool TransportAnimationTest { get; set; } = true;
 	private readonly GameClockModule _clockModule;
 	private readonly AnimationRuntimeModule _animationModule;
 	private readonly ParkTerrainRuntime _terrainModule;
@@ -23,7 +26,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	private Control? _interactionContextMenuParent;
 	private AnimationDebugWindow? _interactionAnimationWindow;
 
-	[Export(PropertyHint.Enum, "science,water,arabian,jungle,hallow,fantasy,space,wIntro,demo")]
+	[Export(PropertyHint.Enum, "science,water,arabian,jungle,hallow,fantasy,space,wIntro,lobby")]
 	public string LevelName { get; set; } = "science";
 
 	[Export]
@@ -46,18 +49,16 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public float AnimationTickMs { get; set; } = 33.3f;
 
 	/// <summary>
-	/// Global animation playback multiplier applied across compact, construct,
-	/// texture-swap, and HMP-driven animations.
+	/// Global animation playback multiplier for construct, texture-swap, and
+	/// HMP-driven animations. Compact tracks have their own speed multiplier.
 	/// 1.0 = authored speed, 2.0 = twice as fast, 0.5 = half speed.
 	/// </summary>
 	[Export]
 	public float AnimationSpeedMultiplier { get; set; } = 1.0f;
 
-	private static readonly Shader TerrainShader =
-		GD.Load<Shader>( "res://shaders/terrain.gdshader" );
-
-	private static readonly Shader WaterSurfaceShader =
-		GD.Load<Shader>( "res://shaders/terrain_water.gdshader" );
+	/// <summary>Playback multiplier for compact animation tracks, independent of global animation speed.</summary>
+	[Export]
+	public float CompactAnimationSpeedMultiplier { get; set; } = 1.0f;
 
 	private static readonly Shader LakeWiggleShader =
 		GD.Load<Shader>( "res://shaders/lake_wiggle.gdshader" );
@@ -99,6 +100,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public Vector2 ParkEntranceWorld => _entranceWorld;
 
 	/// <summary>Level that was last successfully loaded.</summary>
+	internal ParkSoundBank? ParkAudio { get; private set; }
 	public string CurrentLevel { get; private set; } = "";
 
 	public IGameClock Clock => _clockModule;
@@ -123,8 +125,14 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	public LevelLoader()
 	{
 		_clockModule = new GameClockModule();
+		_clockModule.Calendar.TurnAdvanced += () =>
+		{
+			if ( Finance != null )
+				Finance.CurrentTurn = (int)_clockModule.Calendar.Turn;
+			Staff?.Update( _clockModule.Calendar.Turn );
+		};
 		_animationModule = new AnimationRuntimeModule( this );
-		_terrainModule = new ParkTerrainRuntime( this, TerrainShader );
+		_terrainModule = new ParkTerrainRuntime( this );
 		var runtimeAttachmentInstaller = new LevelRuntimeAttachmentInstaller( this );
 		_categoryInstaller = new LevelCategoryInstaller( this, new LevelWadInstaller( this, runtimeAttachmentInstaller ) );
 		_interactionBinder = new LevelInteractionBinder();
@@ -135,12 +143,23 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	/// <summary>Frees all spawned children and reloads a different level.</summary>
 	public void Reload( string newLevel )
 	{
+		using var loading = new LoadingScreen( GetViewport() );
+		bool leavingLobby = CurrentLevel is "lobby" or "menu" && newLevel is not ("lobby" or "menu");
 		_animationModule.ResetForReload();
+		EndClipCamera();
 		_compactTerrainAnimations.Clear();
 		_unknownConstructAnimations.Clear();
 		while ( GetChildCount() > 0 )
 			GetChild( 0 ).Free();
-		Load( newLevel );
+		LoadWithProgress( newLevel, loading );
+		if ( leavingLobby && GetParent().GetNodeOrNull<ParkCamera>( "Camera" ) is { } parkCamera )
+			parkCamera.SetParkBounds( ParkWorldBounds, ParkEntranceWorld );
+
+		// Reload replaces every level child, including all ObjectInteractor nodes.
+		// Reapply the persistent interaction configuration to the newly loaded level.
+		if ( _interactionCamera != null && GodotObject.IsInstanceValid( _interactionCamera ) )
+			EnableObjectInteraction( _interactionCamera, _interactionContextMenuParent, _interactionAnimationWindow );
+		loading.Draw( 100 );
 	}
 
 	/// <summary>Sets the camera and context menu parent for all ObjectInteractors in the loaded level.</summary>
@@ -188,9 +207,21 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	// Called by Main after TpiLoader.Init() — NOT from _Ready().
 	public void Load( string levelName )
 	{
+		using var loading = new LoadingScreen( GetViewport() );
+		LoadWithProgress( levelName, loading );
+		loading.Draw( 100 );
+	}
+
+	internal void LoadWithProgress( string levelName, LoadingScreen loading )
+	{
+		loading.Draw( 5 );
+		EndClipCamera();
 		_compactTerrainAnimations.Clear();
 		_unknownConstructAnimations.Clear();
 		_terrainModels.Clear();
+		_groundInstances.Clear();
+		_flagMaterial = null;
+		_flagTime = 0;
 		_terrainBrightnessByMapCoord.Clear();
 		_parkLockManagedBrightnessTiles.Clear();
 		_terrainGlobalBrightnessFactor = 1.0f;
@@ -202,9 +233,34 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		
 		_fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		
+		EntranceGate = null;
+		_previewRegions.Clear();
+		_reportedMeshErrors.Clear();
+		_reportedMissingTextures.Clear();
 		CurrentLevel = levelName;
+		ParkAudio = levelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase )
+			? null : new ParkSoundBank( _fs, levelName );
 		GD.Print( $"[LevelLoader] Loading '{levelName}'" );
 
+		ResetFinance( null );
+
+		// The shipped lobby is a standalone archive, not a playable park directory.
+		// Reuse the renderer only: no synthetic map, scenario, scripts or music.
+		if ( levelName is "lobby" or "menu" )
+		{
+			LoadLobbyPreview( menu: levelName == "menu" );
+			return;
+		}
+
+		GetParent().GetNodeOrNull<SkyBox>( "SkyBox" )?.Spawn( levelName );
+		bool loadTerrain = !levelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase );
+		if ( !loadTerrain )
+		{
+			_floorTilesByMapCoord.Clear();
+			_terrainModule.ClearLoadedTerrain( levelName );
+			_bbMinTx = _bbMinTy = _bbMaxTx = _bbMaxTy = 0;
+			_entranceWorld = new Vector2( -1, -1 );
+		}
 		var terrainBase = $"levels/{levelName}/terrain.wad";
 
 		// Fonts must be loaded before any WAD spawning so sign renderers can look up font paths.
@@ -214,38 +270,66 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 			_globalFontsLoaded = true;
 		}
 
+		loading.Draw( 10 );
 		// Texture cache: sharetex → miscmesh → terrain (last-write-wins)
 		var texCache = BuildTerrainTextureCache( levelName, terrainBase );
 		_terrainTextureCache = texCache;
-		GD.Print( $"[LevelLoader] {texCache.Count} terrain textures cached" );
+		GD.Print( $"[LevelLoader] {texCache.Count} level textures cached" );
 
+		loading.Draw( 18 );
 		// Obstacles
 		var obstaclesNode = AddNamedChild( "obstacles" );
 		LoadObstacles( $"levels/{levelName}/obstacles", texCache, obstaclesNode );
 
-		// Terrain perimeter mesh (base.MD2 only)
-		var terrainNode = AddNamedChild( "terrain" );
-		LoadWadMeshes( terrainBase, texCache, terrainNode, "terrain", baseOnly: true, spawnedModels: _terrainModels );
+		if ( loadTerrain )
+		{
+			// Terrain perimeter mesh (base.MD2 only)
+			var terrainNode = AddNamedChild( "terrain" );
+			int beforeGround = _terrainModels.Count; // obstacles are already in the list
+			LoadWadMeshes( terrainBase, texCache, terrainNode, "terrain", baseOnly: true, autoPlayCompactAnimations: true, spawnedModels: _terrainModels );
+			_groundInstances.UnionWith( _terrainModels.Skip( beforeGround ).Select( model => model.Instance ) );
+			SpawnScape( levelName, terrainNode );
+			SpawnTerrainFlags( texCache );
+			ComputeBoundingBox( terrainBase );
+		}
 
-		ComputeBoundingBox( terrainBase );
-
+		loading.Draw( 27 );
 		// Apply fog colour + ambient/directional light from Standard.sam
-		ApplyThemeEngine( levelName );
+		var levelInfo = SamLoader.LoadLevel( $"levels/{levelName}" );
+		_gateSign = null;
+		_signGateId = levelInfo.GateObjectId;
+		_signLevel = levelName;
+		ApplyThemeEngine( levelInfo );
 
 		// Features (WhichUIType=4 — fixed level structures)
-		LoadFeatures( $"levels/{levelName}/features", texCache, AddNamedChild( "features" ) );
+		var features = AddNamedChild( "features" );
+		LoadFeatures( $"levels/{levelName}/features", texCache, features, levelInfo );
+		if ( levelInfo.GateObjectId > 0 && FindNodeBySamId( features, levelInfo.GateObjectId ) is {} gate &&
+			gate.GetNodeOrNull<GodotRideVM>( $"{gate.Name}_rse" ) is {} vm &&
+			vm.HasVar( "VAR_COMMAND" ) && vm.HasVar( "VAR_STATUS" ) )
+		{
+			vm.InitializeEntranceGate();
+			EntranceGate = vm;
+		}
 
+		loading.Draw( 36 );
 		// Rides — IsSpecial=1 only (fixed in level layout, e.g. tour ride)
 		LoadRides( $"levels/{levelName}/rides", texCache, AddNamedChild( "rides" ) );
 
 		// Shops — IsSpecial=1 only (fixed scenario shops with known tile positions)
 		LoadShops( $"levels/{levelName}/shops", texCache, AddNamedChild( "shops" ) );
 		
-		// Floor tile grid
-		var floorNode = AddNamedChild( "floor" );
-		BuildTileFloor( terrainBase, texCache, floorNode );
-		TryApplyDiscoveredSaveState();
+		if ( loadTerrain )
+		{
+			// Floor tile grid
+			var floorNode = AddNamedChild( "floor" );
+			BuildTileFloor( terrainBase, texCache, floorNode );
+			TryApplyDiscoveredSaveState();
+			// Saved balances are not parsed yet: a restored park starts from the SAM values.
+			ResetFinance( levelName );
+		}
 
+		loading.Draw( 46 );
 		// Hoardings — not used by science / water / arabian / wIntro
 		bool loadHoardings = levelName is not ("science" or "water" or "arabian" or "wIntro");
 		if ( loadHoardings )
@@ -257,20 +341,22 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 
 		// Populate the object catalog after all WADs are loaded so texture caches
 		// are already warm and ResolveCaseInsensitiveCompanionPath works correctly.
+		loading.Draw( 50 );
 		PopulateCatalog( levelName );
-		var previewWarmTimer = Stopwatch.StartNew();
-		WarmCatalogPreviewCache();
-		previewWarmTimer.Stop();
-		GD.Print( $"[LevelLoader] Warmed catalog preview cache in {previewWarmTimer.ElapsedMilliseconds} ms" );
-		var placementWarmTimer = Stopwatch.StartNew();
-		WarmPlacementTemplateCache();
-		placementWarmTimer.Stop();
-		GD.Print( $"[LevelLoader] Warmed placement template cache in {placementWarmTimer.ElapsedMilliseconds} ms" );
+		loading.Draw( 55 );
+		// Normal runs build each template on first use. Inspection tools need all of them.
+		if (PreloadCatalog)
+		{
+			WarmCatalogPreviewCache(loading);
+			WarmPlacementTemplateCache(loading);
+		}
+		loading.Draw(96);
 	}
 
-	private void ApplyThemeEngine( string levelName )
+	internal GodotRideVM? EntranceGate { get; private set; }
+
+	private void ApplyThemeEngine( TpiLevelInfo info )
 	{
-		var info = SamLoader.LoadLevel( $"levels/{levelName}" );
 
 		// FogColour is 0x00RRGGBB; light levels are 0xAARRGGBB
 		int  fogPacked     = info.FogColour;
@@ -295,6 +381,23 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		var worldEnv = GetParent().GetNodeOrNull<WorldEnvironment>( "WorldEnvironment" );
 		if ( worldEnv?.Environment != null )
 		{
+			// Sinon la couleur du ciel remplace FogColour
+			worldEnv.Environment.FogAerialPerspective = 0.0f;
+
+			if ( worldEnv.Environment.Sky?.SkyMaterial is ShaderMaterial skyMat )
+			{
+				skyMat.SetShaderParameter( "horizon_color", fogColor );
+				skyMat.SetShaderParameter( "ground_color", fogColor );
+				skyMat.SetShaderParameter( "horizon_curve", 1.2f );
+				skyMat.SetShaderParameter( "top_color", new Color( "4a7fc1" ) );
+				ParkSky.Apply( worldEnv.Environment, CurrentLevel );
+				GD.Print( $"[Sky] OK horizon=#{fogColor.ToHtml( false )}" );
+			}
+			else
+			{
+				GD.PrintErr( "[Sky] pas de ShaderMaterial sur le ciel" );
+			}
+
 			worldEnv.Environment.FogLightColor         = fogColor;
 			worldEnv.Environment.AmbientLightSource    = Godot.Environment.AmbientSource.Color;
 			worldEnv.Environment.AmbientLightColor     = ambientColor;
@@ -330,6 +433,10 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	/// </summary>
 	public void PlayAnimation( Node metadataNode )
 		=> _animationModule.PlayAnimation( metadataNode );
+
+	/// <summary>Starts one RSE-controlled compact clip without stopping unrelated animations.</summary>
+	public bool StartRseCompactAnimation( Node metadataNode )
+		=> _animationModule.StartRseCompactAnimation( metadataNode );
 
 	/// <summary>Stops a single animation, freezing it at its current frame.</summary>
 	public void StopAnimation( Node metadataNode )
@@ -368,9 +475,10 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		string levelName, string terrainBase )
 	{
 		var cache = LoadAllTexturesFromWad( ResolveVfsPath( $"levels/{levelName}/sharetex.wad" ) );
-		MergeInto( cache, LoadAllTexturesFromWad( ResolveVfsPath( $"levels/{levelName}/sharetex" ) ), overwrite: false );
+		MergeInto( cache, LoadAllTexturesFromWad( ResolveVfsPath( $"levels/{levelName}/sharetex" ), cache ), overwrite: false );
 		MergeInto( cache, LoadAllTexturesFromWad( ResolveWadPath( $"levels/{levelName}/miscmesh.wad" ) ), overwrite: false );
-		MergeInto( cache, LoadAllTexturesFromWad( terrainBase ), overwrite: true );
+		if ( !levelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
+			MergeInto( cache, LoadAllTexturesFromWad( terrainBase ), overwrite: true );
 		return cache;
 	}
 

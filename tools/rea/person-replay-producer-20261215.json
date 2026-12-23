@@ -1,0 +1,4 @@
+[
+ {"id":"producer","tool":"analyze_function","arguments":{"procedure":"0x0041cd50","detail":"complete"}},
+ {"id":"producer-bytes","tool":"read_bytes","arguments":{"address":"0x0041cd50","length":256}}
+]

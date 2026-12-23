@@ -1,0 +1,124 @@
+{
+  "address": "0062eac0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0062eac0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Research_SetWalkTarget"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Jardinier : réservation hors zone après dépose",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 154,
+      "match": "adresse",
+      "heading": "Jardinier : réservation hors zone après dépose",
+      "quote": "Dans `tools/patrol_gardener_x86.py`, à position identique et pour une seule plante synthétique, comparer `0062d810` directement et `00629bef` qui élargit la zone avant ce même répartiteur. Le jardinier 7 et la plante 11 occupent la même case ; le point d’accès simulé est cette case. Avec la zone `(3,7)–(9,12)` et la case extérieure `(40,20)`, `005d28c0 → 005d2dc0 → 0062c6b0 → 006256a0` examine 42 positions et rejette la plante avant la demande de trajet. Après dépose, la zone globale court-circuite ce balayage et la demande atteint `0062eac0`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 166,
+      "match": "adresse",
+      "heading": "Mécanicien : le voisin peut faire accepter une cible extérieure",
+      "quote": "`005da3d0` (r11 `ev_509df316562f663ae2586ace63032e4202abe5d2f5781284796f399e3e9f2c27`) enregistre le candidat à +5d8h **avant** le filtre `005da447 → 0062c6b0`. `005da454` annonce une panne avant toute réponse de trajet, et non après succès. La demande à `005da473 → 0062eac0` conserve l’indice de la cible +46h. Un échec produit ensuite le diagnostic `009ce804`.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 132,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0062eac0` | `Research_SetWalkTarget` | likely | Set walk destination (variant of above) |",
+      "alias": "Research_SetWalkTarget",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 260,
+      "match": "adresse",
+      "heading": "005d2dc0 — Gardener_SelectAndReservePlant",
+      "quote": "- Effets : Vérifie indicateur +43h, propriétaire, zone et distance. Demande accès 005e9320 puis trajet 0062eac0. 005d2fb6 appelle 005e3780 : propriétaire +72h et tick +74h. Un trajet refusé ne suffit pas à réserver. Vérification : tools/patrol_gardener_x86.py.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    }
+  ],
+  "callers": [
+    [
+      "005d2dc0",
+      "005d2f5d"
+    ],
+    [
+      "005d3960",
+      "005d39c6"
+    ],
+    [
+      "005d3a20",
+      "005d3a93"
+    ],
+    [
+      "005d3c60",
+      "005d3cda"
+    ],
+    [
+      "005d4100",
+      "005d417d"
+    ],
+    [
+      "005d4100",
+      "005d4281"
+    ],
+    [
+      "005d4100",
+      "005d42ae"
+    ],
+    [
+      "005d4620",
+      "005d46b8"
+    ],
+    [
+      "005d5f10",
+      "005d6108"
+    ],
+    [
+      "005d6230",
+      "005d6395"
+    ],
+    [
+      "005da3d0",
+      "005da473"
+    ],
+    [
+      "006265c0",
+      "00626693"
+    ],
+    [
+      "0062bba0",
+      "0062bce9"
+    ],
+    [
+      "0062bba0",
+      "0062beef"
+    ],
+    [
+      "0062ca90",
+      "0062cb1c"
+    ]
+  ],
+  "callees": [
+    [
+      "0062eb10",
+      "0062eaec"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

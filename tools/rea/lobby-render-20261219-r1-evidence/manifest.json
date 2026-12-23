@@ -1,0 +1,39 @@
+{
+  "target": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/OGData/Game.exe",
+      "sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+      "kind": "executable",
+      "format": "pe",
+      "architecture": "x86"
+    }
+  },
+  "steps": [
+    {
+      "step": "lobby-config",
+      "tool": "analyze_function",
+      "evidence_id": "ev_fe6465fea361cc72a0d760d1b55fc0273cf0a92ebc378f5a9ebd4ea226cb4a65",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r1-evidence/lobby-config.json"
+    },
+    {
+      "step": "island-constructor",
+      "tool": "analyze_function",
+      "evidence_id": "ev_10a005f75ac70e382cf15a70d3184fb38ba8312b6b6a9894b3a2db02b802ce2f",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r1-evidence/island-constructor.json"
+    },
+    {
+      "step": "lobby-scene",
+      "tool": "analyze_function",
+      "evidence_id": "ev_1ad7ba25747319d674238841f23b3f8eee1a4bd60c926fc9186b9aaac3256b60",
+      "file": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r1-evidence/lobby-scene.json"
+    }
+  ],
+  "bundle": {
+    "result": {
+      "path": "/var/home/bazzite/Documents/repos/OpenTPI/tools/rea/lobby-render-20261219-r1-evidence/evidence.json",
+      "bytes": 913127,
+      "records": 6,
+      "unknowns": 0
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "address": "00715850",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00715850",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AdvisorMusic_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Advisor Response System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 224,
+      "match": "adresse",
+      "heading": "Advisor Response System",
+      "quote": "The advisor response system lives in a static contiguous **0x17c-byte** block at `DAT_00bef068` (zeroed by `AdvisorMusic_Init`, `00715850`), not in a heap-owned `MusicSystem` object. It drives the in-game advisor character: plays a speech sample from `cat_speech` or the scenario music WAD, syncs an animation pose sequence on the advisor model, and lights up a track slot node on the in-world mixer. Its selected entity/channel index is held in `DAT_00bef07c`; the entity provides the material-bearing targets used by the two five-slot tables.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 285,
+      "match": "adresse",
+      "heading": "Track Node Table — `DAT_00bef0a0`",
+      "quote": "Populated at init by `AdvisorMusic_Init` (`00715850`) via `thunk_FUN_0049a510(channel_obj, 0, slot)`.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 315,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `00715850` | `AdvisorMusic_Init` | confirmed | Zeros state block, fills track node table, loads anim weight table |",
+      "alias": "AdvisorMusic_Init",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 350,
+      "match": "adresse",
+      "heading": "Manual advisor responses (2026-12-22)",
+      "quote": "00715850 resolves five mouth nodes by name. 00716ed0 alternates speech and silence using signed microsecond boundaries up to -1. During speech a random mouth is held for 100 ms. Silence uses mouth 1. For an M14 entrance, 00716230 sets the epoch to now minus 200 ms and adds 1000 ms to both voice start and lip epoch. 00716ed0 restarts the sample at that deadline, so lip boundaries are relative to audible playback. These are activity timings, not phonemes.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Global advisor movement and debug selection",
+      "quote": "00465330 requests group 5, movement minus one. 004e0b20 computes integer milliseconds as ticks times 1000 divided by 30. 00715ab0 generates M14, gestures, M15. The duration table at 00715850 zeroes M14 only for planning. 00715bc0 reads 20-word rows from 009dd350. Global SP_0127 uses row 11 (14,11,1,12,1,15) and SP_0204 row 16 (14,11,9,15). Empty rows fall back to generation. Playback completion and channel advancement are separate in 00716ed0.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    }
+  ],
+  "callers": [
+    [
+      "004b02e0",
+      "004b0484"
+    ],
+    [
+      "006a1400",
+      "006a163a"
+    ]
+  ],
+  "callees": [
+    [
+      "004654e0",
+      "0071588f"
+    ],
+    [
+      "004654e0",
+      "007158ff"
+    ],
+    [
+      "004654e0",
+      "0071590e"
+    ],
+    [
+      "0049a510",
+      "007158b2"
+    ],
+    [
+      "0049a510",
+      "007158d0"
+    ],
+    [
+      "004d7b30",
+      "00715934"
+    ],
+    [
+      "004d7b30",
+      "00715947"
+    ],
+    [
+      "004e0b20",
+      "0071596f"
+    ],
+    [
+      "007ba840",
+      "0071598f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

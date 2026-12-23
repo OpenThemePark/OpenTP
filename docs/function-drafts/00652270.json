@@ -1,0 +1,58 @@
+{
+  "address": "00652270",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00652270",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_SetParam3"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 153,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `00652270` | `Renderer_SetParam3` (thunk) | suspected | todo |",
+      "alias": "Renderer_SetParam3",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 185,
+      "match": "adresse",
+      "heading": "Volume dispatch — conditional static evidence",
+      "quote": "`00652560` (`Sound_SubmitMixerCommands`) checks `00adf07c` and `00adf088`. The setters at `00652240`, `00652270`, `006522a0` mark `00ae01c0` dirty and store DWORD settings. `00652614` invokes `0089c8b0` → `0089fc80` with descriptor `0093ed38`. Its slot 0 (`0089c650`) scales by float32 0.01; `008a0c70` stores the result in channel 1, then `0089ed40` dispatches `00948fe8` to `0089cce0`. It iterates records of stride 0x8c, computes a level via `008a2e90` and calls backend slot +80h at `0089cd2f`. For vtable `00950300` (store `008ba904`), this is `008bb670`: validates channel and level 0..127, looks up a WORD at `009fb620`, calls `QMIXER.DLL!QSWaveMixSetVolume` via `00c69154`. See `tools/audio_volume_route.py`. No live backend selection or audible output verified.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 175,
+      "match": "adresse",
+      "heading": "Game_PostInit — `0x006a1400`",
+      "quote": "- `00651c00` initializes the sound wrapper; `00652240`, `00652270`, `006522a0` stage mixer settings. See subsystem-sound.md.",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    }
+  ],
+  "callers": [
+    [
+      "0045a040",
+      "0045a0ac"
+    ],
+    [
+      "006a1400",
+      "006a1589"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,82 @@
+{
+  "address": "00815340",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00815340",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Person suffix: layout replay completion — controlled native acceptance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 385,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "00815340`, including the original CloseHandle callsite at `00815343`.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "007d8170",
+      "007d81ab"
+    ],
+    [
+      "007f8d70",
+      "007f8d98"
+    ],
+    [
+      "007fa020",
+      "007fa05e"
+    ],
+    [
+      "008238c0",
+      "008238ee"
+    ],
+    [
+      "00823c80",
+      "00823cb8"
+    ],
+    [
+      "008afd20",
+      "008afd55"
+    ],
+    [
+      "008afe60",
+      "008afe89"
+    ],
+    [
+      "008b0510",
+      "008b0545"
+    ],
+    [
+      "008b0db0",
+      "008b0de5"
+    ],
+    [
+      "009165b0",
+      "009165b6"
+    ],
+    [
+      "00916ad0",
+      "00916ad6"
+    ],
+    [
+      "00916af0",
+      "00916af6"
+    ],
+    [
+      "00917328",
+      "0091732e"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

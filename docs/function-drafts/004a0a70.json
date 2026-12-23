@@ -1,0 +1,146 @@
+{
+  "address": "004a0a70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004a0a70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "CoasterEditor_EntityUpdate"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 5,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 332,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `004a0a70` | `CoasterEditor_EntityUpdate` (param=2: coaster editor entity sync; else walks entity table DAT_00a327a4) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "CoasterEditor_EntityUpdate",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 658,
+      "match": "adresse",
+      "heading": "Roller Coasters",
+      "quote": "| `004a0a70` | `CoasterEditor_EntityUpdate` (render-loop per-frame update, called with arg 2) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
+      "alias": "CoasterEditor_EntityUpdate",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 253,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "(1), `FUN_00471a40` (2), `FUN_004a0950` (1), `FUN_004a0a70` (2), and",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 256,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "`FUN_004a0a70` body below were checked against the exact PE.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 258,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "`FUN_004a0a70` is called from `GameLoop_Update` as",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "through `_e`; exact `FUN_004a0a70` disassembly was captured directly from the",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 290,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `004a0a70` | `CoasterEditor_EntityUpdate` | confirmed | Per-frame coaster editor entity update (render loop, arg 2) |",
+      "alias": "CoasterEditor_EntityUpdate",
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 312,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "11. CoasterEditor_EntityUpdate(2) (004a0a70) — coaster editor entity sync",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1397,
+      "match": "adresse",
+      "heading": "CoasterEditor_EntityUpdate — `0x004a0a70`",
+      "quote": "### CoasterEditor_EntityUpdate — `0x004a0a70`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 314,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Tranche native — dispatch tick global (2026-12-09).** Le `Game.exe` exact contient dix CALL vers le thunk `0x0040a902 → 0x004e0450`. Une des routes est `GameLoop_Update → FUN_004a0a70(2)`; cette routine itère aussi une table globale de propriétaires (`DAT_00a327a8`, borne `DAT_00a31f04 + DAT_00a32144`) et appelle le tick natif pour les entrées admissibles. Les autres callsites utilisent plusieurs formes d’arguments et propriétaires globaux; aucun n’identifie l’instance Arcade. Cela resserre la prochaine enquête sur le rattachement du chargement Arabian à l’index propriétaire réel, mais ne justifie toujours aucun patch de scheduler/binding. Détails et limites dans `docs/decompile/native-animation-advance.md`; preuves retenues sous `/home/bazzite/.hermes/cache/scratch/opentpi_anim_tick_callsite_probe_20261209_a` à `_e`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "006a1ba0",
+      "006a1ba2"
+    ],
+    [
+      "006a4fd0",
+      "006a52ef"
+    ],
+    [
+      "006a5a90",
+      "006a5ce2"
+    ]
+  ],
+  "callees": [
+    [
+      "0049b140",
+      "004a0aae"
+    ],
+    [
+      "004aae10",
+      "004a0acd"
+    ],
+    [
+      "004aae10",
+      "004a0b29"
+    ],
+    [
+      "004e0450",
+      "004a0a92"
+    ],
+    [
+      "004e0450",
+      "004a0b14"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

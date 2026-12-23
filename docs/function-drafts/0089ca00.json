@@ -1,0 +1,67 @@
+{
+  "address": "0089ca00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089ca00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "D3D_CreateDevice"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 1,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": {
+    "local": [
+      "ev_3e7c8d96c8c4aaa772b5ae62679e55ffc81545ef26963f9e4acdadd9efea0569",
+      "tools/rea/receiver-0089f460-field20-20261215-evidence/evidence.json"
+    ],
+    "siblings": [
+      "ev_0323e9542c85d23008ec29b1a42e55f7ac275e92cc58bd3d4ccc4cb340222c49",
+      "../OpenTPI-rea-audio-allocation-next/rea1-configured/0x89ca00-parent.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 146,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `00651c00` | `Sound_InitDevice` (calls 0089ca00 with output 00adf080; other duties unverified) | partial | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 807,
+      "match": "adresse",
+      "heading": "Renderer (`006****` / `0089****` cluster)",
+      "quote": "| `0089ca00` | `D3D_CreateDevice` (allocs 0x34 device obj, vtable `PTR_FUN_00948c78`) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "D3D_CreateDevice",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "00651c00",
+      "00651c50"
+    ]
+  ],
+  "callees": [
+    [
+      "0086fed9",
+      "0089ca1b"
+    ],
+    [
+      "0089cac0",
+      "0089ca62"
+    ],
+    [
+      "0089f460",
+      "0089ca37"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

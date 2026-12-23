@@ -1,0 +1,207 @@
+{
+  "address": "007451e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007451e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Park_LoadFromFile"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 721,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `007451e0` | `Park_LoadFromFile` (create World obj, call `GMS_ReadFile` then `SaveGame_ReadFile`) | — | confirmed |",
+      "alias": "Park_LoadFromFile",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "TPI-010 — Le chargement demande le remplacement d’un parc après un refus de version",
+      "quote": "**Portée.** Le premier banc, en série 98, s’arrête au seuil de décompression. En série 99, trois parcours supplémentaires poursuivent la lecture jusqu’au retour de 007451E0. Les parcs de reprise Arabian, Science et Water sont décompressés et réactivés. EAX vaut 1 au retour. Le champ 00A0B7EC conserve la valeur 9 du premier rejet. Les 100 entités restaurées viennent des fichiers de reprise. Les chemins et les octets sont contrôlés, avec services de fichiers et affichage simulés. Le choix de Water est imposé sur un profil dont le fichier global désigne Arabian. Aucun écrasement sur disque ni affichage du dernier code d’erreur n’est établi. La version 501 reste un témoin synthétique.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 142,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- Save/load system fully mapped for both file formats. **TPWS** (per-park): `SaveGame_WriteFile` (`0043ee20`) writes data into a memory stream via `SaveGame_Write` (`00441060`), BILZ-compresses it (`BILZ_Compress` `007cff80`), and writes the result to disk; `SaveGame_ReadFile` (`0043f370`) inverts this. `SaveGame_Write` emits 17 subsystem chunks in fixed order (GActionRec, World/`DLRW`, scripts/`CSPS`, PAR status/`TRAP`, MessageCentre/`SSEM`, Clock/`KOLC`, VanillaTime/`TNAV`, GameSystem/`SYSG`, RidePhysics/`SYSR`, KartRides/`KART`, FlyingRides/`RYLF`, RSSE/`ESSR`, Camera/`EMAK`, Coasters/`SAOC`, Sound/`NUOS`, Cheat/`STHC`, AdvisorScoring/`CSDA`, UI) with sync markers written after each chunk. **GMS** (global profile): `GMS_WriteFile` (`0074c8f0`) / `GMS_ReadFile` (`0074d110`) delegate to `GMS_SerializeBody` (`0074d840`) which handles STAT/AMTA/MEHT/DTOT/RAHS/MAPS sections in a single read/write function parameterised by direction. `Park_LoadFromFile` (`007451e0`) coordinates loading by reading GMS first, then TPWS. See `docs/decompile/index.md` §Save/Load.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00744dd0",
+      "00744dd7"
+    ],
+    [
+      "00744df0",
+      "00744df7"
+    ]
+  ],
+  "callees": [
+    [
+      "0043f370",
+      "0074543a"
+    ],
+    [
+      "0043f370",
+      "0074550f"
+    ],
+    [
+      "0045bf90",
+      "007452fe"
+    ],
+    [
+      "0045bf90",
+      "007453d5"
+    ],
+    [
+      "0045bf90",
+      "007454e7"
+    ],
+    [
+      "0074b490",
+      "0074540d"
+    ],
+    [
+      "0074b8c0",
+      "00745317"
+    ],
+    [
+      "0074d110",
+      "00745427"
+    ],
+    [
+      "00774f90",
+      "00745275"
+    ],
+    [
+      "00774f90",
+      "00745358"
+    ],
+    [
+      "00774f90",
+      "00745470"
+    ],
+    [
+      "007778c0",
+      "00745376"
+    ],
+    [
+      "00777900",
+      "00745294"
+    ],
+    [
+      "00777900",
+      "0074548e"
+    ],
+    [
+      "007ccdd0",
+      "00745201"
+    ],
+    [
+      "007ccdd0",
+      "007453be"
+    ],
+    [
+      "007ccdd0",
+      "007454d0"
+    ],
+    [
+      "007cce10",
+      "00745521"
+    ],
+    [
+      "007cce10",
+      "00745543"
+    ],
+    [
+      "007cce10",
+      "0074558d"
+    ],
+    [
+      "007cce10",
+      "007455a2"
+    ],
+    [
+      "007cce10",
+      "007455ec"
+    ],
+    [
+      "007cd8e0",
+      "0074523f"
+    ],
+    [
+      "007cdad0",
+      "00745215"
+    ],
+    [
+      "007cdb10",
+      "007452b9"
+    ],
+    [
+      "007cdb10",
+      "00745532"
+    ],
+    [
+      "007cdb10",
+      "00745554"
+    ],
+    [
+      "007cdb10",
+      "00745568"
+    ],
+    [
+      "007cdb10",
+      "00745579"
+    ],
+    [
+      "007cdb10",
+      "007455b3"
+    ],
+    [
+      "007cdb10",
+      "007455c7"
+    ],
+    [
+      "007cdb10",
+      "007455d8"
+    ],
+    [
+      "0086fece",
+      "0074531d"
+    ],
+    [
+      "0086fed9",
+      "0074525b"
+    ],
+    [
+      "0086fed9",
+      "0074533e"
+    ],
+    [
+      "0086fed9",
+      "007453f3"
+    ],
+    [
+      "0086fed9",
+      "00745456"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

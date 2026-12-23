@@ -1,0 +1,54 @@
+{
+  "address": "006948d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006948d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Kart_Remove"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Kart Rides & Bumper Cars",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 645,
+      "match": "adresse",
+      "heading": "Kart Rides & Bumper Cars",
+      "quote": "| `006948d0` | `Kart_Remove` (full track removal: remove peeps, free all sub-lists, zero slot) | confirmed | [subsystem-kart.md](subsystem-kart.md) |",
+      "alias": "Kart_Remove",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-kart.md",
+      "line": 137,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `006948d0` | `Kart_Remove` | confirmed | Full track removal: remove peeps, free all sub-lists, zero slot, decrement count |",
+      "alias": "Kart_Remove",
+      "sha256": "c0a310e9b3c2125ce097592fc39a30d55ed69a9976c2744e314f5c657fbb2f91"
+    }
+  ],
+  "callers": [
+    [
+      "00666da0",
+      "006674d5"
+    ]
+  ],
+  "callees": [
+    [
+      "00693a20",
+      "006949a8"
+    ],
+    [
+      "0069b800",
+      "00694991"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

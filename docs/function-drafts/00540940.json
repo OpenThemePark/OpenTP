@@ -1,0 +1,140 @@
+{
+  "address": "00540940",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00540940",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 556,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00540940` | Hire Staff list rows (name, experience, wage, agency) | likely | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 762,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "- `00540940` / `00540180` fill one row per candidate of the tab: name, experience bar,",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    }
+  ],
+  "callers": [
+    [
+      "0053f3b0",
+      "0053f483"
+    ],
+    [
+      "0053f3b0",
+      "0053f545"
+    ],
+    [
+      "0053f3b0",
+      "0053f573"
+    ],
+    [
+      "0053f840",
+      "0053fbad"
+    ],
+    [
+      "00540520",
+      "00540533"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15c0",
+      "005409a3"
+    ],
+    [
+      "00500f60",
+      "005409eb"
+    ],
+    [
+      "00500f60",
+      "00540b00"
+    ],
+    [
+      "0062f840",
+      "00540a71"
+    ],
+    [
+      "0062ffb0",
+      "00540a68"
+    ],
+    [
+      "00630220",
+      "00540a9f"
+    ],
+    [
+      "006307e0",
+      "00540ab9"
+    ],
+    [
+      "00630ce0",
+      "00540a45"
+    ],
+    [
+      "00634210",
+      "00540969"
+    ],
+    [
+      "0064e940",
+      "00540962"
+    ],
+    [
+      "0084baf3",
+      "00540a05"
+    ],
+    [
+      "0084baf3",
+      "00540a1b"
+    ],
+    [
+      "0084baf3",
+      "00540b1a"
+    ],
+    [
+      "008543d4",
+      "00540b2d"
+    ],
+    [
+      "00854e0a",
+      "00540b35"
+    ],
+    [
+      "00855b60",
+      "00540adc"
+    ],
+    [
+      "00856517",
+      "00540975"
+    ],
+    [
+      "00856517",
+      "005409df"
+    ],
+    [
+      "00856517",
+      "00540a36"
+    ],
+    [
+      "008934a0",
+      "00540a8d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

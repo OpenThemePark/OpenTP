@@ -1,0 +1,39 @@
+{
+  "address": "004dcbd0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004dcbd0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Relocation, cloning, and ownership",
+  "evidence": {
+    "siblings": [
+      "ev_5d900e748c611a9b7b8af40facc44788ae5c54d99f58f30ff9de96b76ed5cfcf",
+      "../OpenTPI-rea-animation-model-binding-next/rea-3/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 136,
+      "match": "adresse",
+      "heading": "Relocation, cloning, and ownership",
+      "quote": "3. 004dcbd0 flag marking and 004dc9f0 source-primary node binding.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004c2080",
+      "004c276c"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

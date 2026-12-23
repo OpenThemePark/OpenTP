@@ -1,0 +1,59 @@
+{
+  "address": "004596e0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004596e0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Config_ClassifyPendingChanges"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Config System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 122,
+      "match": "adresse",
+      "heading": "Config System",
+      "quote": "| `004596e0` | `Config_ClassifyPendingChanges` (compare current vs baseline, raise apply/restart severity) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Config_ClassifyPendingChanges",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1019,
+      "match": "adresse",
+      "heading": "`FUN_004596e0` — compare config changes and raise apply/restart flags",
+      "quote": "#### `FUN_004596e0` — compare config changes and raise apply/restart flags",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 1099,
+      "match": "adresse",
+      "heading": "`FUN_004597c0` / `FUN_00459d80` — apply graphics config and detect renderer-impacting changes",
+      "quote": "  - runs `FUN_004596e0()` first to classify pending changes",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "004597c0",
+      "004597e3"
+    ]
+  ],
+  "callees": [
+    [
+      "00459d80",
+      "004596f6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

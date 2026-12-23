@@ -1,0 +1,128 @@
+{
+  "address": "005e07b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e07b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Status panels and script variables",
+  "evidence": {
+    "saved": [
+      "ev_b857b2361b194acd552b07828e8680dd64e38c74e5bbcf495c4089df6d79a608",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 371,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- A new ride is created shut: `005db1b0` raises picture 1 for UI category 0 (rides; shops and sideshows only under a further test, not features). The path tool (`00660d80`) opens it with `005e1dc0` once `005e1a50` passes, which for a queued ride tests that the queue reaches a path (`005e07b0`), and closes it with `005e1bf0` when the queue no longer does.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "004d3200",
+      "004d324c"
+    ],
+    [
+      "004d6330",
+      "004d63e5"
+    ],
+    [
+      "004d6330",
+      "004d6643"
+    ],
+    [
+      "005022a0",
+      "005024ea"
+    ],
+    [
+      "0057d370",
+      "0057d3d9"
+    ],
+    [
+      "005b75c0",
+      "005b7603"
+    ],
+    [
+      "005e0670",
+      "005e073f"
+    ],
+    [
+      "005e1a50",
+      "005e1a87"
+    ],
+    [
+      "005e1dc0",
+      "005e1df9"
+    ],
+    [
+      "005e1ff0",
+      "005e203c"
+    ],
+    [
+      "005e2910",
+      "005e2c65"
+    ],
+    [
+      "00660d80",
+      "00664c1e"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e0871"
+    ],
+    [
+      "005d8150",
+      "005e0888"
+    ],
+    [
+      "005d8150",
+      "005e0898"
+    ],
+    [
+      "005d81b0",
+      "005e0882"
+    ],
+    [
+      "005d92e0",
+      "005e08ab"
+    ],
+    [
+      "005e0550",
+      "005e07c1"
+    ],
+    [
+      "0065cb00",
+      "005e07e3"
+    ],
+    [
+      "0065cb00",
+      "005e08bf"
+    ],
+    [
+      "0065cb00",
+      "005e08ca"
+    ],
+    [
+      "0065cc40",
+      "005e07ec"
+    ],
+    [
+      "0067f5b0",
+      "005e08b4"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

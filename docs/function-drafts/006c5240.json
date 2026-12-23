@@ -1,0 +1,49 @@
+{
+  "address": "006c5240",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006c5240",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_SetBlendEnable"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Renderer — Transparency",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 963,
+      "match": "adresse",
+      "heading": "Renderer — Transparency",
+      "quote": "| `006c5240` | `Renderer_SetBlendEnable` | confirmed | [subsystem-renderer.md](subsystem-renderer.md) |",
+      "alias": "Renderer_SetBlendEnable",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-renderer.md",
+      "line": 53,
+      "match": "adresse",
+      "heading": "State word",
+      "quote": "`0x10`/`0xF0` for tier 2), bit `0x800` turns depth write off. `006c5240` enables",
+      "alias": null,
+      "sha256": "cbc2334b60b15bee572aa72fee0c110069b41f7404e8b57af7fbfb36cc284c0c"
+    }
+  ],
+  "callers": [
+    [
+      "006c49d0",
+      "006c4fb0"
+    ],
+    [
+      "006c49d0",
+      "006c5003"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,86 @@
+{
+  "address": "006a1e10",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006a1e10",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "GameLoop_Tick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Phase 2 — Game Loop",
+  "evidence": {
+    "saved": [
+      "ev_be52ff65e6e9f1d0df9bd71ecfbbcbc3b450f04cc6989b65122f15c8464bbe13",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 77,
+      "match": "adresse",
+      "heading": "Phase 2 — Game Loop",
+      "quote": "| `006a1e10` | `GameLoop_Tick` | confirmed | [subsystem-startup.md](subsystem-startup.md) |",
+      "alias": "GameLoop_Tick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 59,
+      "match": "adresse",
+      "heading": "Native process-clock source and callback cadence",
+      "quote": "The outer Win32 loop `FUN_004b5970` drains pending messages and, on each eligible empty-queue pass, calls thunk `0x004092dc -> FUN_006a1e10` at `0x004b5c03`. `FUN_006a1e10` measures the timer interval and invokes `(*DAT_00b8ac34)()` at `0x006a1e95` only when `DAT_00b8c028 == 0`. The park-screen route stores thunk `0x00401514` (a jump to `Screen_ParkRelease` at `0x006a43a0`) in `DAT_00b8bc58` at `0x006a101b`; screen-transition functions copy that pointer into `DAT_00b8ac34`, and `Screen_ParkRelease` calls `GameLoop_Update` through thunk `0x004058bc` at `0x006a46be`. This establishes a callback per eligible main-loop pass on that route, not a strict one-callback-per-rendered-frame contract. The direct xref set also contains an exit-path callback site in `FUN_006a1ee0` and a site in `FUN_006a2ea0`; the latter had no direct incoming xrefs in the queried Ghidra set.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 44,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "| `006a1e10` | `GameLoop_Tick` | Frame timing + screen dispatch via `(*DAT_00b8ac34)()` |",
+      "alias": "GameLoop_Tick",
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 182,
+      "match": "adresse",
+      "heading": "GameLoop_Tick — `0x006a1e10`",
+      "quote": "## GameLoop_Tick — `0x006a1e10`",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 363,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Progression simulation-spine — source d’horloge et dispatcher natif (2026-12-13).** Sur le `Game.exe` épinglé (`6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`), la chaîne de `GameLoop_Update` (`0x006a4fd0`) atteint `FUN_007ccac0` via `FUN_0041bde0`/`FUN_0041b9d0`/`FUN_0041bc60`/`FUN_0041c150` et `0x007ccb50`. Le getter retourne des millisecondes par QueryPerformanceCounter normalisé, ancré au `timeGetTime` initial, avec repli `timeGetTime`; la routine d’initialisation et les offsets sont documentés dans `subsystem-simulation.md`. `FUN_004b5970` appelle `FUN_006a1e10` après vidage des messages sur chaque passe éligible; le callback d’écran actif mène à `Screen_ParkRelease`, puis à `GameLoop_Update`. Cela prouve une cadence par passe de boucle sur cette route, pas un alignement strict un-pour-un avec les frames rendues. Mode QPC effectivement actif, wrap 32-bit, autres dispatchs indirects et raccord runtime restent non vérifiés; aucun code runtime n’a été modifié.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "004b5970",
+      "004b5c03"
+    ]
+  ],
+  "callees": [
+    [
+      "0041bde0",
+      "006a1e18"
+    ],
+    [
+      "0041bde0",
+      "006a1e2f"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

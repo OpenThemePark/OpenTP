@@ -4,7 +4,7 @@ summary: Explains how theme directories are structured and how the current Godot
 kind: concept
 status: active
 audience: both
-last_verified: 2026-04-21
+last_verified: 2026-12-22
 source_paths:
   - scripts/Runtime/Loading
   - scripts/Runtime/Data/SamLoader.cs
@@ -30,11 +30,17 @@ Each playable theme lives under `OGData/Data/levels/<theme>/` and combines terra
 - Release-`Game.exe` decompilation also confirms `Terrain/<theme>.tct` path-texture config (`PathTex` / `SPathTex`), which means the current fixed per-theme floor texture mapping is only a placeholder and path autotiling is still missing.
 - Release-`Game.exe` decompilation now also confirms that the original engine loads a terrain sub-object from `base.MD2`, with a file-relative pointer at `file[0x6c]`, a corner-height grid pointer at `terrain+0x28`, and a per-cell flag pointer at `terrain+0x2c`.
 - The Godot runtime now mirrors that structure directly: it parses the raw `base.MD2` blob, validates the terrain pointer/array layout, then uses the baked `(width+1) x (depth+1)` corner grid as the source of truth for floor height, path height, tile-center Y, and placed-object Y.
-- The real ground layer is emitted as one runtime tile instance per `base.map` cell, but each rendered tile now reads its 4 corner heights from the parsed `base.MD2` heightfield instead of staying flat at `Y=0`.
-- Path and entrance cells keep the base terrain tile underneath; only obstacle-marked cells punch holes in the floor layer.
+- Godot batches the visible ground by material and brightness. It reads four corner heights per tile and treats bit 0 of each terrain cell at the table referenced by `terrain+0x2c` as a cutout. This rendering interpretation was checked against Science, Arabian and Water. Runtime tile registration still uses the existing map classes.
+- The SAM footprint limits where obstacle graphics can temporarily replace floor tiles. The renderer projects the loaded terrain and obstacle triangles onto an 8 × 8 sample grid per candidate tile. All 64 samples must be covered before hiding the tile. The floor is restored when the obstacle presentation completes or the obstacle is hidden. This is a Godot rendering approximation.
+- Every ride ships its own ground plate (`dbdrop`: `4x6dropbase`). A placed object with geometry more than 2 units below that ground (the Diving Bell Drop well) removes the floor tiles that geometry runs under, when the object draws opaque texels over them completely (`LevelLoader.FloorHoles.cs`); freeing the object restores them. The native instruction that skips these tiles is not identified: no static write of cell-flag bit 0 was found, and the per-object `.hmp` terrain cache holds heights and footprint membership, not a cutout.
+- A placed object puts its authored origin on the footprint grid corner, halfway between the lowest and highest footprint corner. The rim of its base follows the ground, and the floor under it takes the shape of the base ([Placed objects on sloped ground](../decompile/subsystem-parkmap.md#placed-objects-on-sloped-ground)).
 - Obstacle SAM `ShapeOffsetX/Y` are now interpreted in playable-park coordinates and translated through the resolved `base.map` play-rect origin before masking floor tiles. This matters because shipped maps reserve a sentinel entrance tile at raw `(0,0)`, while the actual playable rect for the main parks starts at `minTx=4`, `minTy=0`.
 - `Standard.sam` and related SAM files supply level lighting, object rules, and fixed-layout data.
 - Object category folders under `rides`, `shops`, `features`, `facilities`, and related directories are scanned by `LevelLoader` partials.
+
+## Sky
+
+`main.tscn` gives the background a procedural sky, tinted with the level's fog colour. `SkyBox` only builds its textured cube when the scene has no sky: its half side equals the camera's 5000 far plane, so it showed as white slabs in front of the sky.
 
 ## Terrain Height Integration
 
@@ -90,7 +96,7 @@ The runtime deliberately does **not** guess the original triangle split flags ye
 - `LevelCategoryInstaller`, `LevelWadInstaller`, and `LevelRuntimeAttachmentInstaller` now own category scans, per-WAD install policy, and runtime attachment wiring.
 - `ILevelAnimationService` owns post-load animation control, queries, and seek operations.
 - `IGameClock` owns advancing and formatting game time.
-- `IParkTerrainRuntime` owns terrain projection and path/edit interactions used after load.
+- `IParkTerrainRuntime` owns terrain projection and path/edit interactions used after load, including the [ride queues](../decompile/subsystem-parkmap.md) built from the level's `queue.wad`.
 - `LevelInteractionBinder` owns the recursive post-load binding of `ObjectInteractor` nodes to camera/UI/animation services.
 
 ## Entry Points

@@ -1,0 +1,235 @@
+{
+  "address": "004df220",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004df220",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 8,
+  "section": "Additional owner-path evidence (2026-12-09)",
+  "evidence": {
+    "saved": [
+      "ev_61ebb97648af40cecda5875f54b6accb807ce044aa85d50b8188cd62a7201c7a",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_d2cdb7ad252a623edb33ffe4039f7dceaa50fe37a773ad3ab9ab4f3870477be0",
+      "../OpenTPI-rea-animation-advance-next/ev_d2cdb7ad252a623edb33ffe4039f7dceaa50fe37a773ad3ab9ab4f3870477be0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 238,
+      "match": "adresse",
+      "heading": "Additional owner-path evidence (2026-12-09)",
+      "quote": "- Fresh read-only REA/Ghidra 12.1.4 evidence for the exact PE SHA-256 above is retained at `/home/bazzite/.hermes/cache/scratch/arcade-compact-native-evidence-20261210/`: `FUN_004dfa30` `ev_72b5e88304726abae3b018ef9122f90ad8465254ede87aca6d14ec544c7eba06`; `FUN_004ddae0` `ev_f33156d3260a86ad64590149ac6e506a19fd455240feab938537f5f9248b9faf`; `FUN_004e0450` `ev_c55e2548fc5af67c697b8b1561e7e86ac2c997b635c0d3185e1a3415f2a6fdc9`; selector/request `FUN_004df220` `ev_af06deefc16a047ea5171cad1ab23189b19dd17c4cf9f12ff3dbddf6b5562ea3`. The retained caller queries returned empty lists; they do not prove there are no other callers or establish an Arcade owner binding.",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-carry.md",
+      "line": 28,
+      "match": "adresse",
+      "heading": "Implemented gate, not entire animation completion",
+      "quote": "ordinary active **004df220**, including restart0 **004decb0** and actual section",
+      "alias": null,
+      "sha256": "afc95b443a52fac7ab418b9492348e6df7d2fc1ffcce4fbb055f63bea532c4b5"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 231,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "- `FUN_004c2080` scans the M slot's numbered companions in order (suffixes `m1`, then `m2`) and writes their descriptor pointers into the slot's 8-byte section table. `FUN_004df220` indexes that table using the first two native request selectors. For this asset the requests `(5,0)` and `(5,1)` therefore resolve to the `arcadem1` and `arcadem2` descriptors, respectively.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 257,
+      "match": "adresse",
+      "heading": "Native placed-object animation attachment trace (2026-12-08)",
+      "quote": "A separate bounded direct-PE disassembly checked `0x004cbb60` and `0x004df220` against this same `Game.exe`. `0x004df220` reads the selected descriptor's section table at `model + slot*12 + 0x20`, then the entry's pointer at `section*8 + 4`; it passes selected values to `0x0040bbb8` under a flag condition and to `0x00408576`, confirming descriptor/section request handling but not any HMP-column mapping. `0x004cbb60` scans twelve 12-byte groups from `object+0x1c`; for each, it compares a requested DWORD against records with 8-byte stride and key at `+4`, writes optional group/record/count outputs, then dispatches through the table at `0x004cbc60`. No call/dataflow evidence connects this helper to `arcade.hmp` or animation. The full HMP-column-to-section relation therefore remains unknown.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 24,
+      "match": "adresse",
+      "heading": "Result and limits",
+      "quote": "`004022a7 -> 004df610`, the idle-entry branch of `004df220`, and restart=1 in",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 56,
+      "match": "adresse",
+      "heading": "Identity and evidence",
+      "quote": "|004df220|`ev_d2cdb7ad252a623edb33ffe4039f7dceaa50fe37a773ad3ab9ab4f3870477be0`|",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 63,
+      "match": "adresse",
+      "heading": "Identity and evidence",
+      "quote": "operations. The decompiler's `004df220` float-typed animation ID is a type-recovery",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-section.md",
+      "line": 60,
+      "match": "adresse",
+      "heading": "Original identity and focused evidence",
+      "quote": "004df220 before calling the section thunk. Section entry caches **owner =",
+      "alias": null,
+      "sha256": "22c602b1aad22dc0a1f95bed8acfa659fda1e71474d0dbccd98b99c324742ef1"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 143,
+      "match": "adresse",
+      "heading": "Native animation-slot suffix table (slot ↔ section binding established)",
+      "quote": "**Source: memory table at `0x0093b20c`, `FUN_004c2080`, `FUN_004df220`, the Arcade WAD, and `arcade.RSE`.**",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "decompile/subsystem-rse.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "Native animation-slot suffix table (slot ↔ section binding established)",
+      "quote": "`FUN_004c2080` iterates the 12-entry suffix table `C,D,I,L,S,M,E,U,W,B,R,O`. Its numbered-companion pass formats `<base><letter><n>.md2`, with `n` starting at 1, and records each present descriptor in that slot's 8-byte section-entry table in ascending section index. The request selector `FUN_004df220` indexes that owner-local table by the first operand (slot) and second operand (section index). The raw request layout is also documented in `native-animation-request.md`.",
+      "alias": null,
+      "sha256": "b451fffc6ac80de3ab8de6bc409519deb13619f7d4be6ddfb779d4f1623ab52a"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 248,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Borne temporelle et A/B (2026-12-07; diagnostic non définitif).** Le chemin natif `FUN_004df220` sélectionne un descripteur owner-local par deux sélecteurs; `FUN_004decb0` initialise la durée du channel avec `descriptor.end - descriptor.start` (0..35 pour les fichiers Arcade observés); `FUN_004dfa30` avance selon des branches owner distinctes; `FUN_004ddae0` a une garde sur les champs de canal `+0x1c/+0x20`, mais le désassemblage direct ultérieur montre que sa branche pondérée à trois composantes lit le même record source pour les deux termes, pas deux records adjacents. Cela ne résout ni la sémantique complète de la fonction ni son lien à l’Arcade. Le HMP live mappe actuellement ses fractions sur les timelines compactes 80/100 : row0 donne frames45/57, row1 47/73, au-delà de 35; l’essai API réel a mesuré 0 pixel changé sur la zone Arcade. En A/B, les mêmes fractions pré-scalées à `35/80` et `35/100` échantillonnent 19/19 puis20/25 et produisent 7 515 pixels différents dans le crop alors utilisé. Cette différence est un indice temporel, pas une preuve de parité : l’assertion live ultérieure, bornée à une zone plus propre, a échoué et n’a pas montré de mouvement du mesh Arcade. Le consommateur natif de l’HMP et le lien exact des descripteurs/meshes restent inconnus; le scaleur demeure expérimental et ne doit pas être qualifié de correctif.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 250,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- Le script `arcade.RSE` contient `TRIGANIM 5,0,0` et `TRIGANIM 5,1,0`. Nouveau lien natif : `FUN_004c2080` itère les suffixes et remplit le tableau de sections du slot M (ID 5); `FUN_004df220` sélectionne par slot + section. La WAD a `arcadem1.MD2` et `arcadem2.MD2`, sans `arcadem.MD2`; les deux entrées du slot M pointent donc respectivement sur ces deux compagnons. Leur unique track cible le mesh source 7; `arcade.MD2` mesh 7 est `arm1`. Ainsi les deux compagnons sont des alternatives de section pour une même cible, pas deux cibles mesh disjointes. La signification gameplay close/open des indices 0/1 et le raccord de l’HMP aux sections restent à prouver.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Tranche en cours — animation Arcade / saut de poses (2026-12-07)",
+      "quote": "- **Dispatch natif TRIGANIM vérifié (Game.exe, 2026-12-07; asset binding affiné le 2026-12-08).** Le dispatch à `0x006a73a0` indexe la table `0x006ab5f0` par opcode; l’entrée 16 à `0x006ab630` pointe sur le handler `0x006a7dbf`. Son chemin transmet les sélecteurs au request core; la table de compagnons de `FUN_004c2080` et le choix de descripteur dans `FUN_004df220` établissent pour Arabian `(5,0)→arcadem1` et `(5,1)→arcadem2`. La troisième opérande est une destination optionnelle, alimentée par la durée si tag variable `0x40`; la durée est aussi publiée dans `context+0x48`. Le thunk `0x004022a7` saute à `0x004df610` et reçoit le facteur de vitesse du VM. Le code managed diverge : `RseMachine.TriggerAnimation` interprète l’opérande 3 comme `direction`, puis `GodotRideVM` ignore `animationId`. Pour ces appels Arcade la valeur est littérale zéro, donc cette divergence n’explique pas encore le saut. Le mapping slot/section est maintenant établi; l’équivalence du contrôleur HMP et des poses visibles ne l’est pas.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 268,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "La lecture ciblée de `OGData/Game.exe` et le parsing des données décompressées Arabian ont relié les RSE operand pairs aux compagnons du modèle. `FUN_004c2e20` appelle `FUN_004c2080` avec le basename/flags de l’objet placé; `FUN_004c2080` parcourt la table de suffixes et écrit les compagnons numérotés en sections ordonnées; `FUN_004df220` sélectionne le descripteur par slot et section. Le slot 5 (`M`) charge `arcadem1` en section 0 et `arcadem2` en section 1. Les deux fichiers possèdent un track vers mesh source 7; le mesh 7 de `arcade.MD2` est `arm1`. SHA et observations détaillées sont conservées dans `docs/decompile/native-animation-model-binding.md`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 274,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "- **Corrected REA provenance, exact-import check (2026-12-08).** The background batch `opentpi_arcade_hmp_native_07` had selected the repository's existing `OpenTP.gpr` in private-copy mode (project fingerprint `87ac662b...`); that project's analysis completeness was unknown, so its output is not treated as a fresh discovery. Repeated the focused `FUN_004a6e50`/`FUN_004c2e20` queries against the dedicated `OpenTPGhidraExact.gpr` project (fingerprint `a430a587...`), whose program subject matched `Game.exe` SHA-256 `6cfe1937...cb7d46b7`. The exact-project pseudocode for `FUN_004c2e20` shows a call to `FUN_004a6e50` only when `param_5 & 0x400`, passing the requested dimensions, HMP path, placement data and `param_5 & 0x800`; it then shares `owner+0xcc` with a secondary owner at `owner+0xd0`. This confirms the generic placed-object cache branch, not that the live Arcade instance sets that flag. Both Ghidra caller queries returned empty; their documented coverage excludes unresolved computed/indirect calls, so that is not evidence of no callers. Exact Arcade flag provenance and a distinct animation consumer remain open. Direct-PE checks of `0x004df220` confirm the slot/section table lookup, while `0x004cbb60` performs a 12-group/8-byte-record search; neither trace connects the three HMP columns to the two known Arcade sections. No runtime code was changed. This tranche's build/test baseline passed: build 0 warnings/0 errors; Files 1,765/1,765 and Simulation 914/914 tests, with no failures or skips. The final documentation state was checked with `git diff --check`.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 724,
+      "match": "adresse",
+      "heading": "2026-12-22 — Hallow and Fantasy entrance gates",
+      "quote": "Hallow Gates.RSE words 20/32 select M2/M1. Both MD2 sections at 0x210 span ticks 0–50 despite rotation keys at 422 and 600 (section bounds in 004df220 / 004decb0). ModelFile.CompactAnimation now exposes zero-based geometry durations without texture tracks. LevelLoader.CompactAnimation limits these two clips to the declared section. LevelLoader and GodotRideVM sample M1 at the closed endpoint on entry without issuing a command. Fantasy words 16/34 select slots 4/6, now bound to S/E for entrance gates. Existing WAIT 600/300 and sound events retained.",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    }
+  ],
+  "callers": [
+    [
+      "0046e880",
+      "0046ebe8"
+    ],
+    [
+      "00473420",
+      "004736a6"
+    ],
+    [
+      "004a7120",
+      "004a72ef"
+    ],
+    [
+      "004df610",
+      "004df785"
+    ],
+    [
+      "004dfa30",
+      "004dfbeb"
+    ],
+    [
+      "004dfa30",
+      "004dfcad"
+    ],
+    [
+      "004dfa30",
+      "004dfccf"
+    ],
+    [
+      "004dfa30",
+      "004dfd00"
+    ],
+    [
+      "004dfa30",
+      "004dfe85"
+    ]
+  ],
+  "callees": [
+    [
+      "004de800",
+      "004df352"
+    ],
+    [
+      "004de800",
+      "004df3d6"
+    ],
+    [
+      "004decb0",
+      "004df377"
+    ],
+    [
+      "004defa0",
+      "004df3bb"
+    ],
+    [
+      "0086fab0",
+      "004df434"
+    ],
+    [
+      "0086fab0",
+      "004df4f1"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

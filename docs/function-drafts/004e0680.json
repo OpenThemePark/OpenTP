@@ -1,0 +1,64 @@
+{
+  "address": "004e0680",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004e0680",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Remaining gates: no automatic activation or visual claim",
+  "evidence": {
+    "saved": [
+      "ev_ff70fbefcfbab701fe43133118ba5af1734192717becb944f8ee6864f34e9ac3",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-m-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_f990b1439a2ae462cc60d624ca2c3aca5e3d8410c953e175fd1f3977c4bec1e5",
+      "../OpenTPI-rea-animation-model-binding-next/0x4e0680.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 205,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "- Execute immediate post-clone 004e0680 -> 004dc9f0 to rewrite section+3c to the",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "00464e50",
+      "00464f73"
+    ],
+    [
+      "004a7120",
+      "004a7162"
+    ],
+    [
+      "004c2080",
+      "004c2952"
+    ],
+    [
+      "004c3710",
+      "004c3895"
+    ]
+  ],
+  "callees": [
+    [
+      "004dc9f0",
+      "004e0759"
+    ],
+    [
+      "004decb0",
+      "004e06b6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

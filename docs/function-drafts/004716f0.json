@@ -1,0 +1,85 @@
+{
+  "address": "004716f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004716f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+  "evidence": {
+    "saved": [
+      "ev_4183dc3f1ca4580d6bcc75daca6d4b6717f9364848ea42b556ee55a9de5add04",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 123,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004716f0` allocates this 0x48-byte object through `004b6df0` (`GlobalAlloc` with fixed/zero-init).",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 316,
+      "match": "adresse",
+      "heading": "Save/Load Notes",
+      "quote": "  `004716f0`/`00473420`, so group arrays and active associations are rebuilt by `00472e20`.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    }
+  ],
+  "callers": [
+    [
+      "00474b60",
+      "00474bed"
+    ],
+    [
+      "00475090",
+      "00475185"
+    ],
+    [
+      "00476e10",
+      "00476f4c"
+    ],
+    [
+      "00476e10",
+      "00476fbf"
+    ],
+    [
+      "00476e10",
+      "00477035"
+    ],
+    [
+      "00487c60",
+      "00487e7e"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6df0",
+      "00471702"
+    ],
+    [
+      "004c9b60",
+      "004717f2"
+    ],
+    [
+      "0086fab0",
+      "00471763"
+    ],
+    [
+      "0086fab0",
+      "00471774"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

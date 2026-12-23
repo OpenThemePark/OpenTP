@@ -1,0 +1,15 @@
+{
+  "address": "00629650",
+  "evidence_id": "ev_a9ea4dd28eeb03855628a2581c9f90587c9bcbf534bcd4ff2a6e8c59ef370e31",
+  "name": "Staff_ComputeDailyExperienceGain",
+  "role": "Appliquer le gain journalier avant la mise en historique.",
+  "callers": "00628ca0 à 00628cbd via 00406da7, message 0x0b.",
+  "inputs": "ECX employé ; type +2, compteurs DWORD +280h..+298h, indice +244h, expérience +210h, plafond 00a02260.",
+  "outputs": "RET simple ; nouvelle expérience dans +210h.",
+  "effects": "Fraction en float32 = (travail + recherche) / somme des sept compteurs. Gain métier tronqué ; si gain non nul, supplément pondéré via 00a02428 + 36 × indice. 00629747..4c : si cumul non signé ≥ plafond, écrire plafond − 1, même si gain nul. Ne vide pas les compteurs. Vérification : tools/staff_work_gain_x86.py.",
+  "unknowns": [
+    "Total nul, débordements et taux négatifs non caractérisés en exécution réelle."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

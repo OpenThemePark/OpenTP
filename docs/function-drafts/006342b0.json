@@ -1,0 +1,75 @@
+{
+  "address": "006342b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "StaffStrike_End",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "StaffStrike_End"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": {
+    "saved": [
+      "ev_d0bb3b327bf2aae4664f98c86ed41c48ebc57c2775ec883893b4004c99d8b356",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 465,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `006342b0` | `StaffStrike_End` (clear active flag; optionally broadcast subtype-5 message) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "StaffStrike_End",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 324,
+      "match": "adresse",
+      "heading": "Monthly staff-strike cadence",
+      "quote": "`StaffStrike_End` (`006342b0`). `StaffStrikeMonthlyCore` ports this ordering and the",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    }
+  ],
+  "callers": [
+    [
+      "0062a4c0",
+      "0062a56d"
+    ],
+    [
+      "00632c20",
+      "00632cae"
+    ],
+    [
+      "006330b0",
+      "00633524"
+    ]
+  ],
+  "callees": [
+    [
+      "00435ca0",
+      "006342ec"
+    ],
+    [
+      "00436dd0",
+      "00634349"
+    ],
+    [
+      "0086fed9",
+      "0063430b"
+    ],
+    [
+      "0086ff04",
+      "00634331"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

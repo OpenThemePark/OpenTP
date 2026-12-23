@@ -1,0 +1,67 @@
+{
+  "address": "005d7770",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d7770",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "MapEffect_Spread"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Effect spread system",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 549,
+      "match": "adresse",
+      "heading": "Effect spread system",
+      "quote": "Cell values are not written directly — they are accumulated by `MapEffect_Spread` (`005d7770`), which",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 585,
+      "match": "adresse",
+      "heading": "Accessor / spread functions",
+      "quote": "| `005d7770` | `MapEffect_Spread` | Core spread writer: reads 5-short template at `world+0x1e9104+type*0xc`; adds/subtracts into all cells within radius (thiscall, this=DAT_00aa1484) |",
+      "alias": "MapEffect_Spread",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 762,
+      "match": "adresse",
+      "heading": "ParkMap Functions",
+      "quote": "| `005d7770` | `MapEffect_Spread` | confirmed | Spread effect template into radius of cells; reads template at `world+0x1e9104+type*0xc` |",
+      "alias": "MapEffect_Spread",
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 123,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **MapEffect spread system fully mapped**: `MapEffect_Spread` (`005d7770`) reads a 5-short effect template from `world+0x1e9104 + effect_type*0xc` and distributes it across a radius of tiles. All 6 callers of `MapEffect_AddSource` enumerated — only type 0 (Entertainer→happiness short[0]) and type 3 (Guard→security short[3]) are used at runtime. Types 1 (illness) and 2 (hunger) have template slots but **zero callers** — confirmed vestigial. Effect template table starts at `world+0x1e9104`, immediately after Section C end. 9 new functions named: `Entertainer_StartWork`, `Entertainer_StartWork_Path`, `Entertainer_Assign`, `Entertainer_UpdateTile`, `Entertainer_RemoveEffect`, `Guard_StartWork`, `Guard_UpdateTile`, `Guard_RemoveEffect`, `MapEffect_SaveLoad`. Parkmap doc updated with full template table layout and writer/reader function tables.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "005d7500",
+      "005d7511"
+    ],
+    [
+      "005d7530",
+      "005d7541"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

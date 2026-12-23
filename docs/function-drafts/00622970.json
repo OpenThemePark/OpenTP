@@ -1,0 +1,43 @@
+{
+  "address": "00622970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00622970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "TPI-013 — Le calendrier oublie la prochaine échéance du courrier",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 187,
+      "match": "adresse",
+      "heading": "TPI-013 — Le calendrier oublie la prochaine échéance du courrier",
+      "quote": "**Observation en émulation.** Dans Arabian 003d4c au pas 19 424, l’année courante vaut 3 et l’année cible 4. Le bloc de 34 octets produit par 00622970 conserve l’année courante, le jour et le nombre d’envois. Il omet l’année cible à +140h, le jour cible à +148h et deux rangs. Les mutations unitaires distinguent l’absence du champ de sa remise à zéro lors de l’initialisation. Sur le parcours rechargé, l’année cible est zéro.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0074d840",
+      "0074ed13"
+    ]
+  ],
+  "callees": [
+    [
+      "00622b60",
+      "0062297d"
+    ],
+    [
+      "00622d70",
+      "0062298c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

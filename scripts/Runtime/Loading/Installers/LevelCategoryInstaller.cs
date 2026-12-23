@@ -12,6 +12,18 @@ internal sealed class LevelCategoryInstaller
 		_wadInstaller = wadInstaller;
 	}
 
+	/// <summary>One archive of a category, installed on demand.</summary>
+	public InstalledLevelWad? InstallOne( LevelCategoryInstallRequest request, string wadAbsolutePath )
+		=> _wadInstaller.Install( new LevelWadInstallRequest(
+			WadAbsolutePath: wadAbsolutePath,
+			VfsBase: request.VfsBase,
+			TerrainTextures: request.TerrainTextures,
+			Parent: request.Parent,
+			Label: request.Label,
+			SpecialOnly: request.SpecialOnly,
+			WhichUiTypeFilter: request.WhichUiTypeFilter,
+			VisibilityPredicate: request.VisibilityPredicate ) );
+
 	public List<InstalledLevelWad> Install( LevelCategoryInstallRequest request )
 	{
 		var installed = new List<InstalledLevelWad>();
@@ -33,7 +45,6 @@ internal sealed class LevelCategoryInstaller
 					Label: request.Label,
 					SpecialOnly: request.SpecialOnly,
 					WhichUiTypeFilter: request.WhichUiTypeFilter,
-					UseRseControl: request.UseRseControl,
 					VisibilityPredicate: request.VisibilityPredicate ) );
 			if ( installedWad != null )
 				installed.Add( installedWad );

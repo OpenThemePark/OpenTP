@@ -1,0 +1,40 @@
+{
+  "address": "005b19c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005b19c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Staff_CountInRect"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Staff System",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 573,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `005b19c0` | `Staff_CountInRect` (count/find staff by action type byte in tile rect; param4=0 for count, ≠0 for first-match; reads entity chains via DAT_00aa18b0) | confirmed | [subsystem-research.md](subsystem-research.md) |",
+      "alias": "Staff_CountInRect",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "005b1b20",
+      "005b1b31"
+    ],
+    [
+      "006a4fd0",
+      "006a5161"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

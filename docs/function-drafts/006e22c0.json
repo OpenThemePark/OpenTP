@@ -1,0 +1,96 @@
+{
+  "address": "006e22c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006e22c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Remaining gates: no automatic activation or visual claim",
+  "evidence": {
+    "saved": [
+      "ev_7434dc40d454b62987240c1d9b0295877ed36a98a2827a857eac3b00e4a713aa",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 207,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "- Qualify actual 0049a220/0049a2b0 registration and 004b7090 -> 006e20b0/006e22c0",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    }
+  ],
+  "callers": [
+    [
+      "004b7090",
+      "004b70e6"
+    ],
+    [
+      "004d7900",
+      "004d7955"
+    ]
+  ],
+  "callees": [
+    [
+      "006a13b0",
+      "006e23af"
+    ],
+    [
+      "006a13b0",
+      "006e23c4"
+    ],
+    [
+      "006c9920",
+      "006e234a"
+    ],
+    [
+      "006c9920",
+      "006e2514"
+    ],
+    [
+      "006cea90",
+      "006e22ff"
+    ],
+    [
+      "006da6a0",
+      "006e24d1"
+    ],
+    [
+      "006da6f0",
+      "006e2428"
+    ],
+    [
+      "006da8d0",
+      "006e2461"
+    ],
+    [
+      "006dadf0",
+      "006e2481"
+    ],
+    [
+      "006e1df0",
+      "006e24f6"
+    ],
+    [
+      "006e26b0",
+      "006e251b"
+    ],
+    [
+      "006f99b0",
+      "006e25ae"
+    ],
+    [
+      "0086fed9",
+      "006e2412"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

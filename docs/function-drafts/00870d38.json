@@ -1,0 +1,389 @@
+{
+  "address": "00870d38",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "_rand",
+  "source": "ANALYSIS",
+  "comment": "Library Function - Single Match\n _rand\n\nLibraries: Visual Studio 2003 Release, Visual Studio 2005 Release, Visual Studio 2008 Release",
+  "aliases": [
+    "_rand"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "App / Window",
+  "evidence": {
+    "saved": [
+      "ev_bb376058b6ac2b0bb0d56ade1d5552b8bf5626c11f2c47475e86d03bc56c3f40",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 108,
+      "match": "adresse",
+      "heading": "App / Window",
+      "quote": "| `00870d38` | `_rand` (MSVC CRT recurrence `state*0x343fd+0x269ec3`, returns bits 16–30) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "_rand",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 721,
+      "match": "nom",
+      "heading": "Candidate and wage globals",
+      "quote": "CRT `_rand`. Sprite selection, experience, name selection, and timeout call",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-startup.md",
+      "line": 174,
+      "match": "nom",
+      "heading": "Game_PostInit — `0x006a1400`",
+      "quote": "- `GetTickCount()` → MSVC CRT `_srand` (`00870d2b`); this seeds the process-global `_rand` stream used by staff agency selection",
+      "alias": null,
+      "sha256": "4662c0b55bf7c01363e963640bbe95f5b07c7b7c0b4993b1eeb8a354d7a1c47a"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 113,
+      "match": "nom",
+      "heading": "Implemented",
+      "quote": "- **Staff candidate arithmetic corrected and isolated**: slot types are 0=Handyman, 1=Mechanic, 2=Entertainer, 3=Guard, 4=Researcher, 5=Gardener. In `Staff_InitSlot`, +0x08 is monthly wage, +0x0c agency tier, +0x18 candidate timeout, and +0x1c experience. Agency selection uses CRT `_rand`; sprite, experience, name retries, and timeout use the map-owned `ParkMap_NextRandom` cell (`ParkMap+0x1eab3c`, native archive field `mRandomSeed`, save/load verified). The arithmetic, both generators and the call sequence drive the hiring pool (next item). See `docs/decompile/subsystem-peep.md` §Staff Slots.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "004b02e0",
+      "004b02e6"
+    ],
+    [
+      "00518ed0",
+      "00518f23"
+    ],
+    [
+      "00518ed0",
+      "00518f2a"
+    ],
+    [
+      "00518ed0",
+      "00518f32"
+    ],
+    [
+      "00535bf0",
+      "00535d29"
+    ],
+    [
+      "00538030",
+      "005382a2"
+    ],
+    [
+      "00581390",
+      "005813a1"
+    ],
+    [
+      "00581390",
+      "005813b6"
+    ],
+    [
+      "00581a90",
+      "00581abe"
+    ],
+    [
+      "00581a90",
+      "00581ad4"
+    ],
+    [
+      "00590dd0",
+      "00590eba"
+    ],
+    [
+      "00592560",
+      "00592594"
+    ],
+    [
+      "005bd890",
+      "005bd9fd"
+    ],
+    [
+      "005cd4b0",
+      "005cd4c6"
+    ],
+    [
+      "005cd990",
+      "005cd9d1"
+    ],
+    [
+      "005cd990",
+      "005cda12"
+    ],
+    [
+      "005cd990",
+      "005cda63"
+    ],
+    [
+      "005cd990",
+      "005cdac9"
+    ],
+    [
+      "005cddc0",
+      "005cdde4"
+    ],
+    [
+      "005cf7f0",
+      "005cf7ff"
+    ],
+    [
+      "005f5970",
+      "005f5a82"
+    ],
+    [
+      "00613e20",
+      "00613e5b"
+    ],
+    [
+      "00613ea0",
+      "00613f18"
+    ],
+    [
+      "00614a40",
+      "00615318"
+    ],
+    [
+      "00614a40",
+      "00615328"
+    ],
+    [
+      "006176c0",
+      "0061795e"
+    ],
+    [
+      "0061fd50",
+      "0061fde4"
+    ],
+    [
+      "0061fe70",
+      "0061ff1a"
+    ],
+    [
+      "00622f80",
+      "00622f8e"
+    ],
+    [
+      "00622f80",
+      "0062308a"
+    ],
+    [
+      "00622f80",
+      "006230f4"
+    ],
+    [
+      "00622f80",
+      "00623117"
+    ],
+    [
+      "00623360",
+      "0062338c"
+    ],
+    [
+      "00623360",
+      "006233a6"
+    ],
+    [
+      "00623650",
+      "0062378f"
+    ],
+    [
+      "00623af0",
+      "00623af0"
+    ],
+    [
+      "00623b50",
+      "00623b5c"
+    ],
+    [
+      "0062a7c0",
+      "0062a8b4"
+    ],
+    [
+      "0062cda0",
+      "0062d038"
+    ],
+    [
+      "006302c0",
+      "006302ed"
+    ],
+    [
+      "00642770",
+      "006427fd"
+    ],
+    [
+      "00642770",
+      "00642819"
+    ],
+    [
+      "00642770",
+      "00642861"
+    ],
+    [
+      "00642770",
+      "006428a9"
+    ],
+    [
+      "00642770",
+      "006428ed"
+    ],
+    [
+      "00642770",
+      "00642929"
+    ],
+    [
+      "0067ee90",
+      "0067f0fc"
+    ],
+    [
+      "00686ec0",
+      "00686f26"
+    ],
+    [
+      "0068a3a0",
+      "0068a47c"
+    ],
+    [
+      "0068a3a0",
+      "0068a499"
+    ],
+    [
+      "00693270",
+      "0069334a"
+    ],
+    [
+      "006ea1d0",
+      "006ea1e8"
+    ],
+    [
+      "006ea1d0",
+      "006ea209"
+    ],
+    [
+      "006ea1d0",
+      "006ea229"
+    ],
+    [
+      "006ea1d0",
+      "006ea2b0"
+    ],
+    [
+      "006ea1d0",
+      "006ea2e0"
+    ],
+    [
+      "006ea1d0",
+      "006ea300"
+    ],
+    [
+      "006ea1d0",
+      "006ea31f"
+    ],
+    [
+      "006ea1d0",
+      "006ea33f"
+    ],
+    [
+      "006ea1d0",
+      "006ea382"
+    ],
+    [
+      "006ea1d0",
+      "006ea3a2"
+    ],
+    [
+      "006ea1d0",
+      "006ea3c1"
+    ],
+    [
+      "006ec4c0",
+      "006ec5cd"
+    ],
+    [
+      "006ecc50",
+      "006ed282"
+    ],
+    [
+      "006ecc50",
+      "006ed29f"
+    ],
+    [
+      "006ecc50",
+      "006ed2bc"
+    ],
+    [
+      "006f5a70",
+      "006f5b41"
+    ],
+    [
+      "006fdda0",
+      "006fddeb"
+    ],
+    [
+      "006fdda0",
+      "006fde17"
+    ],
+    [
+      "006fdda0",
+      "006fde43"
+    ],
+    [
+      "00715ab0",
+      "00715ac4"
+    ],
+    [
+      "00716950",
+      "00716a2c"
+    ],
+    [
+      "00716ed0",
+      "00717175"
+    ],
+    [
+      "007a3e10",
+      "007a3ed5"
+    ],
+    [
+      "007a3e10",
+      "007a3ee5"
+    ],
+    [
+      "007a3e10",
+      "007a3ef5"
+    ],
+    [
+      "007a4100",
+      "007a410f"
+    ],
+    [
+      "007a4cd0",
+      "007a5a33"
+    ],
+    [
+      "007a6510",
+      "007a6523"
+    ],
+    [
+      "0086b720",
+      "0086ba54"
+    ]
+  ],
+  "callees": [
+    [
+      "00877571",
+      "00870d38"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

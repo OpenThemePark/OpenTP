@@ -1,0 +1,16 @@
+[
+  {
+    "id": "fn-0048ddc0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0048ddc0"
+    }
+  },
+  {
+    "id": "fn-0048d7b0",
+    "tool": "analyze_function",
+    "arguments": {
+      "procedure": "0x0048d7b0"
+    }
+  }
+]

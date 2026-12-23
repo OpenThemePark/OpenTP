@@ -1,0 +1,63 @@
+{
+  "address": "0089d1d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0089d1d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Sound_StoreVoiceArea"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 3,
+  "section": "Game Screen State Machine",
+  "evidence": {
+    "local": [
+      "ev_51d2d8d5e93831b4d3a5a40dcdcf295c7ebf06e4ce7167271e3cde6e1795d5e0",
+      "tools/rea/d590-caller-classification-20261215-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 170,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `0089d1d0` | `Sound_StoreVoiceArea` (stores rectangle, flag `0x1000`) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "Sound_StoreVoiceArea",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Park scape (`scape.omp`)",
+      "quote": "| 3 | `00652860`, then `006530e0` | positioned sound, then an X/Z rectangle on the returned voice (`0089d1d0` stores it and sets flag `0x1000`) |",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "formats/scape-ambient.md",
+      "line": 65,
+      "match": "adresse",
+      "heading": "Unknowns",
+      "quote": "- The nearest-point rule for area sounds is inferred from the rectangle stored on the voice (`0089d1d0`, flag `0x1000`); the mixer code that reads it was not traced.",
+      "alias": null,
+      "sha256": "9dcd1da8c772e1751786dc630c2a2f2724e4e49c8a0604b261898d8dc2ff841b"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "0089d590",
+      "0089d1d6"
+    ],
+    [
+      "0089df10",
+      "0089d1e3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

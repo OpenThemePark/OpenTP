@@ -1,0 +1,94 @@
+{
+  "address": "00635180",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00635180",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "RideTypeTable_Init"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "ParkMap",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 468,
+      "match": "adresse",
+      "heading": "ParkMap",
+      "quote": "| `00635180` | `RideTypeTable_Init` (block 3: 900-byte ride-type objects at DAT_00a09728; indices 0x18/0x19/0x1b) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "RideTypeTable_Init",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 333,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "| 3 | `+0x1EAB52` | `0x830` | `RideTypeTable_Init` (`00635180`) | ch 0xc: 900-byte ride-type objects at `DAT_00a09728` (indices 0x18/0x19/0x1b) |",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    }
+  ],
+  "callers": [
+    [
+      "00648070",
+      "006483b7"
+    ]
+  ],
+  "callees": [
+    [
+      "00436ac0",
+      "00635200"
+    ],
+    [
+      "00436ac0",
+      "00635259"
+    ],
+    [
+      "00436ac0",
+      "006352b2"
+    ],
+    [
+      "0054f130",
+      "006352d9"
+    ],
+    [
+      "00637100",
+      "006351a9"
+    ],
+    [
+      "0086fed9",
+      "006351bf"
+    ],
+    [
+      "0086fed9",
+      "00635214"
+    ],
+    [
+      "0086fed9",
+      "0063526d"
+    ],
+    [
+      "0086fed9",
+      "006352bf"
+    ],
+    [
+      "0086ff04",
+      "006351e4"
+    ],
+    [
+      "0086ff04",
+      "0063523d"
+    ],
+    [
+      "0086ff04",
+      "00635296"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

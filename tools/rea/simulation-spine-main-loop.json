@@ -1,0 +1,4 @@
+[
+  {"id":"screen-main-loop-function","tool":"analyze_function","arguments":{"procedure":"0x004b5970"}},
+  {"id":"screen-main-loop-callers","tool":"procedure_callers","arguments":{"procedure":"0x004b5970"}}
+]

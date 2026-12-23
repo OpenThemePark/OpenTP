@@ -1,0 +1,7 @@
+[
+ {"id":"constructor-thunk","tool":"analyze_function","arguments":{"procedure":"0x004097aa","detail":"complete"}},
+ {"id":"destructor-thunk","tool":"analyze_function","arguments":{"procedure":"0x004061ea","detail":"complete"}},
+ {"id":"constructor","tool":"analyze_function","arguments":{"procedure":"0x0041c2a0","detail":"complete"}},
+ {"id":"stream-vtable","tool":"read_bytes","arguments":{"address":"0x0093a0f0","length":32}},
+ {"id":"stream-base-init","tool":"analyze_function","arguments":{"procedure":"0x007ce610","detail":"complete"}}
+]

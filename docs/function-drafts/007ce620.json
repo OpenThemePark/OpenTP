@@ -1,0 +1,38 @@
+{
+  "address": "007ce620",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_007ce620",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Native load versus state transfer",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 73,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Base stream wrapper, controlled execution.** The current PLB probe reuses the constructor evidence from `person-replay-stream-night-followup.md`, not its derived controller vtable. `007ce610` initializes `00941260` and null +4. After attaching a synthetic backend, each of 131 reads goes through `007cc930 → [00941260+8] → 004026c1 → 0041c550`. The probe checks the wrapper receiver on entry and the distinct backend receiver and identical buffer/count at backend slot +4. `007cc440` calls real `007ce6b0`, then `007ce620`; the backend release is observed once before wrapper deletion with a cleared +4. External responses remain at open, backend read, `007f8c00` and `0086fece` (plus setup heap). This does not identify the physical PLB provider. All existing output receipts still match.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [],
+  "callees": [
+    [
+      "007ce670",
+      "007ce623"
+    ],
+    [
+      "0086fece",
+      "007ce630"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -4,7 +4,7 @@ summary: Ride struct layout, linked list management, and simulation/render tick 
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-26
+last_verified: 2026-12-22
 source_paths:
   - OGData/Game.exe
 related:
@@ -354,6 +354,31 @@ handle. Known slot IDs:
 | 0xe | int | Elapsed time (ms) — divide by 1000 for seconds |
 
 ---
+
+## Status panels and script variables
+
+Static reading of `Game.exe` (2026-12-22).
+
+- The four status pictures are `Closed`, `Hoarding`, `Condemn` and `Upgrade` in the level's `miscmesh.wad/textures`.
+- When a model is loaded with flag `8` and a footprint (`004c2e20`), `004a8d60` builds one wall around it: a 10 x 10 panel per footprint boundary edge, ordered by angle round the centre.
+- `004aa970(panels, type)` picks the picture and raises the wall: `1` closed, `2` hoarding (breakdown), `4` condemned, `8` upgrade. Type `1` does not replace another picture already shown. `004aac90` lowers it (progress speed `-0.3`, raise `+0.2`, progress clamped to 0..1).
+- `005e5160(state)` stores the ride state at `+0xa0` (`1`, `2`, `4`) and sets script variable 6, `VAR_RIDECLOSED`.
+- `005e5960` reacts to a breakdown: it reads script variable 7 (`VAR_BROKEN`) and shows either picture 2 (broken down) or picture 4 (condemned).
+- Geometry (`004a8d60`): a panel end is a footprint tile corner pulled half way to the nearest vertex of the model's ground mesh (a single-tile footprint uses a fixed 0.3). The offset along a tile side applies only at a footprint corner. Panels are sorted by ascending angle round the footprint centre (`004dc550`).
+- Ground (`004aa490`): each panel end follows the terrain height of its tile corner.
+- Animation (`004aa740`): with progress `p` and panel `i` of `n`, the rise is `clamp(4p - 3.2 i / n, 0, 1)`, times `0.8` for every second panel; full height is 10. The bottom texture coordinate follows the rise, so the picture slides out of the ground. With more than 16 panels the last ones stop slightly short.
+- Time step (`004df810`): `DAT_00a485f0` is elapsed milliseconds times `0.001`, so a wall rises in 5 s and sinks in 3.3 s (`004aae10`).
+- A new ride is created shut: `005db1b0` raises picture 1 for UI category 0 (rides; shops and sideshows only under a further test, not features). The path tool (`00660d80`) opens it with `005e1dc0` once `005e1a50` passes, which for a queued ride tests that the queue reaches a path (`005e07b0`), and closes it with `005e1bf0` when the queue no longer does.
+- The wall is also raised with picture 1 when a ride closes (`005e1620`, `005e1bf0`, `005e1cd0`, maintenance request `005e3400`), with picture 8 on an upgrade request (`005e3600`), and lowered when the ride reopens (`005e1dc0`).
+- Ride scripts read `VAR_RIDECLOSED` (idle, closing clip) before `VAR_BREAKSTAT` (breakdown effects and clip), set `VAR_BROKEN` themselves, and play the repair clip when `VAR_BREAKSTAT` returns to 0.
+
+OpenTPI runtime (`LevelLoader.RideStatus.cs`, `RideHoarding.cs`, debug menu "Attractions" tab, `tools/test_ride_status.gd`):
+
+- A ride with a queue is shut when placed, opens when the queue reaches a path and shuts again when that link is cut (`ParkCursorController.SyncRideOpenings`). Shops and sideshows are not shut on placement.
+- A status sets `VAR_RIDECLOSED` and `VAR_BREAKSTAT`; a broken-down ride stays open to its script so that it can break.
+- The wall follows the geometry, ground and animation above (the object's plate vertices are kept as `plate_points` when it is placed). It is drawn unlit.
+- `VAR_CAPACITY` and `VAR_DURATION` are filled from upgrade level 0 when a status is applied, if still 0: some scripts (jungle `incagod`) otherwise never reach their breakdown test.
+- Nothing in gameplay changes status yet; only the debug menu does.
 
 ## Named Functions
 

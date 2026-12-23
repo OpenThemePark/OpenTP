@@ -1,0 +1,271 @@
+{
+  "address": "00649450",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00649450",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Person_SimulationTick"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 9,
+  "section": "Connected Person suffix: layout replay completion",
+  "evidence": {
+    "saved": [
+      "ev_071d1803b902627cc33664a7018d61b0ccecf24013c39f67d89281520b849c0c",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/arabian-hierarchy-night-followup.md",
+      "line": 81,
+      "match": "adresse",
+      "heading": "Connected Person suffix: layout replay completion",
+      "quote": "- `Person_SimulationTick 00649450`: `ev_071d1803b902627cc33664a7018d61b0ccecf24013c39f67d89281520b849c0c`.",
+      "alias": null,
+      "sha256": "a1b61c47340cf2da85d6e1d36a9d3778e19af03b04247a246b5c5dd0c2f9d940"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 239,
+      "match": "adresse",
+      "heading": "Simulation Ticks",
+      "quote": "| `00649450` | `Person_SimulationTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Person_SimulationTick",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/person-replay-write-night-followup.md",
+      "line": 20,
+      "match": "adresse",
+      "heading": "Connected result and limits",
+      "quote": "Continues the stream boundary of `00649450 → 0040832d → 0041d8c0`, not",
+      "alias": null,
+      "sha256": "d04a0e0ffd17da1ea5838f8d0fab3a9a618e4939a56e6dc57eed1fcdd2690e5f"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 101,
+      "match": "adresse",
+      "heading": "Finance Object",
+      "quote": "`Person_SimulationTick` (`00649450`) and its tail helper `005d65e0` on the guarded",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 428,
+      "match": "adresse",
+      "heading": "Park clock and date",
+      "quote": "2000 ms) and, on every eighth step, calls `Person_SimulationTick` (`00649450`) at most three",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 344,
+      "match": "adresse",
+      "heading": "Key functions (Person AI)",
+      "quote": "| `00649450` | `Person_SimulationTick` | confirmed | Guarded eight-step callback; increments ParkTurn, then gates entity dispatch and calendar path |",
+      "alias": "Person_SimulationTick",
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 35,
+      "match": "adresse",
+      "heading": "Tick Architecture",
+      "quote": "| 8 ticks | `Person_SimulationTick` | `00649450` | Person AI/type dispatch, followed by shared systems including calendar transition detection |",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 203,
+      "match": "adresse",
+      "heading": "Person system — `Person_SimulationTick` (`00649450`)",
+      "quote": "## Person system — `Person_SimulationTick` (`00649450`)",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 407,
+      "match": "adresse",
+      "heading": "Person suffix: layout replay completion — controlled native acceptance",
+      "quote": "The connected `00649450 → 0040832d → 0041d8c0` suffix includes an action/layout replay controller, not just visitor processing. Its handler-zero completion calls the RSE scheduler `006a6cf0` eight times before `WalkLinkedNodeRecordArrays` (entry `00479f70`) and publication to the entity selected by `0064ebe0`. The walker follows `00a14c28` via node+`0x18`, reads count/base at `+0xf4`/`+0x128`, and calls `00479e10` once per `0x80`-byte record through wrapper `00402261`; call sites are `0041d797`, `0041db8c`, and `0041dc57`. This maps traversal and several record effects, not complete node/record gameplay semantics or ordinary runtime execution; see the [record-walker and callback Evidence note](../../tools/rea/person-record-walker-20261215/REPORT.md). The callback first calls `ClearRecordDwords54to70` (`0047a310`), which conditionally dispatches on prior tail values and then zeros record dwords `+54..+70`; its `00657950` path (now labeled `DispatchWhenLookupNonzero`) conditionally calls the current `Sound_PlayAtPos` symbol when a lookup is nonzero. The target `Sound_PlayAtPos` (`00652860`) gates on the same two globals plus argument 3, builds a seven-dword local block, and calls the global object's vtable slot `+8`; the virtual method remains unresolved. On the third-argument-zero branch it calls `UpdateRecordSelectorAndValue68` (`0047a500`) with `(record,2,100)`; its helper chain `0040881e → CheckGlobalsAndDispatchVtableSlot0C` (`00652390`) → `DispatchThisPlus4VtableSlot0C` (`0089c860`) tests two globals before dispatching vtable slot `+0x0c`. Another caller, `FUN_0047a1e0`, reaches the shared `0040881e` wrapper twice under `DAT_00a03c94 == 0`, passing `(ESI+0x64, ESI+0x58, EBX)` and `(ESI+0x68, ESI+0x58, 0x64-EBX)`; each result replaces its corresponding field. The `00466720` result is tested by `GetGlobalDwordWhenFlag4AndGateNonzero`: it returns `DAT_00a145e8` only when bit `0x4` of byte `DAT_00a1465c` and `DAT_00a14518` are both nonzero, otherwise zero. The caller compares that result with the dword at `[ESI+0x34]+0x0c` and selects the triple at `ESI+0x3c` on equality or `ESI+0x48` otherwise. It converts the selected components to integers and passes them through `ConvertTripleAndCallTargetWhenGlobalsNonzero` (`00652c40`), which checks `DAT_00adf07c`/`DAT_00adf088`, converts the three integer arguments to floats, loads `ECX` from `DAT_00adf080`, and calls `0089c840` with the first argument and pointer to the local triple. The callee `DispatchThisPlus4VtableSlot14` (`0089c840`) loads `ECX` from `[ECX+4]` and dispatches vtable slot `+0x14` with its two arguments; the constructor path statically resolves this slot to `0089faa0` (vtable `00948c78`, slot cell `00948c8c`), now labeled `ProcessNonzeroArgumentViaThisPlus20`. `ProcessNonzeroArgumentViaThisPlus20` (`0089faa0`) loads the container from its receiver's `+0x20` and calls `DispatchFoundEntrySlot24AndCheckResult` (`0089d340`). Its constructor `InitializeObjectAndBlockContainer` (`0089f460`) allocates a `0x54`-byte container there; `InitializeLinkedBlockContainer` (`0089cd70`) initializes that container's critical section at `+4`, linked-block head at `+0x1c`, and container vtable `0x00948ca4`. `FindEntryByField2CUnderLock` (`0089d590`) uses `FindLinkedBlockEntryAtIndex` (`0089d8e0`): it masks the parameter to 16 bits, follows `/100` links at `+8`, and computes `block+0x0c+0x50*(value%100)`; it accepts the entry only when `entry+0x2c` equals the full parameter. `0089d340` dispatches on the returned entry's vtable slot `+0x24`; the specific live target is unknown; see the conditional entry-table mapping below. See the [REA mapping](../../tools/rea/person-record-walker-20261215/REPORT.md) and [raw Ghidra/Evidence readback](../../tools/rea/receiver-00adf080-slot14-20261215-evidence/GHIDRA_READBACK.md). The second getter caller, `ProcessLinkedNodeChainAndDispatchDwordD8` (`006b0d50`), tests the same getter result and, when nonzero, walks the linked structure rooted at `DAT_00b8c5c8` via first-DWORD links. It compares node `+0xc8` with the result, requires `+0x10 == 0` and `+0xd8 != 0`, and returns without dispatch if `+0xd8` is negative. Otherwise it calls `ProcessDwordOnChangeWhenGlobalsNonzero` (`006534c0`) through tail-jump thunk `00408283` with `+0xd8`; if the getter is zero, the root is null, or no node qualifies, it calls the same target with `DAT_00a02888`. `006534c0` returns unless `DAT_00adf07c`/`DAT_00adf088` are both nonzero and the input differs from `DAT_00ae01ac`; on that branch it stores the input, prepares local dwords `local_4 = param_1` and `local_8 = &PTR_LAB_0093ece0`, sets `ECX = DAT_00adf080`, and calls `0089c8b0` with pointers to those locals. The callback chain is now bounded: `0089c8b0 → 0089fc80` reads the supplied callback cell; for this caller, `local_8 = &PTR_LAB_0093ece0` and Ghidra MCP data resolves `[0x0093ece0] = 0x0089c970`, which calls `008a1650`. The callback target and its Evidence are documented in the [record-walker REA note](../../tools/rea/person-record-walker-20261215/REPORT.md); the initializer's sibling descriptor `&PTR_LAB_0093ece4` resolves to `0089c0f0`, which stores its incoming `ECX+4` dword through a nested receiver `+0x2c` and clears the dword through its first argument. The global, node-field, and fallback-value gameplay meanings remain unknown. A second caller, `FUN_005bd890`, also invokes the thunk with `DAT_00a02888` after calls at `00401b72` and `00404313`. These static effects do not prove normal-level activation. Timed modes still decrement controller+30 after completion; mode 1 conditionally applies an unsigned clamp to 2. The constructor-bound stream route is now identified: wrapper vtable 0093a0f0 forwards slot+8 to backend read 007f8dd0 and slot+10 to seek 007f8fb0 through backend vtable 00941a10. Completion `(0,2)` seeks to logical end; it does not free the stream. Thirteen original-instruction read/seek scenarios pass on admitted memory blocks. A [connected write/block follow-up](person-replay-write-night-followup.md) now executes `0040704a → 0041c580 → 007f8ea0 → 007f9050`, read-back and `007f8dc0 → 007f90e0` reclamation in ten scenarios: block headers/links are native-produced; initial backend fields and CRT heap responses remain admitted. Partial allocation failure preserves earlier bytes and returns their count. General reference-count/chaining behavior and complete replay remain unresolved; the connected single-reference destructor path is now executed as described above. See [stream binding, execution and teardown evidence](person-replay-stream-night-followup.md). See the [bounded native follow-up](arabian-hierarchy-night-followup.md#connected-person-suffix-layout-replay-completion) for exact receivers, branch addresses, complete parent Evidence IDs and the next unresolved reader boundary. No managed replay port or runtime execution is established.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 575,
+      "match": "adresse",
+      "heading": "Simulation Functions",
+      "quote": "| `00649450` | `Person_SimulationTick` | confirmed | Person simulation and shared tail every 8 ticks |",
+      "alias": "Person_SimulationTick",
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 507,
+      "match": "adresse",
+      "heading": "006491f0 — Retirer un nœud actif et le remettre en réserve",
+      "quote": "- Appelants : Appelée par 00649450 au site 00649858, via 00409bbf.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/function-status.md",
+      "line": 557,
+      "match": "adresse",
+      "heading": "006a1c70 — Lire le numéro de l’écran actif",
+      "quote": "- Appelants : 00649450 appelle via 004055ec à 0064952f puis compare le résultat à 0x11 à 00649534.",
+      "alias": null,
+      "sha256": "fb9aeb3ddb89110c4fb4218b0f9e07efd22acdb8091813e7f24727b6033ea270"
+    },
+    {
+      "page": "projects/session-handoff.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Active split — 2026-12-15, main bf8f540",
+      "quote": "- `tools/person_calendar_x86.py` executes 00649450 → 005d65e0 → 006083d0",
+      "alias": null,
+      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a50e0"
+    ],
+    [
+      "006a5a90",
+      "006a5c18"
+    ]
+  ],
+  "callees": [
+    [
+      "0041d8c0",
+      "00649872"
+    ],
+    [
+      "004d15a0",
+      "00649721"
+    ],
+    [
+      "004d15a0",
+      "00649846"
+    ],
+    [
+      "005b2060",
+      "0064970d"
+    ],
+    [
+      "005beea0",
+      "0064948a"
+    ],
+    [
+      "005d02f0",
+      "006494e3"
+    ],
+    [
+      "005d65e0",
+      "00649868"
+    ],
+    [
+      "005e4790",
+      "00649642"
+    ],
+    [
+      "005e4cb0",
+      "00649649"
+    ],
+    [
+      "0060be00",
+      "0064977f"
+    ],
+    [
+      "006375c0",
+      "006494ef"
+    ],
+    [
+      "006375c0",
+      "006495cd"
+    ],
+    [
+      "006375c0",
+      "00649655"
+    ],
+    [
+      "006375c0",
+      "00649793"
+    ],
+    [
+      "006375e0",
+      "006495c1"
+    ],
+    [
+      "006491f0",
+      "00649858"
+    ],
+    [
+      "00650a10",
+      "00649827"
+    ],
+    [
+      "006a1c70",
+      "0064952f"
+    ],
+    [
+      "006a5ef0",
+      "00649556"
+    ],
+    [
+      "006b0740",
+      "006496de"
+    ],
+    [
+      "006b0740",
+      "006497ea"
+    ],
+    [
+      "006b0740",
+      "00649803"
+    ],
+    [
+      "006b0780",
+      "0064980c"
+    ],
+    [
+      "006b0c90",
+      "006496e7"
+    ],
+    [
+      "006b0c90",
+      "006497f3"
+    ],
+    [
+      "00718190",
+      "006494d5"
+    ],
+    [
+      "0086fa6d",
+      "00649560"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

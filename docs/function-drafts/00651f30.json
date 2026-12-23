@@ -1,0 +1,85 @@
+{
+  "address": "00651f30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00651f30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Renderer_SetStepCount"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "Renderer (cluster `0x0065XXXX` — thunks, not directly decompilable)",
+      "quote": "| `00651f30` | `Renderer_SetStepCount` (thunk) | suspected | todo |",
+      "alias": "Renderer_SetStepCount",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "004597c0",
+      "00459821"
+    ],
+    [
+      "006a1400",
+      "006a1557"
+    ]
+  ],
+  "callees": [
+    [
+      "00651df0",
+      "00652073"
+    ],
+    [
+      "006521e0",
+      "006520e1"
+    ],
+    [
+      "006521e0",
+      "0065211a"
+    ],
+    [
+      "00653270",
+      "0065206d"
+    ],
+    [
+      "0089c8b0",
+      "00651f9e"
+    ],
+    [
+      "0089c8b0",
+      "00652001"
+    ],
+    [
+      "0089c8b0",
+      "00652022"
+    ],
+    [
+      "0089c8b0",
+      "00652067"
+    ],
+    [
+      "0089c8b0",
+      "006520bc"
+    ],
+    [
+      "0089c8b0",
+      "006520fe"
+    ],
+    [
+      "0089c8b0",
+      "00652137"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

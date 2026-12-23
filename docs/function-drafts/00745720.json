@@ -1,0 +1,250 @@
+{
+  "address": "00745720",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00745720",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Park_SaveGame"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "TPWS — Per-park save",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 722,
+      "match": "adresse",
+      "heading": "TPWS — Per-park save",
+      "quote": "| `00745720` | `Park_SaveGame` (backup copy logic, then `SaveGame_WriteFile`) | — | confirmed |",
+      "alias": "Park_SaveGame",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "TPI-009 — Un refus de sauvegarde globale peut passer inaperçu",
+      "quote": "**Observation en émulation.** Sur 96 refus d’ouverture injectés en 007CFDF0, l’écrivain global 0074C8F0 renvoie zéro à chaque fois. Pourtant, le résultat de 00745720 vaut un dans les 48 cas où le dernier écrivain, celui du parc actif, est configuré pour réussir. Dans un banc distinct, les deux copies et les deux tentatives de secours échouent sans changer le résultat positif dans 30 essais.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "00744e10",
+      "00744e39"
+    ],
+    [
+      "00744e80",
+      "00744ea9"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a880",
+      "007458f0"
+    ],
+    [
+      "0043ee20",
+      "00745cd8"
+    ],
+    [
+      "0045be90",
+      "007458fb"
+    ],
+    [
+      "0045bf90",
+      "00745a47"
+    ],
+    [
+      "0045bf90",
+      "00745a59"
+    ],
+    [
+      "0045bf90",
+      "00745b99"
+    ],
+    [
+      "0045bf90",
+      "00745cbf"
+    ],
+    [
+      "0045c020",
+      "0074599c"
+    ],
+    [
+      "0045c020",
+      "00745b47"
+    ],
+    [
+      "0050bf40",
+      "007458c0"
+    ],
+    [
+      "006a2e60",
+      "007457b4"
+    ],
+    [
+      "0074b490",
+      "00745793"
+    ],
+    [
+      "0074b490",
+      "0074583e"
+    ],
+    [
+      "00774f90",
+      "00745934"
+    ],
+    [
+      "00774f90",
+      "00745ae1"
+    ],
+    [
+      "00774f90",
+      "00745c21"
+    ],
+    [
+      "007778c0",
+      "00745955"
+    ],
+    [
+      "007778c0",
+      "00745b01"
+    ],
+    [
+      "00777900",
+      "00745c42"
+    ],
+    [
+      "00777af0",
+      "007458c7"
+    ],
+    [
+      "007ccdd0",
+      "00745809"
+    ],
+    [
+      "007ccdd0",
+      "00745a1d"
+    ],
+    [
+      "007ccdd0",
+      "00745a31"
+    ],
+    [
+      "007ccdd0",
+      "00745ca5"
+    ],
+    [
+      "007cce10",
+      "00745bc4"
+    ],
+    [
+      "007cce10",
+      "00745bd5"
+    ],
+    [
+      "007cce10",
+      "00745cee"
+    ],
+    [
+      "007cce10",
+      "00745cff"
+    ],
+    [
+      "007cd8e0",
+      "007458b3"
+    ],
+    [
+      "007cdad0",
+      "00745746"
+    ],
+    [
+      "007cdad0",
+      "0074575d"
+    ],
+    [
+      "007cdad0",
+      "007457c5"
+    ],
+    [
+      "007cdad0",
+      "007457d6"
+    ],
+    [
+      "007cdad0",
+      "007457e7"
+    ],
+    [
+      "007cdad0",
+      "007457f8"
+    ],
+    [
+      "007cdb10",
+      "0074597d"
+    ],
+    [
+      "007cdb10",
+      "00745b28"
+    ],
+    [
+      "007cdb10",
+      "00745c6a"
+    ],
+    [
+      "007cdb10",
+      "00745d10"
+    ],
+    [
+      "007cdb10",
+      "00745d21"
+    ],
+    [
+      "007cdb10",
+      "00745d32"
+    ],
+    [
+      "007cdb10",
+      "00745d43"
+    ],
+    [
+      "007cdb10",
+      "00745d57"
+    ],
+    [
+      "007cdb10",
+      "00745d6b"
+    ],
+    [
+      "007cdb10",
+      "00745d82"
+    ],
+    [
+      "0086fed9",
+      "00745779"
+    ],
+    [
+      "0086fed9",
+      "00745824"
+    ],
+    [
+      "0086fed9",
+      "0074591a"
+    ],
+    [
+      "0086fed9",
+      "00745ac7"
+    ],
+    [
+      "0086fed9",
+      "00745c07"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

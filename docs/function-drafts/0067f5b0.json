@@ -1,0 +1,256 @@
+{
+  "address": "0067f5b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f5b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Hors zone : tentative de retour, pas garantie de retour",
+  "evidence": {
+    "saved": [
+      "ev_699396067103b41f9d1633929c0687b7432376845ecb7bdb49bbf42e52063db5",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/ride-speed-recorder.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Hors zone : tentative de retour, pas garantie de retour",
+      "quote": "`0060a07d` teste la position courante (octets +5 et +7). Hors zone, `0060a088 → 0040af10 → 0062c720` tire deux coordonnées dans les bornes ordonnées inclusives, valide la grille et demande le type 1 (`0067f5b0`). La demande de trajet `0062c84e → 0062eb10` cible le centre de la case. Succès : sortie `0060a40c`. Après 30 essais infructueux, diagnostic `009d2ad8`, service `004071ee(30,0)` puis retour zéro : `0060a095` met le local +2c à 1. Le filtre des quatre candidats est alors évité si le flot rejoint `0060a1e1`. Ne pas confondre avec l’appel distinct à `0060a403` après épuisement des candidats.",
+      "alias": null,
+      "sha256": "410620da14b420f08bfe22d68aaf6235c3ddf5c541e533e54b159d6a4642e35d"
+    },
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 335,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The false `0067f600` result enters the `005d7d0d` fall-through in `FUN_005d7b60`. Its first three short-circuit calls use `ECX=ESI` and branch to a `true` return at `005d7ee9`: `0067eca0(0x40)` tests `(WORD[ECX+0x0e] & 0x40) != 0`; `0067f780` tests `DWORD[ECX+8] ∈ {2,5,7,8}`; `0067f590` tests `DWORD[ECX+8] == 2`. The later calls deliberately switch between ESI and EDI, so the same helper does not necessarily inspect the same record. `0067f5b0` tests `DWORD[ECX+8] == 1`, `0067f5d0` tests `DWORD[ECX+8] ∈ {3,9}`, `0067f6b0` tests `==4`, `0067f620` tests `==10`, `0067f600` tests `==9`, and `0067f6d0` tests `==0`. The additional helpers `0067f6f0` and `0067f750` are also call-free predicates elsewhere in this parent: respectively `(DWORD[ECX+8] == 0x1e && DWORD[ECX+0x24] == 0)` and `DWORD[ECX+8] ∈ {0x1e,0x20}`; they are not the first three fall-through checks.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "0042f130",
+      "0042f1da"
+    ],
+    [
+      "004675a0",
+      "0046762d"
+    ],
+    [
+      "004d2940",
+      "004d29e9"
+    ],
+    [
+      "004d32f0",
+      "004d33b3"
+    ],
+    [
+      "004d4eb0",
+      "004d4f3d"
+    ],
+    [
+      "004d5450",
+      "004d54e4"
+    ],
+    [
+      "004d6330",
+      "004d6477"
+    ],
+    [
+      "004d6330",
+      "004d64ed"
+    ],
+    [
+      "004d6330",
+      "004d6531"
+    ],
+    [
+      "005affb0",
+      "005b002e"
+    ],
+    [
+      "005b15a0",
+      "005b15ff"
+    ],
+    [
+      "005b1770",
+      "005b17d3"
+    ],
+    [
+      "005b7860",
+      "005b78e6"
+    ],
+    [
+      "005b80d0",
+      "005b8115"
+    ],
+    [
+      "005b8a70",
+      "005b8b29"
+    ],
+    [
+      "005b8a70",
+      "005b8c0d"
+    ],
+    [
+      "005d7b60",
+      "005d7c10"
+    ],
+    [
+      "005d7b60",
+      "005d7d49"
+    ],
+    [
+      "005d7b60",
+      "005d7da2"
+    ],
+    [
+      "005d7b60",
+      "005d7e4f"
+    ],
+    [
+      "005d7b60",
+      "005d7e6f"
+    ],
+    [
+      "005d7b60",
+      "005d7e7a"
+    ],
+    [
+      "005e07b0",
+      "005e08b4"
+    ],
+    [
+      "005e0cb0",
+      "005e0e8c"
+    ],
+    [
+      "005e9320",
+      "005e94be"
+    ],
+    [
+      "00609f70",
+      "0060a217"
+    ],
+    [
+      "00609f70",
+      "0060a6c7"
+    ],
+    [
+      "0060be00",
+      "0060be25"
+    ],
+    [
+      "006256a0",
+      "0062573a"
+    ],
+    [
+      "006256a0",
+      "0062588f"
+    ],
+    [
+      "0062c720",
+      "0062c811"
+    ],
+    [
+      "006499e0",
+      "00649b0d"
+    ],
+    [
+      "0065e170",
+      "0065f8f7"
+    ],
+    [
+      "0065e170",
+      "0065fb30"
+    ],
+    [
+      "00660d80",
+      "006623b2"
+    ],
+    [
+      "00660d80",
+      "006623ca"
+    ],
+    [
+      "00660d80",
+      "0066240c"
+    ],
+    [
+      "00660d80",
+      "00662424"
+    ],
+    [
+      "00660d80",
+      "0066243c"
+    ],
+    [
+      "00660d80",
+      "00662478"
+    ],
+    [
+      "00660d80",
+      "0066248c"
+    ],
+    [
+      "00660d80",
+      "006624a0"
+    ],
+    [
+      "00660d80",
+      "00662c9c"
+    ],
+    [
+      "00660d80",
+      "00662cb4"
+    ],
+    [
+      "00660d80",
+      "00662cf6"
+    ],
+    [
+      "00660d80",
+      "00662d0e"
+    ],
+    [
+      "00660d80",
+      "00662d26"
+    ],
+    [
+      "00660d80",
+      "00662d62"
+    ],
+    [
+      "00660d80",
+      "00662d76"
+    ],
+    [
+      "00660d80",
+      "00662d8a"
+    ],
+    [
+      "0066c690",
+      "0066cae3"
+    ],
+    [
+      "006752f0",
+      "0067567d"
+    ],
+    [
+      "007c41c0",
+      "007c42a4"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

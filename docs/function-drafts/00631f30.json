@@ -1,0 +1,115 @@
+{
+  "address": "00631f30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "Staff_GenerateOpeningPool",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "Staff_GenerateOpeningPool"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 4,
+  "section": "Staff System",
+  "evidence": {
+    "saved": [
+      "ev_1b7a60a04545fb8f3254462add3df2243480d9f102d9e1d558dd7fbc598903a0",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 546,
+      "match": "adresse",
+      "heading": "Staff System",
+      "quote": "| `00631f30` | `Staff_GenerateOpeningPool` (spawn opening staff pool; types 0–5: Handyman, Mechanic, Entertainer, Guard, Researcher, Gardener) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
+      "alias": "Staff_GenerateOpeningPool",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 660,
+      "match": "adresse",
+      "heading": "Staff Slots",
+      "quote": "Staff are managed by `Staff_GenerateOpeningPool` (`00631f30`) and `Staff_InitSlot` (`006302c0`).",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 739,
+      "match": "nom",
+      "heading": "Hiring pool",
+      "quote": "Loading a park reaches `005d65a0`, which calls `Staff_GenerateOpeningPool`",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 740,
+      "match": "adresse",
+      "heading": "Hiring pool",
+      "quote": "(`00631f30`). `00631b40` then maintains the 32 records (0x20 bytes each):",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 177,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Staff hiring pool and candidate placement | confirmed and connected; buildings as targets not active | `00631f30`, `00631b40`, `00630d10`, `006319e0`, `004d4eb0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 57,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "00630cb0",
+      "00630cb3"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15c0",
+      "006320f7"
+    ],
+    [
+      "006302c0",
+      "00631f79"
+    ],
+    [
+      "006302c0",
+      "00631fbf"
+    ],
+    [
+      "006302c0",
+      "00632005"
+    ],
+    [
+      "006302c0",
+      "0063204b"
+    ],
+    [
+      "006302c0",
+      "00632091"
+    ],
+    [
+      "006302c0",
+      "006320d7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

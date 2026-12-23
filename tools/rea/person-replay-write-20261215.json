@@ -1,0 +1,8 @@
+[
+ {"id":"writer-inventory","tool":"resolve_containing_procedure","arguments":{"address":"0x007f8ea0"}},
+ {"id":"allocation-inventory","tool":"resolve_containing_procedure","arguments":{"address":"0x007f9050"}},
+ {"id":"wrapper-inventory","tool":"resolve_containing_procedure","arguments":{"address":"0x0040704a"}},
+ {"id":"writer-bytes","tool":"read_bytes","arguments":{"address":"0x007f8ea0","length":262}},
+ {"id":"allocation-bytes","tool":"read_bytes","arguments":{"address":"0x007f9050","length":384}},
+ {"id":"wrapper-bytes","tool":"read_bytes","arguments":{"address":"0x0040704a","length":5}}
+]

@@ -1,0 +1,45 @@
+{
+  "address": "004c5e70",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c5e70",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Game_ClearState"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Game Screen State Machine",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 194,
+      "match": "adresse",
+      "heading": "Game Screen State Machine",
+      "quote": "| `004c5e70` | `Game_ClearState` (zeros 1320+40960 bytes, frees ptrs) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "Game_ClearState",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    }
+  ],
+  "callers": [
+    [
+      "006a3150",
+      "006a317a"
+    ]
+  ],
+  "callees": [
+    [
+      "004b6e30",
+      "004c5eac"
+    ],
+    [
+      "004b6e30",
+      "004c5ebe"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -172,12 +172,6 @@ public partial class DebugMenu
 	private UiBuilderTextureFiltering _uiBuilderTextureFiltering = UiBuilderTextureFiltering.Nearest;
 	private readonly Dictionary<string, FontFile?> _uiBuilderFontCache = new( StringComparer.OrdinalIgnoreCase );
 
-	private static readonly Shader UiBuilderLinearShader =
-		GD.Load<Shader>( "res://shaders/terrain.gdshader" );
-
-	private static readonly Shader UiBuilderNearestShader =
-		GD.Load<Shader>( "res://shaders/terrain_nearest.gdshader" );
-
 	// Fullscreen mode: when true the debug panel fills the viewport.
 	private bool _uiBuilderFullscreen;
 
@@ -660,9 +654,6 @@ public partial class DebugMenu
 
 	private void ApplyUiBuilderTextureFiltering( Node node )
 	{
-		var shader = _uiBuilderTextureFiltering == UiBuilderTextureFiltering.Nearest
-			? UiBuilderNearestShader
-			: UiBuilderLinearShader;
 		var standardFilter = _uiBuilderTextureFiltering == UiBuilderTextureFiltering.Nearest
 			? StandardMaterial3D.TextureFilterEnum.Nearest
 			: StandardMaterial3D.TextureFilterEnum.LinearWithMipmaps;
@@ -675,7 +666,7 @@ public partial class DebugMenu
 				{
 					var material = mesh.GetSurfaceOverrideMaterial( surfaceIndex );
 					if ( material is ShaderMaterial shaderMaterial )
-						shaderMaterial.Shader = shader;
+						SurfaceMaterials.SetFiltering( shaderMaterial, _uiBuilderTextureFiltering == UiBuilderTextureFiltering.Nearest );
 					else if ( material is StandardMaterial3D standardMaterial )
 						standardMaterial.TextureFilter = standardFilter;
 				}

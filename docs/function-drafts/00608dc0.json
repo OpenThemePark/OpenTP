@@ -1,0 +1,72 @@
+{
+  "address": "00608dc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00608dc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Schedule generation (`00642770`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Schedule generation (`00642770`)",
+      "quote": "the value returned by `00608dc0` is at least `DAT_00a024ec`. That path consumes one",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    },
+    {
+      "page": "decompile/subsystem-weather.md",
+      "line": 311,
+      "match": "adresse",
+      "heading": "Key Globals",
+      "quote": "| `DAT_00a024ec` | `00608dc0` gate; also December's fourth probability because of the executable indexing |",
+      "alias": null,
+      "sha256": "6685407b2dd6955fc6516801f5afa9f3bec6dcd096af5e1f9a83b3ce0b47f76f"
+    }
+  ],
+  "callers": [
+    [
+      "00642770",
+      "006427e4"
+    ]
+  ],
+  "callees": [
+    [
+      "007d8df0",
+      "00608e0c"
+    ],
+    [
+      "007d8e30",
+      "00608e49"
+    ],
+    [
+      "007d91e0",
+      "00608e2a"
+    ],
+    [
+      "00871a30",
+      "00608de5"
+    ],
+    [
+      "00871a30",
+      "00608e5f"
+    ],
+    [
+      "00871e20",
+      "00608dda"
+    ],
+    [
+      "00871e20",
+      "00608df3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

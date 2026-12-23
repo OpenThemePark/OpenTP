@@ -1,0 +1,82 @@
+{
+  "address": "005ba700",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "SignedStatHistory144_Append",
+  "source": "USER_DEFINED",
+  "comment": "",
+  "aliases": [
+    "SignedStatHistory144_Append"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_3cbbe433acc40f6e9de14de314484202d41cbbaa34bb27f0c19632bd69b069a2",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 436,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005eb320`/`005ba700` | unsigned/signed 144-entry history append helpers | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 408,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `005ba700` | `SignedStatHistory144_Append` | confirmed | Bit-identical append used for the signed `+0x1028` series |",
+      "alias": "SignedStatHistory144_Append",
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005af220",
+      "005af2bb"
+    ],
+    [
+      "005af220",
+      "005af2d1"
+    ],
+    [
+      "005af220",
+      "005af2e7"
+    ],
+    [
+      "005af220",
+      "005af2fd"
+    ],
+    [
+      "005af220",
+      "005af313"
+    ],
+    [
+      "005af220",
+      "005af329"
+    ],
+    [
+      "005af220",
+      "005af33f"
+    ],
+    [
+      "005af220",
+      "005af355"
+    ],
+    [
+      "005ded90",
+      "005df159"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

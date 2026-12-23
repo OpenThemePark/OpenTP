@@ -1,0 +1,605 @@
+{
+  "address": "005db1b0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005db1b0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ParkObject_ConstructType3"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 10,
+  "section": "Finance",
+  "evidence": {
+    "siblings": [
+      "ev_a99adbd2c115f927eae0da730e1c16da4b4daa46e2c76c3aa2718910290ca635",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x5db1b0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 409,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005db1b0` | `ParkObject_ConstructType3` (charges `Upgrades[0].CostOfUpgrade` unless special or obstacle) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
+      "alias": "ParkObject_ConstructType3",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "Before parsing, `FUN_005db1b0` calls `FUN_005df740(0)`, which uses",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 250,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "`FUN_005db1b0` writes its second constructor argument to `+0x16`, initializes",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 267,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "Ghidra reports nine direct CALLs through the `FUN_005db1b0` tail-jump thunk",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/park-end.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Won park (`0064a0b0`)",
+      "quote": "The catalog object named like `DAT_00aa16d0` (\"End\") is instantiated (`005db1b0`),",
+      "alias": null,
+      "sha256": "416270ba14f5a6c3257df76f1f7d7b9049301ddb7743b3cc768d7e7095be5a8a"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 195,
+      "match": "adresse",
+      "heading": "Per-ride/stall monthly accounting",
+      "quote": "`ParkObject_ConstructType3` (`005db1b0`) clears it, then sets it at once for objects",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "| Attraction, shop, sideshow, feature | `ParkObject_ConstructType3` (`005db1b0`) | nothing when config `+0x5c` (`IsSpecial`) is 1 or `+0x4c` (`IsObstacle`) is 1, else `Upgrades[0].CostOfUpgrade` (`+0x2ac`), or the fifth argument when non-zero |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 348,
+      "match": "adresse",
+      "heading": "13 subsystem blocks",
+      "quote": "3. Vehicle-type registration loop (`thunk_FUN_0043c6b0`/`thunk_FUN_0043c6d0` iterator): compares each SAM record's discriminator string at record `+0x4e4` to four **runtime-supplied discriminator pointers** in this strict order: `DAT_00ad40a0`, `DAT_00aa15f8`, `DAT_00aa1118`, `DAT_00aa14f0`. `FUN_00870578` returning zero is a match; the `if/else-if` chain admits at most one registration per record. A match allocates 0x148 bytes and calls the common constructor `005db1b0` with flag 1, the record's leading WORD, and two zero arguments. The first match stores the returned WORD at `ParkMap+0x1eab66`; the third at `+0x1eab70`; the second and fourth have no visible footer-handle store. All four globals are zero in the executable image and have no statically recoverable direct writer, so their names/type values remain unproven. The separate `\"coaster\"` literal at `009a7b4c` belongs to UI/config code (`00430c20`), not this registration path.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-peep.md",
+      "line": 766,
+      "match": "adresse",
+      "heading": "Hire Staff screen and placement",
+      "quote": "  `UsageInfo.ThinkingSpace`, set in `005db1b0`).",
+      "alias": null,
+      "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 371,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- A new ride is created shut: `005db1b0` raises picture 1 for UI category 0 (rides; shops and sideshows only under a further test, not features). The path tool (`00660d80`) opens it with `005e1dc0` once `005e1a50` passes, which for a queued ride tests that the queue reaches a path (`005e07b0`), and closes it with `005e1bf0` when the queue no longer does.",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Nouvelle tranche native — instance RSE vers owner (2026-12-09).** Sur le `Game.exe` exact, `FUN_005de610` utilise l’objet `+0x16` pour résoudre le chemin `.rse`, mais passe séparément au parseur le premier mot de l’objet : le runtime/list ID attribué par `FUN_00637100`/`FUN_00649270` et copié par `FUN_006375c0`. Dans le constructeur `FUN_005db1b0`, `FUN_005df740(0)` s’exécute avant le parseur; selon le descripteur `+0x16`, il appelle `0x0040a63c → FUN_004c3710` (configuration `0x32f` ou `0x361`) et stocke le slot propriétaire retourné dans l’objet `+0x28`. `FUN_006aec50` résout ensuite le runtime/list ID via le pool de 20 octets `DAT_00aa18b0`, lit le pointeur d’objet puis son champ `+0x28`, et publie le slot dans le contexte RSE `+0xc8`; `TRIGANIM` réutilise ce slot dans `DAT_00a327a4`. La chaîne générique objet-RSE→owner natif est donc établie; restent l’identification du descripteur et du slot spécifiques à `sideshow/arcade`, puis le raccord de cet owner aux sections compactes `arcadem1/arcadem2`. Les neuf appels de création couvrant six routines ont été inspectés, sans attribution à l’objet Arabian. `arcade.sam` indique `Info.Id 3300`, mais cela ne prouve ni le runtime/list ID ni le descripteur `+0x16`. Aucun code runtime n’a été modifié; le saut n’est pas corrigé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 168,
+      "match": "adresse",
+      "heading": "Fidelity Boundary",
+      "quote": "| Object, path and queue purchase callers, resale | confirmed and connected | `005db1b0`, `0067cb70`, `005e7890`, `005e75f0` |",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "005e8bd0",
+      "005e8dde"
+    ],
+    [
+      "00647bf0",
+      "00647d57"
+    ],
+    [
+      "00647bf0",
+      "00647ebd"
+    ],
+    [
+      "00648070",
+      "006486e9"
+    ],
+    [
+      "00648070",
+      "006487b3"
+    ],
+    [
+      "00648070",
+      "00648828"
+    ],
+    [
+      "0064a0b0",
+      "0064a15a"
+    ],
+    [
+      "0064fb90",
+      "0064feed"
+    ],
+    [
+      "00669aa0",
+      "00669c6b"
+    ]
+  ],
+  "callees": [
+    [
+      "00435610",
+      "005db41d"
+    ],
+    [
+      "00436ac0",
+      "005db2fe"
+    ],
+    [
+      "00436ac0",
+      "005db353"
+    ],
+    [
+      "00436ac0",
+      "005db3ab"
+    ],
+    [
+      "00436ac0",
+      "005db404"
+    ],
+    [
+      "00436dd0",
+      "005db478"
+    ],
+    [
+      "0043c700",
+      "005db49f"
+    ],
+    [
+      "0043c700",
+      "005db8fe"
+    ],
+    [
+      "0043c700",
+      "005db92e"
+    ],
+    [
+      "0043c700",
+      "005db94e"
+    ],
+    [
+      "0043c700",
+      "005db974"
+    ],
+    [
+      "0043c700",
+      "005dbb59"
+    ],
+    [
+      "0043c700",
+      "005dbc40"
+    ],
+    [
+      "0043c700",
+      "005dbc61"
+    ],
+    [
+      "0043c700",
+      "005dbd76"
+    ],
+    [
+      "0043c700",
+      "005dbdb6"
+    ],
+    [
+      "0043c700",
+      "005dbdd8"
+    ],
+    [
+      "0043c700",
+      "005dbe0c"
+    ],
+    [
+      "0043c700",
+      "005dbe6a"
+    ],
+    [
+      "0043c930",
+      "005dbb29"
+    ],
+    [
+      "0043c9f0",
+      "005dbb41"
+    ],
+    [
+      "004aa970",
+      "005dbc06"
+    ],
+    [
+      "004aa970",
+      "005dbd0f"
+    ],
+    [
+      "004aac90",
+      "005dbd95"
+    ],
+    [
+      "004d15a0",
+      "005db7a5"
+    ],
+    [
+      "004d15a0",
+      "005db8ba"
+    ],
+    [
+      "004d15a0",
+      "005db9ad"
+    ],
+    [
+      "004d15a0",
+      "005dbb99"
+    ],
+    [
+      "004d15a0",
+      "005dbbd4"
+    ],
+    [
+      "004d15a0",
+      "005dbca3"
+    ],
+    [
+      "004d15a0",
+      "005dbcdd"
+    ],
+    [
+      "005af140",
+      "005dbd2d"
+    ],
+    [
+      "005b1d30",
+      "005dbc20"
+    ],
+    [
+      "005c07b0",
+      "005dbe3c"
+    ],
+    [
+      "005cfcf0",
+      "005dba08"
+    ],
+    [
+      "005cfcf0",
+      "005dba2a"
+    ],
+    [
+      "005cfcf0",
+      "005dba85"
+    ],
+    [
+      "005cfcf0",
+      "005dbd55"
+    ],
+    [
+      "005d74a0",
+      "005db63a"
+    ],
+    [
+      "005d74a0",
+      "005db675"
+    ],
+    [
+      "005d74a0",
+      "005db6a5"
+    ],
+    [
+      "005d74a0",
+      "005db6dd"
+    ],
+    [
+      "005d74a0",
+      "005db744"
+    ],
+    [
+      "005d74a0",
+      "005db778"
+    ],
+    [
+      "005d98d0",
+      "005db4bc"
+    ],
+    [
+      "005d98d0",
+      "005db4e6"
+    ],
+    [
+      "005d98d0",
+      "005db515"
+    ],
+    [
+      "005dc260",
+      "005dbded"
+    ],
+    [
+      "005de610",
+      "005db7d0"
+    ],
+    [
+      "005df740",
+      "005db7c9"
+    ],
+    [
+      "005dfb10",
+      "005db8d4"
+    ],
+    [
+      "005e5160",
+      "005db7c1"
+    ],
+    [
+      "005e9dc0",
+      "005db5d8"
+    ],
+    [
+      "006089c0",
+      "005db9d5"
+    ],
+    [
+      "00623d80",
+      "005dbd85"
+    ],
+    [
+      "00636db0",
+      "005dba6e"
+    ],
+    [
+      "00637100",
+      "005db1d5"
+    ],
+    [
+      "006375c0",
+      "005db410"
+    ],
+    [
+      "006375c0",
+      "005dbb7b"
+    ],
+    [
+      "006375c0",
+      "005dbbab"
+    ],
+    [
+      "006375c0",
+      "005dbc84"
+    ],
+    [
+      "006375c0",
+      "005dbcb5"
+    ],
+    [
+      "0064ea60",
+      "005dba67"
+    ],
+    [
+      "0064eac0",
+      "005dbc19"
+    ],
+    [
+      "0064eac0",
+      "005dbd26"
+    ],
+    [
+      "0064eac0",
+      "005dbd38"
+    ],
+    [
+      "0064eb80",
+      "005dbe50"
+    ],
+    [
+      "0064ebe0",
+      "005dbe35"
+    ],
+    [
+      "0064f3e0",
+      "005db28c"
+    ],
+    [
+      "006662d0",
+      "005dbd9b"
+    ],
+    [
+      "00669890",
+      "005dbde2"
+    ],
+    [
+      "006742f0",
+      "005dbdbd"
+    ],
+    [
+      "006a5ef0",
+      "005dbac3"
+    ],
+    [
+      "006b0740",
+      "005db7e8"
+    ],
+    [
+      "006b0740",
+      "005db806"
+    ],
+    [
+      "006b0740",
+      "005db823"
+    ],
+    [
+      "006b0740",
+      "005db847"
+    ],
+    [
+      "006b0740",
+      "005db865"
+    ],
+    [
+      "006b0740",
+      "005db881"
+    ],
+    [
+      "006b0740",
+      "005db8a1"
+    ],
+    [
+      "006b0740",
+      "005db994"
+    ],
+    [
+      "006b0740",
+      "005dbbeb"
+    ],
+    [
+      "006b0740",
+      "005dbcf4"
+    ],
+    [
+      "006b0780",
+      "005db7f1"
+    ],
+    [
+      "006b0780",
+      "005db80f"
+    ],
+    [
+      "006b0780",
+      "005db82c"
+    ],
+    [
+      "006b0780",
+      "005db850"
+    ],
+    [
+      "006b0780",
+      "005db86e"
+    ],
+    [
+      "006b0780",
+      "005db88a"
+    ],
+    [
+      "006b0780",
+      "005db99d"
+    ],
+    [
+      "006b0780",
+      "005dbbf4"
+    ],
+    [
+      "006b0780",
+      "005dbcfd"
+    ],
+    [
+      "006b0c00",
+      "005db8aa"
+    ],
+    [
+      "0086fa6d",
+      "005dbacd"
+    ],
+    [
+      "0086fed9",
+      "005db2bd"
+    ],
+    [
+      "0086fed9",
+      "005db312"
+    ],
+    [
+      "0086fed9",
+      "005db367"
+    ],
+    [
+      "0086fed9",
+      "005db3bf"
+    ],
+    [
+      "0086fed9",
+      "005db43b"
+    ],
+    [
+      "0086fed9",
+      "005db5be"
+    ],
+    [
+      "0086ff04",
+      "005db2e2"
+    ],
+    [
+      "0086ff04",
+      "005db337"
+    ],
+    [
+      "0086ff04",
+      "005db390"
+    ],
+    [
+      "0086ff04",
+      "005db3e8"
+    ],
+    [
+      "0086ff04",
+      "005db461"
+    ],
+    [
+      "00870070",
+      "005dba9e"
+    ],
+    [
+      "008702da",
+      "005dbaf9"
+    ],
+    [
+      "008702da",
+      "005dbb0c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

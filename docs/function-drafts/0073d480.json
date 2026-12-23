@@ -1,0 +1,52 @@
+{
+  "address": "0073d480",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0073d480",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Response descriptor table",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 517,
+      "match": "adresse",
+      "heading": "Response descriptor table",
+      "quote": "| `+0x34` | index resolved after SAM load by `0073d480` |",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 577,
+      "match": "adresse",
+      "heading": "Remaining Ghidra Work",
+      "quote": "- Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "projects/simulation-core.md",
+      "line": 200,
+      "match": "adresse",
+      "heading": "Next Gameplay Slice",
+      "quote": "6. Port advisor score callbacks by their proven domain dependencies, map post-SAM resolver `0073d480`, then connect timing/history and speech dispatch. Keep the distinct entity/WAD table at `DAT_00a13ab4` out of this model.",
+      "alias": null,
+      "sha256": "a9f6b47517a1c679fbb2f01ae988c606532a0fd42c3c754386c99b641b33c0ee"
+    }
+  ],
+  "callers": [
+    [
+      "0071b6b0",
+      "0071b711"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

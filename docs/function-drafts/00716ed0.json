@@ -1,0 +1,168 @@
+{
+  "address": "00716ed0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00716ed0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "AdvisorMusic_Update"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 4,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 262,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00716ed0` | `AdvisorMusic_Update` (cursor 00bef184 indexes 00bef134) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
+      "alias": "AdvisorMusic_Update",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 304,
+      "match": "adresse",
+      "heading": "Render Pipeline — `GameLoop_Update` Frame",
+      "quote": "3.  AdvisorMusic_Update (00716ed0) — advisor sequence and audio tick",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 320,
+      "match": "adresse",
+      "heading": "AdvisorMusic_Update — `0x00716ed0`",
+      "quote": "### AdvisorMusic_Update — `0x00716ed0`",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Advisor Animation Sequence Table — `DAT_00bef134`",
+      "quote": "Written by `AdvisorAnim_GenerateSequence` (`00715ab0`): picks a random slot (1–10) per chunk, fitted to the total sample duration. The first entry is always slot `0xe` (intro pose). `AdvisorMusic_Update` (`00716ed0`) walks this array via `DAT_00bef184` cursor. The transition parameter selected by `AdvisorMusic_TrackAdvance` is read from `DAT_00bef0d0[cursor]`; its exact audio-unit semantics are not yet proven.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 319,
+      "match": "adresse",
+      "heading": "Advisor Music Functions",
+      "quote": "| `00716ed0` | `AdvisorMusic_Update` | confirmed | Per-frame: advances anim cursor, manages track-slot mute flags, cross-fades |",
+      "alias": "AdvisorMusic_Update",
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 350,
+      "match": "adresse",
+      "heading": "Manual advisor responses (2026-12-22)",
+      "quote": "00715850 resolves five mouth nodes by name. 00716ed0 alternates speech and silence using signed microsecond boundaries up to -1. During speech a random mouth is held for 100 ms. Silence uses mouth 1. For an M14 entrance, 00716230 sets the epoch to now minus 200 ms and adds 1000 ms to both voice start and lip epoch. 00716ed0 restarts the sample at that deadline, so lip boundaries are relative to audible playback. These are activity timings, not phonemes.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "decompile/subsystem-sound.md",
+      "line": 356,
+      "match": "adresse",
+      "heading": "Global advisor movement and debug selection",
+      "quote": "00465330 requests group 5, movement minus one. 004e0b20 computes integer milliseconds as ticks times 1000 divided by 30. 00715ab0 generates M14, gestures, M15. The duration table at 00715850 zeroes M14 only for planning. 00715bc0 reads 20-word rows from 009dd350. Global SP_0127 uses row 11 (14,11,1,12,1,15) and SP_0204 row 16 (14,11,9,15). Empty rows fall back to generation. Playback completion and channel advancement are separate in 00716ed0.",
+      "alias": null,
+      "sha256": "a74ea89fe3f2e35c26c9c77f603ddcb3a759def4753074edfe77a6b6e04bffdb"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 95,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **Advisor music system fully mapped**: `AdvisorMusic_Play` (`00716230`) looks up advisor cue IDs in a stride-0x20 table at `DAT_00bef1f0` (terminated by sentinel 9999, filled by `AdvisorMusic_InitCueTable` at `00708bf0`). Each entry holds sound ID, speech reference, animation type (−1=generate/≥0=canned), packed channel/source word (high 16 = global vs scenario music), and sound group. `AdvisorAnim_GenerateSequence` (`00715ab0`) fills a pose-sequence array at `DAT_00bef134` using random weights at `DAT_00bef0d0`. `AdvisorMusic_Update` (`00716ed0`) advances the sequence cursor, cross-fades between track slots, and sets/clears mute flag `0x10` on in-world sound nodes at `DAT_00bef0a4`. Sound category handles (ambient/rides/ui/kids/staff/speech) loaded by `Sound_CategoryInit` (`00657550`). 10 functions named; see `docs/decompile/subsystem-sound.md`.",
+      "alias": null,
+      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+    }
+  ],
+  "callers": [
+    [
+      "006a4fd0",
+      "006a524d"
+    ],
+    [
+      "006a5a90",
+      "006a5c49"
+    ]
+  ],
+  "callees": [
+    [
+      "0041b780",
+      "00716eda"
+    ],
+    [
+      "0041bc40",
+      "00716ee6"
+    ],
+    [
+      "004654e0",
+      "00717054"
+    ],
+    [
+      "004654e0",
+      "007171ae"
+    ],
+    [
+      "004df610",
+      "00717096"
+    ],
+    [
+      "004e09f0",
+      "00717067"
+    ],
+    [
+      "0054d4d0",
+      "00716f7d"
+    ],
+    [
+      "0059c880",
+      "0071701d"
+    ],
+    [
+      "00652860",
+      "00716fc7"
+    ],
+    [
+      "00652860",
+      "00717015"
+    ],
+    [
+      "00652c40",
+      "00716f5e"
+    ],
+    [
+      "00656f60",
+      "00716f89"
+    ],
+    [
+      "0065bd10",
+      "00717001"
+    ],
+    [
+      "007ba870",
+      "00716f91"
+    ],
+    [
+      "0086ff86",
+      "00717250"
+    ],
+    [
+      "00870d38",
+      "00717175"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

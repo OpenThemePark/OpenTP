@@ -1,0 +1,48 @@
+{
+  "address": "00658660",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00658660",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Native load versus state transfer",
+  "evidence": {
+    "local": [
+      "ev_8ce0274d98706f86952c0e4750bebb04918fb0146c7861c192fe1567a631090b",
+      "tools/rea/particle-services-20261215-r1-evidence/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "formats/particle-assets.md",
+      "line": 67,
+      "match": "adresse",
+      "heading": "Native load versus state transfer",
+      "quote": "**Stream boundary refinement.** Current `--plb` runs execute original `007cc930` and `007cc440` instead of replacing those wrappers. Open `004038a0 → 00770800` remains a fixture. The synthetic stream supplies virtual slot +8 (read count), +4 (close) and +0 (release with argument 1). `007cc944` reads the optional fifth argument after callee cleanup; `007cc950..95a` publishes equality between returned and requested counts through argument 1. The probe checks success for all 131 reads; a deliberately short result fails the harness, not a claim that the loader itself aborts. The same saved input, table and lifecycle receipts still match. Static parents `00658070`, `00658660`, `00770800` in particle-services bundle. Heap backend and physical file opening remain external.",
+      "alias": null,
+      "sha256": "fbed6aa10ff2f23426ee764118c3e2fc393f55d4e4b37187c348e52ff67d690c"
+    }
+  ],
+  "callers": [
+    [
+      "00658bf0",
+      "00658c83"
+    ],
+    [
+      "00658bf0",
+      "00658c9d"
+    ]
+  ],
+  "callees": [
+    [
+      "007cbb70",
+      "00658669"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

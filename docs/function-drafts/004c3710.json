@@ -1,0 +1,353 @@
+{
+  "address": "004c3710",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004c3710",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "PlacedObject_Create"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 11,
+  "section": "Source-to-runtime chain",
+  "evidence": {
+    "saved": [
+      "ev_a5d92501284e00e9a822f56d533503e13b3ec1b9256afaaa9776d66d36de7270",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_f9a0111d6ff0102295acc0aa65e5f8b93e4c1cc766c540eb1e46dd0e16f1cb1b",
+      "../OpenTPI-rea-animation-advance-next/rea-readonly-binding/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/flyingride-identity.md",
+      "line": 54,
+      "match": "adresse",
+      "heading": "Source-to-runtime chain",
+      "quote": "- `006b2080 → 0043c700 → config+0x610 → 004c3710` instantiates that model.",
+      "alias": null,
+      "sha256": "a95d9fdb9e5ccb0bafb401e497978e357ee31df96b51aae2222306cc89e13adb"
+    },
+    {
+      "page": "decompile/flyingride-model-acceptance.md",
+      "line": 127,
+      "match": "adresse",
+      "heading": "Explicit admissions, not native implementations",
+      "quote": "| Owner/type → model registry | Owner73 explicitly selects the already verified source-derived template. Native owner/type tables, dynamic-template index, and `004c3710` instance registry are not reconstructed. |",
+      "alias": null,
+      "sha256": "d707b4153005e303d681d6fac6c978119c53825e90db107c7aa02e22c22f17fc"
+    },
+    {
+      "page": "decompile/flyingride-rea-lifecycle.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "External contracts and exact limits",
+      "quote": "  call `0043c700`, read returned object `+610`, then call `004c3710` with",
+      "alias": null,
+      "sha256": "a23a4ba9a5881e64aadf7498e9a1215643c21a74b2dcad77efd64f3042b5f0da"
+    },
+    {
+      "page": "decompile/index.md",
+      "line": 346,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004c3710` | `PlacedObject_Create` (height from footprint, base deformation, tile rewrite) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
+      "alias": "PlacedObject_Create",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Remaining closure gates",
+      "quote": "- reachable `004c3710 → 004ac0e0` template/channel/companion allocation and relocation;",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-advance.md",
+      "line": 281,
+      "match": "adresse",
+      "heading": "Global tick callers (2026-12-09)",
+      "quote": "`0x0040a63c -> FUN_004c3710` to create the owner slot and stores it at object",
+      "alias": null,
+      "sha256": "c51db39902f2e6e14ac384cfaf3a55a958914f5531d3579eacebf11b72975ae4"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 204,
+      "match": "adresse",
+      "heading": "Remaining gates: no automatic activation or visual claim",
+      "quote": "- Execute 004c3710 config-template lookup and 00a327a4 handle publication.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-model-binding.md",
+      "line": 280,
+      "match": "adresse",
+      "heading": "Gates native vertex-track path and Water binding gap (2026-12-13)",
+      "quote": "- **Adjacent generic model/vertex paths (not yet Water-specific).** `FUN_004c3710` sets `0x10000` on each primary record, sets `model+0x30 |= 0x40000`, then calls `FUN_004e01e0`; that helper calls `FUN_004dffc0` for every primary record at stride `0xa0` and clears `0x40000`. This is a model-initialization route distinct from `FUN_004e0450`'s optional `model+0x30 & 4` loop. One generic parent, `FUN_0046e880` (`ev_56968ffc82ac9e2984288f7ea16d1b8daef1cf53e5a43cb18fb0e7ee5921938f`), calls `FUN_004c3710` and later calls `FUN_004e0450` twice; the model selected by that path has not been matched to Gates. Separately, `FUN_004790c0` selects a primary/supplemental mesh record, writes interpolated four-lane position planes into its `+0x60` target buffer when `*record & 0x200` is clear, then calls `thunk_FUN_00499ab0` for the owning model. Its observed caller, `FUN_0047f220`, reaches it only when `(*(byte *)puVar12[1] & 1) != 0`. These show other native buffer-write/transform-preparation routes, but none is tied by current evidence to the Water Gates instance or to final draw submission. REA dossiers: `FUN_004c3710` `ev_4b3f94795c51ec870e64ab1b4dad9af41bf5e2f4d4ea7eac5e38974ce3b06bd0`, `FUN_004790c0` `ev_892e35f4838e52c1482aa3366b7da02fb212ea299d315e62392334cb91b86354`, and `FUN_0047f220` `ev_0a10444745ce7e861d88db3834f008196ec405ae1115fd361de296a37bffdff6` under `/home/bazzite/.hermes/cache/scratch/gates-water-adapter-callers-01/` and `/home/bazzite/.hermes/cache/scratch/gates-water-owner-writer-01/`.",
+      "alias": null,
+      "sha256": "fd0aff1ed4383d70da77662332b0e776cc06777f48985cd969953c0d0a7c9834"
+    },
+    {
+      "page": "decompile/native-animation-request.md",
+      "line": 254,
+      "match": "adresse",
+      "heading": "Native RSE context-to-owner lookup (2026-12-09)",
+      "quote": "`0x361`) and calls `0x0040a63c -> FUN_004c3710`. That routine creates/registers",
+      "alias": null,
+      "sha256": "2f143eb6e0a30a5953a1c8a63b9b8c13f6587995571d178d83f73328fe20155e"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 158,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004c3710 → 004ac0e0 → 004aafb0`; its `+0x48` is the record count and `+0x7c` the record pointer.",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-coaster.md",
+      "line": 168,
+      "match": "adresse",
+      "heading": "CoasterRideState (`car + 0x100`, observed span 0x48)",
+      "quote": "`004c3710` when arg-2 bit `0x200` is set and `00476a80` finds template bit `0x40000`; it calls",
+      "alias": null,
+      "sha256": "0c756e1d4e0b9a1648c23f66135b2f66be3bf61f06a0fcf02a65bb41862d9bb6"
+    },
+    {
+      "page": "decompile/subsystem-flyingride.md",
+      "line": 38,
+      "match": "adresse",
+      "heading": "Overview",
+      "quote": "come from SAM `SupplementalMeshes[0]` through config `+0x610` and `004c3710`.",
+      "alias": null,
+      "sha256": "be679de0d7dc77212020dae0714d1e0aae056f6236aea9ba3cd0d16b07036de5"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 266,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- Placement (`004c3710`) takes the height from `004c9b60`: (minimum + maximum) / 2 of the corner heights under the occupied footprint tiles.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 271,
+      "match": "adresse",
+      "heading": "Placed objects on sloped ground",
+      "quote": "- The footprint loop of `004c3710` then rewrites the occupied tiles (`flags & 6 | shape bits | 0x281`, which sets the cutout bit `0x1`), and `006e41f0` (called from `004c3710`, failure message \"Could not blend base for ride\") builds blended textures for them.",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "decompile/subsystem-parkmap.md",
+      "line": 283,
+      "match": "adresse",
+      "heading": "Ride queues",
+      "quote": "- `0065cd80` loads the models of the level's `queue.wad` into the table at `009d6048`: `quedead`, `quedead`, `questra`, `quebnd2`, `quebnd1`, `queend`, `quebin1`, `quebin2`. `0065cea0` places one with rotation `(360 - angle) % 360` through `004c3710` (flags `0x33a`).",
+      "alias": null,
+      "sha256": "ca2585ae281333c8b49f74be873c01d6451c7d90dbf0f28d411ed57fd5c0b0de"
+    },
+    {
+      "page": "projects/roadmap-live-gameplay.md",
+      "line": 318,
+      "match": "adresse",
+      "heading": "Trace native ajoutée le 2026-12-08 — Arcade slot M",
+      "quote": "**Nouvelle tranche native — instance RSE vers owner (2026-12-09).** Sur le `Game.exe` exact, `FUN_005de610` utilise l’objet `+0x16` pour résoudre le chemin `.rse`, mais passe séparément au parseur le premier mot de l’objet : le runtime/list ID attribué par `FUN_00637100`/`FUN_00649270` et copié par `FUN_006375c0`. Dans le constructeur `FUN_005db1b0`, `FUN_005df740(0)` s’exécute avant le parseur; selon le descripteur `+0x16`, il appelle `0x0040a63c → FUN_004c3710` (configuration `0x32f` ou `0x361`) et stocke le slot propriétaire retourné dans l’objet `+0x28`. `FUN_006aec50` résout ensuite le runtime/list ID via le pool de 20 octets `DAT_00aa18b0`, lit le pointeur d’objet puis son champ `+0x28`, et publie le slot dans le contexte RSE `+0xc8`; `TRIGANIM` réutilise ce slot dans `DAT_00a327a4`. La chaîne générique objet-RSE→owner natif est donc établie; restent l’identification du descripteur et du slot spécifiques à `sideshow/arcade`, puis le raccord de cet owner aux sections compactes `arcadem1/arcadem2`. Les neuf appels de création couvrant six routines ont été inspectés, sans attribution à l’objet Arabian. `arcade.sam` indique `Info.Id 3300`, mais cela ne prouve ni le runtime/list ID ni le descripteur `+0x16`. Aucun code runtime n’a été modifié; le saut n’est pas corrigé.",
+      "alias": null,
+      "sha256": "5f896f5ebeefa96178c934200cc201730f4e296912c143fb259e001fc19a8883"
+    }
+  ],
+  "callers": [
+    [
+      "0046e880",
+      "0046eb99"
+    ],
+    [
+      "00473420",
+      "00473638"
+    ],
+    [
+      "00477120",
+      "0047728f"
+    ],
+    [
+      "004c5770",
+      "004c591e"
+    ],
+    [
+      "004cc0e0",
+      "004cc102"
+    ],
+    [
+      "005df740",
+      "005df86b"
+    ],
+    [
+      "0065cea0",
+      "0065cf3e"
+    ],
+    [
+      "0065d0d0",
+      "0065d18d"
+    ],
+    [
+      "0065d330",
+      "0065d3ec"
+    ],
+    [
+      "0069a3f0",
+      "0069a5da"
+    ],
+    [
+      "0069a710",
+      "0069a905"
+    ],
+    [
+      "0069a710",
+      "0069ad98"
+    ],
+    [
+      "006b2080",
+      "006b2340"
+    ],
+    [
+      "00796e50",
+      "00796eb0"
+    ],
+    [
+      "00797be0",
+      "00797cfb"
+    ]
+  ],
+  "callees": [
+    [
+      "00476a80",
+      "004c3f26"
+    ],
+    [
+      "00476be0",
+      "004c3f53"
+    ],
+    [
+      "00499ab0",
+      "004c3f0d"
+    ],
+    [
+      "004aa490",
+      "004c3cb0"
+    ],
+    [
+      "004ac0e0",
+      "004c378b"
+    ],
+    [
+      "004b71d0",
+      "004c3edf"
+    ],
+    [
+      "004b7240",
+      "004c3eed"
+    ],
+    [
+      "004c4340",
+      "004c3e11"
+    ],
+    [
+      "004c4390",
+      "004c3e1b"
+    ],
+    [
+      "004c43e0",
+      "004c3d34"
+    ],
+    [
+      "004c43e0",
+      "004c3d58"
+    ],
+    [
+      "004c43e0",
+      "004c3d7c"
+    ],
+    [
+      "004c4430",
+      "004c3e2a"
+    ],
+    [
+      "004c9b60",
+      "004c3986"
+    ],
+    [
+      "004c9e00",
+      "004c3951"
+    ],
+    [
+      "004c9ed0",
+      "004c39da"
+    ],
+    [
+      "004cdfa0",
+      "004c3fb1"
+    ],
+    [
+      "004ce470",
+      "004c3a00"
+    ],
+    [
+      "004d15e0",
+      "004c3c6e"
+    ],
+    [
+      "004d9150",
+      "004c3c9e"
+    ],
+    [
+      "004dee70",
+      "004c38a3"
+    ],
+    [
+      "004df1f0",
+      "004c3f91"
+    ],
+    [
+      "004df610",
+      "004c38c1"
+    ],
+    [
+      "004df610",
+      "004c38d8"
+    ],
+    [
+      "004e01e0",
+      "004c3ffd"
+    ],
+    [
+      "004e0680",
+      "004c3895"
+    ],
+    [
+      "006e41f0",
+      "004c3c54"
+    ],
+    [
+      "0086fab0",
+      "004c3a5f"
+    ],
+    [
+      "0086fab0",
+      "004c3a70"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -1,0 +1,255 @@
+{
+  "address": "006856d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006856d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Person dispatch → shared ParkMap RNG",
+  "evidence": {
+    "saved": [
+      "ev_1bf167f0cf99e0769503b8cfac74f3fd1abf5eda5e4b02519301facaaeff00ba",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-simulation.md",
+      "line": 339,
+      "match": "adresse",
+      "heading": "Person dispatch → shared ParkMap RNG",
+      "quote": "The composite reads are now bounded as well. `005c17b0` returns `DAT_00ade6b4 + 0x11ffd8 + WORD[ECX] * 0x28`. `0067f890` uses that record: it tests `00685760` (`DWORD[ECX+8] ∈ {0xc,0x11}`); when true, a zero `WORD[record+0x10]` returns 0, otherwise it builds a second record from `[00aa1484]` and that index and returns `006856d0` (`DWORD[ECX+8] ∈ {0xb,0xd,0x10,0x12,0x19}`). When the first test is false, it applies `006856d0` to the original record. `0067f900` calls `005c17b0` and tail-jumps to `00685760`, so its result is that state-set test despite the void return shown by its pseudocode. If `0067f890` is true, the parent selects either `WORD[ESI]` or `WORD[record+0x10]`, constructs a separate receiver from `DWORD[DWORD[0x00aa131c]] + 0x120438 + index * 0x28`, then calls `006855e0`; that helper returns whether `(BYTE[ECX+0x0e] & 0x0f) != 0`. The globals' ownership and the indexed record fields remain unnamed.",
+      "alias": null,
+      "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    }
+  ],
+  "callers": [
+    [
+      "00505df0",
+      "00505fb7"
+    ],
+    [
+      "0065dbb0",
+      "0065dc7a"
+    ],
+    [
+      "0065dbb0",
+      "0065dcca"
+    ],
+    [
+      "0065dbb0",
+      "0065dd1a"
+    ],
+    [
+      "0065dbb0",
+      "0065dd6a"
+    ],
+    [
+      "0065de00",
+      "0065df07"
+    ],
+    [
+      "0065de00",
+      "0065df63"
+    ],
+    [
+      "0065de00",
+      "0065dfbf"
+    ],
+    [
+      "0065de00",
+      "0065e015"
+    ],
+    [
+      "0065e170",
+      "0065e5b6"
+    ],
+    [
+      "00660d80",
+      "00661049"
+    ],
+    [
+      "0066a3d0",
+      "0066a48a"
+    ],
+    [
+      "0066a6d0",
+      "0066a78f"
+    ],
+    [
+      "0066a9e0",
+      "0066aaae"
+    ],
+    [
+      "0066a9e0",
+      "0066ab4f"
+    ],
+    [
+      "0066a9e0",
+      "0066b2a1"
+    ],
+    [
+      "0066b6e0",
+      "0066b851"
+    ],
+    [
+      "0066b6e0",
+      "0066b8d9"
+    ],
+    [
+      "0066b6e0",
+      "0066bad1"
+    ],
+    [
+      "0066d480",
+      "0066d534"
+    ],
+    [
+      "0066d480",
+      "0066d6ed"
+    ],
+    [
+      "0066d480",
+      "0066d6f8"
+    ],
+    [
+      "0066d480",
+      "0066d70d"
+    ],
+    [
+      "0066d480",
+      "0066d747"
+    ],
+    [
+      "0066d480",
+      "0066d77c"
+    ],
+    [
+      "0066d480",
+      "0066d787"
+    ],
+    [
+      "0066d480",
+      "0066d79c"
+    ],
+    [
+      "0066d480",
+      "0066d7e9"
+    ],
+    [
+      "0066db10",
+      "0066dbcf"
+    ],
+    [
+      "0066db10",
+      "0066dd7a"
+    ],
+    [
+      "0066db10",
+      "0066dd85"
+    ],
+    [
+      "0066db10",
+      "0066ddae"
+    ],
+    [
+      "0066db10",
+      "0066dde3"
+    ],
+    [
+      "0066db10",
+      "0066de1d"
+    ],
+    [
+      "0066db10",
+      "0066de52"
+    ],
+    [
+      "0066db10",
+      "0066de5d"
+    ],
+    [
+      "0066db10",
+      "0066de86"
+    ],
+    [
+      "0066db10",
+      "0066debb"
+    ],
+    [
+      "0066db10",
+      "0066df00"
+    ],
+    [
+      "00674ca0",
+      "00674cea"
+    ],
+    [
+      "00674ca0",
+      "00674d55"
+    ],
+    [
+      "00674ca0",
+      "00674d6b"
+    ],
+    [
+      "00675f40",
+      "00676029"
+    ],
+    [
+      "0067a2a0",
+      "0067a62c"
+    ],
+    [
+      "0067a2a0",
+      "0067a6d1"
+    ],
+    [
+      "0067ad00",
+      "0067bfb2"
+    ],
+    [
+      "0067ad00",
+      "0067c04f"
+    ],
+    [
+      "0067ad00",
+      "0067c14a"
+    ],
+    [
+      "0067e320",
+      "0067e52f"
+    ],
+    [
+      "0067e320",
+      "0067e55a"
+    ],
+    [
+      "0067e320",
+      "0067e680"
+    ],
+    [
+      "0067e320",
+      "0067e715"
+    ],
+    [
+      "0067e320",
+      "0067e775"
+    ],
+    [
+      "0067e320",
+      "0067e8d5"
+    ],
+    [
+      "0067f890",
+      "0067f8cd"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

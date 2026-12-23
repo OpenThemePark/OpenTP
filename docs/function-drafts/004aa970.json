@@ -1,0 +1,119 @@
+{
+  "address": "004aa970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_004aa970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "Hoarding_Show"
+  ],
+  "conflict": false,
+  "priority": 1,
+  "documents": 2,
+  "section": "Peep & Ride Simulation",
+  "evidence": {
+    "saved": [
+      "ev_d8baf5a56f7da45e4a7f7ad799eb7d694cf8179d060a2bf4b3416b44bd17b818",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-k-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 354,
+      "match": "adresse",
+      "heading": "Peep & Ride Simulation",
+      "quote": "| `004aa970` | `Hoarding_Show` (picture 1/2/4/8 and raise) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
+      "alias": "Hoarding_Show",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-ride.md",
+      "line": 364,
+      "match": "adresse",
+      "heading": "Status panels and script variables",
+      "quote": "- `004aa970(panels, type)` picks the picture and raises the wall: `1` closed, `2` hoarding (breakdown), `4` condemned, `8` upgrade. Type `1` does not replace another picture already shown. `004aac90` lowers it (progress speed `-0.3`, raise `+0.2`, progress clamped to 0..1).",
+      "alias": null,
+      "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    }
+  ],
+  "callers": [
+    [
+      "005db1b0",
+      "005dbc06"
+    ],
+    [
+      "005db1b0",
+      "005dbd0f"
+    ],
+    [
+      "005ded90",
+      "005deeb1"
+    ],
+    [
+      "005e1620",
+      "005e1752"
+    ],
+    [
+      "005e1bf0",
+      "005e1c8c"
+    ],
+    [
+      "005e1cd0",
+      "005e1d6c"
+    ],
+    [
+      "005e2910",
+      "005e2de0"
+    ],
+    [
+      "005e2910",
+      "005e2edf"
+    ],
+    [
+      "005e2910",
+      "005e2fb2"
+    ],
+    [
+      "005e3400",
+      "005e34f6"
+    ],
+    [
+      "005e3600",
+      "005e3659"
+    ],
+    [
+      "005e5160",
+      "005e5245"
+    ],
+    [
+      "005e5160",
+      "005e535a"
+    ],
+    [
+      "005e5160",
+      "005e5481"
+    ],
+    [
+      "005e5960",
+      "005e59cf"
+    ],
+    [
+      "005e5960",
+      "005e5a1f"
+    ],
+    [
+      "005e8230",
+      "005e8928"
+    ]
+  ],
+  "callees": [
+    [
+      "004aaae0",
+      "004aaa76"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

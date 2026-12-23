@@ -1,0 +1,112 @@
+{
+  "address": "00620e30",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00620e30",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "GMS — Global player profile",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 758,
+      "match": "adresse",
+      "heading": "GMS — Global player profile",
+      "quote": "GMS section order: header fields → 8-byte name block × loop → `STAT`/`0x53544154` (15 × DWORD stats) → `AMTA`/`0x41544d41` (theme name count + per-theme strings + per-theme data) → `MEHT`/`0x5448454d` (admission fee data) → `DTOT`/`0x544f5444` (player/company share state; see `00620a30` / `00620e30` \"Shares Game Save/Load\") → `RAHS`/`0x53484152` (separate raw share-related structure; semantics still being mapped) → `MAPS`/`0x5350414d` (saved maps).",
+      "alias": null,
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 75,
+      "match": "adresse",
+      "heading": "TPI-008 — Le chargeur peut accepter une sauvegarde GMS incomplète",
+      "quote": "**Mécanisme.** Dès la première lecture incomplète, 00620E30 renvoie 1. En 00620A11, le répartiteur efface AL. L’échec de la comparaison de RAHS en 0074EC79 conduit également à un retour nul de 0074D840. Le chargeur extérieur poursuit la lecture de mission comme lors d’un chargement réussi. Un retour 1 ne garantit donc pas que toutes les données ont été restaurées.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "006209f0",
+      "00620a0c"
+    ]
+  ],
+  "callees": [
+    [
+      "004463e0",
+      "006210e6"
+    ],
+    [
+      "0045bca0",
+      "006210af"
+    ],
+    [
+      "0045bca0",
+      "006210c7"
+    ],
+    [
+      "0045bca0",
+      "00621108"
+    ],
+    [
+      "004d15a0",
+      "00620e49"
+    ],
+    [
+      "004d15a0",
+      "00621117"
+    ],
+    [
+      "00622060",
+      "00621125"
+    ],
+    [
+      "006223d0",
+      "0062112d"
+    ],
+    [
+      "007cc930",
+      "00620e97"
+    ],
+    [
+      "007cc930",
+      "00620ed2"
+    ],
+    [
+      "007cc930",
+      "00620f0d"
+    ],
+    [
+      "007cc930",
+      "00620f48"
+    ],
+    [
+      "007cc930",
+      "00620f83"
+    ],
+    [
+      "007cc930",
+      "00620fbe"
+    ],
+    [
+      "007cc930",
+      "00620ff9"
+    ],
+    [
+      "0086fed9",
+      "00621023"
+    ],
+    [
+      "0086fed9",
+      "00621033"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

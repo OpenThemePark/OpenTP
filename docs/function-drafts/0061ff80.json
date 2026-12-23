@@ -1,0 +1,119 @@
+{
+  "address": "0061ff80",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0061ff80",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "ResearchProject_ApplyProgress"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 3,
+  "section": "Withdrawals and affordability",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-economy-advisor.md",
+      "line": 354,
+      "match": "adresse",
+      "heading": "Withdrawals and affordability",
+      "quote": "Other callers of `005c07b0` are research (`0061ff80`), coaster cars and track nodes",
+      "alias": null,
+      "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-research.md",
+      "line": 144,
+      "match": "adresse",
+      "heading": "Named Functions",
+      "quote": "| `0061ff80` | `ResearchProject_ApplyProgress` | confirmed | Accumulate productivity into project progress; on completion unlock ride + notify advisor + clear zone |",
+      "alias": "ResearchProject_ApplyProgress",
+      "sha256": "0b5390f61a59d0eae27674f7781def92633e52ddeb065a726a98bd71cf6304a3"
+    },
+    {
+      "page": "reverse-engineering/bugs-jeu-original.md",
+      "line": 133,
+      "match": "adresse",
+      "heading": "TPI-006 — Une recherche peut aboutir sans débit cumulé",
+      "quote": "**Preuves.** 0061E980 et 0061FF80. Tables `projet92/projets.tsv`, `projet92/cycles.tsv`, `projet92/limites.tsv` et `projet92/messages.tsv`.",
+      "alias": null,
+      "sha256": "550b042996007ac5ff1fcbb2da7bae71a7a9cbea3c260c76ea7919f5f722db17"
+    }
+  ],
+  "callers": [
+    [
+      "0061e980",
+      "0061ea71"
+    ]
+  ],
+  "callees": [
+    [
+      "004359e0",
+      "00620072"
+    ],
+    [
+      "00436dd0",
+      "006200cc"
+    ],
+    [
+      "0043c6b0",
+      "006200e6"
+    ],
+    [
+      "0043c6d0",
+      "0062011d"
+    ],
+    [
+      "005c07b0",
+      "00620012"
+    ],
+    [
+      "005cfcf0",
+      "0062003d"
+    ],
+    [
+      "005cfcf0",
+      "0062005d"
+    ],
+    [
+      "005cfcf0",
+      "0062010f"
+    ],
+    [
+      "0061f590",
+      "0061ffba"
+    ],
+    [
+      "0061f590",
+      "00620138"
+    ],
+    [
+      "0064eb20",
+      "0061ffae"
+    ],
+    [
+      "0064eb20",
+      "0062012c"
+    ],
+    [
+      "0064ebb0",
+      "0062000b"
+    ],
+    [
+      "0086fab0",
+      "0061fffd"
+    ],
+    [
+      "0086fed9",
+      "0062008f"
+    ],
+    [
+      "0086ff04",
+      "006200b5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

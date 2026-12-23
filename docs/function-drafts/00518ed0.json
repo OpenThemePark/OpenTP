@@ -1,0 +1,90 @@
+{
+  "address": "00518ed0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00518ed0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [
+    "UI_CreateRandomLoLightRoot"
+  ],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Render Pipeline",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 276,
+      "match": "adresse",
+      "heading": "Render Pipeline",
+      "quote": "| `00518ed0` | `UI_CreateRandomLoLightRoot` (allocates base 0x144 widget, attaches `lolight`, stores owner/context slot) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
+      "alias": "UI_CreateRandomLoLightRoot",
+      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+    },
+    {
+      "page": "decompile/subsystem-gamescreen-runtime.md",
+      "line": 667,
+      "match": "adresse",
+      "heading": "`FUN_00518ed0` — random-seeded `lolight` root panel helper",
+      "quote": "#### `FUN_00518ed0` — random-seeded `lolight` root panel helper",
+      "alias": null,
+      "sha256": "982a7bb33f667d3213405ca81a9590dc39d09a2bd9a0d553615ce87936fca674"
+    }
+  ],
+  "callers": [
+    [
+      "0050d390",
+      "0050d3e9"
+    ],
+    [
+      "0050d9a0",
+      "0050d9f9"
+    ]
+  ],
+  "callees": [
+    [
+      "00849c8d",
+      "00518f40"
+    ],
+    [
+      "0084b186",
+      "00518f77"
+    ],
+    [
+      "0084baf3",
+      "00518f96"
+    ],
+    [
+      "0084c63f",
+      "00518f61"
+    ],
+    [
+      "0084c7ee",
+      "00518f82"
+    ],
+    [
+      "00851fbf",
+      "00518f6b"
+    ],
+    [
+      "0086fed9",
+      "00518efa"
+    ],
+    [
+      "00870d38",
+      "00518f23"
+    ],
+    [
+      "00870d38",
+      "00518f2a"
+    ],
+    [
+      "00870d38",
+      "00518f32"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}
