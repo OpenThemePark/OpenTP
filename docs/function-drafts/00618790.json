@@ -1,0 +1,104 @@
+{
+  "address": "00618790",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00618790",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 438,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00618790` | state 0x1e: wait for the bus | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 145,
+      "match": "adresse",
+      "heading": "States (`00619ff0`, state at `+0x2c0`)",
+      "quote": "| `0x1e` | `00618790` | Phase 4 removes the person; phases 1-3 step back onto the drop-off tiles. |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "00619ff0",
+      "0061a286"
+    ]
+  ],
+  "callees": [
+    [
+      "005d79f0",
+      "0061880f"
+    ],
+    [
+      "005d79f0",
+      "00618821"
+    ],
+    [
+      "005d79f0",
+      "00618845"
+    ],
+    [
+      "005d79f0",
+      "0061886e"
+    ],
+    [
+      "0060b700",
+      "006187de"
+    ],
+    [
+      "0060b8e0",
+      "00618903"
+    ],
+    [
+      "0061a540",
+      "0061890c"
+    ],
+    [
+      "00636b10",
+      "006187d0"
+    ],
+    [
+      "006375c0",
+      "006187be"
+    ],
+    [
+      "00637c40",
+      "006187e5"
+    ],
+    [
+      "006493e0",
+      "006188af"
+    ],
+    [
+      "006493e0",
+      "006188c7"
+    ],
+    [
+      "006493e0",
+      "006188e2"
+    ],
+    [
+      "0064ea60",
+      "006187c9"
+    ],
+    [
+      "00650130",
+      "0061879c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -92,6 +92,21 @@ public static class SamLoader
 		return info;
 	}
 
+	/// <summary>
+	/// The score settings a category gives its attractions (rides/Rides.sam, sideshow/SideShow.sam),
+	/// which each object's own file overrides.
+	/// </summary>
+	public static (int Value, int DecayDays, int[] NewBonus) LoadScoreDefaults( string level, string category )
+	{
+		var file = category.ToLowerInvariant() switch { "rides" => "Rides", "sideshow" => "SideShow", _ => null };
+		if ( file == null || ReadSettingsFile( $"levels/{level}/{category}/{file}.sam" ) is not { } sf )
+			return (0, 0, System.Array.Empty<int>());
+		var bonuses = new List<int>();
+		for ( int i = 0; Has( sf, $"Attraction[{i}].NewBonus" ); i++ )
+			bonuses.Add( Int( sf, $"Attraction[{i}].NewBonus" ) );
+		return (Int( sf, "Info.AttractionValue" ), Int( sf, "Info.NewAttractionDecayTime" ), bonuses.ToArray());
+	}
+
 	/// <summary>Load a mission file (e.g. "missions/miss00.sam").</summary>
 	public static TpiMissionInfo? LoadMission( string vfsPath )
 	{
@@ -228,6 +243,81 @@ public static class SamLoader
 		return complete ? (candidates, pool) : null;
 	}
 
+	/// <summary>
+	/// The visitor, arrival and fixed item settings of a park: levels/Standard.sam with the
+	/// park's Standard.sam on top. Null when a value is missing.
+	/// </summary>
+	public static (OpenTP.Simulation.Visitors.VisitorSettings Visitors, OpenTP.Simulation.Visitors.ArrivalSettings Arrival,
+		OpenTP.Simulation.Visitors.VisitorLayout Layout)? LoadVisitorSettings( string level )
+	{
+		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
+		if ( shared == null || park == null )
+			return null;
+
+		bool complete = true;
+		string Text( string key )
+		{
+			if ( (park[key] ?? shared[key]) is { } value )
+				return value;
+			Godot.GD.PushWarning( $"[SamLoader] {level}: missing visitor setting {key}" );
+			complete = false;
+			return "0";
+		}
+		int Value( string key ) => int.TryParse( Text( key ), out int value ) ? value : 0;
+		float Real( string key ) => float.TryParse( Text( key ), System.Globalization.NumberStyles.Float,
+			System.Globalization.CultureInfo.InvariantCulture, out float value ) ? value : 0;
+		OpenTP.Simulation.World.NativeCell Cell( string prefix )
+			=> new( (byte)Value( $"{prefix}PosX" ), (byte)Value( $"{prefix}PosY" ) );
+
+		// PeepTypes rows carry four values on one line, which SettingsFile does not keep.
+		var types = new System.Collections.Generic.SortedDictionary<int, OpenTP.Simulation.Visitors.VisitorType>();
+		foreach ( var path in new[] { "levels/Standard.sam", $"levels/{level}/Standard.sam" } )
+		foreach ( var line in (ReadRawText( path ) ?? string.Empty).Split( '\n' ) )
+		{
+			var fields = line.Split( (char[]?)null, System.StringSplitOptions.RemoveEmptyEntries );
+			if ( fields.Length >= 4 && fields[0].StartsWith( "PeepTypes[", System.StringComparison.Ordinal ) &&
+				 fields[0].EndsWith( "].PreferredExcitement.StartingCash.BoredomThreshold.Generation", System.StringComparison.Ordinal ) &&
+				 int.TryParse( fields[0].AsSpan( 10, fields[0].IndexOf( ']' ) - 10 ), out int index ) &&
+				 int.TryParse( fields[1], out int excitement ) && int.TryParse( fields[2], out int cash ) &&
+				 int.TryParse( fields[3], out int boredom ) )
+				types[index] = new( excitement, cash, boredom );
+		}
+
+		var visitors = new OpenTP.Simulation.Visitors.VisitorSettings(
+			Value( "PeepInfo.ExitLevel" ), Value( "PeepInfo.ExitLevelVar" ), Value( "PeepInfo.StartingCashVarPc" ),
+			Value( "PeepInfo.PrankeryLikelihood" ), Value( "PeepInfo.ExcitementToCostDivisor" ),
+			Value( "PeepInfo.MinimumEntryFee" ), Real( "PeepInfo.CheapPriceMultiplier" ),
+			Real( "PeepInfo.AveragePriceMultiplier" ), Real( "PeepInfo.ExpensivePriceMultiplier" ),
+			Value( "PeepInfo.SmallHappinessChange" ), Value( "PeepInfo.MediumHappinessChange" ),
+			Value( "PeepInfo.BigHappinessChange" ), Value( "PeepInfo.PercentageOfKids" ),
+			Value( "PeepInfo.PercentageOfParents" ), Value( "PeepInfo.PercentageOfGrandparents" ),
+			System.Linq.Enumerable.ToArray( types.Values ),
+			new OpenTP.Simulation.Visitors.RideChoiceSettings(
+				new( (ushort)Value( "PeepInfo.DecisionVarDistWeight" ), (ushort)Value( "PeepInfo.DecisionVarQueueWeight" ),
+					(ushort)Value( "PeepInfo.DecisionVarExcitementWeight" ), (ushort)Value( "PeepInfo.DecisionVarThirstWeight" ),
+					(ushort)Value( "PeepInfo.DecisionVarHungerWeight" ), (ushort)Value( "PeepInfo.DecisionVarToiletWeight" ),
+					(ushort)Value( "PeepInfo.DecisionVarIllnessWeight" ) ),
+				Value( "PeepInfo.DecisionVariable1" ), Value( "PeepInfo.DecisionVariable2" ),
+				Value( "PeepInfo.PerfectExcitementMatch" ), Value( "PeepInfo.GoodExcitementMatch" ),
+				Value( "PeepInfo.OKExcitementMatch" ), Value( "PeepInfo.PerfectRide" ),
+				Value( "PeepInfo.GoodRide" ), Value( "PeepInfo.OKRide" ) ) );
+		var arrival = new OpenTP.Simulation.Visitors.ArrivalSettings(
+			Value( "Arrival.MinPeople" ), Value( "Arrival.TimeBetweenArrivals" ),
+			Value( "Arrival.NewParkBonus" ), Value( "Arrival.PointsPerVisitor" ) );
+
+		var booths = new OpenTP.Simulation.World.NativeCell[Value( "FixedItemInfo.NumTicketBooths" )];
+		for ( int i = 0; i < booths.Length; i++ )
+			booths[i] = Cell( $"TicketBooth[{i}]." );
+		var layout = new OpenTP.Simulation.Visitors.VisitorLayout( booths,
+			new[] { Cell( "FixedItemInfo.EntranceA" ), Cell( "FixedItemInfo.EntranceB" ) },
+			// Only the larger vehicles stop at B and C, and not every park has a third stop.
+			park["FixedItemInfo.BusStopCPosX"] == null && shared["FixedItemInfo.BusStopCPosX"] == null
+				? new[] { Cell( "FixedItemInfo.BusStopA" ), Cell( "FixedItemInfo.BusStopB" ) }
+				: new[] { Cell( "FixedItemInfo.BusStopA" ), Cell( "FixedItemInfo.BusStopB" ), Cell( "FixedItemInfo.BusStopC" ) } );
+		return complete && booths.Length > 0 && types.Count == 24 ? (visitors, arrival, layout) : null;
+	}
+
 	// ─────────────────────────────────────────────────────────────────────────
 	// SAM → TpiObjectInfo
 	// ─────────────────────────────────────────────────────────────────────────
@@ -243,6 +333,7 @@ public static class SamLoader
 		obj.IsObstacle         = Bool( sf, "Info.IsObstacle" );
 		obj.IsOutsideFeature   = Bool( sf, "Info.IsOutsideFeature" );
 		obj.IsSpecial          = Bool( sf, "Info.IsSpecial" );
+		obj.BreakBelow         = (int)Float( sf, "RideBreakDown.WarnPlayer" );
 		obj.IsPhotoBooth       = Bool( sf, "Info.IsPhotoBooth" );
 		obj.IsUsable           = Bool( sf, "Info.IsUsable" );
 		obj.IsFoodAndDrinkShop = Bool( sf, "Info.IsFoodAndDrinkShop" );
@@ -270,6 +361,8 @@ public static class SamLoader
 		obj.DestroyParticleEffect = Int( sf, "Info.DestroyParticleEffect" );
 		obj.ExpectedPrice   = Int( sf, "Info.ExpectedPrice" );
 		obj.AttractionValue = Int( sf, "Info.AttractionValue" );
+		obj.HasAttractionValue = Has( sf, "Info.AttractionValue" );
+		obj.NewAttractionDecayTime = Has( sf, "Info.NewAttractionDecayTime" ) ? Int( sf, "Info.NewAttractionDecayTime" ) : null;
 		obj.WorkingLife     = Int( sf, "Info.WorkingLife" );
 
 		obj.ResearchGroup    = Int( sf, "Research.Group" );
@@ -345,6 +438,7 @@ public static class SamLoader
 		MaxCapacity       = Int( sf, "UsageInfo.MaxCapacity" ),
 		MinDuration       = Int( sf, "UsageInfo.MinDuration" ),
 		MaxDuration       = Int( sf, "UsageInfo.MaxDuration" ),
+		MaxSpeed          = Int( sf, "UsageInfo.MaxSpeed" ),
 		ExcitementLevel   = Int( sf, "UsageInfo.ExcitementLevel" ),
 		NumSimultAnims    = IntDef( sf, "UsageInfo.NumSimultAnims", 1 ),
 		GoldenTicketCost  = Int( sf, "UsageInfo.GoldenTicketCost" ),
@@ -394,8 +488,10 @@ public static class SamLoader
 				RedLineCapacity       = Int( sf, $"Upgrades[{i}].RedLineCapacity" ),
 				QueueWaitTimeConstant = Int( sf, $"Upgrades[{i}].QueueWaitTimeConstant" ),
 				WearRate              = Int( sf, $"Upgrades[{i}].WearRate" ),
+				RedLineSpeed          = Int( sf, $"Upgrades[{i}].RedLineSpeed" ),
 				RunningCost           = Int( sf, $"Upgrades[{i}].RunningCost" ),
 				InitDuration          = Int( sf, $"Upgrades[{i}].InitDuration" ),
+				InitSpeed             = Int( sf, $"Upgrades[{i}].InitSpeed" ),
 				RedLineDuration       = Int( sf, $"Upgrades[{i}].RedLineDuration" ),
 				ScrapValueByYear      = new[]
 				{

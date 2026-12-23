@@ -10,9 +10,8 @@ using System.Linq;
 /// Virtual coordinate space: 2048×1536. Design pixels = virtual ÷ 2.
 ///
 /// Assets (confirmed from decompile + ui.wad):
-///   !window.MD2  — outer window chrome (SubViewport backdrop, same as ParkAwardsDialog)
-///   !frame.MD2   — inner list-area border (SubViewport backdrop)
-///   !cbut.MD2    — each column-header button (SubViewport backdrop × 6)
+///   !window.MD2, !frame.MD2, !cbut.MD2 — the original chrome. Flat panels stand in for it:
+///   the model backdrops did not follow the controls and the list ran out of them.
 ///   tab_arides / tab_ashops / tab_asshows / tab_afeatures / tab_afacility  — tab buttons
 ///   clim_sunp.fsh / clim_snowm.fsh  — seasonal performance icons (TextureRect)
 ///   b_okay / b_cancel / b_help / b_close  — action buttons
@@ -53,28 +52,9 @@ public sealed partial class IncAttractionListDialog : Control
 	private GameUiScale _scale;
 	private Action      _closeAction = null!;
 
-	// ── !window.MD2 (slot 0 — outer chrome) ───────────────────────────────────
-	private Control     _panel               = null!;
-	private SubViewport _windowViewport      = null!;
-	private Camera3D    _windowBackdropCamera = null!;
-	private Node3D      _windowBackdropNode   = null!;
-
-	// ── !frame.MD2 (list area inner border) ───────────────────────────────────
-	private Control     _contentFrame        = null!;
-	private SubViewport _frameViewport       = null!;
-	private Camera3D    _frameBackdropCamera  = null!;
-	private Node3D      _frameBackdropNode    = null!;
-
-	// ── !cbut.MD2 column headers (6 buttons) ──────────────────────────────────
-	private readonly record struct CbutHeader(
-		Control Root, SubViewport Vp, Camera3D Cam, Node3D Node );
-	private CbutHeader[] _colHeaders = Array.Empty<CbutHeader>();
-
-	// ── !frame.MD2 (summary panel) ────────────────────────────────────────────
-	private Control     _summaryFrame        = null!;
-	private SubViewport _summaryFrameVp      = null!;
-	private Camera3D    _summaryFrameCam     = null!;
-	private Node3D      _summaryFrameNode    = null!;
+	private Control _panel        = null!;
+	private Control _contentFrame = null!;
+	private Control _summaryFrame = null!;
 
 	// ── Content widgets ────────────────────────────────────────────────────────
 	private Label _titleLabel = null!;
@@ -103,23 +83,15 @@ public sealed partial class IncAttractionListDialog : Control
 		if ( !_panel.Visible )
 			UiWindowStack.Push( _closeAction );
 
+		MoveToFront();
 		_panel.Visible = true;
 		SelectTab( FindTabIndex( initialSubDir ) );
-		// ItemRectChanged connections handle initial sizing; defer once here as
-		// a safety net for re-opens where no rect change occurs.
-		CallDeferred( nameof( SyncAllViewports ) );
 	}
 
 	public void CloseDialog()
 	{
 		UiWindowStack.Remove( _closeAction );
 		_panel.Visible = false;
-	}
-
-	public override void _Notification( int what )
-	{
-		if ( what != NotificationResized || _panel == null ) return;
-		CallDeferred( nameof( SyncAllViewports ) );
 	}
 
 	// ── Build ─────────────────────────────────────────────────────────────────
@@ -135,12 +107,7 @@ public sealed partial class IncAttractionListDialog : Control
 		_panel.OffsetBottom = -_scale.I(  8 );
 		AddChild( _panel );
 
-		// !window.MD2 — must be first child so it renders behind content.
-		var windowNode = _loader.BuildUiWindowPreviewNode();
-		( _windowViewport, _windowBackdropCamera ) =
-			UiViewportHelper.AddMd2Backdrop( _panel, windowNode );
-		_windowBackdropNode = windowNode;
-		_panel.ItemRectChanged += SyncWindowBackdropViewport;
+		UiViewportHelper.AddFlatBackdrop( _panel, UiViewportHelper.WindowColour );
 
 		// Content sits on top of the window backdrop.
 		var padding = new MarginContainer();
@@ -227,11 +194,11 @@ public sealed partial class IncAttractionListDialog : Control
 		strip.AddChild( new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill } );
 	}
 
-	// ── !frame.MD2 + !cbut.MD2 column headers + Tree list ────────────────────
+	// ── Column headers + Tree list ────────────────────
 
 	private void BuildListArea( VBoxContainer outer )
 	{
-		// !frame.MD2 — inner border for the whole list region.
+		// Inner border for the whole list region.
 		_contentFrame = new Control
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
@@ -239,11 +206,7 @@ public sealed partial class IncAttractionListDialog : Control
 		};
 		outer.AddChild( _contentFrame );
 
-		var frameNode = _loader.BuildUiFramePreviewNode();
-		( _frameViewport, _frameBackdropCamera ) =
-			UiViewportHelper.AddMd2Backdrop( _contentFrame, frameNode );
-		_frameBackdropNode = frameNode;
-		_contentFrame.ItemRectChanged += SyncFrameBackdropViewport;
+		UiViewportHelper.AddFlatBackdrop( _contentFrame, UiViewportHelper.FrameColour );
 
 		var contentMargin = new MarginContainer();
 		contentMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -271,8 +234,6 @@ public sealed partial class IncAttractionListDialog : Control
 		headerRow.AddThemeConstantOverride( "separation", 0 );
 		listVBox.AddChild( headerRow );
 
-		var headers = new List<CbutHeader>();
-
 		for ( int col = 0; col < ColUiStrings.Length; col++ )
 		{
 			bool isName = col == 0;
@@ -288,12 +249,8 @@ public sealed partial class IncAttractionListDialog : Control
 			};
 			headerRow.AddChild( cell );
 
-			// !cbut.MD2 backdrop for the button shape.
-			var cbutNode = _loader.BuildUiCbutPreviewNode();
-			var ( vp, cam ) = UiViewportHelper.AddMd2Backdrop( cell, cbutNode );
-			headers.Add( new CbutHeader( cell, vp, cam, cbutNode ) );
+			UiViewportHelper.AddFlatBackdrop( cell, UiViewportHelper.HeaderColour );
 
-			// Text label rendered on top of the !cbut.MD2.
 			var lbl = new Label
 			{
 				Text                = text,
@@ -308,16 +265,6 @@ public sealed partial class IncAttractionListDialog : Control
 			cell.AddChild( lbl );
 		}
 
-		_colHeaders = headers.ToArray();
-		for ( int i = 0; i < _colHeaders.Length; i++ )
-		{
-			int ci = i;
-			_colHeaders[ci].Root.ItemRectChanged += () =>
-			{
-				var h = _colHeaders[ci];
-				UiViewportHelper.SyncViewportToControl( h.Root, h.Vp, h.Cam, h.Node );
-			};
-		}
 	}
 
 	private void BuildTreeList( VBoxContainer listVBox )
@@ -368,7 +315,7 @@ public sealed partial class IncAttractionListDialog : Control
 		// Left spacer pushes the summary panel toward center.
 		row.AddChild( new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill } );
 
-		// !frame.MD2 for the summary panel.
+		// The summary panel.
 		_summaryFrame = new Control
 		{
 			CustomMinimumSize   = new Vector2( _scale.I( 460 ), _scale.I( 120 ) ),
@@ -377,11 +324,7 @@ public sealed partial class IncAttractionListDialog : Control
 		};
 		row.AddChild( _summaryFrame );
 
-		var summaryFrameNode = _loader.BuildUiFramePreviewNode();
-		( _summaryFrameVp, _summaryFrameCam ) =
-			UiViewportHelper.AddMd2Backdrop( _summaryFrame, summaryFrameNode );
-		_summaryFrameNode = summaryFrameNode;
-		_summaryFrame.ItemRectChanged += SyncSummaryFrameViewport;
+		UiViewportHelper.AddFlatBackdrop( _summaryFrame, UiViewportHelper.FrameColour );
 
 		var summaryContent = new MarginContainer();
 		summaryContent.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -510,7 +453,7 @@ public sealed partial class IncAttractionListDialog : Control
 			: _loader.ObjectCatalog.GetBySubDir( subDir );
 
 		var sorted = objects
-			.Where( o => o.Metadata != null && o.Metadata.WhichUiType != 4 )
+			.Where( o => LobbyProgress.InCatalogue( o ) && LobbyProgress.TicketPrice( o ) == 0 )
 			.OrderBy(
 				o => string.IsNullOrWhiteSpace( o.Metadata!.Name ) ? o.WadName : o.Metadata.Name,
 				StringComparer.OrdinalIgnoreCase );
@@ -555,32 +498,4 @@ public sealed partial class IncAttractionListDialog : Control
 
 	private static string FormatRating( float value )
 		=> value > 0f ? $"{(int)Mathf.Round( value )}" : "—";
-
-	// ── SubViewport sync ──────────────────────────────────────────────────────
-
-	private void SyncAllViewports()
-	{
-		SyncWindowBackdropViewport();
-		SyncFrameBackdropViewport();
-		SyncCbutViewports();
-		SyncSummaryFrameViewport();
-	}
-
-	private void SyncWindowBackdropViewport()
-		=> UiViewportHelper.SyncViewportToControl(
-			_panel, _windowViewport, _windowBackdropCamera, _windowBackdropNode );
-
-	private void SyncFrameBackdropViewport()
-		=> UiViewportHelper.SyncViewportToControl(
-			_contentFrame, _frameViewport, _frameBackdropCamera, _frameBackdropNode );
-
-	private void SyncCbutViewports()
-	{
-		foreach ( var h in _colHeaders )
-			UiViewportHelper.SyncViewportToControl( h.Root, h.Vp, h.Cam, h.Node );
-	}
-
-	private void SyncSummaryFrameViewport()
-		=> UiViewportHelper.SyncViewportToControl(
-			_summaryFrame, _summaryFrameVp, _summaryFrameCam, _summaryFrameNode );
 }

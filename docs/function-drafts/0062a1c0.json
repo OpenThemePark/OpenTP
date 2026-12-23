@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 584,
+      "line": 604,
       "match": "adresse",
       "heading": "Research System",
       "quote": "| `0062a1c0` | `Research_AdvanceProgress` (state 3: advance +0x230/+0x234/+0x238 with salary+tier bonuses; at 100.0 calls `Staff_DispatchWork`) | confirmed | [subsystem-research.md](subsystem-research.md) |",
       "alias": "Research_AdvanceProgress",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-research.md",

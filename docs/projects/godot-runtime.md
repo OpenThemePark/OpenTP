@@ -91,6 +91,16 @@ The game's fixed UI camera shows only the state currently in frame. The runtime 
 - A command-line run loads the last built assembly: run `dotnet build OpenTP.csproj` first.
 - An exported value saved as `null` in `scenes/main.tscn` becomes zero and can disable camera input.
 
+## Lighting prototype
+
+F6 opens a panel (`ParkLighting`): enhanced lighting, ambient occlusion and its distance, sun shadows, rim light on the hovered object (the selection cue). It is on by default in the parks (not in the menu, lobby or intro) and not saved; off is the authored unshaded look. This is an OpenTPI addition, not native behaviour.
+
+- On rewrites the shared surface shaders to lit ones (`SurfaceMaterials.SetLit`); water, lake and sky stay unshaded. It needs the Forward+ renderer (SSAO).
+- Locked and locked-area surfaces stay dark, because their dimming is part of the surface colour.
+- The lit shaders turn each normal toward the viewer: floors and several models are wound or store normals the other way and would stay unlit.
+- Ambient and sun are calibrated so flat open ground matches the original pixels; only shadows, side faces and ambient occlusion darken.
+- `tools/capture_lighting.gd` captures the same park views off, on and with rim light, plus one hovered ride.
+
 ## Texture packs
 
 Every directory under `<data>/mods/` overlays the game data. Two replacements work:
@@ -105,6 +115,10 @@ Within a pack, WebP takes priority over PNG for the same key. Keep original name
 ## Park scape
 
 Loading a park plays its terrain idle clips and spawns [scape.omp](../formats/scape-ambient.md): river, waterfall and sea sounds and the waterfall splashes. `tools/test_scape.gd -- <park>` checks that clips run, every sound with a sample starts and every particle emitter draws.
+
+## Visitors
+
+`ParkVisitors` runs the ported visitor simulation on the park turn and draws it as billboards. The park starts closed: open the entrance gate from its menu to let visitors in, and set the ticket price from "Edit entrance". Visitors also queue for and ride attractions that have a queue, an exit on a path and a `BOUNCE` script. `tools/test_visitors.gd -- <park>` checks the loop and `tools/test_ride_visitors.gd -- science` a whole ride on a virtual display. See [arrival and walking](../decompile/subsystem-visitor-arrival.md).
 
 ## Object voices
 
@@ -155,7 +169,7 @@ OpenTPI's own screen, not a port of a native menu. It loads the lobby islands an
 draws them through one `SubViewport` per tile; the main 3D view is off meanwhile.
 
 - Campaign: Theme Park World (the [lobby](../decompile/lobby-rendering.md)) or
-  Theme Park Inc (choice of science, water, arabian). Neither saves progress yet.
+  Theme Park Inc (starts `wIntro` directly; its intro also plays after a level change, `Main.StartLevelIntro`). Neither saves progress yet.
 - Free play: any of the seven parks, no keys.
 - Multiplayer: disabled. Its tile shows the online lobby's globe
   (`lobby.wad/globe/globe.MD2`, without the plane and pins), turning slowly.

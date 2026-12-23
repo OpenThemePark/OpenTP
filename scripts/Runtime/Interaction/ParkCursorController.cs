@@ -272,11 +272,11 @@ public partial class ParkCursorController : Node
 				GetViewport()?.SetInputAsHandled();
 				return;
 			}
+			// Cancelling a candidate must not also open the pause menu over the park.
+			if ( _pendingStaffSlot != null || _pendingPlacementObject != null || _pendingLandPurchaseObject != null )
+				GetViewport()?.SetInputAsHandled();
 			_pendingPlacementObject = null;
 			_pendingLandPurchaseObject = null;
-			// Cancelling a candidate must not also open the pause menu over the park.
-			if ( _pendingStaffSlot != null )
-				GetViewport()?.SetInputAsHandled();
 			CancelStaffPlacement();
 			ClearAnchors();
 			HidePreview();

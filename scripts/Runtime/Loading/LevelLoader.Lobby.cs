@@ -87,7 +87,6 @@ public partial class LevelLoader
 				Lightning = (int)LobbyValue( text, "LIGHTNING" ),
 				Rainy = LobbyValue( text, "RAINY" ) > 0,
 			};
-			LoadLobbyFlyers( text, terrain, flyers, origin );
 			foreach ( var clip in _compactTerrainAnimations.Skip( clipsBefore )
 				.OrderBy( a => a.AnimationFileName, StringComparer.OrdinalIgnoreCase ) )
 			{
@@ -95,6 +94,8 @@ public partial class LevelLoader
 				if ( file_.StartsWith( gate, StringComparison.OrdinalIgnoreCase ) ) entry.GateClips.Add( clip.MetadataNode );
 				else entry.IdleClips.Add( clip.MetadataNode );
 			}
+			// Flyers register their own clips in the same list. Collect island clips first.
+			LoadLobbyFlyers( text, terrain, flyers, origin );
 			var sky = Regex.Match( text, @"SKYCOLOUR\((\d+),(\d+),(\d+)\)" );
 			if ( !sky.Success )
 				throw new System.IO.InvalidDataException( $"Missing lobby SKYCOLOUR: {file}" );

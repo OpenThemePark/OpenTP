@@ -1,0 +1,47 @@
+{
+  "address": "0063fa50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0063fa50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Ported",
+  "evidence": {
+    "saved": [
+      "ev_55af5d8d2534882d8ea46ca9ad419d4124daf9f16575c243ae9a3114000c5f19",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 26,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `00640c50`, `00640cc0`, `0063fa50`, `0063fb80`, `006400a0`, `006401c0`, `0063fe80`, `00640320` path search | `OpenTP.Simulation.World.NativePathSearch` |",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "0063fe80",
+      "0063fea1"
+    ],
+    [
+      "00640cc0",
+      "00640cf4"
+    ],
+    [
+      "00640cc0",
+      "00640fff"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

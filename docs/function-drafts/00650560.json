@@ -1,0 +1,43 @@
+{
+  "address": "00650560",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00650560",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Gate (`00615a80`, `00615e90`, `006157d0`, `00615b40`, `00616790`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 100,
+      "match": "adresse",
+      "heading": "Gate (`00615a80`, `00615e90`, `006157d0`, `00615b40`, `00616790`)",
+      "quote": "| 5 | Cross; then count the visit (`00650560`) and enter state 6 (walking in the park). |",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "0060c3f0",
+      "0060ca04"
+    ],
+    [
+      "00616790",
+      "006167d5"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "0065057a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

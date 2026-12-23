@@ -10,7 +10,16 @@ using System.Linq;
 public sealed partial class IncAttractDialog : Control
 {
 	private sealed record CategoryDef(string Label, string SubDir, string TabTexture);
-	private sealed record CatalogEntry(IGameObject Definition);
+	private sealed record CatalogEntry(IGameObject Definition, int Tickets, IGameObject Preview)
+	{
+		public string Title => Tickets == 0 ? Definition.DisplayName :
+			French ? "Attraction mystère" : "Mystery ride";
+	}
+
+	private static bool French => GameOptions.Language == GameLanguage.French;
+	private IncMd2Button _placeButton = null!;
+	private Button _revealButton = null!;
+	private int _shownBalance = -1;
 	private const float CatalogWidthRatio = 0.6f;
 	private const float WindowBackdropScale = 1.0f;
 	private const int DialogContentPadding = 20;
@@ -201,6 +210,8 @@ public sealed partial class IncAttractDialog : Control
 
 	public override void _Process(double delta)
 	{
+		if (_panel.Visible && _shownBalance != LobbyProgress.GoldenTickets)
+			UpdateTicketButton();
 		if (_panel.Visible && GameOptions.AnimateMenus && _currentPreviewNode != null && GodotObject.IsInstanceValid(_currentPreviewNode))
 			_previewPivot.RotateY((float)delta * 0.65f);
 	}
@@ -211,6 +222,7 @@ public sealed partial class IncAttractDialog : Control
 			UiWindowStack.Push(_closeAction);
 
 		EnsureCatalogReady(initialSubDir);
+		UpdateTicketButton();
 		_panel.Visible = true;
 		SyncPreviewViewportUpdateMode();
 	}

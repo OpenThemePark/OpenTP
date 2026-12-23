@@ -1,0 +1,112 @@
+{
+  "address": "00619980",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00619980",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ported",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `005e5670` ride call, `005e3cc0` evict, `00619980` release | same | synthetic ride test |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 174,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "| `0x14` | - | Riding, until the script names the person in `VAR_LETMEOFF`; then `00619980` puts them on the exit tile. |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005e4cb0",
+      "005e4fff"
+    ],
+    [
+      "005e58a0",
+      "005e5907"
+    ],
+    [
+      "005e5960",
+      "005e5a96"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "006199df"
+    ],
+    [
+      "004d15a0",
+      "00619ad8"
+    ],
+    [
+      "005d8150",
+      "00619a38"
+    ],
+    [
+      "005d92e0",
+      "00619a52"
+    ],
+    [
+      "005e1440",
+      "006199f5"
+    ],
+    [
+      "005e1620",
+      "00619ae2"
+    ],
+    [
+      "0060b7f0",
+      "00619a82"
+    ],
+    [
+      "0060bd80",
+      "00619a06"
+    ],
+    [
+      "006118d0",
+      "00619a8e"
+    ],
+    [
+      "0061a540",
+      "00619a97"
+    ],
+    [
+      "006375c0",
+      "006199b6"
+    ],
+    [
+      "006375c0",
+      "00619aaf"
+    ],
+    [
+      "0065cc40",
+      "00619a32"
+    ],
+    [
+      "0065cc40",
+      "00619a42"
+    ],
+    [
+      "0067f5d0",
+      "00619a76"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

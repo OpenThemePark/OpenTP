@@ -1,3 +1,4 @@
+using Godot;
 public partial class LevelLoader
 {
 	/// <summary>The park account, or null outside a playable park (lobby, menu, wIntro).</summary>
@@ -5,6 +6,8 @@ public partial class LevelLoader
 
 	/// <summary>Hiring pool and employees, or null outside a playable park.</summary>
 	public ParkStaff? Staff { get; private set; }
+	/// <summary>The visitors of the loaded park, or null.</summary>
+	public ParkVisitors? Visitors { get; private set; }
 
 	/// <summary>
 	/// Whether a placed object has UsageInfo.ThinkingSpace (entity flag 0x200, set in 005db1b0),
@@ -49,7 +52,62 @@ public partial class LevelLoader
 			? new ParkStaff( parkName!, staff.Candidates, staff.Pool, unchecked((uint)System.DateTime.Now.Ticks),
 				Finance, messages )
 			: null;
+		if ( Visitors != null && Godot.GodotObject.IsInstanceValid( Visitors ) )
+			Visitors.QueueFree();
+		Visitors = Finance != null ? ParkVisitors.Create( this, parkName!, Finance ) : null;
 		if ( Finance != null )
 			Godot.GD.Print( $"[Finance] '{parkName}': cash {Finance.Balance}, admission {Finance.Account.AdmissionFee}" );
 	}
+
+	/// <summary>The park clock that drives the turns.</summary>
+	internal OpenTP.Simulation.Timing.ParkCalendarClock Calendar => _clockModule.Calendar;
+
+	internal bool IsVisitorPath( int tx, int ty ) => _terrainModule.IsVisitorPath( tx, ty );
+
+	internal System.Collections.Generic.IEnumerable<(Node3D Root, TpiObjectInfo Object,
+		System.Collections.Generic.IReadOnlyList<Vector2I> Cells, Vector2I Entrance, Vector2I? Path, Vector2I? Exit)>
+		QueueLayouts() => _terrainModule.QueueLayouts();
+
+	/// <summary>Days of park time since the attraction was built.</summary>
+	internal int AttractionAge( Node3D attraction )
+	{
+		var built = attraction.GetMeta( "built_at_ticks", 0L ).AsInt64();
+		return (int)((ParkTimeTicks - built) / 864_000_000_000L);
+	}
+
+	/// <summary>The placed attractions as the park score reads them.</summary>
+	internal System.Collections.Generic.List<OpenTP.Simulation.Visitors.ScoredAttraction> ScoredAttractions(
+		System.Func<string, (int Value, int DecayDays, int[] NewBonus)> defaults )
+	{
+		var placed = System.Linq.Enumerable.ToList( _terrainModule.PlacedAttractions() );
+		var now = ParkTimeTicks;
+		// A day of park time in FILETIME ticks.
+		int Days( long built ) => (int)((now - built) / 864_000_000_000L);
+		var scored = new System.Collections.Generic.List<OpenTP.Simulation.Visitors.ScoredAttraction>();
+		foreach ( var (root, info, anchor, built) in placed )
+		{
+			var category = defaults( info.Category );
+			int instances = 0;
+			long first = built;
+			foreach ( var other in placed )
+				if ( other.Object.Id == info.Id && other.Object.Category == info.Category )
+				{
+					instances++;
+					first = System.Math.Min( first, other.Built );
+				}
+
+			// Shops and features never count; only rides and sideshows take a queue.
+			var kind = info.Category.ToLowerInvariant() switch { "rides" => 0, "sideshow" => 2, _ => 1 };
+			var usable = _terrainModule.IsQueueConnected( anchor ) &&
+				GetRideStatus( root ) is not (RideStatus.Closed or RideStatus.Condemned);
+			scored.Add( new( kind, info.Bumper?.WhichTrackType ?? 0,
+				info.HasAttractionValue ? info.AttractionValue : category.Value,
+				info.NewAttractionDecayTime ?? category.DecayDays,
+				info.AttractionBonus.Length > 0 ? info.AttractionBonus : category.NewBonus,
+				Days( built ), Days( first ), instances, usable ) );
+		}
+
+		return scored;
+	}
+
 }

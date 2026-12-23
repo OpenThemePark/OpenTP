@@ -12,7 +12,7 @@ public sealed partial class IncAttractDialog
 		try
 		{
 			ShowEntryDetails(entry);
-			var definition = entry.Definition;
+			var definition = entry.Preview;
 			// The preview stays black until the model is ready.
 			_emptyPreviewLabel.Visible = false;
 			await _loader.PrepareCatalogPreviewAsync(definition.SubDir, definition.WadName);
@@ -31,10 +31,12 @@ public sealed partial class IncAttractDialog
 	{
 		var metadata = entry.Definition.Metadata!;
 		_currentSelection = entry;
-		_selectedNameLabel.Text = entry.Definition.DisplayName;
+		_selectedNameLabel.Text = entry.Title;
 
-		_shapePreview.SetShape(metadata.Shape);
-		UpdateStats(entry.Definition);
+		_shapePreview.SetShape(entry.Tickets > 0 ? string.Empty : metadata.Shape);
+		if (entry.Tickets > 0) ClearStats();
+		else UpdateStats(entry.Definition);
+		UpdateTicketButton();
 
 		ReleasePreviewChildren();
 		SyncPreviewViewportUpdateMode();
@@ -42,7 +44,7 @@ public sealed partial class IncAttractDialog
 
 	private void ShowEntryPreview(CatalogEntry entry)
 	{
-		var previewNode = _loader.BuildCatalogPreviewNode(entry.Definition.SubDir, entry.Definition.WadName);
+		var previewNode = _loader.BuildCatalogPreviewNode(entry.Preview.SubDir, entry.Preview.WadName);
 		_previewPivot.AddChild(previewNode);
 		_previewPivot.Rotation = Vector3.Zero;
 		_currentPreviewNode = previewNode;
@@ -56,7 +58,7 @@ public sealed partial class IncAttractDialog
 	{
 		ReleasePreviewChildren();
 
-		_selectedNameLabel.Text = entry.Definition.DisplayName;
+		_selectedNameLabel.Text = entry.Title;
 		_currentPreviewNode = null;
 		_shapePreview.SetShape(string.Empty);
 
@@ -114,9 +116,40 @@ public sealed partial class IncAttractDialog
 		_ownedValueLabel.Text = "—";
 	}
 
+	private void UpdateTicketButton()
+	{
+		_shownBalance = LobbyProgress.GoldenTickets;
+		int cost = _currentSelection?.Tickets ?? 0;
+		_placeButton.Visible = cost == 0;
+		_revealButton.Visible = cost > 0;
+		if (cost == 0) return;
+		int balance = _shownBalance;
+		_revealButton.Disabled = balance < cost;
+		_revealButton.Text = French
+			? $"Débloquer · {cost} ticket{(cost == 1 ? "" : "s")} d’or ({balance} en poche)"
+			: $"Unlock · {cost} golden ticket{(cost == 1 ? "" : "s")} ({balance} owned)";
+	}
+
+	private void RevealRide()
+	{
+		if (_currentSelection is not { Tickets: > 0 } entry ||
+		    _loader.ObjectCatalog.Get(entry.Definition.Id) != entry.Definition ||
+		    !LobbyProgress.TryReveal(entry.Definition)) return;
+
+		UiSoundPlayer.Play(UiSoundPlayer.UiSound.GoldTicket);
+		PopulateTabs("rides");
+		int tab = _tabContainer.CurrentTab;
+		int index = _tabEntries[tab].FindIndex(e => e.Definition == entry.Definition);
+		if (index >= 0 && GetTreeForTab(tab) is Tree tree)
+		{
+			tree.SetSelected(tree.GetRoot().GetChild(index), 0);
+			tree.ScrollToItem(tree.GetSelected());
+		}
+	}
+
 	private void OnPlacePressed()
 	{
-		if (_currentSelection == null) return;
+		if (_currentSelection == null || _currentSelection.Tickets > 0) return;
 		if (CanPlace?.Invoke(_currentSelection.Definition) == false)
 		{
 			UiSoundPlayer.Play(UiSoundPlayer.UiSound.Error); // cat_ui sound 0x1d

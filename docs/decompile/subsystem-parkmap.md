@@ -275,6 +275,11 @@ OpenTPI runtime:
 - A model that the loader did not centre has its origin placed on the footprint's grid corner (`LevelLoader.PlacedCatalogObjects.cs`), at the native (minimum + maximum) / 2 height.
 - `LevelLoader.BaseConform.cs` moves base vertices on the footprint rim to the terrain and keeps them there across animation poses. It takes every rim vertex on a grid line, not only the corners, and does not drape `0x20000` meshes.
 - The same file reshapes the floor under the footprint. Tiles the plate covers are redrawn from the plate's triangles with their ground texture, instead of the native blended textures. Other footprint tiles keep their quad, with vertices inside the footprint at the object height. Freeing the object restores the floor. The heightmap used by gameplay code is unchanged.
+- Drawn seams (OpenTPI choice, not read from `Game.exe`): floor tiles, `base.MD2`, ground plates and floor underlays are separate meshes, and steps of 0.01 to 0.12 world units or a 0.027 horizontal inset showed the sky between them. Floor corners take the `base.MD2` height within 0.15; placed plate rims go to the drawn floor height and snap onto grid lines within 0.1; map obstacle plates (science bridge: 0.12 under its east bank) are lifted onto the floor on grid lines. Animation poses and brightness rebuilds keep these offsets.
+- Obstacle tiles (SAM `Shape`, then `AfterShape` once the script has cleared the obstacle) refuse objects, paths and queues (`ParkTerrainRuntime.SetObstacleTiles`). The owner reports that the original refuses them; the native check has not been read.
+- Terrain flag `0x1` (water, cliffs, walls) and the cells outside the park's own range refuse construction.
+- Mission preview outlines are anchored two rows beyond entrance B `+(3,0)`. That is a fit, not a native reading: it makes them meet the `hoardings.map` edges and the scenery borders of science, water and arabian.
+- The hoarding brightness mask now reaches `base.MD2` (boundary walls, river): its idle clip moves no vertex, so the pose upload skipped the recolour.
 
 ## Ride queues
 
@@ -803,3 +808,16 @@ store instruction `ev_a5388a3e9fe85046a9405602cdabe3cbcc96b3cf21ccbfe2ba51c3f00f
 | `004a4dd0` | `Terrain_Load` | confirmed | Main terrain loader: resolves `base.md2` path, calls MD2 loader, caches `DAT_00a2b1e4` / `DAT_00a2b214`, computes diagonal normals, loads `base.lnd` textures |
 | `004d6f20` | `MD2_Load` | confirmed | Reads `base.md2` (magic `0x1cd15d46`), malloc-copies raw blob, patches all self-relative pointers; returns model struct with terrain sub-object at `+0x6c` |
 | `004a52c0` | `Base_MapLoad` | confirmed | Opens `<level>\Terrain\Base.map` — chunk file (magic "MAP ") containing per-tile byte flags; NOT the heightmap |
+
+## Theme Park World park fence (`tp.exe`)
+
+Jungle, hallow, fantasy and space keep World's fence, which marks the land owned. Inc's `Game.exe` has no `HoardingClicks` string; the rules below are from World's `tp.exe` (ported in `LevelLoader.Hoardings.cs`).
+
+- A hoarding cell is `mType` `0x19`; its drawn piece is (category 5, index, angle), chosen by `0053a540` and placed by `00522f20`. The model table is `00763608`, the mask table `00762ff0`.
+- Neighbour bits: `0x01` north (row −), `0x04` east, `0x10` south (row +), `0x40` west. One neighbour is `ho_end1`, two opposite `ho_fos1`, two adjacent `ho_fob1`; angles come from the table.
+- A straight piece walked south or west turns by 180°. A left turn takes `ho_fob2` (art on the outer side). Straight stretches swap in `ho_fos2` / `ho_fos3` at random.
+- One piece covers 2×2 tiles (models are 20 units wide; every shipped click is even).
+- Clicks are anchored at entrance B `+(3,0)`: three columns along, on the entrance's row. That is Inc's anchor (`005d7a70`, `00677cf0`); World's own reader has not been read.
+- Ported as OpenTPI choices, not read natively: tiles outside the fence refuse construction and take Inc's locked-land dimming; the variant draw uses a fixed seed.
+- Not ported: buying land, damaged pieces (cell flags `+0xe & 0xf`, indices `0x1a` / `0x1b` and `+9`…`+0x12`), and the extra gate-neighbour bit `004d8c00` gives two special cells.
+

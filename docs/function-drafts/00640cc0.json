@@ -9,8 +9,8 @@
   "aliases": [],
   "conflict": false,
   "priority": 2,
-  "documents": 1,
-  "section": "Outer Person caller closure — static only",
+  "documents": 2,
+  "section": "Finance",
   "evidence": {
     "saved": [
       "ev_be375ed6e2e60e4ff26a4df339ec1900a595ddf1d1b7e3156b1c10124db0d148",
@@ -18,6 +18,15 @@
     ]
   },
   "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 429,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00640cc0` | path search (ported, `NativePathSearch`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
     {
       "page": "decompile/subsystem-simulation.md",
       "line": 415,

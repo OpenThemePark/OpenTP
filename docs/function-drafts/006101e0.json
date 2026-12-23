@@ -11,7 +11,7 @@
   ],
   "conflict": false,
   "priority": 1,
-  "documents": 5,
+  "documents": 6,
   "section": "Remaining Ghidra Work",
   "evidence": {
     "saved": [
@@ -66,6 +66,15 @@
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
     },
     {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "queue (`005dfc90`). `006101e0` scores it: distance, queue length when nearer than 3 tiles,",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
       "page": "projects/simulation-core.md",
       "line": 89,
       "match": "adresse",
@@ -94,39 +103,39 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 54,
+      "line": 56,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 57,
+      "line": 59,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
-    },
-    {
-      "page": "summary/current-state.md",
-      "line": 121,
-      "match": "adresse",
-      "heading": "Implemented",
-      "quote": "- **COS scoring fully mapped** (`Person_COS_Score` `006101e0`): 7-factor weighted average — excitement match, distance (÷MapEffect short[4]), queue closeness, illness, toilet, hunger, thirst. Stall SAM config offsets confirmed: `+0xcc`=capacity gate, `+0x200`=ThirstEffect, `+0x204`=HungerEffect, `+0x21c`=usage category, `+0x244`=capacity flag, `+0x2ac`=price, `+0x4e4`=name string, `+0xf0–0xfc`=weather multipliers, `+0x110–118`=scoring-mode multipliers. Scoring-mode table at `DAT_0093e5e8`. Entity is-toilet flag: `+0x42 & 1`. 4 new stall functions named. SAM config table added to subsystem-ride.md.",
-      "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
       "line": 122,
+      "match": "adresse",
+      "heading": "Implemented",
+      "quote": "- **COS scoring fully mapped** (`Person_COS_Score` `006101e0`): 7-factor weighted average — excitement match, distance (÷MapEffect short[4]), queue closeness, illness, toilet, hunger, thirst. Stall SAM config offsets confirmed: `+0xcc`=capacity gate, `+0x200`=ThirstEffect, `+0x204`=HungerEffect, `+0x21c`=usage category, `+0x244`=capacity flag, `+0x2ac`=price, `+0x4e4`=name string, `+0xf0–0xfc`=weather multipliers, `+0x110–118`=scoring-mode multipliers. Scoring-mode table at `DAT_0093e5e8`. Entity is-toilet flag: `+0x42 & 1`. 4 new stall functions named. SAM config table added to subsystem-ride.md.",
+      "alias": null,
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
+    },
+    {
+      "page": "summary/current-state.md",
+      "line": 123,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- **`Person_ApplyStallResult` (`00612740`) decompiled and named; all peep need stats definitively confirmed**: `Person_COS_Score` assembly (`FLD [EBX+0x1c8]`/`FLD [EBX+0x1cc]`/`FLD [EBX+0x1d0]`/`FLD [EBX+0x1d4]`) + log strings confirm exact field roles: `+0x1c8`=**Thirst** (ThirstEffect lookup, SAM+0x200), `+0x1cc`=**Hunger** (HungerEffect lookup, SAM+0x204), `+0x1d0`=**Toilet need** (cleared to 0 after toilet use; SAM+0x214 from food stalls), `+0x1d4`=**Illness/nausea** (COS illness score, toilet stalls only; set to 95.0f post-toilet). `+0x1d8`=food/drink satisfaction NEW (SAM+0x210; not thirst or hunger). Natural buildup per 16 frames confirmed in `Person_CellEffectTick`: hunger/thirst += `_DAT_0093ad1c`, toilet need += `_DAT_0093a034`. MapEffect: short[0]→happiness, short[1]→illness, short[2]→hunger. 9 new SAM config offsets confirmed: `+0x198`=nausea factor, `+0x208`=illness delta, `+0x210`=food/drink delta, `+0x214`=toilet need delta (from eating), `+0x218`=prize tier (0–4), `+0x228/22c/230`=prize values by tier, `+0x600`=ride category (0/1/2). SAM config table in subsystem-ride.md updated; Person struct in subsystem-peep.md updated.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

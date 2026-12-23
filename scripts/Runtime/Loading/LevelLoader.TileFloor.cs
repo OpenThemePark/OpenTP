@@ -19,20 +19,8 @@ public partial class LevelLoader
 			["fantasy"] = "terrain.wad/textures/jgr_bas1.wct",
 			["space"] = "terrain.wad/textures/sfl_bas1.wct",
 			["science"] = "sharetex.wad/base1.fsh",
-			["water"] = "terrain.wad/proc_text/bas1.fsh",
+			["water"] = "terrain.wad/proc_tex/base1.fsh",
 			["arabian"] = "Sharetex.wad/an_g04.fsh",
-		};
-
-	private static readonly Dictionary<string, string[]> GroundTileVariantNamesByLevel =
-		new( System.StringComparer.OrdinalIgnoreCase )
-		{
-			["jungle"] = new[] { "jgr_bas1", "jgr_bas2", "jgr_bas3", "jgr_bas4", "jgr_bas5", "jgr_bas6" },
-			["fantasy"] = new[] { "jgr_bas1", "jgr_bas2", "jgr_bas3", "jgr_bas4", "jgr_bas5", "jgr_bas6" },
-			["hallow"] = new[] { "hrk_bas1", "hrk_bas2", "hrk_bas3", "hrk_bas4", "hrk_bas5", "hrk_bas6" },
-			["space"] = new[] { "sfl_bas1", "sfl_bas2", "sfl_bas3", "sfl_bas4", "sfl_bas5", "sfl_bas6" },
-			["science"] = new[] { "base1" },
-			["water"] = new[] { "base1", "base2" },
-			["arabian"] = new[] { "an_g04" },
 		};
 
 	// ── Bounding box ──────────────────────────────────────────────────────────
@@ -156,16 +144,15 @@ public partial class LevelLoader
 			return;
 		}
 
-		int floorTileWidth = heightField.Width;
-		int floorTileHeight = heightField.Depth;
 		_terrainModule.BeginLoad( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 
-		var groundMaterials = LoadGroundTileMaterials( terrainWadBase, texCache, floorTileWidth, floorTileHeight );
+		var groundMaterials = LoadGroundTileMaterials( texCache );
 
 		// Obstacle SAMs drive occupancy metadata and lighting; floor visibility follows terrain attributes.
 		var obstacleFootprints = BuildObstacleFootprints( bbMinTx, bbMinTy );
 		var mask = BuildFootprintMask( obstacleFootprints );
 		AttachObstacleFootprintMetadata( obstacleFootprints );
+		BlockObstacleTiles( obstacleFootprints );
 
 		var wideWaterOpenings = BuildWideWaterOpeningEdgeMask( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 		var exteriorEmptyTiles = BuildExteriorEmptyTileMask( grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, wideWaterOpenings );
@@ -194,6 +181,8 @@ public partial class LevelLoader
 			bbMinTy,
 			bbMaxTy,
 			obstacleFootprints.AllOwnedTiles );
+		if ( UsesHoardingsMapBuildMask( CurrentLevel ) )
+			GD.Print( $"[LevelLoader] hoardings.map: visual={visualLocks.Count}, paths={pathLockedHoardingTiles.Count}, obstacles={obstacleLockedTiles.Count}, offset={GetHoardingsMapSampleOffset( CurrentLevel )}" );
 		floorLockedHoardingTiles.RemoveWhere( coord =>
 		{
 			byte baseAttr = (byte)( grid.GetRaw( coord.X, coord.Y ) & 0x7f );
@@ -203,6 +192,16 @@ public partial class LevelLoader
 		} );
 		// Object placement also accepts raw path cells (0x03).
 		floorLockedHoardingTiles.UnionWith( pathLockedHoardingTiles );
+		// The World themes: land outside the park fence is not owned, so it is
+		// locked and dimmed like Inc's closed land.
+		var fenced = SamLoader.LoadLevel( $"levels/{CurrentLevel}" );
+		if ( HoardingLine( fenced ).Count > 1 )
+		{
+			var outside = EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ).ToHashSet();
+			outside.ExceptWith( HoardedTiles( fenced, outside.ToArray(), bbMinTx, bbMinTy ) );
+			floorLockedHoardingTiles.UnionWith( outside );
+			visualLocks.UnionWith( outside );
+		}
 		_terrainModule.SetLockedHoardingTiles( floorLockedHoardingTiles );
 		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, pathLockedHoardingTiles, obstacleLockedTiles );
 
@@ -220,8 +219,15 @@ public partial class LevelLoader
 
 		var drawableFloor = EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy )
 			.Where( cell => (heightField.GetCellFlags( cell.Y - bbMinTy, cell.X - bbMinTx ) & 1u) == 0 ).ToHashSet();
+		// Terrain flag 0x1 (water, cliffs, walls) and everything past the park's own
+		// cells take neither objects nor paths.
+		_terrainModule.SetObstacleTiles( "terrain", Enumerable.Range( 0, TileGrid.Width )
+			.SelectMany( x => Enumerable.Range( 0, TileGrid.Height ).Select( y => new Vector2I( x, y ) ) )
+			.Where( cell => !drawableFloor.Contains( cell ) ) );
+		GD.Print( $"FLG {bbMinTx} {bbMinTy} {bbMaxTx} {bbMaxTy} " + string.Join( ";", EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ).Where( c => !drawableFloor.Contains( c ) ).Select( c => $"{c.X},{c.Y}" ) ) );
 		var regions = PrepareMissionPreview( visualLocks, floorLockedHoardingTiles, drawableFloor );
 		var floorBatches = new Dictionary<FloorTileBatchKey, FloorTileBatch>();
+		CollectBaseCorners( GetNode<Node3D>( "terrain" ) );
 		var terrainCoverage = new GroundProjection( GetNode<Node3D>( "terrain" ), bbMinTx, bbMinTy );
 		var covers = new Dictionary<Vector2I, Dictionary<FloorTileBatchKey, FloorTileBatch>>();
 		var obstacleFloors = new List<(Node3D Root, Dictionary<FloorTileBatchKey, FloorTileBatch> Batches)>();
@@ -352,6 +358,9 @@ public partial class LevelLoader
 			GD.PrintErr( $"[LevelLoader] Floor: skipping textured tiles for '{CurrentLevel}' because no default tile texture was resolved" );
 		}
 
+		foreach ( var obstacle in GetNodeOrNull( "obstacles" )?.GetChildren().OfType<Node3D>() ?? [] )
+			SealLevelPlate( obstacle );
+
 		_terrainModule.InitializePathTiles( parent );
 		if ( floorLockedHoardingTiles.Count > 0 || pathLockedHoardingTiles.Count > 0 || obstacleLockedTiles.Count > 0 )
 			ApplyTerrainBrightnessMask();
@@ -374,143 +383,41 @@ public partial class LevelLoader
 
 	// ── Ground texture ────────────────────────────────────────────────────────
 
-	private GroundTileMaterialSet? LoadGroundTileMaterials(
-		string terrainWadBase,
-		Dictionary<string, ImageTexture> texCache,
-		int floorTileWidth,
-		int floorTileHeight )
+	private GroundTileMaterialSet? LoadGroundTileMaterials( Dictionary<string, ImageTexture> texCache )
 	{
-		var textures = LoadGroundVariantTextures( texCache );
-		if ( textures.Count == 0 )
-			return null;
-
-		var materials = new ShaderMaterial[textures.Count];
-		for ( int i = 0; i < textures.Count; i++ )
-			materials[i] = CreateFloorTileMaterial( textures[i].Texture );
-
-		bool hasVariantMap = HasRecoveredLndVariantMap( terrainWadBase, floorTileWidth, floorTileHeight, materials.Length );
-		GD.Print(
-			$"[LevelLoader] Ground textures: {materials.Length} variant(s) [{string.Join( ", ", textures.ConvertAll( t => t.Name ) )}]" +
-			( hasVariantMap ? " using base.lnd selector" : " using fallback variant" ) );
-		return new GroundTileMaterialSet( materials, CurrentLevel );
-	}
-
-	private List<(string Name, ImageTexture Texture)> LoadGroundVariantTextures( Dictionary<string, ImageTexture> texCache )
-	{
-		var textures = new List<(string Name, ImageTexture Texture)>();
-		var seen = new HashSet<string>( System.StringComparer.OrdinalIgnoreCase );
-
-		if ( !string.IsNullOrWhiteSpace( CurrentLevel ) &&
-			 GroundTileVariantNamesByLevel.TryGetValue( CurrentLevel, out var variantNames ) )
-		{
-			foreach ( var name in variantNames )
-			{
-				if ( !seen.Add( name ) )
-					continue;
-
-				if ( texCache.TryGetValue( name, out var texture ) && texture != null )
-				{
-					textures.Add( (name, texture) );
-					continue;
-				}
-
-				texture = TryLoadGroundTextureByName( name );
-				if ( texture != null )
-					textures.Add( (name, texture) );
-			}
-		}
-
-		if ( textures.Count == 0 )
-		{
-			var fallback = LoadGroundTexture();
-			if ( fallback != null )
-				textures.Add( ("fallback", fallback) );
-		}
-
-		return textures;
-	}
-
-	private ImageTexture? TryLoadGroundTextureByName( string name )
-	{
-		if ( string.IsNullOrWhiteSpace( CurrentLevel ) )
-			return null;
-
-		var candidates = new[]
-		{
-			$"levels/{CurrentLevel}/terrain.wad/textures/{name}.wct",
-			$"levels/{CurrentLevel}/terrain.wad/textures/{name}.fsh",
-			$"levels/{CurrentLevel}/terrain.wad/proc_tex/{name}.fsh",
-			$"levels/{CurrentLevel}/sharetex.wad/{name}.wct",
-			$"levels/{CurrentLevel}/sharetex.wad/{name}.fsh",
-			$"levels/{CurrentLevel}/Sharetex.wad/{name}.wct",
-			$"levels/{CurrentLevel}/Sharetex.wad/{name}.fsh",
-		};
-
-		foreach ( var candidate in candidates )
-		{
-			if ( !TpiLoader.TextureExists( candidate ) )
-				continue;
-
-			var texture = TpiLoader.LoadTexture( candidate );
-			if ( texture != null )
-				return texture;
-		}
-
-		return null;
-	}
-
-	private bool HasRecoveredLndVariantMap(
-		string terrainWadBase,
-		int floorTileWidth,
-		int floorTileHeight,
-		int variantCount )
-	{
-		if ( variantCount <= 1 || floorTileWidth <= 0 || floorTileHeight <= 0 )
-			return false;
-
-		var lndPath = $"{terrainWadBase}/base.lnd";
-		if ( !_fs.FileExists( lndPath ) )
-		{
-			GD.Print( $"[LevelLoader] base.lnd not found at {lndPath}; ground variants use fallback texture" );
-			return false;
-		}
-
-		GD.Print(
-			"[LevelLoader] base.lnd variant selector disabled: exact bas1/bas2/... decoding is not recovered yet; " +
-			"using fallback ground variant" );
-		return false;
-	}
-
-	private ImageTexture? LoadGroundTexture()
-	{
-		if ( string.IsNullOrWhiteSpace( CurrentLevel ) )
-		{
-			GD.PrintErr( "[LevelLoader] Ground texture lookup failed: CurrentLevel is empty" );
-			return null;
-		}
-
 		if ( !DefaultTileTextureByLevel.TryGetValue( CurrentLevel, out var relativePath ) )
 		{
-			GD.PrintErr( $"[LevelLoader] Ground texture lookup failed: no default tile mapping for level '{CurrentLevel}'" );
+			GD.PrintErr( $"[LevelLoader] No default tile mapping for '{CurrentLevel}'" );
 			return null;
 		}
 
-		var fullPath = $"levels/{CurrentLevel}/{relativePath}";
-		if ( !TpiLoader.TextureExists( fullPath ) )
+		var path = $"levels/{CurrentLevel}/{relativePath}";
+		var stem = System.IO.Path.GetFileNameWithoutExtension( path );
+		var extension = System.IO.Path.GetExtension( path );
+		var numbered = stem.EndsWith( '1' ) && stem.Length > 1 && !char.IsDigit( stem[^2] );
+		var materials = new List<ShaderMaterial>();
+		var names = new List<string>();
+		// Only follow consecutive siblings of the mapped tile in the same directory.
+		for ( int i = 1; ; i++ )
 		{
-			GD.PrintErr( $"[LevelLoader] Ground texture lookup failed: mapped texture '{fullPath}' does not exist" );
-			return null;
+			var name = i == 1 ? stem : stem[..^1] + i;
+			var file = i == 1 ? path : path[..^(extension.Length + 1)] + i + extension;
+			if ( i > 1 && !_fs.FileExists( file ) ) break;
+			if ( !texCache.TryGetValue( name, out var texture ) )
+				texture = TpiLoader.LoadTexture( file );
+			if ( texture == null )
+			{
+				GD.PrintErr( $"[LevelLoader] Cannot load ground texture '{file}'" );
+				break;
+			}
+			names.Add( name );
+			materials.Add( CreateFloorTileMaterial( texture ) );
+			if ( !numbered ) break;
 		}
-
-		var texture = TpiLoader.LoadTexture( fullPath );
-		if ( texture == null )
-		{
-			GD.PrintErr( $"[LevelLoader] Ground texture lookup failed: could not load '{fullPath}'" );
-			return null;
-		}
-
-		GD.Print( $"[LevelLoader] Ground texture: {fullPath}" );
-		return texture;
+		if ( materials.Count == 0 ) return null;
+		var selector = materials.Count == 1 ? "single texture" : "coordinate mix (base.lnd selector unknown)";
+		GD.Print( $"[LevelLoader] Ground textures: {materials.Count} variant(s) [{string.Join( ", ", names )}] {selector}" );
+		return new GroundTileMaterialSet( materials.ToArray(), CurrentLevel );
 	}
 
 	private sealed class GroundTileMaterialSet
@@ -841,7 +748,8 @@ public partial class LevelLoader
 				floorBatches[key] = batch;
 			}
 
-			batch.AddTile( new Vector2I( tx, ty ), x0, x1, z0, z1, y00, y10, y01, y11 );
+			batch.AddTile( new Vector2I( tx, ty ), x0, x1, z0, z1,
+				SeamHeight( x0, z0, y00 ), SeamHeight( x1, z0, y10 ), SeamHeight( x0, z1, y01 ), SeamHeight( x1, z1, y11 ) );
 		}
 		if ( !register ) return;
 		if ( lockedByHoarding )
@@ -942,8 +850,12 @@ public partial class LevelLoader
 
 				int sampleX = coord.X + sampleOffset.X;
 				int sampleY = coord.Y + sampleOffset.Y;
+				// The shifted map says nothing about the first rows: they are not the park's.
 				if ( sampleX < 0 || sampleX >= TileGrid.Width || sampleY < 0 || sampleY >= TileGrid.Height )
+				{
+					locked.Add( coord );
 					continue;
+				}
 
 				int index = sampleY * TileGrid.Width + sampleX;
 				if ( index < 0 || index >= data.Length )
@@ -955,7 +867,6 @@ public partial class LevelLoader
 				locked.Add( coord );
 			}
 
-			GD.Print( $"[LevelLoader] Locked hoarding tiles: {locked.Count} from hoardings.map (sample offset {sampleOffset.X},{sampleOffset.Y})" );
 		}
 		catch ( Exception ex )
 		{
@@ -1071,10 +982,12 @@ public partial class LevelLoader
 			for ( int surfaceIndex = 0; surfaceIndex < model.Surfaces.Length; surfaceIndex++ )
 			{
 				var surface = model.Surfaces[surfaceIndex];
-				var colors = BuildTerrainVertexBrightnessColors( model.Instance, surface.BaseVertices );
+				var vertices = (Vector3[])surface.BaseVertices.Clone();
+				KeepGrounded( model.Instance, surfaceIndex, vertices );
+				var colors = BuildTerrainVertexBrightnessColors( model.Instance, vertices );
 				rebuilt.AddSurfaceFromArrays(
 					Mesh.PrimitiveType.Triangles,
-					BuildSurfaceArrays( surface.BaseVertices, surface.Uvs, surface.BaseNormals, surface.Indices, colors ) );
+					BuildSurfaceArrays( vertices, surface.Uvs, surface.BaseNormals, surface.Indices, colors ) );
 
 				if ( oldMesh != null && surfaceIndex < oldMesh.GetSurfaceCount() )
 					rebuilt.SurfaceSetName( surfaceIndex, oldMesh.SurfaceGetName( surfaceIndex ) );
@@ -1105,6 +1018,8 @@ public partial class LevelLoader
 					return true;
 				}
 
+				// A pose that moves nothing (base.MD2's idle clip) keeps its old colours.
+				ForgetMeshUpload( anim.Mesh );
 				RebuildTransformAnimatedMesh( anim, (float)anim.CurrentTimeTicks );
 				return true;
 			}
@@ -1131,10 +1046,12 @@ public partial class LevelLoader
 		for ( int surfaceIndex = 0; surfaceIndex < anim.Surfaces.Length; surfaceIndex++ )
 		{
 			var surface = anim.Surfaces[surfaceIndex];
-			var colors = BuildTerrainVertexBrightnessColors( anim.Instance, surface.BaseVertices );
+			var vertices = (Vector3[])surface.BaseVertices.Clone();
+			KeepGrounded( anim.Instance, surfaceIndex, vertices );
+			var colors = BuildTerrainVertexBrightnessColors( anim.Instance, vertices );
 			anim.Mesh.AddSurfaceFromArrays(
 				Mesh.PrimitiveType.Triangles,
-				BuildSurfaceArrays( surface.BaseVertices, surface.Uvs, surface.BaseNormals, surface.Indices, colors ) );
+				BuildSurfaceArrays( vertices, surface.Uvs, surface.BaseNormals, surface.Indices, colors ) );
 			if ( surfaceIndex < surfaceNames.Length )
 				anim.Mesh.SurfaceSetName( surfaceIndex, surfaceNames[surfaceIndex] );
 			anim.Instance.SetSurfaceOverrideMaterial( surfaceIndex, surface.Material );

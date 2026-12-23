@@ -34,7 +34,7 @@
       "heading": "Next action now / rotation gate",
       "quote": "Do not confuse the `0089d3b0` pool with those dynamic entries. Choose a single",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -43,7 +43,7 @@
       "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
       "quote": "  keep 0089d3b0 distinct. No gameplay or Godot change.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

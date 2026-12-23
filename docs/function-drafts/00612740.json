@@ -11,7 +11,7 @@
   ],
   "conflict": false,
   "priority": 3,
-  "documents": 2,
+  "documents": 3,
   "section": "Key functions (Person AI)",
   "evidence": null,
   "sources": [
@@ -25,13 +25,22 @@
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
     },
     {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 187,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "dismisses its queue one person a turn. On the way out (`006118d0`, `00612740`, `00611da0`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
       "page": "summary/current-state.md",
-      "line": 122,
+      "line": 123,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **`Person_ApplyStallResult` (`00612740`) decompiled and named; all peep need stats definitively confirmed**: `Person_COS_Score` assembly (`FLD [EBX+0x1c8]`/`FLD [EBX+0x1cc]`/`FLD [EBX+0x1d0]`/`FLD [EBX+0x1d4]`) + log strings confirm exact field roles: `+0x1c8`=**Thirst** (ThirstEffect lookup, SAM+0x200), `+0x1cc`=**Hunger** (HungerEffect lookup, SAM+0x204), `+0x1d0`=**Toilet need** (cleared to 0 after toilet use; SAM+0x214 from food stalls), `+0x1d4`=**Illness/nausea** (COS illness score, toilet stalls only; set to 95.0f post-toilet). `+0x1d8`=food/drink satisfaction NEW (SAM+0x210; not thirst or hunger). Natural buildup per 16 frames confirmed in `Person_CellEffectTick`: hunger/thirst += `_DAT_0093ad1c`, toilet need += `_DAT_0093a034`. MapEffect: short[0]→happiness, short[1]→illness, short[2]→hunger. 9 new SAM config offsets confirmed: `+0x198`=nausea factor, `+0x208`=illness delta, `+0x210`=food/drink delta, `+0x214`=toilet need delta (from eating), `+0x218`=prize tier (0–4), `+0x228/22c/230`=prize values by tier, `+0x600`=ride category (0/1/2). SAM config table in subsystem-ride.md updated; Person struct in subsystem-peep.md updated.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

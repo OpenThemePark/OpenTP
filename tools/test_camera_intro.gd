@@ -14,12 +14,43 @@ var original_mode: int
 var original_fov: float
 var original_aspect: int
 var voices := []
+var saw_portrait := false
 var at_end := Vector3.ZERO
 var orbiting := false
 var shutter: MeshInstance3D
 var shutter_surface := -1
 var aperture := []
+var previous_radius := 0.0
+var opening := false
+var regressions := 0
 var ready_to_test := false
+var table_pose := {}
+var table_samples := 0
+var table_ok := true
+
+# Compare the actual tabletop surfaces across the loop boundary and after speech.
+func check_table() -> void:
+    var names = str(shutter.get_meta("SurfaceNames")).split("|")
+    for surface in ["lake", "g-face", "rdeer", "plnprop", "woodendoors"]:
+        var index = names.find(surface)
+        if index < 0:
+            table_ok = false
+            continue
+        var arrays = shutter.mesh.surface_get_arrays(index)
+        var points = arrays[Mesh.ARRAY_VERTEX]
+        if surface == "lake":
+            var scroll = shutter.get_active_material(index).get_shader_parameter("Scroll")
+            table_ok = table_ok and (scroll == null or scroll == Vector2.ZERO)
+        if table_pose.has(surface):
+            var previous = table_pose[surface]
+            var distance := 0.0
+            for i in points.size():
+                distance = maxf(distance, points[i].distance_to(previous[i]))
+            if surface in ["lake", "woodendoors"]:
+                table_ok = table_ok and distance < 0.002
+            else:
+                table_ok = table_ok and distance > 0.002
+        table_pose[surface] = points
 
 func _initialize():
     start.call_deferred()
@@ -71,17 +102,31 @@ func _process(delta):
         return false
     elapsed += delta
     # Measure the actual inner edge of Tube01 before, during and after opening.
-    if shutter and aperture.size() < 3 and elapsed >= [16.0,17.4,18.7][aperture.size()]:
+    if shutter and aperture.size() < 3 and elapsed >= 16.0:
         var points = shutter.mesh.surface_get_arrays(shutter_surface)[Mesh.ARRAY_VERTEX]
         var radius := INF
         for pt in points:
             if absf(pt.y - 108.5) < 1:
                 radius = minf(radius, Vector2(pt.x - 499.58, pt.z + 559.48).length())
-        aperture.append(radius)
-        print("Tube01 radius=", radius)
+        # A second pose writer used to pull the shutter backwards between ticks.
+        # The blades first tighten slightly. Check reversals once they move outward.
+        if previous_radius > 0 and radius > previous_radius + 0.02:
+            opening = true
+        if opening and radius < previous_radius - 0.02:
+            regressions += 1
+        previous_radius = radius
+        if elapsed >= [16.0,17.4,18.7][aperture.size()]:
+            aperture.append(radius)
+            print("Tube01 radius=", radius)
+    if shutter and table_samples < 4 and elapsed >= [34.4, 34.9, 42.8, 43.3][table_samples]:
+        check_table()
+        table_samples += 1
     moved = moved or camera.position.distance_to(start_position) > 1.0
     finished = finished or vm.GetVar("VAR_OBSTACLEFLAG", 0) != 0
     if is_instance_valid(intro):
+        var portrait = intro.get_node_or_null("Maybury")
+        if portrait and portrait.visible and portrait.find_children("*", "MeshInstance3D", true, false).size() >= 3:
+            saw_portrait = true
         var voice = intro.get_meta("intro_voice", 0)
         if voice and not voices.has(voice):
             voices.append(voice)
@@ -90,10 +135,17 @@ func _process(delta):
         elif elapsed > 30 and at_end.distance_to(camera.position) > 5:
             orbiting = true
     if not is_instance_valid(intro) or (elapsed > 55.0 and DisplayServer.get_name() == "headless"):
+        if DisplayServer.get_name() == "headless" and elapsed < 43.3:
+            return false
         var restored := camera.process_mode == original_mode and not is_instance_valid(intro)
         restored = restored and camera.keep_aspect == original_aspect and is_equal_approx(camera.fov, original_fov)
         var opened: bool = aperture.size() == 3 and aperture[0] < 8 and aperture[1] > 10 and aperture[1] < 30 and aperture[2] > 35 and aperture[2] < 41
-        var passed := opened and restored and finished and moved and events == 135 and voices == [1018,1019,1020] and orbiting
+        print("Tube01 backwards frames=", regressions)
+        print("Tabletop samples=", table_samples, " passed=", table_ok)
+        var dialog = root.find_child("PersonnelFile", true, false)
+        var files_open: bool = dialog != null and dialog.visible and dialog.has_node("PersonnelFileCanvas/Profile3")
+        print("wIntro portrait=", saw_portrait, " files=", files_open)
+        var passed := saw_portrait and files_open and table_samples == 4 and table_ok and opened and regressions == 0 and restored and finished and moved and events == 135 and voices == [1018,1019,1020] and orbiting
         print("wIntro voices=", voices, " orbit=",orbiting, " passed=",passed)
         print("wIntro time=%.2f moved=%s events=%d flag=%s restored=%s" % [elapsed, moved, events, finished, restored])
         ready_to_test = false

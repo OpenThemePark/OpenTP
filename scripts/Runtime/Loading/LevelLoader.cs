@@ -130,6 +130,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 			if ( Finance != null )
 				Finance.CurrentTurn = (int)_clockModule.Calendar.Turn;
 			Staff?.Update( _clockModule.Calendar.Turn );
+			Visitors?.Turn( _clockModule.Calendar.Turn );
 		};
 		_animationModule = new AnimationRuntimeModule( this );
 		_terrainModule = new ParkTerrainRuntime( this );
@@ -160,6 +161,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		if ( _interactionCamera != null && GodotObject.IsInstanceValid( _interactionCamera ) )
 			EnableObjectInteraction( _interactionCamera, _interactionContextMenuParent, _interactionAnimationWindow );
 		loading.Draw( 100 );
+		( GetParent() as Main )?.StartLevelIntro();
 	}
 
 	/// <summary>Sets the camera and context menu parent for all ObjectInteractors in the loaded level.</summary>
@@ -411,6 +413,8 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 			sun.LightColor = dirColor;
 			GD.Print( $"[LevelLoader] Sun colour: #{dirPacked:X8}" );
 		}
+
+		ParkLighting.ThemeApplied();
 	}
 
 	private Node3D AddNamedChild( string name )

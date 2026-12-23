@@ -25,7 +25,7 @@
       "heading": "Script-driven clips (all objects)",
       "quote": "- One rule names a clip for every RSE object: the animation id is the slot in the letter table `c d i l s m e u w b r o` (`Game.exe` `004C2080`, table `0093B20C`), then the section number, with the number optional for a lone section (`RseClips.FileNames`).",
       "alias": null,
-      "sha256": "bab05b91530c5695b97ee16c59beae8ff3b9fa36c84c7af1ff4154536a98ba6d"
+      "sha256": "a12a6bf645e264c0a78464e22e55ef7c162ac94f419d13b93f95dcf0bdae48d8"
     },
     {
       "page": "decompile/flyingride-native-terrain-source.md",

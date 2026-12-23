@@ -20,6 +20,11 @@
     <None Update="Fixtures/FlyingRideNavigationOracle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/FlyingRideSpeedOracle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/FlyingRideTourOracle.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/native-path-search.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/native-walker.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/native-tile-init.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/native-admission.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/native-bumper.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

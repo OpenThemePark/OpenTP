@@ -19,6 +19,11 @@ internal sealed class LevelWadInstaller
 	{
 		var fs = _host.FileSystem;
 		var wadName = System.IO.Path.GetFileNameWithoutExtension( request.WadAbsolutePath );
+		// Ground and GroundC are editing tools (GroundC carries m_erase).
+		// End is installed on demand by StartCelebration, never at park startup.
+		if ( request.Label == "feature" && request.WhichUiTypeFilter == 4 &&
+		     wadName.ToLowerInvariant() is "ground" or "groundc" or "end" )
+			return null;
 		var wadVfsPath = fs.GetRelativePath( request.WadAbsolutePath ).TrimStart( '/' );
 		var companionDir = $"{request.VfsBase}/{wadName}";
 		var samPath = _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.sam" );

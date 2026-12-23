@@ -1,0 +1,61 @@
+{
+  "address": "006401c0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006401c0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Ported",
+  "evidence": {
+    "saved": [
+      "ev_42fdca5231e92048738fd478d2c70abb44067e68b082a3b2ed311ae513aee34b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 26,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `00640c50`, `00640cc0`, `0063fa50`, `0063fb80`, `006400a0`, `006401c0`, `0063fe80`, `00640320` path search | `OpenTP.Simulation.World.NativePathSearch` |",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 128,
+      "match": "adresse",
+      "heading": "Route and movement",
+      "quote": "  then `00640320` shortens the result (`006401c0`, up to four points ahead), searches",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "00640320",
+      "00640334"
+    ],
+    [
+      "00640320",
+      "00640474"
+    ],
+    [
+      "00640cc0",
+      "00640fd7"
+    ]
+  ],
+  "callees": [
+    [
+      "0063fe80",
+      "00640226"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

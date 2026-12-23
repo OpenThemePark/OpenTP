@@ -22,12 +22,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 446,
+      "line": 466,
       "match": "adresse",
       "heading": "Finance",
       "quote": "| `005b5590` | `ParkStatistics_CountRidesByConfig0600` (ordered type-3/config count) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
       "alias": "ParkStatistics_CountRidesByConfig0600",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-economy-advisor.md",

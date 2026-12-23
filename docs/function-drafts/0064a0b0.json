@@ -22,7 +22,7 @@
       "heading": "Park end",
       "quote": "| `0064a0b0` | `Park_Win` (instantiates the `End` catalog object, win screen) | confirmed | [park-end.md](park-end.md) |",
       "alias": "Park_Win",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/park-end.md",

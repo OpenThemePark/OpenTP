@@ -6,8 +6,34 @@ using OpenTP;
 
 public partial class LevelLoader
 {
+	// An explicit selection must never fall back to another profile's autosave.
+	private bool _explicitSession;
+	private TpwsSaveFile? _selectedSave;
+	private string? _selectedPath;
+	internal string? PlayerName { get; private set; }
+
+	internal void EnterFromFiles( string player, string level, string? path, TpwsSaveFile? save )
+	{
+		_explicitSession = true;
+		PlayerName = player;
+		_selectedPath = path;
+		_selectedSave = save;
+		LevelName = level;
+		Reload( level );
+		if ( GetParent().GetNodeOrNull<ParkCamera>( "Camera" ) is {} camera )
+			camera.SetParkBounds( ParkWorldBounds, ParkEntranceWorld );
+	}
+
 	private void TryApplyDiscoveredSaveState()
 	{
+		if ( _explicitSession )
+		{
+			if ( _selectedPath != null && _selectedSave != null &&
+				string.Equals( Path.GetFileName( Path.GetDirectoryName( _selectedPath ) ), CurrentLevel, StringComparison.OrdinalIgnoreCase ) )
+				ApplyTpwsSaveState( _selectedSave, _selectedPath );
+			_selectedSave = null;
+			return;
+		}
 		string? tpwsPath = TryFindLatestLevelSavePath();
 		if ( string.IsNullOrEmpty( tpwsPath ) )
 			return;

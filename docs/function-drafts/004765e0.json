@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 656,
+      "line": 676,
       "match": "adresse",
       "heading": "Roller Coasters",
       "quote": "| `004765e0` | `Coaster_SimTick` (per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events; called from `GameLoop_Update`) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
       "alias": "Coaster_SimTick",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-coaster.md",
@@ -71,12 +71,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 120,
+      "line": 121,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Roller coaster system mapped**: Coaster linked list at `DAT_00a14c28` (next `[0x06]`); each entry holds a car list (`[0x15]`), pylon flat array (`[0x4a]`), and spline handle (`[0x05]`). Ride asset ID at `[0x04]`. Cars have a segment short array at car+0xb4. Pylons carry cross-sections with float spline arrays. `Coasters_LoadSave` write/load confirmed; load path calls `Coaster_InitCar` + `Coaster_SetupTrack` + `Coaster_BuildSpline` to rebuild geometry. **Simulation tick now found**: `Coaster_SimTick` (`004765e0`) is called from `GameLoop_Update`; it iterates the coaster list, calls `Coaster_AdvanceCarSegment` (`004769e0`) on the active car when it is ready (car flag `0x8000`), manages the dispatch queue at coaster`[0x1a]`, and triggers `Coaster_StartRide` on queued ride segments. New struct fields: `[0x02]`=active car count, `[0x07]`=first segment ptr, `[0x09]`=tail segment ptr, `[0x1a]`=dispatch queue slot, `[0x1b]`=active car ptr. Five additional helper functions named: `Coaster_FindSegmentAtPos`, `Coaster_FindSegmentByTile`, `Coaster_GetSplineByTag`, `Coaster_FindByAssetID`, `Coaster_GetLeadCarFrame`. See `docs/decompile/subsystem-coaster.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

@@ -15,21 +15,21 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 688,
+      "line": 708,
       "match": "adresse",
       "heading": "Flying Rides",
       "quote": "| `00799650` | `LobbyFlyer_Update (eased flight)` | confirmed | [lobby-rendering.md](lobby-rendering.md) |",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/lobby-rendering.md",
-      "line": 104,
+      "line": 112,
       "match": "adresse",
       "heading": "Free camera, flyers and weather",
       "quote": "| `00799230`, `00799650` | one flyer: clip 0 looped, same easing as the camera, new goal within sqrt(500) units | confirmed |",
       "alias": null,
-      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+      "sha256": "8f465e6ff3a7d73fd7ee3ab7726b3e1e5040e37e1d20a15926a72d028e61afbd"
     }
   ],
   "callers": [

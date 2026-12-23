@@ -11,7 +11,7 @@
   ],
   "conflict": false,
   "priority": 1,
-  "documents": 4,
+  "documents": 5,
   "section": "Result and scope",
   "evidence": {
     "saved": [
@@ -44,12 +44,12 @@
     },
     {
       "page": "decompile/index.md",
-      "line": 549,
+      "line": 569,
       "match": "adresse",
       "heading": "Staff System",
       "quote": "| `006902f0` | `Staff_PickSpriteVariant` (lookup sprite variant count from `DAT_009d7008[type*3]`; return `(random>>2) % count`) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
       "alias": "Staff_PickSpriteVariant",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-peep.md",
@@ -59,6 +59,15 @@
       "quote": "| +0x10 | BYTE  | **Sprite variant** (from `Staff_PickSpriteVariant(sprite_id)`) |",
       "alias": null,
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 288,
+      "match": "adresse",
+      "heading": "Differences from the original, not ported",
+      "quote": "- The order of the sprite sheets within a generation (`006902f0`) is unverified.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     },
     {
       "page": "projects/simulation-core.md",

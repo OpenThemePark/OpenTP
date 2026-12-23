@@ -15,12 +15,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 988,
+      "line": 1008,
       "match": "adresse",
       "heading": "Next Priority Queue",
       "quote": "8. **`thunk_FUN_007ba870`/`007ba960`/`007baa30`** — QSOUND API wrappers called by `Music_TrackAdvance`; parameter semantics partially inferred (channel, mode, volume/pan) but not yet confirmed against QMIXER docs.",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-sound.md",

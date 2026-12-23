@@ -20,9 +20,9 @@ public partial class CameraIntro : Node
     private readonly List<CanvasLayer> _layers = new();
     private readonly AudioStreamWav?[] _voices = new AudioStreamWav?[3];
     private AudioStreamPlayer _speaker = null!;
-    private int _nextVoice, _lastTick = -1;
+    private int _nextVoice;
     private double _elapsed, _voiceEnd;
-    private bool _running;
+    private bool _running, _tableStarted;
     private IntroEffects? _effects;
     private double _silenceUntil;
     // Preview preference, not an inferred native duration.
@@ -101,6 +101,44 @@ public partial class CameraIntro : Node
         GD.Print($"[CameraIntro] {_keys.Length} poses, first={_keys[0].Origin}, last={_keys[^1].Origin}");
     }
 
+    internal event System.Action<AudioStreamWav?>? Completed;
+    private AudioStreamWav? _fileSpeech;
+    private CanvasLayer? _portrait;
+    private IncMd2Button? _skip;
+
+    // Game.exe 0052d5a0 binds slot 1b19b. Its UI record at 009ba278
+    // overlays !frame on mugshot at (1636,49)-(1999,411) on a 2048x1536 canvas.
+    private void BuildPortrait()
+    {
+        _portrait = new CanvasLayer { Name = "Maybury", Layer = 80, Visible = false };
+        AddChild(_portrait);
+        var holder = new Control { Name = "Portrait", MouseFilter = Control.MouseFilterEnum.Ignore };
+        _portrait.AddChild(holder);
+        holder.Size = new Vector2(414, 414);
+        var models = new PersonnelModels(_loader, holder);
+        models.Portrait(0, 0, 0, 414, 25, 26, 363, 362);
+        // Game.exe 009ba2a8, control 1b19c: b_skip, (1826,1315)-(2031,1519).
+        // Keep it independent of the speaking portrait during pauses.
+        var controls = new CanvasLayer { Name = "IntroControls", Layer = 81 };
+        AddChild(controls);
+        _skip = IncMd2Button.Create(_loader, "skip", new Vector2(205, 204));
+        _skip.Name = "SkipIntro";
+        _skip.Pressed += Finish;
+        controls.AddChild(_skip);
+        void Layout()
+        {
+            var size = GetViewport().GetVisibleRect().Size;
+            float scale = Mathf.Min(size.X / 2048f, size.Y / 1536f);
+            _skip.Scale = Vector2.One * scale;
+            _skip.Position = size - new Vector2(222, 221) * scale;
+            holder.Scale = Vector2.One * scale;
+            holder.Position = new Vector2(size.X - 437 * scale, 23 * scale);
+        }
+        Layout();
+        GetViewport().SizeChanged += Layout;
+        holder.TreeExiting += () => GetViewport().SizeChanged -= Layout;
+    }
+
     public void Play(Camera3D camera)
     {
         try
@@ -116,13 +154,18 @@ public partial class CameraIntro : Node
             try
             {
                 using var bank = new OpenTP.SdtArchive(new MemoryStream(fs.ReadAllBytes("global/Speech/speechHD.SDT")));
-                for (int i = 0; i < 3; i++)
+                AudioStreamWav? Voice(int id)
                 {
-                    string stem = $"SP_{1018+i}";
-                    var clip = bank.soundFiles.FirstOrDefault(x => x.Name.StartsWith(stem, System.StringComparison.OrdinalIgnoreCase));
-                    if (clip != null) _voices[i] = Decode(clip.SoundData);
-                    GD.Print($"[CameraIntro] {stem} length={_voices[i]?.GetLength()}");
+                    string stem = $"SP_{id:D4}";
+                    var clip = bank.soundFiles.FirstOrDefault(x => Path.GetFileNameWithoutExtension(x.Name)
+                        .Equals(stem, System.StringComparison.OrdinalIgnoreCase));
+                    var voice = clip == null ? null : Decode(clip.SoundData);
+                    if (voice != null) voice.ResourceName = stem;
+                    GD.Print($"[CameraIntro] {stem} length={voice?.GetLength()}");
+                    return voice;
                 }
+                for (int i = 0; i < _voices.Length; i++) _voices[i] = Voice(1018 + i);
+                _fileSpeech = Voice(1108);
             }
             catch (System.Exception ex) { GD.PushWarning($"Intro speech unavailable: {ex.Message}"); }
             try
@@ -131,10 +174,12 @@ public partial class CameraIntro : Node
                 _vm.ScriptEvent += _effects.Play;
             }
             catch (System.Exception ex) { GD.PushWarning($"Intro effects unavailable: {ex.Message}"); }
+            BuildPortrait();
             _camera = camera;
             _previous = camera.ProcessMode;
             _previousFov = camera.Fov;
             _previousAspect = camera.KeepAspect;
+            _loader.SetExternalPoseClock(_animation, true);
             _running = true;
             camera.ProcessMode = ProcessModeEnum.Disabled;
             _view = CinematicView.Apply(camera, GetParent(), fogEnabled: false);
@@ -179,7 +224,7 @@ public partial class CameraIntro : Node
 
     public override void _Input(InputEvent input)
     {
-        if (!_running || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }) return;
+        if (!_running || HasMeta("intro_finished") || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }) return;
         GetViewport().SetInputAsHandled();
         Finish();
     }
@@ -187,7 +232,8 @@ public partial class CameraIntro : Node
     public override void _Process(double delta)
     {
         if (!_running) return;
-        if (Input.IsActionJustPressed("ui_accept")) { Finish(); return; }
+        if (!IsInstanceValid(_vm) || _loader.CurrentLevel != "wIntro") { QueueFree(); return; }
+        if (!HasMeta("intro_finished") && Input.IsActionJustPressed("ui_accept")) { Finish(); return; }
         _elapsed += delta;
         // Presentation timing uses the loader tick. Speech is queued, never cut short.
         int last = _keys.Length - 1;
@@ -203,10 +249,17 @@ public partial class CameraIntro : Node
             _camera.GlobalTransform = new Transform3D(turn * _keys[last].Basis,
                 _orbitPivot + turn * (_keys[last].Origin - _orbitPivot));
         }
-        if (k != _lastTick)
+        // Use the same fractional sample as the camera, including the final key.
+        if (!_tableStarted)
         {
-            _loader.SeekAnimation(_animation, (float)k / last);
-            _lastTick = k;
+            _loader.SeekAnimation(_animation, tick / last);
+            if (k == last)
+            {
+                // In cameram.MD2 the cars, rings and boats return to the same
+                // positions at 560 and 800. Helper 155 lifts the whole diorama.
+                _loader.LoopTabletop(_animation, 560, 155);
+                _tableStarted = true;
+            }
         }
         int status = _vm.GetVar("VAR_SPEECHSTATUS", 0);
         bool talking = _elapsed < _voiceEnd || (Audible && _speaker.Playing);
@@ -227,17 +280,38 @@ public partial class CameraIntro : Node
             }
             _nextVoice++;
         }
+        if (_portrait != null)
+            _portrait.Visible = _elapsed < _voiceEnd || (Audible && _speaker.Playing);
         if (k == last && _nextVoice == 3 && !talking && _elapsed >= _voiceEnd &&
             (_vm.GetVar("VAR_OBSTACLEFLAG", 0) != 0 || _elapsed > 50))
         {
-            if (!HasMeta("intro_finished")) SetMeta("intro_finished",true);
-            if (!HasMeta("keep_orbiting")) Finish();
+            if (!HasMeta("intro_finished"))
+            {
+                SetMeta("intro_finished",true);
+                if (HasMeta("keep_orbiting")) NotifyCompletion();
+                else Finish();
+            }
         }
+    }
+
+    private void NotifyCompletion()
+    {
+        _skip?.Hide();
+        Completed?.Invoke(_fileSpeech);
+        Completed = null;
     }
 
     private void Finish()
     {
+        if (_running && !_tableStarted && _keys.Length > 0)
+        {
+            _camera.GlobalTransform = _keys[^1];
+            _loader.SeekAnimation(_animation, 1f);
+            _loader.LoopTabletop(_animation, 560, 155);
+            _tableStarted = true;
+        }
         Restore();
+        NotifyCompletion();
         QueueFree();
     }
 
@@ -248,6 +322,8 @@ public partial class CameraIntro : Node
         _effects = null;
         if (!_running) return;
         _running = false;
+        if (IsInstanceValid(_loader) && IsInstanceValid(_animation))
+            _loader.SetExternalPoseClock(_animation, false);
         if (IsInstanceValid(_speaker)) _speaker.Stop();
         if (IsInstanceValid(_camera))
         {

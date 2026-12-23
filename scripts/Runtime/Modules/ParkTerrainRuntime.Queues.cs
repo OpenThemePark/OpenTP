@@ -53,6 +53,20 @@ public sealed partial class ParkTerrainRuntime
 		return true;
 	}
 
+	/// <summary>
+	/// Placed attractions with a queue: its tiles from the entrance outwards, the path it
+	/// reaches, and the exit once a path tile is against it.
+	/// </summary>
+	internal IEnumerable<(Node3D Root, TpiObjectInfo Object, IReadOnlyList<Vector2I> Cells, Vector2I Entrance,
+		Vector2I? Path, Vector2I? Exit)> QueueLayouts()
+	{
+		foreach ( var chain in _queuesByRide.Values )
+			if ( _placedObjectsByAnchor.TryGetValue( chain.Ride, out var placed ) && GodotObject.IsInstanceValid( placed.Root ) &&
+				 !placed.Root.IsQueuedForDeletion() )
+				yield return (placed.Root, placed.Object, chain.Cells, chain.Entrance, chain.Path,
+					chain.Exit is { } exit && IsNormalPath( exit ) && JoinsOtherPath( new[] { exit } ) ? exit : null);
+	}
+
 	/// <summary>The last tile of a ride's queue, or null when the ride has none.</summary>
 	public Vector2I? QueueEnd( Vector2I ride )
 		=> _queuesByRide.TryGetValue( ride, out var chain ) ? chain.Cells[^1] : null;
@@ -185,6 +199,8 @@ public sealed partial class ParkTerrainRuntime
 					return true;
 		return false;
 	}
+
+	internal bool IsQueueCell( Vector2I tile ) => _queuesByCell.ContainsKey( tile );
 
 	public bool IsNormalPath( Vector2I coord )
 		=> _tileGrid != null && _tileGrid.InBounds( coord.X, coord.Y ) && !_queuesByCell.ContainsKey( coord ) &&

@@ -15,6 +15,7 @@ public partial class ObjectInteractor : Node3D
 	private const int MenuShowAnimationsId = 103;
 	private const int MenuTriggerObstacleAnimationId = 104;
 	private const int MenuDestroyId = 105;
+	private const int MenuRideSettingsId = 106;
 
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex, string ParamName), Variant> _originalShaderParams = new();
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex), Color> _originalStandardAlbedoColors = new();
@@ -305,6 +306,7 @@ public partial class ObjectInteractor : Node3D
 			if ( material is ShaderMaterial shaderMaterial )
 			{
 				CacheShaderParam( mesh, surfaceIndex, shaderMaterial, "HoverBrightness", 1.0f );
+				CacheShaderParam( mesh, surfaceIndex, shaderMaterial, "HoverRim", 0.0f );
 				CacheShaderColorParam( mesh, surfaceIndex, shaderMaterial, "albedo_color" );
 				CacheShaderColorParam( mesh, surfaceIndex, shaderMaterial, "Color" );
 			}
@@ -354,6 +356,7 @@ public partial class ObjectInteractor : Node3D
 			if ( material is ShaderMaterial shaderMaterial )
 			{
 				shaderMaterial.SetShaderParameter( "HoverBrightness", brightnessMultiplier );
+				shaderMaterial.SetShaderParameter( "HoverRim", 1.0f );
 				ApplyShaderColorBrightness( shaderMaterial, "albedo_color", brightnessMultiplier );
 				ApplyShaderColorBrightness( shaderMaterial, "Color", brightnessMultiplier );
 			}
@@ -440,9 +443,13 @@ public partial class ObjectInteractor : Node3D
 		contextMenu.AddItem( "Call an engineer", MenuCallEngineerId );
 		var gate = EntranceGate;
 		string openLabel = gate != null ? gate.GateOpen ? "Close" : "Open"
-			: RideVm?.IsUnbuiltSpecial == true ? "Open" : "Open/Close";
+			: RideVm?.IsUnbuiltSpecial == true ? "Open"
+			: AttractionStatus is {} status ? status == RideStatus.Open ? "Close" : "Open"
+			: "Open/Close";
 		contextMenu.AddItem( openLabel, MenuOpenCloseId );
 		if ( gate != null ) contextMenu.SetItemDisabled( contextMenu.ItemCount - 1, gate.GateBusy );
+		if ( AttractionStatus != null )
+			contextMenu.AddItem( "Ride settings", MenuRideSettingsId );
 		contextMenu.AddItem( "Edit entrance", MenuEditEntranceId );
 		contextMenu.AddSeparator();
 		contextMenu.AddItem( "[DEBUG] Animations", MenuShowAnimationsId );
@@ -477,13 +484,22 @@ public partial class ObjectInteractor : Node3D
 				}
 				else if ( RideVm is { IsUnbuiltSpecial: true } ride )
 					ride.BuildSpecial();
+				else if ( AttractionStatus is {} status )
+					RideDialog.Toggle( OwningLevel!, ParentObject!, status );
 				else if ( IsObstacleObject() || IsGateLikeObject() )
 					TriggerInteractiveDebugAnimation();
 				else
 					GD.Print( $"[{parentName}] Opening/Closing..." );
 				break;
 			case MenuEditEntranceId:
-				GD.Print( $"[{parentName}] Editing entrance..." );
+				if ( EntranceGate != null && OwningLevel?.Finance is { } finance )
+					EntranceDialog.Open( GetTree().Root, finance );
+				else
+					GD.Print( $"[{parentName}] Editing entrance..." );
+				break;
+			case MenuRideSettingsId:
+				if ( OwningLevel is {} level && ParentObject != null )
+					RideDialog.Open( GetTree().Root, level, ParentObject );
 				break;
 			case MenuShowAnimationsId:
 				if ( ParentObject != null && AnimationWindow != null )
@@ -500,6 +516,22 @@ public partial class ObjectInteractor : Node3D
 				break;
 		}
 	}
+
+	private LevelLoader? OwningLevel
+	{
+		get
+		{
+			Node? node = ParentObject;
+			while ( node is not null and not LevelLoader )
+				node = node.GetParent();
+			return node as LevelLoader;
+		}
+	}
+
+	// The status of a placed ride, or null for anything a player cannot open or close.
+	private RideStatus? AttractionStatus
+		=> ParentObject is {} root && OwningLevel is {} level && RideDialog.Settings( level, root ) != null
+			? level.GetRideStatus( root ) : null;
 
 	private GodotRideVM? RideVm => ParentObject is {} parent
 		? parent.GetNodeOrNull<GodotRideVM>( $"{parent.Name}_rse" ) : null;

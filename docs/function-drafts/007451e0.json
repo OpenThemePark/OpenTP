@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 721,
+      "line": 741,
       "match": "adresse",
       "heading": "TPWS — Per-park save",
       "quote": "| `007451e0` | `Park_LoadFromFile` (create World obj, call `GMS_ReadFile` then `SaveGame_ReadFile`) | — | confirmed |",
       "alias": "Park_LoadFromFile",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "reverse-engineering/bugs-jeu-original.md",
@@ -35,12 +35,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 142,
+      "line": 143,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- Save/load system fully mapped for both file formats. **TPWS** (per-park): `SaveGame_WriteFile` (`0043ee20`) writes data into a memory stream via `SaveGame_Write` (`00441060`), BILZ-compresses it (`BILZ_Compress` `007cff80`), and writes the result to disk; `SaveGame_ReadFile` (`0043f370`) inverts this. `SaveGame_Write` emits 17 subsystem chunks in fixed order (GActionRec, World/`DLRW`, scripts/`CSPS`, PAR status/`TRAP`, MessageCentre/`SSEM`, Clock/`KOLC`, VanillaTime/`TNAV`, GameSystem/`SYSG`, RidePhysics/`SYSR`, KartRides/`KART`, FlyingRides/`RYLF`, RSSE/`ESSR`, Camera/`EMAK`, Coasters/`SAOC`, Sound/`NUOS`, Cheat/`STHC`, AdvisorScoring/`CSDA`, UI) with sync markers written after each chunk. **GMS** (global profile): `GMS_WriteFile` (`0074c8f0`) / `GMS_ReadFile` (`0074d110`) delegate to `GMS_SerializeBody` (`0074d840`) which handles STAT/AMTA/MEHT/DTOT/RAHS/MAPS sections in a single read/write function parameterised by direction. `Park_LoadFromFile` (`007451e0`) coordinates loading by reading GMS first, then TPWS. See `docs/decompile/index.md` §Save/Load.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

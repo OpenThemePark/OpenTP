@@ -11,7 +11,7 @@
   ],
   "conflict": false,
   "priority": 1,
-  "documents": 2,
+  "documents": 3,
   "section": "Stall / Attraction Entity (entity type 3)",
   "evidence": {
     "saved": [
@@ -37,6 +37,15 @@
       "quote": "| `005e4cb0` | `RideEntity_SimTick` | likely | Type-3 entity tick: queue slots, speed tier, capacity metric |",
       "alias": "RideEntity_SimTick",
       "sha256": "01e85b23f61b8c9087a9accf20647beb9f6e7d2fe19941517a9b033887b39651"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 183,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "Ride tick (`005e4cb0`, `005e5670`): an open ride calls the head of its queue when",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     },
     {
       "page": "reverse-engineering/bugs-jeu-original.md",

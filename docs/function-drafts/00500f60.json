@@ -22,7 +22,7 @@
       "heading": "Text Resources",
       "quote": "| `00500f60` | `UIText_GetString` (`(uint index, char unicode_flag) -> wchar_t*`; ECX=`[DAT_00a0d5fc]` UITEXT table; calls `StringTable_GetEntry`; converts MB→Unicode via `[DAT_00a0d5e4]`; primary static buf at `DAT_00a4e56c`) | confirmed | [subsystem-research.md](subsystem-research.md) |",
       "alias": "UIText_GetString",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-research.md",
@@ -44,21 +44,21 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 149,
+      "line": 150,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **UITEXT string loader fully mapped**: `UIText_GetString` (`00500f60`) confirmed. Takes `(uint index, char unicode_flag)`; reads the global UITEXT table handle from `DAT_00a0d5fc`; calls `StringTable_GetEntry` (`008935a0`) which does bounds-check + pointer-array lookup at `this+0x0C`; converts MB→Unicode via `DAT_00a0d5e4` converter object into a static 0x3FFF-wchar buffer at `DAT_00a4e56c`. `Language_LoadAllTables` (`004468e0`) loads all 31 string tables at startup; UITEXT is table slot `+0x1C5` (table ID `0x3EF`). All 31 .str table names and IDs documented in `subsystem-research.md`. **Research Lab screen mapped**: `ResearchScreen_Open` (`00575570`) sets title widget `0x4658` via `UIText_GetString(0x11D=285)` (\"Research Lab\") and populates 6 category buttons with indices `0x11D–0x122` and `0x126`. Entry path: `Entity_OnClick` (`00503630`) → `entity.flags & 0x200` → open. 6 new functions named; subsystem-research.md updated.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/page-catalog.md",
-      "line": 35,
+      "line": 36,
       "match": "adresse",
       "heading": "Canonical Pages",
       "quote": "| [decompile/subsystem-research.md](../decompile/subsystem-research.md) | reference | active | 2026-04-27 | Research tick state machine, struct layout, progress/fatigue/salary model, 9 named sub-functions; Research Lab entity (type 0xe), project sub-struct, ride unlock table; UITEXT string loader (`UIText_GetString` `00500f60`), all 31 .str table slots, Research Lab UI screen with full UITEXT index map (0x11D–0x126). |",
       "alias": null,
-      "sha256": "b3ba823619942dbee4c37e08dc6493bdb20ca30e882fa0df2782203ecc42d62a"
+      "sha256": "05a5e932b97ada8febd4450416f5514f448d360dbe2d39bd09936bc353d3f036"
     }
   ],
   "callers": [

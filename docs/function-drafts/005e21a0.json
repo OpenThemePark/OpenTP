@@ -1,0 +1,91 @@
+{
+  "address": "005e21a0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e21a0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Wear and breakdown (`005e4790`, `005e25b0`, `005e21a0`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 216,
+      "match": "adresse",
+      "heading": "Wear and breakdown (`005e4790`, `005e25b0`, `005e21a0`)",
+      "quote": "## Wear and breakdown (`005e4790`, `005e25b0`, `005e21a0`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005e2410",
+      "005e2475"
+    ],
+    [
+      "005e24b0",
+      "005e24c1"
+    ],
+    [
+      "005e24f0",
+      "005e2552"
+    ],
+    [
+      "005e25b0",
+      "005e269d"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e21ef"
+    ],
+    [
+      "0043c700",
+      "005e220f"
+    ],
+    [
+      "0043c700",
+      "005e2231"
+    ],
+    [
+      "0043c700",
+      "005e225d"
+    ],
+    [
+      "0043c700",
+      "005e22b3"
+    ],
+    [
+      "0043c700",
+      "005e22d7"
+    ],
+    [
+      "0043c700",
+      "005e2303"
+    ],
+    [
+      "0043c700",
+      "005e2359"
+    ],
+    [
+      "006b0740",
+      "005e21ab"
+    ],
+    [
+      "006b0c90",
+      "005e21b3"
+    ],
+    [
+      "0086fab0",
+      "005e21c3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

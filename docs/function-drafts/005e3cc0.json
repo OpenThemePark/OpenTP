@@ -1,0 +1,87 @@
+{
+  "address": "005e3cc0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e3cc0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ported",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `005e5670` ride call, `005e3cc0` evict, `00619980` release | same | synthetic ride test |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005e1cd0",
+      "005e1d7d"
+    ],
+    [
+      "005e4cb0",
+      "005e4f9b"
+    ],
+    [
+      "005e5160",
+      "005e51ac"
+    ],
+    [
+      "005e5160",
+      "005e52c0"
+    ],
+    [
+      "005e5160",
+      "005e53e7"
+    ],
+    [
+      "005e5670",
+      "005e5816"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "005e3d42"
+    ],
+    [
+      "005e0100",
+      "005e3d6d"
+    ],
+    [
+      "006182a0",
+      "005e3d4c"
+    ],
+    [
+      "00619700",
+      "005e3d76"
+    ],
+    [
+      "006375c0",
+      "005e3d05"
+    ],
+    [
+      "006375c0",
+      "005e3d19"
+    ],
+    [
+      "006b0740",
+      "005e3ccb"
+    ],
+    [
+      "006b0c90",
+      "005e3cd3"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

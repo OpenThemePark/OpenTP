@@ -1,0 +1,63 @@
+{
+  "address": "005e1440",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e1440",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Attractions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 178,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "tile `+0x48` at `UsageInfo.ExitCellAppearPos` (`005e1440`). Each fraction is kept as",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "006176c0",
+      "00617755"
+    ],
+    [
+      "00619980",
+      "006199f5"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e1487"
+    ],
+    [
+      "0043c700",
+      "005e14a9"
+    ],
+    [
+      "0043c700",
+      "005e14f4"
+    ],
+    [
+      "0043c700",
+      "005e1516"
+    ],
+    [
+      "0086fab0",
+      "005e159d"
+    ],
+    [
+      "0086fab0",
+      "005e15ae"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

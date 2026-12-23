@@ -1,0 +1,192 @@
+{
+  "address": "0060c3f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0060c3f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 424,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `0060c3f0` | visitor constructor (starting values and first destination; ported) | partial | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "Spawn (`005bcf90`, `0060c3f0`)",
+      "quote": "## Spawn (`005bcf90`, `0060c3f0`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcf90",
+      "005bcff4"
+    ],
+    [
+      "006499e0",
+      "00649b3b"
+    ],
+    [
+      "00649c10",
+      "00649ca6"
+    ]
+  ],
+  "callees": [
+    [
+      "00435fc0",
+      "0060cb0b"
+    ],
+    [
+      "00436dd0",
+      "0060cb63"
+    ],
+    [
+      "005d1000",
+      "0060c9e5"
+    ],
+    [
+      "005d79b0",
+      "0060ca6e"
+    ],
+    [
+      "005d7b10",
+      "0060ca39"
+    ],
+    [
+      "00608f00",
+      "0060c419"
+    ],
+    [
+      "0060ae00",
+      "0060cac9"
+    ],
+    [
+      "0060b3f0",
+      "0060c9ee"
+    ],
+    [
+      "0060b700",
+      "0060cad4"
+    ],
+    [
+      "0060b7f0",
+      "0060ca9e"
+    ],
+    [
+      "0060be00",
+      "0060c9f5"
+    ],
+    [
+      "0061a540",
+      "0060ca13"
+    ],
+    [
+      "0061a540",
+      "0060cac1"
+    ],
+    [
+      "006375c0",
+      "0060c7f0"
+    ],
+    [
+      "006375c0",
+      "0060c86c"
+    ],
+    [
+      "006375c0",
+      "0060cafe"
+    ],
+    [
+      "006493e0",
+      "0060c5a7"
+    ],
+    [
+      "006493e0",
+      "0060c5de"
+    ],
+    [
+      "006493e0",
+      "0060c5f0"
+    ],
+    [
+      "006493e0",
+      "0060c6a5"
+    ],
+    [
+      "006493e0",
+      "0060c744"
+    ],
+    [
+      "006493e0",
+      "0060c76a"
+    ],
+    [
+      "006493e0",
+      "0060c790"
+    ],
+    [
+      "006493e0",
+      "0060c7c8"
+    ],
+    [
+      "006493e0",
+      "0060c7d3"
+    ],
+    [
+      "006493e0",
+      "0060ca29"
+    ],
+    [
+      "006493e0",
+      "0060ca44"
+    ],
+    [
+      "00649430",
+      "0060c88a"
+    ],
+    [
+      "00650560",
+      "0060ca04"
+    ],
+    [
+      "006902f0",
+      "0060c8eb"
+    ],
+    [
+      "0086fab0",
+      "0060c728"
+    ],
+    [
+      "0086fab0",
+      "0060c95f"
+    ],
+    [
+      "0086fab0",
+      "0060c984"
+    ],
+    [
+      "0086fed9",
+      "0060cb26"
+    ],
+    [
+      "0086ff04",
+      "0060cb4c"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

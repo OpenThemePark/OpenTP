@@ -43,7 +43,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- Current receipt r4: 1266/16049 retained. New 0065b610, 0065b570, 0065b5c0",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -52,7 +52,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "  Next: owner+58 odd selector, shared RNG via 0065b5c0, inspect retained parents",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

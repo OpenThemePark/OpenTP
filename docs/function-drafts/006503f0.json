@@ -1,0 +1,51 @@
+{
+  "address": "006503f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006503f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Arrival (`005bcb10`, `005bcd60`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 85,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "3. When nobody waits to go home (`006503f0`: head of the drop-off 0 tile in state `0x1e`),",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcb10",
+      "005bcc36"
+    ]
+  ],
+  "callees": [
+    [
+      "005d79f0",
+      "00650407"
+    ],
+    [
+      "005d79f0",
+      "00650415"
+    ],
+    [
+      "005d79f0",
+      "00650435"
+    ],
+    [
+      "005d79f0",
+      "00650459"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

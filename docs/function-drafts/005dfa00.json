@@ -1,0 +1,67 @@
+{
+  "address": "005dfa00",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005dfa00",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ride settings (`005dfb10`, `005dfa00`, `005e3df0`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 207,
+      "match": "adresse",
+      "heading": "Ride settings (`005dfb10`, `005dfa00`, `005e3df0`)",
+      "quote": "## Ride settings (`005dfb10`, `005dfa00`, `005e3df0`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "0057fa40",
+      "0057fa85"
+    ],
+    [
+      "0057fd60",
+      "0057ff28"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005dfa19"
+    ],
+    [
+      "0043c700",
+      "005dfa45"
+    ],
+    [
+      "0043c700",
+      "005dfa65"
+    ],
+    [
+      "0043c700",
+      "005dfa85"
+    ],
+    [
+      "004d15a0",
+      "005dfabe"
+    ],
+    [
+      "006b0740",
+      "005dfaa5"
+    ],
+    [
+      "006b0780",
+      "005dfaae"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -22,12 +22,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 617,
+      "line": 637,
       "match": "adresse",
       "heading": "Advisor System",
       "quote": "| `0071b940` | `Advisor_GetBaseCueId` (returns descriptor +0x24; missing response returns cue 0x3f6) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
       "alias": "Advisor_GetBaseCueId",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-economy-advisor.md",

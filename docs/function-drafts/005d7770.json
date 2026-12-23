@@ -44,12 +44,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 123,
+      "line": 124,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **MapEffect spread system fully mapped**: `MapEffect_Spread` (`005d7770`) reads a 5-short effect template from `world+0x1e9104 + effect_type*0xc` and distributes it across a radius of tiles. All 6 callers of `MapEffect_AddSource` enumerated — only type 0 (Entertainer→happiness short[0]) and type 3 (Guard→security short[3]) are used at runtime. Types 1 (illness) and 2 (hunger) have template slots but **zero callers** — confirmed vestigial. Effect template table starts at `world+0x1e9104`, immediately after Section C end. 9 new functions named: `Entertainer_StartWork`, `Entertainer_StartWork_Path`, `Entertainer_Assign`, `Entertainer_UpdateTile`, `Entertainer_RemoveEffect`, `Guard_StartWork`, `Guard_UpdateTile`, `Guard_RemoveEffect`, `MapEffect_SaveLoad`. Parkmap doc updated with full template table layout and writer/reader function tables.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

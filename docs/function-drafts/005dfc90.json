@@ -1,0 +1,80 @@
+{
+  "address": "005dfc90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005dfc90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Park score (`005b05d0`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 102,
+      "match": "adresse",
+      "heading": "Park score (`005b05d0`)",
+      "quote": "Over the ride list, for attractions whose config `+0x600` is 0 or 2 and that `005dfc90`",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 162,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "queue (`005dfc90`). `006101e0` scores it: distance, queue length when nearer than 3 tiles,",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005b05d0",
+      "005b0633"
+    ],
+    [
+      "00610080",
+      "0061010b"
+    ],
+    [
+      "006114b0",
+      "00611637"
+    ],
+    [
+      "00618990",
+      "006189e2"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005dfd18"
+    ],
+    [
+      "0043c700",
+      "005dfd46"
+    ],
+    [
+      "0043c700",
+      "005dfd6e"
+    ],
+    [
+      "00485bb0",
+      "005dfd27"
+    ],
+    [
+      "005e0280",
+      "005dfcf2"
+    ],
+    [
+      "005e0550",
+      "005dfcd7"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -65,7 +65,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "  00473c90 copies four bounds to caller at 0065f800/0065fa3e via 0040bc17.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -74,7 +74,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "  witness for 00473c90. Separate from pending connected 55 delegation.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

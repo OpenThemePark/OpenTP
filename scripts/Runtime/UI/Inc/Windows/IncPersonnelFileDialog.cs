@@ -6,10 +6,31 @@ using System.Linq;
 
 public partial class IncPersonnelFileDialog : Control
 {
-	private const float VirtualWidth = 1385f;
-	private const float VirtualHeight = 994f;
+	// Game.exe 009c1084..009c14b0, controls c73d-c740 and c754-c759.
+	// Native rectangles use a 2048 x 1536 virtual screen.
+	private const float VirtualWidth = 2048f;
+	private const float VirtualHeight = 1536f;
+	private static readonly Color Ink = new( 0.23f, 0.21f, 0.17f );
+	private static readonly Color Blue = new( 0.13f, 0.30f, 0.58f );
+	private static readonly string[] Parks = { "science", "water", "arabian" };
+	private readonly string?[] _profiles = new string?[4];
+	private readonly List<Node3D> _selectedTabs = new();
+	private readonly List<Control> _fields = new();
+	private readonly List<Label> _entries = new();
+	private PersonnelModels _models = null!;
+	private Node3D _box = null!, _okModel = null!;
+	private Button _ok = null!;
+	private readonly List<(string Park, string Path)> _files = new();
+	private readonly List<CanvasLayer> _hiddenLayers = new();
+	private readonly List<Button> _tabs = new();
+	private PopupMenu _saves = null!;
+	private LineEdit _name = null!;
+	private Label _message = null!;
+	private Button _enter = null!, _load = null!;
+	private bool IsNew => _profiles[_selectedProfileIndex] == null;
+	private bool French => GameOptions.Language == GameLanguage.French;
 
-	private readonly List<PlayerProfileSummary> _profiles = new();
+	private Camera3D? _tableCamera;
 	private LevelLoader _loader = null!;
 	private Control _canvas = null!;
 	private FontFile? _uiFont;
@@ -18,7 +39,7 @@ public partial class IncPersonnelFileDialog : Control
 
 	public IncPersonnelFileDialog()
 	{
-		_closeAction = Close;
+		_closeAction = () => { if ( _loader.CurrentLevel == "wIntro" ) Quit(); else Close(); };
 	}
 
 	public void Init( LevelLoader loader )
@@ -26,28 +47,54 @@ public partial class IncPersonnelFileDialog : Control
 		_loader = loader;
 		ProcessMode = ProcessModeEnum.Always;
 		MouseFilter = MouseFilterEnum.Stop;
-		SetAnchorsPreset( LayoutPreset.FullRect );
+		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		Visible = false;
-
-
 	}
 
-	public void Open()
+	private AudioStreamPlayer? _speech;
+
+	public void Open( AudioStreamWav? speech = null )
 	{
 		if ( Visible )
 			return;
 
-		ReloadProfiles();
+		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		Array.Clear( _profiles );
+		foreach ( var dir in EnumerateProfileDirectories() )
+		{
+			int slot = GetProfileSortKey( dir );
+			if ( slot is >= 1 and <= 4 ) _profiles[slot - 1] ??= dir;
+		}
+		_selectedProfileIndex = 0;
 		if (_canvas == null)
 		{
 			_uiFont = LoadFont( "UTAHMRG_" ) ?? LoadFont( "" );
 			Build();
 			Resized += UpdateCanvasTransform;
 		}
+		if ( _loader.CurrentLevel == "wIntro" && _loader.GetParent().GetNodeOrNull<Node>( "GameUiRoot" ) is {} ui )
+			foreach ( var layer in ui.FindChildren( "*", "CanvasLayer", true, false ).OfType<CanvasLayer>() )
+				if ( layer.Visible ) { _hiddenLayers.Add( layer ); layer.Hide(); }
+		if ( _loader.CurrentLevel == "wIntro" && _loader.GetParent().GetNodeOrNull<Camera3D>( "Camera" ) is {} camera
+			&& camera.ProcessMode != ProcessModeEnum.Disabled )
+		{
+			// ParkCamera resumes its own transform on the next frame.
+			_tableCamera = new Camera3D { Name = "PersonnelView", Fov = camera.Fov, KeepAspect = camera.KeepAspect };
+			_loader.GetParent().AddChild( _tableCamera );
+			_tableCamera.GlobalTransform = camera.GlobalTransform;
+			CinematicView.Apply( _tableCamera, _loader.GetParent(), fogEnabled: false );
+			_tableCamera.MakeCurrent();
+		}
 		Visible = true;
-		RefreshProfileText();
+		ShowPage( 0 );
 		UpdateCanvasTransform();
 		UiWindowStack.Push( _closeAction );
+		if ( speech != null )
+		{
+			_speech = new AudioStreamPlayer { Name = "PersonnelSpeech", Stream = speech };
+			AddChild( _speech );
+			_speech.Play();
+		}
 	}
 
 	public void Close()
@@ -56,22 +103,28 @@ public partial class IncPersonnelFileDialog : Control
 			return;
 
 		Visible = false;
+		if ( _speech != null )
+		{
+			_speech.Stop();
+			_speech.QueueFree();
+			_speech = null;
+		}
+		if ( IsInstanceValid( _tableCamera ) )
+		{
+			_loader.GetParent().GetNode<Camera3D>( "Camera" ).MakeCurrent();
+			_tableCamera.QueueFree();
+			_tableCamera = null;
+		}
+		foreach ( var layer in _hiddenLayers )
+			if ( IsInstanceValid( layer ) ) layer.Show();
+		_hiddenLayers.Clear();
 		UiWindowStack.Remove( _closeAction );
 	}
 
+	public override void _ExitTree() => UiWindowStack.Remove( _closeAction );
+
 	private void Build()
 	{
-		foreach ( var child in GetChildren() )
-			child.QueueFree();
-
-		var shade = new ColorRect
-		{
-			Color = new Color( 0f, 0f, 0f, 0.08f ),
-			MouseFilter = MouseFilterEnum.Ignore,
-		};
-		shade.SetAnchorsPreset( LayoutPreset.FullRect );
-		AddChild( shade );
-
 		_canvas = new Control
 		{
 			Name = "PersonnelFileCanvas",
@@ -80,163 +133,192 @@ public partial class IncPersonnelFileDialog : Control
 		};
 		AddChild( _canvas );
 
-		AddMd2( "!window.MD2", -24, -60, 1353, 1136, breakAspect: true );
-		AddMd2( "filetab.MD2", 180, 146, 254, 88 );
-		AddMd2( "filetab.MD2", 402, 146, 254, 88 );
-		AddMd2( "filetab.MD2", 624, 146, 254, 88 );
-		AddMd2( "filetab.MD2", 846, 146, 254, 88 );
-		AddMd2( "filepage.MD2", 88, 168, 1118, 772 );
-
-		AddMd2Button( "filebut.MD2", 168, 725, 305, 82, Ui( UiString.EnterGame ), null );
-		AddMd2Button( "filebut.MD2", 491, 725, 305, 82, Ui( UiString.LoadAGame ), null );
-		AddMd2Button( "filebut.MD2", 817, 725, 305, 82, Ui( UiString.DeletePlayer ), null );
-		AddMd2Button( "b_ltoggle10.MD2", 136, 890, 385, 72, Ui( UiString.QuitGame ), Close );
-		AddMd2Button( "b_ltoggle10.MD2", 776, 890, 385, 72, Ui( UiString.CoasterDesignKit ), null, Colors.White );
-
-		AddLabel( Ui( UiString.PersonnelFile ), 125, 40, 620, 58, 36, Colors.White, HorizontalAlignment.Left );
-
+		_models = new PersonnelModels( _loader, _canvas );
+		_models.Add( "!window_s.MD2", 273, 72, 1502, 1392 );
+		AddLabel( Ui( UiString.PersonnelFile ), 397, 82, 1072, 79, 45, Colors.White, HorizontalAlignment.Left );
+		int[] edges = { 438, 739, 1040, 1340, 1641 };
 		for ( int i = 0; i < 4; i++ )
 		{
-			int tabIndex = i;
-			var tabButton = new Button
-			{
-				Flat = true,
-				FocusMode = FocusModeEnum.None,
-				MouseDefaultCursorShape = CursorShape.PointingHand,
-			};
-			ApplyInvisibleButtonStyle( tabButton );
-			SetRect( tabButton, 180 + i * 222, 146, 254, 88 );
-			tabButton.Pressed += () =>
-			{
-				if ( tabIndex < _profiles.Count )
-				{
-					_selectedProfileIndex = tabIndex;
-					RefreshProfileText();
-				}
-			};
-			_canvas.AddChild( tabButton );
+			int tab = i;
+			var button = AddMd2Button( "filetab.MD2", edges[i], 228, edges[i+1] - edges[i], 103, "", () => ShowPage( tab ) );
+			button.Name = $"Profile{tab}";
+			button.AddThemeFontSizeOverride( "font_size", 26 );
+			_tabs.Add( button );
 		}
-
-		AddContentLines();
-		AddProfileDynamicLabels();
-		UpdateCanvasTransform();
-	}
-
-	private readonly List<Label> _tabLabels = new();
-	private readonly List<Label> _dynamicLabels = new();
-
-	private void AddProfileDynamicLabels()
-	{
-		_tabLabels.Clear();
-		_dynamicLabels.Clear();
-
+		_models.Add( "filepage.MD2", 389, 318, 1301, 897 );
 		for ( int i = 0; i < 4; i++ )
-			_tabLabels.Add( AddLabel( "", 190 + i * 222, 174, 230, 34, 24, new Color( 0.23f, 0.21f, 0.17f ), HorizontalAlignment.Center ) );
+			_selectedTabs.Add( _models.Add( "filetab.MD2", edges[i], 228, edges[i+1] - edges[i], 103, 3 ) );
 
-		_dynamicLabels.Add( AddLabel( "", 168, 286, 440, 52, 38, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 793, 288, 250, 42, 28, new Color( 0.23f, 0.21f, 0.17f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 1062, 288, 120, 42, 30, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 472, 382, 180, 42, 30, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 472, 430, 180, 42, 30, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 1062, 382, 180, 42, 30, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 1062, 430, 230, 42, 30, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 472, 517, 440, 42, 32, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 472, 565, 440, 42, 32, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 472, 613, 440, 42, 32, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
-		_dynamicLabels.Add( AddLabel( "", 472, 684, 560, 42, 32, new Color( 0.20f, 0.37f, 0.66f ), HorizontalAlignment.Left ) );
+		void Caption( string text, int x, int y, int w = 350 )
+			=> _fields.Add( AddLabel( text, x, y, w, 64, 32, Ink, HorizontalAlignment.Left ) );
+		void Entry( int x, int y, int w, int h )
+		{
+			var line = AddLabel( "", x, y, w, h, 46, Blue, HorizontalAlignment.Left );
+			_fields.Add( line );
+			_entries.Add( line );
+		}
+		Entry( 437, 399, 400, 71 );
+		Caption( Ui( UiString.ShareholdingPctColon ), 437, 503 );
+		Entry( 798, 503, 200, 64 );
+		Caption( Ui( UiString.SharesOwnedColon ), 437, 555 );
+		Entry( 798, 555, 200, 64 );
+		Caption( Ui( UiString.SharePriceColon ), 1075, 503 );
+		Entry( 1436, 503, 200, 64 );
+		Caption( Ui( UiString.PortfolioValueColon ), 1075, 555 );
+		Entry( 1436, 555, 200, 64 );
+		Caption( Ui( UiString.GoldenTicketsColon ), 1174, 400, 250 );
+		Entry( 1436, 400, 200, 64 );
+		Caption( ParkTitle( "science" ), 437, 649 );
+		Entry( 799, 653, 840, 69 );
+		Caption( ParkTitle( "water" ), 437, 705 );
+		Entry( 799, 705, 840, 69 );
+		Caption( ParkTitle( "arabian" ), 437, 758 );
+		Entry( 799, 755, 840, 70 );
+		Caption( Ui( UiString.CurrentObjectiveColon ), 437, 860 );
+		Entry( 799, 860, 840, 116 );
+		var objective = _entries[^1];
+		objective.Name = "CurrentObjective";
+		objective.VerticalAlignment = VerticalAlignment.Top;
+		objective.Position += new Vector2( 0, (64 - objective.GetLineHeight()) / 2f );
+		objective.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		objective.MaxLinesVisible = 2;
+		objective.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		objective.AddThemeConstantOverride( "line_spacing", 52 - objective.GetLineHeight() );
 
-		RefreshProfileText();
+		_box = _models.Add( "filebox.MD2", 729, 360, 632, 102 );
+		_okModel = _models.Add( "filebutok.MD2", 1252, 357, 102, 102 );
+		_ok = AddMd2Button( "", 1252, 357, 102, 102, "", Enter );
+		_name = new LineEdit { Name = "PlayerName", PlaceholderText = Ui( 32 ), MaxLength = 30 };
+		SetRect( _name, 763, 389, 480, 44 );
+		_canvas.AddChild( _name );
+		_name.TextChanged += _ => _ok.Disabled = string.IsNullOrWhiteSpace( _name.Text );
+		_name.TextSubmitted += _ => Enter();
+		foreach ( var state in new[] { "normal", "focus" } ) _name.AddThemeStyleboxOverride( state, new StyleBoxEmpty() );
+		if ( _uiFont != null ) _name.AddThemeFontOverride( "font", _uiFont );
+		_name.AddThemeFontSizeOverride( "font_size", 32 );
+		_name.AddThemeColorOverride( "font_color", Blue );
+		_name.AddThemeColorOverride( "font_placeholder_color", Ink );
+		_name.AddThemeColorOverride( "caret_color", Blue );
+		_saves = new PopupMenu { Name = "SaveList" };
+		_canvas.AddChild( _saves );
+		_saves.IndexPressed += i => EnterFile( (int)i );
+		_message = AddLabel( "", 438, 925, 1196, 64, 30, Ink, HorizontalAlignment.Left );
+		_enter = AddMd2Button( "filebut.MD2", 440, 1001, 380, 102, Ui( UiString.EnterGame ), Enter );
+		_enter.Name = "EnterGame";
+		_load = AddMd2Button( "filebut.MD2", 850, 1001, 380, 102, Ui( UiString.LoadAGame ), () => _saves.PopupCentered() );
+		_load.Name = "LoadGame";
+		AddMd2Button( "filebut.MD2", 1260, 1001, 380, 102, Ui( UiString.DeletePlayer ), null );
+		_models.Add( "!f_plain.MD2", 389, 1250, 469, 110 );
+		_models.Add( "!f_plain.MD2", 1221, 1250, 469, 110 );
+		AddMd2Button( "b_ltoggle10.MD2", 403, 1263, 442, 83, Ui( UiString.QuitGame ), Quit, Colors.White );
+		AddMd2Button( "b_ltoggle10.MD2", 1234, 1263, 442, 83, Ui( UiString.CoasterDesignKit ), null, Colors.White );
+		_models.Portrait( 4, 1816, 1240, 193, 20, 20, 153, 153 );
 	}
 
-	private void RefreshProfileText()
+	private void Quit()
 	{
-		while ( _profiles.Count < 4 )
-			_profiles.Add( PlayerProfileSummary.CreatePlaceholder( _profiles.Count == 3 ? Ui( UiString.NewPlayer ) : "gte" ) );
+		Close();
+		GetTree().Paused = false;
+		_loader.CallDeferred( nameof( LevelLoader.Reload ), "menu" );
+	}
 
-		_selectedProfileIndex = Mathf.Clamp( _selectedProfileIndex, 0, _profiles.Count - 1 );
-		var profile = _profiles[_selectedProfileIndex];
+	private int _resume;
+	private void ShowPage( int index )
+	{
+		_selectedProfileIndex = index;
+		for ( int i = 0; i < _tabs.Count; i++ )
+		{
+			_tabs[i].Text = _profiles[i] is string dir ? StripProfilePrefix( Path.GetFileName( dir ) ) : Ui( UiString.NewPlayer );
+			_selectedTabs[i].Visible = i == index;
+		}
+		foreach ( var field in _fields ) field.Visible = !IsNew;
+		foreach ( var line in _entries ) line.Text = "";
+		_box.Visible = _okModel.Visible = _ok.Visible = _name.Visible = IsNew;
+		_name.Clear();
+		_message.Text = "";
+		_ok.Disabled = _load.Disabled = _enter.Disabled = true;
+		_files.Clear();
+		_saves.Clear();
+		_resume = -1;
+		_models.Refresh();
+		if ( _profiles[index] is not string root ) { _name.GrabFocus(); return; }
+		foreach ( string park in Parks )
+		{
+			string dir = Path.Combine( root, park );
+			if ( !Directory.Exists( dir ) ) continue;
+			foreach ( string path in Directory.EnumerateFiles( dir ) )
+				if ( Path.GetExtension( path ).Equals( ".tpws", StringComparison.OrdinalIgnoreCase ) )
+					_files.Add( (park, path) );
+		}
+		_files.Sort( (a, b) => File.GetLastWriteTimeUtc( b.Path ).CompareTo( File.GetLastWriteTimeUtc( a.Path ) ) );
+		foreach ( var file in _files )
+			_saves.AddItem( $"{Path.GetFileNameWithoutExtension( file.Path )}   ·   {ParkTitle( file.Park )}   ·   {File.GetLastWriteTime( file.Path ):dd/MM/yyyy HH:mm}" );
+		_load.Disabled = _files.Count == 0;
+		var gms = Directory.EnumerateFiles( root ).FirstOrDefault( p => Path.GetFileName( p ).Equals( "autosave.GMS", StringComparison.OrdinalIgnoreCase ) );
+		if ( gms == null ) return;
+		try
+		{
+			var profile = PersonnelSummary.Read( gms );
+			if ( profile == null ) return;
+			_resume = _files.FindIndex( f => f.Park == profile.Park && Path.GetFileName( f.Path ).Equals( "autosave.TPWS", StringComparison.OrdinalIgnoreCase ) );
+			_enter.Disabled = _resume < 0;
+			void Write( int row, string text ) => _entries[row].Text = text;
+			Write( 0, UiText.Personnel( "PROMOTIONLEVELS", profile.Rank ) );
+			Write( 5, profile.Tickets.ToString() );
+			for ( int i = 0; i < Parks.Length; i++ )
+				if ( profile.Progress.TryGetValue( Parks[i], out int? done ) )
+					Write( 6 + i, done == null ? Ui( UiString.ZoneNotOpened ) :
+						Ui( 27 ).Replace( "{0}", done.ToString() ).Replace( "{1}", "10" ) );
+			string operation = UiText.Personnel( "OPERATION", profile.Mission );
+			if ( profile.Mission == -1 ) Write( 9, Ui( 36 ) );
+			else if ( operation.Length > 0 )
+			{
+				// The objective comes from the mission, independently of the last park visited.
+				var mission = SamLoader.LoadMission( $"missions/miss{profile.Mission:D2}.sam" );
+				string zone = mission?.EndingTheme switch { 0 => "arabian", 1 => "science", 2 => "water", _ => "" };
+				Write( 9, zone.Length == 0 ? operation : operation + ", " + ParkTitle( zone ).Replace( ' ', '\u00a0' ) );
+			}
+			var shares = new OpenTP.GmsFile( gms ).CompanyShares;
+			if ( shares.SharePercentage is int pct ) Write( 1, $"{pct}%" );
+			if ( shares.NumberOwned is int count ) Write( 2, count.ToString() );
+			if ( shares.CurrentValue is decimal price )
+			{
+				price = decimal.Truncate( price );
+				Write( 3, $"$ {price:0}" );
+				if ( shares.NumberOwned is int owned ) Write( 4, $"$ {price * owned:0}" );
+			}
+		}
+		catch ( Exception ex ) { GD.PushWarning( $"[PersonnelFile] {ex.Message}" ); }
+	}
 
-		for ( int i = 0; i < _tabLabels.Count; i++ )
-			_tabLabels[i].Text = _profiles[i].Name;
+	private static string ParkTitle( string park ) => UiText.Personnel( "THEMENAMES",
+		park switch { "science" => 0, "water" => 1, "arabian" => 3, _ => -1 } );
 
-		if ( _dynamicLabels.Count == 0 )
+	private void Enter()
+	{
+		if ( IsNew && !_ok.Disabled ) EnterFile( -1 );
+		else if ( !_enter.Disabled ) EnterFile( _resume );
+	}
+
+	private void EnterFile( int index )
+	{
+		if ( !Visible || (!IsNew && (uint)index >= (uint)_files.Count) ) return;
+		string player = IsNew ? _name.Text.Trim() : _tabs[_selectedProfileIndex].Text;
+		// miss00.sam starts in Land of Invention.
+		var (park, path) = IsNew ? ("science", (string?)null) : _files[index];
+		var save = path == null ? null : TpwsSaveLoader.LoadSave( path );
+		if ( path != null && save == null )
+		{
+			_message.Text = French ? "Impossible de lire cette sauvegarde." : "Could not read this save.";
 			return;
-
-		int sharePrice = Mathf.RoundToInt( (float)( profile.SharePrice ?? 115m ) );
-		int shares = profile.SharesOwned ?? 4900;
-		int portfolio = sharePrice * shares;
-		_dynamicLabels[0].Text = ResolveRankLabel();
-		_dynamicLabels[1].Text = Ui( UiString.GoldenTicketsColon );
-		_dynamicLabels[2].Text = "3";
-		_dynamicLabels[3].Text = $"{profile.SharePercentage ?? 16} %";
-		_dynamicLabels[4].Text = $"{shares}";
-		_dynamicLabels[5].Text = $"$ {sharePrice}";
-		_dynamicLabels[6].Text = $"$ {portfolio}";
-		_dynamicLabels[7].Text = FormatChallengesComplete( 4, 10 );
-		_dynamicLabels[8].Text = FormatChallengesComplete( 2, 10 );
-		_dynamicLabels[9].Text = FormatChallengesComplete( 0, 10 );
-		_dynamicLabels[10].Text = "Operation Retour !, Nuits d'Arabie";
-	}
-
-	private void AddContentLines()
-	{
-		var lineColor = new Color( 0.68f, 0.83f, 0.84f, 0.45f );
-		foreach ( var y in new[] { 286f, 332f, 378f, 424f, 470f, 516f, 562f, 608f, 654f, 700f, 746f, 792f, 838f, 884f } )
-			AddLine( 126, y, 1100, lineColor );
-
-		var textColor = new Color( 0.23f, 0.21f, 0.17f );
-		AddLabel( Ui( UiString.ShareholdingPctColon ), 168, 384, 310, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( Ui( UiString.SharesOwnedColon ), 168, 432, 310, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( Ui( UiString.SharePriceColon ), 704, 384, 330, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( Ui( UiString.PortfolioValueColon ), 704, 432, 360, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( GetThemeDisplayName( "Land of Invention", "Pays de la decouverte" ), 168, 518, 320, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( GetThemeDisplayName( "Polar Zone", "Zone arctique" ), 168, 566, 320, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( GetThemeDisplayName( "Arabian Nights", "Nuits d'Arabie" ), 168, 614, 320, 40, 27, textColor, HorizontalAlignment.Left );
-		AddLabel( Ui( UiString.CurrentObjectiveColon ), 168, 684, 320, 40, 27, textColor, HorizontalAlignment.Left );
-	}
-
-	private void AddLine( float x, float y, float width, Color color )
-	{
-		var line = new ColorRect { Color = color, MouseFilter = MouseFilterEnum.Ignore };
-		SetRect( line, x, y, width, 4 );
-		_canvas.AddChild( line );
+		}
+		Close();
+		GetTree().Paused = false;
+		Callable.From( () => _loader.EnterFromFiles( player, park, path, save ) ).CallDeferred();
 	}
 
 	private static string Ui( int stringId )
 		=> UiText.Get( stringId ).Replace( '\n', ' ' ).Trim();
-
-	private static string ResolveRankLabel()
-	{
-		return GameOptions.Language switch
-		{
-			GameLanguage.French => "Directeur adjoint",
-			GameLanguage.Dutch => "Adjunct-directeur",
-			GameLanguage.German => "Stellvertretender Direktor",
-			GameLanguage.Swedish => "Bitradande direktor",
-			_ => "Assistant Managing Director",
-		};
-	}
-
-	private static string FormatChallengesComplete( int complete, int total )
-	{
-		return GameOptions.Language switch
-		{
-			GameLanguage.French => $"{complete} defis sur {total} reussis",
-			GameLanguage.Dutch => $"{complete} uitdagingen van {total} voltooid",
-			GameLanguage.German => $"{complete} von {total} Herausforderungen geschafft",
-			GameLanguage.Swedish => $"{complete} av {total} utmaningar klara",
-			_ => $"{complete} challenges out of {total} complete",
-		};
-	}
-
-	private static string GetThemeDisplayName( string english, string french )
-	{
-		return GameOptions.Language switch
-		{
-			GameLanguage.French => french,
-			_ => english,
-		};
-	}
 
 	private Label AddLabel(
 		string text,
@@ -251,6 +333,7 @@ public partial class IncPersonnelFileDialog : Control
 		var label = new Label
 		{
 			Text = text,
+			TextureFilter = TextureFilterEnum.Linear,
 			HorizontalAlignment = alignment,
 			VerticalAlignment = VerticalAlignment.Center,
 			MouseFilter = MouseFilterEnum.Ignore,
@@ -264,7 +347,7 @@ public partial class IncPersonnelFileDialog : Control
 		return label;
 	}
 
-	private void AddMd2Button(
+	private Button AddMd2Button(
 		string asset,
 		float x,
 		float y,
@@ -274,16 +357,21 @@ public partial class IncPersonnelFileDialog : Control
 		Action? action,
 		Color? labelColor = null )
 	{
-		AddMd2( asset, x, y, width, height );
-		AddLabel( label, x + 8, y + 8, width - 16, height - 16, 28, labelColor ?? new Color( 0.23f, 0.21f, 0.17f ), HorizontalAlignment.Center );
+		if ( asset.Length > 0 ) _models.Add( asset, x, y, width, height );
 		var button = new Button
 		{
-			Flat = true,
+			Flat = true, Text = label, ClipText = true, TextureFilter = TextureFilterEnum.Linear,
 			FocusMode = FocusModeEnum.None,
 			MouseDefaultCursorShape = action == null ? CursorShape.Arrow : CursorShape.PointingHand,
 			Disabled = action == null,
 		};
 		ApplyInvisibleButtonStyle( button );
+		if ( _uiFont != null ) button.AddThemeFontOverride( "font", _uiFont );
+		button.AddThemeFontSizeOverride( "font_size", 34 );
+		button.AddThemeColorOverride( "font_color", labelColor ?? Ink );
+		button.AddThemeColorOverride( "font_hover_color", Blue );
+		button.AddThemeColorOverride( "font_pressed_color", Blue );
+		button.AddThemeColorOverride( "font_disabled_color", labelColor ?? Ink );
 		SetRect( button, x, y, width, height );
 		if ( action != null )
 		{
@@ -291,6 +379,7 @@ public partial class IncPersonnelFileDialog : Control
 			button.Pressed += action.Invoke;
 		}
 		_canvas.AddChild( button );
+		return button;
 	}
 
 	private static void ApplyInvisibleButtonStyle( Button button )
@@ -303,100 +392,12 @@ public partial class IncPersonnelFileDialog : Control
 		button.AddThemeStyleboxOverride( "focus", empty );
 	}
 
-	private void AddMd2( string asset, float x, float y, float width, float height, bool breakAspect = false )
-	{
-		var holder = new Control { MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
-		SetRect( holder, x, y, width, height );
-		_canvas.AddChild( holder );
-
-		Node3D node = ResolveMd2Node( asset );
-		var stretchRoot = new Node3D { Name = $"{node.Name}_stretch" };
-		stretchRoot.AddChild( node );
-		var baseMeshScales = UiViewportHelper.EnumerateMeshInstances( node )
-			.ToDictionary( mesh => mesh, mesh => mesh.Scale );
-		bool stretchVerticalOnZ = UsesTopDownPlane( node );
-
-		var (viewport, camera) = UiViewportHelper.AddMd2Backdrop( holder, stretchRoot );
-		float naturalAspect = UiViewportHelper.FrameToMeshBounds( viewport, camera, stretchRoot );
-
-		void Sync()
-		{
-			if ( !GodotObject.IsInstanceValid( holder ) || !GodotObject.IsInstanceValid( viewport ) || !GodotObject.IsInstanceValid( camera ) )
-				return;
-
-			if ( breakAspect && naturalAspect > 0.001f && holder.Size.Y > 0.001f )
-				ApplyAspectStretch( holder.Size, baseMeshScales, naturalAspect, stretchVerticalOnZ );
-			UiViewportHelper.SyncViewportToControl( holder, viewport, camera, stretchRoot );
-		}
-
-		holder.ItemRectChanged += Sync;
-		Callable.From( Sync ).CallDeferred();
-	}
-
-	private Node3D ResolveMd2Node( string asset )
-	{
-		var bare = Path.GetFileNameWithoutExtension( asset );
-		if ( asset.StartsWith( "!", StringComparison.OrdinalIgnoreCase ) )
-			return _loader.BuildUiMd2PreviewNode( asset );
-		if ( bare.StartsWith( "b_", StringComparison.OrdinalIgnoreCase ) )
-			return _loader.BuildUiMd2DefaultPreviewNode( asset );
-		return _loader.BuildUiMd2DefaultPreviewNode( asset );
-	}
-
-	private static bool UsesTopDownPlane( Node3D node )
-	{
-		if ( !UiViewportHelper.TryGetMergedMeshBounds( node, out var merged ) )
-			return false;
-
-		float halfX = merged.Size.X * 0.5f;
-		float halfY = merged.Size.Y * 0.5f;
-		float halfZ = merged.Size.Z * 0.5f;
-		return halfY < halfX * 0.1f && halfZ > halfX * 0.1f;
-	}
-
-	private static void ApplyAspectStretch(
-		Vector2 size,
-		Dictionary<MeshInstance3D, Vector3> baseMeshScales,
-		float naturalAspect,
-		bool stretchVerticalOnZ )
-	{
-		float targetAspect = size.X / Mathf.Max( 1f, size.Y );
-		var stretch = Vector3.One;
-		if ( targetAspect >= naturalAspect )
-			stretch.X = targetAspect / naturalAspect;
-		else if ( stretchVerticalOnZ )
-			stretch.Z = naturalAspect / targetAspect;
-		else
-			stretch.Y = naturalAspect / targetAspect;
-
-		foreach ( var (mesh, baseScale) in baseMeshScales )
-		{
-			if ( GodotObject.IsInstanceValid( mesh ) )
-				mesh.Scale = new Vector3( baseScale.X * stretch.X, baseScale.Y * stretch.Y, baseScale.Z * stretch.Z );
-		}
-	}
-
-	private void ReloadProfiles()
-	{
-		_profiles.Clear();
-		foreach ( var profileDir in EnumerateProfileDirectories().Take( 3 ) )
-			_profiles.Add( LoadProfileSummary( profileDir ) );
-
-		if ( _profiles.Count == 0 )
-			_profiles.Add( PlayerProfileSummary.CreatePlaceholder( "Antonin" ) );
-
-		while ( _profiles.Count < 3 )
-			_profiles.Add( PlayerProfileSummary.CreatePlaceholder( _profiles.Count == 1 ? "OpenTP" : "gte" ) );
-
-		_profiles.Add( PlayerProfileSummary.CreatePlaceholder( "Nouveau joueur" ) );
-	}
-
 	private static IEnumerable<string> EnumerateProfileDirectories()
 	{
-		if ( OpenTP.Common.GlobalNamespace.FileSystem is not OpenTP.BaseFileSystem fs || fs.MountedRoots.Count == 0 )
+		if ( string.IsNullOrEmpty( TpiLoader.DataPath ) )
 			yield break;
 
-		string usersRoot = Path.GetFullPath( Path.Combine( fs.MountedRoots[0], "..", "save", "users" ) );
+		string usersRoot = Path.GetFullPath( Path.Combine( TpiLoader.DataPath, "..", "save", "users" ) );
 		if ( !Directory.Exists( usersRoot ) )
 			yield break;
 
@@ -416,32 +417,6 @@ public partial class IncPersonnelFileDialog : Control
 		}
 
 		return value == 0 ? int.MaxValue : value;
-	}
-
-	private static PlayerProfileSummary LoadProfileSummary( string profileDir )
-	{
-		string displayName = StripProfilePrefix( Path.GetFileName( profileDir ) );
-		var gmsPath = Directory.GetFiles( profileDir, "*.GMS", SearchOption.TopDirectoryOnly )
-			.OrderByDescending( path => string.Equals( Path.GetFileName( path ), "autosave.GMS", StringComparison.OrdinalIgnoreCase ) )
-			.ThenByDescending( File.GetLastWriteTimeUtc )
-			.FirstOrDefault();
-
-		if ( string.IsNullOrEmpty( gmsPath ) )
-			return PlayerProfileSummary.CreatePlaceholder( displayName );
-
-		try
-		{
-			var gms = new OpenTP.GmsFile( gmsPath );
-			return new PlayerProfileSummary(
-				displayName,
-				gms.CompanyShares.NumberOwned,
-				gms.CompanyShares.SharePercentage,
-				gms.CompanyShares.CurrentValue );
-		}
-		catch
-		{
-			return PlayerProfileSummary.CreatePlaceholder( displayName );
-		}
 	}
 
 	private static string StripProfilePrefix( string name )
@@ -474,13 +449,4 @@ public partial class IncPersonnelFileDialog : Control
 		control.Size = new Vector2( width, height );
 	}
 
-	private readonly record struct PlayerProfileSummary(
-		string Name,
-		int? SharesOwned,
-		int? SharePercentage,
-		decimal? SharePrice )
-	{
-		public static PlayerProfileSummary CreatePlaceholder( string name )
-			=> new( name, null, null, null );
-	}
 }

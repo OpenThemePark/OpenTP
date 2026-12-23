@@ -10,8 +10,14 @@ public sealed partial class IncAttractDialog
 		foreach (var child in _catalogTabStrip.GetChildren())
 			child.QueueFree();
 
+		_suppressTabChange = true;
 		foreach (var child in _tabContainer.GetChildren())
+		{
+			_tabContainer.RemoveChild(child);
 			child.QueueFree();
+		}
+		_suppressTabChange = false;
+		_currentSelection = null;
 
 		_tabEntries.Clear();
 		_tabIndexBySubDir.Clear();
@@ -51,12 +57,13 @@ public sealed partial class IncAttractDialog
 			{
 				var entry = entries[i];
 				var metadata = entry.Definition.Metadata!;
-				var name = string.IsNullOrWhiteSpace(metadata.Name) ? entry.Definition.WadName : metadata.Name;
+				var name = entry.Title;
 				var price = metadata.Upgrades.Length > 0 ? metadata.Upgrades[0].CostOfUpgrade.ToString("N0") : "N/A";
 
 				var item = tree.CreateItem(treeRoot);
 				item.SetText(0, name);
-				item.SetText(1, price);
+				item.SetText(1, entry.Tickets > 0 ? $"{entry.Tickets} ticket{(entry.Tickets == 1 ? "" : "s")}" : price);
+				if (entry.Tickets > 0) item.SetCustomColor(1, new Color("ffd462"));
 				item.SetText(2, "0");
 				item.SetMetadata(0, i);
 			}
@@ -242,14 +249,14 @@ public sealed partial class IncAttractDialog
 
 	private List<CatalogEntry> LoadCategoryEntries(CategoryDef category)
 	{
-		return _loader.ObjectCatalog
-			.GetBySubDir(category.SubDir)
-			.Where(o => o.Metadata != null)
-			.Where(o => o.Metadata!.WhichUiType != 4)
-			.OrderBy(
-				o => string.IsNullOrWhiteSpace(o.Metadata!.Name) ? o.WadName : o.Metadata.Name,
-				StringComparer.OrdinalIgnoreCase)
-			.Select(o => new CatalogEntry(o))
+		var box = _loader.ObjectCatalog.Get("rides/mystery");
+		return _loader.ObjectCatalog.GetBySubDir(category.SubDir)
+			.Where(LobbyProgress.InCatalogue)
+			.Select(o => (Item: o, Cost: LobbyProgress.TicketPrice(o)))
+			.Where(x => x.Cost == 0 || (box != null && x.Item.Category == ObjectCategory.Ride))
+			.Select(x => new CatalogEntry(x.Item, x.Cost, x.Cost > 0 ? box! : x.Item))
+			.OrderBy(entry => entry.Tickets)
+			.ThenBy(entry => entry.Title, StringComparer.OrdinalIgnoreCase)
 			.ToList();
 	}
 }

@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 743,
+      "line": 763,
       "match": "adresse",
       "heading": "TPWS — Per-park save",
       "quote": "| `004f8630` | `UI_LoadSave` (last TPWS UI slot; currently a no-op stub) | — | confirmed |",
       "alias": "UI_LoadSave",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-gamescreen-runtime.md",

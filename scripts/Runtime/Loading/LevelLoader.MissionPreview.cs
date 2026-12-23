@@ -43,10 +43,12 @@ public partial class LevelLoader
 		if ( theme < 0 || visualLocks.Count == 0 ) return regions;
 
 		// 005d7a70 and 00677cf0 anchor clicks at entrance B + (3,0).
-		// The map stores SAM Y along tile X, as in ParseHoardings.
+		// The map stores SAM Y along tile X, as in ParseHoardings. Two more rows
+		// are a fit, not a reading of the exe: with them the outlines meet the
+		// hoardings.map edges and the river, paths and cliffs of all three parks.
 		var entrance = SamLoader.LoadLevel( $"levels/{CurrentLevel}" ).FixedItems;
 		var offset = GetHoardingsMapSampleOffset( CurrentLevel );
-		var origin = new Vector2I( entrance.EntranceBY, entrance.EntranceBX + 3 ) - offset;
+		var origin = new Vector2I( entrance.EntranceBY + 2, entrance.EntranceBX + 3 ) - offset;
 		// Include initially lit ground as a source along the perimeter. Some
 		// strips only touch the starting park, separated by water on both sides.
 		var candidates = visualLocks.Union( floor ).ToArray();
@@ -97,6 +99,14 @@ public partial class LevelLoader
 				frontier.Enqueue( next );
 			}
 		}
+
+		// Locked water and walls have no floor tile to flood through: give what is
+		// left to the region beside it, so it lights up with its bank.
+		var rest = new Queue<Vector2I>( regions.Keys );
+		while ( rest.TryDequeue( out var cell ) )
+			foreach ( var next in new[] { cell + Vector2I.Left, cell + Vector2I.Right, cell + Vector2I.Up, cell + Vector2I.Down } )
+				if ( visualLocks.Contains( next ) && regions.TryAdd( next, regions[cell] ) )
+					rest.Enqueue( next );
 
 		// Keep the initial hoardings.map authoritative, including on rewind.
 		foreach ( var cell in floor )

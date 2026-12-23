@@ -50,17 +50,20 @@ public partial class LevelLoader
 
 		public bool HasPosition( int mesh ) => _bindings.Any( b => b.Mesh == mesh );
 
-		public void Apply( N.Matrix4x4[] local, float tick )
+		public void Apply( N.Matrix4x4[] local, float tick, TabletopLoop? tabletop = null )
 		{
+			N.Vector3 Sample( Model.CompactPositionTrack track ) =>
+				track.Sample( tabletop != null && track.NodeIndex == tabletop.Lift ? tabletop.End : tick );
+
 			// Static local matrices already include the helper's initial displacement.
 			// Obstacle and feature clips also store absolute positions under an invisible root. The first
 			// key can be far from the bind pose, even for an almost static curve.
 			// Keys under an invisible node are relative to it (jacobd holders under node 33).
 			foreach ( var (mesh, track, absolute, _, frame) in _bindings )
-				if ( absolute ) local[mesh].Translation = N.Vector3.Transform( track.Sample( tick ), frame );
+				if ( absolute ) local[mesh].Translation = N.Vector3.Transform( Sample( track ), frame );
 			foreach ( var (mesh, track, absolute, basis, _) in _bindings )
 				if ( !absolute )
-					local[mesh].Translation += N.Vector3.TransformNormal( track.Sample( tick ) - track.Points[0], basis );
+					local[mesh].Translation += N.Vector3.TransformNormal( Sample( track ) - track.Points[0], basis );
 		}
 	}
 }

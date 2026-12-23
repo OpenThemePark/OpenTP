@@ -1,0 +1,60 @@
+{
+  "address": "0063e010",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0063e010",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Left to decompile before a port",
+  "evidence": {
+    "saved": [
+      "ev_eb20f08bfaba7405080b5860610088797170f76ab80470551abec447941ebe9b",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "Left to decompile before a port",
+      "quote": "`0063e010`, `0063f550`, `0063f9b0`, the writers of the tile records (to map the runtime",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "0063dd20",
+      "0063dd7b"
+    ],
+    [
+      "0063dd20",
+      "0063ddc9"
+    ],
+    [
+      "0063dd20",
+      "0063de05"
+    ]
+  ],
+  "callees": [
+    [
+      "005d2060",
+      "0063e049"
+    ],
+    [
+      "005d2060",
+      "0063e06e"
+    ],
+    [
+      "005d2060",
+      "0063e08e"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -6,21 +6,31 @@ namespace OpenTP;
 /// TPI sprite animation descriptor (.ESP).
 ///
 /// Layout:
-///   [0x00]  "ESP_FILE2.00" (12 bytes, null-padded to 256 bytes total)
-///           The padded region contains the corresponding .TPC/.TPS filename.
-///   [0x100] Animation sequence table (variable, little-endian):
-///           uint16 anim_count — number of animation sequences
-///           per sequence:
-///             uint16 frame_count
-///             uint16[] frame_indices (indices into the TPC frame array)
+///   [0x000]  "ESP_FILE2.00", the sprite sheet name, padded to 256 bytes
+///   [0x10E]  one little-endian record per animation id until the end of the file:
+///              uint16 first frame in the .TPC
+///              uint8  frames per direction
+///              uint8  directions (0 for a sheet with a single view)
+///
+/// The records of a sheet cover its frames exactly: frames run direction by direction.
+/// Verified on every sheet of esprites.wad.
 /// </summary>
 public class ESPFile : BaseFormat
 {
+    private const int TableOffset = 0x10E;
+
+    /// <summary>One animation id of a sheet.</summary>
+    public readonly record struct Animation(int FirstFrame, int FramesPerDirection, int Directions)
+    {
+        /// <summary>Frames of the animation over all its directions.</summary>
+        public int Length => FramesPerDirection * Math.Max(1, Directions);
+    }
+
     /// <summary>The associated sprite-sheet filename (without extension; load as .TPC).</summary>
     public string SpriteName { get; private set; } = string.Empty;
 
-    /// <summary>Animation sequences, each a list of TPC frame indices.</summary>
-    public IReadOnlyList<IReadOnlyList<ushort>> Animations { get; private set; } = [];
+    /// <summary>Animations by id; unused ids have no frames.</summary>
+    public IReadOnlyList<Animation> Animations { get; private set; } = [];
 
     public ESPFile( Stream stream ) => ReadFromStream( stream );
     public ESPFile( string path ) => ReadFromFile( path );
@@ -42,20 +52,10 @@ public class ESPFile : BaseFormat
         // Strip path prefix and .TPS extension; caller loads the .TPC file
         SpriteName = Path.GetFileNameWithoutExtension( fullName.TrimStart( '/', '\\' ) );
 
-        // Animation table at 0x100
-        r.BaseStream.Position = 0x100;
-
-        ushort animCount = r.ReadUInt16();
-        var anims = new List<IReadOnlyList<ushort>>( animCount );
-
-        for ( int i = 0; i < animCount; i++ )
-        {
-            ushort frameCount = r.ReadUInt16();
-            var indices = new ushort[frameCount];
-            for ( int j = 0; j < frameCount; j++ )
-                indices[j] = r.ReadUInt16();
-            anims.Add( indices );
-        }
+        r.BaseStream.Position = TableOffset;
+        var anims = new List<Animation>();
+        while ( r.BaseStream.Position + 4 <= r.BaseStream.Length )
+            anims.Add( new Animation( r.ReadUInt16(), r.ReadByte(), r.ReadByte() ) );
 
         Animations = anims;
     }

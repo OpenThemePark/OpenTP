@@ -1,0 +1,69 @@
+{
+  "address": "005bcf90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bcf90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 423,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005bcf90` | spawn one visitor on the drop-off tile | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 84,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "   per turn (`005bcf90`); at zero it records the turn and sends the transport away.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 119,
+      "match": "adresse",
+      "heading": "Spawn (`005bcf90`, `0060c3f0`)",
+      "quote": "## Spawn (`005bcf90`, `0060c3f0`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcb10",
+      "005bcbc8"
+    ]
+  ],
+  "callees": [
+    [
+      "005d79f0",
+      "005bcfc2"
+    ],
+    [
+      "0060c3f0",
+      "005bcff4"
+    ],
+    [
+      "00638120",
+      "005bcfd4"
+    ],
+    [
+      "006508f0",
+      "005bcfb5"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

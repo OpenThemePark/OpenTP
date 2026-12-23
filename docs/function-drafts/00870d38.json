@@ -27,7 +27,7 @@
       "heading": "App / Window",
       "quote": "| `00870d38` | `_rand` (MSVC CRT recurrence `state*0x343fd+0x269ec3`, returns bits 16–30) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
       "alias": "_rand",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-peep.md",
@@ -49,12 +49,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 113,
+      "line": 114,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- **Staff candidate arithmetic corrected and isolated**: slot types are 0=Handyman, 1=Mechanic, 2=Entertainer, 3=Guard, 4=Researcher, 5=Gardener. In `Staff_InitSlot`, +0x08 is monthly wage, +0x0c agency tier, +0x18 candidate timeout, and +0x1c experience. Agency selection uses CRT `_rand`; sprite, experience, name retries, and timeout use the map-owned `ParkMap_NextRandom` cell (`ParkMap+0x1eab3c`, native archive field `mRandomSeed`, save/load verified). The arithmetic, both generators and the call sequence drive the hiring pool (next item). See `docs/decompile/subsystem-peep.md` §Staff Slots.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

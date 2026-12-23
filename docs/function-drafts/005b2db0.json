@@ -22,30 +22,30 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 448,
+      "line": 468,
       "match": "adresse",
       "heading": "Finance",
       "quote": "| `005b2db0` | `ParkStatistics_CountActiveSupportedEntityType` (005b2de3..005b2e0e: +2 in 4–8 or 20, matches full DWORD argument and +3 is zero; returns count in EAX) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
       "alias": "ParkStatistics_CountActiveSupportedEntityType",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 493,
+      "line": 513,
       "match": "nom",
       "heading": "ParkMap",
       "quote": "| `0061bbd0` | `SAMPostBlock_Init` (after blocks: ch 0x11/0x27/0x21; checks entity count type-8 via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` + `ParkRating_ScoreByCategory`; park attraction tracker) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 535,
+      "line": 555,
       "match": "adresse",
       "heading": "ParkMap",
       "quote": "| `005b2db0` | `ParkStatistics_CountActiveSupportedEntityType` (walk entity slot list; count active slots of matching type byte; types 4/5/6/7/8/20 checked) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": "ParkStatistics_CountActiveSupportedEntityType",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-economy-advisor.md",
@@ -90,7 +90,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- Static alias reconciliation: 00755c70/00756e10 online manager, 00657550 audio categories, 005b2db0 restricted active count. No new reviewed contracts. Next: scheduler and clock aliases.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/simulation-core.md",

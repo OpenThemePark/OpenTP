@@ -47,7 +47,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- Static alias pass: GameMode_Set, Language_BindTable, AdvisorMusic_Update, Device_SubmitStateCommands. Last is descriptive only: trace 0089fc80 → backend before claiming D3D or audio. No Ghidra writes or card promotions.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

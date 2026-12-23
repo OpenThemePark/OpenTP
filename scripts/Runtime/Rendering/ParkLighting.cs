@@ -1,0 +1,145 @@
+using Godot;
+
+/// <summary>
+/// Prototype of a lighting pass over the parks (F6 panel): soft sun and ambient,
+/// ambient occlusion, sun shadows and a rim light on the hovered object. On by default in the
+/// parks; off is the unshaded original look. Settings are not saved. Needs the Forward+ renderer.
+/// </summary>
+public partial class ParkLighting : CanvasLayer
+{
+	private static ParkLighting? _current;
+	private static bool _rimRegistered;
+
+	private Godot.Environment? _environment;
+	private DirectionalLight3D? _sun;
+	private Color _themeAmbient, _themeSun;
+	private float _themeSunEnergy;
+	private bool _themeShadows;
+	private bool _applied;
+	private LevelLoader? _loader;
+	private string _level = "";
+
+	private PanelContainer _panel = null!;
+	private CheckButton _enabled = null!, _occlusion = null!, _shadows = null!, _rim = null!;
+	private HSlider _distance = null!;
+
+	/// <summary>The level loader has just written the theme's own light colours.</summary>
+	public static void ThemeApplied()
+	{
+		if ( _current == null )
+			return;
+		_current.Remember();
+		_current.Apply();
+	}
+
+	public override void _Ready()
+	{
+		_current = this;
+		Layer = 190;
+		if ( !_rimRegistered )
+			RenderingServer.GlobalShaderParameterAdd( "park_rim", RenderingServer.GlobalShaderParameterType.Float, 0f );
+		_rimRegistered = true;
+		_environment = GetParent().GetNodeOrNull<WorldEnvironment>( "WorldEnvironment" )?.Environment;
+		_sun = GetParent().GetNodeOrNull<DirectionalLight3D>( "Sun" );
+		_loader = GetParent().GetNodeOrNull<LevelLoader>( "LevelLoader" );
+		Remember();
+		BuildPanel();
+		Apply();
+	}
+
+	public override void _ExitTree()
+	{
+		if ( _current != this )
+			return;
+		_current = null;
+		SurfaceMaterials.SetLit( false );
+	}
+
+	public override void _UnhandledInput( InputEvent ev )
+	{
+		if ( ev is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F6 } )
+		{
+			_panel.Visible = !_panel.Visible;
+			GetViewport().SetInputAsHandled();
+		}
+	}
+
+	public override void _Process( double delta )
+	{
+		if ( _loader != null && _loader.CurrentLevel != _level )
+			Apply();
+	}
+
+	private void Remember()
+	{
+		if ( _environment != null )
+			_themeAmbient = _environment.AmbientLightColor;
+		if ( _sun != null )
+		{
+			_themeSun = _sun.LightColor;
+			_themeSunEnergy = _sun.LightEnergy;
+			_themeShadows = _sun.ShadowEnabled;
+		}
+	}
+
+	private void Apply()
+	{
+		_level = _loader?.CurrentLevel ?? "";
+		// The menu, the lobby and the intro set up their own light: leave them alone.
+		bool park = _level is not ("menu" or "lobby" or "wIntro");
+		bool on = park && _enabled.ButtonPressed;
+		SurfaceMaterials.SetLit( on );
+		RenderingServer.GlobalShaderParameterSet( "park_rim", on && _rim.ButtonPressed ? 0.6f : 0f );
+
+		if ( !on && !_applied )
+			return;
+		_applied = on;
+
+		if ( _environment != null )
+		{
+			// Flat open ground must come out as in the original, so only shadows darken it:
+			// ambient 0.65 (0.827 in sRGB) + sun 0.44 x 0.795 (the wrap on a flat
+			// surface under this sun) = 1.0 in linear light.
+			_environment.AmbientLightColor = on ? new Color( 0.827f, 0.827f, 0.827f ) : _themeAmbient;
+			_environment.SsaoEnabled = on && _occlusion.ButtonPressed;
+			_environment.SsaoRadius = (float)_distance.Value;
+			_environment.SsaoIntensity = 2f;
+			_environment.SsaoLightAffect = 0.2f;
+		}
+
+		if ( _sun != null )
+		{
+			_sun.LightColor = on ? Colors.White : _themeSun;
+			_sun.LightEnergy = on ? 0.44f : _themeSunEnergy;
+			_sun.ShadowEnabled = on ? _shadows.ButtonPressed : _themeShadows;
+			_sun.DirectionalShadowMaxDistance = 600f;
+			_sun.ShadowBias = 0.15f;
+			_sun.ShadowNormalBias = 2f;
+		}
+	}
+
+	private void BuildPanel()
+	{
+		_panel = new PanelContainer { Visible = false, Position = new Vector2( 24, 120 ) };
+		var rows = new VBoxContainer { CustomMinimumSize = new Vector2( 320, 0 ) };
+		_panel.AddChild( rows );
+		rows.AddChild( new Label { Text = "Lighting (F6)" } );
+		_enabled = Toggle( rows, "Enhanced lighting", true );
+		_occlusion = Toggle( rows, "Ambient occlusion", true );
+		rows.AddChild( new Label { Text = "Occlusion distance" } );
+		_distance = new HSlider { MinValue = 0.5, MaxValue = 8, Step = 0.1, Value = 3 };
+		_distance.ValueChanged += _ => Apply();
+		rows.AddChild( _distance );
+		_shadows = Toggle( rows, "Sun shadows", true );
+		_rim = Toggle( rows, "Rim light on hover", true );
+		AddChild( _panel );
+	}
+
+	private CheckButton Toggle( Container rows, string text, bool on )
+	{
+		var button = new CheckButton { Name = text.Replace( " ", "" ), Text = text, ButtonPressed = on };
+		button.Toggled += _ => Apply();
+		rows.AddChild( button );
+		return button;
+	}
+}

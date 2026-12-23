@@ -299,9 +299,12 @@ public sealed partial class IncAttractDialog
 		var buttonSpacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		buttonRow.AddChild(buttonSpacer);
 
-		var placeButton = IncButton.Create(_loader, "okay", _scale.V(32, 32), "Place selected object");
-		placeButton.Pressed += OnPlacePressed;
-		buttonRow.AddChild(placeButton);
+		_revealButton = new Button { Name = "RevealRide", Visible = false };
+		_revealButton.Pressed += RevealRide;
+		buttonRow.AddChild(_revealButton);
+		_placeButton = IncButton.Create(_loader, "okay", _scale.V(32, 32), "Place selected object");
+		_placeButton.Pressed += OnPlacePressed;
+		buttonRow.AddChild(_placeButton);
 
 		var cancelButton = IncButton.Create(_loader, "cancel", _scale.V(32, 32), "Close");
 		cancelButton.Pressed += CloseDialog;

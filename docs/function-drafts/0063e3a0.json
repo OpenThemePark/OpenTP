@@ -9,8 +9,8 @@
   "aliases": [],
   "conflict": false,
   "priority": 2,
-  "documents": 1,
-  "section": "Outer Person caller closure — static only",
+  "documents": 3,
+  "section": "Finance",
   "evidence": {
     "saved": [
       "ev_b7d4326fc05a29aa0df908552a26f678f96f25b2ef7d6874c56dba14b8a0560d",
@@ -19,6 +19,15 @@
   },
   "sources": [
     {
+      "page": "decompile/index.md",
+      "line": 428,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `0063e3a0` | route setup (waypoint window) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
       "page": "decompile/subsystem-simulation.md",
       "line": 427,
       "match": "adresse",
@@ -26,6 +35,15 @@
       "quote": "Batch D follows the direct callee frontier of batch-A/B/C dossiers, again resolving wrappers through the pinned `thunk_target` chain. It analyzes 26 new inventory-eligible non-thunk addresses: `0041d120`, `0041d1b0`, `00486aa0`, `0048af40`, `0041cd50`, `00472230`, `00473b90`, `00473bc0`, `004748c0`, `00480cb0`, `00486720`, `004877f0`, `00487830`, `00487880`, `00489940`, `0048afb0`, `0048aff0`, `0048d2f0`, `004cdfa0`, `004ce0b0`, `004e46a0`, `0052fd60`, `005d8260`, `005e0a50`, `0063e3a0`, and `0068e8d0`. Four candidates were independently referenced by two selected parents: `0041d120` (`00485d00`, `00486280`), `0041d1b0` (`00486060`, `00486480`), `00486aa0` (`00486970`, `00486bb0`), and `0048af40` (`0048ab40`, `0048b520`). Plan: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-plan-20261214.json`; bundle: `/home/bazzite/.hermes/cache/scratch/simulation-spine-neighbor-d-20261214-r1/evidence.json`; manifest: `.../manifest.json`. The bundle contains 52 Evidence records, 26 unique `analyze_function` dossiers and zero unknowns. Independent validation confirms nonempty pseudocode, pinned binary SHA-256, matching Ghidra project fingerprint, eligible non-thunk entrypoints, and presence of all 26 dossiers in the current scan. This is static connected research only; no gameplay semantics or runtime execution are claimed.",
       "alias": null,
       "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "Movement",
+      "quote": "- `0060b7f0`/`0060b8e0` store the target and call `0063ee80` -> `0063e3a0` on the mover.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

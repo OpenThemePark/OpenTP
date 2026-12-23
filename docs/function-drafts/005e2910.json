@@ -9,7 +9,7 @@
   "aliases": [],
   "conflict": false,
   "priority": 3,
-  "documents": 1,
+  "documents": 2,
   "section": "Withdrawals and affordability",
   "evidence": null,
   "sources": [
@@ -21,6 +21,15 @@
       "quote": "| Upgrade | `Object_CompleteStaffRepair` (`005e2910`) | charged when the mechanic finishes; not connected |",
       "alias": null,
       "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 230,
+      "match": "adresse",
+      "heading": "Wear and breakdown (`005e4790`, `005e25b0`, `005e21a0`)",
+      "quote": "- A repair (`005e2910`) puts condition back to 100 and clears `VAR_WORN` and",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

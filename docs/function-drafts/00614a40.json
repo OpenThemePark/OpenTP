@@ -9,10 +9,19 @@
   "aliases": [],
   "conflict": false,
   "priority": 3,
-  "documents": 1,
-  "section": "Visitor trigger path (partially recovered)",
+  "documents": 3,
+  "section": "Finance",
   "evidence": null,
   "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 436,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00614a40` | state 6: decide what to do in the park | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
     {
       "page": "decompile/subsystem-staff-activity-history.md",
       "line": 122,
@@ -21,6 +30,15 @@
       "quote": "`0061515b` is jump-table entry 7 in `00614a40`, reached when visitor `+0x1e4==8`; it copies global",
       "alias": null,
       "sha256": "a4d2930967cdb14bf196b694eecc4a24cca0e9d2a4912834ac9bb2c4a28e19ca"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 141,
+      "match": "adresse",
+      "heading": "States (`00619ff0`, state at `+0x2c0`)",
+      "quote": "| 6 | `00614a40` | Emote above happiness 80 (at most every 100 turns); leave at happiness 0, exit level 0 or closed park; on `rand & 3`: 0 and 2 choose a ride, 1 walks to a random destination. |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

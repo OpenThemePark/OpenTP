@@ -1,0 +1,96 @@
+{
+  "address": "0067f970",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0067f970",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 432,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `0067f970` | tile record from a `base.map` byte (ported, oracle) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 31,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `0067f970` tile from `base.map` byte | `World.NativeParkMap.InitialTile` | instruction oracle |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005d6d40",
+      "005d6dee"
+    ],
+    [
+      "00672eb0",
+      "00672f3e"
+    ],
+    [
+      "00674360",
+      "0067439e"
+    ]
+  ],
+  "callees": [
+    [
+      "004a4d10",
+      "0067f9ca"
+    ],
+    [
+      "0065cab0",
+      "0067f985"
+    ],
+    [
+      "0065cba0",
+      "0067f98f"
+    ],
+    [
+      "0067cdc0",
+      "0067f99c"
+    ],
+    [
+      "0067cde0",
+      "0067fa27"
+    ],
+    [
+      "0067cde0",
+      "0067fa42"
+    ],
+    [
+      "0067fb80",
+      "0067fa32"
+    ],
+    [
+      "0067fb80",
+      "0067fa91"
+    ],
+    [
+      "0067fb80",
+      "0067fb03"
+    ],
+    [
+      "006a5ef0",
+      "0067f9fc"
+    ],
+    [
+      "0086fa6d",
+      "0067fa06"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

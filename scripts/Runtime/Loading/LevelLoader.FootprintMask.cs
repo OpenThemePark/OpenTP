@@ -27,6 +27,9 @@ public partial class LevelLoader
 			new( System.StringComparer.OrdinalIgnoreCase );
 		public readonly Dictionary<string, HashSet<Vector2I>> OwnedTilesByWadName =
 			new( System.StringComparer.OrdinalIgnoreCase );
+		// What the obstacle still owns once its script has cleared it (AfterShape).
+		public readonly Dictionary<string, HashSet<Vector2I>> ClearedTilesByWadName =
+			new( System.StringComparer.OrdinalIgnoreCase );
 
 		public HashSet<Vector2I> GetOwnedTiles( string wadName )
 			=> OwnedTilesByWadName.TryGetValue( wadName, out var tiles )
@@ -69,6 +72,7 @@ public partial class LevelLoader
 					parkMinTx, parkMinTy,
 					obj.Obstacle.ShapeOffsetX, obj.Obstacle.ShapeOffsetY,
 					cleared );
+				footprints.ClearedTilesByWadName[name] = cleared.AllOwnedTiles;
 				if ( cleared.DeckTilesByWadName.TryGetValue( name, out var deck ) )
 					footprints.DeckTilesByWadName[name] = deck;
 			}
@@ -77,6 +81,18 @@ public partial class LevelLoader
 			$"[LevelLoader] Obstacle footprints: {footprints.AllOwnedTiles.Count} owned, " +
 			$"{footprints.OperationTiles.Count} operation tiles across {footprints.OwnedTilesByWadName.Count} obstacle(s)" );
 		return footprints;
+	}
+
+	// Nothing is built on an obstacle until its script has cleared it.
+	private void BlockObstacleTiles( ObstacleFootprintData footprints )
+	{
+		foreach ( var (name, tiles) in footprints.OwnedTilesByWadName )
+		{
+			_terrainModule.SetObstacleTiles( name, tiles );
+			if ( GetNodeOrNull<GodotRideVM>( $"obstacles/{name}/{name}_rse" ) is not { } vm ) continue;
+			var after = footprints.ClearedTilesByWadName.GetValueOrDefault( name ) ?? [];
+			vm.ObstaclePresentationActive += active => _terrainModule.SetObstacleTiles( name, active ? tiles : after );
+		}
 	}
 
 	private static HashSet<Vector2I> BuildFootprintMask( ObstacleFootprintData footprints )

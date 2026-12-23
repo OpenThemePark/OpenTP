@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 599,
+      "line": 619,
       "match": "adresse",
       "heading": "Research System",
       "quote": "| `005725a0` | `ResearchScreen_EventHandler` (window event handler for research screen: event 0x100 with param 0xdbc05 → `ResearchScreen_Open`; param 0xdbc06 → check staff count then `ResearchScreen_Open` or open staff-needed dialog) | confirmed | [subsystem-research.md](subsystem-research.md) |",
       "alias": "ResearchScreen_EventHandler",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-research.md",

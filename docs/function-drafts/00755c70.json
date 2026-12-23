@@ -22,16 +22,16 @@
       "heading": "Phase 2 — Game Loop",
       "quote": "| `00755c70` | `OnlineManager_Initialize` (**not sound** — resets online manager sub-objects; strings: \"ONLINE_NEWS__Releasing\", \"ONLINE_FTPDOWNLOAD__Reseting\"; allocates `News`, `Upload`, FTP download handler) | confirmed | — |",
       "alias": "OnlineManager_Initialize",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 786,
+      "line": 806,
       "match": "adresse",
       "heading": "Online Manager System (confirmed — was mislabeled \"Sound\")",
       "quote": "| `00755c70` | `OnlineManager_Initialize` | confirmed | ECX receives allocated storage at `004b5beb`; see startup |",
       "alias": "OnlineManager_Initialize",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-startup.md",
@@ -49,16 +49,16 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- Static alias reconciliation: 00755c70/00756e10 online manager, 00657550 audio categories, 005b2db0 restricted active count. No new reviewed contracts. Next: scheduler and clock aliases.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "summary/current-state.md",
-      "line": 93,
+      "line": 94,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- Entity animation slot layout confirmed (stride 0x38 at `entity+0x10`, state `0xc` = idle, bit 2 = idle for GETANIM). Per-frame visual interpolation pipeline fully named: `Ride_PosInterp` (`0064e380`), `FlyingRide_PeepGroupInterp` (`006b50f0`), `Entity_PosInterp` (`0064e270`). Entity type byte confirmed: 1=peep, 3=ride/rider, 4–8/0x12/0x14=staff. `ParkScriptVM_SchedulerTick` (`004e3a70`) dispatches timed scripts on even simulation ticks. Corrected label error: `00755c70`/`00756e10` are `OnlineManager_Initialize`/`OnlineManager_UploadTick`, not sound functions.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

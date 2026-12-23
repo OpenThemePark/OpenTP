@@ -38,6 +38,10 @@ public interface IRseRuntimeHost
 	bool IsInLimbo( int groupId ) => false;
 	int GetLimboSpace() => 0;
 
+	// BUMP: the ride's vehicles (006a9804). Returns the flags result, or null when the host has
+	// no vehicles for this ride. Command 2 returns the person getting off.
+	int? Bump( int command, int value ) => null;
+
 	// BOUNCE family (70–74): trampoline state for peep groups.
 	void BounceSetNode( int nodeIndex ) { }
 	void BounceSetBase( int baseValue ) { }
@@ -50,6 +54,8 @@ public interface IRseRuntimeHost
 	void WalkOnSegment( int p0, int p1, int p2, int p3, int p4, int p5, int p6 ) { }
 	void WalkOffSegment( int groupId ) { }
 	int GetWalkSegmentState( int segmentId ) => 0;
+	/// <summary>The distance between two walk nodes of the model, in model units.</summary>
+	float WalkNodeDistance( int fromNode, int fromKind, int toNode, int toKind ) => 0;
 	float GetWalkFloat( int segmentId ) => 0f;
 	int GetWalkFloatStatus( int segmentId ) => 0;
 	void WalkFloatStop( int segmentId ) { }

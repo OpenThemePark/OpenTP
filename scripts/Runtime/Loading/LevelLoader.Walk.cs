@@ -38,6 +38,14 @@ public partial class LevelLoader
 		return false;
 	}
 
+	internal string FootstepAt( Vector3 world )
+	{
+		var tile = MapTileAt( world );
+		if ( _terrainModule.IsWaterOrWall( tile ) && !IsOpenDeck( tile ) )
+			return "";
+		return CamcorderFootsteps.Surface( CurrentLevel, _terrainModule.IsQueueCell( tile ), _terrainModule.IsNormalPath( tile ) );
+	}
+
 	public bool CanWalkAt( Vector3 world )
 	{
 		var tile = MapTileAt( world );

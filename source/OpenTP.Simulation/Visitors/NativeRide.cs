@@ -1,0 +1,196 @@
+using System;
+
+namespace OpenTP.Simulation.Visitors;
+
+/// <summary>The PeepInfo settings of the attraction choice and of the way out of a ride.</summary>
+public sealed record RideChoiceSettings(
+	PersonCosWeights Weights,
+	int NewRideDays,
+	int NewRideMultiplier,
+	int PerfectMatch,
+	int GoodMatch,
+	int OkMatch,
+	int PerfectRide,
+	int GoodRide,
+	int OkRide );
+
+/// <summary>What the settings files say of one attraction with a queue.</summary>
+/// <param name="Kind">+0x16, the object type: nobody rides the same type twice running.</param>
+public sealed record RideSettings(
+	int Kind,
+	int Excitement,
+	int QueueWaitTimeConstant,
+	bool RunsContinuously,
+	int KidScorePercentage,
+	int ParentScorePercentage,
+	int GrandparentScorePercentage,
+	int HappinessEffect,
+	int InitDuration = 0,
+	int InitSpeed = 0,
+	float EntryX = 0.5f,
+	float EntryY = 0.5f,
+	float ExitX = 0.5f,
+	float ExitY = 0.5f,
+	RideWear? Wear = null );
+
+/// <summary>What wears a ride down: its built speed limits and the RideBreakDown settings.</summary>
+/// <param name="Rate">Upgrades.WearRate.</param>
+/// <param name="BreakBelow">RideBreakDown.WarnPlayer: under this condition VAR_WORN is set.</param>
+/// <param name="Special">Info.IsSpecial: its life never runs down.</param>
+public sealed record RideWear(
+	int Rate,
+	int MaxSpeed,
+	int RedLineSpeed,
+	int MaxCapacity,
+	int RedLineCapacity,
+	int BreakBelow,
+	bool Special );
+
+/// <summary>The variables of an attraction's script.</summary>
+public interface INativeRideScript
+{
+	int Get( string name );
+
+	void Set( string name, int value );
+}
+
+/// <summary>One placed attraction with a queue, as the person and ride ticks read it.</summary>
+public sealed class NativeRide
+{
+	public NativeRide( int id, RideSettings settings, NativeRideQueue queue, INativeRideScript script )
+	{
+		Id = id;
+		Settings = settings;
+		Queue = queue;
+		Script = script;
+	}
+
+	public int Id { get; }
+
+	public RideSettings Settings { get; }
+
+	public NativeRideQueue Queue { get; }
+
+	public INativeRideScript Script { get; }
+
+	/// <summary>+0xa0 operating and +0x7c set: open and in one piece.</summary>
+	public bool Open { get; set; }
+
+	/// <summary>Days of park time since it was built.</summary>
+	public int AgeDays { get; set; }
+
+	/// <summary>The path the exit leads to, or null while the player has laid none.</summary>
+	public World.NativeCell? Exit { get; set; }
+
+	/// <summary>+0x48: the footprint tile beside the exit path, where riders come out.</summary>
+	public World.NativeCell? ExitDoor { get; set; }
+
+	/// <summary>Where a person stands to get on: the entrance tile +0x46, at UsageInfo.EntryCellStandPos.</summary>
+	public World.NativeVector Stand => Spot( Queue.Entrance, Settings.EntryX, Settings.EntryY );
+
+	/// <summary>Where a rider reappears: the exit tile +0x48, at UsageInfo.ExitCellAppearPos.</summary>
+	public World.NativeVector? Appear
+		=> ExitDoor is { } door ? Spot( door, Settings.ExitX, Settings.ExitY ) : null;
+
+	/// <summary>
+	/// 005e1440: a point of a ride tile, turned with the ride. The settings describe a ride whose
+	/// queue comes from the -y side; the fraction of a tile is kept in 255ths.
+	/// </summary>
+	public World.NativeVector Spot( World.NativeCell cell, float x, float y )
+	{
+		var first = Queue.Tiles[0];
+		(x, y) = (first.X - Queue.Entrance.X, first.Y - Queue.Entrance.Y) switch
+		{
+			(< 0, _) => (y, 1 - x),
+			(> 0, _) => (1 - y, x),
+			(_, > 0) => (1 - x, 1 - y),
+			_ => (x, y),
+		};
+		return new( (cell.X << 16) + ((int)(x * 255.0) << 8), (cell.Y << 16) + ((int)(y * 255.0) << 8) );
+	}
+
+	/// <summary>+0x54: 100 when built or repaired; at 0 the ride breaks down.</summary>
+	public float Condition { get; private set; } = 100;
+
+	/// <summary>+0x58: what repairs do not give back; a ride that has none left is condemned.</summary>
+	public float Life { get; private set; } = 100;
+
+	/// <summary>005e4790: the wear and breakdown part of an open ride's turn.</summary>
+	public void Age( uint turn, int speed )
+	{
+		if ( Settings.Wear is not { } wear || !Open || (turn & 7) != 0 )
+			return;
+
+		// 005e25b0.
+		if ( wear.Rate != 0 && (turn & 63) == 0 && (Settings.RunsContinuously || Script.Get( "VAR_RUNNING" ) > 0) )
+		{
+			var riders = Script.Get( "VAR_ONRIDE" );
+			var worn = riders == 0 ? 0f : WearStep( wear, speed, riders );
+			Condition = Math.Clamp( Condition - worn, 0, 100 );
+			if ( !wear.Special )
+				Life = Math.Clamp( Life - (float)(worn * (double)0.02f), 0, 100 );
+			if ( (byte)Condition < wear.BreakBelow )
+				Script.Set( "VAR_WORN", 1 );
+		}
+
+		if ( (byte)Life != 0 && (byte)Condition != 0 || Script.Get( "VAR_BREAKSTAT" ) != 0 )
+			return;
+		if ( (byte)Life != 0 && !wear.Special )
+			Life = Math.Clamp( Life - 5, 0, 100 );
+		Script.Set( "VAR_BREAKSTAT", 1 );
+	}
+
+	/// <summary>005e21a0: the condition one wear turn takes from a ride with riders.</summary>
+	public static float WearStep( RideWear wear, int speed, int riders )
+	{
+		riders = Math.Clamp( riders, 0, wear.MaxCapacity );
+		var bySpeed = (float)((float)speed / Math.Max( 1, wear.MaxSpeed ) * (double)0.9f);
+		bySpeed = wear.RedLineSpeed <= speed ? (float)((bySpeed + (double)1.1f) * 0.5) : bySpeed + 0.1f;
+		var byLoad = (float)riders / Math.Max( 1, wear.MaxCapacity );
+		byLoad = wear.RedLineCapacity <= riders * (double)0.1f
+			? (float)((byLoad * (double)0.9f + 1.1f) * 0.5)
+			: (float)(byLoad * (double)0.9f + 0.1f);
+		return (float)(((double)byLoad + bySpeed) * wear.Rate * 0.5);
+	}
+
+	/// <summary>005e2910: an engineer has been.</summary>
+	public void Repair()
+	{
+		Condition = 100;
+		Script.Set( "VAR_WORN", 0 );
+		Script.Set( "VAR_BREAKSTAT", 0 );
+	}
+
+	/// <summary>+0x80: the person called onto the ride.</summary>
+	public int Called { get; internal set; }
+
+	/// <summary>
+	/// 005e3df0 for a ride without a track, at the speed it is built with: the excitement level,
+	/// scaled by how long a ride lasts against the duration it is built with.
+	/// </summary>
+	public int Excitement => Settings.InitDuration <= 0
+		? Settings.Excitement
+		: Rate( Settings.Excitement, Settings.InitSpeed, Settings.InitSpeed,
+			Script.Get( "VAR_DURATION" ), Settings.InitDuration );
+
+	/// <summary>Speed and duration each count from three quarters to five quarters of the excitement.</summary>
+	public static int Rate( int excitement, int speed, int initSpeed, int duration, int initDuration )
+	{
+		var bySpeed = initSpeed <= 0 ? 1.0 : Math.Clamp( (double)speed / initSpeed, 0.75, 1.25 );
+		var byDuration = Math.Clamp( (double)((float)duration / initDuration), 0.75, 1.25 );
+		return (int)(byDuration * bySpeed * excitement);
+	}
+
+	/// <summary>005dfe00: the longest queue a person still joins or stays in.</summary>
+	public int Tolerance
+	{
+		get
+		{
+			var duration = Script.Get( "VAR_DURATION" );
+			if ( duration <= 0 )
+				return 4;
+			var patience = (float)Settings.QueueWaitTimeConstant * Script.Get( "VAR_CAPACITY" ) / duration;
+			return patience < 4 ? 4 : (int)patience;
+		}
+	}
+}

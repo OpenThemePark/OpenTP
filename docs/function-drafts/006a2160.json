@@ -22,12 +22,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 731,
+      "line": 751,
       "match": "adresse",
       "heading": "TPWS — Per-park save",
       "quote": "| `006a2160` | `GameSystem_Save` | `SYSG` (=GSYS) | confirmed |",
       "alias": "GameSystem_Save",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-simulation.md",
@@ -58,12 +58,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 58,
+      "line": 60,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- New Ghidra passes also confirmed and named `GameLoop_Update` (`006a4fd0`), `GameSystem_Save` (`006a2160`), and `GameSystem_Load` (`006a2390`), and verified the scheduler at `006a501c`–`006a50fb`, later budget reset at `006a574e`, initialization sites, and nine-record timing save/load transformation.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

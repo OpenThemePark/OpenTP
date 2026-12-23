@@ -45,7 +45,7 @@
       "heading": "Peep & Ride Simulation",
       "quote": "| `006af510` | `Ride_DeactivateById` (find by ID, play departure sound, Ride_Remove; removes slaves) | confirmed | [subsystem-ride.md](subsystem-ride.md) |",
       "alias": "Ride_DeactivateById",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/rse-native-instruction-tick.md",

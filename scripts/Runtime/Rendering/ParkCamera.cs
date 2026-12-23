@@ -178,8 +178,12 @@ public partial class ParkCamera : Camera3D
 
 	public override void _Input( InputEvent ev )
 	{
-		if ( _heldView != null || IsMouseWheelOverDebugMenu( ev ) )
+		if ( _heldView != null || !Current || MenuOpen() ||
+		     ( ev is InputEventMouse && PointerOverUi() ) )
+		{
+			_panning = false;
 			return;
+		}
 
 		// ── C: toggle mode ────────────────────────────────────────────────────
 		if ( ev is InputEventKey key && key.Pressed && !key.Echo )
@@ -293,25 +297,16 @@ public partial class ParkCamera : Camera3D
 		}
 	}
 
-	private bool IsMouseWheelOverDebugMenu( InputEvent ev )
+	private bool MenuOpen()
 	{
-		if ( ev is not InputEventMouseButton mb )
-			return false;
+		return UiWindowStack.BlocksCamera || Window.GetFocusedWindow() is PopupMenu;
+	}
 
-		if ( mb.ButtonIndex != MouseButton.WheelUp && mb.ButtonIndex != MouseButton.WheelDown )
-			return false;
-
-		var viewport = GetViewport();
-		if ( viewport == null )
-			return false;
-
-		var mousePosition = viewport.GetMousePosition();
-		foreach ( var node in GetTree().GetNodesInGroup( "debug_menu_panels" ) )
-		{
-			if ( node is Control panel && panel.IsVisibleInTree() && panel.GetGlobalRect().HasPoint( mousePosition ) )
+	private bool PointerOverUi()
+	{
+		for ( var control = GetViewport().GuiGetHoveredControl(); control != null; control = control.GetParentControl() )
+			if ( control.MouseFilter == Control.MouseFilterEnum.Stop )
 				return true;
-		}
-
 		return false;
 	}
 
@@ -322,6 +317,12 @@ public partial class ParkCamera : Camera3D
 		if ( _heldView is { } held )
 		{
 			Transform = held;
+			return;
+		}
+
+		if ( MenuOpen() )
+		{
+			_panning = false;
 			return;
 		}
 
@@ -363,7 +364,7 @@ public partial class ParkCamera : Camera3D
 		}
 
 		// Edge scroll: pan when cursor is within EdgeZonePx of the screen border
-		if ( GameOptions.UsesBorderScrolling() )
+		if ( GameOptions.UsesBorderScrolling() && !PointerOverUi() )
 			EdgeScroll( speed * EdgeScrollSpeed, fwdMove, rightMove );
 
 		ClampTarget();

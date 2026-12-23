@@ -9,7 +9,7 @@
   "aliases": [],
   "conflict": false,
   "priority": 3,
-  "documents": 1,
+  "documents": 2,
   "section": "State-entry RNG frontier (2026-12-14, static REA)",
   "evidence": null,
   "sources": [
@@ -21,6 +21,15 @@
       "quote": "In `0x00615b40`, when `0064fa30()==0 && 0064fa50()==1`, a zero",
       "alias": null,
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 148,
+      "match": "adresse",
+      "heading": "States (`00619ff0`, state at `+0x2c0`)",
+      "quote": "(`006474c0`), written by `0064f640` when the player closes or opens the park. `0064fa50`",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

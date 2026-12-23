@@ -11,7 +11,7 @@
   ],
   "conflict": false,
   "priority": 1,
-  "documents": 2,
+  "documents": 3,
   "section": "Key functions (Person AI)",
   "evidence": {
     "saved": [
@@ -39,13 +39,22 @@
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
     },
     {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 289,
+      "match": "adresse",
+      "heading": "Differences from the original, not ported",
+      "quote": "- Booth facing (`0061a540`, state 4) is not applied.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
       "page": "summary/current-state.md",
-      "line": 127,
+      "line": 128,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

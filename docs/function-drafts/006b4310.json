@@ -56,12 +56,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 140,
+      "line": 141,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **FlyingRide navigation implemented in isolation via REA**: `FlyingRideNavigationCore` ports orbit/return waypoint cycling (`006b41f0`) and the full state-3 loiter planner (`006b4310`), including dominant-axis selection, ordered retry probes, asymmetric negative-grid snapping, repeated endpoint terrain queries and signed overflow. A raw 0x122c-byte state preserves unknown cells. Tests compare 384 bounded original-x86 executions (128 orbit, 256 loiter) against full state-image hashes and ordered boundary calls. REA function dossiers, value-flow and call-path Evidence are retained; a proven shared RNG adapter now exists, while real terrain services and whole-game movement/Godot activation remain unimplemented. See `docs/decompile/flyingride-rea-navigation.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

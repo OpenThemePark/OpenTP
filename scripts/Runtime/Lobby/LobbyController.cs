@@ -6,6 +6,27 @@ using System.Collections.Generic;
 public static class LobbyProgress
 {
 	public static int GoldenKeys { get; set; } = 1;
+
+	// Session-only catalog state. No award thresholds or save data are simulated.
+	public static int GoldenTickets { get; private set; }
+	private static readonly HashSet<string> Revealed = new( StringComparer.OrdinalIgnoreCase );
+
+	internal static void AddDebugTicket() => GoldenTickets++;
+
+	internal static bool InCatalogue( IGameObject item ) =>
+		item.Metadata is { IsSpecial: false, WhichUiType: not 4, ResearchGroup: 0 };
+
+	internal static int TicketPrice( IGameObject item ) =>
+		Revealed.Contains( item.WadPath ) ? 0 : item.Metadata!.Usage.GoldenTicketCost;
+
+	internal static bool TryReveal( IGameObject item )
+	{
+		if ( !InCatalogue( item ) || item.Category != ObjectCategory.Ride ) return false;
+		int cost = TicketPrice( item );
+		if ( cost <= 0 || GoldenTickets < cost || !Revealed.Add( item.WadPath ) ) return false;
+		GoldenTickets -= cost;
+		return true;
+	}
 }
 
 /// <summary>
@@ -137,7 +158,7 @@ public sealed partial class LobbyController : Node
 			_keyFlash = 1.5;
 			return;
 		}
-		UiSoundPlayer.Play( UiSoundPlayer.UiSound.Toggle );
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.ParkEnter );
 		_state = State.Align;
 	}
 

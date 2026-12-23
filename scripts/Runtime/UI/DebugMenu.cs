@@ -365,6 +365,10 @@ public partial class DebugMenu : CanvasLayer
 		};
 		tab.AddChild( _parkOpenCheck );
 
+		var ticket = new Button { Name = "AddGoldenTicket", Text = "+1 Golden Ticket" };
+		ticket.Pressed += LobbyProgress.AddDebugTicket;
+		tab.AddChild( ticket );
+
 		var ending = new HBoxContainer();
 		ending.AddChild( new Label { Text = "End of park" } );
 		// The buttons read like the screens they open, in the game's language.

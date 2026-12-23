@@ -51,12 +51,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 151,
+      "line": 152,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Park Awards window fully implemented**: `IncParkAwardsDialog` from constructor `0x00562500` + blob `DAT_009c0140`. All assets resolved (award.MD2/awardglow.MD2 + FSH swaps from ui.wad, b_close/b_help/b_cancel buttons). Full event handler decoded and implemented: 8 icon slots each get a 256×256 SubViewport + award.MD2 with a single-texture `filteredCache` keyed to `award{i+1:02d}.fsh`; highlight (0x36C4) is a SubViewport + awardglow.MD2 with 3 pre-built `StandardMaterial3D` frames driven by manual `SetSurfaceOverrideMaterial` calls in `TickGlowAnimation` (3-frame ping-pong at 60ms/frame, 3000ms timeout). `GetUiWadTextures()` cached on `LevelLoader` so all 9 SubViewports share one WAD load. `SetParkName()` + `OpenParkAwards()` wired into `IncBuildLayer`. 9 Ghidra functions named. Camera constants (`AwardIconCameraZ=40`, `AwardIconCameraFov=45`) are tunable once award.MD2 size is confirmed. See `docs/decompile/subsystem-gamescreen-ui.md` §Park Awards.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [],

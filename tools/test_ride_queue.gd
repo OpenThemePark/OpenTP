@@ -169,6 +169,10 @@ func start():
 	check(absf(angle_difference(yaw_before, yaw_after)) < 0.01, "the view stays put (the turn is off by default)")
 	await frames(150)
 	await check_ride(ride, false, "with its queue on a path")
+
+	# 005b05d0: a ride open to visitors raises what the park is worth.
+	var park_line: String = loader.get_node("visitors").Describe()
+	check(not " score 0 " in park_line, "an open ride counts in the park score: " + park_line)
 	check(ride.get_meta("has_opened", false), "and counts as opened for the monthly running cost")
 	await shot("2_queue_connected")
 	var queue_count := queue_nodes().size()

@@ -9,7 +9,7 @@
   "aliases": [],
   "conflict": false,
   "priority": 2,
-  "documents": 4,
+  "documents": 5,
   "section": "Global park-statistics rollover",
   "evidence": {
     "saved": [
@@ -82,13 +82,22 @@
       "sha256": "4409876a5bb7d751afd8ce656596bf66fc66216ba5821e1102a78ec7163de727"
     },
     {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 147,
+      "match": "adresse",
+      "heading": "States (`00619ff0`, state at `+0x2c0`)",
+      "quote": "The park closed flag is `park+0x1eab44` (`0064fa30`): 1 when the park is created",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
       "page": "summary/current-state.md",
-      "line": 129,
+      "line": 130,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Person→ParkMap RNG path statically linked**: The full ordinary `Person_TypeDispatch` loop is reached only after `FUN_005beea0()==0`, and is additionally gated by the status returned from `FUN_006a1c70`, raw `DAT_00c65b80`, ParkMap sub-mode, and active list-entry flags; meanings of the raw status values remain unresolved. Immediate handler branches for entity types `0x01`, `0x04`–`0x08`, `0x0f`, and `0x14` contain conditional calls through thunk `0x0040a92f` to the shared `ParkMap_NextRandom` (`0x006493e0`), updating persisted `ParkMap+0x1eab3c` (`mRandomSeed`). The setter wrapper `0x004096e2` has 46 caller functions; the main state tick never directly requests state 3, but its state-2 helper `00615a80` conditionally does so after `0060b460()==0` and `0064fa30()!=0`. State-3 helper `00615b40` also contains a conditional direct RNG draw before requesting state 5. The state-3 setter first writes `person+0x20=3` through `00406a37 → 005d0f90` (no nested calls), then makes exactly one RNG call. `0060b460` is an effectful gate (nested calls, clears `+0x1b0`, and writes `+0x2c` before returning 0); `0064fa30` is a call-free DWORD read at map `+0x1eab44`. These are static paths, not observed execution; `0063e8d0` has flag, zero-denominator and signed scaled-quotient paths to `0x10000`; `0063dd20` mutates the subobject and invokes indirect callbacks before storing that helper’s result. `0063a690` is pair subtraction; `0063f5d0` decodes neighbor pairs and calls `005d7b60` for direction checks, with a possible `00aa0f44` write. `005d7b60` now establishes byte coordinates, a low-byte direction, a DWORD mode and separate source/neighbor record receivers (stride 0x48); outward boundaries return 1 and are rejected by the outer predicate. ECX receivers omitted in pseudocode distinguish apparently repeated getters. The new call-free leaves prove `0067f6b0` tests receiver DWORD+8==4 and `005c17b0` indexes a 0x28-byte table using receiver WORD+0; neither consumes RNG. The caller uses WORD[returned record+0x10] to construct a different receiver for `006855e0`. `006855e0` proves a call-free low-nibble test of receiver BYTE+0xe (EAX 0/1, no RNG). `004666e0` reads `DWORD[00a327a4+4*argument]`, calls `004080a8 -> 0049a3d0` with that value, `0x1000`, and `1`, then normalizes EAX. Field meanings and indirect callback effects remain unresolved. Whole-tick nested draw order/count and alternate-handler paths remain incomplete; no Godot RNG service is connected. See `docs/decompile/subsystem-simulation.md` and `docs/decompile/subsystem-peep.md`. Follow-up `0049a3d0` is a call-free record scan returning the first matching zero-based index or `0xffffffff`; `004666e0` therefore returns 0 only for index 0 and 1 for later matches or no match. No RNG is consumed by that nested scan; the mode-2 caller passes the first type-3 linked entity’s DWORD+0x28, not a tile/list index, and immediately inverts the result (`005d7d81..005d7d96`). Fresh instruction Evidence: `simulation-spine-edge-index-20261214-0722-r2`; mode-2 neighbor admission is now qualified: `0067f720` rejects BYTE+0xf bit 2 set with DWORD+0x24 zero; `0067f600` admits entity traversal for DWORD+8==9, otherwise falling through to `005d7d0d`. Both leaves are read-only and consume no RNG. Evidence: `simulation-spine-neighbor-gates-20261214-0755/evidence.json`. The direct fallback gates from `005d7d0d` are now documented; ownership of the global bases, gameplay meaning, other branches, and indirect callback effects remain unresolved.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

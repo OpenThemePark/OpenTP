@@ -15,12 +15,12 @@
   "sources": [
     {
       "page": "summary/current-state.md",
-      "line": 155,
+      "line": 156,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Research Lab dialog implemented**: `IncResearchLabDialog` from `ResearchScreen_Open` (`0x00575570`) + event handler `FUN_00575ca0`. Full widget mapping confirmed from Ghidra: title `0x4658` (UIText 285), two project slots (containers `0x4653`/`0x465b`, edit buttons `0x4656`/`0x465e` UIText 286/287, cancel buttons `0x4661`/`0x465f` UIText 288/289), start-new button `0x4657` (UIText 290), work-rate slider `0x4659` with display bar `0x465a` (UIText 294), optional work-rate button `0x4660`. Uses `!window.MD2` backdrop + `!frame.MD2` per slot. Wired to `\"research_lab\"` command in `IncBuildLayer`. Data model exposed as nullable `Func<>`/`Action<>` stubs for future `ResearchManager` hookup.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [],

@@ -5,6 +5,8 @@ uniform bool FlipTextureHorizontal = false;
 uniform int RotateQuarterTurns = 0;
 uniform float HoverBrightness : hint_range(1.0, 2.0) = 1.0;
 uniform float TileBrightness : hint_range(0.0, 50.0) = 1.0;
+// 1 on the hovered object: rim light, lit shaders only.
+uniform float HoverRim : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 Scroll = vec2(0.0, 0.0);
 
 vec2 surface_uv(vec2 uv, float time) {

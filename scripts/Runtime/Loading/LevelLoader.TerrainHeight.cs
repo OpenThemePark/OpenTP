@@ -196,4 +196,18 @@ public partial class LevelLoader
 		worldY = ( GlobalTransform * new Vector3( local.X, localY, local.Z ) ).Y;
 		return true;
 	}
+
+	/// <summary>The play rectangle of the loaded park and which of its tiles are park land.</summary>
+	internal bool TryGetParkGround( out int minColumn, out int minRow, out int columns, out int rows,
+		out System.Func<int, int, bool> inPark )
+	{
+		var field = _terrainHeightField;
+		int column0 = minColumn = _bbMinTx, row0 = minRow = _bbMinTy;
+		columns = _bbMaxTx - _bbMinTx + 1;
+		rows = _bbMaxTy - _bbMinTy + 1;
+		// Cell flag 1 marks the ground outside the park.
+		inPark = ( tx, ty ) => field != null && ty - row0 >= 0 && ty - row0 < field.Width &&
+			tx - column0 >= 0 && tx - column0 < field.Depth && (field.GetCellFlags( ty - row0, tx - column0 ) & 1) == 0;
+		return field != null;
+	}
 }

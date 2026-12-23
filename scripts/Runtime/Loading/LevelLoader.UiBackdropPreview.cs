@@ -335,29 +335,6 @@ public partial class LevelLoader
 		=> GetOrLoadWadTextureCache( "ui.wad" );
 
 	/// <summary>
-	/// Builds a 3D scene root containing award.MD2 textured with the specific award slot FSH.
-	/// awardIndex is 0-based (slot 0 → award01.fsh).
-	/// </summary>
-	public Node3D BuildAwardIconNode( Dictionary<string, ImageTexture> uiTexCache, int awardIndex )
-	{
-		var root = new Node3D { Name = $"award_icon_{awardIndex}" };
-		if ( _fs == null ) return root;
-
-		// award.MD2 material may be named "award01" or "award" — cover both.
-		var slotKey = $"award{awardIndex + 1:D2}";
-		var filtered = new Dictionary<string, ImageTexture>( System.StringComparer.OrdinalIgnoreCase );
-		if ( uiTexCache.TryGetValue( slotKey, out var tex ) )
-		{
-			filtered[slotKey] = tex;
-			filtered["award"] = tex;
-		}
-
-		LoadWadMeshes( "ui.wad", filtered, root, $"ui/award_{awardIndex}",
-			explicitMeshList: new[] { "award.MD2" } );
-		return root;
-	}
-
-	/// <summary>
 	/// Builds a 3D scene root containing awardglow.MD2 with its base frame (awardglow1.fsh).
 	/// Also returns the spawned MeshInstance3D and the 3 frame textures for manual ping-pong.
 	/// </summary>

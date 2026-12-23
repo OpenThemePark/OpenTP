@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 590,
+      "line": 610,
       "match": "adresse",
       "heading": "Research System",
       "quote": "| `005d1a30` | `Entertainer_FindWork` (find attraction; \"Too tired to entertain\"; park mode branch) | confirmed | [subsystem-research.md](subsystem-research.md) |",
       "alias": "Entertainer_FindWork",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-research.md",
@@ -44,12 +44,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 117,
+      "line": 118,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Staff AI system mapped (ParkMap block 5)**: `Research_Init` block manages all 6 staff types. `Research_Tick` (`0061b620`) drives an 8-state machine per staff slot. Struct fields confirmed from +0x02 to +0x5dc: `+0x02`=action type byte (4/5/6/7/8/0x14), `+0x1a0`=strike flag, `+0x1b4`=state, `+0x210`=experience, `+0x214`=monthly wage, `+0x230`=progress float [0–100], `+0x238`=morale float, `+0x24c/250/254/258`=patrol zone rect, `+0x5d8/5dc`=nav targets. `Staff_DispatchWork` (`0062d810`) routes to per-type work tick by byte at `+0x02`: Mechanic (`005da3d0`), Handyman (`005d52a0`), Entertainer (`005d1a30`), Guard (`005d3c10`), Researcher (`0061b820`), Gardener (`005d28c0`). The monthly common receiver debits each employee's `+0x214` wage; the separate `StaffEventManager` processes strike cadence in category order and handles guard/security events. Its old `0xc=UpdateLevel` label was incorrect: `0x0c` is the monthly strike path. Patrol zone functions: `Staff_IsInPatrolZone` (`0062c610`), `Staff_FindPatrolTile` (`0062c720`), `Peep_SetRandomDest` (`00609f70`). See `docs/decompile/subsystem-research.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

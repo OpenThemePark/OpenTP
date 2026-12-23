@@ -38,7 +38,7 @@
       "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
       "quote": "  0089d710 publishes head at 0089d76b or tail link at 0089d762. From block+0xc,",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -47,7 +47,7 @@
       "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
       "quote": "- Next: execute 0089d710 twice with controlled 0089d850 allocation, then feed the",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -56,7 +56,7 @@
       "heading": "Durable local shift — 2026-12-15 (current, main bf8f540)",
       "quote": "- `python3 -B tools/project_atlas.py --update` then `python3 -B tools/project_atlas.py 0089d710`",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

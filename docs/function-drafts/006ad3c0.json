@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 841,
+      "line": 861,
       "match": "adresse",
       "heading": "RSE VM — Ride Script Engine",
       "quote": "| `006ad3c0` | `RSE_EVENT_Dispatch` (eventType 1–10 → positioned sound; see table in subsystem-rse.md) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
       "alias": "RSE_EVENT_Dispatch",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-rse.md",
@@ -76,7 +76,7 @@
       "heading": "Current Knowledge",
       "quote": "- The `EVENT` opcode (13) exclusively triggers **positioned 3D sounds** via `RSE_EVENT_Dispatch` (`006ad3c0`). The three arguments are `(eventType, node, soundIndex)` where `eventType` selects the audio category bank (1=one-shot pool, 2=looping pool, 3–4=cat_rides/ambient secondary, 5=cat_rides primary, 6–10=cat_kids/staff/ambient/ui/entity), `node` is the spline node index for 3D positioning, and `soundIndex` is the asset ID within that bank. Previous notes that `EVENT 5` triggers dialog speech or `EVENT 2` advances camera path nodes were incorrect — both are sound cues whose timing happens to coincide with camera movement or speech in `Camera.RSE`. See `docs/decompile/subsystem-rse.md` for the full confirmed dispatch table.",
       "alias": null,
-      "sha256": "673a426c2662920911248e7f7fb484af8275c3f74f28e46dea7d896982d04013"
+      "sha256": "55b6e1c77f260bb86242637b3dacefb4f06dae42bff23a96ffc091593210a852"
     },
     {
       "page": "projects/session-handoff.md",
@@ -85,7 +85,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- 2026-12-20 Park sound presentation. RSE_EVENT_Dispatch 0x006ad3c0 and docs/decompile/subsystem-rse.md identify category banks for EVENT 3–9. Implemented positional one-shots and a presentation observer for ADDOBJ audio, KILLOBJ and FADEOBJ. Science CAT_AMBIENT.ply and cat_ambientBANK.map route gate effects 126, 127 and 224 to archive 2 (RideHD.sdt), including gatesteam.mp2, gatecloseB.mp2 and nine spark variants. Fountain 76 and 158 share a slot. Cache decoded mono PCM and streams per level, use the existing ffmpeg dependency and GameOptions effects volume. Intro stays on its own path.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -94,16 +94,16 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- 2026-12-20 Obstacle audio. The RSE_EVENT_Dispatch 0x006ad3c0 presentation mapping already emitted the cues. World-space MD2 roots remained at zero, placing the first Science bridge cue 617 units from the camera with a 320-unit cutoff. Anchor ParkSounds at the centroid of the authored SAM footprint on the terrain, adding footprint radius to the cutoff. Reconnect ObjectCue after VM replacement and clear voices before replay. These are presentation choices pending native spline source resolution. Verified 340 in-range voice starts across 12 obstacles, no audio cues from the two inter-park gates, all 14 menu presentations completed. tools/test_obstacle_sound.gd captured nonzero mixed audio for each bridge on both runs and checked Escape cleanup. Existing Science gate panning, cutoff and fountain checks passed. Synced both builds.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "summary/current-state.md",
-      "line": 89,
+      "line": 90,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- HMP and RSE parsing, with runtime animation/VM integration paths present. The RSE `EVENT` opcode (13) is confirmed to be a **positioned 3D sound trigger only** — `RSE_EVENT_Dispatch` (`006ad3c0`) maps `eventType` 1–10 to audio category banks (`cat_rides`, `cat_ambient`, `cat_kids`, etc.) and plays the sound at the 3D position of the named spline node. Previous annotations that `EVENT 5` = speech trigger and `EVENT 2` = camera path movement were incorrect. See `docs/decompile/subsystem-rse.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

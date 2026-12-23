@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 493,
+      "line": 513,
       "match": "adresse",
       "heading": "ParkMap",
       "quote": "| `0061bbd0` | `SAMPostBlock_Init` (after blocks: ch 0x11/0x27/0x21; checks entity count type-8 via `ParkStatistics_CountActiveSupportedEntityType(8)`; calls `ParkRating_BuildRideList` + `ParkRating_ScoreByCategory`; park attraction tracker) | likely | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": "SAMPostBlock_Init",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-parkmap.md",

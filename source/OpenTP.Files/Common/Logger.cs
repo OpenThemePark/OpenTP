@@ -52,11 +52,15 @@ public class Logger
 		if( quiet )
 			QuietLog?.Invoke( severity, str );
 
+		if ( OnLog is { } sink )
+		{
+			sink( severity, str );
+			return;
+		}
+
 		Console.ForegroundColor = SeverityToConsoleColor( severity );
 		Console.WriteLine( $"[{DateTime.Now.ToLongTimeString()}] [{severity}] {str}" );
 		Console.ResetColor();
-
-		OnLog?.Invoke( severity, str );
 	}
 
 	private static ConsoleColor SeverityToConsoleColor( Level severity ) => severity switch

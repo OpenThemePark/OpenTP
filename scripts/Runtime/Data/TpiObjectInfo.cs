@@ -42,6 +42,7 @@ public class TpiObjectInfo
 	public bool IsObstacle         { get; set; }
 	public bool IsOutsideFeature   { get; set; }
 	public bool IsSpecial          { get; set; }
+	public int  BreakBelow         { get; set; }  // RideBreakDown.WarnPlayer
 	public bool IsPhotoBooth       { get; set; }
 	public bool IsUsable           { get; set; }
 	public bool IsFoodAndDrinkShop { get; set; }
@@ -112,6 +113,10 @@ public class TpiObjectInfo
 	// ── Economy ───────────────────────────────────────────────────────────────
 	public int ExpectedPrice   { get; set; }
 	public int AttractionValue { get; set; }
+	/// <summary>Whether the object's own file sets AttractionValue; the category file does otherwise.</summary>
+	public bool HasAttractionValue { get; set; }
+	/// <summary>Days a new-attraction bonus lasts, per step; null when the category file sets it.</summary>
+	public int? NewAttractionDecayTime { get; set; }
 	public int WorkingLife     { get; set; }  // wear threshold before breakdown
 
 	// ── Research ──────────────────────────────────────────────────────────────
@@ -175,6 +180,7 @@ public class TpiUsageInfo
 	public int MaxCapacity           { get; set; }
 	public int MinDuration           { get; set; }
 	public int MaxDuration           { get; set; }
+	public int MaxSpeed              { get; set; }
 	public int ExcitementLevel       { get; set; } // 0–100
 	public int NumSimultAnims        { get; set; } = 1;
 	public int GoldenTicketCost      { get; set; }
@@ -223,8 +229,10 @@ public class TpiUpgradeLevel
 	public int RedLineCapacity         { get; set; }
 	public int QueueWaitTimeConstant   { get; set; }
 	public int WearRate                { get; set; }
+	public int RedLineSpeed            { get; set; }
 	public int RunningCost             { get; set; }
 	public int InitDuration            { get; set; }
+	public int InitSpeed               { get; set; }
 	public int RedLineDuration         { get; set; }
 	public int[] ScrapValueByYear      { get; set; } = new int[4]; // percent of the price given back
 }

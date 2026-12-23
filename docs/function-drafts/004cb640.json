@@ -22,7 +22,7 @@
       "heading": "Peep & Ride Simulation",
       "quote": "| `004cb640` | `RideSign_LoadBySlot` (load sign for ride at index in DAT_00a327a4; guards on DAT_00a101e0) | confirmed | [subsystem-sign.md](subsystem-sign.md) |",
       "alias": "RideSign_LoadBySlot",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-sign.md",
@@ -35,12 +35,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 96,
+      "line": 97,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Ride sign subsystem fully mapped**: `RideSign_Render` (`004cac10`) uses Windows GDI (`GetDC`/`ReleaseDC` + `thunk_FUN_007b9b00`) to rasterize the ride name (split on space across two lines) into `sign1.tga`/`sign2.tga` texture slots in the ride model. Pre-rendered `.sgn` image cache is checked first (by name hash, then literal name). `RideSign_LoadAll` (`004cb870`) walks the park entity list at park load; `RideSign_LoadBySlot`/`LoadBySlotNamed` (`004cb640`/`004cb760`) are per-ride variants. Fonts loaded from `<exedir>Data\\Fonts`. Sign system gated by `DAT_00a101e0`. See `docs/decompile/subsystem-sign.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

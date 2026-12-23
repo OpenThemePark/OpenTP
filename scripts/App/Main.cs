@@ -13,6 +13,8 @@ public partial class Main : Node3D
 	public bool ArrivalCamera { get; set; }
 
 	private bool _musicPausedForWindowFocus;
+	private PauseMenu? _pauseMenu;
+	private CameraIntro? _intro;
 
 	public override void _Ready()
 	{
@@ -77,12 +79,14 @@ public partial class Main : Node3D
 
 		var camcorderCamera = FindFirstNodeOfType<CamcorderCamera>( this ) ?? CreateCamcorderCamera();
 		camcorderCamera.SetTerrainHeightSource( loader );
-		camcorderCamera.SetParkBounds( loader.ParkWorldBounds );
+
+		AddChild( new ParkLighting { Name = "ParkLighting" } );
 
 		// Pause controls: P for quick pause overlay, ESC for full pause menu.
 		var pauseMenu = new PauseMenu();
 		AddChild( pauseMenu );
 		pauseMenu.Init( loader );
+		_pauseMenu = pauseMenu;
 
 		var animationDebugWindow = new AnimationDebugWindow();
 		AddChild( animationDebugWindow );
@@ -124,18 +128,26 @@ public partial class Main : Node3D
 		GameOptions.Apply( GetTree().Root );
 		loading.Draw( 100 );
 
-		// wIntro has a camera flyover intro sequence
-		if ( loader.LevelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
-		{
-			var camera = GetNode<Camera3D>( "Camera" );
-			var intro  = new CameraIntro();
-			AddChild( intro );
-			intro.Play( camera );
+		if ( StartLevelIntro() )
 			return;
-		}
 
 		if ( ArrivalCamera )
 			loader.PlayArrivalCamera();
+	}
+
+	// wIntro has a camera flyover intro sequence. It runs at startup and after a level change.
+	internal bool StartLevelIntro()
+	{
+		if ( IsInstanceValid( _intro ) )
+			_intro!.Free();
+		_intro = null;
+		if ( _pauseMenu == null || !GetNode<LevelLoader>( "LevelLoader" ).CurrentLevel.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
+			return false;
+		_intro = new CameraIntro();
+		AddChild( _intro );
+		_intro.Completed += _pauseMenu.ShowIntroFiles;
+		_intro.Play( GetNode<Camera3D>( "Camera" ) );
+		return true;
 	}
 
 	private T? FindFirstNodeOfType<T>( Node root ) where T : Node

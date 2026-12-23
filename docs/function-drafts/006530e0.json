@@ -22,7 +22,7 @@
       "heading": "Game Screen State Machine",
       "quote": "| `006530e0` | `Sound_SetArea` (X/Z rectangle of a voice) | confirmed | [subsystem-sound.md](subsystem-sound.md) |",
       "alias": "Sound_SetArea",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-sound.md",

@@ -1,0 +1,93 @@
+{
+  "address": "006157d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_006157d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 425,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `006157d0` | admission fee judgement (ported, oracle) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 32,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `006157d0` fee judgement | `Visitors.NativeVisitors.Judge` | instruction oracle |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 151,
+      "match": "adresse",
+      "heading": "States (`00619ff0`, state at `+0x2c0`)",
+      "quote": "`006157d0`: `GP = score / (rand % ((D >> 1) + 1) + D) + M`",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "00615e90",
+      "00615ea1"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "006157dd"
+    ],
+    [
+      "004d15a0",
+      "00615843"
+    ],
+    [
+      "005aede0",
+      "006158a4"
+    ],
+    [
+      "005aede0",
+      "006158bb"
+    ],
+    [
+      "005aede0",
+      "006158e7"
+    ],
+    [
+      "005aede0",
+      "00615901"
+    ],
+    [
+      "005b05d0",
+      "006157f4"
+    ],
+    [
+      "006493e0",
+      "00615807"
+    ],
+    [
+      "0064eac0",
+      "006157eb"
+    ],
+    [
+      "0064ebe0",
+      "00615827"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

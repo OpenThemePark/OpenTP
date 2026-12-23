@@ -31,12 +31,12 @@
     },
     {
       "page": "decompile/index.md",
-      "line": 857,
+      "line": 877,
       "match": "adresse",
       "heading": "RSE VM — Ride Script Engine",
       "quote": "| `0065bd10` | `Particle_Spawn` (emitter of definition < 105; EVENT type 1, scape type 2) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
       "alias": "Particle_Spawn",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-rse.md",
@@ -135,7 +135,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "  0065a800 at 00659e2a, check r4 and 0065bd10 parent before requesting missing",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -144,7 +144,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "  initialization in retained 0065bd10 / 0065b6e0 before broadening. Local CPU only.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

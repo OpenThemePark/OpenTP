@@ -35,6 +35,7 @@ public sealed partial class IncCameraStaticOverlay : Control
 
 	public void Play()
 	{
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.CameraStatic );
 		_elapsed = 0f;
 		_playing = true;
 		Visible = true;

@@ -1,0 +1,109 @@
+{
+  "address": "005bcd60",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005bcd60",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 422,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005bcd60` | busload size | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 34,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `005bcb10`, `005bcd60` arrival | `Visitors.NativeArrival` | unit tests from the decompile |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 75,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "## Arrival (`005bcb10`, `005bcd60`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcb10",
+      "005bcb30"
+    ]
+  ],
+  "callees": [
+    [
+      "0042a340",
+      "005bcd7a"
+    ],
+    [
+      "004d15a0",
+      "005bce85"
+    ],
+    [
+      "004d15a0",
+      "005bced7"
+    ],
+    [
+      "004d15a0",
+      "005bceee"
+    ],
+    [
+      "005b0210",
+      "005bcd9a"
+    ],
+    [
+      "005b05d0",
+      "005bcdc4"
+    ],
+    [
+      "0064eac0",
+      "005bcd93"
+    ],
+    [
+      "0064eac0",
+      "005bcdbd"
+    ],
+    [
+      "0064eb80",
+      "005bcdd9"
+    ],
+    [
+      "006a5ef0",
+      "005bce59"
+    ],
+    [
+      "006a5ef0",
+      "005bceac"
+    ],
+    [
+      "0086fa6d",
+      "005bce63"
+    ],
+    [
+      "0086fa6d",
+      "005bceb6"
+    ],
+    [
+      "0086fab0",
+      "005bce30"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

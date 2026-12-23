@@ -36,10 +36,12 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Ride queues use the park's `queue.wad` pieces with the original neighbour table. Placing a ride opens the queue tool, a connected queue turns the view to the exit, and an unfinished queue or unconnected exit flashes a red square ([parkmap](../decompile/subsystem-parkmap.md), `tools/test_ride_queue.gd`). Peeps do not use queues yet.
 - Path previews turn red from the first obstacle and lie on top of attractions. The Delete key selects demolition, whose preview covers the whole attraction and its queue.
 - Options: display mode, monitor, window size, VSync, frame cap, render scale and upscaler, anti-aliasing and texture filtering; mods are described by `mod.json` ([runtime](../projects/godot-runtime.md)).
-- The game starts on a title screen: campaign (Theme Park World lobby or Theme Park Inc parks), free play, mods, settings; multiplayer is disabled ([runtime](../projects/godot-runtime.md), `tools/test_menu.gd`).
+- The game starts on a title screen: campaign (Theme Park World lobby, or Theme Park Inc starting `wIntro`), free play, mods, settings; multiplayer is disabled ([runtime](../projects/godot-runtime.md), `tools/test_menu.gd`).
 - The `lobby` level is playable: arrows choose one of the four islands, golden keys lock parks, and entering turns to the gate, opens it and loads the park ([lobby](../decompile/lobby-rendering.md), `tools/test_lobby.gd`). Keys are not earned yet; lightning, flying creatures and the online globe are not ported.
 - The lobby has its butterflies and bats, rain, lightning, island sounds and camera flights ([lobby](../decompile/lobby-rendering.md)); the flight paths and time unit are OpenTPI choices. Its sky, clouds, fog, rain and bolts are OpenTPI effects around the native fog range.
 - Gate and ride signs show the painted board stored in their `.sgn`; the island parks' gates carry the island name ([sign](../decompile/subsystem-sign.md)).
+- Visitors are in the park: the bus brings them, they wait at the booths until the gates open, judge the ticket price, pay, stroll on the paths and go home by bus. Path search, walking, tile setup and the fee judgement match the executable by instruction oracle; the state machine and arrival are ported from the decompile and unit tested. Open rides raise the park score, so more visitors come and accept a higher price. Visitors choose a ride, queue, ride it and come out at its exit, checked in game on the bellows trampoline, where riders bounce on screen; rides using `WALKON` or `ADDHEAD` are offered but not checked and do not draw their riders. A placed ride can be closed, reopened and have its capacity and duration set from a stand-in settings panel. Shops are not chosen, needs and moods are missing, and the price screen is a stand-in ([arrival and walking](../decompile/subsystem-visitor-arrival.md)).
+- Paths and objects are refused on the science and jungle rivers, Escape cancels a placement without opening the pause menu, and the List All Attractions and Hire Staff screens use flat panels in place of the original window models.
 - Park skies use each level's own dome, horizon band, drifting clouds and moons; the first person view collides with the park (rivers are only crossed on an opened bridge) and, like the free camera, returns to the selection tool on leaving ([runtime](../projects/godot-runtime.md), `tools/test_camcorder.gd`).
 - Park weather (rain, storm, snow) and park end (bankrupt, dismissed, won with `end.wad`) work from the debug menu only; no gameplay rule triggers them yet ([weather](../decompile/subsystem-weather.md), [park end](../decompile/park-end.md), `tools/test_weather.gd`, `tools/test_park_end.gd`).
 - Texture packs: `mods/<pack>/textures/**/<name>_<hash>.webp` or its PNG equivalent replaces a picture in every archive that uses it.
@@ -82,6 +84,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - If a ride ships multiple paired `p...` preview families, Park HUD now prefers the exact ride-name preview and skips numbered alternates such as `pwalrus2`.
 - SGN sign rendering now groups split sign families such as `sign1` / `sign2`, spans rendered text across the combined sign width, and runs in Park HUD previews as well as the main park scene.
 - Compact animation parsing and playback for supported MD2 companion layouts.
+- A lighting prototype on F6 (sun, ambient occlusion, sun shadows, rim light on the hovered object), on by default in the parks ([runtime](../projects/godot-runtime.md#lighting-prototype)). Checked on the science park with a software renderer only; not tuned for the other parks or measured for frame cost.
 - Companion animation files can now queue against base meshes that appear later in `qickload.txt`, instead of requiring the base mesh to have spawned first.
 - `m`-suffix compact animation companions now loop as idle animations during runtime playback.
 - Transform-track compact animations now use authored track ranges for loop/seek timing, avoiding long static holds at the end of short motion clips.
@@ -102,7 +105,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - The F1 debug menu now includes a dedicated Advisor tab that previews `global/Advisor`, lists advisor compact companion animations, and lets us play/stop/seek those states without leaving the game.
 - FileTools previews for mesh, texture, text, map, save, sound, HMP, RSE, SGN, and PLB files. The PLB path now uses a structured particle inspector with palette-driven visuals and per-record word inspection, and the RSE preview shows a full annotated disassembly instead of raw hex words.
 - TPC/FPC sprite decoding now uses the verified row-packed Bullfrog run-length variant instead of the earlier PackBits assumption, which fixes gardener-style sprite sheets that previously rendered as horizontal stripe noise.
-- Runtime and loader sprite consumers now auto-composite matching `.fpc` companion frames on top of `.tpc` body frames when both are present.
+- People are drawn from `.tpc` (seen from above) in the park view and from `.fpc` (eye level) in the camcorder. The two were layered before, which showed a doubled figure.
 - The repo now has an Astro-based docs site in `docs-site/` that renders the canonical markdown under `docs/`, plus a validation script that checks frontmatter and section coverage before site builds.
 - Canonical format docs for `WAD`, `FSH/FSHPI`, `MD2`, `HMP`, and `RSE` are now split into dedicated pages instead of one shared render-assets overview.
 - The canonical docs set now includes a dedicated runtime roadmap that prioritizes mesh correctness, animation parity, and RSE behavior over lower-priority format expansion.
@@ -161,7 +164,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Runtime terrain height uses the confirmed `base.MD2` corner grid, but the exact original diagonal split semantics and full cell-flag naming are still not completely documented.
 - SGN sign support is parsed and attached in both park and preview views, but full in-game sign text parity is not complete and the current runtime still uses a temporary debug text string.
 - ESP, LND, OMP, and some save/state-related formats are only partially understood or partially integrated.
-- Sprite frame decoding and basic composition are now working, but full `.esp` animation semantics and the exact original TPC/FPC naming intent are still being refined.
+- Sprite frame decoding works and visitors are animated from their `.esp` records; staff are not animated yet.
 
 ## Missing
 
@@ -190,3 +193,27 @@ When a new feature lands or a file format understanding changes:
 - update [supported formats](../reference/supported-formats.md) if support status changed,
 - update [page catalog](page-catalog.md),
 - update this page if the overall project state changed.
+
+## Open Work (2026-12-23)
+
+- The World themes' park fence follows `tp.exe` and limits construction to the fenced land; buying land and damaged pieces are not ported.
+- Ground seams were closed on science (bridge, fallen tree, placed rides); see `docs/decompile/subsystem-parkmap.md`. Other parks were not scanned. A few hairline slits remain along banks and fences. Obstacle tiles refuse building, and locked walls and river are dimmed; the native rules for both are not read.
+
+Nothing below is committed, and the user has not played the visitor work yet.
+
+Bellows ride (`science/rides/bellows`), the reference attraction:
+
+- Ported and checked in game: queue, ride call, walk to the stand point, bouncing rider, exit, open/close, capacity, duration and excitement, condition wear.
+- Ported, unit tests only: breakdown (`VAR_BREAKSTAT`) and condemnation.
+- Not ported: the engineer (a broken ride stays shut), the advisor wear warning, the broken-ride rider pose, upgrades. Demolishing a ride with people on it is untested.
+
+Other rides:
+
+- Rides using `WALKON` or `ADDHEAD` are offered to visitors, untested and without visible riders.
+- Arena rides (`BUMP` with `Bumper.WhichTrackType 0`, types `-1`, `-3`, `-6`, `-14`) run their vehicles from the script, matching the original code tick for tick ([kart](../decompile/subsystem-kart.md), `NativeBumperWorld`). Science `hvbumps` is checked in game (`tools/test_bumpers.gd`): boats, boarding, driving, exit. The other parks' arenas are untested in game.
+- Rides using `COAST`, `TOUR`, `LIMBO` or track `BUMP` take no visitors.
+- Track rides (go-karts, water rides, coasters) cannot be built: there is no track placement.
+- Supplemental meshes are drawn only as arena vehicles. Other uses of `SupplementalMeshes` are not ported.
+- The script machine sign-extends literals and publishes arithmetic results as the original does; scripts that subtract (`ADD x 65535`) or branch on a sum behaved wrongly before.
+
+Checks: `test_camcorder` on jungle fails one assertion (`tvsim` can be walked into from one side; cause not checked).

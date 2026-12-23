@@ -22,16 +22,16 @@
       "heading": "Game Screen State Machine",
       "quote": "| `0042a360` | `GameMode_Set` (walks linked list, selects mode at index, vtable call) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
       "alias": "GameMode_Set",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 768,
+      "line": 788,
       "match": "adresse",
       "heading": "Game Mode / Simulation (not yet decompiled)",
       "quote": "| `0042a360` | `GameMode_Set` | confirmed | If +14h changes, follow +28h list via +4h and dispatch virtual +18h; both paths continue at 0042a386 |",
       "alias": "GameMode_Set",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     }
   ],
   "callers": [

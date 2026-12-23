@@ -30,6 +30,77 @@ public sealed class RseMachineTests
 		Assert.False( machine.IsRunning );
 	}
 
+	// Game.exe:006aa555: a place a person, out on a bounce once the time is over.
+	[Fact]
+	public void Machine_bounces_people_and_gives_them_back()
+	{
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.BOUNCE ),
+					RseTestData.Literal( 7 ),
+					RseTestData.Literal( 2 ),
+					RseTestData.Opcode( RseOpcode.ENDSLICE ),
+					RseTestData.Opcode( RseOpcode.UNBOUNCE ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Opcode( RseOpcode.BOUNCING ),
+					RseTestData.Variable( 1 ),
+					RseTestData.Opcode( RseOpcode.ENDSLICE ),
+					RseTestData.Opcode( RseOpcode.BRANCH ),
+					RseTestData.Address( 4 ),
+				],
+				variableCount: 2,
+				bounceSize: 1,
+				strings: [ "Bounce Script", "VAR_OFF", "VAR_COUNT" ] ) );
+
+		machine.Advance( 0 );
+		machine.Advance( 1.0 );
+		Assert.Equal( (0, 1), (machine.GetVar( 0 ), machine.GetVar( 1 )) );
+		// Over, but in the middle of a bounce.
+		machine.Advance( 1.5 );
+		Assert.Equal( (0, 1), (machine.GetVar( 0 ), machine.GetVar( 1 )) );
+		machine.Advance( 0.6 );
+		Assert.Equal( (7, 0), (machine.GetVar( 0 ), machine.GetVar( 1 )) );
+		Assert.False( machine.TryGetBouncer( 7, out _, out _ ) );
+	}
+
+	// Game.exe:006aa7b7: with no model the way takes the shortest time, 100 ms.
+	[Fact]
+	public void Machine_walks_people_on_and_hands_them_back()
+	{
+		var machine = new RseMachine(
+			RseTestData.BuildFile(
+				[
+					RseTestData.Opcode( RseOpcode.WALKON ),
+					RseTestData.Literal( 9 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Literal( 2 ),
+					RseTestData.Literal( 3 ),
+					RseTestData.Literal( 4 ),
+					RseTestData.Literal( 2 ),
+					RseTestData.Literal( 1 ),
+					RseTestData.Opcode( RseOpcode.WALKOFF ),
+					RseTestData.Literal( 9 ),
+					RseTestData.Opcode( RseOpcode.ENDSLICE ),
+					RseTestData.Opcode( RseOpcode.WALKGET ),
+					RseTestData.Variable( 0 ),
+					RseTestData.Opcode( RseOpcode.ENDSLICE ),
+					RseTestData.Opcode( RseOpcode.BRANCH ),
+					RseTestData.Address( 11 ),
+				],
+				variableCount: 1,
+				walkSize: 1,
+				strings: [ "Walk Script", "VAR_BACK" ] ) );
+
+		machine.Advance( 0 );
+		machine.Advance( 0.05 );
+		Assert.Equal( 0, machine.GetVar( 0 ) );
+		machine.Advance( 0.1 );
+		Assert.Equal( 9, machine.GetVar( 0 ) );
+		machine.Advance( 0.1 );
+		Assert.Equal( 0, machine.GetVar( 0 ) );
+	}
+
 	[Fact]
 	public void Machine_handles_branch_loops()
 	{

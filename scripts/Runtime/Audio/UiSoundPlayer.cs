@@ -6,7 +6,7 @@ using System.Linq;
 using OpenTP;
 
 /// <summary>
-/// Loads, caches, and plays UI sound effects from sfUiHD.sdt.
+/// Loads, caches, and plays UI sound effects from the global sound banks.
 /// Access via <see cref="UiSoundPlayer.Play"/> from any UI component.
 /// </summary>
 public partial class UiSoundPlayer : Node
@@ -17,7 +17,9 @@ public partial class UiSoundPlayer : Node
 		Error3,       // error3 — invalid action
 		Bomb,        // bomb1 — destroy with delete tool
 		Button,      // BUTTON01 — click button (not tabs)
-		Camera,      // camera1 — screenshot / camcorder activation
+		Camera,      // camera1 — screenshot
+		CameraStatic,
+		ParkEnter,
 		ConnectPath, // connectPath — finish queue-to-path connection
 		GoldKey,     // goldkey — earn gold key
 		GoldTicket,  // goldticket — earn gold ticket
@@ -30,6 +32,7 @@ public partial class UiSoundPlayer : Node
 		LayPath,  // rj_laypath_2 — place path
 		Select,      // Select3 — switch tabs
 		Toggle,      // selme2 — toggle something
+		TextClick,   // textclick — main menu
 	}
 
 	private static readonly Dictionary<UiSound, string> SoundStems = new()
@@ -46,6 +49,7 @@ public partial class UiSoundPlayer : Node
 		[UiSound.LaySmall]    = "laysmall",
 		[UiSound.TearUp]      = "tearup",
 		[UiSound.MenuText]    = "menutext",
+		[UiSound.TextClick]   = "textclick",
 		[UiSound.MpArrow]     = "mp_arrow",
 		[UiSound.Alert]     = "rj_alert",
 		[UiSound.LayPath]  = "rj_laypath_2",
@@ -87,15 +91,16 @@ public partial class UiSoundPlayer : Node
 		if ( !System.IO.Directory.Exists( _tempDir ) )
 			System.IO.Directory.CreateDirectory( _tempDir );
 
-		LoadSounds();
+		LoadSounds( "global/sound/sfUiHD.sdt", SoundStems );
+		LoadSounds( "global/sound/SfxHD.sdt", new() { [UiSound.ParkEnter] = "keyexplode" } );
+		LoadSounds( "global/sound/RideHD.sdt", new() { [UiSound.CameraStatic] = "statik1" } );
 	}
 
-	private void LoadSounds()
+	private void LoadSounds( string sdtPath, Dictionary<UiSound, string> stems )
 	{
 		try
 		{
 			var fs = (BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
-			const string sdtPath = "global/sound/sfUiHD.sdt";
 			if ( !fs.FileExists( sdtPath ) )
 			{
 				GD.PrintErr( $"[UiSoundPlayer] {sdtPath} not found." );
@@ -103,30 +108,30 @@ public partial class UiSoundPlayer : Node
 			}
 
 			using var stream = fs.OpenRead( sdtPath );
-			var archive = new SdtArchive( stream );
+			using var archive = new SdtArchive( stream );
 
-			foreach ( var (sound, stem) in SoundStems )
+			foreach ( var (sound, stem) in stems )
 			{
 				var mp2 = archive.soundFiles.FirstOrDefault( f =>
 					f.Name.StartsWith( stem, StringComparison.OrdinalIgnoreCase ) );
 				if ( mp2 == null )
 				{
-					GD.PrintErr( $"[UiSoundPlayer] '{stem}' not found in sfUiHD.sdt." );
+					GD.PrintErr( $"[UiSoundPlayer] '{stem}' not found in {sdtPath}." );
 					continue;
 				}
 
-				var audioStream = ConvertMp2ToOgg( stem, mp2.SoundData );
+				var audioStream = ConvertMp2ToOgg( stem, mp2.SoundData, sound == UiSound.CameraStatic );
 				if ( audioStream != null )
 					_streams[sound] = audioStream;
 			}
 		}
 		catch ( Exception ex )
 		{
-			GD.PrintErr( $"[UiSoundPlayer] Failed to load sfUiHD.sdt: {ex.Message}" );
+			GD.PrintErr( $"[UiSoundPlayer] Failed to load {sdtPath}: {ex.Message}" );
 		}
 	}
 
-	private AudioStream? ConvertMp2ToOgg( string stem, byte[] audioData )
+	private AudioStream? ConvertMp2ToOgg( string stem, byte[] audioData, bool cameraStatic )
 	{
 		var safeName = new string( stem.Select( c => char.IsLetterOrDigit( c ) ? c : '_' ).ToArray() );
 		var srcPath  = System.IO.Path.Combine( _tempDir, $"ui_{safeName}.mp2" );
@@ -136,10 +141,12 @@ public partial class UiSoundPlayer : Node
 		{
 			System.IO.File.WriteAllBytes( srcPath, audioData );
 
+			// Game.exe 0x006a5381 starts a 300 ms timer for event 309 (0x006a53b8).
+			var limit = cameraStatic ? "-t 0.300 " : "";
 			var psi = new ProcessStartInfo
 			{
 				FileName  = "ffmpeg",
-				Arguments = $"-y -loglevel error -i \"{srcPath}\" -vn -c:a libvorbis -q:a 4 \"{oggPath}\"",
+				Arguments = $"-y -loglevel error -i \"{srcPath}\" {limit}-vn -c:a libvorbis -q:a 4 \"{oggPath}\"",
 				RedirectStandardError = true,
 				UseShellExecute = false,
 				CreateNoWindow = true,

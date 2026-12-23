@@ -1,0 +1,199 @@
+{
+  "address": "00616ac0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00616ac0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Attractions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 169,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "| `0xd` | `00616ac0` | Walk to the queue's back. There: refuse when excitement differs by more than 44 or the queue is longer than the person tolerates, else join and go to the place. |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "00619ff0",
+      "0061a1c1"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "00616b71"
+    ],
+    [
+      "004d15a0",
+      "00616b85"
+    ],
+    [
+      "004d15a0",
+      "00616c1b"
+    ],
+    [
+      "004d15a0",
+      "00616cc6"
+    ],
+    [
+      "004d15a0",
+      "00616d05"
+    ],
+    [
+      "004d15a0",
+      "00616d4b"
+    ],
+    [
+      "005df6d0",
+      "00616d95"
+    ],
+    [
+      "005df6d0",
+      "00616dbf"
+    ],
+    [
+      "005dfdd0",
+      "00616b33"
+    ],
+    [
+      "005dff10",
+      "00616bc9"
+    ],
+    [
+      "005dff50",
+      "00616c8d"
+    ],
+    [
+      "005e0100",
+      "00616ce0"
+    ],
+    [
+      "005e0520",
+      "00616b1c"
+    ],
+    [
+      "005e0520",
+      "00616d14"
+    ],
+    [
+      "005e41d0",
+      "00616b4e"
+    ],
+    [
+      "005e5d70",
+      "00616c4f"
+    ],
+    [
+      "0060b460",
+      "00616ae6"
+    ],
+    [
+      "0060b7f0",
+      "00616d25"
+    ],
+    [
+      "00611410",
+      "00616b43"
+    ],
+    [
+      "006114b0",
+      "00616e1a"
+    ],
+    [
+      "00611d20",
+      "00616ba2"
+    ],
+    [
+      "00611d20",
+      "00616c2d"
+    ],
+    [
+      "00614460",
+      "00616d57"
+    ],
+    [
+      "00619530",
+      "00616c94"
+    ],
+    [
+      "00619700",
+      "00616ce8"
+    ],
+    [
+      "0061a540",
+      "00616bb8"
+    ],
+    [
+      "0061a540",
+      "00616c48"
+    ],
+    [
+      "0061a540",
+      "00616cf1"
+    ],
+    [
+      "0061a540",
+      "00616d32"
+    ],
+    [
+      "0061a540",
+      "00616d67"
+    ],
+    [
+      "006375c0",
+      "00616bdd"
+    ],
+    [
+      "006375c0",
+      "00616bf1"
+    ],
+    [
+      "006375c0",
+      "00616c82"
+    ],
+    [
+      "006375c0",
+      "00616ca8"
+    ],
+    [
+      "006375c0",
+      "00616cd5"
+    ],
+    [
+      "00638960",
+      "00616b93"
+    ],
+    [
+      "00638960",
+      "00616c38"
+    ],
+    [
+      "0064eb80",
+      "00616dd2"
+    ],
+    [
+      "0064eb80",
+      "00616de3"
+    ],
+    [
+      "0064eb80",
+      "00616df3"
+    ],
+    [
+      "0064fa30",
+      "00616d7a"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

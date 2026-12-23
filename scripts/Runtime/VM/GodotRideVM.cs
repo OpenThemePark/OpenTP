@@ -175,6 +175,54 @@ public partial class GodotRideVM : Node
 
 	public bool HasVar( string name ) => _machine?.HasVar( name ) == true;
 
+	/// <summary>The value of a script variable, or zero when the script has none of that name.</summary>
+	public int GetVarByName( string name ) => GetVar( name );
+
+	/// <summary>Where the script has a person bouncing: see <see cref="OpenTP.RseMachine.TryGetBouncer"/>.</summary>
+	internal bool TryGetBouncer( int person, out Vector3 node, out float floor, out long milliseconds )
+	{
+		node = default;
+		floor = 0;
+		milliseconds = 0;
+		if ( _machine == null || _runtimeHost == null || GetParent() is not Node3D attraction ||
+			 !_machine.TryGetBouncer( person, out int number, out milliseconds ) ||
+			 !_runtimeHost.TryGetNode( 0x800, number, out var local ) )
+			return false;
+
+		// Nodes are placed from a footprint corner; the loader moved the meshes with them.
+		local += _runtimeHost.Recentring;
+		node = attraction.GlobalTransform * new Vector3( local.X, local.Y, -local.Z );
+		floor = attraction.GlobalPosition.Y + _machine.BounceBase;
+		return true;
+	}
+
+	/// <summary>
+	/// Whether every way the script takes people on is one the machine carries out:
+	/// bouncing, walking on, the arena vehicles and script variables are; LIMBO, COAST, TOUR
+	/// and the track vehicles are not.
+	/// </summary>
+	internal bool TakesPassengers
+	{
+		get
+		{
+			if ( _machine == null )
+				return false;
+			var bounces = false;
+			var arena = AnimationHost is LevelLoader loader && GetParent() is Node3D root && loader.HasArena( root );
+			foreach ( var instruction in _machine.Program.Instructions )
+			{
+				if ( instruction.Opcode is OpenTP.RseOpcode.LIMBO or OpenTP.RseOpcode.COAST
+					 or OpenTP.RseOpcode.TOUR || instruction.Opcode == OpenTP.RseOpcode.BUMP && !arena )
+					return false;
+				// ADDHEAD only draws the rider.
+				bounces |= instruction.Opcode is OpenTP.RseOpcode.BOUNCE or OpenTP.RseOpcode.WALKON
+					or OpenTP.RseOpcode.ADDHEAD or OpenTP.RseOpcode.BUMP;
+			}
+
+			return bounces;
+		}
+	}
+
 	public bool SetVar( string name, int value )
 	{
 		return _machine?.SetVar( name, value ) == true;
@@ -280,6 +328,40 @@ public partial class GodotRideVM : Node
 		public GodotRseRuntimeHost( GodotRideVM owner )
 		{
 			_owner = owner;
+		}
+
+		private OpenTP.ModelFile? _nodes;
+		private byte[]? _nodeBytes;
+		private bool _nodesRead;
+
+		public float WalkNodeDistance( int fromNode, int fromKind, int toNode, int toKind )
+			=> TryGetNode( (uint)fromKind, fromNode, out var from ) && TryGetNode( (uint)toKind, toNode, out var to )
+				? System.Numerics.Vector3.Distance( from, to ) : 0;
+
+		public System.Numerics.Vector3 Recentring
+			=> _nodes == null ? default : OpenTP.ModelTransformComposer.FootprintRecentering( _nodes.Meshes );
+
+		/// <summary>The rest position of a numbered node of the attraction's model.</summary>
+		public int? Bump( int command, int value )
+			=> _owner.AnimationHost is LevelLoader loader && _owner.GetParent() is Node3D root
+				? loader.Bump( root, command, value ) : null;
+
+		public bool TryGetNode( uint kind, int number, out System.Numerics.Vector3 position )
+		{
+			if ( !_nodesRead )
+			{
+				_nodesRead = true;
+				var resource = _owner.CompactAnimationResourcePath;
+				var path = $"{resource}.wad/{System.IO.Path.GetFileName( resource ).ToLowerInvariant()}.MD2";
+				if ( OpenTP.Common.GlobalNamespace.FileSystem.FileExists( path ) )
+				{
+					_nodeBytes = OpenTP.Common.GlobalNamespace.FileSystem.ReadAllBytes( path );
+					_nodes = new OpenTP.ModelFile( new System.IO.MemoryStream( _nodeBytes ) );
+				}
+			}
+
+			position = default;
+			return _nodes != null && _nodes.TryGetMarker( _nodeBytes!, kind, number, out position );
 		}
 
 		public bool IsAnimationBusy

@@ -1,0 +1,86 @@
+{
+  "address": "005d79f0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005d79f0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Spawn (`005bcf90`, `0060c3f0`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 84,
+      "match": "adresse",
+      "heading": "Spawn (`005bcf90`, `0060c3f0`)",
+      "quote": "A `0x2f0` byte person is built on drop-off tile `005d79f0(006508f0())`; the index is the",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "005bcf90",
+      "005bcfc2"
+    ],
+    [
+      "00615d50",
+      "00615d64"
+    ],
+    [
+      "00615d50",
+      "00615d76"
+    ],
+    [
+      "00615d50",
+      "00615d9a"
+    ],
+    [
+      "00615d50",
+      "00615dc2"
+    ],
+    [
+      "00615d50",
+      "00615dea"
+    ],
+    [
+      "00618790",
+      "0061880f"
+    ],
+    [
+      "00618790",
+      "00618821"
+    ],
+    [
+      "00618790",
+      "00618845"
+    ],
+    [
+      "00618790",
+      "0061886e"
+    ],
+    [
+      "006503f0",
+      "00650407"
+    ],
+    [
+      "006503f0",
+      "00650415"
+    ],
+    [
+      "006503f0",
+      "00650435"
+    ],
+    [
+      "006503f0",
+      "00650459"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -11,8 +11,8 @@ using System.Collections.Generic;
 /// Asset layout (confirmed from blob decode + ui.wad):
 ///   0x36b0 root panel  → "!window" (hash 0xd16beb4f) — rendered as SubViewport backdrop.
 ///   0x36b2 content     → "!frame"  (hash 0x9b7c3c40) — rendered as SubViewport backdrop.
-///   0x36b3–0x36ba icons → "award"  (hash 0x27201fb1) = award.MD2; per-slot FSH texture
-///     (award01–08.fsh). Each slot gets a 256×256 SubViewport with a single-texture cache.
+///   0x36b3–0x36ba icons → "award"  (hash 0x27201fb1) = award.MD2; per-slot MD2 state
+///     (award01–08.fsh). Each slot gets a 256×256 SubViewport showing only the selected mesh.
 ///   0x36c4 highlight   → "awardglow" (hash 0xd1546b14) = awardglow.MD2 + 3-frame ping-pong
 ///     (awardglow1–3.fsh) at 60ms/frame, 3000ms timeout. Manual SetSurfaceOverrideMaterial.
 ///
@@ -303,7 +303,7 @@ public sealed partial class IncParkAwardsDialog : Control
         cell.AddChild( nameLabel );
         _awardNameLabels[index] = nameLabel;
 
-        // Slot 0x36B3–0x36BA — award.MD2 icon, per-slot FSH texture.
+        // Slot 0x36B3–0x36BA — award.MD2 icon, per-slot MD2 state.
         var iconSlot = BuildIconSubViewport( index );
         iconSlot.CustomMinimumSize   = _scale.V( 77, 115 );
         iconSlot.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -346,7 +346,7 @@ public sealed partial class IncParkAwardsDialog : Control
         } );
 
         if ( _loader != null && _uiTexCache != null )
-            sceneRoot.AddChild( _loader.BuildAwardIconNode( _uiTexCache, awardIndex ) );
+            sceneRoot.AddChild( _loader.BuildUiMd2DefaultPreviewNode( "award.MD2", awardIndex ) );
 
         return container;
     }

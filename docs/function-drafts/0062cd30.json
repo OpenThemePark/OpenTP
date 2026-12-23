@@ -22,12 +22,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 548,
+      "line": 568,
       "match": "adresse",
       "heading": "Staff System",
       "quote": "| `0062cd30` | `Staff_ComputeMonthlyWage` (fixed-point experience/max-experience scaling against role MaxWage; round down to 20, minimum 10) | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
       "alias": "Staff_ComputeMonthlyWage",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-peep.md",
@@ -67,21 +67,21 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 54,
+      "line": 56,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 57,
+      "line": 59,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

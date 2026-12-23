@@ -87,11 +87,11 @@ public class TileGrid
 	{
 		if ( !InBounds( x, y ) ) return false;
 		var t = _tiles[y * Width + x];
-		return t == 0x00 || t == 0x03;
+		return t == 0x00 || IsPath( x, y );
 	}
 
 	/// <summary>Tile is a player-placed path.</summary>
-	public bool IsPath( int x, int y ) => InBounds( x, y ) && _tiles[y * Width + x] == 0x03;
+	public bool IsPath( int x, int y ) => InBounds( x, y ) && _tiles[y * Width + x] == 0x03 && !IsRiver( x, y );
 
 	/// <summary>Tile is part of an obstacle zone (bit 7 set in the attribute byte).</summary>
 	public bool IsObstacle( int x, int y ) => InBounds( x, y ) && ( _tiles[y * Width + x] & 0x80 ) != 0;

@@ -31,12 +31,12 @@
     },
     {
       "page": "decompile/index.md",
-      "line": 853,
+      "line": 873,
       "match": "adresse",
       "heading": "RSE VM — Ride Script Engine",
       "quote": "| `006aec50` | `RSE_Script_Load` (loads .rse file, allocs 0xf4 context, links into ride list) | confirmed | [subsystem-rse.md](subsystem-rse.md) |",
       "alias": "RSE_Script_Load",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/native-animation-request.md",

@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using OpenTP.Simulation.World;
+
+namespace OpenTP.Simulation.Visitors;
+
+/// <summary>The person state at +0x2c0, as the dispatcher at 00619ff0 reads it.</summary>
+public enum NativeVisitorState
+{
+	ToBooth = 2,
+	Admitted = 3,
+	AtBooth = 4,
+	Entering = 5,
+	Deciding = 6,
+	Wandering = 7,
+	Emote = 8,
+	ToRide = 0xd,
+	InQueue = 0xe,
+	MovingUp = 0xf,
+	Boarding = 0x10,
+	Admitting = 0x11,
+	LeavingRide = 0x13,
+	Riding = 0x14,
+	Leaving = 0x16,
+	AtBusStop = 0x1e,
+}
+
+/// <summary>One of the PeepTypes rows of Standard.sam; eight per generation.</summary>
+public readonly record struct VisitorType( int Excitement, int StartingCash, int BoredomThreshold );
+
+/// <summary>The PeepInfo and PeepTypes settings the ported states read.</summary>
+public sealed record VisitorSettings(
+	int ExitLevel,
+	int ExitLevelVar,
+	int StartingCashVarPc,
+	int PrankeryLikelihood,
+	int ExcitementToCostDivisor,
+	int MinimumEntryFee,
+	float CheapPriceMultiplier,
+	float AveragePriceMultiplier,
+	float ExpensivePriceMultiplier,
+	int SmallHappinessChange,
+	int MediumHappinessChange,
+	int BigHappinessChange,
+	int PercentageOfKids,
+	int PercentageOfParents,
+	int PercentageOfGrandparents,
+	IReadOnlyList<VisitorType> Types,
+	RideChoiceSettings Choice );
+
+/// <summary>The fixed tiles of a park from FixedItemInfo and TicketBooth.</summary>
+public sealed record VisitorLayout(
+	IReadOnlyList<NativeCell> Booths,
+	IReadOnlyList<NativeCell> Entrances,
+	IReadOnlyList<NativeCell> BusStops );
+
+/// <summary>What a visitor reads and changes of the park.</summary>
+public interface INativeVisitorPark
+{
+	/// <summary>0064fa30: ParkMap +0x1eab44.</summary>
+	bool Closed { get; }
+
+	/// <summary>0064fa50 returned 1: the gate script reports open.</summary>
+	bool GatesOpen { get; }
+
+	int AdmissionFee { get; }
+
+	/// <summary>005b05d0, the attraction score of the rides.</summary>
+	int Score { get; }
+
+	/// <summary>00650130: -1 without a vehicle, else variable 1 of its script.</summary>
+	int TransportPhase { get; }
+
+	/// <summary>00650530: a vehicle other than the first kind is running.</summary>
+	bool OtherTransportRunning { get; }
+
+	/// <summary>AdmissionFee_Collect.</summary>
+	void CollectAdmission();
+
+	/// <summary>The attractions with a queue, in placement order.</summary>
+	IReadOnlyList<NativeRide> Rides { get; }
+}
+
+/// <summary>One person of type 1.</summary>
+public sealed class NativeVisitor
+{
+	internal NativeVisitor( int id, NativeWalker walker )
+	{
+		Id = id;
+		Walker = walker;
+		PreviousPosition = walker.Position;
+	}
+
+	public int Id { get; }
+
+	public NativeWalker Walker { get; }
+
+	/// <summary>Where the person stood before the last turn, for drawing between turns.</summary>
+	public NativeVector PreviousPosition { get; internal set; }
+
+	public NativeVisitorState State { get; internal set; }
+
+	/// <summary>+0x34: 0 kid, 1 parent, 2 grandparent.</summary>
+	public int Generation { get; internal set; }
+
+	/// <summary>+0x21a: index in PeepTypes.</summary>
+	public int Type { get; internal set; }
+
+	public int SpriteVariant { get; internal set; }
+
+	/// <summary>+0x1bc, 0 to 100.</summary>
+	public float Happiness { get; internal set; }
+
+	/// <summary>+0x1c0.</summary>
+	public int Cash { get; internal set; }
+
+	/// <summary>+0x1c4.</summary>
+	public int Spent { get; internal set; }
+
+	/// <summary>+0x1e0: the visit ends below 1.</summary>
+	public int ExitLevel { get; internal set; }
+
+	/// <summary>+0x22c.</summary>
+	public bool Paid { get; internal set; }
+
+	/// <summary>+0x228, turns still to wait.</summary>
+	public int Wait { get; internal set; }
+
+	/// <summary>+0xd6 above zero: the person runs.</summary>
+	public bool Running { get; internal set; }
+
+	/// <summary>+0x204: the attraction on their mind, or zero.</summary>
+	/// <summary>The path tile a person leaving a ride walks to.</summary>
+	public World.NativeCell Landing { get; internal set; }
+
+	public int RideId { get; internal set; }
+
+	/// <summary>+0x21b: people in front in the queue.</summary>
+	public int QueueIndex { get; internal set; }
+
+	/// <summary>+0x220: the attraction called this person.</summary>
+	internal bool Called { get; set; }
+
+	/// <summary>+0x21c: turns before closing a small gap.</summary>
+	internal int Shuffle { get; set; }
+
+	/// <summary>+0x20a to +0x210: attractions ridden, the latest first.</summary>
+	internal int[] Ridden { get; } = new int[4];
+
+	/// <summary>+0x212 to +0x218: attractions turned down.</summary>
+	internal int[] Refused { get; } = new int[4];
+
+	/// <summary>+0x224: the last attraction choice, or when the queue place was taken.</summary>
+	internal uint LastChoice { get; set; }
+
+	internal uint LastEmote { get; set; }
+
+	internal NativeVisitorState BeforeEmote { get; set; }
+}

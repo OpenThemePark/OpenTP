@@ -1,0 +1,329 @@
+using System.Collections.Generic;
+using Godot;
+using OpenTP.Simulation.Visitors;
+using OpenTP.Simulation.World;
+
+/// <summary>
+/// Puts <see cref="NativeVisitors"/> in the loaded park: the map, the bus and the gate feed
+/// the simulation, and each visitor is drawn from its esprites.wad sheet. Native tile (x, y)
+/// is grid tile (y + 4, x); positions between two park turns are interpolated.
+/// </summary>
+public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
+{
+	private const float TurnSeconds = 0.248f, PixelSize = 0.1f;
+	// Native y is four columns below the grid's: the grid reads base.map from 0x44, not 0x48.
+	private const int ColumnShift = 4;
+	// 006902f0 picks a sheet by index within the generation; the original order is unverified.
+	private static readonly string[][] SheetNames =
+	[
+		["Kids/SPR_BD", "Kids/SPR_GB", "Kids/SPR_GK", "Kids/SPR_KB"],
+		["Parents/SPR_FA", "Parents/SPR_MO"],
+		["Grandparents/SPR_GM", "Grandparents/SPR_GR"],
+	];
+
+	private LevelLoader _level = null!;
+	private string _parkName = string.Empty;
+	private readonly Dictionary<string, (int Value, int DecayDays, int[] NewBonus)> _scoreDefaults = [];
+	private ParkFinance _finance = null!;
+	private NativeParkMap _map = null!;
+	private NativeVisitors _visitors = null!;
+	private NativeArrival _arrival = null!;
+	private ArrivalSettings _arrivalSettings = null!;
+	private GodotRideVM? _bus;
+	private int _minColumn, _minRow, _columns, _rows;
+	private float _sinceTurn;
+	private readonly HashSet<(int X, int Y)> _paths = [];
+	private readonly Dictionary<int, Body> _bodies = [];
+	private readonly Sheet?[][] _sheets = new Sheet?[3][];
+
+	// .TPC draws the visitor as the park camera sees it, from above; .FPC at eye level, for
+	// the camcorder. Both have the same frames.
+	private sealed class Sheet( OpenTP.TPCFile above, OpenTP.TPCFile eyeLevel, OpenTP.ESPFile animations )
+	{
+		private readonly Dictionary<(bool, int), (ImageTexture Texture, int X, int Y, int Width, int Height)> _frames = [];
+
+		public OpenTP.ESPFile.Animation Animation( int id )
+			=> id < animations.Animations.Count ? animations.Animations[id] : default;
+
+		public (ImageTexture Texture, int X, int Y, int Width, int Height) Frame( bool firstPerson, int index )
+		{
+			if ( !_frames.TryGetValue( (firstPerson, index), out var frame ) )
+			{
+				var sheet = firstPerson ? eyeLevel : above;
+				var meta = sheet.Frames[index];
+				var image = Image.CreateFromData( meta.Width, meta.Height, false, Image.Format.Rgba8, sheet.DecodeFrame( index ) );
+				_frames[(firstPerson, index)] = frame = (ImageTexture.CreateFromImage( image ), meta.DrawOffsetX,
+					meta.DrawOffsetY, meta.Width, meta.Height);
+			}
+
+			return frame;
+		}
+	}
+
+	private sealed class Body( Sprite3D node )
+	{
+		public readonly Sprite3D Node = node;
+		public Vector3 Heading = Vector3.Back;
+		public float Phase;
+		public bool Seen;
+	}
+
+	public IReadOnlyList<NativeVisitor> All => _visitors.All;
+
+	/// <summary>One line on who is where, for the log and the tools.</summary>
+	public string Describe()
+	{
+		var states = new SortedDictionary<NativeVisitorState, int>();
+		var tiles = new List<string>();
+		foreach ( var visitor in _visitors.All )
+		{
+			states[visitor.State] = states.GetValueOrDefault( visitor.State ) + 1;
+			if ( tiles.Count < 6 )
+				tiles.Add( $"{visitor.Walker.Position.X >> 16},{visitor.Walker.Position.Y >> 16}" );
+		}
+
+		var listed = string.Join( " ", System.Linq.Enumerable.Select( states, pair => $"{pair.Key}={pair.Value}" ) );
+		return $"visitors {_visitors.All.Count} score {Score} [{listed}] at {string.Join( " ", tiles )} bus {TransportPhase} " +
+			$"gates closed={Closed} cash {_finance.Balance}{DescribeRides()}";
+	}
+
+	/// <summary>The visitors of a playable park, or null when its data is incomplete.</summary>
+	public static ParkVisitors? Create( LevelLoader level, string parkName, ParkFinance finance )
+	{
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		var mapPath = $"levels/{parkName}/terrain.wad/base.map";
+		if ( SamLoader.LoadVisitorSettings( parkName ) is not { } settings || !fs.FileExists( mapPath ) ||
+			 !level.TryGetParkGround( out int minColumn, out int minRow, out int columns, out int rows, out var inPark ) )
+		{
+			GD.PushWarning( $"[Visitors] '{parkName}': no visitors, park data is incomplete" );
+			return null;
+		}
+
+		var park = new ParkVisitors
+		{
+			Name = "visitors", _level = level, _parkName = parkName, _finance = finance, _arrivalSettings = settings.Arrival,
+			_minColumn = minColumn, _minRow = minRow, _columns = columns, _rows = rows,
+		};
+		park._map = new NativeParkMap( fs.ReadAllBytes( mapPath ),
+			( x, y ) => inPark( y + ColumnShift, x ) );
+		if ( !park.LoadSheets() )
+		{
+			GD.PushWarning( $"[Visitors] '{parkName}': no visitor sprites" );
+			park.Free();
+			return null;
+		}
+
+		park._visitors = new NativeVisitors( park._map, settings.Visitors, settings.Layout,
+			System.Array.ConvertAll( park._sheets, sheets => sheets.Length ), park,
+			new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)System.DateTime.Now.Ticks) ) );
+		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
+		level.AddChild( park );
+		park.TakeOverBus();
+		return park;
+	}
+
+	public bool Closed => _level.EntranceGate is not { } gate || gate.GetVar( "VAR_COMMAND" ) != 1;
+
+	public bool GatesOpen => _level.EntranceGate is { } gate && gate.GetVar( "VAR_STATUS" ) == 1;
+
+	public int AdmissionFee => _finance.Account.AdmissionFee;
+
+	public int Score => NativeParkScore.Compute( _level.ScoredAttractions( ScoreDefaults ) );
+
+	private (int Value, int DecayDays, int[] NewBonus) ScoreDefaults( string category )
+	{
+		if ( !_scoreDefaults.TryGetValue( category, out var defaults ) )
+			_scoreDefaults[category] = defaults = SamLoader.LoadScoreDefaults( _parkName, category );
+		return defaults;
+	}
+
+	// Variable 1 of a transport script is its phase; after 6 the vehicle is gone.
+	public int TransportPhase => _bus?.GetVar( 1 ) is { } phase && phase != 6 ? phase : -1;
+
+	public bool OtherTransportRunning => false;
+
+	public void CollectAdmission() => _finance.Account.CollectAdmission();
+
+	/// <summary>One park turn.</summary>
+	public void Turn( ulong turn )
+	{
+		SyncPaths();
+		if ( _bus != null )
+			_arrival.Tick( (uint)turn, TransportPhase, _visitors.SomeoneWaitsForTransport,
+				() => NativeArrival.Count( _arrivalSettings, Score, 100, _visitors.All.Count ),
+				() => _visitors.Spawn(), () => _bus.SetVar( 0, 1 ) );
+		SyncRides();
+		AgeRides( (uint)turn );
+		_visitors.Tick( (uint)turn );
+		_sinceTurn = 0;
+
+		foreach ( var body in _bodies.Values )
+			body.Seen = false;
+		foreach ( var visitor in _visitors.All )
+			Advance( visitor );
+		var gone = new List<int>();
+		foreach ( var (id, body) in _bodies )
+			if ( !body.Seen )
+			{
+				body.Node.QueueFree();
+				gone.Add( id );
+			}
+
+		foreach ( var id in gone )
+			_bodies.Remove( id );
+	}
+
+	// The bus answers the arrival instead of the animation test loop.
+	private void TakeOverBus()
+	{
+		var pending = new Stack<Node>();
+		pending.Push( _level );
+		while ( pending.Count > 0 && _bus == null )
+		{
+			var node = pending.Pop();
+			if ( node is GodotRideVM vm && node.Name.ToString().Equals( "bus_rse", System.StringComparison.OrdinalIgnoreCase ) )
+				_bus = vm;
+			foreach ( var child in node.GetChildren() )
+				pending.Push( child );
+		}
+
+		if ( _bus == null )
+			GD.PushWarning( "[Visitors] No bus in this park: nobody arrives" );
+		else if ( _bus.GetNodeOrNull( "TransportTestLoop" ) is { } loop )
+		{
+			_bus.RemoveChild( loop );
+			loop.QueueFree();
+		}
+	}
+
+	private void SyncPaths()
+	{
+		for ( int x = _minRow; x < _minRow + _rows; x++ )
+		for ( int column = _minColumn; column < _minColumn + _columns; column++ )
+		{
+			var tile = (x, column - ColumnShift);
+			var laid = _level.IsVisitorPath( column, x );
+			if ( laid == _paths.Contains( tile ) )
+				continue;
+			if ( laid )
+				_paths.Add( tile );
+			else
+				_paths.Remove( tile );
+			_map.SetPath( tile.x, tile.Item2, laid );
+		}
+	}
+
+	private bool LoadSheets()
+	{
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		for ( int generation = 0; generation < SheetNames.Length; generation++ )
+		{
+			var sheets = new List<Sheet>();
+			foreach ( var name in SheetNames[generation] )
+			{
+				var path = $"esprites.wad/Generic/{name}";
+				if ( !fs.FileExists( $"{path}.tpc" ) || !fs.FileExists( $"{path}.esp" ) )
+					continue;
+				var above = new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.tpc" ) ) );
+				var eyeLevel = fs.FileExists( $"{path}.fpc" )
+					? new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.fpc" ) ) ) : above;
+				sheets.Add( new Sheet( above, eyeLevel,
+					new OpenTP.ESPFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.esp" ) ) ) ) );
+			}
+
+			if ( sheets.Count == 0 )
+				return false;
+			_sheets[generation] = sheets.ToArray();
+		}
+
+		return true;
+	}
+
+	private void Advance( NativeVisitor visitor )
+	{
+		if ( !_bodies.TryGetValue( visitor.Id, out var body ) )
+		{
+			body = new Body( new Sprite3D
+			{
+				Name = $"visitor_{visitor.Id}",
+				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+				TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+				AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+				Shaded = false,
+				Centered = false,
+				PixelSize = PixelSize,
+			} );
+			AddChild( body.Node );
+			_bodies.Add( visitor.Id, body );
+		}
+
+		body.Seen = true;
+		if ( visitor.State != NativeVisitorState.Riding )
+			body.Node.Visible = true;
+		var moved = World( visitor.Walker.Position ) - World( visitor.PreviousPosition );
+		if ( moved.LengthSquared() > 1e-6f )
+			body.Heading = moved;
+		// 0060b460: the animation advances with the distance, twice as fast when walking.
+		var distance = moved.Length() / TileGrid.TileWorldSize * 65536f;
+		body.Phase += distance * 3.829657e-05f * (visitor.Running ? 1 : 2);
+	}
+
+	public override void _Process( double delta )
+	{
+		if ( _visitors == null || GetViewport().GetCamera3D() is not { } camera )
+			return;
+		_sinceTurn += (float)delta;
+		var alpha = Mathf.Clamp( _sinceTurn / TurnSeconds, 0, 1 );
+		var firstPerson = camera is CamcorderCamera;
+
+		foreach ( var visitor in _visitors.All )
+		{
+			if ( !_bodies.TryGetValue( visitor.Id, out var body ) )
+				continue;
+			if ( visitor.State == NativeVisitorState.Riding )
+			{
+				DrawRider( visitor, body, camera, firstPerson );
+				continue;
+			}
+
+			var position = World( visitor.PreviousPosition ).Lerp( World( visitor.Walker.Position ), alpha );
+			var global = _level.GlobalTransform * position;
+			if ( _level.TryGetTerrainHeightAtWorldXZ( global.X, global.Z, out var height ) )
+				global.Y = height;
+			var walking = visitor.PreviousPosition != visitor.Walker.Position;
+			var animation = walking ? visitor.Running ? 2 : 1 : 0;
+			Show( visitor, body, camera, firstPerson, global, animation, walking ? (int)body.Phase : 0 );
+		}
+	}
+
+	private bool Show( NativeVisitor visitor, Body body, Camera3D camera, bool firstPerson, Vector3 global,
+		int animationId, int step )
+	{
+		body.Node.GlobalPosition = global;
+
+		// Directions run from the back view (0) over the right profile (2) to the front (4).
+		var forward = -camera.GlobalBasis.Z;
+		forward.Y = 0;
+		forward = forward.LengthSquared() > 1e-6f ? forward.Normalized() : -camera.GlobalBasis.Y.Normalized();
+		var angle = Mathf.Atan2( body.Heading.Dot( camera.GlobalBasis.X ), body.Heading.Dot( forward ) );
+		var sector = Mathf.RoundToInt( angle / (Mathf.Pi / 4) );
+		var sheets = _sheets[visitor.Generation];
+		var sheet = sheets[visitor.SpriteVariant % sheets.Length]!;
+		var animation = sheet.Animation( animationId );
+		// Only kids have a run.
+		if ( animation.FramesPerDirection == 0 )
+			animation = sheet.Animation( animationId == 2 ? 1 : 0 );
+		var direction = System.Math.Min( System.Math.Abs( sector ), System.Math.Max( 1, animation.Directions ) - 1 );
+		var frame = sheet.Frame( firstPerson,
+			animation.FirstFrame + direction * animation.FramesPerDirection + step % animation.FramesPerDirection );
+		var mirrored = sector < 0 && sector > -4;
+		body.Node.Texture = frame.Texture;
+		body.Node.FlipH = mirrored;
+		body.Node.Offset = new Vector2( mirrored ? -(frame.X + frame.Width) : frame.X, -(frame.Y + frame.Height) );
+		return true;
+	}
+
+	private Vector3 World( NativeVector position )
+		=> new( (position.X / 65536f - _minRow) * TileGrid.TileWorldSize, 0,
+			-(position.Y / 65536f + ColumnShift - _minColumn) * TileGrid.TileWorldSize );
+}

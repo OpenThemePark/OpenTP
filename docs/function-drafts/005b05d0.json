@@ -1,0 +1,114 @@
+{
+  "address": "005b05d0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005b05d0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 420,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `005b05d0` | park score from the open attractions (ported, `NativeParkScore`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 33,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `005b05d0` park score | `Visitors.NativeParkScore` | unit tests from the decompile |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 98,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "load are capped at 1500. The score `005b05d0` is zero in a park without rides.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 100,
+      "match": "adresse",
+      "heading": "Park score (`005b05d0`)",
+      "quote": "## Park score (`005b05d0`)",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcd60",
+      "005bcdc4"
+    ],
+    [
+      "006157d0",
+      "006157f4"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005b0619"
+    ],
+    [
+      "0043c700",
+      "005b067f"
+    ],
+    [
+      "0043c700",
+      "005b0721"
+    ],
+    [
+      "0043c700",
+      "005b074f"
+    ],
+    [
+      "0043c700",
+      "005b0772"
+    ],
+    [
+      "005cfcf0",
+      "005b06cf"
+    ],
+    [
+      "005cfd70",
+      "005b065c"
+    ],
+    [
+      "005cfd70",
+      "005b06aa"
+    ],
+    [
+      "005df8d0",
+      "005b0707"
+    ],
+    [
+      "005dfc90",
+      "005b0633"
+    ],
+    [
+      "00608d50",
+      "005b06e3"
+    ],
+    [
+      "00871a30",
+      "005b06f9"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -67,6 +67,8 @@ public interface IParkTerrainRuntime
 {
 	Node3D SceneRoot { get; }
 
+	/// <summary>Tiles an obstacle holds: nothing can be built there.</summary>
+	void SetObstacleTiles( string obstacle, IEnumerable<Vector2I> tiles );
 	bool CanPlaceObject( TpiObjectInfo obj, int tileX, int tileY );
 	bool PlaceObjectFootprint( TpiObjectInfo obj, int tileX, int tileY );
 	void RegisterPlacedObject( Node3D root, TpiObjectInfo obj, int tileX, int tileY );

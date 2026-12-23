@@ -9,7 +9,7 @@
   "aliases": [],
   "conflict": false,
   "priority": 2,
-  "documents": 1,
+  "documents": 2,
   "section": "State-entry RNG frontier (2026-12-14, static REA)",
   "evidence": {
     "saved": [
@@ -26,6 +26,24 @@
       "quote": "`ParkMap_NextRandom` draw, passes `draw & 1` to `005d7a70`, then requests state 5 after `0060b7f0`.",
       "alias": null,
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 246,
+      "match": "adresse",
+      "heading": "Movement",
+      "quote": "- `0060b7f0`/`0060b8e0` store the target and call `0063ee80` -> `0063e3a0` on the mover.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 282,
+      "match": "adresse",
+      "heading": "Differences from the original, not ported",
+      "quote": "- The steps onto the ride and out of it are straight (`0060b8e0` and `0060b7f0` route them",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

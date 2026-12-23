@@ -1,10 +1,85 @@
+using System;
+using System.IO;
+using System.Linq;
 using Godot;
 using System.Collections.Generic;
 
 public partial class LevelLoader
 {
 	private static readonly string[] TextureSubdirs =
-		{ "", "textures", "pathtex", "spathtex" };
+		{ "spathtex", "gtexture", "", "textures", "pathtex" };
+
+	// Some WADs contain a copy of a model but omit its textures. A matching
+	// filename alone is insufficient: different parks reuse names for different art.
+	private Dictionary<string, ImageTexture> ResolveSharedModelTextures(
+		string path, OpenTP.ModelFile model, Dictionary<string, ImageTexture> local )
+	{
+		if ( model.Meshes == null ) return local;
+		HashSet<string>? missing = null;
+		foreach ( var mesh in model.Meshes )
+		{
+			if ( mesh.Materials == null ) continue;
+			foreach ( var material in mesh.Materials )
+			{
+				var name = material.Name;
+				if ( !string.IsNullOrWhiteSpace( name ) && !local.ContainsKey( name ) )
+					(missing ??= new( StringComparer.OrdinalIgnoreCase )).Add( name );
+			}
+		}
+		if ( missing == null ) return local;
+
+		var parts = path.TrimStart( '/' ).Split( '/' );
+		if ( parts.Length != 5 || !parts[0].Equals( "levels", StringComparison.OrdinalIgnoreCase ) )
+			return local;
+
+		var result = local;
+		byte[]? original = null;
+		var level = $"levels/{parts[1]}";
+		var siblings = _fs.GetDirectories( $"{level}/{parts[2]}" )
+			.Where( dir => !Path.GetFileName( dir ).Equals( Path.GetFileNameWithoutExtension( parts[3] ), StringComparison.OrdinalIgnoreCase ) );
+		var otherParks = _fs.GetDirectories( "levels" )
+			.Where( dir => !dir.Equals( level, StringComparison.OrdinalIgnoreCase ) )
+			.Select( dir => $"{dir}/{parts[2]}/{parts[3]}" );
+
+		foreach ( var wad in siblings.OrderBy( x => x, StringComparer.OrdinalIgnoreCase )
+			.Concat( otherParks.OrderBy( x => x, StringComparer.OrdinalIgnoreCase ) ) )
+		{
+			try
+			{
+				var copy = _fs.GetFiles( wad ).FirstOrDefault( f =>
+					Path.GetFileName( f ).Equals( parts[4], StringComparison.OrdinalIgnoreCase ) );
+				if ( copy == null ) continue;
+				original ??= _fs.ReadAllBytes( path );
+				if ( !original.AsSpan().SequenceEqual( _fs.ReadAllBytes( copy ) ) ) continue;
+
+				var dirs = TextureSubdirs.Reverse().Select( sub => sub.Length == 0 ? wad : $"{wad}/{sub}" );
+				var park = Path.GetDirectoryName( Path.GetDirectoryName( wad ) );
+				if ( !level.Equals( park, StringComparison.OrdinalIgnoreCase ) )
+					dirs = dirs.Append( ResolveWadPath( $"{park}/sharetex.wad" ) );
+
+				foreach ( var dir in dirs )
+				{
+					var files = _fs.GetFiles( dir ).Where( f =>
+						missing.Contains( Path.GetFileNameWithoutExtension( f ) ) ).ToArray();
+					if ( files.Length == 0 ) continue;
+					foreach ( var (name, texture) in DecodeTextureBatch( files, null ) )
+					{
+						// Keep borrowed textures scoped to this model.
+						if ( result == local ) result = new( local, local.Comparer );
+						result[name] = texture;
+						if ( OS.IsStdOutVerbose() ) GD.Print( $"[LevelLoader] Shared texture {name} from {dir} for {path}" );
+						missing.Remove( name );
+						if ( missing.Count == 0 ) return result;
+					}
+				}
+			}
+			catch ( IOException ex )
+			{
+				GD.PushWarning( $"[LevelLoader] Cannot check shared model in {wad}: {ex.Message}" );
+			}
+		}
+		return result;
+	}
 
 	private Dictionary<string, ImageTexture> GetOrBuildTerrainTextureCache()
 	{

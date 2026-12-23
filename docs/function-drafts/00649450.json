@@ -36,7 +36,7 @@
       "heading": "Simulation Ticks",
       "quote": "| `00649450` | `Person_SimulationTick` | confirmed | [subsystem-peep.md](subsystem-peep.md) |",
       "alias": "Person_SimulationTick",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/person-replay-write-night-followup.md",
@@ -135,16 +135,16 @@
       "heading": "Active split — 2026-12-15, main bf8f540",
       "quote": "- `tools/person_calendar_x86.py` executes 00649450 → 005d65e0 → 006083d0",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "summary/current-state.md",
-      "line": 127,
+      "line": 128,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Person AI object mapped** (visitor behavioral struct, distinct from Peep particle and PeepGroup movement): 30+ struct fields confirmed (≥0x2E5 bytes): type byte at `+0x02`, active flag at `+0x03`, tile row/col at `+0x05`/`+0x07`, happiness float at `+0x1bc`, three additional clamped [0–100] peep stat floats at `+0x1c8`/`+0x1cc`/`+0x1d4`, AI state (0–0x1e) at `+0x2c0`, saved state at `+0x2c4`, current object index at `+0x204`. MapEffect section C field semantics confirmed: short[0]=HappinessEffectOnCell (entertainer area effect → peep happiness), short[3]=SecurityLevel (crime system), short[4]=NearbyAttractionBonus (ride-selection distance discount). Accessor `MapEffect_GetPtr` (`005d7420`) named; all 5 reader functions identified. Key Person functions named: `Person_TypeDispatch` (`006375e0`), `Person_SetState` (`0061a540`), `Person_StateMachineTick` (`00619ff0`), `Person_RideExitResult` (`006118d0`), `Person_SimulationTick` (`00649450`), `Person_CellEffectTick` (`00619b50`). See `docs/decompile/subsystem-peep.md` §Person AI Object.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

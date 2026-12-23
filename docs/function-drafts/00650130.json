@@ -1,0 +1,67 @@
+{
+  "address": "00650130",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00650130",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Arrival (`005bcb10`, `005bcd60`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 82,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "2. While offloading, on the transport phase (`00650130`): `-1` or `6` calls a transport",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcb10",
+      "005bcb97"
+    ],
+    [
+      "005bcb10",
+      "005bcc45"
+    ],
+    [
+      "005bcb10",
+      "005bccaa"
+    ],
+    [
+      "00615a80",
+      "00615a99"
+    ],
+    [
+      "00618790",
+      "0061879c"
+    ]
+  ],
+  "callees": [
+    [
+      "006b0740",
+      "00650154"
+    ],
+    [
+      "006b0740",
+      "0065018d"
+    ],
+    [
+      "006b0780",
+      "00650196"
+    ],
+    [
+      "006b0c90",
+      "0065015d"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

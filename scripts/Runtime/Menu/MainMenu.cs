@@ -194,7 +194,7 @@ public sealed partial class MainMenu : Node
 		var column = new VBoxContainer { CustomMinimumSize = new Vector2( 120, 0 ), MouseFilter = Control.MouseFilterEnum.Ignore };
 		var button = new RoundButton( glyph ) { Name = $"icon_{name}", TooltipText = caption,
 			SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.MenuText );
+		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.TextClick );
 		button.Pressed += pressed;
 		column.AddChild( button );
 		var label = Text( caption, 24, Colors.White );
@@ -211,12 +211,12 @@ public sealed partial class MainMenu : Node
 	private void MainPage()
 	{
 		Page = "main";
-		Tile( 0, T( "Campaign", "Campagne" ), T( "Theme Park World or Theme Park Inc.", "Theme Park World ou Theme Park Inc." ),
+		Tile( 0, T( "Campaign", "Campagne" ),
 			Slot( 0, 250, 700 ), () => Show( CampaignPage ), "jungle", 0f );
-		Tile( 1, T( "Free play", "Mode Libre" ), T( "Every park open, no keys needed.", "Tous les parcs ouverts, sans clés." ),
+		Tile( 1, T( "Free play", "Mode Libre" ),
 			Slot( 1, 250, 700 ), () => Show( FreePage ), "fantasy", 0f );
 		var multiplayer = Slot( 2, 250, 700 );
-		Tile( 2, T( "Multiplayer", "Multijoueur" ), T( "Not available yet.", "Pas encore disponible." ),
+		Tile( 2, T( "Multiplayer", "Multijoueur" ),
 			multiplayer, null, "", 0f, picture: GlobeView( multiplayer.Size ) );
 	}
 
@@ -224,19 +224,34 @@ public sealed partial class MainMenu : Node
 	{
 		Page = "campaign";
 		Heading( T( "Campaign", "Campagne" ) );
-		Tile( 0, "Theme Park World", T( "The island lobby: golden keys open the parks.", "Le lobby des îles : les clés d'or ouvrent les parcs." ),
+		Tile( 0, "Theme Park World",
 			new Rect2( Left, 270, 800, 620 ), () => Load( "lobby" ), "jungle", 0.5f );
-		Tile( 1, "Theme Park Inc.", T( "Science, water and Arabian parks.", "Les parcs science, aquatique et arabe." ),
-			new Rect2( 1920 - Left - 800, 270, 800, 620 ), () => Show( IncPage ), "", 0f, new Color( "6a3fb5" ) );
+		var inc = new Rect2( 1920 - Left - 800, 270, 800, 620 );
+		Tile( 1, "Theme Park Inc.", inc, () => Load( "wIntro" ), "", 0f, new Color( "6a3fb5" ),
+			picture: IncCover( inc.Size ) );
 	}
 
-	private void IncPage()
+	private static TextureRect? IncCover( Vector2 size )
 	{
-		Page = "inc";
-		Heading( "Theme Park Inc." );
-		var parks = new[] { "science", "water", "arabian" };
-		for ( int i = 0; i < parks.Length; i++ )
-			ParkTile( i, parks[i], Slot( i, 270, 620 ) );
+		var path = Path.Combine( TpiLoader.DataPath, "Init", "1280", "welcome.png" );
+		if ( !File.Exists( path ) ) return null;
+		using var image = Image.LoadFromFile( path );
+		if ( image == null || image.IsEmpty() ) return null;
+
+		// Keep the top-left corner. The tile mask clips any overflow below the title.
+		var crop = new Vector2( 1070, 922 );
+		return new TextureRect
+		{
+			Texture = new AtlasTexture
+			{
+				Atlas = ImageTexture.CreateFromImage( image ),
+				Region = new Rect2( Vector2.Zero, crop ),
+				FilterClip = true,
+			},
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			Size = crop * Mathf.Max( size.X / crop.X, size.Y / crop.Y ),
+			MouseFilter = Control.MouseFilterEnum.Ignore,
+		};
 	}
 
 	private void FreePage()
@@ -250,7 +265,7 @@ public sealed partial class MainMenu : Node
 	private void ParkTile( int index, string park, Rect2 at )
 	{
 		var colour = park switch { "science" => new Color( "1f8a70" ), "water" => new Color( "1667b7" ), _ => new Color( "c07a1c" ) };
-		Tile( index, ParkName( park ), "", at, () => Load( park ),
+		Tile( index, ParkName( park ), at, () => Load( park ),
 			_islands.Any( i => i.Park == park ) ? park : "", 0f, colour );
 	}
 
@@ -362,7 +377,6 @@ public sealed partial class MainMenu : Node
 
 	private void Load( string level )
 	{
-		UiSoundPlayer.Play( UiSoundPlayer.UiSound.Toggle );
 		_loader.CallDeferred( nameof( LevelLoader.Reload ), level );
 	}
 
@@ -376,7 +390,7 @@ public sealed partial class MainMenu : Node
 		_page.AddChild( label );
 	}
 
-	private void Tile( int index, string title, string description, Rect2 at, Action? pressed, string island,
+	private void Tile( int index, string title, Rect2 at, Action? pressed, string island,
 		float turn, Color? colour = null, Control? picture = null )
 	{
 		var button = new Button
@@ -389,7 +403,7 @@ public sealed partial class MainMenu : Node
 			button.AddThemeStyleboxOverride( state, new StyleBoxEmpty() );
 		_page.AddChild( button );
 		if ( pressed != null )
-			button.Pressed += () => { UiSoundPlayer.Play( UiSoundPlayer.UiSound.MenuText ); pressed(); };
+			button.Pressed += () => { UiSoundPlayer.Play( UiSoundPlayer.UiSound.TextClick ); pressed(); };
 
 		picture ??= _islands.FirstOrDefault( i => i.Park == island ) is { } found
 			? IslandView( found, at.Size, turn )
@@ -403,21 +417,13 @@ public sealed partial class MainMenu : Node
 		if ( pressed == null )
 			picture.Modulate = new Color( 0.6f, 0.6f, 0.6f );
 
-		float band = description == "" ? 80 : 140;
+		const float band = 80f;
 		var shade = new ColorRect { Color = new Color( 0.02f, 0.16f, 0.27f, 0.8f ), MouseFilter = Control.MouseFilterEnum.Ignore,
 			Position = new Vector2( 0, at.Size.Y - band ), Size = new Vector2( at.Size.X, band ) };
 		mask.AddChild( shade );
 		var name = Text( title, 40, pressed == null ? new Color( 1, 1, 1, 0.5f ) : Colors.White );
 		name.Position = new Vector2( 24, at.Size.Y - band + 12 );
 		button.AddChild( name );
-		if ( description != "" )
-		{
-			var detail = Text( description, 24, new Color( 1, 1, 1, 0.8f ) );
-			detail.Position = new Vector2( 24, at.Size.Y - band + 72 );
-			detail.Size = new Vector2( at.Size.X - 48, 60 );
-			detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-			button.AddChild( detail );
-		}
 
 		var frame = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore, Size = at.Size };
 		var border = Box( Colors.Transparent, 14 );
@@ -532,7 +538,7 @@ public sealed partial class MainMenu : Node
 		button.AddThemeStyleboxOverride( "normal", Box( new Color( 0.02f, 0.16f, 0.27f, 0.75f ), 14 ) );
 		button.AddThemeStyleboxOverride( "hover", Box( new Color( 0.02f, 0.3f, 0.5f, 0.9f ), 14 ) );
 		button.AddThemeStyleboxOverride( "pressed", Box( new Color( 0.02f, 0.3f, 0.5f, 0.9f ), 14 ) );
-		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.MenuText );
+		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.TextClick );
 		button.Pressed += pressed;
 		return button;
 	}

@@ -44,7 +44,15 @@ and material images are read through the shared renderer from `lobby.wad/terrain
 and its `textures` directory. `terrain/qickload.txt` identifies Base.MD2 plus the
 island/gate and animation assets. The scene loads Base.MD2, the eight TXT-named
 island and gate meshes, and their compact clips: island idle M1/M2, gate M1
-(open) and M2 (close). `fan_isleM1/M2` use an unsupported payload and stay still.
+(open) and M2 (close). Collect the island and gate clips before loading flyers,
+whose independent clips also enter the shared animation list. Otherwise an island
+can select a butterfly or bat that its own controller keeps restarting.
+
+Both Fan_isleM1/M2 files have a UV-only record at 0x24c8 (flag 0x10000)
+with 0xffffffff at +8. Read the rotation start only for rotation keys. The UV
+descriptors carry their own ticks 0 and 100, including Ripples01 on node 2.
+`tools/test_lobby_islands.gd` samples the four Ripple surfaces and Jungle's
+dinosaur vertices over three cycles.
 
 ## Native evidence for interpretation
 

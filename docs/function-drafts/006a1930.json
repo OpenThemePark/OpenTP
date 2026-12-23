@@ -22,7 +22,7 @@
       "heading": "Game Screen State Machine",
       "quote": "| `006a1930` | `Movie_PlayParkTheme` (8-variant TGQ, selected by scenario flags &0x80000007) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
       "alias": "Movie_PlayParkTheme",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-gamescreen-cinematics.md",

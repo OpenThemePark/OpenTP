@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 597,
+      "line": 617,
       "match": "adresse",
       "heading": "Research System",
       "quote": "| `00575570` | `ResearchScreen_Open` (open Research Lab UI window; loads layout blob `DAT_009c2c24`; sets title via `UIText_GetString(0x11D)`; populates 6 category buttons with indices 0x11D–0x122/0x126) | confirmed | [subsystem-research.md](subsystem-research.md) |",
       "alias": "ResearchScreen_Open",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-gamescreen-ui.md",
@@ -53,21 +53,21 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 149,
+      "line": 150,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **UITEXT string loader fully mapped**: `UIText_GetString` (`00500f60`) confirmed. Takes `(uint index, char unicode_flag)`; reads the global UITEXT table handle from `DAT_00a0d5fc`; calls `StringTable_GetEntry` (`008935a0`) which does bounds-check + pointer-array lookup at `this+0x0C`; converts MB→Unicode via `DAT_00a0d5e4` converter object into a static 0x3FFF-wchar buffer at `DAT_00a4e56c`. `Language_LoadAllTables` (`004468e0`) loads all 31 string tables at startup; UITEXT is table slot `+0x1C5` (table ID `0x3EF`). All 31 .str table names and IDs documented in `subsystem-research.md`. **Research Lab screen mapped**: `ResearchScreen_Open` (`00575570`) sets title widget `0x4658` via `UIText_GetString(0x11D=285)` (\"Research Lab\") and populates 6 category buttons with indices `0x11D–0x122` and `0x126`. Entry path: `Entity_OnClick` (`00503630`) → `entity.flags & 0x200` → open. 6 new functions named; subsystem-research.md updated.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 155,
+      "line": 156,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Research Lab dialog implemented**: `IncResearchLabDialog` from `ResearchScreen_Open` (`0x00575570`) + event handler `FUN_00575ca0`. Full widget mapping confirmed from Ghidra: title `0x4658` (UIText 285), two project slots (containers `0x4653`/`0x465b`, edit buttons `0x4656`/`0x465e` UIText 286/287, cancel buttons `0x4661`/`0x465f` UIText 288/289), start-new button `0x4657` (UIText 290), work-rate slider `0x4659` with display bar `0x465a` (UIText 294), optional work-rate button `0x4660`. Uses `!window.MD2` backdrop + `!frame.MD2` per slot. Wired to `\"research_lab\"` command in `IncBuildLayer`. Data model exposed as nullable `Func<>`/`Action<>` stubs for future `ResearchManager` hookup.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/page-catalog.md",
@@ -76,7 +76,7 @@
       "heading": "Canonical Pages",
       "quote": "| [summary/current-state.md](current-state.md) | summary | active | 2026-12-23 | Cross-project implementation snapshot. UiText BFST parser + UiString constants added. Research Lab dialog implemented from ResearchScreen_Open (0x00575570). |",
       "alias": null,
-      "sha256": "b3ba823619942dbee4c37e08dc6493bdb20ca30e882fa0df2782203ecc42d62a"
+      "sha256": "05a5e932b97ada8febd4450416f5514f448d360dbe2d39bd09936bc353d3f036"
     }
   ],
   "callers": [

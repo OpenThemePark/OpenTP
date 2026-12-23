@@ -22,7 +22,7 @@
       "heading": "Game Screen State Machine",
       "quote": "| `0050bf40` | `Renderer_EnsureExists` (lazy-inits DAT_00c0449c if null) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
       "alias": "Renderer_EnsureExists",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     }
   ],
   "callers": [

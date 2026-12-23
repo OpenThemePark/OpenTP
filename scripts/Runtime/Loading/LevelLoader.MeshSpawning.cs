@@ -61,12 +61,11 @@ public partial class LevelLoader
 					? mesh.Materials[textureIndex].Name?.TrimEnd( '\0' ) ?? string.Empty
 					: string.Empty;
 				
-				// Fallback to texture index if name is empty
-				if ( string.IsNullOrWhiteSpace( textureName ) && mesh.Materials != null && textureIndex < mesh.Materials.Length )
+				if ( string.IsNullOrWhiteSpace( textureName ) )
 				{
-					var material = mesh.Materials[textureIndex];
-					// Try to extract texture name from TextureIndex if no name defined
-					textureName = $"Tex{textureIndex}";
+					bool noFrame = mesh.Materials != null && textureIndex < mesh.Materials.Length
+						&& mesh.Materials[textureIndex].FrameOffset == 0;
+					textureName = noFrame ? UntexturedSurface : $"Tex{textureIndex}";
 				}
 
 				if ( mesh.Materials != null && textureIndex < mesh.Materials.Length
@@ -340,6 +339,9 @@ public partial class LevelLoader
 		return false;
 	}
 
+	private const string UntexturedSurface = "<untextured>";
+	private ImageTexture? _neutralTexture;
+
 	private ShaderMaterial CreateSurfaceMaterial(
 		string textureName,
 		string fileName,
@@ -358,17 +360,23 @@ public partial class LevelLoader
 			return wiggleMaterial;
 		}
 
-		if ( !texCache.TryGetValue( textureName, out var terrainTexture ) )
+		ImageTexture? terrainTexture;
+		if ( textureName == UntexturedSurface )
+			terrainTexture = _neutralTexture ??= MakeSolidColour( 255, 255, 255 );
+		else if ( !texCache.TryGetValue( textureName, out terrainTexture ) )
 		{
 			if ( textureName.Length > 0 && ( OS.IsStdOutVerbose() || _reportedMissingTextures.Add( ( fileName, textureName ) ) ) )
 				GD.Print( $"[LevelLoader] MISS '{textureName}' in {fileName}" );
 			terrainTexture = TpiLoader.LoadMissingTexture() ?? MakeSolidColour( 200, 200, 200 );
 		}
 
-		var material = SurfaceMaterials.Create( terrainTexture, wrap || IsScrollingTexture( textureName ) );
+		// The tabletop uses the same lake texture as park terrain, painted on a miniature.
+		bool scroll = IsScrollingTexture( textureName ) &&
+			!string.Equals( CurrentLevel, "wIntro", StringComparison.OrdinalIgnoreCase );
+		var material = SurfaceMaterials.Create( terrainTexture, wrap || scroll );
 		material.SetShaderParameter( "HoverBrightness", 1.0f );
 		material.SetShaderParameter( "TileBrightness", 1.0f );
-		if ( IsScrollingTexture( textureName ) )
+		if ( scroll )
 		{
 			material.SetShaderParameter( "Scroll", textureName.Contains( "water3" )
 				? new Vector2( 0.4f, 0f )

@@ -66,10 +66,13 @@ public partial class LevelLoader
 					if ( !flat[i] || !OnRim( point.X, point.Z ) ) continue;
 					var world = GlobalTransform * point;
 					if ( !TryGetTerrainHeightAtWorldXZ( world.X, world.Z, out float ground ) ) continue;
-					float delta = (toLoader * new Vector3( world.X, ground, world.Z )).Y + PlacedObjectLiftY - baseY;
-					if ( Mathf.Abs( delta ) < 0.001f ) continue;
-					offsets[s][i] = intoMesh * new Vector3( 0, delta, 0 );
-					shaped[i].Y += delta;
+					// The rim meets the floor around it exactly; the plate rises to its own height inside.
+					float floor = (toLoader * new Vector3( world.X, ground, world.Z )).Y + FloorTerrainClearanceY;
+					// Some plates stop a few hundredths short of their grid line (hvbumps: 0.027).
+					var move = new Vector3( OntoGridLine( point.X ) - point.X, SeamHeight( point.X, point.Z, floor ) - point.Y, OntoGridLine( point.Z ) - point.Z );
+					if ( move.Length() < 0.001f ) continue;
+					offsets[s][i] = intoMesh * move;
+					shaped[i] += move;
 					moved = true;
 				}
 
@@ -100,6 +103,92 @@ public partial class LevelLoader
 			plate, coverage, baseY - PlacedObjectLiftY, OnRim );
 	}
 
+	// Ground plates authored into the map are not always at the drawn floor: the science bridge's
+	// east bank lies 0.12 under it, which leaves a slit open to the sky. Their vertices on grid
+	// lines that are within ground tolerance of the floor are put on it.
+	private void SealLevelPlate( Node3D root )
+	{
+		const float size = TileGrid.TileWorldSize;
+		var toLoader = GlobalTransform.AffineInverse();
+		foreach ( var node in root.FindChildren( "*", "MeshInstance3D", true, false ) )
+		{
+			if ( node is not MeshInstance3D { Mesh: ArrayMesh mesh } instance ) continue;
+			var place = toLoader * instance.GlobalTransform;
+			var intoMesh = place.Basis.Inverse();
+			var offsets = new Vector3[mesh.GetSurfaceCount()][];
+			bool moved = false;
+			for ( int s = 0; s < offsets.Length; s++ )
+			{
+				var vertices = mesh.SurfaceGetArrays( s )[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+				offsets[s] = new Vector3[vertices.Length];
+				for ( int i = 0; i < vertices.Length; i++ )
+				{
+					var point = place * vertices[i];
+					if ( Mathf.Abs( point.X - Mathf.Round( point.X / size ) * size ) > BaseGridTolerance &&
+						Mathf.Abs( point.Z - Mathf.Round( point.Z / size ) * size ) > BaseGridTolerance ) continue;
+					var world = GlobalTransform * point;
+					if ( !TryGetTerrainHeightAtWorldXZ( world.X, world.Z, out float ground ) ) continue;
+					float floor = (toLoader * new Vector3( world.X, ground, world.Z )).Y + FloorTerrainClearanceY;
+					float delta = SeamHeight( point.X, point.Z, floor ) - point.Y;
+					if ( Mathf.Abs( delta ) < 0.001f || Mathf.Abs( delta ) > BaseGroundHeight ) continue;
+					offsets[s][i] = intoMesh * new Vector3( 0, delta, 0 );
+					moved = true;
+				}
+			}
+			if ( !moved ) continue;
+
+			// Animated instances already own their mesh; the others share the template's.
+			if ( !_compactTerrainAnimations.Any( a => a.Instance == instance ) &&
+				!_unknownConstructAnimations.Any( a => a.Instance == instance ) )
+				instance.Mesh = mesh = (ArrayMesh)mesh.Duplicate();
+			_groundOffsets.AddOrUpdate( instance, offsets );
+			RewriteGrounded( instance, mesh, offsets );
+		}
+	}
+
+	// Floor tiles, base.MD2 and object plates are separate meshes with heights of their own.
+	// A step of a few hundredths between two of them shows the sky, so drawn vertices on a
+	// corner of base.MD2 take its height.
+	private readonly Dictionary<Vector2I, List<float>> _baseCorners = new();
+
+	private void CollectBaseCorners( Node3D terrain )
+	{
+		_baseCorners.Clear();
+		var toLoader = GlobalTransform.AffineInverse();
+		foreach ( var node in terrain.FindChildren( "*", "MeshInstance3D", true, false ) )
+		{
+			if ( node is not MeshInstance3D { Mesh: ArrayMesh mesh } instance || instance.Name != "base_MD2" ) continue;
+			var place = toLoader * instance.GlobalTransform;
+			foreach ( var vertex in mesh.GetFaces() )
+			{
+				var point = place * vertex;
+				if ( !OnCorner( point.X, point.Z, out var corner ) ) continue;
+				if ( !_baseCorners.TryGetValue( corner, out var heights ) ) _baseCorners[corner] = heights = [];
+				heights.Add( point.Y );
+			}
+		}
+	}
+
+	private static bool OnCorner( float x, float z, out Vector2I corner )
+	{
+		const float size = TileGrid.TileWorldSize;
+		corner = new Vector2I( Mathf.RoundToInt( x / size ), Mathf.RoundToInt( z / size ) );
+		return Mathf.Abs( x - corner.X * size ) <= BaseGridTolerance && Mathf.Abs( z - corner.Y * size ) <= BaseGridTolerance;
+	}
+
+	private float SeamHeight( float x, float z, float y )
+	{
+		if ( !OnCorner( x, z, out var corner ) || !_baseCorners.TryGetValue( corner, out var heights ) ) return y;
+		float nearest = heights.MinBy( height => Mathf.Abs( height - y ) );
+		return Mathf.Abs( nearest - y ) <= BaseGroundHeight ? nearest : y;
+	}
+
+	private static float OntoGridLine( float value )
+	{
+		float line = Mathf.Round( value / TileGrid.TileWorldSize ) * TileGrid.TileWorldSize;
+		return Mathf.Abs( value - line ) <= BaseGridTolerance ? line : value;
+	}
+
 	// The floor under a ground plate takes the plate's shape, so the two never cross.
 	// Tiles the plate covers are redrawn from its own triangles with their ground texture.
 	private void ShapeFloorUnder( Node3D root, Vector2I[] cells, List<(Vector3 A, Vector3 B, Vector3 C)> plate,
@@ -121,14 +210,14 @@ public partial class LevelLoader
 					saved.Add( (_floorQuads[cell], vertices[first..(first + 5)]) );
 					for ( int i = first; i < first + 5; i++ )
 						if ( covered.Contains( cell ) ) vertices[i] = vertices[first];
-						else if ( !onRim( vertices[i].X, vertices[i].Z ) ) vertices[i].Y = level;
+						else if ( !onRim( vertices[i].X, vertices[i].Z ) ) vertices[i].Y = level + FloorTerrainClearanceY;
 				}
 			} );
 
 		var underlays = cells.Select( cell => (Cell: cell, Triangles: plate.Where( t => CellAt( (t.A + t.B + t.C) / 3 ) == cell ).ToArray()) )
 			.Where( tile => tile.Triangles.Length > 0 )
 			.GroupBy( tile => _floorQuads[tile.Cell].Instance )
-			.Select( group => AddFloorUnderlay( group.Key, group.ToArray() ) )
+			.Select( group => AddFloorUnderlay( group.Key, group.ToArray(), onRim ) )
 			.ToArray();
 
 		// A cancelled placement frees the object: put its ground back.
@@ -156,7 +245,8 @@ public partial class LevelLoader
 		_bbMinTx + Mathf.FloorToInt( -point.Z / TileGrid.TileWorldSize ),
 		_bbMinTy + Mathf.FloorToInt( point.X / TileGrid.TileWorldSize ) );
 
-	private MeshInstance3D AddFloorUnderlay( MeshInstance3D floor, (Vector2I Cell, (Vector3 A, Vector3 B, Vector3 C)[] Triangles)[] tiles )
+	private MeshInstance3D AddFloorUnderlay( MeshInstance3D floor, (Vector2I Cell, (Vector3 A, Vector3 B, Vector3 C)[] Triangles)[] tiles,
+		System.Func<float, float, bool> onRim )
 	{
 		var vertices = new List<Vector3>();
 		var uvs = new List<Vector2>();
@@ -169,7 +259,8 @@ public partial class LevelLoader
 				bool flip = (b.X - a.X) * (c.Z - a.Z) - (b.Z - a.Z) * (c.X - a.X) > 0;
 				foreach ( var point in flip ? new[] { a, c, b } : new[] { a, b, c } )
 				{
-					vertices.Add( point - new Vector3( 0, PlacedObjectLiftY, 0 ) );
+					// The rim is already at floor height.
+					vertices.Add( onRim( point.X, point.Z ) ? point : point - new Vector3( 0, PlacedObjectLiftY - FloorTerrainClearanceY, 0 ) );
 					uvs.Add( new Vector2( point.X - origin.X, origin.Z - point.Z ) / TileGrid.TileWorldSize );
 				}
 			}

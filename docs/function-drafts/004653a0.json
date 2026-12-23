@@ -22,7 +22,7 @@
       "heading": "Simulation Ticks",
       "quote": "| `004653a0` | `Entity_AnimStop` (clear bit 0x10 on anim section: looks up section in DAT_00a13ab4[param2×0xb0] entity's WAD model; param1=section ID, param2=entity index) | confirmed | — |",
       "alias": "Entity_AnimStop",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-sound.md",
@@ -35,12 +35,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 94,
+      "line": 95,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Compact animation function cluster mapped**: `Anim_InterpolateTrack` (`004ddae0`) is the per-track vertex keyframe interpolator (SOA output, AABB update, sound/texture-swap flags). `Anim_InterpolateBones` (`004e1fa0`) is the bone keyframe interpolator (timestamp table lookup, 2-float output per bone). `Anim_WriteTransform` (`004db400`) writes 3 direction vectors into a stride-4 SOA bone transform; `Anim_NormalizeTransform` (`004dae20`) renormalizes them. `Math_Transform3x3_SOA` (`004dceb0`) applies a 3×3 matrix to a stride-4 SOA block in-place. `Entity_AnimPlay` (`00465440`) / `Entity_AnimStop` (`004653a0`) toggle bit 0x10 on WAD model animation sections. `Music_AnimSyncTick` (`00716e30`) is the per-frame music-animation sync hook; `Music_TrackAdvance` (`00715ed0`) dispatches QSOUND calls based on `DAT_00bef068` mode flags; `Music_SyncSceneryAnim` (`00715cf0`) triggers scenery animations on music cue change (ride-type IDs 0x31–0x38, cue dispatch table at `DAT_009dd1e4`/`009dd2a4`).",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

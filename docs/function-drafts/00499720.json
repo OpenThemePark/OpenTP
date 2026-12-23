@@ -27,7 +27,7 @@
       "heading": "Peep & Ride Simulation",
       "quote": "| `00499720` | `ModelInstance_InitNodeFlags` (per-node table bits to mesh instance flags) | probable | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": "ModelInstance_InitNodeFlags",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/native-animation-model-binding.md",
@@ -90,7 +90,7 @@
       "heading": "2026-12-22 — Shared Godot particle renderer and model markers",
       "quote": "RseParticles now uses ParticleSprite for authored RSE events and demolition. ParticleBrowser uses the same sprite bank, rendering and motion with ordinary standalone velocity. Replaced guessed helper names with 00499720 + 0049a3d0 marker binding. See docs/formats/particle-assets.md and docs/formats/md2-models.md. No game data, simulation, Advisor, launcher or Ghidra writes. The user changed other sources and the local build concurrently. Rebuilt a fresh isolated copy using current scripts and dependencies, leaving their local assembly in place.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

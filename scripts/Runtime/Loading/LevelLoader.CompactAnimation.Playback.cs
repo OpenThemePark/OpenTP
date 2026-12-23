@@ -1,4 +1,5 @@
 using Godot;
+using N = System.Numerics;
 using OpenTP.Simulation.Animation;
 using System.Collections.Generic;
 using System.Linq;
@@ -77,7 +78,7 @@ public partial class LevelLoader
 		bool poseChanged = System.Math.Abs( clipTicks - anim.CurrentTimeTicks ) > 0.0001;
 		bool finalPose = anim.HasCompleted && !anim.IsPlaying;
 		int frame0 = (int)clipTicks;
-		if ( poseChanged && ( shouldRebuild || finalPose ) )
+		if ( !anim.ExternalPoseClock && anim.Tabletop == null && poseChanged && ( shouldRebuild || finalPose ) )
 		{
 			RebuildTransformAnimatedMesh( anim, (float)clipTicks );
 			anim.CurrentTimeTicks = clipTicks;
@@ -131,6 +132,41 @@ public partial class LevelLoader
 		}
 
 		return frame0;
+	}
+
+	// Presentation only. The room stays open while the miniature rides repeat.
+	private sealed record TabletopLoop( float Start, float End, int Lift, N.Quaternion?[] Corrections )
+	{
+		public double Phase;
+	}
+
+	internal void LoopTabletop( Node metadataNode, float start, int lift )
+	{
+		var anim = _compactTerrainAnimations.FirstOrDefault( a => a.MetadataNode == metadataNode );
+		if ( anim?.TransformPlayback == null || start >= anim.TransformDurationTicks ) return;
+		var end = anim.TransformDurationTicks;
+		var first = BuildTransformRotationMap( anim.TransformPlayback, start, anim.SourceMeshes.Length );
+		var last = BuildTransformRotationMap( anim.TransformPlayback, end, anim.SourceMeshes.Length );
+		// Some rotating parts stop short of a full revolution. Spread the
+		// residual angle over the cycle instead of snapping at the seam.
+		var corrections = new N.Quaternion?[first.Length];
+		for ( int i = 0; i < first.Length; i++ )
+			if ( first[i] is {} a && last[i] is {} b )
+				corrections[i] = N.Quaternion.Normalize( b * N.Quaternion.Inverse( a ) );
+		anim.Tabletop = new TabletopLoop( start, end, lift, corrections );
+	}
+
+	// The VM still advances its section and completion flags. During a cinematic
+	// only the camera timeline may write the pose, including between VM ticks.
+	internal void SetExternalPoseClock( Node metadataNode, bool enabled )
+	{
+		foreach ( var anim in _compactTerrainAnimations )
+		{
+			if ( anim.MetadataNode != metadataNode || anim.TransformPlayback == null ) continue;
+			anim.ExternalPoseClock = enabled;
+			anim.LastSeekFraction = -1f;
+			return;
+		}
 	}
 
 	public void SeekAnimation( Node metadataNode, float fraction )
@@ -221,7 +257,8 @@ public partial class LevelLoader
 
 	private void SeekAnimationInternal( CompactTerrainAnimationState anim, float fraction )
 	{
-		if ( System.Math.Abs( fraction - anim.LastSeekFraction ) < 0.0001f )
+		if ( anim.ExternalPoseClock ? fraction == anim.LastSeekFraction
+			: System.Math.Abs( fraction - anim.LastSeekFraction ) < 0.0001f )
 			return;
 
 		anim.LastSeekFraction = fraction;
@@ -309,7 +346,7 @@ public partial class LevelLoader
 		}
 	}
 
-	private void RebuildTransformAnimatedMesh( CompactTerrainAnimationState anim, float timeMs )
+	private void RebuildTransformAnimatedMesh( CompactTerrainAnimationState anim, float timeMs, TabletopLoop? loop = null )
 	{
 		// A material-only clip must preserve the pose left by the preceding movement.
 		if ( anim.TextureOnly ) return;
@@ -323,7 +360,14 @@ public partial class LevelLoader
 		anim.MetadataNode.SetMeta( "dbg_anim_rebuild_time_ticks", timeMs );
 		var activeRotations = BuildTransformRotationMap( anim.TransformPlayback!, timeMs, anim.SourceMeshTransforms.Length );
 		var playbackLocalTransforms = BuildPlaybackLocalTransforms( anim );
-		anim.Translations.Apply( playbackLocalTransforms, timeMs );
+		anim.Translations.Apply( playbackLocalTransforms, timeMs, loop );
+		if ( loop != null )
+		{
+			float progress = ( timeMs - loop.Start ) / ( loop.End - loop.Start );
+			for ( int i = 0; i < activeRotations.Length; i++ )
+				if ( loop.Corrections[i] is {} correction && activeRotations[i] is {} rotation )
+					activeRotations[i] = N.Quaternion.Slerp( correction, N.Quaternion.Identity, progress ) * rotation;
+		}
 		anim.Advisor?.Apply( playbackLocalTransforms, activeRotations, timeMs );
 		ApplyRoutePoses( anim, timeMs, playbackLocalTransforms, activeRotations );
 		ApplyVisibility( anim, timeMs );

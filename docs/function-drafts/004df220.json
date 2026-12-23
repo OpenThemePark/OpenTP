@@ -164,7 +164,7 @@
       "heading": "2026-12-22 — Hallow and Fantasy entrance gates",
       "quote": "Hallow Gates.RSE words 20/32 select M2/M1. Both MD2 sections at 0x210 span ticks 0–50 despite rotation keys at 422 and 600 (section bounds in 004df220 / 004decb0). ModelFile.CompactAnimation now exposes zero-based geometry durations without texture tracks. LevelLoader.CompactAnimation limits these two clips to the declared section. LevelLoader and GodotRideVM sample M1 at the closed endpoint on entry without issuing a command. Fantasy words 16/34 select slots 4/6, now bound to S/E for entrance gates. Existing WAIT 600/300 and sound events retained.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

@@ -9,8 +9,8 @@
   "aliases": [],
   "conflict": false,
   "priority": 2,
-  "documents": 4,
-  "section": "Matrix inheritance: exact branch gates",
+  "documents": 5,
+  "section": "Current State",
   "evidence": {
     "saved": [
       "ev_5f3fff34304a7c63b68e256d417e4513c274553109c303dc0ddda28d13ff7ca3",
@@ -18,6 +18,15 @@
     ]
   },
   "sources": [
+    {
+      "page": "concepts/rendering-order.md",
+      "line": 49,
+      "match": "adresse",
+      "heading": "Current State",
+      "quote": "- Meshes keep their authored local matrices, as the native walker composes them (`FUN_00499ab0`, `FUN_004dbfc0`). There is no static basis cleanup: the former shape heuristic laid flat or buried every mesh it touched (25 models, 80 meshes across the four themes).",
+      "alias": null,
+      "sha256": "ac5fc5de97688e9d217790d0471a3df13eb280b3c6f6e70961e18f75f97ac56e"
+    },
     {
       "page": "decompile/arabian-hierarchy-night-followup.md",
       "line": 41,

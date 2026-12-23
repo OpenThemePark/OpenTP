@@ -417,6 +417,26 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `00666da0` | `ParkMap_RemoveObjectAtCell` (queue removal and the free-entrance deduction) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `0054af60` | `UI_RefreshBalanceLabel` (money text and colour) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005c0b10` | `Finance_CloseAccountingPeriod` (flush batch balance; post each active loan installment; update principal/interest contribution) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
+| `005b05d0` | park score from the open attractions (ported, `NativeParkScore`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `005bcb10` | arrival object tick (timer, transport, one visitor per turn) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `005bcd60` | busload size | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `005bcf90` | spawn one visitor on the drop-off tile | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0060c3f0` | visitor constructor (starting values and first destination; ported) | partial | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `006157d0` | admission fee judgement (ported, oracle) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00615e90` | state 4: pay or leave at the gate | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00609f70` | random destination along paths | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0063e3a0` | route setup (waypoint window) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00640cc0` | path search (ported, `NativePathSearch`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `005d7b60` | closed tile edge test (ported, `NativeTileEdges`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0063dd20` | steering step of a mover (ported, `NativeWalker`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0067f970` | tile record from a `base.map` byte (ported, oracle) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00615a80` | state 2: walk to the booth | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00615b40` | state 3: wait for the gates | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00616790` | state 5: cross the gate | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00614a40` | state 6: decide what to do in the park | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00618620` | state 0x16: walk to the bus stop | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00618790` | state 0x1e: wait for the bus | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0064f640` | park open and close (`park+0x1eab44`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
 | `005c0e10` | `AdmissionFee_Collect` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005c0fc0` | `Loan_Take` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |
 | `005c10f0` | `Loan_PayOff` | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |

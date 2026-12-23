@@ -17,30 +17,30 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 677,
+      "line": 697,
       "match": "adresse",
       "heading": "Flying Rides",
       "quote": "| `007a73c0` | `FlyingRides_LevelInit` (sky/cloud setup; registers `FlyingRide_ParseScript` as load callback; called once per level) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
       "alias": "FlyingRides_LevelInit",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 985,
+      "line": 1005,
       "match": "adresse",
       "heading": "Next Priority Queue",
       "quote": "5. **FlyingRides SAM init path** — `FlyingRides_LevelInit` (`007a73c0`) is triggered per level; the top-level system init (type registration in SAM/TCF) is not yet traced. Not yet found as a function in Ghidra — may require `create_function` at that address first.",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/lobby-rendering.md",
-      "line": 162,
+      "line": 170,
       "match": "adresse",
       "heading": "Godot adaptation and boundaries",
       "quote": "Camera setup (`007a5ea0`, `007a73c0`) uses ambient `0x444444`, directional",
       "alias": null,
-      "sha256": "9b3af223dac31eca135808fec3517db9a6afa0e58ba5f692137b9244c39fb03d"
+      "sha256": "8f465e6ff3a7d73fd7ee3ab7726b3e1e5040e37e1d20a15926a72d028e61afbd"
     },
     {
       "page": "decompile/subsystem-flyingride.md",

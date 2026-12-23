@@ -36,7 +36,7 @@
       "heading": "Simulation Ticks",
       "quote": "| `005d65e0` | `UpdateSubobjectsEveryHundredTicks` (end of each turn: visitor arrival, staff pool, calendar; awards every 100 turns) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
       "alias": "UpdateSubobjectsEveryHundredTicks",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-economy-advisor.md",
@@ -117,16 +117,16 @@
       "heading": "Active split — 2026-12-15, main bf8f540",
       "quote": "- `tools/person_calendar_x86.py` executes 00649450 → 005d65e0 → 006083d0",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "summary/current-state.md",
-      "line": 128,
+      "line": 129,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

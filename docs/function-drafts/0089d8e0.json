@@ -52,7 +52,7 @@
       "heading": "Next action now / rotation gate",
       "quote": "`0089d8e0` entry initializer/vtable/`+0x2c` writer. Source:",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -61,7 +61,7 @@
       "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
       "quote": "  0089d340 → 0089d590 → 0089d8e0 → [vtable+24] → 008a51c0. Slots 99/100 pass;",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -70,7 +70,7 @@
       "heading": "Astra checkpoint — 2026-12-15 (supersedes next action above)",
       "quote": "  produced blocks to 0089d8e0 at 99/100. Trace actual vtable installation separately;",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -79,7 +79,7 @@
       "heading": "Active split — 2026-12-15, main bf8f540",
       "quote": "- Hermes owns 0089d8e0 producers/entry vtable/+2c/slot24. Do NOT duplicate;",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

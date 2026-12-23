@@ -566,7 +566,7 @@ public partial class ModelFile : BaseFormat
 				do
 				{
 					c = reader.ReadChar();
-					name += c;
+					if ( c != '\0' ) name += c;
 				} while ( c != '\0' );
 
 				reader.BaseStream.Seek( materialOffset, SeekOrigin.Begin );
@@ -591,6 +591,8 @@ public partial class ModelFile : BaseFormat
 						material.Name = string.Empty;
 						material.Flags = 0;
 
+						// A null frame is an untextured slot. Preserve its vertex range.
+						if ( material.FrameOffset == 0 ) continue;
 						if ( TryResolveMaterialFrameIndex( material.FrameOffset, textureListOffset, frameData.Count, out int frameIndex ) )
 						{
 							var frame = frameData[frameIndex];

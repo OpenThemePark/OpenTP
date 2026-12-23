@@ -1,0 +1,115 @@
+{
+  "address": "00618380",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00618380",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Attractions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 175,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "| `0x13` | `00618380` | Walk to the path beside the exit tile, then 6. |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "00619ff0",
+      "0061a26a"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "006183e5"
+    ],
+    [
+      "004d15a0",
+      "00618404"
+    ],
+    [
+      "004d15a0",
+      "006184b7"
+    ],
+    [
+      "004d15a0",
+      "006184d6"
+    ],
+    [
+      "004d15a0",
+      "00618515"
+    ],
+    [
+      "005df6d0",
+      "00618450"
+    ],
+    [
+      "005df6d0",
+      "00618468"
+    ],
+    [
+      "005e0520",
+      "006183c4"
+    ],
+    [
+      "005e0520",
+      "00618496"
+    ],
+    [
+      "0060b460",
+      "00618388"
+    ],
+    [
+      "0060b7f0",
+      "006183d5"
+    ],
+    [
+      "0060b7f0",
+      "006184a7"
+    ],
+    [
+      "0060cdd0",
+      "0061853f"
+    ],
+    [
+      "0060fb30",
+      "00618547"
+    ],
+    [
+      "0060fb30",
+      "00618557"
+    ],
+    [
+      "0061a540",
+      "006183f1"
+    ],
+    [
+      "0061a540",
+      "006184c3"
+    ],
+    [
+      "0061a540",
+      "00618521"
+    ],
+    [
+      "0061a540",
+      "00618573"
+    ],
+    [
+      "006375c0",
+      "006184ec"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

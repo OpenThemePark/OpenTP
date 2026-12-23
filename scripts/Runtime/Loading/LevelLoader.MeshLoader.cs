@@ -115,12 +115,13 @@ public partial class LevelLoader
 					continue;
 				}
 
-				if ( SpawnModel( model, fileName, texCache, parent, out var spawned ) )
+				var modelTextures = ResolveSharedModelTextures( path, model, texCache );
+				if ( SpawnModel( model, fileName, modelTextures, parent, out var spawned ) )
 				{
 					loaded++;
 					meshByStem[stem] = spawned!;
 					spawnedModels?.Add( spawned! );
-					BindDeferredAnimations( stem, spawned!, pendingCompact, pendingUnknownConstruct, pendingTexSwap, animatedInstances, texCache, rseControlled, autoPlayCompactAnimations );
+					BindDeferredAnimations( stem, spawned!, pendingCompact, pendingUnknownConstruct, pendingTexSwap, animatedInstances, modelTextures, rseControlled, autoPlayCompactAnimations );
 				}
 				else
 				{

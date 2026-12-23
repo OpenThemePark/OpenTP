@@ -22,16 +22,16 @@
       "heading": "Render Pipeline",
       "quote": "| `004a0a70` | `CoasterEditor_EntityUpdate` (param=2: coaster editor entity sync; else walks entity table DAT_00a327a4) | likely | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
       "alias": "CoasterEditor_EntityUpdate",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 658,
+      "line": 678,
       "match": "adresse",
       "heading": "Roller Coasters",
       "quote": "| `004a0a70` | `CoasterEditor_EntityUpdate` (render-loop per-frame update, called with arg 2) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
       "alias": "CoasterEditor_EntityUpdate",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/native-animation-advance.md",

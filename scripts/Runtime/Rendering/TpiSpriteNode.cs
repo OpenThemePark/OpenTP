@@ -1,7 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Billboard sprite that displays frames from a TPC sprite sheet.
+/// Billboard sprite that displays frames from a TPC sprite sheet, or from its FPC twin
+/// (the same frames at eye level) while the camcorder is the camera.
 /// Load via <see cref="LoadFromBytes"/> or <see cref="LoadFromVfs"/>.
 /// Call <see cref="SetFrame"/> to switch the displayed frame.
 /// </summary>
@@ -9,12 +10,25 @@ public partial class TpiSpriteNode : Node3D
 {
 	private const float PixelScale = 0.1f;
 
-	private ImageTexture[] _frames = System.Array.Empty<ImageTexture>();
-	private OpenTP.TPCFrame[] _frameMeta = System.Array.Empty<OpenTP.TPCFrame>();
+	private (ImageTexture[] Textures, OpenTP.TPCFrame[] Meta) _above = ([], []), _eyeLevel = ([], []);
+	private bool _firstPerson;
+	private int _frame;
 	private MeshInstance3D? _quad;
 	private StandardMaterial3D? _mat;
 
-	public int FrameCount => _frames.Length;
+	public int FrameCount => _above.Textures.Length;
+
+	private (ImageTexture[] Textures, OpenTP.TPCFrame[] Meta) View
+		=> _firstPerson && _eyeLevel.Textures.Length > 0 ? _eyeLevel : _above;
+
+	public override void _Process( double delta )
+	{
+		var firstPerson = GetViewport().GetCamera3D() is CamcorderCamera;
+		if ( firstPerson == _firstPerson )
+			return;
+		_firstPerson = firstPerson;
+		SetFrame( _frame );
+	}
 
 	/// <summary>Load directly from raw TPC bytes.</summary>
 	public void LoadFromBytes( byte[] tpcBytes, byte[]? fpcBytes = null )
@@ -22,13 +36,12 @@ public partial class TpiSpriteNode : Node3D
 		DisposeFrames();
 		using var stream = new System.IO.MemoryStream( tpcBytes );
 		var tpc = new OpenTP.TPCFile( stream );
-		OpenTP.TPCFile? fpc = null;
+		_above = BuildFrameTextures( tpc );
 		if ( fpcBytes != null && fpcBytes.Length > 0 )
 		{
 			using var fpcStream = new System.IO.MemoryStream( fpcBytes );
-			fpc = new OpenTP.TPCFile( fpcStream );
+			_eyeLevel = BuildFrameTextures( new OpenTP.TPCFile( fpcStream ) );
 		}
-		BuildFrameTextures( tpc, fpc );
 		EnsureQuad();
 		SetFrame( 0 );
 	}
@@ -50,12 +63,14 @@ public partial class TpiSpriteNode : Node3D
 
 	public void SetFrame( int index )
 	{
-		if ( _mat == null || index < 0 || index >= _frames.Length ) return;
-		_mat.AlbedoTexture = _frames[index];
+		var (frames, meta) = View;
+		if ( _mat == null || index < 0 || index >= frames.Length ) return;
+		_frame = index;
+		_mat.AlbedoTexture = frames[index];
 
 		if ( _quad?.Mesh is QuadMesh qm )
 		{
-			var frame = _frameMeta[index];
+			var frame = meta[index];
 			qm.Size = new Vector2( frame.Width * PixelScale, frame.Height * PixelScale );
 
 			// TPC draw offsets place the sprite bitmap relative to its world pivot.
@@ -66,24 +81,24 @@ public partial class TpiSpriteNode : Node3D
 		}
 	}
 
-	private void BuildFrameTextures( OpenTP.TPCFile tpc, OpenTP.TPCFile? fpc )
+	private static (ImageTexture[] Textures, OpenTP.TPCFrame[] Meta) BuildFrameTextures( OpenTP.TPCFile sheet )
 	{
-		_frames = new ImageTexture[tpc.Frames.Count];
-		_frameMeta = new OpenTP.TPCFrame[tpc.Frames.Count];
-		for ( int i = 0; i < tpc.Frames.Count; i++ )
+		var textures = new ImageTexture[sheet.Frames.Count];
+		var meta = new OpenTP.TPCFrame[sheet.Frames.Count];
+		for ( int i = 0; i < sheet.Frames.Count; i++ )
 		{
-			var frame = tpc.Frames[i];
-			_frameMeta[i] = frame;
+			var frame = meta[i] = sheet.Frames[i];
 			if ( frame.Width == 0 || frame.Height == 0 )
 			{
-				_frames[i] = new ImageTexture();
+				textures[i] = new ImageTexture();
 				continue;
 			}
-			var rgba = tpc.DecodeCompositeFrame( i, fpc, out var compositeFrame );
-			_frameMeta[i] = compositeFrame;
-			var img = Image.CreateFromData( compositeFrame.Width, compositeFrame.Height, false, Image.Format.Rgba8, rgba );
-			_frames[i] = ImageTexture.CreateFromImage( img );
+
+			var image = Image.CreateFromData( frame.Width, frame.Height, false, Image.Format.Rgba8, sheet.DecodeFrame( i ) );
+			textures[i] = ImageTexture.CreateFromImage( image );
 		}
+
+		return (textures, meta);
 	}
 
 	private static byte[]? TryReadCompanionFpc( OpenTP.BaseFileSystem fs, string tpcPath )
@@ -125,15 +140,15 @@ public partial class TpiSpriteNode : Node3D
 
 	private void DisposeFrames()
 	{
-		foreach ( var t in _frames )
-			if ( t != null && GodotObject.IsInstanceValid( t ) ) t.Free();
-		_frames = System.Array.Empty<ImageTexture>();
-		_frameMeta = System.Array.Empty<OpenTP.TPCFrame>();
+		foreach ( var view in new[] { _above, _eyeLevel } )
+			foreach ( var t in view.Textures )
+				t?.Dispose();
+		_above = _eyeLevel = ([], []);
 	}
 
 	public override void _ExitTree()
 	{
 		DisposeFrames();
-		if ( _mat != null && GodotObject.IsInstanceValid( _mat ) ) _mat.Free();
+		_mat?.Dispose();
 	}
 }

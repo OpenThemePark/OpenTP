@@ -20,12 +20,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 682,
+      "line": 702,
       "match": "adresse",
       "heading": "Flying Rides",
       "quote": "| `00797140` | `DAT_00a327a4_SetVector` (write float triple to copied descriptor record through table owner; called by island construction and flying-mesh updates) | confirmed | [subsystem-flyingride.md](subsystem-flyingride.md) |",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-flyingride.md",
@@ -56,12 +56,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 133,
+      "line": 134,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **TOUR flight simulation and separate lobby visuals mapped**: Two separate systems, not a floating-island gameplay assumption. TOUR is source-mapped to High Flyer (1170), Pelican Airways (2170) and Flight Of The Phoenix (3170); ISLAND/FLYINGMESH records belong to the lobby. (1) **Historically named Island simulation struct** (0x122c bytes): allocated by `IslandSim_Create` (`006b1f40`), stored in `DAT_00b8ec28` (99-slot ptr array). Body = 20 peep sub-slots × 0xe4 bytes beginning at **island+0x5c**. The primary state is subslot+0x80 (physical +0xdc); asset reference is +0xc0, owned `0040a8fd` resource is +0xc4, snap/lerp flag +0xc8, and owned effect/controller handle +0xe0. `IslandSim_FreeAll` (`006b58f0`) cleans these through distinct release paths. `IslandSim_GetDistanceCost` (`006b4df0`) now has its in-bounds terrain branch resolved: truncate toward zero of `descriptorTripleMiddle + heightByte×100/255`, then ×300. `DAT_00a327a4_SetVector` (`00797140`) writes that triple through the same copied-descriptor `+0x78` chain; construction explicitly writes its middle component as zero. The `ISLAND(` parser copies registry `+0x1c/+0x44` to the first/third cells of a visual triple and the second trailing script float to its middle cell (`007a899d–007a89bf`). Allocation later reuses a separate numeric temporary, not the copied triple. Construction preserves the visual script float but forces the terrain descriptor middle member to zero (`007a3ed1`). Descriptor-copy relocation is confirmed, while the record type and original source are unresolved. (2) **Island visual entity** (0x74 bytes, `Island_Construct` `007a3e10`): script-driven sky colors (+0x64/0x68/0x6c), lightning/rain handles (+0x5c/0x60). Flying mesh = 0x5c bytes (`FlyingMesh_Construct` `007999a0`). See `docs/decompile/subsystem-flyingride.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

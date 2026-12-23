@@ -182,7 +182,8 @@ public partial class MainWindow
 		{
 			sb.AppendLine( $"Sprite: {esp.SpriteName}   Animations: {esp.Animations.Count}" );
 			for ( int i = 0; i < esp.Animations.Count; i++ )
-				sb.AppendLine( $"  [{i,2}] {esp.Animations[i].Count,3} frame(s)  [{string.Join( ",", esp.Animations[i].Take( 8 ) )}{( esp.Animations[i].Count > 8 ? "…" : "" )}]" );
+				if ( esp.Animations[i].FramesPerDirection > 0 )
+					sb.AppendLine( DescribeAnimation( i, esp.Animations[i] ) );
 		}
 
 		return new TextBox
@@ -209,9 +210,13 @@ public partial class MainWindow
 		sb.AppendLine( $"Animations: {esp.Animations.Count}" );
 		sb.AppendLine();
 		for ( int i = 0; i < esp.Animations.Count; i++ )
-			sb.AppendLine( $"  [{i,2}] {esp.Animations[i].Count,3} frame(s)  [{string.Join( ",", esp.Animations[i] )}]" );
+			if ( esp.Animations[i].FramesPerDirection > 0 )
+				sb.AppendLine( DescribeAnimation( i, esp.Animations[i] ) );
 		SetTextPreview( sb.ToString() );
 	}
+
+	private static string DescribeAnimation( int id, OpenTP.ESPFile.Animation animation )
+		=> $"  [{id,2}] {animation.FramesPerDirection,3} frame(s) x {animation.Directions} direction(s) from {animation.FirstFrame}";
 
 	private Bitmap BuildTpcSheetBitmap( OpenTP.TPCFile tpc )
 	{

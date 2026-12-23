@@ -22,12 +22,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 432,
+      "line": 452,
       "match": "adresse",
       "heading": "Finance",
       "quote": "| `005ded90` | `Ride_ReceiveMessage` (`0x0c`: monthly operating cost and statistics rollover, only once the object has been open) | confirmed | [subsystem-economy-advisor.md](subsystem-economy-advisor.md) |",
       "alias": "Ride_ReceiveMessage",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-economy-advisor.md",
@@ -67,12 +67,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 131,
+      "line": 132,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- **Ride/stall monthly accounting ported in isolation**: `Ride_ReceiveMessage` (`005defff`–`005df19c`) suppresses entity `+0x84` running cost only in operational states 1/4, adds the prior 144-entry history value at statistics `+0x938`, rolls and clears the six long histories in exact order, withdraws the precomputed amount, then updates ParkMap `+0x20f28`. The core remains disconnected until every monthly receiver and bus lifecycle is reproduced.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

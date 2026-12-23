@@ -1,0 +1,100 @@
+{
+  "address": "005e5670",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e5670",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Ported",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 37,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `005e5670` ride call, `005e3cc0` evict, `00619980` release | same | synthetic ride test |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 183,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "Ride tick (`005e4cb0`, `005e5670`): an open ride calls the head of its queue when",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005e5960",
+      "005e5968"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c700",
+      "005e569f"
+    ],
+    [
+      "0043c700",
+      "005e5711"
+    ],
+    [
+      "0043c700",
+      "005e5732"
+    ],
+    [
+      "004d15a0",
+      "005e57d3"
+    ],
+    [
+      "005e3cc0",
+      "005e5816"
+    ],
+    [
+      "00619640",
+      "005e5785"
+    ],
+    [
+      "00619670",
+      "005e5794"
+    ],
+    [
+      "006375c0",
+      "005e57ab"
+    ],
+    [
+      "006b0740",
+      "005e567b"
+    ],
+    [
+      "006b0c90",
+      "005e56c0"
+    ],
+    [
+      "006b0c90",
+      "005e56d3"
+    ],
+    [
+      "006b0c90",
+      "005e56e7"
+    ],
+    [
+      "006b0c90",
+      "005e56f1"
+    ],
+    [
+      "006b0c90",
+      "005e5747"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

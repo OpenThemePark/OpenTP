@@ -84,17 +84,20 @@ public class SoundFile : BaseFormat
 
 		var sampleRate = memoryStream.ReadInt32();
 		var bitsPerSample = memoryStream.ReadInt32();
-		var soundType = memoryStream.ReadInt32();
+		// In the 40-byte UI bank header the sample count is at +32.
+		// Longer headers can include additional fields before the count.
+		int soundType = 0, samples = 0;
+		if ( headerSize >= 48 )
+		{
+			soundType = memoryStream.ReadInt32();
+			_ = memoryStream.ReadInt32();
+			samples = memoryStream.ReadInt32();
+		}
+		else if ( headerSize == 40 )
+			samples = memoryStream.ReadInt32();
 
-		// Unknown
-		_ = memoryStream.ReadInt32();
-
-		var samples = memoryStream.ReadInt32();
-
-		// Unknown
-		_ = memoryStream.ReadInt32();
-
-		// Rest of Data
+		// Always use the declared boundary, including for very short clips.
+		memoryStream.Seek( (long)offset + headerSize, SeekOrigin.Begin );
 		var soundData = memoryStream.ReadBytes( soundDataSize );
 
 		// We seek back to offset to capture full data set

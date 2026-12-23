@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 538,
+      "line": 558,
       "match": "adresse",
       "heading": "ParkMap",
       "quote": "| `005cfeb0` | `RideRating_BuildCache` (iterate all SAM ride objects; write compact record per ride into Section D: ride ID, excitement, intensity, nausea, has-track, sentinel −1s; 0x24-byte stride × 150 entries) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": "RideRating_BuildCache",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-economy-advisor.md",
@@ -44,12 +44,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 111,
+      "line": 112,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- Ride struct is now nearly fully mapped (prev ptr doubly-linked, trigger/waypoint segment array at +0x2c, sound handles at +0xcc/0xd0/0xd4); `Ride_Remove`, `Ride_FindById`, `Ride_UpdateTriggers`, and `Ride_DeactivateById` confirmed. All 13 SAM block handlers fully identified by role: **StaffEventManager** (SAMBlock1, ch 9 — staff strikes plus guard/security dispatch), **MusicSystem** (SAMBlock2), **RideTypeTable** (SAMBlock3), **PlacedEntities** (SAMBlock4), **Research** (SAMBlock6, ch 0xe — manages scientists/researchers, ride-unlock; \"Too tired to research\" staff AI), **RidePhysics** (SAMBlock7), **AdmissionFee** (SAMBlock8), **EventSystem** (SAMBlock9), **Challenges** (SAMBlock10, loads `data/challenges.sam`, 10 slots × 0x90B), **ShowcaseAnim** (SAMBlock11, ch 0x16 — plays featured-ride animation when park opens, game modes 0–3), **ParkEntry/Gate** (SAMBlock12). **Section D** at ParkMap+0x1E9618 is the Ride Rating Summary Cache: 150 entries × 0x24 bytes, built by `RideRating_BuildCache` (`005cfeb0`), storing ride ID + excitement/intensity/nausea ratings + has-track bool per ride. See `docs/decompile/subsystem-ride.md` and `subsystem-parkmap.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

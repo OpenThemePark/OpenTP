@@ -1,0 +1,289 @@
+---
+title: Visitor Arrival and Walking
+summary: Arrival, spawn, gate admission, walking and leaving of visitors in Game.exe, the native map they walk on, and how the runtime runs them.
+kind: reference
+status: active
+audience: both
+last_verified: 2026-12-23
+source_paths:
+  - OGData/Game.exe
+  - source/OpenTP.Simulation/World
+  - source/OpenTP.Simulation/Visitors
+  - scripts/Runtime/Visitors/ParkVisitors.cs
+related:
+  - index.md
+  - subsystem-peep.md
+  - subsystem-economy-advisor.md
+---
+
+# Visitor Arrival and Walking
+
+Decompiled with Ghidra 12.1.4 headless on a read-only copy of the project
+(`Game.exe` SHA-256 `6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7`).
+
+## Ported
+
+| Original | Port | Check |
+|----------|------|-------|
+| `005d7b60` tile edge test | `World.NativeTileEdges` | instruction oracle |
+| `00640c50`..`00640320` path search | `World.NativePathSearch` | instruction oracle |
+| `0063dd20` mover and steering | `World.NativeWalker` | instruction oracle |
+| `0067f970` tile from `base.map` byte | `World.NativeParkMap.InitialTile` | instruction oracle |
+| `006157d0` fee judgement | `Visitors.NativeVisitors.Judge` | instruction oracle |
+| `005b05d0` park score | `Visitors.NativeParkScore` | unit tests from the decompile |
+| `005bcb10`, `005bcd60` arrival | `Visitors.NativeArrival` | unit tests from the decompile |
+| `00619ff0` states 2-8, `0x16`, `0x1e` | `Visitors.NativeVisitors` | unit tests from the decompile |
+| `00619ff0` states `0xd`-`0x11`, `0x13`, `0x14` | `Visitors.NativeVisitors` (`.Rides.cs`) | synthetic ride test |
+| `005e5670` ride call, `005e3cc0` evict, `00619980` release | same | synthetic ride test |
+| `005e0cb0` queue places | `Visitors.NativeRideQueue` | unit tests from the decompile |
+
+The oracles are `tools/native_path_search_x86_oracle.py`, `native_walker_x86_oracle.py`,
+`native_tile_init_x86_oracle.py` and `native_admission_x86_oracle.py`. The state machine and
+the arrival have **no** instruction oracle.
+
+## Coordinates and map
+
+- `base.map` tile attributes start at file offset `0x48`. Native tile `(x, y)` is the byte
+  at `0x48 + x * 128 + y`. The runtime `TileGrid` reads from `0x44`, so native `(x, y)` is
+  grid tile `(y + 4, x)`.
+- World X is `(x - minRow) * 10`, world Z is `-(y + 4 - minColumn) * 10`.
+- Fixed items (`FixedItemInfo.*`, `TicketBooth[i].*`) are read as native `(PosX, PosY)`.
+  `005d83e0` also subtracts `MapInfo.FixedItemOrigin`; it is zero in science, water and
+  arabian. In jungle-type levels it would clip the entrance, so the port uses file
+  coordinates in every level. This difference is **not explained yet**.
+- A player path is tile type 1 with flag `+0x0e & 0x20`, joined to path neighbours by the
+  connection bits `0x01` (`y-1`), `0x04` (`x+1`), `0x10` (`y+1`), `0x40` (`x-1`).
+
+## Tile edges (`005d7b60`)
+
+`from` is the tile left, `to` the neighbour, types are the `+0x08` dword of the 0x48 byte
+tile record. In this order:
+
+1. The map border is closed.
+2. Onto a path (1) from anything but a queue (3, 9): open.
+3. Type 4 to type 4 is open; onto type 4 otherwise closed.
+4. Onto type `0x1e` with `+0x24 == 0`: open, except in mode 2.
+5. Mode 3 opens types `0x1e` and `0x20`; mode 2 opens `+0x0f & 4` tiles with `+0x24 == 0`.
+6. Closed: `to+0x0e & 0x40`, types 2, 5, 7, 8.
+7. Onto a queue from a path or queue, or from a queue onto a path: open only when the
+   connection bits `+0x0c` of `to` hold the bit pointing back.
+8. An object of type `0x0b`, `0x0d`, `0x10`, `0x12` or `0x19` on the tile closes it unless
+   its `+0x0e` low half is set (`0067f890`, `006855e0`).
+9. From anything but a path or queue: open. In mode 1, from a path onto other ground: open.
+10. What remains is closed, except from type 9 or 10 onto type 0 in the `+0x0d` direction.
+
+## Arrival (`005bcb10`, `005bcd60`)
+
+The arrival object holds the turn of the last departure (`+0x00`), the visitors aboard
+(`+0x0c`) and an offloading flag (`+0x10`). One park turn (248 ms):
+
+1. While not offloading, when `(turn >> 2) - (last >> 2) > Arrival.TimeBetweenArrivals`,
+   draw the load and set the flag.
+2. While offloading, on the transport phase (`00650130`): `-1` or `6` calls a transport
+   (`0064fb90`, vehicle 1 below 36 people, 2 up to 60, 3 above). Phase 2 drops one visitor
+   per turn (`005bcf90`); at zero it records the turn and sends the transport away.
+3. When nobody waits to go home (`006503f0`: head of the drop-off 0 tile in state `0x1e`),
+   phase 4 sends it away. When somebody waits, phases `-1`, `0`, and 2 with nobody aboard,
+   call it.
+
+`0064fb90` sets variable 0 of the vehicle script; variable 1 is the phase.
+
+```
+n = trunc((score + Arrival.NewParkBonus) * (weather% * 0.01f) / max(1, Arrival.PointsPerVisitor))
+n = max(n, Arrival.MinPeople)
+```
+
+`weather%` is 100, or `Arrival.{Rain,Storm,Snow,Heatwave}PercentageModifier`. `0.01f` is
+slightly below 0.01, so an exact quotient truncates one lower. People in the park plus the
+load are capped at 1500. The score `005b05d0` is zero in a park without rides.
+
+## Park score (`005b05d0`)
+
+Over the ride list, for attractions whose config `+0x600` is 0 or 2 and that `005dfc90`
+accepts (not closed or condemned, opened, queue start present and queue shorter than four
+times the capacity), with `N` placed attractions of the type:
+
+```
+score += (AttractionValue + Attraction[period].NewBonus) / N      period = age / NewAttractionDecayTime, bonus only for 0..2
+```
+
+`age` is in park days since the first instance of the type was built. A track ride
+(`+0x14c`, `Bumper.WhichTrackType`, not 0) uses its own age and `N = 1`. The defaults come
+from the category file (`rides/Rides.sam`: decay 60; `features/Features.sam`: 30); no shipped
+object file sets the decay time. That `+0x600` is `Info.WhichUIType` (0 ride, 2 sideshow) and
+`+0x80`/`+0x84` are `AttractionValue`/`NewAttractionDecayTime` is **inferred** from the
+values and the setting schema at `009a3390`, not traced to the parser write.
+
+The runtime counts a ride whose queue reaches a path. It does not check the queue length.
+
+## Spawn (`005bcf90`, `0060c3f0`)
+
+Drop-off tile of the transport in use (stop A, B or C). Draws from the park RNG, in order:
+
+1. `rand % 5`: animation pace.
+2. Exit level `ExitLevel + rand % (2 * ExitLevelVar) - ExitLevelVar`.
+3. `index = rand % 8`, then `p = rand % 100`: generation 0 below `PercentageOfKids`, 1 and 2
+   for parents and grandparents, else `index`. Type is `8 * generation + index`.
+4. Cash `StartingCash * (100 + rand % (2V + 1) - V) / 100`, `V = StartingCashVarPc`.
+5. Three starting needs, one discarded draw, the prankster roll.
+6. Sprite `(rand >> 2) % sheets`.
+7. Two draws (crossing side, unused), then a route to booth `id % booths`, toggling the low
+   bit on failure. State 2. Happiness starts at 50.
+
+## States (`00619ff0`, state at `+0x2c0`)
+
+| State | Handler | Action |
+|-------|---------|--------|
+| 2 | `00615a80` | Walk to the booth; runs when `id & 3 == 0` or the bus is coming. Arrived: 3 if the park is closed, else 4. |
+| 3 | `00615b40` | Park open and gates open: unpaid goes back to 2; the head of its tile routes to entrance `rand & 1`, state 5. Otherwise leaves after `150 + rand % 200` turns. |
+| 4 | `00615e90` | Judge the fee, then pay (state 3), wait or leave. |
+| 5 | `00616790` | Cross the gate, then state 6. |
+| 6 | `00614a40` | Emote above happiness 80 (at most every 100 turns); leave at happiness 0, exit level 0 or closed park; on `rand & 3`: 0 and 2 choose a ride, 1 walks to a random destination. |
+| 7 | walk | Random destination; on arrival may chain another. |
+| 8 | - | Emote for 10 turns, then the previous state. |
+| `0x16` | `00618620` | Walk to drop-off 0, then `0x1e`; back to 6 if still willing and on a path. |
+| `0x1e` | `00618790` | Phase 4 removes the person; phases 1-3 step back onto the drop-off tiles. |
+
+The park closed flag is `park+0x1eab44` (`0064fa30`): 1 when the park is created
+(`006474c0`), written by `0064f640` when the player closes or opens the park. `0064fa50`
+reads the gate script's status variable.
+
+`006157d0`: `GP = score / (rand % ((D >> 1) + 1) + D) + M`
+(`D = ExcitementToCostDivisor`, `M = MinimumEntryFee`), `AF` the fee. When `GP <= M` and
+`AF <= M`: pay. Else if `GP * Average <= AF`: expensive when `AF < GP * Expensive` (wait
+`50 + rand % 50`, happiness -15, leave at 0), otherwise leave at once. Else if
+`AF <= GP * Cheap`: pay, happiness +15. Else pay. With the shipped `AF` 25 and no ride,
+every visitor finds the park expensive and in the end leaves.
+
+## Attractions
+
+The person holds the attraction id at `+0x204`. `00610080` takes the best scoring ride
+(at least 10, ties on odd turns) that is open, has room and can be walked to the back of its
+queue (`005dfc90`). `006101e0` scores it: distance, queue length when nearer than 3 tiles,
+excitement against the person's preference; times `DecisionVariable2` while the ride is at
+most `DecisionVariable1` days old; times the generation percentage; 0 for the same kind as
+the last ride; divided for recently ridden (`+0x20a`) and refused (`+0x212`) rides.
+
+| State | Handler | Action |
+|-------|---------|--------|
+| `0xd` | `00616ac0` | Walk to the queue's back. There: refuse when excitement differs by more than 44 or the queue is longer than the person tolerates, else join and go to the place. |
+| `0xf` | walk | To the place `005e0cb0` gives: four people a tile. |
+| `0xe` | `006176c0` | Move up; leave when too long, too unhappy, or 100 turns at one place. Called at the head: `0x10`. |
+| `0x10` | `00617f80` | Walk to the stand point of the entrance tile, then write the id into `VAR_LETMEON` (`005e4420`). |
+| `0x11` | - | Wait until the script clears `VAR_LETMEON`, then leave the queue, state `0x14`. |
+| `0x14` | - | Riding, until the script names the person in `VAR_LETMEOFF`; then `00619980` puts them on the exit tile. |
+| `0x13` | `00618380` | Walk to the path beside the exit tile, then 6. |
+
+The stand point is ride tile `+0x46` at `UsageInfo.EntryCellStandPos`; the appear point is
+tile `+0x48` at `UsageInfo.ExitCellAppearPos` (`005e1440`). Each fraction is kept as
+`int(f * 255)` 256ths of a tile. The settings describe a ride entered from `-y`; at 90
+degrees `(x, y)` becomes `(y, 1-x)`, at 180 `(1-x, 1-y)`, at 270 `(1-y, x)`. The port reads
+the turn from the side of the entrance tile the queue is on (`NativeRide.Spot`).
+
+Ride tick (`005e4cb0`, `005e5670`): an open ride calls the head of its queue when
+`VAR_LETMEON` is 0, `VAR_ONRIDE < VAR_CAPACITY`, nobody is already called, and
+`VAR_RUNNING` is 0 or `Info.RunsContinuously` (type `+0x6c`). Tolerance (`005dfe00`) is
+`max(4, QueueWaitTimeConstant * capacity * speed factor / duration)`. A ride that shuts
+dismisses its queue one person a turn. On the way out (`006118d0`, `00612740`, `00611da0`)
+happiness gains `PerfectRide`, `GoodRide` or `OKRide` by how close the excitement is, plus
+`UsageInfo.HappinessEffect`.
+
+## Bouncing riders (`006adbd0`)
+
+Each filled bounce slot draws its person at the model node with mask `0x800` and number
+`context+0x70` (1, or `BOUNCESETNODE`) plus the slot. The height is
+`max(node, root + base + (12 + id % 7) * sin(x))` with `base` from `BOUNCESETBASE` (+0x6e),
+`x = (int(ms * (speed * 0.005 + 0.8)) % 1000) * 0.003125` and `speed` the context word
+`+0xc0` (50 until the game writes the ride speed). The sprite is the person's own sheet,
+`.ESP` animation 12 (table `009cda94`, id 14), one frame each 500 ms. A broken ride draws
+them standing at the node; that part is not ported. `Visitors.NativeBounce` carries the
+rule.
+
+Model nodes are placed from a footprint corner; the runtime moves them with the meshes
+(`ModelTransformComposer.FootprintRecentering`). Walk segments (`WALKON` `006aa7b7`,
+`WALKOFF` `006ad120`, `WALKGET` `006ad060`) last 100 ms for each whole model unit between
+their two nodes; `ADDHEAD` only draws the rider.
+
+## Ride settings (`005dfb10`, `005dfa00`, `005e3df0`)
+
+Capacity is script variable 2, held inside `UsageInfo.MinCapacity..MaxCapacity`; duration is
+variable 3, held inside `MinDuration..MaxDuration`. The excitement of a ride without a track
+is `int(clamp(duration / InitDuration, 0.75, 1.25) * clamp(speed / InitSpeed, 0.75, 1.25) *
+UsageInfo.ExcitementLevel)`. No speed control is ported, so the speed part stays 1. A placed
+ride opens its settings from its context menu (`RideDialog`, a stand-in for the original
+screen) and can be closed and reopened there or from that menu.
+
+## Wear and breakdown (`005e4790`, `005e25b0`, `005e21a0`)
+
+Condition (`+0x54`) and life (`+0x58`) start at 100. An open ride is looked at every 8 turns.
+
+- Every 64 turns, while `VAR_RUNNING > 0` or `Info.RunsContinuously`, condition loses
+  `(load + speed) * WearRate * 0.5` if anyone is on (`VAR_ONRIDE`), and life loses 2% of that
+  (not for `Info.IsSpecial`). `speed = v / MaxSpeed * 0.9`, then `(speed + 1.1) / 2` from
+  `RedLineSpeed` up and `speed + 0.1` below. `load = riders / MaxCapacity`, then
+  `load * 0.9 + 0.1` (the second branch, `RedLineCapacity <= riders * 0.1`, is never met
+  with the shipped settings).
+- Under `RideBreakDown.WarnPlayer` (5) the game sets `VAR_WORN`.
+- Condition or life below 1 with `VAR_BREAKSTAT` 0: life loses 5 more and `VAR_BREAKSTAT`
+  becomes 1. The script answers with `VAR_BROKEN`; `005e5960` then shuts the ride
+  (`005e5160` state 1), or condemns it (state 4) when its life is used up.
+- A repair (`005e2910`) puts condition back to 100 and clears `VAR_WORN` and
+  `VAR_BREAKSTAT`; life stays.
+
+Ported in `NativeRide.Age` and `NativeRide.Repair`. Not ported: the advisor warning under
+`RideBreakDown.Imminent`, sideshow and feature wear (`+0x42` flags), and the engineer who
+calls the repair.
+
+## Random destination (`00609f70`)
+
+From a connected tile: `rand % 5 + 1` steps along the connections, never into a queue from a
+path nor into an exit, not straight back when another way exists, then a random point of the
+final tile (fractions clamped to 5..123). Off the paths: eight rays of up to four tiles for a
+path tile, then five random tiles within 5.
+
+## Movement
+
+- `0060b7f0`/`0060b8e0` store the target and call `0063ee80` -> `0063e3a0` on the mover.
+- The path search is a greedy walk toward the target that follows walls on both sides
+  (budget 60000), shortened and completed with diagonal corners. The mover keeps a window of
+  five waypoints, 16.16 fixed point, one step per park turn, top speed `0x3333`.
+- The mode is 0 inside the park, 1 outside.
+- `0060b3f0` (table `009cfb20`) only selects the walk or run animation. `0060b460` advances
+  the animation by `distance * 3.829657e-05` frames, doubled when walking.
+
+## Runtime
+
+`ParkVisitors` runs one turn on each park turn and interpolates between turns. It mirrors
+player paths (not queues) into `NativeParkMap`, drives the park's `bus` script in place of
+the animation test loop, takes the closed flag and gate status from the entrance gate script,
+and collects the fee into the park account. The ticket price is set from the gate's "Edit
+entrance" menu (a stand-in screen, not the original one).
+
+Sprites come from `esprites.wad/Generic/{Kids,Parents,Grandparents}`: animation 0 stands,
+1 walks, 2 runs (kids only); direction 0 is the back view, 2 the profile facing screen
+right, 4 the front; 1 to 3 are mirrored for leftward movement. The park camera shows the
+`.TPC` frames and the camcorder the `.FPC` ones.
+
+A ride is offered when it is in `rides`, has a queue that reaches a path, and its script
+takes passengers by opcodes the machine carries out: `BOUNCE`, `WALKON` or script variables
+with `ADDHEAD`. Bouncing riders are drawn; the others are out of sight while on the ride.
+Only the bellows has been checked in game.
+
+`tools/test_visitors.gd` checks the loop on screen and `tools/test_ride_visitors.gd` a whole
+ride.
+
+## Differences from the original, not ported
+
+- Shops, side shows and track rides are not chosen.
+- Rides whose script uses `COAST`, `BUMP`, `TOUR` or `LIMBO` keep nobody yet, so they are
+  not offered.
+- Weather, sickness and items in hand do not change the choice; rides cost nothing to board;
+  no detour to a side show while walking; speed and duration keep their built values.
+- The steps onto the ride and out of it are straight (`0060b8e0` and `0060b7f0` route them
+  across one tile).
+- Riders that walk on (`WALKON`) or sit (`ADDHEAD`) are not drawn.
+- Needs, thoughts, litter, pranks, staff interaction, the advisor price messages.
+- Weather does not change the load (always 100%).
+- Only the bus is used (the larger vehicles need more than 36 people).
+- The order of the sprite sheets within a generation (`006902f0`) is unverified.
+- Booth facing (`0061a540`, state 4) is not applied.

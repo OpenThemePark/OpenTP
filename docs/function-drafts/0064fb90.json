@@ -1,0 +1,184 @@
+{
+  "address": "0064fb90",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0064fb90",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Arrival (`005bcb10`, `005bcd60`)",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 83,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "   (`0064fb90`, vehicle 1 below 36 people, 2 up to 60, 3 above). Phase 2 drops one visitor",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 89,
+      "match": "adresse",
+      "heading": "Arrival (`005bcb10`, `005bcd60`)",
+      "quote": "`0064fb90` sets variable 0 of the vehicle script; variable 1 is the phase.",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "005bcb10",
+      "005bcc2b"
+    ],
+    [
+      "005bcb10",
+      "005bcc6c"
+    ],
+    [
+      "005bcb10",
+      "005bcc85"
+    ],
+    [
+      "005bcb10",
+      "005bcc9e"
+    ],
+    [
+      "005bcb10",
+      "005bccc1"
+    ]
+  ],
+  "callees": [
+    [
+      "0043c6b0",
+      "0064fc27"
+    ],
+    [
+      "0043c6b0",
+      "0064fe70"
+    ],
+    [
+      "0043c6d0",
+      "0064fe97"
+    ],
+    [
+      "004d15a0",
+      "0064feaf"
+    ],
+    [
+      "005db1b0",
+      "0064feed"
+    ],
+    [
+      "006375c0",
+      "0064ff02"
+    ],
+    [
+      "00637c40",
+      "0064fc47"
+    ],
+    [
+      "00637c40",
+      "0064fc70"
+    ],
+    [
+      "00637c40",
+      "0064fc9f"
+    ],
+    [
+      "00638120",
+      "0064fec4"
+    ],
+    [
+      "006a5ef0",
+      "0064fbcd"
+    ],
+    [
+      "006b0740",
+      "0064ff2e"
+    ],
+    [
+      "006b0740",
+      "0064ff77"
+    ],
+    [
+      "006b0780",
+      "0064ff37"
+    ],
+    [
+      "006b0780",
+      "0064ff80"
+    ],
+    [
+      "007cd8e0",
+      "0064fd0f"
+    ],
+    [
+      "007cd8e0",
+      "0064fd42"
+    ],
+    [
+      "007cd8e0",
+      "0064fd7f"
+    ],
+    [
+      "007cd8e0",
+      "0064fdc1"
+    ],
+    [
+      "007cd8e0",
+      "0064fdf4"
+    ],
+    [
+      "007cd8e0",
+      "0064fe35"
+    ],
+    [
+      "007cdad0",
+      "0064fc18"
+    ],
+    [
+      "007cdb10",
+      "0064fd29"
+    ],
+    [
+      "007cdb10",
+      "0064fd5c"
+    ],
+    [
+      "007cdb10",
+      "0064fd9c"
+    ],
+    [
+      "007cdb10",
+      "0064fddb"
+    ],
+    [
+      "007cdb10",
+      "0064fe0e"
+    ],
+    [
+      "007cdb10",
+      "0064fe52"
+    ],
+    [
+      "007cdb10",
+      "0064ff56"
+    ],
+    [
+      "0086fa6d",
+      "0064fbd7"
+    ],
+    [
+      "00870578",
+      "0064fe86"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

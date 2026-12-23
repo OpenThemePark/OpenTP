@@ -25,7 +25,7 @@
       "heading": "Current State",
       "quote": "- Model mesh composition follows every valid MD2 parent link with the complete parent matrix, resolving recursively so children inherit transforms even when their parent appears later in the mesh table; animated parent rotations therefore propagate to descendants. This matches the ordinary composition path of native `FUN_00499b30` → `FUN_004dbfc0`, not all native modes: node bit `0x20000000` enables output-table gating, and child bit `0x40000000` skips recursion. The [bounded Arabian audit](../decompile/arabian-hierarchy-night-followup.md) records raw asset flags and the still-unresolved loader/runtime flag writers. Detached-root and footprint anchoring remain separate Godot presentation adaptations.",
       "alias": null,
-      "sha256": "b3cdb610f9a24f9effd929c863614dde9230c83da23632624cef2f57967d5ccd"
+      "sha256": "ac5fc5de97688e9d217790d0471a3df13eb280b3c6f6e70961e18f75f97ac56e"
     },
     {
       "page": "decompile/arabian-hierarchy-night-followup.md",

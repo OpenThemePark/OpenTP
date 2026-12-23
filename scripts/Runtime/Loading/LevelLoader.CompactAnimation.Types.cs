@@ -96,6 +96,8 @@ public partial class LevelLoader
 		public required bool DefaultShouldLoop { get; init; }
 		public double ElapsedMs { get; set; }
 		public double CurrentTimeTicks { get; set; }
+		public bool ExternalPoseClock { get; set; }
+		public TabletopLoop? Tabletop { get; set; }
 		public double RebuildElapsedMs { get; set; }
 		public int CurrentFrame { get; set; }
 		public bool UseBlendShape { get; init; }

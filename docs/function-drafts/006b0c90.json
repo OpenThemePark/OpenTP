@@ -40,12 +40,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 126,
+      "line": 127,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Stall entity struct formally documented**: ride/stall entity (type 3) confirmed fields: `+0x16`=ride type ushort, `+0x28`=asset index, `+0x2c`=ride ID, `+0x42`=flags, `+0x54`=capacity metric `(3-queue_state)×33`, `+0xa0`=operational state. Queue tile slots 10–13 placed via `MapTile_SetSlot` (`005d74d0`) / `MapTile_ClearSlot` (`005d74a0`). RideDB param slots: 1=queue count, 7=breakdown flag, 10=queue state, 0xe=elapsed time(ms). `RideDB_GetParam` (`006b0c90`) / `RideDB_SetParam` (`006b0780`) named. 7 new functions named in ride subsystem. See `docs/decompile/subsystem-ride.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

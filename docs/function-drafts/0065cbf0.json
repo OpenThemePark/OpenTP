@@ -1,0 +1,199 @@
+{
+  "address": "0065cbf0",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0065cbf0",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Walking in the park (`00614a40`, `00609f70`)",
+  "evidence": {
+    "saved": [
+      "ev_ade3f02b614ef64a3b9f4317d9b11fd6b5b7572541b30da9ba8373dfab7e13de",
+      "~/.hermes/cache/opentpi-neighbor-evidence-batch-l-20261214-r1/evidence.json"
+    ],
+    "siblings": [
+      "ev_2c0db40e9ca6a267edb4e9ac70d2a4cef240d37885c2957575598f1449c969bf",
+      "../OpenTPI-rea-live-terrain-binding-next/parents/0x65cbf0.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 115,
+      "match": "adresse",
+      "heading": "Walking in the park (`00614a40`, `00609f70`)",
+      "quote": "`00609f70` when the person stands on a path (`0065cbf0 >= 1`), up to `rand % 5` further",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "00609f70",
+      "0060a09f"
+    ],
+    [
+      "00609f70",
+      "0060a0e5"
+    ],
+    [
+      "0067ee90",
+      "0067ef66"
+    ],
+    [
+      "0067ee90",
+      "0067f044"
+    ],
+    [
+      "0067f7d0",
+      "0067f7dd"
+    ],
+    [
+      "0067f840",
+      "0067f84d"
+    ],
+    [
+      "0067fde0",
+      "0067ffa2"
+    ],
+    [
+      "00680a10",
+      "00681aae"
+    ],
+    [
+      "00680a10",
+      "00681b07"
+    ],
+    [
+      "00680a10",
+      "00681c08"
+    ],
+    [
+      "00680a10",
+      "00681c5d"
+    ],
+    [
+      "00680a10",
+      "00681cd8"
+    ],
+    [
+      "00680a10",
+      "00681d25"
+    ],
+    [
+      "00680a10",
+      "00681d9c"
+    ],
+    [
+      "00680a10",
+      "00681ded"
+    ],
+    [
+      "00680a10",
+      "00681f97"
+    ],
+    [
+      "00680a10",
+      "00681fd8"
+    ],
+    [
+      "00680a10",
+      "00682153"
+    ],
+    [
+      "00680a10",
+      "00682198"
+    ],
+    [
+      "00680a10",
+      "006822aa"
+    ],
+    [
+      "00680a10",
+      "006822ef"
+    ],
+    [
+      "00683720",
+      "00683765"
+    ],
+    [
+      "00683900",
+      "00684060"
+    ],
+    [
+      "00683900",
+      "006842cc"
+    ],
+    [
+      "00683900",
+      "006844f3"
+    ],
+    [
+      "00683900",
+      "00684537"
+    ],
+    [
+      "00683900",
+      "0068455f"
+    ],
+    [
+      "00684a50",
+      "00684b13"
+    ],
+    [
+      "00684a50",
+      "00684b86"
+    ],
+    [
+      "00684a50",
+      "00684c1f"
+    ],
+    [
+      "00684a50",
+      "00684d4a"
+    ],
+    [
+      "00684a50",
+      "00684d8b"
+    ],
+    [
+      "00684a50",
+      "00684de2"
+    ],
+    [
+      "00684a50",
+      "00684e65"
+    ],
+    [
+      "00684a50",
+      "00684ee4"
+    ],
+    [
+      "00684a50",
+      "00684f8d"
+    ],
+    [
+      "00685810",
+      "0068581d"
+    ],
+    [
+      "00685880",
+      "0068588d"
+    ],
+    [
+      "006858d0",
+      "006858df"
+    ],
+    [
+      "00685de0",
+      "00686008"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

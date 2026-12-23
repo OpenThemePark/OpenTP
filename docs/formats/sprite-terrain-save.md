@@ -29,19 +29,30 @@ This page groups formats that are supported or partially understood, but are not
 ## Encoding / Binary Layout
 
 - `TPC` and `FPC` are palette-based sprite frame containers.
-  Current working interpretation: `TPC` is the third-person body sprite sheet and `FPC` is the first-person / companion costume-accessory sheet used alongside it.
+  They are two renderings of the same frames, never layered: `TPC` is seen from above (park camera) and `FPC`
+  at eye level (first person view).
   Current decode understanding: frame payloads are row-packed and use a Bullfrog run-length variant where literal runs use `count = n` and repeat runs use `count = 256 - n`.
-- `ESP` is partially parsed sprite/animation data.
+- `ESP` is the animation table of a sprite sheet: `ESP_FILE2.00`, the sheet name, then from `0x10E` one
+  record per animation id `{u16 first frame, u8 frames per direction, u8 directions}`. Frames run direction
+  by direction. The header bytes before `0x10E` are unknown.
 - `TPWS`, `TPWI`, and `LAYS` are save-state containers handled by a maintained structured parser.
 - `GMS` is a smaller global/profile save container that appears to track slot/meta state rather than a full park snapshot.
-- `base.map` is a `TP2M` tile-classification map used directly by the runtime.
+- `base.map` is a `TP2M` tile-classification map used directly by the runtime. The 128x128 attributes start
+  at file offset `0x48`, indexed `x * 128 + y` in native coordinates. The runtime `TileGrid` reads from `0x44`,
+  so its column is the native `y + 4`.
+- Inside a `TPWS` save (zlib stream at file offset `0x641`) the map is 16384 records in native order
+  (`y * 128 + x`). Each record is a status byte; bit 0 adds a 29 byte tile (direction 1, flags 2, mesh
+  instance 4, neighbours 1, overlap counter 2, parent id 2, tile data 12, type 4, hoarding neighbours 1) and
+  27 bytes (litter 4, collector 2, scripts 4+4, pylon 2, status flags 1, time 4, 2 unknown, obstacle 4); bit 1
+  adds 31 bytes of track; bit 2 adds 10 bytes of ride cell. Observed on one original science save; not used
+  by the parser yet.
 - `LND` is a terrain-related binary format that is only partially decoded.
 - `BF4` is the Bullfrog font format and is not yet implemented.
 
 ## Loader / Viewer Support
 
-- `TPC` and `FPC` now have working parser coverage plus active runtime decoding/composition and FileTools sprite-sheet preview support.
-- `ESP` still has only partial parser coverage and limited runtime integration.
+- `TPC` and `FPC` now have working parser coverage plus active runtime decoding and FileTools sprite-sheet preview support.
+- `ESP` is parsed fully for its animation records; the runtime uses them for visitors.
 - `TPWS` family files have maintained parser support and FileTools preview support.
 - `GMS` is only partially understood but now has a read-only structured `FileTools` inspection preview.
 - `base.map` is an active runtime input and also has FileTools preview support.
@@ -59,20 +70,20 @@ This page groups formats that are supported or partially understood, but are not
 
 - `TPCFile`
 - `FPCFile`
-- partial `ESPFile`
+- `ESPFile` animation records
 - `TpwsSaveFile`
 - `GmsFile`
 - runtime `TileGrid`
 
 ## Missing
 
-- Deeper `ESP` animation semantics and stronger runtime binding for sprite animation playback.
+- Runtime animation of staff from their `ESP` records.
 - Full `LND` terrain decode.
 - `BF4` parser and runtime font integration.
 
 ## Unknowns
 
-- Complete `ESP` semantics.
+- Meaning of `ESP` animation ids above 2 and of the header bytes before `0x10E`.
 - Complete `LND` procedural terrain behavior.
 - Exact `TPWS` storage for tile/state/runtime terrain-derived data beyond the known path graph and object/state blocks.
 - Exact `GMS` field semantics.

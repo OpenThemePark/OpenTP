@@ -344,3 +344,7 @@ Best next step:
 
 - trace `FUN_005286a0` and then follow the command ids `0x20b` / `0x210` from `FUN_00532fc0(...)` to locate the actual land-purchase commit path
 - trace callers/usages of the `mSegmentNumber`-bearing hoarding object and any functions that read `mHoardingNeighbours`, because those are the best leads for the original display/layout calculation
+
+## Fence display
+
+The piece chooser and placer are now read: see "Theme Park World park fence" in `docs/decompile/subsystem-parkmap.md`.

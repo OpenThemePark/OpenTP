@@ -31,16 +31,16 @@
       "heading": "Game Screen State Machine",
       "quote": "| `006a4fd0` | `GameLoop_Update` (slot 0: fixed 31ms steps, camera, render, screenshot) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
       "alias": "GameLoop_Update",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 656,
+      "line": 676,
       "match": "nom",
       "heading": "Roller Coasters",
       "quote": "| `004765e0` | `Coaster_SimTick` (per-frame sim: iterate list, advance car segments, manage dispatch queue, trigger ride events; called from `GameLoop_Update`) | confirmed | [subsystem-coaster.md](subsystem-coaster.md) |",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/native-animation-advance.md",
@@ -323,57 +323,57 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 54,
+      "line": 56,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 58,
+      "line": 60,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- New Ghidra passes also confirmed and named `GameLoop_Update` (`006a4fd0`), `GameSystem_Save` (`006a2160`), and `GameSystem_Load` (`006a2390`), and verified the scheduler at `006a501c`–`006a50fb`, later budget reset at `006a574e`, initialization sites, and nine-record timing save/load transformation.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 120,
+      "line": 121,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- **Roller coaster system mapped**: Coaster linked list at `DAT_00a14c28` (next `[0x06]`); each entry holds a car list (`[0x15]`), pylon flat array (`[0x4a]`), and spline handle (`[0x05]`). Ride asset ID at `[0x04]`. Cars have a segment short array at car+0xb4. Pylons carry cross-sections with float spline arrays. `Coasters_LoadSave` write/load confirmed; load path calls `Coaster_InitCar` + `Coaster_SetupTrack` + `Coaster_BuildSpline` to rebuild geometry. **Simulation tick now found**: `Coaster_SimTick` (`004765e0`) is called from `GameLoop_Update`; it iterates the coaster list, calls `Coaster_AdvanceCarSegment` (`004769e0`) on the active car when it is ready (car flag `0x8000`), manages the dispatch queue at coaster`[0x1a]`, and triggers `Coaster_StartRide` on queued ride segments. New struct fields: `[0x02]`=active car count, `[0x07]`=first segment ptr, `[0x09]`=tail segment ptr, `[0x1a]`=dispatch queue slot, `[0x1b]`=active car ptr. Five additional helper functions named: `Coaster_FindSegmentAtPos`, `Coaster_FindSegmentByTile`, `Coaster_GetSplineByTag`, `Coaster_FindByAssetID`, `Coaster_GetLeadCarFrame`. See `docs/decompile/subsystem-coaster.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 128,
+      "line": 129,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- **Calendar-to-finance cadence recovered on the ordinary Person path**: `GameLoop_Update` offers `Person_SimulationTick` on its guarded eight-tick branch; each invocation increments ParkMap `mGameTick` before checking `FUN_005beea0`. That getter reads byte `[0x00a6e158+0x2e]`; a nonzero result takes an early-return path that does not reach `FUN_005d65e0` or the calendar. When it is zero, `FUN_005d65e0` calls `FUN_005bcb10`, `FUN_00631b40`, then `GameTime_UpdateCalendar`. The calendar detects and broadcasts day `0x0b`, month `0x0c`, then year `0x0d`; finance receives `0x0c` as `Finance_CloseAccountingPeriod` and `0x0d` as the annual-profit reset. The exact post-conversion order is ported and tested, including close-before-reset at New Year; conversion failure behavior and full message-bus hookup remain inactive.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 130,
+      "line": 131,
       "match": "nom",
       "heading": "Implemented",
       "quote": "- **Static Person→neighbor call-chain milestone (2026-12-14):** The state-2 helper `00615a80` is now traced through `0060b460`, `0063dd20`'s file-backed indirect function-pointer call, `0063f5d0`, and the `005d7b60` neighbor gate. Original-byte acceptance now verifies all 83 `E8 rel32` calls to `0040a358` across eight callers, seven wrapper-entry `E9` jumps, and 25 incoming wrapper transfers. Site `006a5313` connects `GameLoop_Update` through `0040943a → 00467930 → 0040a358 → 005d7b60`. The `0063c630`/`0063f5d0` pair accounts for 36 calls within the total. Crucially, `0063dd20` consumes `0063f5d0`'s EAX: zero sets bit 0 of its raw receiver DWORD `+0xb0`; nonzero copies two computed values to receiver `+0x08/+0x0c`. The effects are byte-verified, but those field meanings are unknown. A separate table-like sibling route to `0063c630` is tied to pointer `0093eb2c`, which `0063abe0` installs. Original bytes at `0063abb0..0063abc5` show an initialization stub setting `ECX=0x00aa0b98`, calling `00401ab4→0063abe0`, then pushing `0x0063ac30` and calling `0x0086fa6d`; `0063abe0` writes `0x0093eb2c` to `[EDX]`. Callsite `0063abb5` has no containing Ghidra function, so the stub's caller, object identity/lifetime, and runtime dispatch remain unknown. Ghidra's call classification at `00402a90` was corrected against the original `E9` JMP bytes. This is a static code path, not an execution trace or Godot feature. The result of `005d7b60`, `DAT_00aa0f44`/`DAT_00aa0f48` ownership and runtime values, callback effects, and object-table invocation remain unresolved. Progress map, viewed separately from gameplay progress: canonical cumulative ledger 1,332/16,049 = 8.299583% (65 snapshots); latest full-Evidence scan 1,023/16,049 = 6.374229% at 2026-12-14T17:25:02+01:00. Batches A–M are present; batch M added 60 new directly connected dossiers and refreshed seven historical entries. Batches C, E, F, G, H, I, J, K, L and M refreshed 60 historical entries total. Reconciliation remains open: 309 ledger entries are absent, zero scan-only. Batches J–L recovered five of six previously missing addresses; `006e0490` remains absent. The 16:11 scan had 1,027 dossiers, four more than the current scan; its address set was not persisted. A stale task-list snapshot reported 992/958 with 45 ledger-only and 11 scan-only, but its timestamp/address sets are unavailable; current revalidation is 1,332/1,023 with 309 ledger-only and zero scan-only. The pre-G 710-dossier archive and byte-identical batch-G/H/I/J/K/L/M plan/manifest/Evidence are preserved under `/home/bazzite/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/` and the corresponding batch-G through batch-M archive folders. The cumulative ledger exceeds the 8% threshold of 1,284, but the conservative fresh-scan baseline remains 261 dossiers short. These are inventory counts, not gameplay progress or whole-binary coverage. See `docs/decompile/subsystem-simulation.md`, `docs/decompile/subsystem-peep.md`, and `docs/projects/roadmap-live-gameplay.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     },
     {
       "page": "summary/current-state.md",
-      "line": 160,
+      "line": 161,
       "match": "nom",
       "heading": "Partial",
       "quote": "- Native clock source and main-loop dispatch are now traced statically: the `GameLoop_Update` timer returns 32-bit milliseconds from a QPC-derived path with `timeGetTime` fallback; the Win32 main loop invokes the active screen callback on eligible message-drained loop passes, reaching `Screen_ParkRelease` and `GameLoop_Update` on the park route. This is not proof of exactly one update per rendered frame or safe wrap handling. The scheduler and RNG state are still not wired as one authoritative runtime service; only the calendar follows the fixed step.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

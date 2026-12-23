@@ -44,12 +44,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 95,
+      "line": 96,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Advisor music system fully mapped**: `AdvisorMusic_Play` (`00716230`) looks up advisor cue IDs in a stride-0x20 table at `DAT_00bef1f0` (terminated by sentinel 9999, filled by `AdvisorMusic_InitCueTable` at `00708bf0`). Each entry holds sound ID, speech reference, animation type (−1=generate/≥0=canned), packed channel/source word (high 16 = global vs scenario music), and sound group. `AdvisorAnim_GenerateSequence` (`00715ab0`) fills a pose-sequence array at `DAT_00bef134` using random weights at `DAT_00bef0d0`. `AdvisorMusic_Update` (`00716ed0`) advances the sequence cursor, cross-fades between track slots, and sets/clears mute flag `0x10` on in-world sound nodes at `DAT_00bef0a4`. Sound category handles (ambient/rides/ui/kids/staff/speech) loaded by `Sound_CategoryInit` (`00657550`). 10 functions named; see `docs/decompile/subsystem-sound.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

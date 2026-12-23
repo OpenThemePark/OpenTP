@@ -4,7 +4,7 @@ summary: Kart track struct layout, race state machine, save/load, and peep vehic
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-23
+last_verified: 2026-12-23
 source_paths:
   - OGData/Game.exe
 related:
@@ -18,14 +18,12 @@ related:
 
 ## Overview
 
-Go-karts and bumper cars (collectively "kart rides") are stored as a flat array of **track structs**
-at `DAT_00b8a280`. Each entry defines one race track or bumper arena — it is not a per-vehicle
-record. The actual vehicles are **peep entities** in the standard peep buffer (`DAT_00b8a288`) whose
-`[0x27]` pointer links them back to their parent track struct.
-
-The kart system shares the peep buffer with normal visitor peeps. Vehicle physics and collision run
-through `Peep_CollisionTick` (`00696770`). Track-level race logic (lap counting, race-over, ride
-open/close) is handled by the dedicated kart functions listed below.
+Go-karts, water rides and arena rides (bumper boats and cars) share one system. Rides are a flat
+array at `DAT_00b8a280` (stride `0xd0`, 64 entries). Their vehicles are a separate array at
+`DAT_00b8a288` (stride `0xac`, 256 entries); `vehicle[0x27]` points to the ride. They are **not**
+visitor records: a rider is a list node holding a person id. The vehicle tick is `00696770`
+(31 ms). Colliders (`DAT_00b8a290`, stride `0x20`) describe drivable areas and obstacles, and
+buoys (`DAT_00b8a298`, stride `0x1c`) the points vehicles steer to.
 
 ---
 
@@ -36,11 +34,11 @@ open/close) is handled by the dedicated kart functions listed below.
 | `DAT_00b8a278` | Magic guard `0x4A454647` ("JEGG") — system active flag |
 | `DAT_00b8a280` | Kart track array base (stride 0xd0) |
 | `DAT_00b8a284` | Active kart track count |
-| `DAT_00b8a288` | Peep buffer base (stride 0xAC; shared with visitor peeps) |
-| `DAT_00b8a28c` | Active peep count |
+| `DAT_00b8a288` | Vehicle array (stride 0xAC) |
+| `DAT_00b8a28c` | Vehicle count |
 | `DAT_00b8a290` | Collider node array base |
 | `DAT_00b8a294` | Collider node count |
-| `DAT_00b8a298` | Animation node table base (stride 0x1c; `+0x08/0x0c` = frame ID pair, `+0x10` = next ptr) |
+| `DAT_00b8a298` | Buoy array (stride 0x1c) |
 | `DAT_00b8a29c` | Count of active path segment nodes |
 | `DAT_00b8a2a0` | Heap alloc ptr (freed on `KartRides_Destroy`) |
 | `DAT_00b8a2a4` | Segment pool active count |
@@ -119,6 +117,52 @@ carry the actual data:
 
 ---
 
+## Arena rides (ported)
+
+Ported in `source/OpenTP.Simulation/Rides/NativeBumperWorld.cs` for types `-1` (jungle cars),
+`-3` (water), `-6` (Hallow cars and Science `hvbumps` boats), `-14` (space) and `-15` (Arabian
+scorpions). `tools/native_bumper_x86_oracle.py` runs the original instructions; the port matches
+them tick for tick (positions, velocities, headings, riders, random seed).
+
+| Address | Role |
+|---------|------|
+| `00669aa0` | Ride placement: the arena anchor from the footprint and `Bumper.*Adjust` |
+| `00694be0` | Makes the ride: a circular area, eight buoys |
+| `00694370` | Speed percent: acceleration, friction, turn and bounce from the template |
+| `00693810`, `00693a20`, `006940b0` | Open, close, start |
+| `0069a3f0`, `0069b720`, `00693b90` | Add one vehicle, remove one, remove all |
+| `0069b370`, `0069a140`, `0069b450` | A person waits, boards, gets off |
+| `0069a710` | Next goal of a vehicle: place it, chase another, or a buoy |
+| `00697170`, `00697af0` | Steering and throttle |
+| `00697e90` | Friction, step, drawn heading |
+| `00696770` | Vehicle collisions (impulse or separation) |
+| `00699c60` | Bounce off the rim |
+| `00695b70` | Drawing: position ahead by the velocity, yaw, height and tilt from four samples |
+
+Templates are at `009d7300 - (type + 1) * 0xd0`. The game's FPU runs in single precision
+(DirectDraw without `DDSCL_FPUPRESERVE`), which the port reproduces.
+
+### BUMP (handler `006a9804`)
+
+The first operand picks the call: 1 wait (person), 2 get off (writes the person), 3 start,
+4 add a vehicle, 5 read a counter, 6 close, 7 open, 8 broken or fixed, 9 worn or fixed,
+10 remove all, 11 count, 12 board, 13 duration (times 30 ticks), 14 negated duration,
+15 nothing, 16 remove one, 17 speed. Calls 5 and 17 are not ported.
+
+`hvbumps.RSE` opens the ride, then keeps as many boats as `VAR_CAPACITY`, empty or not. A visitor
+takes the first empty boat; the boats start when all are taken or ten seconds after the last one
+boarded.
+
+### Not ported
+
+- Track vehicles (go-karts, water rides) and type `-11` (Fantasy `bbugs`, Science `vict_hs`).
+- In the game: `-15` is simulated but not wired (its anchor is checked for one rotation only).
+- Sounds, particles, the wake and bob of the jungle cars' type `-1`.
+- The height samples use the ride model's triangles; `004a68a0` reads the game's own height data.
+- The model's front direction follows from the yaw formula; it was not compared on screen.
+
+---
+
 ## Named Functions
 
 | Address | Name | Confidence | Role |
@@ -142,9 +186,7 @@ carry the actual data:
 
 ## Notes
 
-- Kart vehicles run through `Peep_CollisionTick` (`00696770`) — no separate kart physics tick.
-- The peep entry for a kart vehicle has `[0x27]` pointing to the track struct and `[0x9c]` to a
-  collider node. The collider node's `+0x60` field tracks rider count.
+- `00696770` is the vehicle tick (it carried the name `Peep_CollisionTick` before).
 - The kart track array uses a 1-byte index (handle `& 0xff`), so at most 255 simultaneous tracks.
 - Build date string at `DAT_009d81d8` = `"Dec 14 2000"` is written as a sentinel to the save
   stream to detect old-format saves.

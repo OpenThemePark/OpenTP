@@ -579,11 +579,13 @@ public sealed class RseNativeInstructionTests
     }
 
     [Theory]
-    [InlineData(47,65835)]
-    [InlineData(5,-65235)]
-    [InlineData(49,300)]
-    [InlineData(50,300)]
-    public void Legacy_arithmetic_values_and_nonpublication_are_unchanged(uint opcode,int expected)
+    // ADD 006a907f, SUB 006a751c, DIV 006a91a7, MOD 006a926f: literals are sign-extended
+    // (006ad3a1), a division by zero gives zero, and the result is published.
+    [InlineData(47,299)]
+    [InlineData(5,301)]
+    [InlineData(49,0)]
+    [InlineData(50,0)]
+    public void Legacy_arithmetic_follows_the_original_handlers(uint opcode,int expected)
     {
         uint[] words=opcode==47 ? [0x80000000u|opcode,0x40000000,0xffff,0x80000034]
             : [0x80000000u|opcode,0x40000000,300,opcode==5?0xffffu:0,0x80000034];
@@ -591,7 +593,7 @@ public sealed class RseNativeInstructionTests
         machine.SetVar(0,300);
         machine.Advance(0,1);
         Assert.Equal(expected,machine.GetVar(0));
-        Assert.Equal(0,(int)typeof(RseMachine).GetField("_conditionResult",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(machine)!);
+        Assert.Equal(expected,(int)typeof(RseMachine).GetField("_conditionResult",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(machine)!);
     }
 
     [Theory]

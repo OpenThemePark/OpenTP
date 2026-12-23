@@ -27,25 +27,25 @@
       "heading": "Game Screen State Machine",
       "quote": "| `006a43a0` | `Screen_ParkRelease` (slot 1, park release modes 0-3) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |",
       "alias": "Screen_ParkRelease",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 489,
+      "line": 509,
       "match": "nom",
       "heading": "ParkMap",
       "quote": "| `005d0400` | `ShowcaseAnim_Play` (play featured-ride animation for park opening; mode 1=slow/0.7× speed, mode 2=race/1.0×; `DAT_00a9d255`=race-mode flag; called from `Screen_ParkRelease` for game modes 0–3 with tile IDs 0xed6/0x706/0xaee/0x12be) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/index.md",
-      "line": 907,
+      "line": 927,
       "match": "nom",
       "heading": "Key Global Variables",
       "quote": "| `00b8c030` | int | State-changed flag (cleared after processing in Screen_ParkRelease) |",
       "alias": null,
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-gamescreen-cinematics.md",
@@ -121,12 +121,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 160,
+      "line": 161,
       "match": "nom",
       "heading": "Partial",
       "quote": "- Native clock source and main-loop dispatch are now traced statically: the `GameLoop_Update` timer returns 32-bit milliseconds from a QPC-derived path with `timeGetTime` fallback; the Win32 main loop invokes the active screen callback on eligible message-drained loop passes, reaching `Screen_ParkRelease` and `GameLoop_Update` on the park route. This is not proof of exactly one update per rendered frame or safe wrap handling. The scheduler and RNG state are still not wired as one authoritative runtime service; only the calendar follows the fixed step.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [],

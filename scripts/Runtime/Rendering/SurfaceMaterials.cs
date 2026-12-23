@@ -27,6 +27,7 @@ public static class SurfaceMaterials
 		GD.Load<Shader>( "res://shaders/unlit.gdshader" )];
 	private static readonly string[] Authored = Array.ConvertAll( Surfaces, shader => shader.Code );
 	private static TextureSampling _sampling = TextureSampling.Smooth;
+	private static bool _lit;
 
 	/// <summary>The player's texture filtering, applied to every surface at once.</summary>
 	public static void SetSampling( TextureSampling sampling )
@@ -34,14 +35,67 @@ public static class SurfaceMaterials
 		if ( sampling == _sampling )
 			return;
 		_sampling = sampling;
-		string hint = sampling switch
+		Rewrite();
+	}
+
+	/// <summary>
+	/// Lets the sun, its shadows, ambient occlusion and the rim light act on the
+	/// surfaces (see <see cref="ParkLighting"/>). Off is the authored, unshaded code.
+	/// </summary>
+	public static void SetLit( bool lit )
+	{
+		if ( lit == _lit )
+			return;
+		_lit = lit;
+		Rewrite();
+	}
+
+	private static void Rewrite()
+	{
+		string hint = _sampling switch
 		{
 			TextureSampling.Pixel => "filter_nearest_mipmap",
 			TextureSampling.Smooth => "filter_linear_mipmap",
 			_ => "filter_linear_mipmap_anisotropic",
 		};
 		for ( int i = 0; i < Surfaces.Length; i++ )
-			Surfaces[i].Code = Authored[i].Replace( "filter_linear_mipmap", hint );
+			Surfaces[i].Code = Lit( Authored[i] ).Replace( "filter_linear_mipmap", hint );
+		if ( _nearest == null )
+			return;
+		for ( int i = 0; i < _nearest.Length; i++ )
+			_nearest[i].Code = Lit( Authored[i] ).Replace( "filter_linear_mipmap", "filter_nearest" );
+	}
+
+	// Water, lake and sky shaders do not have this line and stay as written.
+	private const string AlbedoLine = "ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness;";
+
+	// Floors and several models are wound or store normals pointing away from the side
+	// that is seen, which left them unlit: light the visible side. Then the hover rim.
+	private const string RimCode = """
+
+		if (dot(NORMAL, VIEW) < 0.0) {
+			NORMAL = -NORMAL;
+		}
+		EMISSION = mix(ALBEDO, vec3(1.0), 0.5) * park_rim * HoverRim
+			* pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
+	""";
+
+	// The wrap keeps the far side of thin double-sided surfaces from turning black.
+	private const string LightCode = """
+
+	void light() {
+		DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT) * 0.7 + 0.3, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+	}
+	""";
+
+	private static string Lit( string code )
+	{
+		if ( !_lit || !code.Contains( AlbedoLine ) || !code.Contains( "unshaded" ) )
+			return code;
+		return code
+			.Replace( "unshaded", "specular_disabled" )
+			.Replace( "uniform sampler2D Color", "global uniform float park_rim;\nuniform sampler2D Color" )
+			.Replace( AlbedoLine, AlbedoLine + RimCode ) + LightCode;
 	}
 
 	private static Shader[] WithClamped( params Shader[] repeating )
@@ -111,7 +165,7 @@ public static class SurfaceMaterials
 	public static void SetFiltering( ShaderMaterial material, bool nearest )
 	{
 		_nearest ??= Array.ConvertAll( Authored[..Linear.Length],
-			code => new Shader { Code = code.Replace( "filter_linear_mipmap", "filter_nearest" ) } );
+			code => new Shader { Code = Lit( code ).Replace( "filter_linear_mipmap", "filter_nearest" ) } );
 		int index = Array.IndexOf( Linear, material.Shader );
 		if ( index < 0 ) index = Array.IndexOf( _nearest, material.Shader );
 		if ( index >= 0 ) material.Shader = ( nearest ? _nearest : Linear )[index];

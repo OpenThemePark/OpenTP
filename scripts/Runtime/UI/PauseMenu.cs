@@ -27,7 +27,7 @@ public partial class PauseMenu : CanvasLayer
 		_menuRoot = BuildPauseMenu();
 		_optionsDialog = new OptionsMenuDialog();
 		_optionsDialog.Init( GetTree().Root );
-		_personnelFileDialog = new IncPersonnelFileDialog();
+		_personnelFileDialog = new IncPersonnelFileDialog { Name = "PersonnelFile" };
 		if ( _loader != null )
 			_personnelFileDialog.Init( _loader );
 		AddChild( _quickPauseRoot );
@@ -186,6 +186,8 @@ public partial class PauseMenu : CanvasLayer
 		if ( e is not InputEventKey key || !key.Pressed || key.Echo )
 			return;
 
+		if ( _personnelFileDialog.Visible && key.Keycode == Key.P ) return;
+
 		if ( key.Keycode == Key.P )
 		{
 			if ( GetTree().Paused )
@@ -258,6 +260,12 @@ public partial class PauseMenu : CanvasLayer
 	private void OpenOptions()
 	{
 		_optionsDialog.Open();
+	}
+
+	internal void ShowIntroFiles( AudioStreamWav? speech )
+	{
+		if ( _loader?.CurrentLevel != "wIntro" ) return;
+		_personnelFileDialog.Open( speech );
 	}
 
 	private void OpenPersonnelFile()

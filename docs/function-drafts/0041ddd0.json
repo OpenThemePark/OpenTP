@@ -124,7 +124,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "- Verified token 0x45 reader statically: 0041ddd0 class 6 → 0048ddc0 →",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     },
     {
       "page": "projects/session-handoff.md",
@@ -133,7 +133,7 @@
       "heading": "Organisation and accounting — 2026-12-15 21h CET",
       "quote": "  0041ddd0, synthetic class entry 6; six prefix lengths and foreign-code rejection.",
       "alias": null,
-      "sha256": "8f1daca53f841197def44da91e3072cdcff2a675d39d52cba7af3ad137334817"
+      "sha256": "42685927110ae5ab73e0dfe707d823dd9e1754bf6a4836a65104aa1381f31d9b"
     }
   ],
   "callers": [

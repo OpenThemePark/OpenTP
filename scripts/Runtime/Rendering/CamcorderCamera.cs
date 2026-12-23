@@ -17,13 +17,11 @@ public partial class CamcorderCamera : Camera3D
 	[Export] public float MaxPitchDegrees { get; set; } = 85.0f;
 
 	private Vector3 _groundPosition = Vector3.Zero;
+	private readonly CamcorderFootsteps _footsteps = new();
 	private float _yaw;
 	private bool _lastFogCurrentState;
 	private bool _isActive = false;
 	private LevelLoader? _terrainHeightSource;
-	private bool _hasBounds;
-	private Vector2 _boundsMin;
-	private Vector2 _boundsMax;
 	private StaticBody3D? _solids;
 
 	// Its own physics layer, so nothing else ever sees the walls.
@@ -45,6 +43,7 @@ public partial class CamcorderCamera : Camera3D
 			if ( _isActive == value )
 				return;
 
+			_footsteps.Reset();
 			_isActive = value;
 			if ( _isActive )
 				BuildSolids();
@@ -90,19 +89,10 @@ public partial class CamcorderCamera : Camera3D
 		ApplyFogState();
 	}
 
-	public void SetParkBounds( Rect2 bounds )
-	{
-		_hasBounds = true;
-		_boundsMin = bounds.Position;
-		_boundsMax = bounds.End;
-		ClampGroundPosition();
-		UpdateGroundHeightFromTerrain();
-		ApplyGroundTransform();
-	}
-
 	public void SetTerrainHeightSource( LevelLoader loader )
 	{
 		_terrainHeightSource = loader;
+		ClampGroundPosition();
 		UpdateGroundHeightFromTerrain();
 		ApplyGroundTransform();
 	}
@@ -134,7 +124,13 @@ public partial class CamcorderCamera : Camera3D
 		{
 			motion = motion.Normalized();
 			bool isRunning = Input.IsKeyPressed( Key.Shift );
+			var before = _groundPosition;
 			MoveGround( motion, (float)delta, isRunning ? RunSpeedMultiplier : 1f );
+			if ( Current && _terrainHeightSource != null )
+			{
+				var moved = _groundPosition - before;
+				_footsteps.Advance( this, _terrainHeightSource, new Vector2( moved.X, moved.Z ).Length(), isRunning );
+			}
 		}
 	}
 
@@ -316,11 +312,15 @@ public partial class CamcorderCamera : Camera3D
 
 	private void ClampGroundPosition()
 	{
-		if ( !_hasBounds )
+		// The camera survives menu and park reloads. Always use the current terrain.
+		if ( _terrainHeightSource == null )
 			return;
 
-		_groundPosition.X = Mathf.Clamp( _groundPosition.X, _boundsMin.X, _boundsMax.X );
-		_groundPosition.Z = Mathf.Clamp( _groundPosition.Z, _boundsMin.Y, _boundsMax.Y );
+		var bounds = _terrainHeightSource.ParkWorldBounds;
+		if ( !bounds.HasArea() )
+			return;
+		_groundPosition.X = Mathf.Clamp( _groundPosition.X, bounds.Position.X, bounds.End.X );
+		_groundPosition.Z = Mathf.Clamp( _groundPosition.Z, bounds.Position.Y, bounds.End.Y );
 	}
 
 	private void UpdateGroundHeightFromTerrain()

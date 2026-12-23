@@ -119,12 +119,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 139,
+      "line": 140,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **FlyingRide speed control implemented in isolation via REA**: `FlyingRideControlCore` ports `006b5e60` and TOUR 8's post-decoder unchecked ×1000. REA disproved the old ceiling claim: division by 64 truncates toward zero. All 20 slot timers use signed upper-clamping. An additional 512 original-instruction executions match complete C# post-images, with invalid/null indices and overflow covered; the complete simulation suite now passes 468 tests (the initial speed-only lot passed 167). The optional RSE/Godot VM hook now reaches the core; real level services and scheduling are not activated. See `docs/decompile/flyingride-rea-speed-control.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

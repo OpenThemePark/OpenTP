@@ -9,7 +9,7 @@
   "aliases": [],
   "conflict": false,
   "priority": 3,
-  "documents": 1,
+  "documents": 2,
   "section": "Verified Ghidra Pass",
   "evidence": null,
   "sources": [
@@ -21,6 +21,15 @@
       "quote": "`Person`'s too-expensive admission path was also rechecked at `00617f80`: `006120c0` performs the affordability/price test; on rejection the person logs the event, leaves the queue, releases ride state, and transitions back to walking state 6.",
       "alias": null,
       "sha256": "d549a1448cfbc01e124dd41bb9a4805a0819fbdbcaa23ab61abc3cb27ef15b73"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "| `0x10` | `00617f80` | Walk to the stand point of the entrance tile, then write the id into `VAR_LETMEON` (`005e4420`). |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

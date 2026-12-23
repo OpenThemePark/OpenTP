@@ -367,7 +367,6 @@ public partial class ModelFile
 			uint trackOffset = secondaryBlockOffset + (uint)(i * 0x40);
 			int trackIndex = checked( (int)ReadUInt32At( reader, trackOffset ) );
 			int nativeFlags = checked( (int)ReadUInt32At( reader, trackOffset + 0x04 ) );
-			int startTimeMs = checked( (int)ReadUInt32At( reader, trackOffset + 0x08 ) );
 			int endTimeMs = checked( (int)ReadUInt32At( reader, trackOffset + 0x0c ) );
 			// +0x10 and +0x12 are separate rotation and scale key counts.
 			int keyframeCount = ReadUInt16At( reader, trackOffset + 0x10 );
@@ -402,6 +401,9 @@ public partial class ModelFile
 			if ( keyframeCount <= 0 || !IsValidOffset( (uint)rotationOffset, length ) )
 				continue;
 
+			// UV-only records can have 0xffffffff at +8 (Fan_isleM1/M2).
+			// Only rotation tracks use this start field. UVs have their own key times.
+			int startTimeMs = checked( (int)ReadUInt32At( reader, trackOffset + 0x08 ) );
 			long keyframeBytes = (long)keyframeCount * 20;
 			if ( rotationOffset + keyframeBytes > length )
 				continue;

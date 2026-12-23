@@ -86,7 +86,7 @@ public partial class ParkCursorController
 	{
 		SetTool( TerrainCursorTool.Queue );
 		_queueRide = ride;
-		UiWindowStack.Push( LeaveRideConnection );
+		UiWindowStack.Push( LeaveRideConnection, blocksCamera: false );
 		if ( _context.Terrain.IsQueueConnected( ride ) )
 			OnQueueConnected();
 	}
@@ -117,7 +117,7 @@ public partial class ParkCursorController
 		SetTool( TerrainCursorTool.ExitPath );
 		_queueRide = ride;
 		_exitTiles.Add( exit );
-		UiWindowStack.Push( LeaveRideConnection );
+		UiWindowStack.Push( LeaveRideConnection, blocksCamera: false );
 
 		GameOptions.EnsureLoaded();
 		if ( GameOptions.ExitViewTurnDegrees == 0 || _context.ParkCamera is not { } camera ||

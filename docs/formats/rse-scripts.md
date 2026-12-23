@@ -48,10 +48,11 @@ related:
 - The jump table at `DAT_006ab5f0` (110 entries) has been fully mapped. All 106 opcode handler addresses (opcodes 0–105) are confirmed. Key decoded semantics (session 2026-04-25):
   - **TURBO** (51): sets context+0xb8 "always-update" flag — bypasses every-8-tick optimization in `Ride_SimulationTick`.
   - **TOUR** (53): 16-sub-command multiplexer for flying/island rides (`IslandSim`). `TOUR 1` creates the island, `TOUR 2` destroys it; handle stored at context+0x9c.
+  - **Literals and results**: a literal is its sign-extended low word (`006ad3a1`), and ADD, SUB, MULT, DIV and MOD leave their result for the next branch; a division by zero gives zero.
   - **BUMP** (54): 17-sub-command multiplexer for kart/bumper cars; wraps `Kart_OpenRide`, `Kart_CloseRide`, `Kart_StartBumpRide`, `Kart_GetPeepCount`, etc.
   - **COAST** (55): 8-sub-command multiplexer for roller coasters. `COAST 8` binds the coaster via `Coaster_GetSplineByTag`; handle stored at context+0xe0.
   - **LIMBO** (58) / **UNLIMBO** (59): queue/release a peep group for a timed duration. Slots in context+0x24 array (stride 8: group_id + abs_deadline_ms).
-  - **BOUNCE** (72) / **UNBOUNCE** (73): put/release a peep group in bounce (trampoline) state. Slots at context+0x28 (stride 16B).
+  - **BOUNCE** (72) / **UNBOUNCE** (73): take a person onto a trampoline and give one back. Slots at context+0x28 (stride 16B: person, slot node, end ms, start ms), their number is the header's bounce size, active count at +0x6c. `BOUNCE person seconds` (`006aa555`) fills the first free slot, result 1, or 0 when full. `UNBOUNCE var` (`006aa654`) takes the first slot whose end is past (`end < now`) while `(now - start) % 1000 < 200`, and writes the person or 0 into `var`; `FORCEUNBOUNCE` (`006aa6ea`) ignores the end. `BOUNCING var` writes the active count.
   - **WALKON** (76): 7-operand — spawn a peep-walking waypoint segment using two RSE_LookupNodePosition calls to resolve world positions.
   - **HUSH** (42) / **HOP** (43): push/pop a FIFO value buffer at context+0x20 — inter-opcode communication mechanism.
   - **GETANIM** (20): reads current animation frame state from entity; returns -1 when idle.

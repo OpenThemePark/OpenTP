@@ -1,0 +1,67 @@
+{
+  "address": "0063d020",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_0063d020",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Left to decompile before a port",
+  "evidence": {
+    "saved": [
+      "ev_4415fc97142470d6416285d260a2940aa1fc9c512c3cc3450e1baa75644bcb2f",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 139,
+      "match": "adresse",
+      "heading": "Left to decompile before a port",
+      "quote": "The steering behaviour classes behind `009d4ef8`, the fixed point helpers `0063d020`,",
+      "alias": null,
+      "sha256": "e39c5e8e7cdaa66e713837cc03c6fd507c660fe2ab05a75b103f13db4565ee63"
+    }
+  ],
+  "callers": [
+    [
+      "0063c630",
+      "0063c9f0"
+    ],
+    [
+      "0063c630",
+      "0063cb2f"
+    ],
+    [
+      "0063c630",
+      "0063cc79"
+    ],
+    [
+      "0063c630",
+      "0063cdb8"
+    ],
+    [
+      "0063daa0",
+      "0063db38"
+    ],
+    [
+      "0063dd20",
+      "0063ddf1"
+    ],
+    [
+      "0063dd20",
+      "0063de22"
+    ],
+    [
+      "0063e330",
+      "0063e359"
+    ]
+  ],
+  "callees": [],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

@@ -17,12 +17,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 502,
+      "line": 522,
       "match": "adresse",
       "heading": "ParkMap",
       "quote": "| `005c18b0` | `Tile_CoreSaveLoad` (save/load core tile fields: mDirection/+0xd, mFlags/+0xe, mMeshInstance/+0x04, mNeighbours/+0x0c, mOverlapCounter/+0x20, mParentID/+0x10, mTileData/+0x14 12B, mType/+0x08, mHoardingNeighbours/+0x22) | confirmed | [subsystem-parkmap.md](subsystem-parkmap.md) |",
       "alias": "Tile_CoreSaveLoad",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/subsystem-parkmap.md",
@@ -44,12 +44,12 @@
     },
     {
       "page": "summary/current-state.md",
-      "line": 112,
+      "line": 113,
       "match": "adresse",
       "heading": "Implemented",
       "quote": "- **Tile struct fully mapped** (stride 0x48): all fields named from `Tile_CoreSaveLoad` (`005c18b0`) and `Tile_LitterSaveLoad` (`005d8580`): `mMeshInstance`/+0x04, `mType`/+0x08, `mNeighbours`/+0x0c, `mDirection`/+0x0d, `mFlags`/+0x0e, `mParentID`/+0x10, `mTileData`(12B)/+0x14, `mOverlapCounter`/+0x20, `mHoardingNeighbours`/+0x22, `mIsObstacle`/+0x24, `mWho`/+0x28, `mStatusFlags`/+0x2a, `mLitterScript`/+0x2c, `mLitter`/+0x30, `mLitterCollector`/+0x34, `mTimeMarkedForLitterCollection`/+0x38, secondary litter/burn script/+0x3c, `mPylonIndex`/+0x44. Path nodes share the same +0x00–+0x23 base header, with path-node-only `mSegmentNumber`/+0x24. See `docs/decompile/subsystem-parkmap.md`.",
       "alias": null,
-      "sha256": "fad49e9bbb75c8a0076d0132f1b006ef6d9297896ef5ec9666cd9abb83c08191"
+      "sha256": "44831ba1074af66463f121dbe1086de548905e667c6d6ce95d1738a51dd0e35a"
     }
   ],
   "callers": [

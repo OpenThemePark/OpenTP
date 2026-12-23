@@ -37,7 +37,6 @@ public sealed partial class IncHireStaffDialog : Control
 	private Label _empty = null!;
 	private Tree _tree = null!;
 	private TextureRect _portrait = null!;
-	private readonly List<(Control Root, SubViewport Vp, Camera3D Cam, Node3D Node)> _backdrops = new();
 	private readonly Dictionary<int, IncMd2Button> _tabButtons = new();
 	private int _activeTab;
 	private ParkStaff? _staff;
@@ -61,9 +60,9 @@ public sealed partial class IncHireStaffDialog : Control
 		if ( !_panel.Visible )
 			UiWindowStack.Push( CloseDialog );
 		Follow( staff );
+		MoveToFront();
 		_panel.Visible = true;
 		SelectTab( _activeTab );
-		CallDeferred( nameof( SyncBackdrops ) );
 	}
 
 	public void CloseDialog()
@@ -103,7 +102,7 @@ public sealed partial class IncHireStaffDialog : Control
 		_panel.OffsetRight = -_scale.I( 8 );
 		_panel.OffsetBottom = -_scale.I( 8 );
 		AddChild( _panel );
-		AddBackdrop( _panel, _loader.BuildUiWindowPreviewNode() );
+		UiViewportHelper.AddFlatBackdrop( _panel, UiViewportHelper.WindowColour );
 
 		var padding = new MarginContainer();
 		padding.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -168,7 +167,7 @@ public sealed partial class IncHireStaffDialog : Control
 	{
 		var frame = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
 		middle.AddChild( frame );
-		AddBackdrop( frame, _loader.BuildUiFramePreviewNode() );
+		UiViewportHelper.AddFlatBackdrop( frame, UiViewportHelper.FrameColour );
 
 		var margin = new MarginContainer();
 		margin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -191,7 +190,7 @@ public sealed partial class IncHireStaffDialog : Control
 				SizeFlagsHorizontal = col == 0 ? SizeFlags.ExpandFill : SizeFlags.ShrinkCenter,
 			};
 			headers.AddChild( cell );
-			AddBackdrop( cell, _loader.BuildUiCbutPreviewNode() );
+			UiViewportHelper.AddFlatBackdrop( cell, UiViewportHelper.HeaderColour );
 			var label = Text( 11 );
 			label.Text = UiText.Get( ColUiStrings[col] ).Replace( '\n', ' ' );
 			label.HorizontalAlignment = HorizontalAlignment.Center;
@@ -322,19 +321,5 @@ public sealed partial class IncHireStaffDialog : Control
 		label.AddThemeFontSizeOverride( "font_size", _scale.I( size ) );
 		label.AddThemeColorOverride( "font_color", Colors.White );
 		return label;
-	}
-
-	private void AddBackdrop( Control control, Node3D node )
-	{
-		var (vp, cam) = UiViewportHelper.AddMd2Backdrop( control, node );
-		var backdrop = (control, vp, cam, node);
-		_backdrops.Add( backdrop );
-		control.ItemRectChanged += () => UiViewportHelper.SyncViewportToControl( control, vp, cam, node );
-	}
-
-	private void SyncBackdrops()
-	{
-		foreach ( var (root, vp, cam, node) in _backdrops )
-			UiViewportHelper.SyncViewportToControl( root, vp, cam, node );
 	}
 }

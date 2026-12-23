@@ -1,3 +1,4 @@
+using System.Linq;
 namespace OpenTP;
 
 public sealed partial class RseMachine
@@ -15,6 +16,25 @@ public sealed partial class RseMachine
 	private readonly Stack<int> _callStack = new();
 	private readonly Dictionary<int, int> _timers = new();
 	private readonly Stack<int> _hopBuffer = new();
+	// Game.exe:006aa555 and after: one slot a person, as many as the script header asks.
+	private (int Person, long Start, long End)[] _bouncing = [];
+	// +0x70: the model node of the first slot. 006af013 sets 1.
+	private int _bounceNode = 1;
+
+	/// <summary>+0x6e: how high above the attraction people bounce from.</summary>
+	public int BounceBase { get; private set; }
+
+	/// <summary>The model node a bouncing person is drawn at and the time they have bounced.</summary>
+	public bool TryGetBouncer( int person, out int node, out long milliseconds )
+	{
+		int slot = Array.FindIndex( _bouncing, entry => entry.Person == person && person != 0 );
+		node = _bounceNode + slot;
+		milliseconds = slot < 0 ? 0 : (long)ElapsedMilliseconds - _bouncing[slot].Start;
+		return slot >= 0;
+	}
+	// Game.exe:006aa7b7 and after: the way onto the ride and back, one slot a person.
+	private record struct Walker( int Person, int OffFrom, int OffTo, int Kind, bool Off, long End );
+	private Walker[] _walkers = [];
 
 	public RseMachine( RseFile file, IRseRuntimeHost? host = null, IRseTourRuntimeHost? tourHost = null, RseNativeClockRandomCore? nativeServices = null )
 		: this( RseProgram.Decode( file, nativeMode: nativeServices is not null ), host, tourHost, nativeServices )
@@ -30,6 +50,8 @@ public sealed partial class RseMachine
 		_tourHost = tourHost ?? host as IRseTourRuntimeHost;
 		_variables = new int[Math.Max( 1, program.Source.VariableCount )];
 		BuildVariableIndex();
+		_bouncing = new (int, long, long)[Math.Max( 0, program.Source.BounceSize )];
+		_walkers = new Walker[Math.Max( 0, program.Source.WalkSize )];
 		IsRunning = program.Instructions.Count > 0;
 	}
 
@@ -231,11 +253,11 @@ public sealed partial class RseMachine
 				break;
 
 			case RseOpcode.DIV:
-				ApplyArithmetic( ops, static ( left, right ) => right == 0 ? left : left / right );
+				ApplyArithmetic( ops, static ( left, right ) => right == 0 ? 0 : left / right );
 				break;
 
 			case RseOpcode.MOD:
-				ApplyArithmetic( ops, static ( left, right ) => right == 0 ? left : left % right );
+				ApplyArithmetic( ops, static ( left, right ) => right == 0 ? 0 : left % right );
 				break;
 
 			case RseOpcode.CMP:
@@ -449,54 +471,98 @@ public sealed partial class RseMachine
 					SetValue( ops[0], _host?.GetLimboSpace() ?? 0 );
 				break;
 
+			// BUMP (006a9804): the first operand picks the call, the second is its argument.
+			case RseOpcode.BUMP:
+				if ( ops.Length >= 2 )
+				{
+					int command = GetValue( ops[0] );
+					if ( _host?.Bump( command, command == 4 ? 0 : GetValue( ops[1] ) ) is not { } result )
+						break;
+					// Commands 2 and 11 also write their result into the operand.
+					if ( command is 2 or 11 && ops[1].Kind == RseOperandKind.Variable )
+						SetValue( ops[1], result );
+					if ( command is 1 or 2 or 4 or 5 or 11 or 12 or 13 or 14 or 16 )
+						SetFlags( result );
+				}
+				break;
+
 			// BOUNCE family: trampoline state for peep groups.
 			case RseOpcode.BOUNCESETNODE:
-				_host?.BounceSetNode( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				if ( ops.Length >= 1 )
+				{
+					_bounceNode = GetValue( ops[0] );
+					_host?.BounceSetNode( _bounceNode );
+				}
 				break;
 
 			case RseOpcode.BOUNCESETBASE:
-				_host?.BounceSetBase( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				if ( ops.Length >= 1 )
+				{
+					BounceBase = GetValue( ops[0] );
+					_host?.BounceSetBase( BounceBase );
+				}
 				break;
 
 			case RseOpcode.BOUNCE:
-				_host?.BounceGroup(
-					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
-					ops.Length >= 2 ? GetValue( ops[1] ) : 0,
-					ops.Length >= 3 ? GetValue( ops[2] ) : 0 );
+				if ( ops.Length >= 2 )
+				{
+					int person = GetValue( ops[0] ), seconds = GetValue( ops[1] );
+					SetFlags( Bounce( person, seconds ) ? 1 : 0 );
+					_host?.BounceGroup( person, seconds, seconds * 1000 );
+				}
 				break;
 
+			// Both release one person and write who it was, or zero, into their operand.
 			case RseOpcode.UNBOUNCE:
-				_host?.UnbounceGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
-				break;
-
 			case RseOpcode.FORCEUNBOUNCE:
-				_host?.ForceUnbounceGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				if ( ops.Length >= 1 )
+				{
+					int left = Unbounce( force: instruction.Opcode == RseOpcode.FORCEUNBOUNCE );
+					SetValue( ops[0], left );
+					SetFlags( left );
+					if ( left != 0 )
+						_host?.UnbounceGroup( left );
+				}
 				break;
 
 			case RseOpcode.BOUNCING:
-				if ( ops.Length >= 2 )
-					SetValue( ops[0], (_host?.IsBouncing( GetValue( ops[1] ) ) ?? false) ? 1 : 0 );
+				if ( ops.Length >= 1 )
+				{
+					int bouncing = _bouncing.Count( slot => slot.Person != 0 );
+					SetValue( ops[0], bouncing );
+					SetFlags( bouncing );
+				}
 				break;
 
 			// WALKON family: path-waypoint segment control.
 			case RseOpcode.WALKON:
-				_host?.WalkOnSegment(
-					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
-					ops.Length >= 2 ? GetValue( ops[1] ) : 0,
-					ops.Length >= 3 ? GetValue( ops[2] ) : 0,
-					ops.Length >= 4 ? GetValue( ops[3] ) : 0,
-					ops.Length >= 5 ? GetValue( ops[4] ) : 0,
-					ops.Length >= 6 ? GetValue( ops[5] ) : 0,
-					ops.Length >= 7 ? GetValue( ops[6] ) : 0 );
+				if ( ops.Length >= 7 )
+				{
+					var walk = new int[7];
+					for ( int operand = 0; operand < 7; operand++ )
+						walk[operand] = GetValue( ops[operand] );
+					WalkOn( walk[0], walk[1], walk[2], walk[3], walk[4], walk[5] );
+					_host?.WalkOnSegment( walk[0], walk[1], walk[2], walk[3], walk[4], walk[5], walk[6] );
+				}
 				break;
 
 			case RseOpcode.WALKOFF:
-				_host?.WalkOffSegment( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
+				if ( ops.Length >= 1 )
+				{
+					int person = GetValue( ops[0] );
+					WalkOff( person );
+					_host?.WalkOffSegment( person );
+				}
 				break;
 
+			// Writes who has walked all the way off, or zero.
 			case RseOpcode.WALKGET:
-				if ( ops.Length >= 2 )
-					SetValue( ops[0], _host?.GetWalkSegmentState( GetValue( ops[1] ) ) ?? 0 );
+				if ( ops.Length >= 1 )
+				{
+					int back = WalkedOff();
+					SetValue( ops[0], back );
+					SetFlags( back );
+				}
 				break;
 
 			case RseOpcode.WALKST_FLOAT:
@@ -571,16 +637,17 @@ public sealed partial class RseMachine
 			: -1;
 	}
 
+	// Every arithmetic handler leaves its result for the next branch: ADD 006a90fa, SUB and
+	// MULT 006a75ab, DIV and MOD 006a9247 (a division by zero gives zero).
 	private void ApplyArithmetic( RseOperand[] operands, Func<int, int, int> operation )
 	{
-		if ( operands.Length >= 3 )
-		{
-			SetValue( operands[0], operation( GetValue( operands[1] ), GetValue( operands[2] ) ) );
+		if ( operands.Length < 2 )
 			return;
-		}
-
-		if ( operands.Length >= 2 )
-			SetValue( operands[0], operation( GetValue( operands[0] ), GetValue( operands[1] ) ) );
+		var result = operands.Length >= 3
+			? operation( GetValue( operands[1] ), GetValue( operands[2] ) )
+			: operation( GetValue( operands[0] ), GetValue( operands[1] ) );
+		SetValue( operands[0], result );
+		SetFlags( result );
 	}
 
 	private int GetInstructionIndexForBranch( RseOperand operand )
@@ -589,12 +656,83 @@ public sealed partial class RseMachine
 		return Program.GetInstructionIndexForWordOffset( branchWordOffset );
 	}
 
+	private void WalkOn( int person, int from, int to, int offFrom, int offTo, int kind )
+	{
+		int free = Array.FindIndex( _walkers, walker => walker.Person == 0 );
+		if ( free >= 0 )
+			_walkers[free] = new( person, offFrom, offTo, kind, false,
+				(long)ElapsedMilliseconds + WalkMilliseconds( from, 0x800, to, kind == 4 ? 0x80 : 0x800 ) );
+	}
+
+	private void WalkOff( int person )
+	{
+		int slot = Array.FindIndex( _walkers, walker => walker.Person == person && person != 0 );
+		if ( slot < 0 )
+			return;
+
+		var walker = _walkers[slot];
+		_walkers[slot] = walker with
+		{
+			Off = true,
+			End = (long)ElapsedMilliseconds +
+				WalkMilliseconds( walker.OffFrom, walker.Kind == 4 ? 0x80 : 0x800, walker.OffTo, 0x800 ),
+		};
+	}
+
+	private int WalkedOff()
+	{
+		int slot = Array.FindIndex( _walkers,
+			walker => walker.Person != 0 && walker.Off && (long)ElapsedMilliseconds >= walker.End );
+		if ( slot < 0 )
+			return 0;
+
+		int person = _walkers[slot].Person;
+		_walkers[slot] = default;
+		return person;
+	}
+
+	// 100 ms for each whole model unit between the two nodes, never less than 100.
+	private long WalkMilliseconds( int from, int fromKind, int to, int toKind )
+		=> Math.Max( 1, (int)(_host?.WalkNodeDistance( from, fromKind, to, toKind ) ?? 0f) ) * 100L;
+
+	private bool Bounce( int person, int seconds )
+	{
+		int free = Array.FindIndex( _bouncing, slot => slot.Person == 0 );
+		if ( free < 0 )
+			return false;
+
+		long now = (long)ElapsedMilliseconds;
+		_bouncing[free] = (person, now, now + seconds * 1000L);
+		return true;
+	}
+
+	/// <summary>
+	/// Game.exe:006aa654 and 006aa6ea: a person comes off in the first 200 ms of one of their
+	/// one second bounces, once their time is over unless forced.
+	/// </summary>
+	private int Unbounce( bool force )
+	{
+		long now = (long)ElapsedMilliseconds;
+		for ( int i = 0; i < _bouncing.Length; i++ )
+		{
+			var (person, start, end) = _bouncing[i];
+			if ( person == 0 || (!force && end >= now) || (now - start) % 1000 >= 200 )
+				continue;
+
+			_bouncing[i] = default;
+			return person;
+		}
+
+		return 0;
+	}
+
 	private int GetValue( RseOperand operand )
 	{
 		if ( operand.Kind == RseOperandKind.Variable )
 			return GetVar( operand.Value );
 
-		return operand.Value;
+		// 006ad3a1 sign-extends the low word of a literal: ADD x 65535 takes one away.
+		return operand.Kind == RseOperandKind.Literal ? (short)operand.Value : operand.Value;
 	}
 
 	private void SetFlags( int value )

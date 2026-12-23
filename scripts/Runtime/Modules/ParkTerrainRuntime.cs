@@ -17,6 +17,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	private readonly Dictionary<Vector2I, Vector2I> _placedObjectAnchorByMapCoord = new();
 	private readonly Dictionary<Vector2I, PathTileState> _pathTileStatesByMapCoord = new();
 	private readonly HashSet<Vector2I> _lockedHoardingTiles = new();
+	private readonly Dictionary<string, HashSet<Vector2I>> _obstacleTiles = new();
 
 	private TileGrid? _tileGrid;
 	private Node3D? _pathTilesNode;
@@ -56,6 +57,10 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 	public Node3D SceneRoot => _sceneRoot;
 
+	/// <summary>A path the player or the map laid, not a queue: what visitors stroll on.</summary>
+	public bool IsVisitorPath( int tx, int ty )
+		=> _tileGrid != null && _tileGrid.IsPath( tx, ty ) && !_queuesByCell.ContainsKey( new Vector2I( tx, ty ) );
+
 	public void ClearLoadedTerrain( string currentLevel = "" )
 	{
 		_currentLevel = currentLevel;
@@ -69,6 +74,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		_queuesByCell.Clear();
 		_queueNodesByMapCoord.Clear();
 		_lockedHoardingTiles.Clear();
+		_obstacleTiles.Clear();
 		_pathTextureTable = null;
 
 		if ( _pathTilesNode != null && GodotObject.IsInstanceValid( _pathTilesNode ) )
@@ -107,6 +113,9 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		foreach ( var coord in _floorTilesByMapCoord.Keys )
 			ApplyHoardingTileVisual( coord );
 	}
+
+	public void SetObstacleTiles( string obstacle, IEnumerable<Vector2I> tiles )
+		=> _obstacleTiles[obstacle] = tiles.ToHashSet();
 
 	internal void SetPreviewLocks( IEnumerable<Vector2I> cells, bool locked )
 	{
@@ -149,8 +158,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 			if ( !IsTileOwnedForConstruction( coord ) || _queuesByCell.ContainsKey( coord ) )
 				return false;
 
-			byte value = _tileGrid.GetRaw( coord.X, coord.Y );
-			if ( value != 0x00 && value != 0x03 )
+			if ( !_tileGrid.IsWalkable( coord.X, coord.Y ) )
 				return false;
 		}
 
@@ -238,8 +246,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 			if ( !IsTileOwnedForConstruction( coord ) || _queuesByCell.ContainsKey( coord ) )
 				return false;
 
-			byte value = _tileGrid.GetRaw( coord.X, coord.Y );
-			if ( value != 0x00 && value != 0x03 )
+			if ( !_tileGrid.IsWalkable( coord.X, coord.Y ) )
 				return false;
 		}
 
@@ -349,6 +356,15 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	}
 
 	private const string BuiltAtMeta = "built_at_ticks";
+
+	/// <summary>Every attraction the player placed: its settings, anchor and build time.</summary>
+	internal IEnumerable<(Node3D Root, TpiObjectInfo Object, Vector2I Anchor, long Built)> PlacedAttractions()
+	{
+		foreach ( var placed in _placedObjectsByAnchor.Values )
+			if ( GodotObject.IsInstanceValid( placed.Root ) && !placed.Root.IsQueuedForDeletion() )
+				yield return (placed.Root, placed.Object, placed.Anchor,
+					placed.Root.HasMeta( BuiltAtMeta ) ? placed.Root.GetMeta( BuiltAtMeta ).AsInt64() : 0);
+	}
 
 	private DemolishedAttraction DescribeDemolition( PlacedObjectInstance placed, int queueCells, bool objectRemoved )
 	{
@@ -534,7 +550,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 	private bool IsTileOwnedForConstruction( Vector2I coord )
 	{
-		return !_lockedHoardingTiles.Contains( coord );
+		return !_lockedHoardingTiles.Contains( coord ) && !_obstacleTiles.Values.Any( tiles => tiles.Contains( coord ) );
 	}
 
 	private void ApplyHoardingTileVisual( Vector2I coord )

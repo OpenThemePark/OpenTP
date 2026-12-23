@@ -33,6 +33,11 @@ public static class UiText
 	private static bool _loaded;
 	private static string?[] _objectNames = Array.Empty<string?>();
 	public static string? ObjectSign(int id) => ObjectSignNames.Lookup(id, _objectNames);
+	private static readonly Dictionary<string, string?[]> PersonnelTables = new();
+	internal static string Personnel( string table, int id )
+		=> PersonnelTables.TryGetValue( table, out var entries ) && (uint)id < (uint)entries.Length
+			? entries[id]?.Replace( '\n', ' ' ).Trim() ?? "" : "";
+
 	private static string?[] _monthNames = Array.Empty<string?>();
 	private static readonly Dictionary<string, string?[]> _staffNames = new();
 	/// <summary>Entry of a staff name table such as GUARD_NAMES.str.</summary>
@@ -51,6 +56,7 @@ public static class UiText
 	{
 		_loaded  = false;
 		_objectNames = Array.Empty<string?>();
+		PersonnelTables.Clear();
 		_monthNames = Array.Empty<string?>();
 		_staffNames.Clear();
 		_strings = Array.Empty<string?>();
@@ -85,6 +91,30 @@ public static class UiText
 			return;
 
 		_strings = ParseBfst( uitextData, table );
+		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES" } )
+		{
+			try { PersonnelTables[name] = ParseBfst( fs.ReadAllBytes( $"Language/{langFolder}/{name}.str" ), table ); }
+			catch ( System.IO.IOException ) { }
+		}
+		// UITEXT 27 alternates numbered arguments and word-aligned literal segments.
+		if ( _strings.Length > 28 && _strings[27] == "" )
+		{
+			int start = 12 + BitConverter.ToInt32( uitextData, 12 + 27 * 4 );
+			int end = 12 + BitConverter.ToInt32( uitextData, 12 + 28 * 4 );
+			var text = new System.Text.StringBuilder();
+			for ( int p = start + 4; p + 4 <= end && end <= uitextData.Length; )
+			{
+				int n = uitextData[p + 1];
+				if ( uitextData[p] == 2 ) { text.Append( $"{{{n - 1}}}" ); p += 4; }
+				else if ( uitextData[p] == 1 && p + 4 + n <= end )
+				{
+					text.Append( DecodeBytes( uitextData, p + 4, n, table ) );
+					p += 4 + ((n + 3) & ~3);
+				}
+				else break;
+			}
+			_strings[27] = text.ToString();
+		}
 		_loaded  = true;
 		try { _objectNames = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/OBJECT_NAMES.str"), table); }
 		catch (Exception ex) { GD.PushWarning($"OBJECT_NAMES: {ex.Message}"); }

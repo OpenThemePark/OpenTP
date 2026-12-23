@@ -7,6 +7,21 @@ using System.Collections.Generic;
 /// </summary>
 internal static class UiViewportHelper
 {
+	public static readonly Color WindowColour = new( 0.24f, 0.48f, 0.68f );
+	public static readonly Color FrameColour = new( 0.16f, 0.34f, 0.50f );
+	public static readonly Color HeaderColour = new( 0.10f, 0.38f, 0.70f );
+
+	/// <summary>An opaque panel behind a control's content. It takes the clicks meant for what it covers.</summary>
+	public static void AddFlatBackdrop( Control control, Color colour )
+	{
+		var panel = new Panel();
+		panel.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
+		var style = new StyleBoxFlat { BgColor = colour };
+		style.SetCornerRadiusAll( 6 );
+		panel.AddThemeStyleboxOverride( "panel", style );
+		control.AddChild( panel );
+	}
+
 	/// <summary>
 	/// Adds a SubViewportContainer (FullRect, TransparentBg) to parent,
 	/// mounts contentNode in a scene with full-ambient lighting and a camera,

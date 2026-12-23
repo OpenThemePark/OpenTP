@@ -1,0 +1,48 @@
+{
+  "address": "00640c50",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00640c50",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 1,
+  "section": "Ported",
+  "evidence": {
+    "saved": [
+      "ev_bb02fcb595ad996cc46e7df28bf3b73cb5c3910260092f30dbfdcbfb72776d7d",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 29,
+      "match": "adresse",
+      "heading": "Ported",
+      "quote": "| `00640c50`..`00640320` path search | `World.NativePathSearch` | instruction oracle |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "0063e3a0",
+      "0063e3fd"
+    ]
+  ],
+  "callees": [
+    [
+      "00640320",
+      "00640c92"
+    ],
+    [
+      "00640cc0",
+      "00640c8b"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

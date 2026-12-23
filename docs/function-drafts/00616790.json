@@ -1,0 +1,145 @@
+{
+  "address": "00616790",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_00616790",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 2,
+  "documents": 2,
+  "section": "Finance",
+  "evidence": {
+    "saved": [
+      "ev_d2afecf71ceeb7afcc32f694efe27d60e4172871a6068c4963151677e7c42819",
+      "~/.hermes/cache/opentpi-neighbor-evidence-snapshot-20261214-r1/evidence.json"
+    ]
+  },
+  "sources": [
+    {
+      "page": "decompile/index.md",
+      "line": 435,
+      "match": "adresse",
+      "heading": "Finance",
+      "quote": "| `00616790` | state 5: cross the gate | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |",
+      "alias": null,
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 140,
+      "match": "adresse",
+      "heading": "States (`00619ff0`, state at `+0x2c0`)",
+      "quote": "| 5 | `00616790` | Cross the gate, then state 6. |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "00619ff0",
+      "0061a127"
+    ]
+  ],
+  "callees": [
+    [
+      "004313d0",
+      "0061685c"
+    ],
+    [
+      "004313d0",
+      "0061689c"
+    ],
+    [
+      "005aef20",
+      "006168b2"
+    ],
+    [
+      "005b2060",
+      "00616827"
+    ],
+    [
+      "005d79b0",
+      "0061690b"
+    ],
+    [
+      "005d79b0",
+      "0061692c"
+    ],
+    [
+      "0060b460",
+      "006167c2"
+    ],
+    [
+      "0060b7f0",
+      "0061695b"
+    ],
+    [
+      "0061a540",
+      "006168c9"
+    ],
+    [
+      "0061a540",
+      "00616976"
+    ],
+    [
+      "0064ea00",
+      "0061683f"
+    ],
+    [
+      "0064ea00",
+      "0061687f"
+    ],
+    [
+      "0064ea00",
+      "006168b9"
+    ],
+    [
+      "0064eac0",
+      "00616820"
+    ],
+    [
+      "0064fa30",
+      "0061679f"
+    ],
+    [
+      "0064fa50",
+      "006167b2"
+    ],
+    [
+      "00650560",
+      "006167d5"
+    ],
+    [
+      "00650890",
+      "0061680b"
+    ],
+    [
+      "00718820",
+      "006168c0"
+    ],
+    [
+      "0071a930",
+      "006168aa"
+    ],
+    [
+      "0071b520",
+      "00616846"
+    ],
+    [
+      "0071b520",
+      "00616886"
+    ],
+    [
+      "0071b6b0",
+      "006167f9"
+    ],
+    [
+      "0086fa6d",
+      "00616803"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}

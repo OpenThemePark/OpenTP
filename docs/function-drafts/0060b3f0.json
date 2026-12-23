@@ -11,7 +11,7 @@
   ],
   "conflict": false,
   "priority": 1,
-  "documents": 3,
+  "documents": 4,
   "section": "Staff System",
   "evidence": {
     "saved": [
@@ -22,12 +22,12 @@
   "sources": [
     {
       "page": "decompile/index.md",
-      "line": 565,
+      "line": 585,
       "match": "adresse",
       "heading": "Staff System",
       "quote": "| `0060b3f0` | `Staff_SetMoving` (0=stop, 1=start movement for staff entity) | likely | [subsystem-research.md](subsystem-research.md) |",
       "alias": "Staff_SetMoving",
-      "sha256": "7c1e204cde21fffb189834595e3fa9f55a51ddeb902f4f52a65f990803dc9f20"
+      "sha256": "942a6aeb673c450032d1ca292c618709f3353c6e162c3f663d3fd924fa031e8d"
     },
     {
       "page": "decompile/ride-speed-recorder.md",
@@ -55,6 +55,15 @@
       "quote": "state-2 → state-3 edge: after `0060b3f0`, `0060b460()==0` permits a",
       "alias": null,
       "sha256": "55c4c440158ed92242011c29dfa4321d70f910cead1209454fd17079d1ff5a8f"
+    },
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 251,
+      "match": "adresse",
+      "heading": "Movement",
+      "quote": "- `0060b3f0` (table `009cfb20`) only selects the walk or run animation. `0060b460` advances",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
     }
   ],
   "callers": [

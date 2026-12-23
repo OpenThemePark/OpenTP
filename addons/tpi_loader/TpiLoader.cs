@@ -23,7 +23,7 @@ public static class TpiLoader
 	{
 		// Logger must be set before any parser is called — parsers call Log.Info() etc.
 		OpenTP.Common.GlobalNamespace.Log = new OpenTP.Logger();
-		OpenTP.Logger.OnLog = ( _, msg ) => GD.Print( $"[Parser] {msg}" );
+		OpenTP.Logger.OnLog = ( severity, msg ) => GD.Print( $"[Parser] [{severity}] {msg}" );
 
 		DataPath = System.IO.Path.GetFullPath( dataPath );
 		_fs = new OpenTP.BaseFileSystem( dataPath, disabledMods );
@@ -129,17 +129,18 @@ public static class TpiLoader
 		return replacement;
 	}
 
-	/// <summary>Load a TPC/FPC sprite sheet frame as an ImageTexture.</summary>
+	/// <summary>
+	/// Load one frame of a sprite sheet as a portrait: from the .FPC twin (the eye level view)
+	/// when there is one, else from the sheet itself.
+	/// </summary>
 	public static ImageTexture? LoadTpcFrame( string path, int frameIndex = 0 )
 	{
 		if ( _fs == null ) { GD.PrintErr( "[TpiLoader] Not initialised" ); return null; }
 		try
 		{
-			var bytes = _fs.ReadAllBytes( path );
-			var tpc = new OpenTP.TPCFile( new System.IO.MemoryStream( bytes ) );
-			OpenTP.TPCFile? fpc = TryLoadCompanionFpc( path );
-			var rgba = tpc.DecodeCompositeFrame( frameIndex, fpc, out var frame );
-			var img = Image.CreateFromData( frame.Width, frame.Height, false, Image.Format.Rgba8, rgba );
+			var tpc = new OpenTP.TPCFile( new System.IO.MemoryStream( _fs.ReadAllBytes( EyeLevelSheet( path ) ) ) );
+			var frame = tpc.Frames[frameIndex];
+			var img = Image.CreateFromData( frame.Width, frame.Height, false, Image.Format.Rgba8, tpc.DecodeFrame( frameIndex ) );
 			return ImageTexture.CreateFromImage( img );
 		}
 		catch ( System.Exception ex )
@@ -149,21 +150,18 @@ public static class TpiLoader
 		}
 	}
 
-	private static OpenTP.TPCFile? TryLoadCompanionFpc( string tpcPath )
+	private static string EyeLevelSheet( string tpcPath )
 	{
-		if ( _fs == null )
-			return null;
-
 		string directory = System.IO.Path.GetDirectoryName( tpcPath )?.Replace( '\\', '/' ) ?? string.Empty;
 		string stem = System.IO.Path.GetFileNameWithoutExtension( tpcPath );
 		foreach ( string ext in new[] { ".fpc", ".FPC" } )
 		{
 			string candidate = string.IsNullOrEmpty( directory ) ? stem + ext : directory + "/" + stem + ext;
-			if ( _fs.FileExists( candidate ) )
-				return new OpenTP.TPCFile( new System.IO.MemoryStream( _fs.ReadAllBytes( candidate ) ) );
+			if ( _fs!.FileExists( candidate ) )
+				return candidate;
 		}
 
-		return null;
+		return tpcPath;
 	}
 
 	/// <summary>Load an MD2 model directly from an absolute file path (bypasses VFS).</summary>

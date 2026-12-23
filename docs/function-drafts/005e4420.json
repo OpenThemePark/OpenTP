@@ -1,0 +1,79 @@
+{
+  "address": "005e4420",
+  "binary_sha256": "6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7",
+  "review": "pending",
+  "status": "documentary_lead",
+  "ghidra": "FUN_005e4420",
+  "source": "DEFAULT",
+  "comment": "",
+  "aliases": [],
+  "conflict": false,
+  "priority": 3,
+  "documents": 1,
+  "section": "Attractions",
+  "evidence": null,
+  "sources": [
+    {
+      "page": "decompile/subsystem-visitor-arrival.md",
+      "line": 172,
+      "match": "adresse",
+      "heading": "Attractions",
+      "quote": "| `0x10` | `00617f80` | Walk to the stand point of the entrance tile, then write the id into `VAR_LETMEON` (`005e4420`). |",
+      "alias": null,
+      "sha256": "40df672033ed4a43d7e77b4627a5973625fa8b76560421f06f81f36482434a32"
+    }
+  ],
+  "callers": [
+    [
+      "00617f80",
+      "006180fd"
+    ]
+  ],
+  "callees": [
+    [
+      "004d15a0",
+      "005e44a2"
+    ],
+    [
+      "004d15a0",
+      "005e44da"
+    ],
+    [
+      "004d15a0",
+      "005e4561"
+    ],
+    [
+      "004d15a0",
+      "005e45ab"
+    ],
+    [
+      "006375c0",
+      "005e446a"
+    ],
+    [
+      "006375c0",
+      "005e44b1"
+    ],
+    [
+      "006375c0",
+      "005e4533"
+    ],
+    [
+      "006375c0",
+      "005e457b"
+    ],
+    [
+      "006b0740",
+      "005e44ec"
+    ],
+    [
+      "006b0780",
+      "005e450b"
+    ],
+    [
+      "006b0c90",
+      "005e44f6"
+    ]
+  ],
+  "scope": "Static calls only; each pair is [other entry, call site]. Mentions are not contracts."
+}
