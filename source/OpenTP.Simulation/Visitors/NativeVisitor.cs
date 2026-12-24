@@ -18,6 +18,7 @@ public enum NativeVisitorState
 	MovingUp = 0xf,
 	Boarding = 0x10,
 	Admitting = 0x11,
+	ToBin = 9,
 	LeavingRide = 0x13,
 	Riding = 0x14,
 	Leaving = 0x16,
@@ -78,6 +79,17 @@ public interface INativeVisitorPark
 
 	/// <summary>The attractions with a queue, in placement order.</summary>
 	IReadOnlyList<NativeRide> Rides { get; }
+
+	/// <summary>The tiles beside which a litter bin stands.</summary>
+	IReadOnlyList<NativeCell> Bins { get; }
+
+	/// <summary>A use was paid: the price comes in, the goods go out.</summary>
+	void CollectSale( int price, int costOfGoods );
+
+	void PayPrize( int amount );
+
+	/// <summary>A mechanic has put the attraction right.</summary>
+	void Repaired( NativeRide ride );
 }
 
 /// <summary>One person of type 1.</summary>
@@ -109,6 +121,27 @@ public sealed class NativeVisitor
 
 	/// <summary>+0x1bc, 0 to 100.</summary>
 	public float Happiness { get; internal set; }
+
+	/// <summary>+0x1c8, 0 to 100.</summary>
+	public float Thirst { get; internal set; }
+
+	/// <summary>+0x1cc, 0 to 100.</summary>
+	public float Hunger { get; internal set; }
+
+	/// <summary>+0x1d0, 0 to 100.</summary>
+	public float Toilet { get; internal set; }
+
+	/// <summary>+0x1d4, 0 to 100.</summary>
+	public float Nausea { get; internal set; }
+
+	/// <summary>+0x1d8: the litter in hand, from what was bought.</summary>
+	public float Litter { get; internal set; }
+
+	/// <summary>+0x1b4: the price to pay when the attraction lets the person go.</summary>
+	internal int Owed { get; set; }
+
+	/// <summary>+0x21b: a side show was won.</summary>
+	internal bool Won { get; set; }
 
 	/// <summary>+0x1c0.</summary>
 	public int Cash { get; internal set; }

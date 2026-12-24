@@ -103,6 +103,13 @@ public class NativeVisitorsTests
 		public void CollectAdmission() => Takings += AdmissionFee;
 		public List<NativeRide> Attractions = [];
 		public IReadOnlyList<NativeRide> Rides => Attractions;
+		public List<NativeCell> Litterbins = [];
+		public IReadOnlyList<NativeCell> Bins => Litterbins;
+		public int Sales;
+		public void CollectSale( int price, int costOfGoods ) => Sales += price - costOfGoods;
+		public void PayPrize( int amount ) => Sales -= amount;
+		public List<NativeRide> Repairs = [];
+		public void Repaired( NativeRide ride ) => Repairs.Add( ride );
 	}
 
 	// What the bellows script does with its variables: takes the name, keeps the person a
@@ -245,6 +252,53 @@ public class NativeVisitorsTests
 		Assert.Equal( NativeVisitorState.AtBusStop, visitor.State );
 		Assert.False( visitor.Paid );
 		Assert.Equal( 0, park.Takings );
+	}
+
+	[Fact]
+	public void AHungryVisitorBuysFoodAtAShop()
+	{
+		var (visitors, park, map) = Build();
+		var path = new NativeCell( 12, 25 );
+		var shop = new NativeRide( 1, new RideSettings( 9, 0, 130, true, 100, 100, 100, 5,
+				Stall: new StallSettings( StallKind.Shop, 30, 10, 0, 25, 5, 10, 40 ), Price: 30 ),
+			new NativeRideQueue( [path], path, path ), new Bellows() ) { Open = true, Exit = path, ExitDoor = path };
+		var script = (Bellows)shop.Script;
+		park.Attractions.Add( shop );
+		for ( var i = 0; i < 3; i++ )
+			visitors.Spawn();
+
+		for ( uint turn = 1; turn < 6000 && shop.Customers == 0; turn++ )
+		{
+			visitors.Tick( turn );
+			script.Tick();
+		}
+
+		Assert.True( shop.Customers > 0 );
+		Assert.Equal( shop.Customers * 30, shop.Takings );
+		Assert.Equal( shop.Customers * 20, park.Sales );
+		Assert.Contains( visitors.All, visitor => visitor.Litter > 0 );
+	}
+
+	[Fact]
+	public void AMechanicRepairsABrokenRideAndAHandymanCleans()
+	{
+		var (visitors, park, _) = Build();
+		var path = new NativeCell( 12, 25 );
+		var broken = new Variables { ["VAR_BREAKSTAT"] = 1 };
+		var ride = new NativeRide( 1, new RideSettings( 1, 0, 0, true, 0, 0, 0, 0 ),
+			new NativeRideQueue( [path], path, path ), broken );
+		park.Attractions.Add( ride );
+		var mechanic = visitors.Hire( 1, NativeStaffJob.Mechanic, new NativeCell( 10, 25 ) );
+		visitors.Hire( 2, NativeStaffJob.Handyman, new NativeCell( 10, 26 ) );
+
+		for ( uint turn = 1; turn < 2000 && park.Repairs.Count == 0; turn++ )
+			visitors.Tick( turn );
+
+		Assert.Equal( [ride], park.Repairs );
+		Assert.Equal( 0, broken["VAR_BREAKSTAT"] );
+		Assert.Equal( NativeStaffState.Idle, mechanic.State );
+		visitors.Fire( 1 );
+		Assert.Single( visitors.Staff );
 	}
 
 	[Fact]

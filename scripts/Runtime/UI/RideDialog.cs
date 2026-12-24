@@ -27,10 +27,10 @@ public sealed partial class RideDialog : Control
 	private static bool French => GameOptions.Language == GameLanguage.French;
 	private static string T( string english, string french ) => French ? french : english;
 
-	/// <summary>The settings of a placed ride, or null for any other object.</summary>
+	/// <summary>The settings of a placed ride, shop or side show, or null for any other object.</summary>
 	internal static TpiObjectInfo? Settings( LevelLoader level, Node3D root )
 		=> level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata is { } info &&
-		   info.Category.Equals( "rides", StringComparison.OrdinalIgnoreCase ) &&
+		   info.Category.ToLowerInvariant() is "rides" or "shops" or "sideshow" &&
 		   root.GetChildren().OfType<GodotRideVM>().Any()
 			? info : null;
 
@@ -98,7 +98,8 @@ public sealed partial class RideDialog : Control
 
 		columns.AddChild( PreviewScreen() );
 		columns.AddChild( FiguresScreen() );
-		columns.AddChild( Sliders() );
+		if ( _info.Category.Equals( "rides", StringComparison.OrdinalIgnoreCase ) )
+			columns.AddChild( Sliders() );
 		body.AddChild( PriceBox() );
 		body.AddChild( Footer() );
 	}
@@ -131,10 +132,9 @@ public sealed partial class RideDialog : Control
 
 		var ride = () => _level.Visitors?.RideAt( _ride );
 		var level = _info.Upgrades.FirstOrDefault();
-		// Rides do not count their users yet, and visitors do not rate them.
-		Figure( grid, 117, () => "—" );
+		Figure( grid, 117, () => ride() is { } used ? $"{used.CustomersLastMonth} (+{used.CustomersThisMonth})" : "—" );
 		Bar( grid, 118, () => (ride()?.Excitement ?? _info.Usage.ExcitementLevel) / 100f );
-		Bar( grid, 122, () => 0 );
+		Bar( grid, 122, () => (ride()?.Satisfaction ?? 0) / 100f );
 		Bar( grid, 119, () => Mathf.Clamp( 1 - (level?.WearRate ?? 0) / 8f, 0, 1 ) );
 		Bar( grid, 120, () => (ride()?.Condition ?? 100) / 100f );
 		Bar( grid, 121, () => (ride()?.Life ?? 100) / 100f );
@@ -227,14 +227,18 @@ public sealed partial class RideDialog : Control
 		return box;
 	}
 
-	// Visitors pay at the park's gate; rides have no price of their own to change yet.
+	// What one use costs: the visitor pays it on the way out.
 	private Control PriceBox()
 	{
-		var box = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2( 420, 0 ) };
-		box.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen() );
-		var line = Text( $"{UiText.Line( 935 )} : $ {_info.Usage.InitPricePerUse}", 26, Colors.White );
-		line.HorizontalAlignment = HorizontalAlignment.Center;
-		box.AddChild( line );
+		var box = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+		var usage = _info.Usage;
+		var setting = Setting( "Price", 935, 0, Math.Max( 100, usage.InitPricePerUse * 3 ), 0,
+			() => _level.Visitors?.RideAt( _ride )?.Price ?? usage.InitPricePerUse,
+			value => { if ( _level.Visitors?.RideAt( _ride ) is { } ride ) ride.Price = value; } );
+		setting.CustomMinimumSize = new Vector2( 520, 0 );
+		box.AddChild( setting );
+		// Nothing to set before visitors can reach it.
+		_refresh.Add( () => setting.Modulate = new Color( 1, 1, 1, _level.Visitors?.RideAt( _ride ) != null ? 1 : 0.45f ) );
 		return box;
 	}
 

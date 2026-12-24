@@ -98,6 +98,17 @@ not simulated; speed changes wear, not excitement.
 
 In these mail tables byte `0x0C` separates words; only a doubled one starts a paragraph.
 
+## Park mechanics
+
+Needs, shops, litter and employees run in `OpenTP.Simulation`
+(`NativeVisitors.Needs.cs`, `NativeVisitors.Staff.cs`); the rules and what is inferred are in
+[arrival and walking](../decompile/subsystem-visitor-arrival.md#needs-shops-and-litter).
+`ParkVisitors` makes a shop, side show or toilet a one tile queue on the path in front of its
+entrance, moves the employees' sprites, marks litter with a flat square (stand-in) and closes
+each attraction's month. A shop whose script takes nobody serves one person at a time out of
+sight. Prices are set in the attraction's window and are not saved. `tools/test_park_life.gd --
+science` builds shops, hires employees and waits for a sale.
+
 ## Android
 
 First version, for handhelds such as the AYN Thor (one screen).

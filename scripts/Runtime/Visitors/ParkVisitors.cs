@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using OpenTP.Simulation.Timing;
 using OpenTP.Simulation.Visitors;
 using OpenTP.Simulation.World;
 
@@ -8,7 +9,7 @@ using OpenTP.Simulation.World;
 /// the simulation, and each visitor is drawn from its esprites.wad sheet. Native tile (x, y)
 /// is grid tile (y + 4, x); positions between two park turns are interpolated.
 /// </summary>
-public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
+public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMessageReceiver
 {
 	private const float TurnSeconds = 0.248f, PixelSize = 0.1f;
 	// Native y is four columns below the grid's: the grid reads base.map from 0x44, not 0x48.
@@ -119,6 +120,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 			new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)System.DateTime.Now.Ticks) ) );
 		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
 		level.AddChild( park );
+		level.Calendar.Messages.Register( park );
 		park.TakeOverBus();
 		return park;
 	}
@@ -145,6 +147,18 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 
 	public void CollectAdmission() => _finance.Account.CollectAdmission();
 
+	public IReadOnlyList<NativeCell> Bins => _bins;
+
+	public void CollectSale( int price, int costOfGoods )
+	{
+		_finance.AddIncome( price );
+		if ( costOfGoods > 0 )
+			_finance.Withdraw( costOfGoods );
+		Sales += price;
+	}
+
+	public void PayPrize( int amount ) => _finance.Withdraw( amount );
+
 	/// <summary>One park turn.</summary>
 	public void Turn( ulong turn )
 	{
@@ -154,9 +168,11 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 				() => NativeArrival.Count( _arrivalSettings, Score, 100, _visitors.All.Count ),
 				() => _visitors.Spawn(), () => _bus.SetVar( 0, 1 ) );
 		SyncRides();
+		SyncStaff();
 		AgeRides( (uint)turn );
 		_visitors.Tick( (uint)turn );
 		_sinceTurn = 0;
+		SyncLitter();
 
 		foreach ( var body in _bodies.Values )
 			body.Seen = false;
@@ -298,6 +314,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 			var animation = walking ? visitor.Running ? 2 : 1 : 0;
 			Show( visitor, body, camera, firstPerson, global, animation, walking ? (int)body.Phase : 0 );
 		}
+
+		MoveStaff( alpha );
 	}
 
 	private bool Show( NativeVisitor visitor, Body body, Camera3D camera, bool firstPerson, Vector3 global,

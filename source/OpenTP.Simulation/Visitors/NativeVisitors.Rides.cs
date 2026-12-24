@@ -105,15 +105,7 @@ public sealed partial class NativeVisitors
 	{
 		var ridden = person.Ridden;
 		(ridden[0], ridden[1], ridden[2], ridden[3]) = (ride.Id, ridden[0], ridden[1], ridden[1]);
-
-		if ( ride.Excitement == 0 )
-			return;
-		var choice = _settings.Choice;
-		var off = Math.Abs( _settings.Types[person.Type].Excitement - ride.Excitement );
-		Cheer( person, off < choice.PerfectMatch ? choice.PerfectRide
-			: off < choice.GoodMatch ? choice.GoodRide
-			: off < choice.OkMatch ? choice.OkRide : 0 );
-		Cheer( person, ride.Settings.HappinessEffect );
+		Settle( person, ride );
 	}
 
 	/// <summary>The attraction is gone: everyone gives it up, riders where they boarded.</summary>
@@ -160,10 +152,14 @@ public sealed partial class NativeVisitors
 		var at = Cell( person );
 		var back = ride.Queue.Back;
 		var near = (at.X - back.X) * (at.X - back.X) + (at.Y - back.Y) * (at.Y - back.Y) < 9;
+		var stall = ride.Settings.Stall;
+		var toilet = stall?.Kind == StallKind.Toilet;
 		var score = PersonCosScore.ScoreCore( new PersonCosCoreInput(
 			at.X, at.Y, back.X, back.Y, 0, ride.Queue.People.Count, ride.Queue.Length, near,
 			(byte)_settings.Types[person.Type].Excitement, (byte)ride.Excitement, ride.Excitement != 0,
-			0, 0, 0, 0, 0, 0, false ), choice.Weights ).Score;
+			(byte)person.Thirst, (byte)Math.Clamp( stall?.Thirst ?? 0, 0, 100 ),
+			(byte)person.Hunger, (byte)Math.Clamp( stall?.Hunger ?? 0, 0, 100 ),
+			(byte)person.Toilet, (byte)person.Nausea, toilet ), choice.Weights ).Score;
 
 		if ( ride.AgeDays <= choice.NewRideDays )
 			score *= (uint)choice.NewRideMultiplier;
@@ -221,7 +217,8 @@ public sealed partial class NativeVisitors
 			return;
 		}
 
-		if ( !ride.Queue.HasRoom )
+		// Not traced: what 00617f80 does with an empty purse. Here the person turns away.
+		if ( !ride.Queue.HasRoom || ride.Price > person.Cash )
 		{
 			Enter( person, NativeVisitorState.Deciding );
 			return;
@@ -346,9 +343,11 @@ public sealed partial class NativeVisitors
 			ride.Called = 0;
 			ride.Script.Set( "VAR_LETMEON", person.Id );
 			Enter( person, NativeVisitorState.Admitting );
-			// 005e7a00: the draw whether a side show is won; a ride always gives its turn.
-			_random.Next();
-			ride.Script.Set( "VAR_PARAM", 1 );
+			// 005e7a00: the draw whether a side show is won; anything else always gives its turn.
+			var draw = _random.Next() % 100;
+			person.Won = ride.Settings.Stall is not { Kind: StallKind.Sideshow } show || draw <= show.WinChance;
+			person.Owed = ride.Price;
+			ride.Script.Set( "VAR_PARAM", person.Won ? 1 : 0 );
 		}
 		else if ( !GoToPlace( person, ride ) )
 			Quit( person, ride );

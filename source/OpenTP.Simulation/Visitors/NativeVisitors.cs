@@ -71,9 +71,12 @@ public sealed partial class NativeVisitors
 		var percent = (int)(_random.Next() % (uint)(cashSpread * 2 + 1)) - cashSpread + 100;
 		visitor.Cash = Math.Max( 0, percent * _settings.Types[visitor.Type].StartingCash / 100 );
 
-		// Starting needs, then the prankster roll.
-		for ( var draw = 0; draw < 5; draw++ )
-			_random.Next();
+		visitor.Thirst = _random.Next() % 50;
+		visitor.Hunger = _random.Next() % 50;
+		visitor.Toilet = _random.Next() % 30;
+		// One discarded draw, then the prankster roll.
+		_random.Next();
+		_random.Next();
 		visitor.SpriteVariant = (int)((_random.Next() >> 2) % (uint)Math.Max( 1, _spriteVariants[visitor.Generation] ));
 
 		// The crossing side is drawn and not used.
@@ -97,9 +100,13 @@ public sealed partial class NativeVisitors
 	{
 		_turn = turn;
 		TickRides();
+		TickStaff();
 		foreach ( var visitor in _visitors.ToArray() )
 		{
 			visitor.PreviousPosition = visitor.Walker.Position;
+			// 00619b50 runs before the states, for those on their feet.
+			if ( visitor.State != NativeVisitorState.Riding )
+				NeedTick( visitor );
 			Update( visitor );
 		}
 	}
@@ -126,12 +133,15 @@ public sealed partial class NativeVisitors
 			case NativeVisitorState.Wandering:
 				// A finished walk may go straight on.
 				if ( Walk( visitor ) != 1 &&
-					 !((_random.Next() & 3) == 0 && RandomDestination( visitor )) )
+					 !((_random.Next() & 3) == 0 && RandomDestination( visitor.Walker )) )
 					visitor.State = NativeVisitorState.Deciding;
 				break;
 			case NativeVisitorState.Emote:
 				if ( _turn > visitor.LastEmote + 10 )
 					Enter( visitor, visitor.BeforeEmote );
+				break;
+			case NativeVisitorState.ToBin:
+				ToBin( visitor );
 				break;
 			case NativeVisitorState.ToRide:
 				ToRide( visitor );
@@ -294,6 +304,9 @@ public sealed partial class NativeVisitors
 	private void Deciding( NativeVisitor visitor )
 	{
 		var roll = _random.Next();
+		if ( BeSickOrDropLitter( visitor, roll ) )
+			return;
+
 		if ( _turn - visitor.LastEmote > 100 && (int)visitor.Happiness > 80 )
 		{
 			Emote( visitor );
@@ -325,7 +338,7 @@ public sealed partial class NativeVisitors
 				visitor.LastChoice = _turn;
 				break;
 			case 1:
-				if ( RandomDestination( visitor ) )
+				if ( RandomDestination( visitor.Walker ) )
 					Enter( visitor, NativeVisitorState.Wandering );
 				else
 					visitor.LastChoice = _turn;
@@ -431,6 +444,11 @@ public sealed partial class NativeVisitors
 	private static NativeCell Cell( NativeVisitor visitor )
 		=> new( (byte)(visitor.Walker.Position.X >> 16), (byte)(visitor.Walker.Position.Y >> 16) );
 
+	private static NativeCell CellOf( NativeWalker walker )
+		=> new( (byte)(walker.Position.X >> 16), (byte)(walker.Position.Y >> 16) );
+
+	private static NativeVector Centre( NativeCell cell ) => NativeVector.TileCentre( cell.X, cell.Y );
+
 	private static bool At( NativeVisitor visitor, NativeCell tile ) => Cell( visitor ) == tile;
 
 	private NativeVisitor? Head( NativeCell tile )
@@ -447,12 +465,12 @@ public sealed partial class NativeVisitors
 	}
 
 	/// <summary>Game.exe:00609f70: a few junctions along the paths, or the nearest path.</summary>
-	private bool RandomDestination( NativeVisitor visitor )
+	private bool RandomDestination( NativeWalker walker )
 	{
 		var steps = (int)(_random.Next() % 5);
-		var home = Cell( visitor );
+		var home = CellOf( walker );
 		if ( (_map.TileAt( home.X, home.Y ).Connections & 0x55) == 0 )
-			return FindPath( visitor, home );
+			return FindPath( walker, home );
 
 		var here = home;
 		var back = -1;
@@ -520,12 +538,12 @@ public sealed partial class NativeVisitors
 
 		var fineX = Math.Clamp( (int)(_random.Next() & 0x7f), 5, 0x7b );
 		var fineY = Math.Clamp( (int)(_random.Next() & 0x7f), 5, 0x7b );
-		return visitor.Walker.SetDestination(
+		return walker.SetDestination(
 			new NativeVector( (here.X << 8 | fineX) << 8, (here.Y << 8 | fineY) << 8 ) );
 	}
 
 	// Off the paths: eight rays of four tiles, then five tiles near by.
-	private bool FindPath( NativeVisitor visitor, NativeCell home )
+	private bool FindPath( NativeWalker walker, NativeCell home )
 	{
 		ReadOnlySpan<(int X, int Y)> rays = [(0, 0), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)];
 		foreach ( var (dx, dy) in rays )
@@ -533,7 +551,7 @@ public sealed partial class NativeVisitors
 		{
 			int x = home.X + dx * reach, y = home.Y + dy * reach;
 			if ( x is >= 0 and < Size && y is >= 0 and < Size && _map.TileAt( x, y ).Type == 1 &&
-				 Route( visitor, new NativeCell( (byte)x, (byte)y ) ) )
+				 walker.SetDestination( Centre( new NativeCell( (byte)x, (byte)y ) ) ) )
 				return true;
 		}
 
@@ -541,7 +559,7 @@ public sealed partial class NativeVisitors
 		{
 			var x = home.X + (int)(_random.Next() % 11) - 5;
 			var y = home.Y + (int)(_random.Next() % 11) - 5;
-			if ( x is >= 0 and < Size && y is >= 0 and < Size && Route( visitor, new NativeCell( (byte)x, (byte)y ) ) )
+			if ( x is >= 0 and < Size && y is >= 0 and < Size && walker.SetDestination( Centre( new NativeCell( (byte)x, (byte)y ) ) ) )
 				return true;
 		}
 

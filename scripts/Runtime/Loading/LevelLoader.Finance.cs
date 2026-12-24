@@ -111,3 +111,9 @@ public partial class LevelLoader
 	}
 
 }
+public partial class LevelLoader
+{
+	/// <summary>Every placed object with its settings and anchor tile.</summary>
+	internal System.Collections.Generic.IEnumerable<(Node3D Root, TpiObjectInfo Object, Vector2I Anchor, long Built)> Placed()
+		=> _terrainModule.PlacedAttractions();
+}

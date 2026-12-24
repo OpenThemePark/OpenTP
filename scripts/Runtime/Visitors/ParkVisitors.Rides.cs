@@ -15,6 +15,36 @@ public sealed partial class ParkVisitors
 		public void Set( string name, int value ) => vm.SetVar( name, value );
 	}
 
+	// A shop whose script hands out nothing: it serves one person at a time, out of sight.
+	private sealed class Counter : INativeRideScript
+	{
+		private const int ServingTurns = 12;
+		private readonly Dictionary<string, int> _variables = new() { ["VAR_CAPACITY"] = 1 };
+		private int _left;
+
+		public int Get( string name ) => _variables.GetValueOrDefault( name );
+
+		public void Set( string name, int value ) => _variables[name] = value;
+
+		public void Tick()
+		{
+			if ( _left > 0 )
+			{
+				if ( --_left == 0 )
+				{
+					Set( "VAR_LETMEOFF", Get( "VAR_ONRIDE" ) );
+					Set( "VAR_ONRIDE", 0 );
+				}
+			}
+			else if ( Get( "VAR_LETMEON" ) != 0 && Get( "VAR_LETMEOFF" ) == 0 )
+			{
+				Set( "VAR_ONRIDE", Get( "VAR_LETMEON" ) );
+				Set( "VAR_LETMEON", 0 );
+				_left = ServingTurns;
+			}
+		}
+	}
+
 	private sealed class Attraction( NativeRide ride, Node3D root )
 	{
 		public readonly NativeRide Ride = ride;
@@ -22,7 +52,9 @@ public sealed partial class ParkVisitors
 		public NativeCell[] Tiles = [];
 		public NativeCell Path;
 		public bool Seen;
-		public GodotRideVM Script = null!;
+		public GodotRideVM? Script;
+		public Counter? Counter;
+		public bool Queued;
 		public int Speed;
 	}
 
@@ -64,11 +96,16 @@ public sealed partial class ParkVisitors
 	private void SyncRides()
 	{
 		foreach ( var attraction in _attractions.Values )
+		{
 			attraction.Seen = false;
+			attraction.Counter?.Tick();
+		}
+
+		SyncStalls();
 
 		foreach ( var (root, info, cells, entrance, path, exit) in _level.QueueLayouts() )
 		{
-			if ( !info.Category.Equals( "rides", System.StringComparison.OrdinalIgnoreCase ) ||
+			if ( !IsRide( info ) && !IsSideshow( info ) ||
 				 root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( vm => vm.TakesPassengers ) is not { } script )
 				continue;
 
@@ -81,7 +118,7 @@ public sealed partial class ParkVisitors
 				var ride = new NativeRide( _nextRide++, Settings( info ),
 					new NativeRideQueue( tiles, Native( entrance ), Native( path.Value ) ), new Script( script ) );
 				attraction = new Attraction( ride, root ) { Tiles = tiles, Path = ride.Queue.Path,
-					Script = script, Speed = info.Upgrades.FirstOrDefault()?.InitSpeed ?? 50 };
+					Script = script, Queued = true, Speed = info.Upgrades.FirstOrDefault()?.InitSpeed ?? 50 };
 				_map.SetQueue( tiles, attraction.Path );
 				_attractions.Add( root.GetInstanceId(), attraction );
 				_rides.Add( ride );
@@ -107,10 +144,87 @@ public sealed partial class ParkVisitors
 		foreach ( var (id, attraction) in _attractions.Where( pair => !pair.Value.Seen ).ToList() )
 		{
 			_visitors.RemoveRide( attraction.Ride );
-			_map.ClearQueue( attraction.Tiles, attraction.Path );
+			if ( attraction.Queued )
+				_map.ClearQueue( attraction.Tiles, attraction.Path );
 			_rides.Remove( attraction.Ride );
 			_attractions.Remove( id );
 		}
+	}
+
+	private static bool IsRide( TpiObjectInfo info )
+		=> info.Category.Equals( "rides", System.StringComparison.OrdinalIgnoreCase );
+
+	private static bool IsSideshow( TpiObjectInfo info )
+		=> info.Category.Equals( "sideshow", System.StringComparison.OrdinalIgnoreCase );
+
+	private static bool IsShop( TpiObjectInfo info )
+		=> info.Category.Equals( "shops", System.StringComparison.OrdinalIgnoreCase );
+
+	// Shops, side shows and toilets without a queue of their own: 005e03c0 makes the tile in
+	// front of the entrance the whole queue.
+	private void SyncStalls()
+	{
+		_bins.Clear();
+		foreach ( var (root, info, anchor, _) in _level.Placed() )
+		{
+			if ( info.Usage.HoldsLitter )
+				_bins.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
+			if ( info.HasQueue || !IsShop( info ) && !IsSideshow( info ) && !info.Usage.ProvidesRelief )
+				continue;
+
+			if ( Front( root, info, anchor ) is not { } door )
+				continue;
+
+			var path = Native( door.Path );
+			if ( !_attractions.TryGetValue( root.GetInstanceId(), out var attraction ) )
+			{
+				var vm = root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( child => child.TakesPassengers );
+				var counter = vm == null ? new Counter() : null;
+				if ( vm != null && vm.GetVarByName( "VAR_CAPACITY" ) == 0 )
+					vm.SetVar( "VAR_CAPACITY", System.Math.Max( 1, info.Upgrades.FirstOrDefault()?.InitCapacity ?? 1 ) );
+				var ride = new NativeRide( _nextRide++, Settings( info ),
+					new NativeRideQueue( [path], Native( door.Entrance ), path ),
+					counter != null ? counter : new Script( vm! ) );
+				attraction = new Attraction( ride, root ) { Tiles = [path], Path = path, Script = vm, Counter = counter };
+				_attractions.Add( root.GetInstanceId(), attraction );
+				_rides.Add( ride );
+			}
+			else if ( attraction.Path != path )
+			{
+				attraction.Path = path;
+				attraction.Tiles = [path];
+				attraction.Ride.Queue.Reshape( [path], Native( door.Entrance ), path );
+			}
+
+			attraction.Seen = true;
+			attraction.Ride.Open = _level.GetRideStatus( root ) == RideStatus.Open &&
+				attraction.Ride.Script.Get( "VAR_BROKEN" ) == 0;
+			attraction.Ride.Exit = path;
+			attraction.Ride.ExitDoor = Native( door.Entrance );
+			attraction.Ride.AgeDays = _level.AttractionAge( root );
+		}
+	}
+
+	private IEnumerable<(Vector2I Entrance, Vector2I Path)> PathsAround( Node3D root )
+	{
+		var footprint = root.GetMeta( "footprint" ).AsGodotArray<Vector2I>().ToHashSet();
+		foreach ( var cell in footprint )
+		foreach ( var side in new[] { Vector2I.Up, Vector2I.Down, Vector2I.Left, Vector2I.Right } )
+		{
+			var next = cell + side;
+			if ( !footprint.Contains( next ) && _level.IsVisitorPath( next.X, next.Y ) )
+				yield return (cell, next);
+		}
+	}
+
+	// The path in front of the entrance cell of the shape, or any path against the object.
+	private (Vector2I Entrance, Vector2I Path)? Front( Node3D root, TpiObjectInfo info, Vector2I anchor )
+	{
+		var entrances = PlacementValidator.GetPlacedShapeCells( info, anchor.X, anchor.Y )
+			.Where( cell => cell.IsEntrance ).Select( cell => new Vector2I( cell.TileX, cell.TileY ) ).ToHashSet();
+		var around = PathsAround( root ).ToList();
+		var found = around.Where( pair => entrances.Contains( pair.Entrance ) ).Concat( around ).Take( 1 ).ToList();
+		return found.Count == 0 ? null : found[0];
 	}
 
 	/// <summary>
@@ -125,11 +239,23 @@ public sealed partial class ParkVisitors
 			return;
 		}
 
-		body.Node.Visible = attraction != null && IsInstanceValid( attraction.Script ) &&
+		body.Node.Visible = attraction?.Script != null && IsInstanceValid( attraction.Script ) &&
 			attraction.Script.TryGetBouncer( visitor.Id, out var node, out var floor, out var milliseconds ) &&
 			Show( visitor, body, camera, firstPerson,
 				new Vector3( node.X, NativeBounce.Height( node.Y, floor, visitor.Id, milliseconds, attraction.Speed ), node.Z ),
 				NativeBounce.Animation, NativeBounce.Frame( milliseconds ) );
+	}
+
+	private static StallSettings? Stall( TpiObjectInfo info )
+	{
+		var use = info.Usage;
+		// A side show's goods are its prize, paid only to a winner.
+		return IsShop( info ) ? new StallSettings( StallKind.Shop, use.InitPricePerUse, use.InitCostOfGoods,
+				use.ThirstEffect, use.HungerEffect, use.VomitEffect, use.ToiletEffect, use.LitterEffect )
+			: IsSideshow( info ) ? new StallSettings( StallKind.Sideshow, use.InitPricePerUse, 0, 0, 0, 0, 0, 0,
+				use.InitCostOfGoods, 100 - use.InitChanceOfLosing )
+			: use.ProvidesRelief ? new StallSettings( StallKind.Toilet, use.InitPricePerUse, 0, 0, 0, 0, 0, 0 )
+			: null;
 	}
 
 	private static RideSettings Settings( TpiObjectInfo info ) => new(
@@ -141,7 +267,8 @@ public sealed partial class ParkVisitors
 		info.Upgrades.FirstOrDefault() is { } level
 			? new RideWear( level.WearRate, info.Usage.MaxSpeed, level.RedLineSpeed, info.Usage.MaxCapacity,
 				level.RedLineCapacity, info.BreakBelow, info.IsSpecial )
-			: null );
+			: null,
+		Stall( info ), info.Usage.InitPricePerUse );
 
 	// The footprint tile the exit path leads out of.
 	private static NativeCell? Door( Node3D root, Vector2I stub )
@@ -154,5 +281,6 @@ public sealed partial class ParkVisitors
 
 	private string DescribeRides() => string.Concat( _rides.Select( ride =>
 		$" | ride {ride.Id} open={ride.Open} queue {ride.Queue.People.Count}/{ride.Queue.Length} tol {ride.Tolerance} " +
-		$"on {ride.Script.Get( "VAR_ONRIDE" )} off {ride.Script.Get( "VAR_LETMEOFF" )}" ) );
+		$"on {ride.Script.Get( "VAR_ONRIDE" )} off {ride.Script.Get( "VAR_LETMEOFF" )} used {ride.Customers} took {ride.Takings}" ) ) +
+		$" | litter {LitterCount} staff {string.Join( ",", Employees.Select( staff => $"{staff.Job}:{staff.State}" ) )}";
 }

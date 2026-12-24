@@ -31,7 +31,30 @@ public sealed record RideSettings(
 	float EntryY = 0.5f,
 	float ExitX = 0.5f,
 	float ExitY = 0.5f,
-	RideWear? Wear = null );
+	RideWear? Wear = null,
+	StallSettings? Stall = null,
+	int Price = 0 );
+
+/// <summary>Info.WhichUIType of what is not a ride, and the UsageInfo settings it has.</summary>
+public enum StallKind
+{
+	Shop = 1,
+	Sideshow = 2,
+	Toilet = 5,
+}
+
+/// <param name="WinChance">The out of 100 byte a side show draws against (+0x90).</param>
+public sealed record StallSettings(
+	StallKind Kind,
+	int Price,
+	int CostOfGoods,
+	int Thirst,
+	int Hunger,
+	int Vomit,
+	int ToiletNeed,
+	int Litter,
+	int Prize = 0,
+	int WinChance = 0 );
 
 /// <summary>What wears a ride down: its built speed limits and the RideBreakDown settings.</summary>
 /// <param name="Rate">Upgrades.WearRate.</param>
@@ -68,6 +91,46 @@ public sealed class NativeRide
 	public int Id { get; }
 
 	public RideSettings Settings { get; }
+
+	/// <summary>+0x88: what one use costs; the player sets it.</summary>
+	public int Price
+	{
+		get => _price ?? Settings.Price;
+		set => _price = System.Math.Max( 0, value );
+	}
+
+	private int? _price;
+
+	/// <summary>+0x54 of a toilet: below 25 it is dirty.</summary>
+	public float Cleanliness { get; internal set; } = 100;
+
+	public bool Dirty => Settings.Stall?.Kind == StallKind.Toilet && Cleanliness < 25;
+
+	public int Customers { get; internal set; }
+
+	/// <summary>Customers since the month began, and in the month before.</summary>
+	public int CustomersThisMonth { get; private set; }
+
+	public int CustomersLastMonth { get; private set; }
+
+	public int Takings { get; internal set; }
+
+	/// <summary>Sum of the happiness of those who came out, over Customers.</summary>
+	public int Satisfaction => Customers == 0 ? 0 : (int)(_happiness / Customers);
+
+	private float _happiness;
+
+	internal void Served( float happiness )
+	{
+		Customers++;
+		CustomersThisMonth++;
+		_happiness += happiness;
+	}
+
+	public void CloseMonth() => (CustomersLastMonth, CustomersThisMonth) = (CustomersThisMonth, 0);
+
+	/// <summary>A handyman has been.</summary>
+	public void Clean() => Cleanliness = 100;
 
 	public NativeRideQueue Queue { get; }
 

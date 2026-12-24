@@ -4,7 +4,7 @@ summary: Arrival, spawn, gate admission, walking and leaving of visitors in Game
 kind: reference
 status: active
 audience: both
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 source_paths:
   - OGData/Game.exe
   - source/OpenTP.Simulation/World
@@ -272,17 +272,47 @@ Only the bellows has been checked in game.
 `tools/test_visitors.gd` checks the loop on screen and `tools/test_ride_visitors.gd` a whole
 ride.
 
+## Needs, shops and litter
+
+Read with Ghidra 12.1.4; unit tests only, no instruction oracle.
+
+- Spawn (`0060c3f0`): thirst and hunger `rand % 50`, toilet `rand % 30`, nausea 0.
+- `00619b50`, when `(id & 3) == (turn & 3)`: litter on the tile costs happiness; when
+  `(turn & 15) == 0` toilet +1, hunger +2, thirst +2; nausea, hunger or thirst at 100 and
+  toilet above 80 cost 1 happiness each, toilet at 100 one more.
+- Choice (`006101e0`): thirst, hunger, toilet and nausea enter the seven factor score.
+- Queue start (`005e03c0`, `005e0a50`): the tile in front of the entrance counts as the queue
+  even without queue pieces, so a shop has a queue of one tile.
+- Settlement (`006118d0`, `00612740`, `006126d0`): the price kept at boarding (+0x1b4) leaves
+  the cash; happiness, nausea; a shop lowers thirst and hunger, adds toilet need and litter.
+- Side show (`005e7a00`): won when `rand % 100 <= threshold`; a winner gains
+  `log2(prize / price) * 15` happiness.
+- Ride nausea (`00611da0`): `(100 - hunger) / 20 * (excitement / RideVomitDivisor)`.
+- Toilet (`005e78e0`, `005e3990`): cleanliness loses `need * 0.05`, dirty below 25. Nausea
+  above 90 costs 50; a dirty toilet 20; otherwise happiness gains half the need.
+- Litter (`00614a40`, `00616f10`): at nausea 100 one turn in three is vomit; with more than 89
+  litter in hand one turn in four goes to a bin within three tiles, else to the floor.
+- Employees (`005d52a0`, `005da3d0`, `005d1a30`, `005d3c10`): handymen take dirty toilets and
+  litter, mechanics worn or broken rides, the nearest nobody else has; all wander otherwise.
+
+Inferred or OpenTPI choices: win chance is `100 - InitChanceOfLoosing` and the prize is
+`InitCostOfGoods`; a lost side show costs `SmallHappinessChange`; a person without the price
+turns away; cleaning takes 20 turns and a repair 80; a handyman sees litter 16 tiles away; an
+entertainer within 3 tiles gives 1 happiness a need tick. `RideVomitDivisor` is left at 10.
+
+Not ported: the food ingredient, weather on needs, items in hand, pranks, thought bubbles,
+staff tiredness, rest rooms, patrol areas, training, strikes, crime, plants and research.
+
 ## Differences from the original, not ported
 
-- Shops, side shows and track rides are not chosen.
+- Track rides are not chosen.
 - Rides whose script uses `COAST`, `BUMP`, `TOUR` or `LIMBO` keep nobody yet, so they are
   not offered.
-- Weather, sickness and items in hand do not change the choice; rides cost nothing to board;
-  no detour to a side show while walking; speed and duration keep their built values.
+- Weather and items in hand do not change the choice; no detour to a side show while walking; speed and duration keep their built values.
 - The steps onto the ride and out of it are straight (`0060b8e0` and `0060b7f0` route them
   across one tile).
 - Riders that walk on (`WALKON`) or sit (`ADDHEAD`) are not drawn.
-- Needs, thoughts, litter, pranks, staff interaction, the advisor price messages.
+- Thoughts, pranks, the advisor price messages.
 - Weather does not change the load (always 100%).
 - Only the bus is used (the larger vehicles need more than 36 people).
 - The order of the sprite sheets within a generation (`006902f0`) is unverified.
