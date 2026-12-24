@@ -341,7 +341,8 @@ Order of work, each step visible in game:
 1. Parse `.cos`: done; the four pylon values are not yet named.
 2. Draw a prebuilt layout: preview done (`LevelLoader.CoasterPreview.cs`, debug menu, Attractions tab)
    with the coaster's own pylon and track models and a stand-in curve; the spline (`004cbd10`) is not
-   traced and special pylons are drawn as standard ones.
+   traced and special pylons are drawn as standard ones. Five cars (`car.MD2`) run along it at a
+   stand-in speed (`CoasterTrain.cs`).
 3. Run a train on it (`004765e0`), then board visitors through the existing queue.
 4. Track rides without free height (go-karts, water rides): placement with the two track arrows and the
    queue/exit pair noted in [progress](../summary/progress.md).

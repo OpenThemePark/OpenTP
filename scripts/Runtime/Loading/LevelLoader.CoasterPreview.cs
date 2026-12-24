@@ -47,7 +47,7 @@ public partial class LevelLoader
 		if ( files.Length == 0 || Read( files[Mathf.PosMod( index, files.Length )] ) is not { } design )
 			return "";
 
-		if ( ModelsOfCoaster( design.ObjectId ) is not var (cap, stack, trackParts) )
+		if ( ModelsOfCoaster( design.ObjectId ) is not var (cap, stack, trackParts, carParts) )
 			return "";
 		var holder = new Node3D { Name = "coaster_preview" };
 		AddChild( holder );
@@ -87,13 +87,26 @@ public partial class LevelLoader
 			Stamp( holder, trackParts, new Transform3D( facing * Basis.FromScale( new Vector3( 1, 1, piece.Length() / trackBox.Size.Z ) ),
 				(from + to) / 2 ) * new Transform3D( Basis.Identity, -trackBox.GetCenter() ) );
 		}
-		foreach ( var part in cap.Concat( stack ).Concat( trackParts ) )
+		// Five cars, as the game groups them, down in the trough of the track.
+		var carBox = Bounds( carParts );
+		var seat = new Vector3( -carBox.GetCenter().X, -trackBox.Size.Y / 2 - carBox.Position.Y + 1f, -carBox.GetCenter().Z );
+		var cars = Enumerable.Range( 0, 5 ).Select( _ =>
+		{
+			var car = new Node3D();
+			Stamp( car, carParts, new Transform3D( Basis.Identity, seat ) );
+			return car;
+		} ).ToArray();
+		var train = new CoasterTrain();
+		holder.AddChild( train );
+		train.Init( curve, cars, carBox.Size.Z + 0.5f );
+
+		foreach ( var part in cap.Concat( stack ).Concat( trackParts ).Concat( carParts ) )
 			part.Free();
 		return $"{design.NameFirst} {design.NameSecond}".Trim() + $" ({design.Pylons.Count} pylons)";
 	}
 
 	/// <summary>The meshes of the pylon and track models in a coaster's archive.</summary>
-	private (MeshInstance3D[] Cap, MeshInstance3D[] Stack, MeshInstance3D[] Track)? ModelsOfCoaster( int objectId )
+	private (MeshInstance3D[] Cap, MeshInstance3D[] Stack, MeshInstance3D[] Track, MeshInstance3D[] Car)? ModelsOfCoaster( int objectId )
 	{
 		// A design may name a variant the catalogue does not sell; any coaster of the park will do.
 		var coasters = _objectCatalog.GetAll()
@@ -125,8 +138,8 @@ public partial class LevelLoader
 			return parts;
 		}
 
-		var models = (Part( "stdpylon.MD2", "cc_pylon" ), Part( "stdpylon.MD2", "cc_stack" ), Part( "track.MD2", null ));
-		return models is ([_, ..], [_, ..], [_, ..]) ? models : null;
+		var models = (Part( "stdpylon.MD2", "cc_pylon" ), Part( "stdpylon.MD2", "cc_stack" ), Part( "track.MD2", null ), Part( "car.MD2", null ));
+		return models is ([_, ..], [_, ..], [_, ..], [_, ..]) ? models : null;
 	}
 
 	private static Aabb Bounds( MeshInstance3D[] parts )

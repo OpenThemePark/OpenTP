@@ -23,4 +23,14 @@ func run():
 	for i in 30: await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/coaster_%s_%d.png" % [args[1], args[0], index])
+	# A second picture from close by, to see the train move.
+	var train = loader.get_node("coaster_preview/train")
+	var before: float = train.Travelled
+	await create_timer(1.0).timeout
+	print("train moved ", train.Travelled - before)
+	var car: Node3D = train.get_child(0)
+	camera.look_at_from_position(car.global_position + Vector3(14, 26, 14), car.global_position)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/coaster_%s_%d_train.png" % [args[1], args[0], index])
 	quit()
