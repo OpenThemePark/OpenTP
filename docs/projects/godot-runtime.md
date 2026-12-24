@@ -80,6 +80,24 @@ One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, pa
 - Measured: visitors, bank balance less loans, hired staff. Not simulated yet, so shown as such and never met: research, staff training, golden tickets, opening obstacles, awards, shares. Debug builds have a button that passes the mission.
 - `ParkLand` boundaries (`BoundaryClicks`) and ending cutscenes are not applied.
 
+The park's windows (mission, build catalogue, attraction list, hiring, research, awards) share
+`IncWindowSkin`: a wavy backdrop (blue in Inc parks, green in World parks), plain folder tabs on
+a plain content sheet, and drawn help and close buttons, with one close per window. The mission
+window follows the original "Current Objective" mail. The mail head shows the sender's portrait (`ui.wad/mugshot.MD2`),
+and the picture beside it comes from `ui.wad/objectim.MD2`. Challenges are read from
+`Challenges.sam` and `CHALLENGE_*.str`, filtered by campaign progress and park; they are shown,
+not played. Two choices are read off the pictures and data, not traced in `Game.exe`: which
+picture each mission and challenge uses, and `Sender` 1-6 giving portraits 0-5.
+
+The Challenges tab is a Title / Status list beside the mail; every status reads n/a. The build
+catalogue follows "Buy Ride": name over the preview, figures and `OBJECT_DESC` text (indexed by
+`RideTypeStringIndex`, inferred), weather marks, and a check on objects already in the park. The
+ride window (`RideDialog`) has the model, figures, speed / capacity / cycles sliders with red
+lines, door, ride list and previous / next. Entry price is read-only; users and satisfaction are
+not simulated; speed changes wear, not excitement.
+
+In these mail tables byte `0x0C` separates words; only a doubled one starts a paragraph.
+
 ## Android
 
 First version, for handhelds such as the AYN Thor (one screen).

@@ -16,20 +16,7 @@ public sealed partial class IncAttractDialog
 		ApplyPanelPadding();
 		AddChild(_panel);
 
-		// Solid background so the window is visible even when the MD2 backdrop hasn't framed yet.
-		var bg = new Panel();
-		bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		bg.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-		{
-			BgColor                  = new Color(0.22f, 0.36f, 0.58f),
-			CornerRadiusTopLeft      = _scale.I(10),
-			CornerRadiusTopRight     = _scale.I(10),
-			CornerRadiusBottomLeft   = _scale.I(10),
-			CornerRadiusBottomRight  = _scale.I(10),
-		});
-		_panel.AddChild(bg);
-
-		BuildWindowBackdrop(_panel);
+		IncWindowSkin.Backdrop(_panel);
 
 		var panelMargin = new MarginContainer();
 		panelMargin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -58,7 +45,18 @@ public sealed partial class IncAttractDialog
 		_split.AddThemeConstantOverride("separation", _scale.I(SplitGutter));
 		outer.AddChild(_split);
 
-		BuildCatalogSide(_split);
+		// Category tabs resting on the plain sheet that holds the list; the chosen object's
+		// picture and figures stand beside it.
+		var folder = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		folder.AddThemeConstantOverride("separation", 0);
+		_split.AddChild(folder);
+		_catalogTabStrip = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+		_catalogTabStrip.AddThemeConstantOverride("separation", _scale.I(3));
+		folder.AddChild(_catalogTabStrip);
+		var sheet = IncWindowSkin.Sheet(_scale.F(1));
+		folder.AddChild(sheet);
+
+		BuildCatalogSide(sheet);
 		BuildDetailSide(_split);
 		CallDeferred(nameof(ApplySplitLayout));
 	}
@@ -70,9 +68,9 @@ public sealed partial class IncAttractDialog
 
 		_panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		_panel.OffsetLeft   =  _scale.I(150);
-		_panel.OffsetTop    =  _scale.I(64);
+		_panel.OffsetTop    =  _scale.I(20);
 		_panel.OffsetRight  = -_scale.I(DialogContentPadding);
-		_panel.OffsetBottom = -_scale.I(70);
+		_panel.OffsetBottom = -_scale.I(62);
 	}
 
 	private void ApplySplitLayout()
@@ -85,17 +83,6 @@ public sealed partial class IncAttractDialog
 		_split.SplitOffsets = new[] { catalogWidth };
 	}
 
-	// ── Window backdrop ───────────────────────────────────────────────────────
-
-	private void BuildWindowBackdrop(Control parent)
-	{
-		_windowBackdropNode = _loader.BuildUiWindowPreviewNode();
-		_windowBackdropNode.Scale = Vector3.One * WindowBackdropScale;
-		(_windowViewport, _windowBackdropCamera) = UiViewportHelper.AddMd2Backdrop(parent, _windowBackdropNode);
-		FrameWindowBackdrop(_windowBackdropNode);
-		CallDeferred(nameof(SyncWindowBackdropViewport));
-	}
-
 	// ── Top row ───────────────────────────────────────────────────────────────
 
 	private void BuildTopRow(VBoxContainer outer)
@@ -104,25 +91,15 @@ public sealed partial class IncAttractDialog
 		topRow.AddThemeConstantOverride("separation", _scale.I(8));
 		outer.AddChild(topRow);
 
-		var title = new Label { Text = "Attractions", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		title.AddThemeFontSizeOverride("font_size", _scale.I(26));
-		title.AddThemeColorOverride("font_color", new Color(0.95f, 0.92f, 0.75f));
-		topRow.AddChild(title);
-
-		var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		topRow.AddChild(spacer);
-
-		var helpButton = IncButton.Create(_loader, "help", _scale.V(32, 32), "Help");
-		topRow.AddChild(helpButton);
-
-		var closeBtn = IncButton.Create(_loader, "close", _scale.V(32, 32), "Close");
-		closeBtn.Pressed += CloseDialog;
-		topRow.AddChild(closeBtn);
+		_titleLabel = IncWindowSkin.Title("", _scale.F(1), 26);
+		topRow.AddChild(_titleLabel);
+		topRow.AddChild(IncWindowSkin.Help(_scale.F(32)));
+		topRow.AddChild(IncWindowSkin.Close(_scale.F(32), CloseDialog));
 	}
 
 	// ── Catalog side (left) ───────────────────────────────────────────────────
 
-	private void BuildCatalogSide(HSplitContainer split)
+	private void BuildCatalogSide(Control split)
 	{
 		var outer = new VBoxContainer
 		{
@@ -131,11 +108,6 @@ public sealed partial class IncAttractDialog
 		};
 		outer.AddThemeConstantOverride("separation", 0);
 		split.AddChild(outer);
-
-		// Category tab strip (circular icon buttons)
-		_catalogTabStrip = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-		_catalogTabStrip.AddThemeConstantOverride("separation", 0);
-		outer.AddChild(_catalogTabStrip);
 
 		// Dark list panel
 		var listPanel = new PanelContainer
@@ -182,6 +154,12 @@ public sealed partial class IncAttractDialog
 		side.AddThemeConstantOverride("separation", _scale.I(6));
 		split.AddChild(side);
 
+		// Name over the picture.
+		_selectedNameLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
+		_selectedNameLabel.AddThemeFontSizeOverride("font_size", _scale.I(15));
+		_selectedNameLabel.AddThemeColorOverride("font_color", Colors.White);
+		side.AddChild(_selectedNameLabel);
+
 		// 3D preview (square)
 		var aspect = new AspectRatioContainer
 		{
@@ -192,6 +170,7 @@ public sealed partial class IncAttractDialog
 		};
 		side.AddChild(aspect);
 
+		aspect.CustomMinimumSize = new Vector2(0, _scale.F(150));
 		var previewPanel = new PanelContainer
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
@@ -278,18 +257,17 @@ public sealed partial class IncAttractDialog
 		_emptyPreviewLabel.AddThemeColorOverride("font_color", new Color(0.55f, 0.62f, 0.72f));
 		previewLayer.AddChild(_emptyPreviewLabel);
 
-		// Name label (below preview)
-		_selectedNameLabel = new Label
-		{
-			Text         = "Select an item",
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-		};
-		_selectedNameLabel.AddThemeFontSizeOverride("font_size", _scale.I(16));
-		_selectedNameLabel.AddThemeColorOverride("font_color", new Color(0.93f, 0.92f, 0.9f));
-		side.AddChild(_selectedNameLabel);
-
 		// Stats grid
-		side.AddChild(BuildStatsPanel());
+		var statsFrame = new PanelContainer();
+		statsFrame.AddThemeStyleboxOverride("panel", IncWindowSkin.Box(new Color(0.06f, 0.08f, 0.12f), _scale.I(6), _scale.I(4)));
+		var figures = new VBoxContainer();
+		statsFrame.AddChild(figures);
+		figures.AddChild(BuildStatsPanel());
+		_description = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, _scale.F(30)) };
+		_description.AddThemeFontSizeOverride("font_size", _scale.I(11));
+		_description.AddThemeColorOverride("font_color", Colors.White);
+		figures.AddChild(_description);
+		side.AddChild(statsFrame);
 
 		// Action buttons
 		var buttonRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.Fill };
@@ -299,6 +277,18 @@ public sealed partial class IncAttractDialog
 		var buttonSpacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		buttonRow.AddChild(buttonSpacer);
 
+		// What the weather does to the chosen object.
+		foreach (var (model, index) in new[] { ("clim_rain.MD2", 0), ("clim_snow.MD2", 1), ("clim_storm.MD2", 2) })
+		{
+			_weather[index] = new TextureRect { Texture = IncWindowSkin.Picture(_loader, model), Visible = false,
+				CustomMinimumSize = _scale.V(30, 30), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered };
+			buttonRow.AddChild(_weather[index]);
+		}
+		buttonRow.MoveChild(_weather[0], 0);
+		buttonRow.MoveChild(_weather[1], 1);
+		buttonRow.MoveChild(_weather[2], 2);
+
 		_revealButton = new Button { Name = "RevealRide", Visible = false };
 		_revealButton.Pressed += RevealRide;
 		buttonRow.AddChild(_revealButton);
@@ -306,15 +296,12 @@ public sealed partial class IncAttractDialog
 		_placeButton.Pressed += OnPlacePressed;
 		buttonRow.AddChild(_placeButton);
 
-		var cancelButton = IncButton.Create(_loader, "cancel", _scale.V(32, 32), "Close");
-		cancelButton.Pressed += CloseDialog;
-		buttonRow.AddChild(cancelButton);
 	}
 
 	private Control BuildStatsPanel()
 	{
 		var stats = new VBoxContainer();
-		stats.AddThemeConstantOverride("separation", _scale.I(4));
+		stats.AddThemeConstantOverride("separation", 0);
 
 		_excitementBar   = new RatingBarControl(_scale);
 		_reliabilityBar  = new RatingBarControl(_scale);
@@ -328,11 +315,11 @@ public sealed partial class IncAttractDialog
 		_ownedValueLabel.AddThemeFontSizeOverride("font_size", _scale.I(11));
 		_ownedValueLabel.AddThemeColorOverride("font_color", new Color(0.85f, 0.92f, 1f));
 
-		stats.AddChild(BuildStatRow("Owned",       _ownedValueLabel));
-		stats.AddChild(BuildStatRow("Excitement",  _excitementBar));
-		stats.AddChild(BuildStatRow("Capacity",    _capacityValueLabel));
-		stats.AddChild(BuildStatRow("Reliability", _reliabilityBar));
-		stats.AddChild(BuildStatRow("Lifespan",    _lifespanBar));
+		stats.AddChild(BuildStatRow(UiText.Line(279),       _ownedValueLabel));
+		stats.AddChild(BuildStatRow(UiText.Line(280),  _excitementBar));
+		stats.AddChild(BuildStatRow(UiText.Line(281),    _capacityValueLabel));
+		stats.AddChild(BuildStatRow(UiText.Line(282), _reliabilityBar));
+		stats.AddChild(BuildStatRow(UiText.Line(283),    _lifespanBar));
 
 		return stats;
 	}
@@ -345,11 +332,11 @@ public sealed partial class IncAttractDialog
 		var lbl = new Label
 		{
 			Text                = labelText,
-			CustomMinimumSize   = new Vector2(_scale.F(72), 0),
+			CustomMinimumSize   = new Vector2(_scale.F(118), 0),
 			VerticalAlignment   = VerticalAlignment.Center,
 		};
 		lbl.AddThemeFontSizeOverride("font_size", _scale.I(11));
-		lbl.AddThemeColorOverride("font_color", new Color(0.7f, 0.78f, 0.88f));
+		lbl.AddThemeColorOverride("font_color", Colors.White);
 		row.AddChild(lbl);
 		row.AddChild(valueControl);
 

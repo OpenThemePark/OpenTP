@@ -42,8 +42,8 @@ public sealed partial class IncAttractDialog
 				SizeFlagsVertical   = SizeFlags.ExpandFill,
 				Columns             = 3,
 			};
-			tree.SetColumnTitle(0, "Object");
-			tree.SetColumnTitle(1, "Price");
+			tree.SetColumnTitle(0, UiText.Line(276));
+			tree.SetColumnTitle(1, UiText.Line(277));
 			tree.SetColumnTitle(2, "#");
 			tree.SetColumnTitlesVisible(true);
 			tree.SetColumnExpand(0, true);
@@ -65,7 +65,10 @@ public sealed partial class IncAttractDialog
 				item.SetText(0, name);
 				item.SetText(1, entry.Tickets > 0 ? $"{entry.Tickets} ticket{(entry.Tickets == 1 ? "" : "s")}" : price);
 				if (entry.Tickets > 0) item.SetCustomColor(1, new Color("ffd462"));
-				item.SetText(2, "0");
+				int owned = Owned(entry.Definition);
+				item.SetText(2, owned > 0 ? "✔" : "");
+				item.SetCustomColor(2, new Color("2fd12f"));
+				item.SetTooltipText(2, owned.ToString());
 				item.SetMetadata(0, i);
 			}
 
@@ -91,7 +94,7 @@ public sealed partial class IncAttractDialog
 			_tabEntries[currentTab] = entries;
 			_tabIndexBySubDir[category.SubDir] = currentTab;
 			_tabContainer.SetTabTitle(currentTab, category.Label);
-			_catalogTabStrip.AddChild(CreateCatalogTabButton(category, currentTab));
+			_catalogTabStrip.AddChild(IncWindowSkin.Folder(CreateCatalogTabButton(category, currentTab), _scale.F(1)));
 			tabIndex++;
 		}
 
@@ -189,10 +192,22 @@ public sealed partial class IncAttractDialog
 		return button;
 	}
 
+	/// <summary>How many of an object stand in the park.</summary>
+	private int Owned(IGameObject definition)
+		=> _loader.PlacedAttractions().Count(root => root.GetMeta("dbg_catalog_id", "").AsString() == definition.Id);
+
 	private void UpdateCatalogTabButtons(int activeTab)
 	{
+		// "Buy Ride", "Buy Sideshow", ... after the chosen category.
+		var chosen = _catalogTabButtons.TryGetValue(activeTab, out var tab) ? tab.Name.ToString() : "";
+		int caption = chosen switch { "Showcase" => 273, "Shops" => 272, "Facilities" => 275, "Features" => 274, _ => 271 };
+		_titleLabel.Text = UiText.Line(caption);
+
 		foreach (var pair in _catalogTabButtons)
-			pair.Value.SetActive( pair.Key == activeTab );
+		{
+			pair.Value.SetActive(pair.Key == activeTab);
+			IncWindowSkin.Select(pair.Value, pair.Key == activeTab, _scale.F(1));
+		}
 	}
 
 	private string? GetCurrentTabSubDir()

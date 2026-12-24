@@ -1,22 +1,36 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 /// <summary>
-/// Opening, capacity and duration of one ride. A working stand-in: the original ride screen
-/// is not reproduced. Capacity and duration stay inside the ride's UsageInfo limits, as
-/// Game.exe keeps them (005dfb10, 005dfa00).
+/// The window of one placed ride, laid out as the original's: its model, its figures, the
+/// speed, capacity and cycles sliders with their red lines, and the door. Capacity and cycles
+/// stay inside the ride's UsageInfo limits, as Game.exe keeps them (005dfb10, 005dfa00).
 /// </summary>
-public sealed partial class RideDialog : PopupPanel
+public sealed partial class RideDialog : Control
 {
+	private static readonly Color Label_ = new( "d9e46a" );
+
+	/// <summary>Opens the park's list of attractions; set by the layer that owns it.</summary>
+	internal static Action? ShowList;
+
 	private LevelLoader _level = null!;
 	private Node3D _ride = null!;
+	private TpiObjectInfo _info = null!;
+	private GodotRideVM _vm = null!;
 	private Button _open = null!;
 	private Label _state = null!;
+	private readonly List<Action> _refresh = new();
+	private Action _close = null!;
+
+	private static bool French => GameOptions.Language == GameLanguage.French;
+	private static string T( string english, string french ) => French ? french : english;
 
 	/// <summary>The settings of a placed ride, or null for any other object.</summary>
 	internal static TpiObjectInfo? Settings( LevelLoader level, Node3D root )
 		=> level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata is { } info &&
-		   info.Category.Equals( "rides", System.StringComparison.OrdinalIgnoreCase ) &&
+		   info.Category.Equals( "rides", StringComparison.OrdinalIgnoreCase ) &&
 		   root.GetChildren().OfType<GodotRideVM>().Any()
 			? info : null;
 
@@ -31,60 +45,338 @@ public sealed partial class RideDialog : PopupPanel
 	{
 		if ( Settings( level, root ) is not { } info )
 			return;
-		var vm = root.GetChildren().OfType<GodotRideVM>().First();
-		var dialog = new RideDialog { Name = "Ride", _level = level, _ride = root };
-		var rows = new VBoxContainer();
-		rows.AddThemeConstantOverride( "separation", 8 );
-		rows.AddChild( new Label { Text = info.Name } );
-
-		dialog._open = new Button { Name = "Open" };
-		dialog._open.Pressed += () => Toggle( level, root, level.GetRideStatus( root ) );
-		rows.AddChild( dialog._open );
-		rows.AddChild( Setting( vm, "Capacity", "VAR_CAPACITY", info.Usage.MinCapacity, info.Usage.MaxCapacity ) );
-		rows.AddChild( Setting( vm, "Duration", "VAR_DURATION", info.Usage.MinDuration, info.Usage.MaxDuration ) );
-
-		dialog._state = new Label { Name = "State" };
-		rows.AddChild( dialog._state );
-		var close = new Button { Name = "Done", Text = "Done" };
-		close.Pressed += dialog.Hide;
-		rows.AddChild( close );
-		dialog.AddChild( rows );
-		dialog.PopupHide += dialog.QueueFree;
-		host.AddChild( dialog );
+		var layer = new CanvasLayer { Layer = 30, ProcessMode = ProcessModeEnum.Always };
+		var dialog = new RideDialog { Name = "Ride", _level = level, _ride = root, _info = info,
+			_vm = root.GetChildren().OfType<GodotRideVM>().First() };
+		layer.AddChild( dialog );
+		host.AddChild( layer );
+		dialog.Build();
+		dialog._close = dialog.Hide;
+		UiWindowStack.Push( dialog._close );
+		dialog.VisibilityChanged += () =>
+		{
+			if ( dialog.Visible ) return;
+			UiWindowStack.Remove( dialog._close );
+			layer.QueueFree();
+		};
 		dialog.Refresh();
-		dialog.PopupCentered( new Vector2I( 320, 0 ) );
 	}
 
-	private static Control Setting( GodotRideVM vm, string label, string variable, int minimum, int maximum )
+	public override void _ExitTree() => UiWindowStack.Remove( _close );
+
+	private void Build()
 	{
-		var line = new HBoxContainer();
-		line.AddChild( new Label { Text = label, CustomMinimumSize = new Vector2( 100, 0 ) } );
-		var box = new SpinBox
+		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		MouseFilter = MouseFilterEnum.Stop;
+
+		var panel = new Control { Position = new Vector2( 180, 60 ), Size = new Vector2( 1400, 900 ) };
+		AddChild( panel );
+		IncWindowSkin.Backdrop( panel );
+		var margin = new MarginContainer { Size = panel.Size };
+		foreach ( var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" } )
+			margin.AddThemeConstantOverride( side, 32 );
+		panel.AddChild( margin );
+		var rows = Column( 14 );
+		margin.AddChild( rows );
+
+		var header = Row( 12 );
+		rows.AddChild( header );
+		var sign = UiText.ObjectSign( _info.Id )?.Replace( '\n', ' ' );
+		header.AddChild( IncWindowSkin.Title( sign ?? _info.Name, 1, 40 ) );
+		header.AddChild( IncWindowSkin.Help( 60 ) );
+		var dismiss = IncWindowSkin.Close( 60, Hide );
+		dismiss.Name = "Done";
+		header.AddChild( dismiss );
+
+		var sheet = IncWindowSkin.Sheet();
+		rows.AddChild( sheet );
+		var body = Column( 14 );
+		sheet.AddChild( body );
+		var columns = Row( 18 );
+		columns.SizeFlagsVertical = SizeFlags.ExpandFill;
+		body.AddChild( columns );
+
+		columns.AddChild( PreviewScreen() );
+		columns.AddChild( FiguresScreen() );
+		columns.AddChild( Sliders() );
+		body.AddChild( PriceBox() );
+		body.AddChild( Footer() );
+	}
+
+	private Control PreviewScreen()
+	{
+		var screen = new PanelContainer { CustomMinimumSize = new Vector2( 380, 0 ), SizeFlagsVertical = SizeFlags.ShrinkBegin };
+		screen.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen() );
+		var column = Column( 4 );
+		screen.AddChild( column );
+		var preview = new ModelPreview { CustomMinimumSize = new Vector2( 0, 360 ) };
+		preview.Init( _level );
+		column.AddChild( preview );
+		if ( _level.ObjectCatalog.Get( _ride.GetMeta( "dbg_catalog_id", "" ).AsString() ) is { } definition )
+			preview.Show( definition );
+		var upgraded = Text( UiText.Line( 37 ), 24, Colors.White );
+		upgraded.HorizontalAlignment = HorizontalAlignment.Center;
+		column.AddChild( upgraded );
+		return screen;
+	}
+
+	private Control FiguresScreen()
+	{
+		var screen = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		screen.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen() );
+		var grid = new GridContainer { Columns = 2 };
+		grid.AddThemeConstantOverride( "h_separation", 24 );
+		grid.AddThemeConstantOverride( "v_separation", 16 );
+		screen.AddChild( grid );
+
+		var ride = () => _level.Visitors?.RideAt( _ride );
+		var level = _info.Upgrades.FirstOrDefault();
+		// Rides do not count their users yet, and visitors do not rate them.
+		Figure( grid, 117, () => "—" );
+		Bar( grid, 118, () => (ride()?.Excitement ?? _info.Usage.ExcitementLevel) / 100f );
+		Bar( grid, 122, () => 0 );
+		Bar( grid, 119, () => Mathf.Clamp( 1 - (level?.WearRate ?? 0) / 8f, 0, 1 ) );
+		Bar( grid, 120, () => (ride()?.Condition ?? 100) / 100f );
+		Bar( grid, 121, () => (ride()?.Life ?? 100) / 100f );
+		Figure( grid, 123, () => $"$ {level?.RunningCost ?? 0}" );
+		Figure( grid, 124, () =>
 		{
-			Name = label, MinValue = minimum, MaxValue = System.Math.Max( minimum, maximum ), Step = 1,
-			Value = vm.GetVarByName( variable ), CustomMinimumSize = new Vector2( 100, 0 ),
-		};
-		box.ValueChanged += value => vm.SetVar( variable, (int)value );
-		line.AddChild( box );
-		return line;
+			long built = _ride.GetMeta( "built_at_ticks", 0L ).AsInt64();
+			bool condemned = _level.GetRideStatus( _ride ) == RideStatus.Condemned;
+			return $"$ {_level.Finance?.ScrapValue( _info, _level.ParkTimeTicks - built, condemned ) ?? 0}";
+		} );
+		return screen;
+	}
+
+	private void Figure( GridContainer grid, int caption, Func<string> read )
+	{
+		grid.AddChild( Text( UiText.Line( caption ), 25, Colors.White ) );
+		var value = Text( "", 25, Colors.White );
+		value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		grid.AddChild( value );
+		_refresh.Add( () => value.Text = read() );
+	}
+
+	private void Bar( GridContainer grid, int caption, Func<float> read )
+	{
+		grid.AddChild( Text( UiText.Line( caption ), 25, Colors.White ) );
+		var bar = new RatingBar { CustomMinimumSize = new Vector2( 200, 26 ), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		grid.AddChild( bar );
+		_refresh.Add( () => bar.Set( read() ) );
+	}
+
+	private Control Sliders()
+	{
+		var column = Column( 16 );
+		column.CustomMinimumSize = new Vector2( 360, 0 );
+		var level = _info.Upgrades.FirstOrDefault();
+		var usage = _info.Usage;
+		if ( usage.MaxSpeed > 0 && _level.Visitors != null )
+			column.AddChild( Setting( "Speed", 932, 1, usage.MaxSpeed, level?.RedLineSpeed ?? 0,
+				() => _level.Visitors?.SpeedOf( _ride ) ?? level?.InitSpeed ?? 0,
+				value => _level.Visitors?.SetSpeed( _ride, value ) ) );
+		column.AddChild( Setting( "Capacity", 936, usage.MinCapacity, usage.MaxCapacity, level?.RedLineCapacity ?? 0,
+			() => _vm.GetVarByName( "VAR_CAPACITY" ), value => _vm.SetVar( "VAR_CAPACITY", value ) ) );
+		column.AddChild( Setting( "Duration", 940, usage.MinDuration, usage.MaxDuration, level?.RedLineDuration ?? 0,
+			() => _vm.GetVarByName( "VAR_DURATION" ), value => _vm.SetVar( "VAR_DURATION", value ) ) );
+		return column;
+	}
+
+	/// <summary>One slider: the green and red bar, − and +, and the value under them.</summary>
+	private Control Setting( string name, int caption, int minimum, int maximum, int redLine,
+		Func<int> read, Action<int> write )
+	{
+		var box = new PanelContainer();
+		box.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( 1, 1, 1, 0.14f ), 14, 10 ) );
+		var column = Column( 6 );
+		box.AddChild( column );
+
+		maximum = Math.Max( minimum, maximum );
+		if ( redLine > minimum && redLine < maximum )
+		{
+			var line = Row( 0 );
+			foreach ( var (share, colour) in new[] { (redLine - minimum, new Color( "1ec41e" )), (maximum - redLine, new Color( "e02a1a" )) } )
+				line.AddChild( new ColorRect { Color = colour, CustomMinimumSize = new Vector2( 0, 12 ),
+					SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = share } );
+			column.AddChild( line );
+		}
+
+		var controls = Row( 10 );
+		column.AddChild( controls );
+		var slider = new HSlider { Name = name, MinValue = minimum, MaxValue = maximum, Step = 1,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+			CustomMinimumSize = new Vector2( 0, 40 ), FocusMode = FocusModeEnum.None };
+		controls.AddChild( Step( name + "Less", "−", new Color( "d03428" ), () => slider.Value-- ) );
+		controls.AddChild( slider );
+		controls.AddChild( Step( name + "More", "+", new Color( "2ea52e" ), () => slider.Value++ ) );
+		slider.ValueChanged += value => write( (int)value );
+
+		var shown = Text( "", 24, Colors.White );
+		shown.HorizontalAlignment = HorizontalAlignment.Center;
+		var screen = new PanelContainer();
+		screen.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( 0.02f, 0.02f, 0.04f ), 8, 6 ) );
+		screen.AddChild( shown );
+		column.AddChild( screen );
+		_refresh.Add( () =>
+		{
+			slider.SetValueNoSignal( read() );
+			// The strings leave a numbered slot for the value.
+			var label = System.Text.RegularExpressions.Regex.Replace( UiText.Line( caption ), @"\{\d+\}", "" ).TrimEnd( ':', ' ' );
+			shown.Text = $"{label} : {(int)slider.Value}";
+		} );
+		return box;
+	}
+
+	// Visitors pay at the park's gate; rides have no price of their own to change yet.
+	private Control PriceBox()
+	{
+		var box = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2( 420, 0 ) };
+		box.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen() );
+		var line = Text( $"{UiText.Line( 935 )} : $ {_info.Usage.InitPricePerUse}", 26, Colors.White );
+		line.HorizontalAlignment = HorizontalAlignment.Center;
+		box.AddChild( line );
+		return box;
+	}
+
+	private Control Footer()
+	{
+		var footer = Row( 14 );
+		_open = Push( "Open", "", () => Toggle( _level, _ride, _level.GetRideStatus( _ride ) ) );
+		_open.Icon = IncWindowSkin.Picture( _level, "b_door.MD2" );
+		_open.ExpandIcon = true;
+		_open.CustomMinimumSize = new Vector2( 320, 72 );
+		footer.AddChild( _open );
+		footer.AddChild( Picture( "list", "b_goto.MD2", "≡", () => { Hide(); ShowList?.Invoke(); } ) );
+		footer.AddChild( Picture( "previous", "b_arleft.MD2", "◀", () => Turn( -1 ) ) );
+		footer.AddChild( Picture( "next", "b_arright.MD2", "▶", () => Turn( 1 ) ) );
+		_state = new Label { Name = "State", SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center,
+			HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			Modulate = new Color( 1, 1, 1, OS.IsDebugBuild() ? 0.7f : 0 ) };
+		_state.AddThemeFontSizeOverride( "font_size", 18 );
+		footer.AddChild( _state );
+		footer.AddChild( Picture( "okay", "b_okay.MD2", "✔", Hide ) );
+		return footer;
+	}
+
+	/// <summary>The window of the ride built before or after this one.</summary>
+	private void Turn( int direction )
+	{
+		var rides = _level.PlacedAttractions().Where( root => Settings( _level, root ) != null ).ToList();
+		int index = rides.IndexOf( _ride );
+		if ( rides.Count < 2 || index < 0 )
+			return;
+		var next = rides[(index + direction + rides.Count) % rides.Count];
+		var host = GetParent().GetParent();
+		Name = "RideClosing";
+		Hide();
+		Open( host, _level, next );
 	}
 
 	public override void _Process( double delta ) => Refresh();
 
 	private void Refresh()
 	{
+		if ( !Visible )
+			return;
 		if ( !IsInstanceValid( _ride ) )
 		{
 			Hide();
 			return;
 		}
 
+		foreach ( var refresh in _refresh )
+			refresh();
 		var status = _level.GetRideStatus( _ride );
-		_open.Text = status == RideStatus.Open ? "Close the ride" : "Open the ride";
+		_open.Text = status == RideStatus.Open ? T( "Close the ride", "Fermer l'attraction" ) : T( "Open the ride", "Ouvrir l'attraction" );
 		_open.Disabled = status is not (RideStatus.Open or RideStatus.Closed);
 		_state.Text = _level.Visitors?.RideAt( _ride ) is { } ride
 			? $"{status}. Queue {ride.Queue.People.Count}/{ride.Queue.Length}, excitement {ride.Excitement}, " +
 			  $"condition {(int)ride.Condition}"
 			: $"{status}. No queue reaches a path";
+	}
+
+	private BaseButton Picture( string name, string model, string fallback, Action pressed )
+	{
+		var texture = IncWindowSkin.Picture( _level, model );
+		BaseButton button = texture == null
+			? new Button { Text = fallback }
+			: new TextureButton { TextureNormal = texture, IgnoreTextureSize = true,
+				StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered };
+		button.Name = name;
+		button.CustomMinimumSize = new Vector2( 72, 72 );
+		button.FocusMode = FocusModeEnum.None;
+		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+		button.Pressed += pressed;
+		return button;
+	}
+
+	private static Button Push( string name, string text, Action pressed )
+	{
+		var button = new Button { Name = name, Text = text, FocusMode = FocusModeEnum.None };
+		button.AddThemeFontSizeOverride( "font_size", 25 );
+		foreach ( var (state, colour) in new[] { ("normal", "1d4f86"), ("hover", "3f9bea"), ("pressed", "256bb0"), ("disabled", "555b66") } )
+			button.AddThemeStyleboxOverride( state, IncWindowSkin.Box( new Color( colour ), 12, 8 ) );
+		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+		button.Pressed += pressed;
+		return button;
+	}
+
+	private static Button Step( string name, string sign, Color colour, Action pressed )
+	{
+		var button = Push( name, sign, pressed );
+		button.CustomMinimumSize = new Vector2( 48, 48 );
+		foreach ( var (state, shade) in new[] { ("normal", colour), ("hover", colour.Lightened( 0.25f )), ("pressed", colour.Darkened( 0.25f )) } )
+			button.AddThemeStyleboxOverride( state, IncWindowSkin.Box( shade, 24, 2 ) );
+		return button;
+	}
+
+	private static HBoxContainer Row( int separation )
+	{
+		var row = new HBoxContainer();
+		row.AddThemeConstantOverride( "separation", separation );
+		return row;
+	}
+
+	private static VBoxContainer Column( int separation )
+	{
+		var column = new VBoxContainer();
+		column.AddThemeConstantOverride( "separation", separation );
+		return column;
+	}
+
+	private static Label Text( string text, int size, Color colour )
+	{
+		var label = new Label { Text = text };
+		label.AddThemeFontSizeOverride( "font_size", size );
+		label.AddThemeColorOverride( "font_color", colour );
+		return label;
+	}
+
+	/// <summary>The original's red to green gauge.</summary>
+	private sealed partial class RatingBar : Control
+	{
+		private float _value = -1;
+
+		public void Set( float value )
+		{
+			value = Mathf.Clamp( value, 0, 1 );
+			if ( Mathf.IsEqualApprox( value, _value ) )
+				return;
+			_value = value;
+			QueueRedraw();
+		}
+
+		public override void _Draw()
+		{
+			DrawRect( new Rect2( Vector2.Zero, Size ), new Color( 0.2f, 0.2f, 0.22f ) );
+			const int Segments = 32;
+			float width = Size.X * Mathf.Max( _value, 0 ) / Segments;
+			for ( int i = 0; i < Segments && width > 0; i++ )
+			{
+				float t = i / (Segments - 1f);
+				DrawRect( new Rect2( i * width, 0, width + 0.5f, Size.Y ),
+					t < 0.5f ? new Color( 1, t * 2, 0 ) : new Color( 2 * (1 - t), 1 - (t - 0.5f) * 0.3f, 0 ) );
+			}
+		}
 	}
 }

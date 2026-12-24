@@ -107,7 +107,7 @@ public sealed partial class IncAttractionListDialog : Control
 		_panel.OffsetBottom = -_scale.I(  8 );
 		AddChild( _panel );
 
-		UiViewportHelper.AddFlatBackdrop( _panel, UiViewportHelper.WindowColour );
+		IncWindowSkin.Backdrop( _panel );
 
 		// Content sits on top of the window backdrop.
 		var padding = new MarginContainer();
@@ -127,8 +127,16 @@ public sealed partial class IncAttractionListDialog : Control
 		padding.AddChild( outer );
 
 		BuildTitleRow( outer );
-		BuildTabStrip( outer );
-		BuildListArea( outer );
+		// Category tabs resting on the plain sheet that holds the list.
+		var folder = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		folder.AddThemeConstantOverride( "separation", 0 );
+		outer.AddChild( folder );
+		BuildTabStrip( folder );
+		var sheet = IncWindowSkin.Sheet( _scale.F( 1 ) );
+		folder.AddChild( sheet );
+		var list = new VBoxContainer();
+		sheet.AddChild( list );
+		BuildListArea( list );
 		BuildBottomRow( outer );
 	}
 
@@ -144,23 +152,10 @@ public sealed partial class IncAttractionListDialog : Control
 		row.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
 		outer.AddChild( row );
 
-		_titleLabel = new Label
-		{
-			Text                = "",
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			VerticalAlignment   = VerticalAlignment.Center,
-		};
-		_titleLabel.AddThemeFontSizeOverride( "font_size", _scale.I( 20 ) );
-		_titleLabel.AddThemeColorOverride( "font_color", Colors.White );
+		_titleLabel = IncWindowSkin.Title( "", _scale.F( 1 ) );
 		row.AddChild( _titleLabel );
-
-		var helpBtn = IncButton.Create( _loader, "help", _scale.V( 32, 32 ), "Help" );
-		helpBtn.Disabled = true;
-		row.AddChild( helpBtn );
-
-		var closeBtn = IncButton.Create( _loader, "close", _scale.V( 32, 32 ), "Close" );
-		closeBtn.Pressed += CloseDialog;
-		row.AddChild( closeBtn );
+		row.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
+		row.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 	}
 
 	// ── Tab strip ─────────────────────────────────────────────────────────────
@@ -188,7 +183,7 @@ public sealed partial class IncAttractionListDialog : Control
 			btn.Pressed += () => SelectTab( captured );
 
 			_tabButtons[i] = btn;
-			strip.AddChild( btn );
+			strip.AddChild( IncWindowSkin.Folder( btn, _scale.F( 1 ) ) );
 		}
 
 		strip.AddChild( new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill } );
@@ -388,9 +383,6 @@ public sealed partial class IncAttractionListDialog : Control
 		okBtn.Pressed += CloseDialog;
 		btnCol.AddChild( okBtn );
 
-		var cancelBtn = IncButton.Create( _loader, "cancel", _scale.V( 32, 32 ), "Cancel" );
-		cancelBtn.Pressed += CloseDialog;
-		btnCol.AddChild( cancelBtn );
 	}
 
 	private Label BuildSummaryLine( VBoxContainer parent, string labelText, string value )
@@ -422,8 +414,11 @@ public sealed partial class IncAttractionListDialog : Control
 	private void SelectTab( int index )
 	{
 		_activeTab = index;
-		foreach ( var pair in _tabButtons )
-			pair.Value.SetActive( pair.Key == _activeTab );
+		foreach (var pair in _tabButtons)
+		{
+			pair.Value.SetActive(pair.Key == _activeTab);
+			IncWindowSkin.Select(pair.Value, pair.Key == _activeTab, _scale.F(1));
+		}
 
 		var tab = Tabs[index];
 		_titleLabel.Text = UiText.Get( tab.TitleUiText ).Replace( '\n', ' ' );

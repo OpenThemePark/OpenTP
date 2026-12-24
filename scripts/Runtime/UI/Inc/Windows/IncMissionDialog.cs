@@ -2,27 +2,56 @@ using Godot;
 using OpenTP.Simulation.Missions;
 using OpenTP.Simulation.Staff;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
-/// The mission window: the operation's name, the director's words, and what remains to be done.
+/// The "current objective" window, laid out as the original's: a mail from the company beside
+/// a picture of what it asks for, with one tab for the mission and one for the challenges.
 /// </summary>
 public sealed partial class IncMissionDialog : Control
 {
-	private static readonly Color Header = new( "4a9bd4" ), Sheet = new( "e6e7e9" ), Footer = new( "c9cbce" ),
-		Accent = new( "2f7fbd" ), Ink = new( "333a40" );
+	private static readonly Color Ink = Colors.White, Label_ = new( "d9e46a" ), Accent = new( "7fc4ff" ),
+		Title = new( "ffffff" ), Arrow = new( "d8f000" );
+
+	// ui.wad/objectim.MD2 picture of each mission, matched on what the pictures show.
+	private static readonly int[] MissionPictures = { 9, 11, 2, 14, 3, 7, 5, 4, 10, 12, 4, 16, 13, 15, 4, 6, 8, 3 };
+
+	private const string Round = @"
+shader_type canvas_item;
+void fragment() {
+	COLOR.a *= 1.0 - smoothstep(0.485, 0.5, distance(UV, vec2(0.5)));
+}
+";
+
+	private enum Page { Mail, Details, Help }
 
 	private ParkMissions _missions = null!;
+	private LevelLoader _loader = null!;
 	private Action _close = null!;
-	private Label _title = null!, _subtitle = null!, _words = null!;
+	private IReadOnlyList<ParkChallenge> _challenges = Array.Empty<ParkChallenge>();
+	private readonly Dictionary<(string, int), Texture2D?> _images = new();
+
+	private Label _window = null!, _heading = null!, _from = null!, _to = null!, _subject = null!, _words = null!;
+	private TextureRect _picture = null!, _portrait = null!;
+	private VBoxContainer _objective = null!, _offers = null!;
+	private Tree _list = null!;
 	private VBoxContainer _requirements = null!;
-	private Button _next = null!, _test = null!;
+	private ScrollContainer _scroll = null!;
+	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!, _backward = null!, _forward = null!,
+		_voice = null!, _proceed = null!, _test = null!;
+
+	private bool _onChallenges;
+	private int _challenge;
+	private Page _page;
 
 	private static bool French => GameOptions.Language == GameLanguage.French;
 	private static string T( string english, string french ) => French ? french : english;
 
-	public void Init( ParkMissions missions )
+	public void Init( ParkMissions missions, LevelLoader loader )
 	{
 		_missions = missions;
+		_loader = loader;
 		_close = Close;
 		Name = "MissionDialog";
 		MouseFilter = MouseFilterEnum.Stop;
@@ -33,6 +62,8 @@ public sealed partial class IncMissionDialog : Control
 
 	public void Open()
 	{
+		_onChallenges = false;
+		_page = Page.Mail;
 		Build();
 		if ( !Visible )
 			UiWindowStack.Push( _close );
@@ -45,94 +76,336 @@ public sealed partial class IncMissionDialog : Control
 		Visible = false;
 	}
 
+	/// <summary>The challenges offered so far: unlocked by the campaign, and playable in this park.</summary>
+	private List<ParkChallenge> Offered()
+		=> _challenges.Where( c => c.Mission <= _missions.Number &&
+			(c.Park == null || c.Park.Equals( _loader.CurrentLevel, StringComparison.OrdinalIgnoreCase )) ).ToList();
+
 	private void Build()
 	{
-		if ( _title == null )
+		if ( _window == null )
 			BuildFrame();
 
+		_window!.Text = Caption( _onChallenges ? 462 : 461 );
+		Folder( _objectivesTab, !_onChallenges );
+		Folder( _challengesTab, _onChallenges );
+		_objective.Visible = !_onChallenges;
+		_offers.Visible = _onChallenges;
+		foreach ( var child in _requirements.GetChildren() )
+			child.QueueFree();
+		_to.Text = _loader.PlayerName ?? T( "Park manager", "Directeur du parc" );
+		_scroll.ScrollVertical = 0;
+
+		if ( _onChallenges )
+			ShowChallenge();
+		else
+			ShowMission();
+
+		if ( _page == Page.Help )
+			_words.Text = T( "Objectives: the mission the company gave you. \"Details\" lists what is left to do.\n\nChallenges: offers with a prize, unlocked as the campaign goes. Use the arrows to read them.",
+				"Objectifs : la mission confiée par la société. « Détails » liste ce qu'il reste à faire.\n\nDéfis : des offres avec une prime, débloquées au fil de la campagne. Les flèches permettent de les parcourir." );
+		_requirements.Visible = _page == Page.Details;
+		_words.Visible = _page != Page.Details;
+		_details.Text = _page == Page.Mail ? Caption( 859 ) : T( "Back to the mail", "Revenir au message" );
+		_backward.Text = "▲";
+		_forward.Text = "▼";
+	}
+
+	private void ShowMission()
+	{
 		int number = _missions.Number;
 		var mission = _missions.Mission;
 		var operation = UiText.Personnel( "OPERATION", number );
-		_title!.Text = operation.Length > 0 ? operation : T( "Mission", "Mission" );
-		var park = mission == null ? "" : ParkName( ParkMissions.ParkOf( mission ) );
-		_subtitle.Text = $"Mission {number + 1} / {ParkMissions.Count}   ·   {park}";
+		if ( operation.Length == 0 )
+			operation = $"Mission {number + 1}";
+		_heading.Text = operation;
+		_subject.Text = operation;
+		_from.Text = UiText.Personnel( "TAG_SYSTEM", 173 );
+		_portrait.Texture = Image( "mugshot.MD2", 0 );
+		_picture.Texture = Image( "objectim.MD2", MissionPictures[number] );
+
 		// The texts leave room for the mission's numbers, in the order of its ExitStatistic lines.
-		_words.Text = System.Text.RegularExpressions.Regex.Replace(
-			UiText.Personnel( _missions.Completed ? "OBJECTIVE_COMPLETE" : "MISSION_DESC", number ), @"\{(\d+)\}",
+		var words = System.Text.RegularExpressions.Regex.Replace(
+			UiText.Letter( _missions.Completed ? "OBJECTIVE_COMPLETE" : "MISSION_DESC", number ), @"\{(\d+)\}",
 			match => mission != null && int.Parse( match.Groups[1].Value ) is var i && i < mission.ExitStatistics.Length
 				? mission.ExitStatistics[i].TargetValue.ToString() : match.Value );
+		_words.Text = $"{words}\n\n{_from.Text}\n{T( "President", "Président" )}, Theme Park Inc.";
 
-		foreach ( var child in _requirements.GetChildren() )
-			child.QueueFree();
+		var park = mission == null ? "" : ParkName( ParkMissions.ParkOf( mission ) );
+		_requirements.AddChild( Text( $"Mission {number + 1} / {ParkMissions.Count}   ·   {park}", 24, Accent ) );
 		if ( !_missions.Here )
-			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 26, Accent ) );
+			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 24, Ink ) );
 		else
 			foreach ( var requirement in _missions.Requirements() )
 				_requirements.AddChild( Line( requirement ) );
 
-		_next.Visible = _missions.Completed && number < ParkMissions.Count - 1;
+		_voice.Visible = true;
+		_proceed.Name = _missions.Completed && number < ParkMissions.Count - 1 ? "mission_next" : "mission_close";
+		_proceed.Text = _proceed.Name == "mission_next" ? T( "Next mission", "Mission suivante" ) : T( "Proceed", "Continuer" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
 		_test.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
 
+	private void ShowChallenge()
+	{
+		var offered = Offered();
+		_list.Clear();
+		var tree = _list.CreateItem();
+		_challenge = Math.Clamp( _challenge, 0, Math.Max( 0, offered.Count - 1 ) );
+		for ( int i = 0; i < offered.Count; i++ )
+		{
+			var line = _list.CreateItem( tree );
+			line.SetText( 0, UiText.Personnel( "CHALLENGE_TITLES", offered[i].Id ) );
+			// None can be taken on yet, so none has a status.
+			line.SetText( 1, Caption( 65 ) );
+			line.SetTextAlignment( 1, HorizontalAlignment.Center );
+			line.SetMetadata( 0, i );
+			if ( i == _challenge )
+				line.Select( 0 );
+		}
+		_voice.Visible = _test.Visible = false;
+		_proceed.Name = "mission_close";
+		_proceed.Text = T( "Proceed", "Continuer" );
+		if ( offered.Count == 0 )
+		{
+			_subject.Text = _from.Text = "—";
+			_portrait.Texture = null;
+			_words.Text = Caption( 465 );
+			return;
+		}
+
+		var challenge = offered[_challenge];
+		var title = UiText.Personnel( "CHALLENGE_TITLES", challenge.Id );
+		_subject.Text = title;
+		// TAG_SYSTEM: 173 the president, then the five directors every other line from 178.
+		int sender = Math.Clamp( challenge.Sender, 1, 6 );
+		_from.Text = UiText.Personnel( "TAG_SYSTEM", sender == 1 ? 173 : 178 + 2 * (sender - 2) );
+		_portrait.Texture = Image( "mugshot.MD2", sender - 1 );
+
+		var numbers = new Dictionary<string, int>
+		{
+			["0"] = challenge.Preparation, ["1"] = challenge.Days, ["2"] = challenge.Target, ["5"] = challenge.SecondTarget,
+		};
+		var words = System.Text.RegularExpressions.Regex.Replace(
+			UiText.Letter( "CHALLENGE_SPECIFIC", (challenge.Id - 1) * 3 ), @"\{(\d+)\}",
+			match => numbers.TryGetValue( match.Groups[1].Value, out int n ) ? n.ToString() : match.Value );
+		_words.Text = $"{words}\n\n{_from.Text}";
+
+		_requirements.AddChild( Text( T( $"Time limit: {challenge.Days} days", $"Durée : {challenge.Days} jours" ), 26, Ink ) );
+		if ( challenge.GoldenTickets > 0 )
+			_requirements.AddChild( Text( T( "Golden tickets", "Tickets d'or" ) + $" : {challenge.GoldenTickets}", 26, Ink ) );
+		if ( challenge.Cash > 0 )
+			_requirements.AddChild( Text( T( "Cash prize", "Prime" ) + $" : ${challenge.Cash}", 26, Ink ) );
+	}
+
+	/// <summary>The texture of one state of an interface model.</summary>
+	private Texture2D? Image( string model, int state )
+	{
+		if ( _images.TryGetValue( (model, state), out var known ) )
+			return known;
+
+		var node = _loader.BuildUiMd2DefaultPreviewNode( model, state );
+		var mesh = node.FindChildren( "*", nameof(MeshInstance3D), true, false ).OfType<MeshInstance3D>().FirstOrDefault();
+		var texture = (mesh?.GetActiveMaterial( 0 ) as BaseMaterial3D)?.AlbedoTexture;
+		node.Free();
+		return _images[(model, state)] = texture;
+	}
+
 	private void BuildFrame()
 	{
+		_challenges = ParkChallenges.Load();
+
 		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.35f ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( shade );
 
-		var panel = new PanelContainer { Position = new Vector2( 240, 80 ), Size = new Vector2( 1200, 850 ) };
-		panel.AddThemeStyleboxOverride( "panel", Box( Sheet, 28, 0 ) );
+		var panel = new Control { Position = new Vector2( 200, 70 ), Size = new Vector2( 1280, 880 ) };
 		AddChild( panel );
-		var split = new VBoxContainer();
-		split.AddThemeConstantOverride( "separation", 0 );
-		panel.AddChild( split );
+		IncWindowSkin.Backdrop( panel );
+		var margin = new MarginContainer { Size = panel.Size };
+		foreach ( var (side, space) in new[] { ("margin_left", 40), ("margin_right", 40), ("margin_top", 24), ("margin_bottom", 30) } )
+			margin.AddThemeConstantOverride( side, space );
+		panel.AddChild( margin );
+		var rows = Column( 14 );
+		margin.AddChild( rows );
 
-		var header = new PanelContainer();
-		var headerBox = Box( Header, 0, 22 );
-		headerBox.CornerRadiusTopLeft = headerBox.CornerRadiusTopRight = 28;
-		header.AddThemeStyleboxOverride( "panel", headerBox );
-		split.AddChild( header );
-		var top = new VBoxContainer();
-		header.AddChild( top );
-		_title = Text( "", 42, Colors.White );
-		_subtitle = Text( "", 24, new Color( 1, 1, 1, 0.8f ) );
-		top.AddChild( _title );
-		top.AddChild( _subtitle );
+		var header = Row( 12 );
+		rows.AddChild( header );
+		_window = IncWindowSkin.Title( "", 1, 40 );
+		header.AddChild( _window );
+		var help = IncWindowSkin.Help( 60, () => { _page = _page == Page.Help ? Page.Mail : Page.Help; Build(); } );
+		help.Name = "mission_help";
+		header.AddChild( help );
+		var dismiss = IncWindowSkin.Close( 60, Close );
+		dismiss.Name = "mission_dismiss";
+		header.AddChild( dismiss );
 
-		var margin = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-		foreach ( var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" } )
-			margin.AddThemeConstantOverride( side, 30 );
-		split.AddChild( margin );
-		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-		margin.AddChild( scroll );
-		var body = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		body.AddThemeConstantOverride( "separation", 24 );
-		scroll.AddChild( body );
-		_words = Text( "", 28, Ink );
+		// Tabs resting on a plain sheet: the open one is part of it.
+		var folder = Column( 0 );
+		folder.SizeFlagsVertical = SizeFlags.ExpandFill;
+		rows.AddChild( folder );
+		var tabs = Row( 6 );
+		folder.AddChild( tabs );
+		_objectivesTab = Push( "mission_objectives", Caption( 463 ), () => Tab( false ) );
+		_challengesTab = Push( "mission_challenges", Caption( 464 ), () => Tab( true ) );
+		tabs.AddChild( _objectivesTab );
+		tabs.AddChild( _challengesTab );
+
+		var sheet = IncWindowSkin.Sheet();
+		folder.AddChild( sheet );
+		var columns = Row( 26 );
+		sheet.AddChild( columns );
+
+		var sides = Column( 0 );
+		sides.CustomMinimumSize = new Vector2( 460, 0 );
+		columns.AddChild( sides );
+		var left = _objective = Column( 24 );
+		sides.AddChild( left );
+		BuildOffers( sides );
+		_heading = Text( "", 36, Title );
+		_heading.HorizontalAlignment = HorizontalAlignment.Center;
+		_heading.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		_heading.CustomMinimumSize = new Vector2( 0, 100 );
+		_heading.VerticalAlignment = VerticalAlignment.Center;
+		Shadow( _heading );
+		left.AddChild( _heading );
+		var frame = new PanelContainer();
+		frame.AddThemeStyleboxOverride( "panel", Screen() );
+		left.AddChild( frame );
+		_picture = Picture( new Vector2( 440, 440 ) );
+		frame.AddChild( _picture );
+
+		var screen = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		screen.AddThemeStyleboxOverride( "panel", Screen() );
+		columns.AddChild( screen );
+		var mail = Column( 14 );
+		screen.AddChild( mail );
+
+		// The head of the mail, as a mail client lays it out: portrait, sender, recipient, subject.
+		var envelope = Row( 20 );
+		mail.AddChild( envelope );
+		_portrait = Picture( new Vector2( 112, 112 ) );
+		_portrait.Material = new ShaderMaterial { Shader = new Shader { Code = Round } };
+		envelope.AddChild( _portrait );
+		var fields = Column( 4 );
+		fields.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		envelope.AddChild( fields );
+		_from = Text( "", 32, Ink );
+		_from.AddThemeFontOverride( "font", new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.8f } );
+		_from.ClipText = true;
+		fields.AddChild( _from );
+		Label Field( int caption )
+		{
+			var line = Row( 10 );
+			fields.AddChild( line );
+			line.AddChild( Text( Caption( caption ), 23, Label_ ) );
+			var value = Text( "", 23, Ink );
+			value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+			value.ClipText = true;
+			line.AddChild( value );
+			return value;
+		}
+		_to = Field( 855 );
+		_subject = Field( 857 );
+		mail.AddChild( new HSeparator() );
+
+		_scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
+		mail.AddChild( _scroll );
+		var body = Column( 10 );
+		body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		_scroll.AddChild( body );
+		_words = Text( "", 25, Ink );
 		_words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		body.AddChild( _words );
-		body.AddChild( Text( T( "OBJECTIVES", "OBJECTIFS" ), 24, Accent ) );
-		_requirements = new VBoxContainer();
-		_requirements.AddThemeConstantOverride( "separation", 8 );
+		_requirements = Column( 10 );
 		body.AddChild( _requirements );
 
-		var bottom = new PanelContainer();
-		var bottomBox = Box( Footer, 0, 16 );
-		bottomBox.CornerRadiusBottomLeft = bottomBox.CornerRadiusBottomRight = 28;
-		bottom.AddThemeStyleboxOverride( "panel", bottomBox );
-		split.AddChild( bottom );
-		var footer = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-		footer.AddThemeConstantOverride( "separation", 16 );
-		bottom.AddChild( footer );
+		var bar = Row( 12 );
+		mail.AddChild( bar );
+		_backward = Triangle( "mission_backward", () => Step( -1 ) );
+		bar.AddChild( _backward );
+		_details = Push( "mission_details", "", () => { _page = _page == Page.Mail ? Page.Details : Page.Mail; Build(); } );
+		_details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		bar.AddChild( _details );
+		_forward = Triangle( "mission_forward", () => Step( 1 ) );
+		bar.AddChild( _forward );
+
+		var footer = Row( 16 );
+		footer.Alignment = BoxContainer.AlignmentMode.End;
+		rows.AddChild( footer );
 		_test = Push( "mission_test", T( "Test: pass", "Test : réussir" ), _missions.Complete );
 		footer.AddChild( _test );
-		footer.AddChild( Push( "mission_voice", T( "Listen again", "Réécouter" ), _missions.Speak ) );
-		_next = Push( "mission_next", T( "Next mission", "Mission suivante" ), () => { _missions.Next(); Close(); } );
-		footer.AddChild( _next );
-		footer.AddChild( Push( "mission_close", T( "Close", "Fermer" ), Close ) );
+		_voice = Push( "mission_voice", T( "Listen again", "Réécouter" ), _missions.Speak );
+		footer.AddChild( _voice );
+		_proceed = Push( "mission_close", "", () =>
+		{
+			if ( _proceed.Name == "mission_next" )
+				_missions.Next();
+			Close();
+		} );
+		_proceed.CustomMinimumSize = new Vector2( 360, 68 );
+		footer.AddChild( _proceed );
+
 		_missions.Announce += () => { if ( Visible ) Build(); };
 	}
+
+	/// <summary>The challenges side: every offer with its status, and a note under them.</summary>
+	private void BuildOffers( VBoxContainer side )
+	{
+		_offers = Column( 14 );
+		_offers.SizeFlagsVertical = SizeFlags.ExpandFill;
+		side.AddChild( _offers );
+
+		var headers = Row( 8 );
+		_offers.AddChild( headers );
+		foreach ( var (caption, width) in new[] { (Caption( 757 ), 0), (T( "Status", "État" ), 130) } )
+		{
+			var header = new PanelContainer { CustomMinimumSize = new Vector2( width, 56 ),
+				SizeFlagsHorizontal = width == 0 ? SizeFlags.ExpandFill : SizeFlags.Fill };
+			header.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( "1d4f86" ), 10, 8 ) );
+			var label = Text( caption, 25, Colors.White );
+			label.HorizontalAlignment = HorizontalAlignment.Center;
+			header.AddChild( label );
+			headers.AddChild( header );
+		}
+
+		_list = new Tree { Name = "mission_offers", Columns = 2, HideRoot = true, SelectMode = Tree.SelectModeEnum.Row,
+			SizeFlagsVertical = SizeFlags.ExpandFill };
+		_list.SetColumnExpand( 0, true );
+		_list.SetColumnExpand( 1, false );
+		_list.SetColumnCustomMinimumWidth( 1, 130 );
+		_list.AddThemeFontSizeOverride( "font_size", 23 );
+		_list.AddThemeStyleboxOverride( "panel", Screen() );
+		_list.ItemSelected += () =>
+		{
+			int chosen = _list.GetSelected().GetMetadata( 0 ).AsInt32();
+			if ( chosen == _challenge )
+				return;
+			_challenge = chosen;
+			_page = Page.Mail;
+			// The list is rebuilt, which it refuses while it is still reporting the click.
+			Callable.From( Build ).CallDeferred();
+		};
+		_offers.AddChild( _list );
+
+		var note = new PanelContainer { CustomMinimumSize = new Vector2( 0, 130 ) };
+		note.AddThemeStyleboxOverride( "panel", Screen() );
+		var words = Text( T( "Challenges are not simulated yet.", "Les défis ne sont pas encore simulés." ), 23, Label_ );
+		words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		words.VerticalAlignment = VerticalAlignment.Center;
+		note.AddChild( words );
+		_offers.AddChild( note );
+	}
+
+	private void Tab( bool challenges )
+	{
+		_onChallenges = challenges;
+		_page = Page.Mail;
+		Build();
+	}
+
+	/// <summary>The yellow arrows go up and down a long mail.</summary>
+	private void Step( int direction ) => _scroll.ScrollVertical += direction * 120;
 
 	private static Control Line( MissionRequirement requirement )
 	{
@@ -158,16 +431,17 @@ public sealed partial class IncMissionDialog : Control
 			? counted ? $"{Math.Min( current, requirement.Target )} / {requirement.Target}" : requirement.Met ? T( "Done", "Fait" ) : T( "To do", "À faire" )
 			: (counted ? $"{requirement.Target} — " : "") + T( "not simulated yet", "pas encore simulé" );
 
-		var row = new HBoxContainer();
-		row.AddThemeConstantOverride( "separation", 16 );
-		var mark = Text( requirement.Met ? "✔" : "•", 28, requirement.Met ? new Color( "1c8a50" ) : Accent );
-		mark.CustomMinimumSize = new Vector2( 32, 0 );
+		var row = Row( 12 );
+		var mark = Text( requirement.Met ? "✔" : "•", 26, requirement.Met ? Arrow : Accent );
+		mark.CustomMinimumSize = new Vector2( 24, 0 );
 		row.AddChild( mark );
-		var name = Text( label, 26, Ink );
-		name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		var lines = Column( 0 );
+		lines.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		row.AddChild( lines );
+		var name = Text( label, 25, Ink );
 		name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		row.AddChild( name );
-		row.AddChild( Text( state, 24, requirement.Current == null ? Ink with { A = 0.5f } : Accent ) );
+		lines.AddChild( name );
+		lines.AddChild( Text( state, 21, requirement.Current == null ? Ink with { A = 0.5f } : Accent ) );
 		return row;
 	}
 
@@ -181,11 +455,28 @@ public sealed partial class IncMissionDialog : Control
 		_ => T( "gardener", "jardinier" ),
 	};
 
+	/// <summary>An interface string on one line.</summary>
+	private static string Caption( int id ) => UiText.Get( id ).Replace( '\n', ' ' );
+
 	private static string ParkName( string park )
 	{
 		// THEMENAMES: 0 Land of Invention, 1 Arctic zone, 3 Arabian Nights.
 		var name = UiText.Personnel( "THEMENAMES", park switch { "science" => 0, "water" => 1, _ => 3 } );
 		return name.Length > 0 ? name : park;
+	}
+
+	private static HBoxContainer Row( int separation )
+	{
+		var row = new HBoxContainer();
+		row.AddThemeConstantOverride( "separation", separation );
+		return row;
+	}
+
+	private static VBoxContainer Column( int separation )
+	{
+		var column = new VBoxContainer();
+		column.AddThemeConstantOverride( "separation", separation );
+		return column;
 	}
 
 	private static Label Text( string text, int size, Color colour )
@@ -194,6 +485,31 @@ public sealed partial class IncMissionDialog : Control
 		label.AddThemeFontSizeOverride( "font_size", size );
 		label.AddThemeColorOverride( "font_color", colour );
 		return label;
+	}
+
+	private static void Shadow( Label label )
+	{
+		label.AddThemeColorOverride( "font_shadow_color", new Color( 0, 0, 0, 0.45f ) );
+		label.AddThemeConstantOverride( "shadow_offset_x", 3 );
+		label.AddThemeConstantOverride( "shadow_offset_y", 3 );
+	}
+
+	private static TextureRect Picture( Vector2 size ) => new()
+	{
+		CustomMinimumSize = size,
+		ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+		StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+		TextureFilter = TextureFilterEnum.Linear,
+		SizeFlagsVertical = SizeFlags.ShrinkBegin,
+	};
+
+	/// <summary>The black, blue-rimmed screen of the mail and of the picture.</summary>
+	private static StyleBoxFlat Screen()
+	{
+		var box = Box( Colors.Black, 16, 14 );
+		box.BorderColor = new Color( "3d7fc2" );
+		box.SetBorderWidthAll( 6 );
+		return box;
 	}
 
 	private static StyleBoxFlat Box( Color colour, int radius, int margin )
@@ -206,15 +522,48 @@ public sealed partial class IncMissionDialog : Control
 
 	private static Button Push( string name, string text, Action pressed )
 	{
-		var button = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2( 220, 62 ),
+		var button = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2( 240, 58 ),
 			FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand };
-		button.AddThemeFontSizeOverride( "font_size", 28 );
-		foreach ( var (state, colour) in new[] { ("normal", Colors.White), ("hover", new Color( "d5e9f7" )), ("pressed", new Color( "c2def2" )) } )
-			button.AddThemeStyleboxOverride( state, Box( colour, 14, 14 ) );
-		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
-			button.AddThemeColorOverride( state, Accent );
+		button.AddThemeFontSizeOverride( "font_size", 27 );
+		Look( button );
 		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
 		button.Pressed += pressed;
+		return button;
+	}
+
+	/// <summary>A folder tab: the open one takes the content's colour, the others stay dimmed.</summary>
+	private void Folder( Button tab, bool open )
+	{
+		foreach ( var state in new[] { "normal", "hover", "pressed" } )
+		{
+			var box = Box( open ? IncWindowSkin.SheetColour : new Color( 0.08f, 0.2f, 0.33f, state == "normal" ? 0.55f : 0.75f ), 14, 12 );
+			box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
+			tab.AddThemeStyleboxOverride( state, box );
+		}
+		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+			tab.AddThemeColorOverride( state, Colors.White );
+	}
+
+	/// <summary>Blue button.</summary>
+	private static void Look( Button button )
+	{
+		foreach ( var (state, colour) in new[] { ("normal", "1d4f86"), ("hover", "3f9bea"), ("pressed", "256bb0") } )
+		{
+			var box = Box( new Color( colour ), 10, 10 );
+			box.BorderColor = new Color( "9fd0ff" );
+			box.SetBorderWidthAll( 3 );
+			button.AddThemeStyleboxOverride( state, box );
+		}
+		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+			button.AddThemeColorOverride( state, Colors.White );
+	}
+
+	private static Button Triangle( string name, Action pressed )
+	{
+		var button = Push( name, "", pressed );
+		button.CustomMinimumSize = new Vector2( 80, 58 );
+		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+			button.AddThemeColorOverride( state, Arrow );
 		return button;
 	}
 }

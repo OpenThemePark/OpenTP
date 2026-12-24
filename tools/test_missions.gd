@@ -23,6 +23,14 @@ func run():
 	check(dialog != null and dialog.visible, "the briefing opens on arrival")
 	check(root.find_child("AdvisorDialogue", true, false) != null, "the advisor speaks")
 	await shot("briefing")
+	button("mission_details").pressed.emit()
+	await create_timer(0.5).timeout
+	await shot("details")
+	button("mission_challenges").pressed.emit()
+	await create_timer(0.5).timeout
+	await shot("challenges")
+	button("mission_objectives").pressed.emit()
+	await create_timer(0.5).timeout
 	button("mission_test").pressed.emit()
 	await create_timer(3.0).timeout
 	check(button("mission_next").visible, "a passed mission offers the next one")

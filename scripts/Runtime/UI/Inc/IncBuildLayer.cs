@@ -40,6 +40,7 @@ public partial class IncBuildLayer : CanvasLayer
 		_attractListDialog = new IncAttractionListDialog();
 		root.AddChild( _attractListDialog );
 		_attractListDialog.Init( loader, scale );
+		RideDialog.ShowList = () => _attractListDialog.Open();
 
 		_hireStaffDialog = new IncHireStaffDialog();
 		root.AddChild( _hireStaffDialog );
@@ -59,7 +60,7 @@ public partial class IncBuildLayer : CanvasLayer
 		missions.Init( loader );
 		_missionDialog = new IncMissionDialog();
 		root.AddChild( _missionDialog );
-		_missionDialog.Init( missions );
+		_missionDialog.Init( missions, loader );
 		missions.Announce += _missionDialog.Open;
 
 		_cameraStaticOverlay = new IncCameraStaticOverlay();

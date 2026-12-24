@@ -102,7 +102,7 @@ public sealed partial class IncHireStaffDialog : Control
 		_panel.OffsetRight = -_scale.I( 8 );
 		_panel.OffsetBottom = -_scale.I( 8 );
 		AddChild( _panel );
-		UiViewportHelper.AddFlatBackdrop( _panel, UiViewportHelper.WindowColour );
+		IncWindowSkin.Backdrop( _panel );
 
 		var padding = new MarginContainer();
 		padding.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -116,16 +116,16 @@ public sealed partial class IncHireStaffDialog : Control
 
 		var titleRow = new HBoxContainer { CustomMinimumSize = new Vector2( 0, _scale.I( 40 ) ) };
 		outer.AddChild( titleRow );
-		_title = Text( 20 );
-		_title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		_title = IncWindowSkin.Title( "", _scale.F( 1 ) );
 		titleRow.AddChild( _title );
-		var close = IncButton.Create( _loader, "close", _scale.V( 32, 32 ), "Close" );
-		close.Pressed += CloseDialog;
-		titleRow.AddChild( close );
+		titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 
+		var folder = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		folder.AddThemeConstantOverride( "separation", 0 );
+		outer.AddChild( folder );
 		var strip = new HBoxContainer();
 		strip.AddThemeConstantOverride( "separation", _scale.I( 2 ) );
-		outer.AddChild( strip );
+		folder.AddChild( strip );
 		for ( int i = 0; i < Tabs.Length; i++ )
 		{
 			int captured = i;
@@ -134,12 +134,14 @@ public sealed partial class IncHireStaffDialog : Control
 			button.Name = Tabs[i].Role.ToString();
 			button.Pressed += () => SelectTab( captured );
 			_tabButtons[i] = button;
-			strip.AddChild( button );
+			strip.AddChild( IncWindowSkin.Folder( button, _scale.F( 1 ) ) );
 		}
 
 		var middle = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
 		middle.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
-		outer.AddChild( middle );
+		var sheet = IncWindowSkin.Sheet( _scale.F( 1 ) );
+		folder.AddChild( sheet );
+		sheet.AddChild( middle );
 		BuildList( middle );
 
 		var side2 = new VBoxContainer { CustomMinimumSize = new Vector2( _scale.I( 120 ), 0 ) };
@@ -158,9 +160,6 @@ public sealed partial class IncHireStaffDialog : Control
 		okay.Name = "Hire";
 		okay.Pressed += Hire;
 		buttons.AddChild( okay );
-		var cancel = IncButton.Create( _loader, "cancel", _scale.V( 32, 32 ), "Cancel" );
-		cancel.Pressed += CloseDialog;
-		buttons.AddChild( cancel );
 	}
 
 	private void BuildList( HBoxContainer middle )
@@ -232,8 +231,11 @@ public sealed partial class IncHireStaffDialog : Control
 	private void SelectTab( int index )
 	{
 		_activeTab = index;
-		foreach ( var pair in _tabButtons )
-			pair.Value.SetActive( pair.Key == index );
+		foreach (var pair in _tabButtons)
+		{
+			pair.Value.SetActive(pair.Key == index);
+			IncWindowSkin.Select(pair.Value, pair.Key == index, _scale.F(1));
+		}
 		_title.Text = UiText.Get( Tabs[index].TitleUiText ).Replace( '\n', ' ' );
 		if ( _staff != null )
 			_staff.HighlightedSlot = -1;

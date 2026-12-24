@@ -54,15 +54,9 @@ public sealed partial class IncParkAwardsDialog : Control
 
     // Slot 0x36B0 — !window.MD2 backdrop for the full dialog.
     private Control _panel = null!;
-    private SubViewport _windowViewport = null!;
-    private Camera3D _windowBackdropCamera = null!;
-    private Node3D _windowBackdropNode = null!;
 
     // Slot 0x36B2 — !frame.MD2 backdrop for the inner content area.
     private Control _contentFrame = null!;
-    private SubViewport _frameViewport = null!;
-    private Camera3D _frameBackdropCamera = null!;
-    private Node3D _frameBackdropNode = null!;
 
     private Label _titleLabel = null!;
     private Control[] _awardIconSlots = new Control[AwardCount];  // 0x36B3–0x36BA
@@ -169,15 +163,7 @@ public sealed partial class IncParkAwardsDialog : Control
         _panel.OffsetBottom = -_scale.I( 208 );
         AddChild( _panel );
 
-        // !window.MD2 backdrop — first child so it renders behind everything else.
-        if ( _loader != null )
-        {
-            var windowNode = _loader.BuildUiWindowPreviewNode();
-            (_windowViewport, _windowBackdropCamera) =
-                UiViewportHelper.AddMd2Backdrop( _panel, windowNode );
-            _windowBackdropNode = windowNode;
-            CallDeferred( nameof( SyncWindowBackdropViewport ) );
-        }
+        IncWindowSkin.Backdrop( _panel );
 
         // Content container sits on top of the backdrop.
         var padding = new MarginContainer();
@@ -217,46 +203,24 @@ public sealed partial class IncParkAwardsDialog : Control
         titleRow.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
         outer.AddChild( titleRow );
 
-        _titleLabel = new Label
-        {
-            Text                = BuildTitleText(),
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            VerticalAlignment   = VerticalAlignment.Center,
-        };
-        _titleLabel.AddThemeFontSizeOverride( "font_size", _scale.I( 20 ) );
-        _titleLabel.AddThemeColorOverride( "font_color", Colors.White );
+        _titleLabel = IncWindowSkin.Title( BuildTitleText(), _scale.F( 1 ) );
         titleRow.AddChild( _titleLabel );
 
-        // Slot 0x36C5 — help button (b_help)
-        var helpBtn = IncButton.Create( _loader!, "help", _scale.V( 32, 32 ), "Help" );
-        helpBtn.Disabled = true;
-        titleRow.AddChild( helpBtn );
-
-        // Slot 0x36B1 — close button (b_close); case 0x100: closes dialog
-        var closeBtn = IncButton.Create( _loader!, "close", _scale.V( 32, 32 ), "Close" );
-        closeBtn.Pressed += CloseDialog;
-        titleRow.AddChild( closeBtn );
+        // Slots 0x36C5 (help) and 0x36B1 (close).
+        titleRow.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
+        titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
     }
 
-    // Slot 0x36B2 — !frame.MD2 content frame + 4×2 award grid.
+    // Slot 0x36B2 — content sheet + 4×2 award grid.
     private void BuildAwardGrid( VBoxContainer outer )
     {
-        // !frame.MD2 backdrop for the inner content area.
         _contentFrame = new Control
         {
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical   = SizeFlags.ExpandFill,
         };
         outer.AddChild( _contentFrame );
-
-        if ( _loader != null )
-        {
-            var frameNode = _loader.BuildUiFramePreviewNode();
-            (_frameViewport, _frameBackdropCamera) =
-                UiViewportHelper.AddMd2Backdrop( _contentFrame, frameNode );
-            _frameBackdropNode = frameNode;
-            CallDeferred( nameof( SyncFrameBackdropViewport ) );
-        }
+        UiViewportHelper.AddFlatBackdrop( _contentFrame, IncWindowSkin.SheetColour );
 
         var contentMargin = new MarginContainer();
         contentMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -417,16 +381,6 @@ public sealed partial class IncParkAwardsDialog : Control
             }
         };
 
-    // ── Backdrop sync ─────────────────────────────────────────────────────────
-
-    private void SyncWindowBackdropViewport()
-        => UiViewportHelper.SyncViewportToControl(
-            _panel, _windowViewport, _windowBackdropCamera, _windowBackdropNode );
-
-    private void SyncFrameBackdropViewport()
-        => UiViewportHelper.SyncViewportToControl(
-            _contentFrame, _frameViewport, _frameBackdropCamera, _frameBackdropNode );
-
     // ── State updates ─────────────────────────────────────────────────────────
 
     /// <summary>
@@ -456,7 +410,7 @@ public sealed partial class IncParkAwardsDialog : Control
         }
 
         var slot = _awardIconSlots[_selectedIndex];
-        if ( !GodotObject.IsInstanceValid( slot ) || slot.Size == Vector2.Zero )
+        if ( !GodotObject.IsInstanceValid( slot ) || !slot.IsVisibleInTree() || slot.Size == Vector2.Zero )
         {
             _glowViewport.Visible = false;
             return;
@@ -554,8 +508,6 @@ public sealed partial class IncParkAwardsDialog : Control
     public override void _Notification( int what )
     {
         if ( what != NotificationResized || _panel == null || !_panel.Visible ) return;
-        CallDeferred( nameof( SyncWindowBackdropViewport ) );
-        CallDeferred( nameof( SyncFrameBackdropViewport ) );
         CallDeferred( nameof( DeferredHighlightRefresh ) );
     }
 

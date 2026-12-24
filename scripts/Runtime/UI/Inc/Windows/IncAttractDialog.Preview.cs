@@ -38,6 +38,14 @@ public sealed partial class IncAttractDialog
 		else UpdateStats(entry.Definition);
 		UpdateTicketButton();
 
+		bool hidden = entry.Tickets > 0;
+		var description = hidden || metadata.RideTypeStringIndex <= 0 ? "" : UiText.Letter("OBJECT_DESC", metadata.RideTypeStringIndex);
+		_description.Text = description;
+		var weather = metadata.Weather;
+		_weather[0].Visible = !hidden && (weather.ClosedDuringRain || weather.RainPercentage < 100);
+		_weather[1].Visible = !hidden && (weather.ClosedDuringSnow || weather.SnowPercentage < 100);
+		_weather[2].Visible = !hidden && weather.StormPercentage < 100;
+
 		ReleasePreviewChildren();
 		SyncPreviewViewportUpdateMode();
 	}
@@ -104,7 +112,7 @@ public sealed partial class IncAttractDialog
 		_reliabilityBar.SetValue(Mathf.Clamp(1f - wearRate / 8f, 0f, 1f));
 		_lifespanBar.SetValue(Mathf.Clamp(meta.WorkingLife / 800f, 0f, 1f));
 
-		_ownedValueLabel.Text = "0";
+		_ownedValueLabel.Text = Owned(obj).ToString();
 	}
 
 	private void ClearStats()
@@ -159,12 +167,6 @@ public sealed partial class IncAttractDialog
 		CloseDialog();
 		PlaceRequested?.Invoke(_currentSelection.Definition);
 	}
-
-	private void FrameWindowBackdrop(Node3D backdropNode)
-		=> UiViewportHelper.FrameToMeshBounds(_windowViewport, _windowBackdropCamera, backdropNode);
-
-	private void SyncWindowBackdropViewport()
-		=> UiViewportHelper.SyncViewportToControl(_panel, _windowViewport, _windowBackdropCamera, _windowBackdropNode);
 
 	private bool TryFramePreview(Node3D previewNode)
 	{

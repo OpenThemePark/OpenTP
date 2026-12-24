@@ -1,0 +1,157 @@
+using Godot;
+using System;
+
+/// <summary>
+/// What the park's windows share: the wavy backdrop, plain folder tabs on a plain content
+/// sheet, and the help and close buttons.
+/// </summary>
+internal static partial class IncWindowSkin
+{
+	private static bool World => GameData.Active == OpenTP.GameTitle.World;
+	public static Color SheetColour => new( World ? "2c6e33" : "2b649c" );
+	private static Color IdleColour => new( World ? "1f5a2c" : "1f4e80", 0.55f );
+
+	/// <summary>The texture of one state of an interface model, such as a button of ui.wad.</summary>
+	public static Texture2D? Picture( LevelLoader loader, string model, int state = 0 )
+	{
+		var node = loader.BuildUiMd2DefaultPreviewNode( model, state );
+		var meshes = node.FindChildren( "*", nameof(MeshInstance3D), true, false );
+		var texture = meshes.Count > 0 && meshes[0] is MeshInstance3D mesh
+			? (mesh.GetActiveMaterial( 0 ) as BaseMaterial3D)?.AlbedoTexture : null;
+		node.Free();
+		return texture;
+	}
+
+	/// <summary>The black, rimmed screen that lists, pictures and figures are shown on.</summary>
+	public static StyleBoxFlat Screen( float scale = 1 )
+	{
+		var box = Box( new Color( 0.02f, 0.02f, 0.04f ), Round( 12, scale ), Round( 10, scale ) );
+		box.BorderColor = new Color( World ? "7ad06a" : "8cc4ee" );
+		box.SetBorderWidthAll( Round( 4, scale ) );
+		return box;
+	}
+
+	public static void Backdrop( Control panel )
+	{
+		var waves = new WaveBackground();
+		waves.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
+		panel.AddChild( waves );
+	}
+
+	/// <summary>The plain panel the tabs rest on.</summary>
+	public static PanelContainer Sheet( float scale = 1 )
+	{
+		var sheet = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		var box = Box( SheetColour, Round( 14, scale ), Round( 14, scale ) );
+		box.CornerRadiusTopLeft = 0;
+		sheet.AddThemeStyleboxOverride( "panel", box );
+		return sheet;
+	}
+
+	/// <summary>A tab around an icon button; <see cref="Select"/> opens or dims it.</summary>
+	public static PanelContainer Folder( Control icon, float scale )
+	{
+		var tab = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+		tab.AddChild( icon );
+		Paint( tab, false, scale );
+		return tab;
+	}
+
+	public static void Select( Control icon, bool open, float scale )
+	{
+		if ( icon.GetParent() is PanelContainer tab )
+			Paint( tab, open, scale );
+	}
+
+	private static void Paint( PanelContainer tab, bool open, float scale )
+	{
+		var box = Box( open ? SheetColour : IdleColour, Round( 12, scale ), Round( 5, scale ) );
+		box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
+		tab.AddThemeStyleboxOverride( "panel", box );
+	}
+
+	public static Label Title( string text, float scale, int size = 22 )
+	{
+		var label = new Label { Text = text, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
+		label.AddThemeFontSizeOverride( "font_size", Round( size, scale ) );
+		label.AddThemeColorOverride( "font_color", Colors.White );
+		label.AddThemeColorOverride( "font_outline_color", new Color( "14365a" ) );
+		label.AddThemeConstantOverride( "outline_size", Round( 5, scale ) );
+		return label;
+	}
+
+	public static Button Help( float size, Action? pressed = null )
+	{
+		var button = new RoundButton( "?", new Color( "1f4e80" ), size ) { Name = "Help", TooltipText = "Help", Disabled = pressed == null };
+		if ( pressed != null )
+			button.Pressed += pressed;
+		return button;
+	}
+
+	public static Button Close( float size, Action pressed )
+	{
+		var button = new RoundButton( "", new Color( "c0392b" ), size ) { Name = "Close", TooltipText = "Close" };
+		button.Pressed += pressed;
+		return button;
+	}
+
+	public static StyleBoxFlat Box( Color colour, int radius, int margin )
+	{
+		var box = new StyleBoxFlat { BgColor = colour };
+		box.SetCornerRadiusAll( radius );
+		box.SetContentMarginAll( margin );
+		return box;
+	}
+
+	private static int Round( float value, float scale ) => Mathf.RoundToInt( value * scale );
+
+	/// <summary>A round button with a question mark, or a drawn cross when it has no letter.</summary>
+	private sealed partial class RoundButton : Button
+	{
+		private readonly string _letter;
+		private readonly Color _colour;
+
+		public RoundButton( string letter, Color colour, float size )
+		{
+			_letter = letter;
+			_colour = colour;
+			CustomMinimumSize = new Vector2( size, size );
+			SizeFlagsVertical = SizeFlags.ShrinkCenter;
+			SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+			FocusMode = FocusModeEnum.None;
+			MouseDefaultCursorShape = CursorShape.PointingHand;
+			foreach ( var state in new[] { "normal", "hover", "pressed", "disabled", "focus" } )
+				AddThemeStyleboxOverride( state, new StyleBoxEmpty() );
+			Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+		}
+
+		public override void _Draw()
+		{
+			var centre = Size / 2;
+			float radius = Mathf.Min( Size.X, Size.Y ) / 2 - 1;
+			var mode = GetDrawMode();
+			var fill = mode == DrawMode.Hover ? _colour.Lightened( 0.25f ) : mode == DrawMode.Pressed ? _colour.Darkened( 0.25f ) : _colour;
+			float alpha = Disabled ? 0.45f : 1;
+			var white = Colors.White with { A = alpha };
+			DrawCircle( centre, radius, white, true, -1, true );
+			DrawCircle( centre, radius * 0.86f, fill with { A = alpha }, true, -1, true );
+			if ( _letter.Length == 0 )
+			{
+				float arm = radius * 0.36f, width = radius * 0.2f;
+				DrawLine( centre - new Vector2( arm, arm ), centre + new Vector2( arm, arm ), white, width, true );
+				DrawLine( centre + new Vector2( -arm, arm ), centre + new Vector2( arm, -arm ), white, width, true );
+				return;
+			}
+			var font = GetThemeFont( "font" );
+			int size = (int)(radius * 1.3f);
+			DrawString( font, new Vector2( 0, centre.Y + (font.GetAscent( size ) - font.GetDescent( size )) / 2 ), _letter,
+				HorizontalAlignment.Center, Size.X, size, white );
+		}
+
+		public override void _Notification( int what )
+		{
+			if ( what is (int)NotificationMouseEnter or (int)NotificationMouseExit )
+				QueueRedraw();
+		}
+	}
+}

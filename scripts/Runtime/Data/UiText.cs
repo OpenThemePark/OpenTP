@@ -41,6 +41,20 @@ public static class UiText
 		=> PersonnelTables.TryGetValue( table, out var entries ) && (uint)id < (uint)entries.Length
 			? entries[id]?.Replace( '\n', ' ' ).Trim() ?? "" : "";
 
+	/// <summary>
+	/// A table entry to be wrapped by its window: these texts separate their words with the
+	/// line break code, so only a doubled one starts a new paragraph.
+	/// </summary>
+	internal static string Letter( string table, int id )
+		=> PersonnelTables.TryGetValue( table, out var entries ) && (uint)id < (uint)entries.Length
+			? Flow( entries[id] ?? "" ) : "";
+
+	/// <summary>An interface string on one line, for captions.</summary>
+	internal static string Line( int index ) => Get( index ).Replace( '\n', ' ' ).Trim();
+
+	internal static string Flow( string text )
+		=> System.Text.RegularExpressions.Regex.Replace( text.Trim(), "(?<!\n)\n(?!\n)", " " );
+
 	private static string?[] _monthNames = Array.Empty<string?>();
 	private static readonly Dictionary<string, string?[]> _staffNames = new();
 	/// <summary>Entry of a staff name table such as GUARD_NAMES.str.</summary>
@@ -76,12 +90,16 @@ public static class UiText
 		if ( active == GameTitle.World )
 			_worldStrings = ReadUiText( GameTitle.World, lang );
 
-		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES", "MISSION_DESC", "OBJECTIVE_COMPLETE", "ABILITIES" } )
+		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES", "MISSION_DESC", "OBJECTIVE_COMPLETE", "ABILITIES",
+			"CHALLENGE_TITLES", "CHALLENGE_SPECIFIC", "CHALLENGE_GENERIC", "TAG_SYSTEM" } )
 			if ( ReadTable( ui, lang, name ) is { } entries )
 				PersonnelTables[name] = entries;
 		_monthNames = ReadTable( ui, lang, "MONTHS" ) ?? Array.Empty<string?>();
 
 		var content = active;
+		// Catalogue descriptions belong to the park's own game.
+		if ( ReadTable( content, lang, "OBJECT_DESC" ) is { } descriptions )
+			PersonnelTables["OBJECT_DESC"] = descriptions;
 		_objectNamesFromWorld = content == GameTitle.World;
 		_objectNames = ReadTable( content, lang, "OBJECT_NAMES" ) ?? Array.Empty<string?>();
 		foreach ( string names in new[] { "HANDYMAN", "MECHANIC", "ENTERTAINER", "GUARD", "RESEARCHER", "GARDENER" } )
@@ -134,7 +152,7 @@ public static class UiText
 		return null;
 	}
 
-	private static string?[]? ReadTable( GameTitle title, GameLanguage lang, string name )
+	internal static string?[]? ReadTable( GameTitle title, GameLanguage lang, string name )
 		=> ReadLanguageFile( title, lang, $"{name}.str" ) is { } file ? ParseBfst( file.Data, file.Table ) : null;
 
 	private static string?[] ReadUiText( GameTitle title, GameLanguage lang )

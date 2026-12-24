@@ -20,8 +20,7 @@ public sealed partial class IncAttractDialog : Control
 	private IncMd2Button _placeButton = null!;
 	private Button _revealButton = null!;
 	private int _shownBalance = -1;
-	private const float CatalogWidthRatio = 0.6f;
-	private const float WindowBackdropScale = 1.0f;
+	private const float CatalogWidthRatio = 0.58f;
 	private const int DialogContentPadding = 20;
 	private const int SplitGutter = 20;
 
@@ -38,15 +37,15 @@ public sealed partial class IncAttractDialog : Control
 	private GameUiScale _scale;
 
 	private Control _panel = null!;
-	private SubViewport _windowViewport = null!;
 	private HBoxContainer _catalogTabStrip = null!;
 	private TabContainer _tabContainer = null!;
 	private Label _selectedNameLabel = null!;
+	private Label _titleLabel = null!;
+	private Label _description = null!;
+	private readonly TextureRect[] _weather = new TextureRect[3];
 	private Label _emptyPreviewLabel = null!;
 	private SubViewport _previewViewport = null!;
 	private ShapeFootprintControl _shapePreview = null!;
-	private Node3D _windowBackdropNode = null!;
-	private Camera3D _windowBackdropCamera = null!;
 	private Node3D _previewPivot = null!;
 	private Camera3D _previewCamera = null!;
 	private HSplitContainer _split = null!;
@@ -239,7 +238,6 @@ public sealed partial class IncAttractDialog : Control
 		if (what == NotificationResized)
 		{
 			ApplyPanelPadding();
-			CallDeferred(nameof(SyncWindowBackdropViewport));
 			CallDeferred(nameof(ApplySplitLayout));
 			CallDeferred(nameof(SyncPreviewViewportUpdateMode));
 		}

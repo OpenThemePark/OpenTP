@@ -99,6 +99,16 @@ public sealed class ParkFinance : IParkMessageReceiver
 			Withdraw( costPerTile );
 	}
 
+	/// <summary>What demolishing an object of this age would give back for it (005de780).</summary>
+	public int ScrapValue( TpiObjectInfo info, long ageTicks, bool condemned )
+	{
+		if ( info.Upgrades.Length == 0 )
+			return 0;
+		var scrap = info.Upgrades[0].ScrapValueByYear;
+		int rate = ConstructionCostCore.RefundRate( condemned, ageTicks, 0, scrap, scrap[0] );
+		return ConstructionCostCore.Refund( rate, CataloguePrice( info ) );
+	}
+
 	/// <summary>
 	/// Removed queue tiles (0067fde0), the object's resale (005de780) and, for a whole ride, the
 	/// deduction of the free entrance tile (00666da0). Paths give nothing back.

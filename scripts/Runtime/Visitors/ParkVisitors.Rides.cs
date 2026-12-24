@@ -36,6 +36,15 @@ public sealed partial class ParkVisitors
 	internal NativeRide? RideAt( Node3D root )
 		=> _attractions.GetValueOrDefault( root.GetInstanceId() )?.Ride;
 
+	/// <summary>The speed a ride wears at, or null before any queue reaches it.</summary>
+	internal int? SpeedOf( Node3D root ) => _attractions.GetValueOrDefault( root.GetInstanceId() )?.Speed;
+
+	internal void SetSpeed( Node3D root, int speed )
+	{
+		if ( _attractions.GetValueOrDefault( root.GetInstanceId() ) is { } attraction )
+			attraction.Speed = speed;
+	}
+
 	// The script answers VAR_BREAKSTAT with VAR_BROKEN; 005e5960 then shuts the ride for good.
 	private void AgeRides( uint turn )
 	{

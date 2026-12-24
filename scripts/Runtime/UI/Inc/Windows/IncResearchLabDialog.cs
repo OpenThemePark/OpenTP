@@ -49,9 +49,6 @@ public sealed partial class IncResearchLabDialog : Control
 
 	// ── Root panel ────────────────────────────────────────────────────────────────
 	private Control     _panel                = null!;
-	private SubViewport _windowViewport       = null!;
-	private Camera3D    _windowBackdropCamera = null!;
-	private Node3D      _windowBackdropNode   = null!;
 
 	// ── Per-slot controls ─────────────────────────────────────────────────────────
 	private Label[]         _slotNoProjectLabel = new Label[SlotCount];
@@ -61,10 +58,6 @@ public sealed partial class IncResearchLabDialog : Control
 	private IncMd2Button[] _editBtn            = new IncMd2Button[SlotCount];
 	private IncMd2Button?  _startNewShortcut;   // 0x4657: shown in slot 0 when empty
 	private IncMd2Button?  _cancelBtn1;         // 0x465f: shown in slot 1 when active
-	private Control[]       _frameControl       = new Control[SlotCount];
-	private SubViewport[]   _frameViewport      = new SubViewport[SlotCount];
-	private Camera3D[]      _frameCamera        = new Camera3D[SlotCount];
-	private Node3D[]        _frameNode          = new Node3D[SlotCount];
 
 	// ── Right column (work-rate, widgets 0x4659/0x465a/0x4660) ───────────────────
 	private VSlider        _workRateSlider     = null!;
@@ -144,25 +137,7 @@ public sealed partial class IncResearchLabDialog : Control
 		_panel.OffsetBottom = -_scale.I( 124 );
 		AddChild( _panel );
 
-		// Fallback solid background (transparent MD2 is invisible before framing).
-		var bg = new Panel();
-		bg.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		bg.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
-		{
-			BgColor                 = new Color( 0.22f, 0.36f, 0.58f ),
-			CornerRadiusTopLeft     = _scale.I( 8 ),
-			CornerRadiusTopRight    = _scale.I( 8 ),
-			CornerRadiusBottomLeft  = _scale.I( 8 ),
-			CornerRadiusBottomRight = _scale.I( 8 ),
-		} );
-		_panel.AddChild( bg );
-
-		// !window.MD2 backdrop.
-		var windowNode = _loader.BuildUiWindowPreviewNode();
-		( _windowViewport, _windowBackdropCamera ) =
-			UiViewportHelper.AddMd2Backdrop( _panel, windowNode );
-		_windowBackdropNode = windowNode;
-		CallDeferred( nameof( SyncWindowViewport ) );
+		IncWindowSkin.Backdrop( _panel );
 
 		// Content padding.
 		var padding = new MarginContainer();
@@ -197,23 +172,9 @@ public sealed partial class IncResearchLabDialog : Control
 		row.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
 		outer.AddChild( row );
 
-		var title = new Label
-		{
-			Text                = UiText.Get( UiString.ResearchLab ).Replace( '\n', ' ' ),
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			VerticalAlignment   = VerticalAlignment.Center,
-		};
-		title.AddThemeFontSizeOverride( "font_size", _scale.I( 20 ) );
-		title.AddThemeColorOverride( "font_color", Colors.White );
-		row.AddChild( title );
-
-		var helpBtn = IncButton.Create( _loader, "help", _scale.V( 32, 32 ), "Help" );
-		helpBtn.Disabled = true;
-		row.AddChild( helpBtn );
-
-		var closeBtn = IncButton.Create( _loader, "close", _scale.V( 32, 32 ), "Close" );
-		closeBtn.Pressed += CloseDialog;
-		row.AddChild( closeBtn );
+		row.AddChild( IncWindowSkin.Title( UiText.Get( UiString.ResearchLab ).Replace( '\n', ' ' ), _scale.F( 1 ) ) );
+		row.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
+		row.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 	}
 
 	// ── Body: left content (76%) + right column (24%) ────────────────────────────
@@ -226,7 +187,9 @@ public sealed partial class IncResearchLabDialog : Control
 			SizeFlagsVertical   = SizeFlags.ExpandFill,
 		};
 		body.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
-		outer.AddChild( body );
+		var sheet = IncWindowSkin.Sheet( _scale.F( 1 ) );
+		outer.AddChild( sheet );
+		sheet.AddChild( body );
 
 		BuildLeftContent( body );
 		BuildRightColumn( body );
@@ -372,15 +335,8 @@ public sealed partial class IncResearchLabDialog : Control
 			CustomMinimumSize     = new Vector2( 0, _scale.I( 100 ) ),
 		};
 		body.AddChild( frameCtrl );
-		_frameControl[slot] = frameCtrl;
 
-		var frameNode = _loader.BuildUiFramePreviewNode();
-		var ( fvp, fcam ) = UiViewportHelper.AddMd2Backdrop( frameCtrl, frameNode );
-		_frameViewport[slot] = fvp;
-		_frameCamera[slot]   = fcam;
-		_frameNode[slot]     = frameNode;
-		int capturedSlot = slot;
-		CallDeferred( nameof( SyncFrameViewport ), capturedSlot );
+		UiViewportHelper.AddFlatBackdrop( frameCtrl, new Color( 0.06f, 0.14f, 0.22f ) );
 
 		var frameMargin = new MarginContainer();
 		frameMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -540,29 +496,5 @@ public sealed partial class IncResearchLabDialog : Control
 	{
 		_workRateValueLabel.Text = $"{(int)value}%";
 		// TODO: ResearchManager.SetWorkRate((int)value)
-	}
-
-	// ─────────────────────────────────────────────────────────────────────────────
-	// Backdrop sync
-	// ─────────────────────────────────────────────────────────────────────────────
-
-	private void SyncWindowViewport()
-		=> UiViewportHelper.SyncViewportToControl(
-			_panel, _windowViewport, _windowBackdropCamera, _windowBackdropNode );
-
-	private void SyncFrameViewport( int slot )
-	{
-		if ( (uint)slot >= (uint)SlotCount ) return;
-		UiViewportHelper.SyncViewportToControl(
-			_frameControl[slot], _frameViewport[slot],
-			_frameCamera[slot], _frameNode[slot] );
-	}
-
-	public override void _Notification( int what )
-	{
-		if ( what != NotificationResized || _panel == null || !_panel.Visible ) return;
-		CallDeferred( nameof( SyncWindowViewport ) );
-		CallDeferred( nameof( SyncFrameViewport ), 0 );
-		CallDeferred( nameof( SyncFrameViewport ), 1 );
 	}
 }
