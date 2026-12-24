@@ -133,8 +133,38 @@ public partial class ParkCursorController : Node
 		_objectPreviewInOutTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/m_inout.fsh" );
 	}
 
+	private bool _repeatPlacement;
+	private IGameObject? _afterConnection;
+	internal bool Placing => _pendingPlacementObject?.Metadata != null;
+	internal bool Repeating => _repeatPlacement;
+	internal int PendingTurns => _pendingPlacementObject?.Metadata?.PlacementTurns ?? -1;
+	internal bool Selecting => _tool == TerrainCursorTool.Pointer && !Placing &&
+		_pendingLandPurchaseObject == null && _pendingStaffSlot == null && !HasNode( "PatrolEditor" );
+
+	internal void CopyOrRepeat( Vector2 centre )
+	{
+		if ( Placing )
+		{
+			if ( _pendingPlacementObject!.Metadata!.IsSpecial ) return;
+			_repeatPlacement = !_repeatPlacement;
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Toggle );
+		}
+		else if ( Selecting && ObjectInteractor.Pick( GetTree(), centre, o => o.IsVisibleInTree() )?.Target is {} target )
+			PickUpCopy( target );
+	}
+
+	internal bool CancelPadTool()
+	{
+		if ( Selecting || HasNode( "PatrolEditor" ) ) return false;
+		SetTool( TerrainCursorTool.Pointer );
+		SelectionRestored?.Invoke();
+		return true;
+	}
+
 	public void SetTool( TerrainCursorTool tool )
 	{
+		_repeatPlacement = false;
+		if ( tool != TerrainCursorTool.ExitPath ) _afterConnection = null;
 		EndRideConnection();
 		_tool = tool;
 		_pendingPlacementObject = null;
@@ -163,16 +193,19 @@ public partial class ParkCursorController : Node
 	}
 
 	// W turns the object being placed by a quarter turn; the model, its tiles and its doors follow.
-	private void TurnPendingObject()
+	internal void TurnPendingObject( int step = 1 )
 	{
+		if ( !Placing ) return;
 		var pending = _pendingPlacementObject!;
 		_pendingPlacementObject = new TpiGameObject( pending.SubDir, pending.WadName, pending.WadPath,
-			pending.Metadata!.Turned( pending.Metadata.PlacementTurns + 1 ) );
+			pending.Metadata!.Turned( pending.Metadata.PlacementTurns + step ) );
 		HidePreview();
 	}
 
 	public void BeginObjectPlacement( IGameObject definition )
 	{
+		_repeatPlacement = false;
+		_afterConnection = null;
 		if ( definition.Metadata == null && !IsLandPurchaseDefinition( definition ) )
 			return;
 
@@ -435,7 +468,7 @@ public partial class ParkCursorController : Node
 		if ( viewport == null )
 			return false;
 
-		var mousePos = viewport.GetMousePosition();
+		var mousePos = GamepadControls.GridActive ? viewport.GetVisibleRect().GetCenter() : viewport.GetMousePosition();
 		var visible = viewport.GetVisibleRect();
 		if ( mousePos.X < 0f || mousePos.Y < 0f || mousePos.X > visible.Size.X || mousePos.Y > visible.Size.Y )
 			return false;
@@ -558,10 +591,23 @@ public partial class ParkCursorController : Node
 		else
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayRide );
 
+		var next = _repeatPlacement && CanSelectFromCatalogue( _pendingPlacementObject ) ? _pendingPlacementObject : null;
 		_pendingPlacementObject = null;
 		HidePreview();
 		if ( queueStarted )
+		{
 			BeginQueue( hoveredTile );
+			_afterConnection = next;
+		}
+		else ResumeSeries( next );
+	}
+
+	private void ResumeSeries( IGameObject? next )
+	{
+		_repeatPlacement = false;
+		if ( next == null || !CanSelectFromCatalogue( next ) ) return;
+		BeginObjectPlacement( next );
+		_repeatPlacement = true;
 	}
 
 	private bool CanAfford( int cost ) => _context.Loader.Finance?.CanAfford( cost ) ?? true;

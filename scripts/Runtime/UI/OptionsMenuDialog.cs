@@ -31,6 +31,7 @@ public partial class OptionsMenuDialog : Control
 
 	public override void _Ready()
 	{
+		AddToGroup( "options_dialog" );
 		ProcessMode = ProcessModeEnum.Always;
 		MouseFilter = MouseFilterEnum.Stop;
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -80,6 +81,19 @@ public partial class OptionsMenuDialog : Control
 	private static bool French => GameOptions.Language == GameLanguage.French;
 	private static string T( string english, string french ) => French ? french : english;
 
+	private static void CentreSheet( Control parent, PanelContainer panel )
+	{
+		void Fit()
+		{
+			float scale = Mathf.Min( 1, Mathf.Min( (parent.Size.X - 32) / panel.Size.X, (parent.Size.Y - 32) / panel.Size.Y ) );
+			panel.Scale = Vector2.One * Mathf.Max( 0.1f, scale );
+			panel.Position = (parent.Size - panel.Size * panel.Scale) / 2;
+		}
+		parent.Resized += Fit;
+		panel.Resized += Fit;
+		Fit();
+	}
+
 	// Built afresh on every opening, so it shows the current screens, sizes and language.
 	private void Rebuild()
 	{
@@ -98,9 +112,10 @@ public partial class OptionsMenuDialog : Control
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_screen.AddChild( shade );
 
-		var panel = new PanelContainer { Position = new Vector2( 210, 76 ), Size = new Vector2( 1500, 990 ) };
+		var panel = new PanelContainer { Size = new Vector2( 1500, 990 ) };
 		panel.AddThemeStyleboxOverride( "panel", Box( Sheet, 28, 0 ) );
 		_screen.AddChild( panel );
+		CentreSheet( _screen, panel );
 		var split = new VBoxContainer();
 		split.AddThemeConstantOverride( "separation", 0 );
 		panel.AddChild( split );
@@ -427,7 +442,7 @@ public partial class OptionsMenuDialog : Control
 		Toggle( "tooltips", T( "Tooltips", "Info-bulles" ), "", GameOptions.Tooltips, true, value => GameOptions.Tooltips = value );
 		Toggle( "confirmations", T( "Confirmations", "Confirmations" ), "", GameOptions.Confirmations, true, value => GameOptions.Confirmations = value );
 		Choice( "radial_mouse_menu", T( "Right-click menu", "Menu du clic droit" ),
-			T( "Triangle always opens the radial menu.", "Triangle ouvre toujours le menu radial." ),
+			T( "Hold Triangle for the radial menu in the park.", "Maintenir Triangle pour le menu radial dans le parc." ),
 			new[] { false, true }, radial => radial ? "Radial" : T( "Classic", "Classique" ),
 			GameOptions.RadialMouseMenu, false, value => GameOptions.RadialMouseMenu = value );
 		Toggle( "animate_menus", T( "Animated menus", "Menus animés" ), "", GameOptions.AnimateMenus, true, value => GameOptions.AnimateMenus = value );
@@ -625,9 +640,10 @@ public partial class OptionsMenuDialog : Control
 		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.6f ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_confirm.AddChild( shade );
-		var panel = new PanelContainer { Position = new Vector2( 560, 390 ), Size = new Vector2( 800, 300 ) };
+		var panel = new PanelContainer { Size = new Vector2( 800, 300 ) };
 		panel.AddThemeStyleboxOverride( "panel", Box( Side, 20, 34 ) );
 		_confirm.AddChild( panel );
+		CentreSheet( _confirm, panel );
 		var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
 		column.AddThemeConstantOverride( "separation", 26 );
 		panel.AddChild( column );

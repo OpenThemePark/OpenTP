@@ -197,6 +197,26 @@ public sealed partial class IncAttractDialog : Control
 			_previewPivot.RotateY((float)delta * 0.65f);
 	}
 
+	internal bool PadActive => _panel.IsVisibleInTree();
+	internal bool Mystery => _currentSelection is { Tickets: > 0 };
+
+	internal void PadChoose()
+	{
+		if ( !Mystery ) OnPlacePressed();
+		else if ( _revealButton.Visible && !_revealButton.Disabled ) RevealRide();
+	}
+
+	internal void PadMove( int step )
+	{
+		if ( GetTreeForTab( _tabContainer.CurrentTab ) is not {} tree || tree.GetRoot() is not {} root ) return;
+		int count = root.GetChildCount();
+		if ( count == 0 ) return;
+		int index = tree.GetSelected()?.GetIndex() ?? -1;
+		var item = root.GetChild( Mathf.Clamp( index + step, 0, count - 1 ) );
+		tree.SetSelected( item, 0 );
+		tree.ScrollToItem( item );
+	}
+
 	public void Open(string? initialSubDir = null)
 	{
 		if (!_panel.Visible)

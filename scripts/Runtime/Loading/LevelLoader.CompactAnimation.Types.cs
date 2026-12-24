@@ -74,7 +74,10 @@ public partial class LevelLoader
 		public required TextureBinding[] Textures { get; init; }
 		public AdvisorPose? Advisor { get; init; }
 		public required CompactTranslations Translations { get; init; }
-		public (int Mesh, int Node, OpenTP.ModelFile.CompactVisibilityTrack Track)[] VisibilityTracks { get; init; } = System.Array.Empty<(int, int, OpenTP.ModelFile.CompactVisibilityTrack)>();
+		public (int Mesh, OpenTP.ModelFile.CompactVisibilityTrack Track)[] VisibilityTracks { get; init; } = System.Array.Empty<(int, OpenTP.ModelFile.CompactVisibilityTrack)>();
+		/// <summary>Meshes this clip hides when it starts, and those its tracks name.</summary>
+		public int[] ClipHidden { get; init; } = System.Array.Empty<int>();
+		public int[] ClipTargets { get; init; } = System.Array.Empty<int>();
 		public (int Mesh, OpenTP.ModelFile.CompactPathTrack Track)[] RouteTracks { get; init; } = System.Array.Empty<(int, OpenTP.ModelFile.CompactPathTrack)>();
 		public required string AnimationFileName { get; init; }
 		public required MeshInstance3D Instance { get; init; }

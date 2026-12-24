@@ -176,6 +176,8 @@ public sealed partial class IncBottomBar : Control
 		};
 		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
 		button.Pressed += () => ToggleMenu( baseName );
+		button.Name = baseName;
+		button.AddToGroup( "park_toolbar" );
 		_gizmoButtons[baseName] = button;
 		return button;
 	}
@@ -184,10 +186,12 @@ public sealed partial class IncBottomBar : Control
 	{
 		_menuPopup = new Control
 		{
+			Name = "ToolbarPopup",
 			Visible = false,
 			ZIndex = 50,
 		};
 		AddChild( _menuPopup );
+		_menuPopup.AddToGroup( "park_toolbar_popup" );
 
 		_menuPanel = new PanelContainer
 		{
@@ -265,7 +269,7 @@ public sealed partial class IncBottomBar : Control
 		_menuPopup.Visible = true;
 		// Escape (and a pad's circle) closes the bubble like any window.
 		UiWindowStack.Remove( CloseMenu );
-		UiWindowStack.Push( CloseMenu, blocksCamera: false );
+		UiWindowStack.Push( CloseMenu );
 		CallDeferred( nameof(PositionActiveMenu) );
 	}
 

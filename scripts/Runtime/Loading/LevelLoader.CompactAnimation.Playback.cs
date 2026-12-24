@@ -220,11 +220,13 @@ public partial class LevelLoader
 			}
 		}
 
+		StartClips( baseState.Instance, parts.Select( part => (part.State, part.TimeTicks) ).ToList() );
+		foreach ( var (state, tick) in parts )
+			ApplyVisibility( state, tick );
 		foreach ( var (state, tick) in parts )
 		{
 			state.Translations.Apply( mergedLocalTransforms, tick );
 			ApplyRoutePoses( state, tick, mergedLocalTransforms, combinedRotations );
-			ApplyVisibility( state, tick );
 		}
 
 		var animatedMeshTransforms = ComposeModelMeshTransforms(
@@ -371,6 +373,7 @@ public partial class LevelLoader
 		}
 		anim.Advisor?.Apply( playbackLocalTransforms, activeRotations, timeMs );
 		ApplyRoutePoses( anim, timeMs, playbackLocalTransforms, activeRotations );
+		StartClips( anim.Instance, new[] { (anim, timeMs) } );
 		ApplyVisibility( anim, timeMs );
 		// The park ground's idle clip only moves UVs. Keep the loaded pose: composing
 		// it again loses the boundary hoarding placement (ApplyTerrainBoundaryMeshCorrections).

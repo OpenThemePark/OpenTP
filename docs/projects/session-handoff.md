@@ -838,3 +838,10 @@ GamepadControls and ParkCamera now use tile steps on the D-pad, fast movement on
 
 ### 2026-12-24 — Controller focus
 GamepadControls now uses two small cyan chevrons around the hovered control. Verified the Science toolbar capture pad_focus.png and the radial input test with zero failures.
+
+### 2026-12-24 — Park placement and toolbar
+Triangle switches between terrain and toolbar, including returning from a category bubble. Square opens ParkActionWheel. GamepadControls keeps non-modal queue, exit and patrol tools on the grid, filters HUD buttons from window navigation and draws hints over the bottom strip or bubble. IncToolPalette returns focus on tool choice. IncCameraCluster now only renders the upper-right menu button. PauseMenu uses one large PAUSE heading and six actions. Updated tools/test_park_action_wheel.gd passed in Science including a Cross placement at 36,52 and queue movement. Checked screenshots of dock, category and pause. Intermittent texture RID errors remain at Godot teardown.
+
+### 2026-12-24 — Contextual gamepad controls and menu navigation
+GamepadControls now uses tap Triangle for toolbar, hold 350 ms for object wheel, Square for copying/repeat and shoulders for placement rotation. Start opens the full pause menu. IncAttractDialog supports row selection and category changes. OptionsMenuDialog fits and centres its sheet at narrow aspect ratios. ParkCamera snaps the pan target on stick release and separates pitch from trigger zoom. ParkCursorController resumes repeat placement after a successful queue and exit, clearing it on cancel.
+Isolated Godot Science test tools/test_park_action_wheel.gd passed 50 checks in radial mode, including catalogue navigation, pause/options, both rotation directions, queue placement and two separate flower beds. Separate title-screen probe verified tile navigation and options return. Inputs were injected, no physical pad test. Texture shutdown errors persist after the checks. Further check full queue-to-next-ride repeat with a physical controller.

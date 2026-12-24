@@ -35,12 +35,11 @@ public sealed partial class IncToolPalette : Control
 		var group = new ButtonGroup();
 		var tools = new[]
 		{
-			(TerrainCursorTool.Camera,  "tb_camera",     "First person camera"),
-			(TerrainCursorTool.Delete,  "tb_bombdelete", "Delete"),
-			(TerrainCursorTool.Path,    "tb_path",       "Path"),
 			(TerrainCursorTool.Pointer, "tb_pointer",    "Select"),
+			(TerrainCursorTool.Path,    "tb_path",       "Path"),
+			(TerrainCursorTool.Delete,  "tb_bombdelete", "Delete"),
+			(TerrainCursorTool.Camera,  "tb_camera",     "First person camera"),
 		};
-		// From the top of the arc down to its right end, selection last and nearest the bar.
 		for ( int i = 0; i < tools.Length; i++ )
 		{
 			float angle = Mathf.DegToRad( 90f - i * 30f );
@@ -89,6 +88,7 @@ public sealed partial class IncToolPalette : Control
 		TerrainCursorTool tool, string textureStem, string tooltip, Vector2 at )
 	{
 		var btn = GameUiTextures.CreateTextureButton( textureStem, _scale.V( Size48, Size48 ), tooltip, toggle: true );
+		btn.Name = textureStem;
 		btn.Theme = TooltipTheme;
 		btn.ButtonGroup = group;
 		btn.Position = _scale.V( at.X, at.Y );
@@ -96,6 +96,7 @@ public sealed partial class IncToolPalette : Control
 		btn.Pressed += () =>
 		{
 			SelectTool( tool, playSound: true );
+			(GetTree().Root.FindChild( "GamepadControls", true, false ) as GamepadControls)?.ReturnToPark();
 		};
 		_toolButtons[tool] = btn;
 		AddChild( btn );

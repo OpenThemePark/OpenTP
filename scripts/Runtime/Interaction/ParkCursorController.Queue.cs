@@ -92,6 +92,13 @@ public partial class ParkCursorController
 			OnQueueConnected();
 	}
 
+	private void FinishRideConnection()
+	{
+		var next = _afterConnection;
+		SetTool( TerrainCursorTool.Pointer );
+		ResumeSeries( next );
+	}
+
 	private void LeaveRideConnection() => SetTool( TerrainCursorTool.Pointer );
 
 	// Whatever was built stays; only the mode and the turned view are undone.
@@ -112,7 +119,7 @@ public partial class ParkCursorController
 		if ( _context.Terrain.RideExit( ride ) is not { } exit || !_context.Terrain.IsNormalPath( exit ) ||
 			_context.Terrain.JoinsOtherPath( new[] { exit } ) )
 		{
-			SetTool( TerrainCursorTool.Pointer );
+			FinishRideConnection();
 			return;
 		}
 
@@ -215,7 +222,7 @@ public partial class ParkCursorController
 		if ( joined || _context.Terrain.JoinsOtherPath( _exitTiles ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.ConnectPath );
-			SetTool( TerrainCursorTool.Pointer );
+			FinishRideConnection();
 		}
 		else
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );

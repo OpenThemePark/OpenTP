@@ -100,7 +100,7 @@ internal sealed partial class ParkActionWheel : Control
 		if ( ev is not InputEventJoypadButton { Pressed: true } button ) return;
 		switch ( button.ButtonIndex )
 		{
-			case JoyButton.B or JoyButton.Y or JoyButton.Start:
+			case JoyButton.B or JoyButton.X or JoyButton.Y or JoyButton.Start:
 				Close();
 				break;
 			case JoyButton.DpadLeft or JoyButton.DpadUp or JoyButton.DpadRight or JoyButton.DpadDown:

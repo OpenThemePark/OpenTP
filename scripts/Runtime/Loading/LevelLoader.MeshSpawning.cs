@@ -182,9 +182,6 @@ public partial class LevelLoader
 			surfaceNameList.Append( name ?? "" );
 		}
 		instance.SetMeta( "SurfaceNames", surfaceNameList.ToString() );
-		if ( advisorDialogue )
-			instance.SetMeta( "AdvisorHiddenAtRest", Enumerable.Range( 0, sourceMeshNames.Length )
-				.Where( i => AdvisorDialogue.HiddenAtRest( sourceMeshNames[i] ) ).ToArray() );
 		
 		parent.AddChild( instance );
 

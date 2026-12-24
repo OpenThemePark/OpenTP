@@ -18,10 +18,11 @@ public partial class AdvisorDialogue : CanvasLayer
 		_ => 0
 	};
 
-	// A park presenter's golden tickets and mutant eye are off until a clip's visibility
-	// track shows them: only the award clips (M18-M20) name the tickets, and M16 shows
-	// Halloween's eye in place of the left one. The global model has none of these.
-	internal static bool HiddenAtRest( string name ) => name is "Ticket" or "Ticket2" or "Mutant Eye";
+	// Pieces a cue puts on: the switchable parts above and each park presenter's own headgear.
+	// Every clip lists them as hidden; the cue shows them again.
+	internal static bool Worn( string name )
+		=> PartId( name ) != 0 || name is "Pith Helmet" or "Axe" or "Axe R Antennae" or "Axe L Antennae"
+			or "Space Helmet" or "Fantasy Helm";
 
 	// Global model branch of Advisor_InitSpeechCueTable (00708bf0),
 	// grouped by SP sound ID for manual calls. Theme slots are separate.
@@ -178,7 +179,7 @@ public partial class AdvisorDialogue : CanvasLayer
 		else if ( speech == 204 ) _sequence.AddRange( new[] { 11, 9 } );
 		else BuildGestures( voice.GetLength() );
 		_sequence.Add( 15 );
-		_loader.ResetAdvisorPose( _mesh, _mesh.GetMeta( "AdvisorHiddenAtRest" ).AsInt32Array() );
+		_loader.ResetAdvisorPose( _mesh );
 		_loader.SeekAnimation( _motions[14].Node, 0 );
 		ApplyCostume();
 		_voice.Stream = voice;

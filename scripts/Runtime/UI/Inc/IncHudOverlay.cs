@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// CanvasLayer (Layer=21) for the always-visible HUD: the bottom bar, its round action dock,
-/// money and date, and the camera buttons. The category buttons sit on the bar from
+/// money and date, and the game menu. The category buttons sit on the bar from
 /// <see cref="IncBuildLayer"/>, above its windows.
 /// </summary>
 public partial class IncHudOverlay : CanvasLayer
@@ -45,7 +45,7 @@ public partial class IncHudOverlay : CanvasLayer
 
 		var cluster = new IncCameraCluster();
 		_bar.AddChild( cluster );
-		cluster.Init( scale, context, OpenGameMenu );
+		cluster.Init( scale, OpenGameMenu );
 
 		var toolPalette = new IncToolPalette();
 		root.AddChild( toolPalette );
