@@ -97,6 +97,7 @@ public sealed partial class IncResearchLabDialog : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		Build();
+		WireProjects();
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
@@ -482,7 +483,6 @@ public sealed partial class IncResearchLabDialog : Control
 		if ( _cancelBtn1 != null )
 			_cancelBtn1.Visible = !string.IsNullOrEmpty( GetProjectName?.Invoke( 1 ) ?? "" );
 
-		// Without a research simulation there is no work rate to show and no project to start.
 		_workRateSlider.Editable = GetWorkRate != null;
 		_workRateSlider.SetValueNoSignal( GetWorkRate?.Invoke() ?? 0 );
 		_workRateValueLabel.Text = GetWorkRate is { } rate ? $"{rate()}%" : UiText.Line( 65 );
@@ -501,7 +501,7 @@ public sealed partial class IncResearchLabDialog : Control
 			: !_loader.HasResearchRoom() ? UiText.Line( 104 )
 			: scientists == 0 ? UiText.Line( 105 )
 			: $"{UiText.Line( 482 )} : {scientists}. " + (french
-				? "La recherche n'est pas encore simulée." : "Research is not simulated yet.");
+				? $"{Scientists} au travail au labo." : $"{Scientists} at work in the lab.");
 
 		// Optional work-rate button: shown when any project is active.
 		// Mirrors FUN_0084b8e6(0x4660) conditional check in ResearchScreen_Open.
@@ -521,6 +521,7 @@ public sealed partial class IncResearchLabDialog : Control
 	private void OnWorkRateChanged( double value )
 	{
 		_workRateValueLabel.Text = $"{(int)value}%";
-		// TODO: ResearchManager.SetWorkRate((int)value)
+		if ( Lab != null )
+			Lab.WorkRate = (int)value;
 	}
 }

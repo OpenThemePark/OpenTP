@@ -165,8 +165,16 @@ public sealed partial class ParkVisitors
 	private void SyncStalls()
 	{
 		_bins.Clear();
+		_schools.Clear();
+		_labs.Clear();
 		foreach ( var (root, info, anchor, _) in _level.Placed() )
 		{
+			// Any path against the building will do; the walk takes the first it can reach.
+			if ( info.Usage.ThinkingSpace )
+				_labs.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
+			if ( _level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName
+					.StartsWith( "train_rm", System.StringComparison.OrdinalIgnoreCase ) == true )
+				_schools.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
 			if ( info.Usage.HoldsLitter )
 				_bins.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
 			if ( info.HasQueue || !IsShop( info ) && !IsSideshow( info ) && !info.Usage.ProvidesRelief )
@@ -282,5 +290,6 @@ public sealed partial class ParkVisitors
 	private string DescribeRides() => string.Concat( _rides.Select( ride =>
 		$" | ride {ride.Id} open={ride.Open} queue {ride.Queue.People.Count}/{ride.Queue.Length} tol {ride.Tolerance} " +
 		$"on {ride.Script.Get( "VAR_ONRIDE" )} off {ride.Script.Get( "VAR_LETMEOFF" )} used {ride.Customers} took {ride.Takings}" ) ) +
+		$" | labs {_labs.Count} schools {_schools.Count} research {Research.Project( 0 )?.Percent ?? -1}" +
 		$" | litter {LitterCount} staff {string.Join( ",", Employees.Select( staff => $"{staff.Job}:{staff.State}" ) )}";
 }

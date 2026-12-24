@@ -7,6 +7,19 @@ public sealed partial class ParkStaff
 {
 	private readonly Dictionary<ushort, Rect2I> _patrols = new();
 
+	private readonly Dictionary<ushort, int> _abilities = new();
+
+	/// <summary>The ABILITIES entry an employee has learnt, or zero. Kept for the session only.</summary>
+	public int AbilityOf( ushort entityId ) => _abilities.GetValueOrDefault( entityId );
+
+	public void Trained( ushort entityId, int ability, int experience )
+	{
+		_abilities[entityId] = ability;
+		var index = _members.FindIndex( member => member.EntityId == entityId );
+		if ( index >= 0 )
+			_members[index] = _members[index] with { Experience = experience };
+	}
+
 	/// <summary>Takes an employee out of the park; their wage stops with them.</summary>
 	public bool Fire( ushort entityId )
 	{
@@ -14,6 +27,7 @@ public sealed partial class ParkStaff
 			return false;
 		_members.Remove( member );
 		_patrols.Remove( entityId );
+		_abilities.Remove( entityId );
 		if ( GodotObject.IsInstanceValid( member.Node ) )
 			member.Node.QueueFree();
 		return true;

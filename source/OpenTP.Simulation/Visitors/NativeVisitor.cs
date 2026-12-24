@@ -90,6 +90,15 @@ public interface INativeVisitorPark
 
 	/// <summary>A mechanic has put the attraction right.</summary>
 	void Repaired( NativeRide ride );
+
+	/// <summary>The tiles beside which a training room stands.</summary>
+	IReadOnlyList<NativeCell> TrainingRooms { get; }
+
+	/// <summary>The tiles beside which a research lab stands.</summary>
+	IReadOnlyList<NativeCell> ResearchRooms { get; }
+
+	/// <summary>An employee has finished learning.</summary>
+	void Trained( NativeStaff staff );
 }
 
 /// <summary>One person of type 1.</summary>

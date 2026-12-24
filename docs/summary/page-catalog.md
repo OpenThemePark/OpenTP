@@ -20,6 +20,7 @@ related:
 |---|---|---|---|---|
 | [index.md](../index.md) | index | active | 2026-04-07 | Canonical docs entrypoint. |
 | [summary/current-state.md](current-state.md) | summary | active | 2026-12-24 | Cross-project implementation snapshot. UiText BFST parser + UiString constants added. Research Lab dialog implemented from ResearchScreen_Open (0x00575570). Game data folders and setup wizard. Management windows. |
+| [summary/progress.md](progress.md) | summary | active | 2026-12-24 | One row per gameplay topic: what works, what is missing, how it is checked. |
 | [summary/sub-agent-roster.md](sub-agent-roster.md) | summary | active | 2026-04-14 | Reusable delegation roles for recurring OpenTP work. |
 | [summary/page-catalog.md](page-catalog.md) | summary | active | 2026-04-19 | This catalog of maintained and archived pages. |
 | [reference/supported-formats.md](../reference/supported-formats.md) | reference | active | 2026-12-22 | Parser/viewer/runtime support matrix with current sprite runtime/FileTools status. |

@@ -22,6 +22,8 @@ public enum NativeStaffState
 	Walking,
 	Going,
 	Working,
+	ToTraining,
+	Training,
 }
 
 public sealed class NativeStaff
@@ -58,7 +60,46 @@ public sealed class NativeStaff
 		=> Zone is not { } zone ||
 		   cell.X >= zone.Min.X && cell.X <= zone.Max.X && cell.Y >= zone.Min.Y && cell.Y <= zone.Max.Y;
 
+	/// <summary>+0x210.</summary>
+	public int Experience { get; set; }
+
+	/// <summary>+0x214, the monthly wage.</summary>
+	public int Wage { get; set; }
+
+	/// <summary>StaffAgencies[n].TrainingExperienceGainModifier.</summary>
+	public int TrainingBonus { get; set; }
+
+	/// <summary>+0x218: the ABILITIES entry learnt, or zero.</summary>
+	public int Ability { get; set; }
+
+	/// <summary>+0x220: the ability being learnt.</summary>
+	public int Learning { get; internal set; }
+
+	/// <summary>+0x224.</summary>
+	public int TrainingProgress { get; internal set; }
+
+	/// <summary>A scientist at a bench (state 0x18), the only state that does research.</summary>
+	public bool Researching => Job == NativeStaffJob.Researcher && State == NativeStaffState.Working;
+
+	/// <summary>
+	/// 0062e4c0 for a scientist: from Researcher.MinResearchAbility to MaxResearchAbility with
+	/// experience. Tiredness is not ported.
+	/// </summary>
+	public int ResearchFactor
+	{
+		get
+		{
+			if ( Wage < 10 )
+				return 1;
+			var share = (Math.Min( Experience, NativeVisitors.MaxExperience ) << 14) / NativeVisitors.MaxExperience;
+			return ((0x4000 - share) * 2 + share * 6) >> 14;
+		}
+	}
+
 	internal int Timer { get; set; }
+
+	// The last walk to a room failed: wander off before trying again.
+	internal bool Lost { get; set; }
 }
 
 /// <summary>
@@ -74,6 +115,58 @@ public sealed class NativeStaff
 public sealed partial class NativeVisitors
 {
 	public const int CleaningTurns = 20, RepairTurns = 80, LitterSight = 16, EntertainmentReach = 3;
+
+	/// <summary>AllStaffConstants of Standard.sam.</summary>
+	public const int MaxExperience = 100000, MinExperienceForTraining = 30000, TrainingExperience = 5000,
+		SkillIncrement = 10, TrainingLength = 3000;
+
+	/// <summary>The abilities of ABILITIES.str a job can learn: the ones the missions ask of it.</summary>
+	public static (int First, int Last) AbilitiesOf( NativeStaffJob job ) => job switch
+	{
+		NativeStaffJob.Mechanic => (1, 6),
+		NativeStaffJob.Handyman => (7, 8),
+		NativeStaffJob.Guard => (9, 9),
+		NativeStaffJob.Gardener => (10, 14),
+		_ => (1, 0),
+	};
+
+	/// <summary>Sends an employee to the training room; false when they cannot learn that now.</summary>
+	public bool Train( int id, int ability )
+	{
+		if ( _staff.FirstOrDefault( staff => staff.Id == id ) is not { } staff || staff.Learning != 0 )
+			return false;
+		var (first, last) = AbilitiesOf( staff.Job );
+		if ( ability < first || ability > last || ability == staff.Ability ||
+			 staff.Experience < MinExperienceForTraining || _park.TrainingRooms.Count == 0 )
+			return false;
+		staff.Learning = ability;
+		staff.TrainingProgress = 0;
+		Done( staff );
+		return true;
+	}
+
+	// 0062aa50.
+	private void Study( NativeStaff staff )
+	{
+		staff.TrainingProgress += SkillIncrement;
+		if ( staff.TrainingProgress < TrainingLength )
+			return;
+		staff.Ability = staff.Learning;
+		staff.Learning = 0;
+		staff.TrainingProgress = 0;
+		var experience = staff.Experience + TrainingExperience;
+		experience += staff.TrainingBonus * experience / 100;
+		staff.Experience = Math.Min( experience, MaxExperience );
+		Done( staff );
+		_park.Trained( staff );
+	}
+
+	// To the nearest of these tiles; false when none can be walked to.
+	private bool Head( NativeStaff staff, IEnumerable<NativeCell> rooms )
+	{
+		var here = CellOf( staff.Walker );
+		return rooms.OrderBy( cell => Squared( here, cell ) ).Any( cell => staff.Walker.SetDestination( Centre( cell ) ) );
+	}
 
 	private readonly List<NativeStaff> _staff = [];
 	private readonly NativeCrowd _staffCrowd = new();
@@ -123,7 +216,7 @@ public sealed partial class NativeVisitors
 				case NativeStaffState.Going:
 					staff.Walker.Step();
 					if ( staff.Walker.Failed )
-						Done( staff );
+						GiveUpOn( staff );
 					else if ( staff.Walker.Progress() == 0x10000 )
 					{
 						staff.Timer = staff.Job == NativeStaffJob.Mechanic ? RepairTurns : CleaningTurns;
@@ -131,17 +224,61 @@ public sealed partial class NativeVisitors
 					}
 
 					break;
+				case NativeStaffState.ToTraining:
+					staff.Walker.Step();
+					if ( staff.Walker.Failed )
+						GiveUpOn( staff );
+					else if ( staff.Walker.Progress() == 0x10000 )
+						staff.State = NativeStaffState.Training;
+					break;
+				case NativeStaffState.Training:
+					Study( staff );
+					break;
 				case NativeStaffState.Working:
-					if ( --staff.Timer <= 0 )
+					// A scientist stays at the bench while the lab stands.
+					if ( staff.Job == NativeStaffJob.Researcher )
+					{
+						if ( _park.ResearchRooms.Count == 0 )
+							staff.State = NativeStaffState.Idle;
+					}
+					else if ( --staff.Timer <= 0 )
 						Finish( staff );
 					break;
 			}
 		}
 	}
 
+	private static void GiveUpOn( NativeStaff staff )
+	{
+		Done( staff );
+		staff.Lost = true;
+	}
+
 	private void FindWork( NativeStaff staff )
 	{
 		var here = CellOf( staff.Walker );
+		if ( staff.Lost )
+		{
+			staff.Lost = false;
+			if ( RandomDestination( staff.Walker ) )
+			{
+				staff.State = NativeStaffState.Walking;
+				return;
+			}
+		}
+
+		if ( staff.Learning != 0 && Head( staff, _park.TrainingRooms ) )
+		{
+			staff.State = NativeStaffState.ToTraining;
+			return;
+		}
+
+		if ( staff.Job == NativeStaffJob.Researcher && Head( staff, _park.ResearchRooms ) )
+		{
+			staff.State = NativeStaffState.Going;
+			return;
+		}
+
 		if ( staff.Job is NativeStaffJob.Mechanic or NativeStaffJob.Handyman )
 		{
 			var ride = _park.Rides

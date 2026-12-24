@@ -1,11 +1,12 @@
 using Godot;
 using OpenTP.Simulation.Staff;
+using OpenTP.Simulation.Visitors;
 using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
 /// The Training Room (title UITEXT 226): the employees, the one to send and the ability to learn
-/// (ABILITIES). It needs a built train_rm. Training itself is not simulated, so nobody can be sent.
+/// (ABILITIES). It needs a built train_rm. Training takes an experienced employee to the room.
 /// </summary>
 internal sealed partial class IncTrainingDialog : IncParkWindow
 {
@@ -14,8 +15,8 @@ internal sealed partial class IncTrainingDialog : IncParkWindow
 	protected override string Caption => S( 226 );
 
 	protected override string Explanation => T(
-		"Build a Training Room, then choose the employee to train. Training is not simulated yet.",
-		"Construisez une salle de formation, puis choisissez l'employé à former. La formation n'est pas encore simulée." );
+		"Build a Training Room, then choose an employee with 30 % experience or more and an ability.",
+		"Construisez une salle de formation, puis choisissez un employé d'au moins 30 % d'expérience et une compétence." );
 
 	public void Show( StaffMember? member )
 	{
@@ -48,7 +49,8 @@ internal sealed partial class IncTrainingDialog : IncParkWindow
 				{
 					member.Name.Replace( '\n', ' ' ),
 					UiText.Personnel( "STAFF_TYPES", TypeOf( member.Role ) ),
-					NotAvailable,
+					Level.Staff!.AbilityOf( member.EntityId ) is var known and > 0
+						? UiText.Personnel( "ABILITIES", known ) : UiText.Personnel( "ABILITIES", 0 ),
 					$"{Level.Staff!.ExperiencePercent( member.Experience )} %",
 				}) ).ToList(),
 			key => _selected = (ushort?)key );
@@ -60,24 +62,41 @@ internal sealed partial class IncTrainingDialog : IncParkWindow
 		side.AddChild( Text( S( 705 ), 24, Yellow ) );
 		var abilities = new ItemList { Name = "Abilities", SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None };
 		abilities.AddThemeFontSizeOverride( "font_size", 22 );
-		// 1..14 of ABILITIES.str; 0 is "None". Which role learns which is not read from the game.
-		for ( int i = 1; i <= 14; i++ )
-			abilities.AddItem( UiText.Personnel( "ABILITIES", i ), selectable: false );
 		side.AddChild( abilities );
 		side.AddChild( note );
-		var send = Push( "SendToTraining", S( 606 ), null );
-		send.Disabled = true;
+		var send = Push( "SendToTraining", S( 606 ), () =>
+		{
+			if ( _selected is { } id && abilities.GetSelectedItems() is [var row, ..] )
+				Level.Visitors?.Train( id, abilities.GetItemMetadata( row ).AsInt32() );
+		} );
 		side.AddChild( send );
 
+		ushort? listed = null;
 		Live( () =>
 		{
 			var member = Level.Staff?.Members.FirstOrDefault( entry => entry.EntityId == _selected );
+			var person = member == null ? null : Level.Visitors?.Employee( member.EntityId );
 			chosen.Text = member?.Name.Replace( '\n', ' ' ) ?? S( 695 );
-			abilities.Visible = member?.Role is not (SimulationStaffRole.Researcher or SimulationStaffRole.Entertainer);
+			if ( listed != _selected )
+			{
+				listed = _selected;
+				abilities.Clear();
+				var (first, last) = person == null ? (1, 0) : NativeVisitors.AbilitiesOf( person.Job );
+				for ( int i = first; i <= last; i++ )
+					abilities.SetItemMetadata( abilities.AddItem( UiText.Personnel( "ABILITIES", i ) ), i );
+			}
+
+			var ready = person != null && person.Learning == 0 &&
+				person.Experience >= NativeVisitors.MinExperienceForTraining && HasTrainingRoom;
+			send.Disabled = !ready || abilities.GetSelectedItems().Length == 0;
 			note.Text = !HasTrainingRoom ? S( 233 )
 				: member?.Role == SimulationStaffRole.Researcher ? S( 701 )
 				: member?.Role == SimulationStaffRole.Entertainer ? S( 702 )
-				: T( "Training is not available yet.", "La formation n'est pas encore disponible." );
+				: person == null ? ""
+				: person.Learning != 0 ? T( "Training", "En formation" ) +
+					$" : {person.TrainingProgress * 100 / NativeVisitors.TrainingLength} %"
+				: person.Experience < NativeVisitors.MinExperienceForTraining
+					? T( "Needs 30 % experience.", "Il faut 30 % d'expérience." ) : "";
 		} );
 
 		var status = Text( "", 24, Colors.White );

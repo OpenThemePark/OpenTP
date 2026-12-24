@@ -227,6 +227,23 @@ Progress and morale are both clamped to `[0.0, 100.0]`.
 
 ---
 
+## Runtime port (2026-12-24)
+
+- `0061e980`, `0061ff80`: `Research.ResearchLab`, two teams; every sixth turn a project gains
+  work factor x work rate x `Research.SpeedScaleDown` (0.005) and that gain is paid (the
+  port carries the fraction over; the original truncates each step).
+  The goal is `Upgrades[0].CostOfResearch`.
+- `0062e4c0`: a scientist's factor runs from `Researcher.MinResearchAbility` (2) to
+  `MaxResearchAbility` (6) with experience; wage under 10 gives 1.
+- `0062aa50`: training adds `SkillIncrement` a turn up to `ProgessUpperLimit`, then grants the
+  ability and `TrainingExtraExperience` plus the agency percentage.
+
+Inferred or OpenTPI choices: the work rate is the multiplier at lab `+0x24ec`, starting at
+`StartingWorkLoad`; scientists are shared between teams; an object with a research cost is
+locked until researched; `MinExperienceForTraining` is enforced; abilities 1-6 belong to
+engineers, 7-8 to cleaners, 9 to guards, 10-14 to gardeners (read off the mission files).
+Not ported: upgrades of placed rides, tiredness, cancelling a training.
+
 ## Staff Work Dispatch
 
 `Staff_DispatchWork` dispatches on byte at `param_1 + 0x02` (staff action type):

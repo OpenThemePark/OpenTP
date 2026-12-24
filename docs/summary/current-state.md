@@ -28,8 +28,9 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
-- Visitors get hungry, thirsty, sick and need toilets; they buy at shops and side shows, use toilets, drop litter; hired handymen and mechanics clean and repair, other employees wander. Attraction prices are editable. Staff tiredness, patrol areas, training, research and golden tickets are not simulated. Details: [arrival and walking](../decompile/subsystem-visitor-arrival.md#needs-shops-and-litter).
-- World parks introduce themselves with their costumed advisor; Theme Park Inc's eighteen missions have a mail-style window (Objectives and Challenges tabs; challenges are listed, not played), briefing voice and measurable objectives (research, training and obstacles are not simulated). Details: [godot-runtime.md](../projects/godot-runtime.md#theme-park-inc-missions).
+- Research and staff training run in the park; progress by topic is in [progress.md](progress.md).
+- Visitors get hungry, thirsty, sick and need toilets; they buy at shops and side shows, use toilets, drop litter; hired handymen and mechanics clean and repair, other employees wander. Attraction prices are editable. Staff tiredness, patrol areas, golden tickets are not simulated. Details: [arrival and walking](../decompile/subsystem-visitor-arrival.md#needs-shops-and-litter).
+- World parks introduce themselves with their costumed advisor; Theme Park Inc's eighteen missions have a mail-style window (Objectives and Challenges tabs; challenges are listed, not played), briefing voice and measurable objectives (golden tickets are not simulated). Details: [godot-runtime.md](../projects/godot-runtime.md#theme-park-inc-missions).
 - Every bottom-bar entry opens a window: staff list and file (fire, patrol area), training room, staff and attraction finances, loans (working), financial, park and visitor statistics, visitor list, park gates, park and overview maps. Unsimulated figures read n/a: [godot-runtime.md](../projects/godot-runtime.md#management-windows).
 - Park HUD is a single bottom bar with a round action dock; settings have tabs on top. Details: [godot-runtime.md](../projects/godot-runtime.md#park-hud).
 - First Android build (debug APK, arm64) with touch and stick camera controls; see [godot-runtime.md](../projects/godot-runtime.md#android).

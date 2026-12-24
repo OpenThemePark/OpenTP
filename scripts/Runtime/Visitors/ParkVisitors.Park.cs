@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using OpenTP.Simulation.Research;
 using OpenTP.Simulation.Staff;
 using OpenTP.Simulation.Timing;
 using OpenTP.Simulation.Visitors;
@@ -17,6 +18,36 @@ public sealed partial class ParkVisitors
 	public int Sales { get; private set; }
 
 	public IReadOnlyList<NativeStaff> Employees => _visitors.Staff;
+
+	private readonly List<NativeCell> _schools = [], _labs = [];
+
+	public IReadOnlyList<NativeCell> TrainingRooms => _schools;
+
+	public IReadOnlyList<NativeCell> ResearchRooms => _labs;
+
+	/// <summary>The park's research lab.</summary>
+	internal ResearchLab Research { get; } = new();
+
+	/// <summary>Whether the park may build this: nothing to research, or researched.</summary>
+	internal bool IsAvailable( TpiObjectInfo info )
+		=> info.Upgrades.Length == 0 || info.Upgrades[0].CostOfResearch <= 0 || Research.IsDone( info.Id );
+
+	/// <summary>Sends an employee to the training room.</summary>
+	internal bool Train( ushort entityId, int ability ) => _visitors.Train( entityId, ability );
+
+	internal NativeStaff? Employee( ushort entityId )
+		=> _staff.TryGetValue( entityId, out var entry ) ? entry.Person : null;
+
+	public void Trained( NativeStaff staff )
+		=> _level.Staff?.Trained( (ushort)staff.Id, staff.Ability, staff.Experience );
+
+	private void RunResearch( uint turn )
+	{
+		var factor = _visitors.Staff.Where( staff => staff.Researching ).Sum( staff => staff.ResearchFactor );
+		var cost = Research.Tick( turn, factor );
+		if ( cost > 0 )
+			_finance.Withdraw( cost );
+	}
 
 	public int LitterCount => _visitors.Litter.Count;
 
@@ -57,9 +88,17 @@ public sealed partial class ParkVisitors
 	{
 		var members = _level.Staff?.Members ?? [];
 		foreach ( var member in members )
-			if ( !_staff.ContainsKey( member.EntityId ) )
-				_staff.Add( member.EntityId,
-					(member, _visitors.Hire( member.EntityId, Job( member.Role ), Native( member.Tile ) )) );
+		{
+			if ( _staff.ContainsKey( member.EntityId ) )
+				continue;
+			var person = _visitors.Hire( member.EntityId, Job( member.Role ), Native( member.Tile ) );
+			person.Experience = member.Experience;
+			person.Wage = member.MonthlyWage;
+			// Agencies give 10, 20, 30 and 50 percent more from training.
+			person.TrainingBonus = member.AgencyTier switch { 0 => 10, 1 => 20, 2 => 30, _ => 50 };
+			person.Ability = _level.Staff!.AbilityOf( member.EntityId );
+			_staff.Add( member.EntityId, (member, person) );
+		}
 
 		foreach ( var (member, person) in _staff.Values )
 			person.Zone = _level.Staff?.PatrolOf( member.EntityId ) is { } area

@@ -110,6 +110,12 @@ public class NativeVisitorsTests
 		public void PayPrize( int amount ) => Sales -= amount;
 		public List<NativeRide> Repairs = [];
 		public void Repaired( NativeRide ride ) => Repairs.Add( ride );
+		public List<NativeCell> Schools = [];
+		public IReadOnlyList<NativeCell> TrainingRooms => Schools;
+		public List<NativeCell> Labs = [];
+		public IReadOnlyList<NativeCell> ResearchRooms => Labs;
+		public List<NativeStaff> Graduates = [];
+		public void Trained( NativeStaff staff ) => Graduates.Add( staff );
 	}
 
 	// What the bellows script does with its variables: takes the name, keeps the person a
@@ -299,6 +305,49 @@ public class NativeVisitorsTests
 		Assert.Equal( NativeStaffState.Idle, mechanic.State );
 		visitors.Fire( 1 );
 		Assert.Single( visitors.Staff );
+	}
+
+	[Fact]
+	public void AnExperiencedEmployeeLearnsAnAbilityInTheTrainingRoom()
+	{
+		var (visitors, park, _) = Build();
+		park.Schools.Add( new NativeCell( 12, 25 ) );
+		var gardener = visitors.Hire( 1, NativeStaffJob.Gardener, new NativeCell( 10, 25 ) );
+		gardener.Experience = 20000;
+		Assert.False( visitors.Train( 1, 10 ) );
+		gardener.Experience = 40000;
+		gardener.TrainingBonus = 20;
+		Assert.False( visitors.Train( 1, 2 ) );
+		Assert.True( visitors.Train( 1, 10 ) );
+
+		for ( uint turn = 1; turn < 2000 && park.Graduates.Count == 0; turn++ )
+			visitors.Tick( turn );
+
+		Assert.Equal( (10, 0, 54000), (gardener.Ability, gardener.Learning, gardener.Experience) );
+	}
+
+	[Fact]
+	public void ScientistsAtTheLabFinishAProjectAndItIsPaidFor()
+	{
+		var (visitors, park, _) = Build();
+		park.Labs.Add( new NativeCell( 12, 25 ) );
+		var scientist = visitors.Hire( 1, NativeStaffJob.Researcher, new NativeCell( 10, 25 ) );
+		(scientist.Experience, scientist.Wage) = (50000, 100);
+		for ( uint turn = 1; turn < 500 && !scientist.Researching; turn++ )
+			visitors.Tick( turn );
+		Assert.True( scientist.Researching );
+		Assert.Equal( 4, scientist.ResearchFactor );
+
+		var lab = new OpenTP.Simulation.Research.ResearchLab();
+		Assert.True( lab.Start( 7, 100 ) );
+		Assert.False( lab.Start( 7, 100 ) );
+		var paid = 0;
+		for ( uint turn = 1; turn < 2000 && !lab.IsDone( 7 ); turn++ )
+			paid += lab.Tick( turn, scientist.ResearchFactor );
+
+		Assert.True( lab.IsDone( 7 ) );
+		Assert.Null( lab.Project( 0 ) );
+		Assert.InRange( paid, 40, 100 );
 	}
 
 	[Fact]

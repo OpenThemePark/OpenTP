@@ -86,6 +86,9 @@ public partial class IncBuildLayer : CanvasLayer
 		root.AddChild( _missionDialog );
 		_missionDialog.Init( missions, loader );
 		missions.Announce += _missionDialog.Open;
+		_researchLabDialog.Obstacle = () => missions.Here && missions.Mission?.BlockingObstacle is { ResearchEffort: > 0 } blocking
+			? (blocking.Type, blocking.ResearchEffort, UiText.ObjectSign( blocking.Type )?.Replace( '\n', ' ' ) ?? $"#{blocking.Type}")
+			: null;
 
 		_cameraStaticOverlay = new IncCameraStaticOverlay();
 		root.AddChild( _cameraStaticOverlay );

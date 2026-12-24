@@ -108,15 +108,31 @@ public sealed partial class ParkMissions : Node
 		var goals = new MissionGoals( mission.Number, obstacle, mission.ObstacleOpenedId,
 			mission.ExitStatistics.Select( s => new MissionStatistic( (MissionStatisticType)s.Type, s.TargetValue ) ).ToList() );
 
-		// Research, training, golden tickets and obstacles are not simulated yet: left unknown.
+		// Golden tickets are not simulated yet: left unknown.
 		var finance = _loader.Finance;
+		var visitors = _loader.Visitors;
+		var staffed = _loader.Staff;
+		bool? researched = obstacle == null || visitors == null ? null : visitors.Research.IsDone( obstacle.ObjectId );
+		// Stand-in for the work on an obstacle: it opens once its research and staff are there
+		// and it costs no golden tickets.
+		bool? opened = obstacle != null && staffed != null && obstacle.GoldenTickets == 0 &&
+			(obstacle.ResearchEffort <= 0 || researched == true) &&
+			obstacle.Staff.All( need => Trained( need.Role, need.Ability ) >= need.Number ) ? true : null;
 		var facts = new MissionFacts(
 			BankBalance: finance == null ? null
 				: finance.Balance - finance.Account.Loans.Where( loan => loan.Bought != 0 ).Sum( loan => loan.Amount ),
 			VisitorsInPark: _loader.Visitors?.All.Count,
-			HiredStaff: _loader.Staff is { } staff ? staff.HiredCount : null );
+			HiredStaff: staffed != null ? staffed.HiredCount : null,
+			TrainedStaff: staffed != null ? Trained : null,
+			HasResearchLab: visitors == null ? null : _loader.HasResearchRoom(),
+			ObstacleResearched: researched,
+			ObstacleOpened: opened );
 		return MissionRules.Evaluate( goals, facts );
 	}
+
+	private int Trained( OpenTP.Simulation.Staff.SimulationStaffRole role, int ability )
+		=> _loader.Staff?.Members.Count( member =>
+			member.Role == role && _loader.Staff.AbilityOf( member.EntityId ) == ability ) ?? 0;
 
 	private void Save( string key, Variant value )
 	{

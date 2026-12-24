@@ -271,6 +271,8 @@ public sealed partial class IncAttractDialog
 			.Where(o => LobbyProgress.InCatalogue(o) || ParkCursorController.IsLandPurchaseDefinition(o))
 			.Select(o => (Item: o, Cost: LobbyProgress.TicketPrice(o)))
 			.Where(x => x.Cost == 0 || (box != null && x.Item.Category == ObjectCategory.Ride))
+			// What still needs research is not for sale yet.
+			.Where(x => x.Item.Metadata is not { } info || _loader.Visitors?.IsAvailable(info) != false)
 			.Select(x => new CatalogEntry(x.Item, x.Cost, x.Cost > 0 ? box! : x.Item))
 			.OrderBy(entry => entry.Tickets)
 			.ThenBy(entry => entry.Title, StringComparer.OrdinalIgnoreCase)

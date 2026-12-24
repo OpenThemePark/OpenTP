@@ -23,6 +23,7 @@ related:
 ## Start Here
 
 - [Current state](summary/current-state.md) for a cross-project status snapshot.
+- [Progress by topic](summary/progress.md) for what works and what is missing, subject by subject.
 - [Sub-agent roster](summary/sub-agent-roster.md) for recurring OpenTP delegation roles.
 - [Page catalog](summary/page-catalog.md) for one-line summaries of every maintained page.
 - [Supported formats](reference/supported-formats.md) for parser/viewer/runtime support status.

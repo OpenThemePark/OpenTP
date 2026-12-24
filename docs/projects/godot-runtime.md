@@ -163,6 +163,11 @@ dotnet test source/OpenTP.Simulation.Tests/OpenTP.Simulation.Tests.csproj
 All UI dialogs that embed 3D MD2 assets use `UiViewportHelper` (in `scripts/Runtime/UI/General/`). These rules apply everywhere, not just in the debug builder.
 
 ### FrameToMeshBounds — must always reset position first
+The Research Lab window puts a team on the mission obstacle or a locked object; the build
+catalogue hides what is not researched. The Training Room sends an employee with 30 %
+experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
+tickets opens once its research and trained staff are there (stand-in).
+
 
 `FrameToMeshBounds` resets `backdropNode.Position = Vector3.Zero` before computing bounds. Removing this breaks repeated calls: `TryGetMergedMeshBounds` applies `root.Transform.AffineInverse()` which includes the position set by the previous call, doubling the offset each time and pushing the mesh off-screen.
 

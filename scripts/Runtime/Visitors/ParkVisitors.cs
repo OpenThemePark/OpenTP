@@ -170,6 +170,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		SyncRides();
 		SyncStaff();
 		AgeRides( (uint)turn );
+		RunResearch( (uint)turn );
 		_visitors.Tick( (uint)turn );
 		_sinceTurn = 0;
 		SyncLitter();
