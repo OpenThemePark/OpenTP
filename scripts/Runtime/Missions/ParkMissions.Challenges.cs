@@ -9,8 +9,13 @@ public sealed partial class ParkMissions
 {
 	// levels/Standard.sam, Challenges.DaysBetweenOffers.
 	private const int DaysBetweenOffers = 20;
-	// Visitors' average happiness, visitors present, and customers of one attraction.
-	private const int Happiness = 36, VisitorCount = 37, RideCustomers = 17;
+	// What 005e5de0 counts at a shop sale, then visitors' average happiness, visitors present,
+	// and customers of one attraction.
+	private const int HotDogs = 2, Drinks = 3, Balloons = 6, DrinkAndIceTakings = 45,
+		Happiness = 36, VisitorCount = 37, RideCustomers = 17;
+	// UsageInfo.ShopType and SpecialIngredient.
+	private const int FoodShop = 2, DrinkShop = 4, BalloonShop = 6;
+	private const int Sausage = 1, Ice = 3, Sugar = 4;
 
 	private readonly Dictionary<int, (ParkChallenge Challenge, ChallengeRun Run)> _runs = new();
 	private readonly Dictionary<int, int> _baselines = new();
@@ -22,13 +27,16 @@ public sealed partial class ParkMissions
 	public ChallengeState? ChallengeStateOf( int id ) => ChallengeWon( id ) == true ? ChallengeState.Won
 		: _runs.TryGetValue( id, out var entry ) ? entry.Run.State : null;
 
+	/// <summary>The figure a challenge stands at, zero when the park does not run it.</summary>
+	public int ChallengeValue( int id ) => _runs.TryGetValue( id, out var entry ) ? entry.Run.Value : 0;
+
 	/// <summary>Takes on an offered challenge.</summary>
 	public bool AcceptChallenge( int id )
 	{
 		if ( ChallengeStateOf( id ) != ChallengeState.Offered || !_runs.TryGetValue( id, out var entry ) )
 			return false;
 		entry.Run.Accept( Day );
-		_baselines[id] = Customers( entry.Challenge.Object );
+		_baselines[id] = Total( entry.Challenge );
 		return true;
 	}
 
@@ -59,11 +67,9 @@ public sealed partial class ParkMissions
 			{
 				Happiness => visitors.All.Count == 0 ? 0 : (int)visitors.All.Average( v => v.Happiness ),
 				VisitorCount => visitors.All.Count,
-				_ => Customers( challenge.Object ) - _baselines.GetValueOrDefault( id ),
+				_ => Total( challenge ) - _baselines.GetValueOrDefault( id ),
 			};
-			run.CheckTrigger( day, Number, challenge.Type == RideCustomers
-				? HasRide( challenge.Object )
-				: visitors.All.Count >= challenge.Trigger );
+			run.CheckTrigger( day, Number, Triggered( challenge, visitors.All.Count ) );
 
 			var before = run.State;
 			run.Update( day );
@@ -86,7 +92,7 @@ public sealed partial class ParkMissions
 		var inPark = SamLoader.LoadLevel( $"levels/{_boardPark}" ).ChallengeTypes;
 		foreach ( var c in ParkChallenges.Load() )
 		{
-			if ( !inPark.Contains( c.Id ) || c.Type is not (Happiness or VisitorCount or RideCustomers) ||
+			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers) ||
 				 ChallengeWon( c.Id ) == true )
 				continue;
 			_runs.Add( c.Id, (c, new ChallengeRun( new ChallengeRule( c.Type, c.Days, c.Preparation, c.Target,
@@ -95,11 +101,39 @@ public sealed partial class ParkMissions
 		_board = new ChallengeBoard( _runs.Values.Select( e => e.Run ).ToList(), DaysBetweenOffers );
 	}
 
-	private IEnumerable<OpenTP.Simulation.Visitors.NativeRide> RidesOf( int objectId )
-		=> _loader.Placed().Where( p => p.Object.Id == objectId )
+	// The count a challenge measures from its acceptance on.
+	private int Total( ParkChallenge challenge ) => challenge.Type switch
+	{
+		HotDogs => Rides( IsHotDogShop ).Sum( ride => ride.Customers ),
+		Drinks => Rides( IsDrinkShop ).Sum( ride => ride.Customers ),
+		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ),
+		DrinkAndIceTakings => Rides( info => IsDrinkShop( info ) || IsIceShop( info ) ).Sum( ride => ride.Takings ),
+		RideCustomers => Rides( info => info.Id == challenge.Object ).Sum( ride => ride.Customers ),
+		_ => 0,
+	};
+
+	// The type's condition of 005c36d0. "Visitors ever" is read as visitors present.
+	private bool Triggered( ParkChallenge challenge, int visitors ) => challenge.Type switch
+	{
+		HotDogs => Rides( IsHotDogShop ).Any(),
+		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ) >= challenge.Trigger,
+		DrinkAndIceTakings => Rides( IsDrinkShop ).Any() && Rides( IsIceShop ).Any() && visitors > 25,
+		RideCustomers => Rides( info => info.Id == challenge.Object ).Any(),
+		_ => visitors >= challenge.Trigger,
+	};
+
+	private static bool IsHotDogShop( TpiObjectInfo info )
+		=> info.Usage.ShopType == FoodShop && info.Usage.SpecialIngredient == Sausage;
+
+	private static bool IsDrinkShop( TpiObjectInfo info )
+		=> info.Usage.ShopType == DrinkShop && info.Usage.SpecialIngredient == Ice;
+
+	private static bool IsIceShop( TpiObjectInfo info )
+		=> info.Usage.ShopType == DrinkShop && info.Usage.SpecialIngredient == Sugar;
+
+	private static bool IsBalloonShop( TpiObjectInfo info ) => info.Usage.ShopType == BalloonShop;
+
+	private IEnumerable<OpenTP.Simulation.Visitors.NativeRide> Rides( Func<TpiObjectInfo, bool> wanted )
+		=> _loader.Placed().Where( p => wanted( p.Object ) )
 			.Select( p => _loader.Visitors?.RideAt( p.Root ) ).OfType<OpenTP.Simulation.Visitors.NativeRide>();
-
-	private bool HasRide( int objectId ) => RidesOf( objectId ).Any();
-
-	private int Customers( int objectId ) => RidesOf( objectId ).Sum( ride => ride.Customers );
 }

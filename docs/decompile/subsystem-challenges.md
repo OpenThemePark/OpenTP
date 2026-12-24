@@ -28,5 +28,20 @@ Traced in `Game.exe`; implemented in `ChallengeCore.cs`. Field names come from t
 | `005c3f60` | win test per type |
 | `005c4250` / `005c47d0` | won: cash, tickets, share effect / lost: back to offered, loss counted |
 
+## Counts from sales
+
+`005e5de0` (money taken at an attraction) adds to the running challenges through `005c8940`, by
+`UsageInfo.ShopType` and, for food (2) and drink (4) shops, `SpecialIngredient`:
+
+| Shop | Challenge type counted |
+|---|---|
+| food or drink, ingredient 1 (hot dog) | 2 |
+| food or drink, ingredient 2 (salt) | 1 |
+| food or drink, ingredient 3 (ice) | 3, and the money to 45 |
+| food or drink, ingredient 4 (sugar) | 4, and the money to 45 |
+| gift (1) / type 3 / costume (5) / balloon (6) | 5 / 8 / 7 / 6, one per sale |
+
+Ride users leaving are counted for types 17, 52, 57 and 58 (`0061a540`).
+
 Not traced: what each park figure read by `005c4dd0` counts, the extra stop condition at `005b1d30`,
 and the effects of repeated losses.
