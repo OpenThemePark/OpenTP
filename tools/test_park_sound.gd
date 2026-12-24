@@ -32,7 +32,8 @@ func start():
     var errors=0
     var energy=[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO]
     var phase=-1
-    var start=0
+    var mixed_frames=0
+    var mix_rate=AudioServer.get_mix_rate()
     var probe
     for frame in range(400):
         await process_frame
@@ -43,24 +44,30 @@ func start():
                 var id=p.get_meta("rse_sound",-1)
                 if not seen.has(id) and p.playing:
                     seen[id]=true
-                    print("SOUND ",id," ",p.global_position," ",p.stream.get_length()," ",p.volume_db," ",p.stream.data.size())
-                    if p.global_position.distance_to(obj.global_position)>0.01 or p.stream.stereo or p.stream.data.size()==0: errors+=1
+                    print("SOUND ",id," ",p.global_position," ",p.stream.get_class()," ",p.volume_db)
+                    if p.global_position.distance_to(obj.global_position)>0.01: errors+=1
+                    if p.stream is AudioStreamWAV:
+                        if p.stream.stereo or p.stream.data.size()==0: errors+=1
+                    elif p.stream is AudioStreamGenerator:
+                        if not p.has_stream_playback() or p.get_meta("rse_sample",0)<=0: errors+=1
+                    else: errors+=1
                     if id==126:
                         probe=p
                         probe.bus="GateTest"
-                        start=Time.get_ticks_msec()
+                        capture.clear_buffer()
                         phase=0
         if phase>=0 and phase<3:
-            var age=Time.get_ticks_msec()-start
-            if age>120:
-                for v in capture.get_buffer(capture.get_frames_available()): energy[phase]+=v.abs()
-            else: capture.clear_buffer()
-            if age>360:
+            # Dummy mixes in large blocks. Discard the first 120 ms of audio,
+            # even if a slow render frame receives the whole block at once.
+            for v in capture.get_buffer(capture.get_frames_available()):
+                mixed_frames+=1
+                if mixed_frames>mix_rate*0.12: energy[phase]+=v.abs()
+            if mixed_frames>mix_rate*0.36:
                 phase+=1
-                start=Time.get_ticks_msec()
+                mixed_frames=0
                 cam.global_position=gate.global_position+Vector3(50 if phase==1 else 600,20,45)
     print("PAN ",energy)
-    if energy[0].y<=energy[0].x or energy[1].x<=energy[1].y or energy[2].length()>0.01: errors+=1
+    if phase!=3 or energy[0].y<=energy[0].x or energy[1].x<=energy[1].y or energy[2].length()>0.01: errors+=1
     for id in ([224,126,127,76,158] if loader.LevelName=="science" else [126,127]):
         if not seen.has(id): errors+=1
     print("PARK_AUDIO ",seen," errors=",errors)

@@ -5,6 +5,7 @@ public sealed partial class RseMachine
 {
 	// Optional presentation observer. No object allocation or VM state changes.
 	public event Action<RseOpcode, int, int, int, int>? ObjectCue;
+	public event Action<int, int, int>? SoundParameter;
 	private readonly IRseRuntimeHost? _host;
 	private readonly IRseTourRuntimeHost? _tourHost;
 	private int _conditionResult;
@@ -402,6 +403,10 @@ public sealed partial class RseMachine
 					IsWaitingForAnimation = true;
 				break;
 
+			// Game.exe 006a7ac9..006a7bac forwards slot, parameter and value to sound handles.
+			case RseOpcode.SETOBJPARAM when ops.Length == 3:
+				SoundParameter?.Invoke( GetValue( ops[0] ), GetValue( ops[1] ), GetValue( ops[2] ) );
+				break;
 			case RseOpcode.ADDOBJ when ops.Length == 4:
 				ObjectCue?.Invoke( instruction.Opcode, GetValue( ops[0] ), GetValue( ops[1] ), GetValue( ops[2] ), GetValue( ops[3] ) );
 				break;

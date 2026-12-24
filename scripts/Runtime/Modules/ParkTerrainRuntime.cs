@@ -34,6 +34,15 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		Vector2I Anchor,
 		List<Vector2I> Footprint );
 
+	internal Vector2I? PlacedAnchor( Node3D root )
+		=> _placedObjectsByAnchor.Values.FirstOrDefault( placed => placed.Root == root )?.Anchor;
+
+	internal Vector2I? DemolitionTile( Node3D root )
+		=> _placedObjectsByAnchor.Values.FirstOrDefault( placed => placed.Root == root && placed.Footprint.Count > 0 )?.Footprint[0];
+
+	public int? PlacedTurns( Node3D root )
+		=> _placedObjectsByAnchor.Values.FirstOrDefault( placed => placed.Root == root )?.Object.PlacementTurns;
+
 	private readonly record struct PathTileState(
 		TerrainPathTileKind Kind,
 		TerrainPathConnectionFlags ExtraConnections );

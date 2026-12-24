@@ -112,12 +112,51 @@ public partial class LevelLoader
 		foreach ( var cell in floor )
 			if ( !visualLocks.Contains( cell ) ) regions.Remove( cell );
 
+		RejoinStrays( regions, floor );
+
 		foreach ( var (cell, region) in regions )
 		{
 			if ( buildLocks.Contains( cell ) ) region.BuildLocks.Add( cell );
 			if ( _parkLockManagedBrightnessTiles.Contains( cell ) ) region.TerrainLocks.Add( cell );
 		}
 		return regions;
+	}
+
+	// The contours are a fit (see above) and overshoot by a tile or two, leaving bits of one
+	// expansion inside another: the top one then opened a strip of the lake's pocket. A patch
+	// cut off from its expansion's main ground goes to the one it borders most.
+	private void RejoinStrays( Dictionary<Vector2I, PreviewRegion> regions, HashSet<Vector2I> floor )
+	{
+		var steps = new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down };
+		var moves = new List<(List<Vector2I> Cells, PreviewRegion To)>();
+		foreach ( var region in _previewRegions )
+		{
+			var left = regions.Where( pair => pair.Value == region && floor.Contains( pair.Key ) )
+				.Select( pair => pair.Key ).ToHashSet();
+			var patches = new List<List<Vector2I>>();
+			while ( left.Count > 0 )
+			{
+				var patch = new List<Vector2I> { left.First() };
+				left.Remove( patch[0] );
+				for ( int i = 0; i < patch.Count; i++ )
+					foreach ( var step in steps )
+						if ( left.Remove( patch[i] + step ) )
+							patch.Add( patch[i] + step );
+				patches.Add( patch );
+			}
+
+			foreach ( var patch in patches.OrderByDescending( patch => patch.Count ).Skip( 1 ) )
+			{
+				var borders = patch.SelectMany( cell => steps.Select( step => regions.GetValueOrDefault( cell + step ) ) )
+					.Where( other => other != null && other != region ).ToList();
+				if ( borders.Count > 0 )
+					moves.Add( (patch, borders.GroupBy( other => other! ).MaxBy( group => group.Count() )!.Key) );
+			}
+		}
+
+		foreach ( var (cells, to) in moves )
+			foreach ( var cell in cells )
+				regions[cell] = to;
 	}
 
 	private static bool InsideBoundary( Vector2I tile, List<(int X, int Y)> points )
@@ -145,7 +184,6 @@ public partial class LevelLoader
 			region.Open = open;
 			changed = true;
 			float light = open ? FloorTileBrightness : LockedHoardingTileBrightness;
-			foreach ( var material in region.Materials ) material.SetShaderParameter( "TileBrightness", light );
 			foreach ( var cell in region.TerrainLocks )
 			{
 				if ( open ) _terrainBrightnessByMapCoord.Remove( cell );

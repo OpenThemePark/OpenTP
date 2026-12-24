@@ -69,7 +69,7 @@ public sealed partial class RideDialog : Control
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		MouseFilter = MouseFilterEnum.Stop;
 
-		var panel = new Control { Position = new Vector2( 180, 60 ), Size = new Vector2( 1400, 900 ) };
+		var panel = IncWindowSkin.CenteredPanel( new Vector2( 1400, 900 ) );
 		AddChild( panel );
 		IncWindowSkin.Backdrop( panel );
 		var margin = new MarginContainer { Size = panel.Size };
@@ -370,17 +370,6 @@ public sealed partial class RideDialog : Control
 			QueueRedraw();
 		}
 
-		public override void _Draw()
-		{
-			DrawRect( new Rect2( Vector2.Zero, Size ), new Color( 0.2f, 0.2f, 0.22f ) );
-			const int Segments = 32;
-			float width = Size.X * Mathf.Max( _value, 0 ) / Segments;
-			for ( int i = 0; i < Segments && width > 0; i++ )
-			{
-				float t = i / (Segments - 1f);
-				DrawRect( new Rect2( i * width, 0, width + 0.5f, Size.Y ),
-					t < 0.5f ? new Color( 1, t * 2, 0 ) : new Color( 2 * (1 - t), 1 - (t - 0.5f) * 0.3f, 0 ) );
-			}
-		}
+		public override void _Draw() => IncWindowSkin.DrawGauge( this, new Rect2( Vector2.Zero, Size ), _value );
 	}
 }

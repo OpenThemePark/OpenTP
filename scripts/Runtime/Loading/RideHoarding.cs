@@ -12,12 +12,8 @@ public partial class RideHoarding : Node3D
 	// Ground ends, left then right seen from outside, ordered round the centre.
 	private readonly List<(Vector3 Left, Vector3 Right)> _panels = new();
 	private readonly ImmediateMesh _mesh = new();
-	private readonly StandardMaterial3D _material = new()
-	{
-		ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-		CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-		TextureRepeat = false,
-	};
+	private static readonly Shader WallShader = GD.Load<Shader>( "res://shaders/hoarding.gdshader" );
+	private readonly ShaderMaterial _material = new() { Shader = WallShader };
 	private float _progress;
 	private bool _raised;
 
@@ -31,11 +27,17 @@ public partial class RideHoarding : Node3D
 		AddChild( wall );
 	}
 
-	public void Raise( Texture2D? picture )
+	/// <param name="standing">The wall is there already, as in a park just loaded.</param>
+	public void Raise( Texture2D? picture, bool standing = false )
 	{
-		_material.AlbedoTexture = picture;
+		_material.SetShaderParameter( "Color", picture );
 		_raised = true;
-		SetProcess( true );
+		if ( standing )
+		{
+			_progress = 1f;
+			Redraw();
+		}
+		SetProcess( !standing );
 	}
 
 	public void Lower()

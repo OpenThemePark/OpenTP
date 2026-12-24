@@ -10,13 +10,65 @@ using System.Threading.Tasks;
 internal sealed class ParkSoundBank(OpenTP.BaseFileSystem fs, string level)
 {
     internal sealed record Sample(string Path, int Index, int Threshold, float Gain);
-    private readonly Dictionary<int, Dictionary<int,List<Sample>>> _maps = new();
+    internal sealed record Link(int Target, byte Low, byte High);
+    internal sealed record Group(int Weight, int MinimumMs, int MaximumMs)
+    {
+        internal readonly List<Sample> Samples = new();
+        internal readonly List<Link> Links = new();
+
+        internal Sample? Pick(int previous = -1)
+        {
+            if (Samples.Count == 0) return null;
+            if (Samples.Count == 1) return Samples[0];
+            // 008a3d28..008a3d97: inclusive thresholds, then skip the last
+            // variant when continuing a sequence with at least three choices.
+            int roll = Random.Shared.Next(65536);
+            int index = Samples.FindIndex(x => roll <= x.Threshold);
+            if (index < 0) index = Samples.Count-1;
+            if (Samples.Count > 2 && Samples[index].Index == previous)
+                index = (index+1) % Samples.Count;
+            return Samples[index];
+        }
+
+        // Game.exe 008a3920: the upper endpoint is exclusive.
+        internal int Delay() => Random.Shared.Next(Math.Min(MinimumMs, MaximumMs), Math.Max(MinimumMs, MaximumMs));
+    }
+
+    internal sealed record Cue(int Flags, int Parameter, Group[] Groups)
+    {
+        // 008a34e0, 008a7e80: a slot is a control handle, not a loop flag.
+        internal bool Loop => (Flags & 8) != 0;
+        internal bool Sequence => (Flags & 4) != 0 && !Loop;
+        internal bool Continuous => Sequence && Array.TrueForAll(Groups, g =>
+            (Groups.Length == 1 || g.Links.Count > 0) && g.MinimumMs == 0 && g.MaximumMs == 0);
+
+        // 008a5c00..008a5d0b. Link bounds are inclusive. Weight belongs
+        // to the destination group, independently of its sample thresholds.
+        internal Group? Next(Group current, int value)
+        {
+            if (!Sequence) return null;
+            if (current.Links.Count == 0) return Groups.Length == 1 ? current : null;
+            int total = 0;
+            foreach (var link in current.Links)
+                if (value >= link.Low && value <= link.High) total += Groups[link.Target].Weight;
+            if (total <= 0) return null;
+            int roll = Random.Shared.Next(total);
+            foreach (var link in current.Links)
+                if (value >= link.Low && value <= link.High && (roll -= Groups[link.Target].Weight) <= 0)
+                    return Groups[link.Target];
+            return null;
+        }
+    }
+
+    private readonly Dictionary<int, Dictionary<int,Cue>> _maps = new();
     private readonly Dictionary<(string,int),Task<byte[]?>> _pcm = new();
     private readonly Dictionary<string,byte[]> _banks = new();
     private readonly Dictionary<(byte[],bool),AudioStreamWav> _streams = new();
     private static readonly SemaphoreSlim Workers = new(2);
 
-    internal Sample? Select(int kind, int id)
+    internal Sample? Select(int kind, int id) => Lookup(kind,id)?.Groups[0].Pick();
+
+    internal Cue? Lookup(int kind, int id)
     {
         if (!_maps.TryGetValue(kind, out var map))
         {
@@ -24,14 +76,17 @@ internal sealed class ParkSoundBank(OpenTP.BaseFileSystem fs, string level)
             try { ReadMap(kind, map); }
             catch (Exception e) { map.Clear(); GD.PushWarning($"Park audio {level}/{kind}: {e.Message}"); }
         }
-        if (!map.TryGetValue(id, out var choices) || choices.Count == 0) return null;
-        int roll = Random.Shared.Next(65535);
-        return choices.Find(x => roll < x.Threshold) ?? choices[^1];
+        return map.TryGetValue(id, out var cue) && cue.Groups.Length != 0 ? cue : null;
     }
 
     internal AudioStreamWav Stream(int kind, int id, byte[] pcm, bool persistent)
     {
-        bool loop = persistent && _maps[kind][id].Count == 1;
+        var cue = _maps[kind][id];
+        return Stream(pcm, persistent && cue.Groups.Length == 1 && cue.Groups[0].Samples.Count == 1);
+    }
+
+    internal AudioStreamWav Stream(byte[] pcm, bool loop)
+    {
         if (_streams.TryGetValue((pcm,loop),out var cached)) return cached;
         var stream = new AudioStreamWav { Format=AudioStreamWav.FormatEnum.Format16Bits, MixRate=22050, Data=pcm };
         if (loop)
@@ -42,7 +97,7 @@ internal sealed class ParkSoundBank(OpenTP.BaseFileSystem fs, string level)
         return _streams[(pcm,loop)]=stream;
     }
 
-    private void ReadMap(int kind, Dictionary<int,List<Sample>> map)
+    private void ReadMap(int kind, Dictionary<int,Cue> map)
     {
         string? cat = kind switch { 3 or 5 => "rides", 4 or 8 => "ambient", 6 => "kids", 7 => "staff", 9 => "ui",
             100 => "locallobbysfx", 101 => "globallobbysfx", _ => null }; // 100, 101: the lobby screen
@@ -63,21 +118,31 @@ internal sealed class ParkSoundBank(OpenTP.BaseFileSystem fs, string level)
             int id=At(52+20*i), groups=At(56+20*i);
             long data=cursor+42L*groups;
             if (groups<0 || data>r.BaseStream.Length) throw new InvalidDataException();
-            var samples=map[id]=new();
+            int flags=At(52+20*i+16);
+            var cue=map[id]=new Cue(flags & 0xffff, (flags >> 16) & 255, new Group[groups]);
             for (int j=0;j<groups;j++,cursor+=42)
             {
                 int n=At(cursor), links=At(cursor+4);
                 if (n<0 || links<0 || data+16L*n+8L*links>r.BaseStream.Length) throw new InvalidDataException();
                 r.BaseStream.Position=cursor+12;
                 float gain=r.ReadByte()/100f;
+                r.BaseStream.Position=cursor+16;
+                int low=r.ReadUInt16(), high=r.ReadUInt16();
+                var group=cue.Groups[j]=new Group(At(cursor+30),low,high);
                 for (int k=0;k<n;k++,data+=16)
                 {
                     int index=At(data), threshold=At(data+4), archive=At(data+12);
                     if (index<=0 || archive<=0 || archive>archives.Entries.Length) continue;
                     string stem=Path.GetFileName(archives.Entries[archive-1].ArchivePath.Replace('\\','/'));
-                    samples.Add(new Sample($"{root}/{stem}HD.sdt",index,threshold,gain));
+                    group.Samples.Add(new Sample($"{root}/{stem}HD.sdt",index,threshold,gain));
                 }
-                data+=8L*links;
+                for (int k=0;k<links;k++,data+=8)
+                {
+                    int target=At(data)-1;
+                    if ((uint)target >= groups) continue;
+                    r.BaseStream.Position=data+6;
+                    group.Links.Add(new Link(target,r.ReadByte(),r.ReadByte()));
+                }
             }
             cursor=data;
         }

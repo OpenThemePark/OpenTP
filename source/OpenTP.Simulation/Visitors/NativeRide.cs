@@ -216,9 +216,12 @@ public sealed class NativeRide
 		return (float)(((double)byLoad + bySpeed) * wear.Rate * 0.5);
 	}
 
+	public bool MechanicRequested { get; internal set; }
+
 	/// <summary>005e2910: an engineer has been.</summary>
 	public void Repair()
 	{
+		MechanicRequested = false;
 		Condition = 100;
 		Script.Set( "VAR_WORN", 0 );
 		Script.Set( "VAR_BREAKSTAT", 0 );

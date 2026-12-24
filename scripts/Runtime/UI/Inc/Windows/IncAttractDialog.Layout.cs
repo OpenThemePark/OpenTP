@@ -67,10 +67,10 @@ public sealed partial class IncAttractDialog
 			return;
 
 		_panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		_panel.OffsetLeft   =  _scale.I(150);
-		_panel.OffsetTop    =  _scale.I(20);
-		_panel.OffsetRight  = -_scale.I(DialogContentPadding);
-		_panel.OffsetBottom = -_scale.I(62);
+		_panel.OffsetLeft = _scale.F( 85f );
+		_panel.OffsetRight = -_panel.OffsetLeft;
+		_panel.OffsetTop = _scale.F( 41f );
+		_panel.OffsetBottom = -_panel.OffsetTop;
 	}
 
 	private void ApplySplitLayout()

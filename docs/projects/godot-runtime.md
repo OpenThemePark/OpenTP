@@ -68,9 +68,37 @@ Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu
 
 One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, path, demolish, first person) with the happiness gauge, money and date, the six category buttons (`IncBottomBar`), then compass, turn, zoom and game menu (`IncCameraCluster`). The postcard tool is no longer offered. Settings (`OptionsMenuDialog`) are a light sheet with picture tabs; with a pad: L1/R1 change tab, square applies, triangle restores defaults.
 
+## Shading closed land
+
+`LevelLoader.ParkShade.cs` writes one light value per map tile into the global texture `park_shade`, and the surface, sign and lake shaders read it at each pixel's world position. Ground, water, walls, obstacles, rides and paths on closed or unbought land therefore share one shade, 0.53 of the lit colour as measured on a capture of the original, fading over two tiles. Only cameras that leave render layer 20 out (`LevelLoader.ParkViewLayer`: the park camera and the camcorder) are shaded, so the interface's model views are not. A script camera that must see the shade clears that layer too. `ParkShadeAt(tile)` reads the value.
+
+The mission contours are a fit and overshoot by a tile or two, so a patch of one expansion cut off from its main ground goes to the expansion it borders most (`RejoinStrays`); without it the Science top expansion opened a strip inside the lake's closed pocket.
+
+The World park-fence rule applies to World parks only; Inc parks take their closed land from `hoardings.map`.
+
+## Visibility tracks
+
+A hidden node hides its subtree: the balloon shop's balloon has no track and hangs from a pipe that its construction clip shows at tick 32 (`LevelLoader.CompactVisibility.cs`). That the original walks the hierarchy this way is read from the model data, not traced in the exe. Three rules are OpenTPI's own: the balloon itself waits for its pipe's nozzle (tick 82), `Box18` of the Water tunnel, a wreck piece its clips only lower, is hidden when the clip ends, and the tunnel's inside is shaded to 0.65 (`LevelLoader.TunnelShade.cs`).
+
+## Fixed special rides
+
+The special rides and shops of a layout are centred on their engine offset, moved half a tile where a side has an odd number of tiles, set at the height of their footprint with their base and the floor shaped like a placed object's, and walled in with the "Closed" picture until their script has `VAR_SPECIAL` set. The wall stands from the start, without its rising clip, and darkens with closed land (`shaders/hoarding.gdshader`). On closed land the menu's Open is disabled. They carry `special_footprint`, not `footprint`, so visitors and finance do not count them (`LevelLoader.SpecialRides.cs`).
+
+## Hiring window
+
+`IncHireStaffDialog` follows the original as played: figure, ability gauge and four money lines on the left, names and monthly wages on the right. The money lines are OpenTPI's own count of the last closed month (`ParkFinance.MonthFigures`), not saved with the park.
+
+## Clicking park objects
+
+With the selection tool, hovering brightens an object (`ObjectInteractor`, factor 2.0, OpenTPI's own figure). A left click opens its window: the Park Gates window on the entrance, the ride window on a ride, shop or side show; an unfinished queue under the pointer goes on instead. Ctrl+click on an object the catalogue sells picks up another one, turned as it stands. The right click keeps its context menu. Picking is by mesh bounding box, nearest first.
+
 ## World park introductions
 
 `LevelLoader.PresentPark` (called by `Main.StartLevelIntro`) shows each World park's own presenter: the model of `levels/<park>/advisor.wad` (costume), the park's only clip `levels/<park>/speech` `sp_001` and its lips. Motion M16 lasts as long as that clip in all four parks (860, 795, 680, 710 display frames at 30/s), which is the evidence for playing it; the M14 entrance and M15 exit around it follow the global advisor's sequences and are not proven for this case. Escape dismisses the presenter.
+
+A park model carries two golden tickets (`Ticket`, `Ticket2`) and, in three parks, a `Mutant Eye`. They have no switchable-part marker (tickets) or are optional (eye), and only visibility tracks name them: the award clips M18-M20 for the tickets, Halloween's M16 for the eye, which replaces the left eye from tick 629. `AdvisorDialogue.HiddenAtRest` therefore starts them hidden and lets the clips show them. This rule is read from the model data; how `tp.exe` sets the rest state has not been traced.
+
+In-park music is read from `levels/<park>/Music/MusicHD.sdt`. A World install can lack these folders while having lobby music: the setup checked here did, and copying the four folders from a full copy of the data restored it (jungle loads 129 tracks). Whether the original setup leaves them on the disc is unverified.
 
 ## Theme Park Inc missions
 
@@ -137,6 +165,14 @@ not keep reads `n/a`.
 `KIDSTATES` entry of the native state number: every ported state matches its wording.
 Check: `tools/test_park_windows.gd -- <park> <shots>`.
 
+An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) shows one of
+the two models: the replacement only once a completed mission has opened it.
+
+The Research Lab window puts a team on the mission obstacle or a locked object; the build
+catalogue hides what is not researched. The Training Room sends an employee with 30 %
+experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
+tickets opens once its research and trained staff are there (stand-in).
+
 ## Android
 
 First version, for handhelds such as the AYN Thor (one screen).
@@ -148,7 +184,7 @@ DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --
 - Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
 - Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
 - Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
-- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`, no visible pointer): in a park the d-pad or left stick moves the square tile by tile; in menus and windows it jumps between buttons; triangle (Godot Y) switches the park between both. Cross clicks, square right-clicks, circle/Start are Escape, Select opens the debug menu, right stick pans, triggers zoom, shoulders turn the view or change tab. In first person the left stick walks, the right stick looks around. Button hints are drawn at the top.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans quickly, right stick rotates and zooms, triggers zoom. Triangle opens object actions, Cross confirms, Circle cancels, Square switches park buttons, Share toggles the park map, Start pauses/resumes and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
 - Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
 
 ## Build / Test
@@ -163,19 +199,6 @@ dotnet test source/OpenTP.Simulation.Tests/OpenTP.Simulation.Tests.csproj
 All UI dialogs that embed 3D MD2 assets use `UiViewportHelper` (in `scripts/Runtime/UI/General/`). These rules apply everywhere, not just in the debug builder.
 
 ### FrameToMeshBounds — must always reset position first
-The Research Lab window puts a team on the mission obstacle or a locked object; the build
-catalogue hides what is not researched. The Training Room sends an employee with 30 %
-An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) shows one of
-the two models: the replacement only once a completed mission has opened it.
-
-The Research Lab window puts a team on the mission obstacle or a locked object; the build
-catalogue hides what is not researched. The Training Room sends an employee with 30 %
-experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
-tickets opens once its research and trained staff are there (stand-in).
-
-experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
-tickets opens once its research and trained staff are there (stand-in).
-
 
 `FrameToMeshBounds` resets `backdropNode.Position = Vector3.Zero` before computing bounds. Removing this breaks repeated calls: `TryGetMergedMeshBounds` applies `root.Transform.AffineInverse()` which includes the position set by the previous call, doubling the offset each time and pushing the mesh off-screen.
 
@@ -211,7 +234,7 @@ The game's fixed UI camera shows only the state currently in frame. The runtime 
 
 ## Lighting prototype
 
-F6 opens a panel (`ParkLighting`): enhanced lighting, ambient occlusion and its distance, sun shadows, rim light on the hovered object (the selection cue). It is on by default in the parks (not in the menu, lobby or intro) and not saved; off is the authored unshaded look. This is an OpenTPI addition, not native behaviour.
+F6 opens a panel (`ParkLighting`): enhanced lighting, ambient occlusion and its distance, sun shadows. It is on by default in the parks (not in the menu, lobby or intro) and not saved; off is the authored unshaded look. This is an OpenTPI addition, not native behaviour.
 
 - On rewrites the shared surface shaders to lit ones (`SurfaceMaterials.SetLit`); water, lake and sky stay unshaded. It needs the Forward+ renderer (SSAO).
 - Locked and locked-area surfaces stay dark, because their dimming is part of the surface colour.
@@ -220,7 +243,7 @@ F6 opens a panel (`ParkLighting`): enhanced lighting, ambient occlusion and its 
 - Visitors and staff are flat pictures that cast no sun shadow, so each gets a soft blob at the feet (`ParkLighting.CreateBlobShadow`), shown with enhanced lighting and sun shadows.
 - "Varied ground" (on by default, independent of the lighting) hides the repeating floor tile: `surface_color` in `shaders/surface.gdshaderinc` reads the park floor textures at world positions, with a slowly changing shift, every other reading turned a quarter, and wide brightness patches. Terrain models keep their own UVs.
 - Anti-aliasing defaults are MSAA 4x with no image filter (Options still offers FXAA and SMAA; a saved choice wins).
-- `tools/capture_lighting.gd` captures the same park views off, on and with rim light, plus one hovered ride.
+- `tools/capture_lighting.gd` captures the same park views off and on, plus one hovered ride.
 
 ## Texture packs
 

@@ -164,7 +164,40 @@ void fragment() {
         for(int i=0;i<I(0x60);i++) Spawn();
         // Linked primary definitions, 0065b6e0 / 0065bd10.
         if(I(0xb4)>=0 && Data[0xba]==0) Child(I(0xb4),Center,S(0xb8)!=0);
-        DrawSlots();
+        if(_draw!=null) DrawSlots();
+    }
+
+    // World lobby effects use the same fixed-step emitter as RSE, projected
+    // onto the UI's X/Z plane. The caller owns the canvas and its sprite bank.
+    internal void StartOverlay(PlbFile.Entry entry)
+    {
+        SetProcess(false);
+        _entry=entry;
+        _count=S(0x96);
+        Restart();
+    }
+
+    internal bool AdvanceEmitter(double delta)
+    {
+        _elapsed+=delta;
+        if(_elapsed<.033) return false;
+        while(_elapsed>=.033) { _elapsed-=.033; Tick(); }
+        return true;
+    }
+
+    internal bool OverlayFinished => Done;
+
+    internal void DrawOverlay(CanvasItem canvas, Texture2D[] frames, float scale, float spriteScale)
+    {
+        foreach(var p in _slots)
+        {
+            var c=_entry.Palette[p.Key];
+            var tex=frames[p.Frame];
+            var center=p.Origin+ToWorld(p.Position);
+            var extent=tex.GetSize()*(2*p.Size*spriteScale/(1024f*tex.GetHeight()));
+            canvas.DrawSetTransform(new Vector2(center.X,-center.Z)*scale,p.Rotation*(Mathf.Tau/65536f));
+            canvas.DrawTextureRect(tex,new Rect2(-extent/2,extent),false,new Color(c.R/255f,c.G/255f,c.B/255f,c.A/255f));
+        }
     }
 
     private void Child(int id,Vector3 position,bool linked=false)
@@ -305,10 +338,7 @@ void fragment() {
 
     public override void _Process(double delta)
     {
-        if(_entry==null || SpeedScale==0) return;
-        _elapsed+=delta*SpeedScale;
-        if(_elapsed<.033) return;
-        while(_elapsed>=.033) { _elapsed-=.033; Tick(); }
+        if(_entry==null || SpeedScale==0 || !AdvanceEmitter(delta*SpeedScale)) return;
         DrawSlots();
         if(Done)
         {

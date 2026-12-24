@@ -2,7 +2,7 @@
 extends SceneTree
 
 const PROBES = {
-    "science": [[0,67,25],[1,27,15],[8,64,71],[9,22,80]],
+    "science": [[0,67,25],[1,25,9],[8,64,71],[9,22,80]],
     "water": [[3,30,17],[11,68,20],[12,65,67],[13,25,79]],
     "arabian": [[5,62,16],[6,24,15],[15,29,75],[16,66,80]]
 }
@@ -12,6 +12,11 @@ const OBSTACLES = {
     3:"swamp", 11:"Bridge", 12:"tunnel", 13:"Building",
     5:"Rock", 6:"Bridge", 15:"cliff", 16:"Tunnel"
 }
+
+# The light of the first tile of a floor batch.
+func shade(loader, part: MeshInstance3D) -> float:
+    var point: Vector3 = part.global_transform * part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX][4]
+    return loader.ParkShadeAt(Vector2i(floori(-point.z / 10.0), floori(point.x / 10.0)) + loader.ParkShadeOrigin)
 
 func _initialize():
     start.call_deferred()
@@ -34,13 +39,13 @@ func start():
         for part in loader.get_node("floor/tiles").find_children("*","MeshInstance3D",true,false):
             # At full expansion every authored floor tile, including the
             # strips between the SAM contour and fence, must be illuminated.
-            if m==17 and part.get_surface_override_material(0).get_shader_parameter("TileBrightness")<0.99:
+            if m==17 and shade(loader,part)<0.99:
                 push_error("Still dark at full expansion: "+str(part.name))
                 ok=false
             if not "_m" in part.name: continue
             var number=int(part.name.get_slice("_m",1))
-            var light=part.get_surface_override_material(0).get_shader_parameter("TileBrightness")
-            if not is_equal_approx(light,1.0 if number<m else 0.33): ok=false
+            var light=shade(loader,part)
+            if absf(light-(1.0 if number<m else 0.53))>0.01: ok=false
             seen[number]=true
         if seen.size()!=4: ok=false
     # Valid build cells outside the old polygon on the north and east strips.

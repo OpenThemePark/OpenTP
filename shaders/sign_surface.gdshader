@@ -7,6 +7,8 @@ uniform bool RotateTexture180 = false;
 uniform bool FlipTextureHorizontal = false;
 uniform int RotateQuarterTurns = 0;
 
+#include "res://shaders/park_shade.gdshaderinc"
+
 uniform float HoverBrightness : hint_range(1.0, 2.0) = 1.0;
 uniform float TileBrightness : hint_range(0.0, 50.0) = 4.0;
 
@@ -36,6 +38,6 @@ void fragment() {
 		discard;
 	}
 
-	ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness;
+	ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness * park_light(INV_VIEW_MATRIX, VERTEX, CAMERA_VISIBLE_LAYERS);
 	ALPHA = col.a * COLOR.a;
 }

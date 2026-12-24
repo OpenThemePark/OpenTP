@@ -3,6 +3,8 @@ render_mode cull_disabled, unshaded, blend_mix, depth_prepass_alpha;
 
 uniform sampler2D Color : source_color, filter_linear_mipmap, repeat_enable;
 
+#include "res://shaders/park_shade.gdshaderinc"
+
 uniform float HoverBrightness : hint_range(0.0, 8.0) = 1.0;
 uniform float TileBrightness : hint_range(0.0, 8.0) = 1.0;
 
@@ -23,6 +25,6 @@ void fragment() {
 	if (col.a < 0.1) {
 		discard;
 	}
-	ALBEDO = col.rgb * HoverBrightness * TileBrightness;
+	ALBEDO = col.rgb * HoverBrightness * TileBrightness * park_light(INV_VIEW_MATRIX, VERTEX, CAMERA_VISIBLE_LAYERS);
 	ALPHA = col.a;
 }

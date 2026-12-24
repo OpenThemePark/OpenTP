@@ -81,6 +81,7 @@ public partial class CamcorderCamera : Camera3D
 
 	public override void _Ready()
 	{
+		CullMask &= ~LevelLoader.ParkViewLayer;
 		_groundPosition = new Vector3( GlobalPosition.X, GlobalPosition.Y - EyeHeight, GlobalPosition.Z );
 		ClampGroundPosition();
 		UpdateGroundHeightFromTerrain();

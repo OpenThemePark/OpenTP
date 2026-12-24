@@ -68,6 +68,9 @@ public sealed partial class ParkTerrainRuntime
 	}
 
 	/// <summary>The last tile of a ride's queue, or null when the ride has none.</summary>
+	// Leave the old path intact until a replacement stroke is actually paid for.
+	internal Vector2I? EditingQueue { get; set; }
+
 	public Vector2I? QueueEnd( Vector2I ride )
 		=> _queuesByRide.TryGetValue( ride, out var chain ) ? chain.Cells[^1] : null;
 
@@ -121,6 +124,7 @@ public sealed partial class ParkTerrainRuntime
 
 		var chain = _queuesByRide[ride];
 		var changed = new List<Vector2I> { chain.Cells[^1] };
+		if ( chain.Path is {} previous ) changed.Add( previous );
 		foreach ( var cell in cells )
 		{
 			_tileGrid!.PlacePath( cell.X, cell.Y );
@@ -138,7 +142,7 @@ public sealed partial class ParkTerrainRuntime
 	{
 		cells = new List<Vector2I>();
 		path = null;
-		if ( _tileGrid == null || !_queuesByRide.TryGetValue( ride, out var chain ) || chain.Path.HasValue ||
+		if ( _tileGrid == null || !_queuesByRide.TryGetValue( ride, out var chain ) || (chain.Path.HasValue && EditingQueue != ride) ||
 			stroke.Count < 2 || stroke[0] != chain.Cells[^1] )
 			return QueueLayResult.Blocked;
 

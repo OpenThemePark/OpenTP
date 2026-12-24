@@ -135,10 +135,10 @@ public sealed partial class IncResearchLabDialog : Control
 		// Virtual (203,68)→(2021,1288); ÷2 → design Left=102, Top=34, Right=-14, Bottom=-124.
 		_panel = new Control { Visible = false, ClipContents = true };
 		_panel.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		_panel.OffsetLeft   =  _scale.I( 102 );
-		_panel.OffsetTop    =  _scale.I(  34 );
-		_panel.OffsetRight  = -_scale.I(  14 );
-		_panel.OffsetBottom = -_scale.I( 124 );
+		_panel.OffsetLeft = _scale.F( 58f );
+		_panel.OffsetRight = -_panel.OffsetLeft;
+		_panel.OffsetTop = _scale.F( 79f );
+		_panel.OffsetBottom = -_panel.OffsetTop;
 		AddChild( _panel );
 
 		IncWindowSkin.Backdrop( _panel );

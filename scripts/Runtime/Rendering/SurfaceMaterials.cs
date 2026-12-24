@@ -67,17 +67,15 @@ public static class SurfaceMaterials
 	}
 
 	// Water, lake and sky shaders do not have this line and stay as written.
-	private const string AlbedoLine = "ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness;";
+	private const string AlbedoLine = "ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness * park_light(INV_VIEW_MATRIX, VERTEX, CAMERA_VISIBLE_LAYERS);";
 
 	// Floors and several models are wound or store normals pointing away from the side
-	// that is seen, which left them unlit: light the visible side. Then the hover rim.
-	private const string RimCode = """
+	// that is seen, which left them unlit: light the visible side.
+	private const string SideCode = """
 
 		if (dot(NORMAL, VIEW) < 0.0) {
 			NORMAL = -NORMAL;
 		}
-		EMISSION = mix(ALBEDO, vec3(1.0), 0.5) * park_rim * HoverRim
-			* pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	""";
 
 	// The wrap keeps the far side of thin double-sided surfaces from turning black.
@@ -94,8 +92,7 @@ public static class SurfaceMaterials
 			return code;
 		return code
 			.Replace( "unshaded", "specular_disabled" )
-			.Replace( "uniform sampler2D Color", "global uniform float park_rim;\nuniform sampler2D Color" )
-			.Replace( AlbedoLine, AlbedoLine + RimCode ) + LightCode;
+			.Replace( AlbedoLine, AlbedoLine + SideCode ) + LightCode;
 	}
 
 	private static Shader[] WithClamped( params Shader[] repeating )

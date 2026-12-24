@@ -172,25 +172,7 @@ public sealed partial class IncAttractDialog : Control
 			QueueRedraw();
 		}
 
-		public override void _Draw()
-		{
-			var w = Size.X;
-			var h = Size.Y;
-			DrawRect(new Rect2(0, 0, w, h), new Color(0.12f, 0.12f, 0.18f));
-			if (_value <= 0f) return;
-
-			float fill = w * _value;
-			const int Segments = 24;
-			float sw = fill / Segments;
-			for (int i = 0; i < Segments; i++)
-			{
-				float t = (float)i / Mathf.Max(Segments - 1, 1);
-				Color c = t < 0.5f
-					? new Color(1f, t * 2f, 0f)
-					: new Color(2f * (1f - t), 1f, 0f);
-				DrawRect(new Rect2(i * sw, 1, sw + 0.5f, h - 2), c);
-			}
-		}
+		public override void _Draw() => IncWindowSkin.DrawGauge(this, new Rect2(Vector2.Zero, Size), _value);
 	}
 
 	// ── Lifecycle ─────────────────────────────────────────────────────────────

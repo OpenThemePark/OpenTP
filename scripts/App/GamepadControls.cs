@@ -5,11 +5,11 @@ using System.Linq;
 /// <summary>
 /// Plays the mouse-driven game with a pad. There is no pointer to steer:
 ///
-///   In a park: the d-pad (or left stick) moves the square one tile, the view following.
-///   In menus, windows and the park's buttons (Y): the d-pad jumps from button to button.
+///   In a park: the d-pad steps by tile. The left stick pans quickly.
+///   In menus, windows and the park's buttons (X): the d-pad jumps from button to button.
 ///
-///   Cross: click   Square: right click   Circle / Start: Escape   Triangle: park / buttons
-///   Select: debug menu (Godot names them A, X, B, Y)
+///   Cross: click   Square: park / buttons   Circle: Escape   Start: pause   Triangle: object actions
+///   Select: park map   L3 + R3: debug menu
 ///   LB / RB: turn the view (or change tab in a window)
 ///
 /// Both work by placing the unseen mouse pointer and clicking there, so every screen the
@@ -23,7 +23,9 @@ public sealed partial class GamepadControls : CanvasLayer
 	public static bool GridActive { get; private set; }
 
 	private readonly PadOverlay _overlay = new();
+	private readonly ParkActionWheel _wheel = new();
 	private bool _padInUse, _buttonMode;
+	private readonly Dictionary<int, int> _stickClicks = new();
 	private Control? _focused;
 	private Vector2I _heldDirection;
 	private float _repeat;
@@ -37,7 +39,11 @@ public sealed partial class GamepadControls : CanvasLayer
 		ProcessMode = ProcessModeEnum.Always;
 	}
 
-	public override void _Ready() => AddChild( _overlay );
+	public override void _Ready()
+	{
+		AddChild( _overlay );
+		AddChild( _wheel );
+	}
 
 	private LevelLoader? Loader => GetParent().GetNodeOrNull<LevelLoader>( "LevelLoader" );
 	private ParkCamera? Camera => GetParent().GetNodeOrNull<ParkCamera>( "Camera" );
@@ -54,6 +60,8 @@ public sealed partial class GamepadControls : CanvasLayer
 
 	public override void _Process( double delta )
 	{
+		_overlay.Visible = !_wheel.Visible;
+		if ( _wheel.Visible ) return;
 		bool walking = Walking;
 		bool park = InPark();
 		bool grid = _padInUse && park && !_buttonMode;
@@ -80,7 +88,7 @@ public sealed partial class GamepadControls : CanvasLayer
 		_overlay.Hints = !_padInUse ? null : walking ? Hints.Walk : grid ? Hints.Grid : park ? Hints.ParkButtons : Hints.Menu;
 		_overlay.QueueRedraw();
 
-		var direction = walking ? Vector2I.Zero : Direction();
+		var direction = walking ? Vector2I.Zero : Direction( allowStick: !GridActive );
 		if ( direction == Vector2I.Zero )
 		{
 			_heldDirection = direction;
@@ -106,7 +114,7 @@ public sealed partial class GamepadControls : CanvasLayer
 	// Device 0 even when none is listed: injected events (tests) have no device entry.
 	public static IEnumerable<int> Pads => Input.GetConnectedJoypads().DefaultIfEmpty( 0 );
 
-	private static Vector2I Direction()
+	private static Vector2I Direction( bool allowStick )
 	{
 		foreach ( int pad in Pads )
 		{
@@ -115,6 +123,7 @@ public sealed partial class GamepadControls : CanvasLayer
 			if ( x != 0 ) return new Vector2I( x, 0 );
 			if ( y != 0 ) return new Vector2I( 0, y );
 
+			if ( !allowStick ) continue;
 			var stick = new Vector2( Input.GetJoyAxis( pad, JoyAxis.LeftX ), Input.GetJoyAxis( pad, JoyAxis.LeftY ) );
 			if ( stick.Length() > 0.5f )
 				return Mathf.Abs( stick.X ) > Mathf.Abs( stick.Y )
@@ -244,11 +253,35 @@ public sealed partial class GamepadControls : CanvasLayer
 	// ── Buttons ───────────────────────────────────────────────────────────────
 
 	// Handled here, so the interface does not also take A as "accept".
+	internal void OpenMouseWheel( ObjectInteractor target, Vector2 position ) => _wheel.Open( target, -1, position );
+
 	public override void _Input( InputEvent ev )
 	{
+		if ( ev is InputEventJoypadButton { ButtonIndex: JoyButton.LeftStick or JoyButton.RightStick } click )
+		{
+			int bit = click.ButtonIndex == JoyButton.LeftStick ? 1 : 2;
+			int previous = _stickClicks.GetValueOrDefault( click.Device );
+			int current = click.Pressed ? previous | bit : previous & ~bit;
+			_stickClicks[click.Device] = current;
+			if ( current == 3 && previous != 3 && !_wheel.Visible && !UiWindowStack.HasAny && !GetTree().Paused )
+			{
+				Press( Key.F1, true );
+				Press( Key.F1, false );
+			}
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+		if ( _wheel.Visible )
+		{
+			_wheel.Handle( ev );
+			GetViewport().SetInputAsHandled();
+			return;
+		}
 		// A finger takes over: no frame nor hints.
 		if ( ev is InputEventScreenTouch )
 			_padInUse = false;
+		if ( ev is InputEventJoypadMotion axis && Mathf.Abs( axis.AxisValue ) > 0.25f )
+			_padInUse = true;
 		if ( ev is not InputEventJoypadButton button )
 			return;
 		_padInUse = true;
@@ -276,11 +309,21 @@ public sealed partial class GamepadControls : CanvasLayer
 		switch ( button.ButtonIndex )
 		{
 			case JoyButton.A: Click( MouseButton.Left, button.Pressed ); break;
-			case JoyButton.X: Click( MouseButton.Right, button.Pressed ); break;
-			case JoyButton.B:
-			case JoyButton.Start: Press( Key.Escape, button.Pressed ); break;
-			case JoyButton.Back: Press( Key.F1, button.Pressed ); break;
 			case JoyButton.Y when button.Pressed && InPark():
+				if ( ObjectInteractor.Pick( GetTree(), Centre, obj => obj.IsVisibleInTree() ) is { } target )
+					_wheel.Open( target, button.Device );
+				break;
+			case JoyButton.B: Press( Key.Escape, button.Pressed ); break;
+			case JoyButton.Start:
+				if ( InPark() || Walking || (GetTree().Paused && !UiWindowStack.HasAny) )
+					Press( Key.P, button.Pressed );
+				break;
+			case JoyButton.Back:
+				if ( button.Pressed && !GetTree().Paused && (InPark() || UiWindowStack.Count == 1) &&
+					GetParent().FindChild( "IncUi", true, false ) is IncUi ui )
+					ui.Build.ToggleParkMap();
+				break;
+			case JoyButton.X when button.Pressed && InPark():
 				_buttonMode = !_buttonMode;
 				_focused = null;
 				if ( _buttonMode )
@@ -343,13 +386,27 @@ public sealed partial class GamepadControls : CanvasLayer
 		private static bool French => GameOptions.Language == GameLanguage.French;
 		private static string T( string english, string french ) => French ? french : english;
 
+		// Keep the button's own hover art visible. Tuck the markers inside
+		// the viewport when the selected control touches an edge.
+		private void DrawFocus( Rect2 bounds )
+		{
+			float r = Mathf.Clamp( bounds.Size.Y * 0.18f, 6, 12 );
+			float y = Mathf.Clamp( bounds.GetCenter().Y, r + 4, Size.Y - r - 4 );
+			for ( int side = -1; side <= 1; side += 2 )
+			{
+				float edge = side < 0 ? bounds.Position.X : bounds.End.X;
+				float x = Mathf.Clamp( edge + side * 4, r + 5, Size.X - r - 5 );
+				var tip = new Vector2( x, y );
+				var tail = tip + Vector2.Right * side * r * 0.8f;
+				var points = new[] { tail + Vector2.Up * r, tip, tail + Vector2.Down * r };
+				DrawPolyline( points, new Color( "063758da" ), 8, true );
+				DrawPolyline( points, new Color( "a5f5ff" ), 4, true );
+			}
+		}
+
 		public override void _Draw()
 		{
-			if ( Frame is { } frame )
-			{
-				DrawRect( frame.Grow( 6 ), Colors.Black, false, 10 );
-				DrawRect( frame.Grow( 6 ), new Color( "ffd83d" ), false, 5 );
-			}
+			if ( Frame is { } frame ) DrawFocus( frame );
 			if ( Hints is not { } hints )
 				return;
 
@@ -359,7 +416,7 @@ public sealed partial class GamepadControls : CanvasLayer
 				GamepadControls.Hints.Grid => new[]
 				{
 					(One( "dpad" ), T( "Move", "Déplacer" )), (One( "cross" ), T( "Place", "Poser" )), (One( "circle" ), T( "Cancel", "Annuler" )),
-					(One( "square" ), T( "Object", "Objet" )), (One( "triangle" ), T( "Buttons", "Boutons" )), (One( "share" ), "Debug"),
+					(One( "triangle" ), T( "Actions", "Actions" )), (One( "square" ), T( "Buttons", "Boutons" )), (One( "share" ), T( "Map", "Carte" )), (One( "options" ), "Pause"),
 				},
 				GamepadControls.Hints.Walk => new[]
 				{
@@ -368,12 +425,12 @@ public sealed partial class GamepadControls : CanvasLayer
 				GamepadControls.Hints.ParkButtons => new[]
 				{
 					(One( "dpad" ), T( "Choose", "Choisir" )), (One( "cross" ), T( "Confirm", "Valider" )),
-					(One( "triangle" ), T( "Back to the park", "Retour au parc" )), (One( "share" ), "Debug"),
+					(One( "square" ), T( "Back to the park", "Retour au parc" )), (One( "share" ), T( "Map", "Carte" )), (One( "options" ), "Pause"),
 				},
 				_ => new[]
 				{
 					(One( "dpad" ), T( "Choose", "Choisir" )), (One( "cross" ), T( "Confirm", "Valider" )), (One( "circle" ), T( "Back", "Retour" )),
-					(new[] { "l1", "r1" }, T( "Tabs", "Onglets" )), (One( "share" ), "Debug"),
+					(new[] { "l1", "r1" }, T( "Tabs", "Onglets" )),
 				},
 			};
 

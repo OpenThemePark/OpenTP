@@ -68,6 +68,7 @@ public sealed partial class LobbyController : Node
 	private float _flight = 1f, _flightSeconds = 1f, _arc;
 	private LobbyAtmosphere _atmosphere = null!;
 
+	private WorldLobbyHud? _worldHud;
 	private CanvasLayer _hud = null!;
 	private Label _name = null!, _keys = null!;
 	private ColorRect _fade = null!, _flash = null!;
@@ -102,7 +103,6 @@ public sealed partial class LobbyController : Node
 	{
 		_camera = new Camera3D { Name = "LobbyCamera", Far = 4000f, Fov = _fov, KeepAspect = Camera3D.KeepAspectEnum.Width };
 		AddChild( _camera );
-		BuildFloatingKey();
 		BuildHud();
 		_atmosphere = new LobbyAtmosphere( _islands );
 		AddChild( _atmosphere );
@@ -257,6 +257,13 @@ public sealed partial class LobbyController : Node
 		_fade.Color = new Color( 0f, 0f, 0f, fade );
 
 		AnimateIslands( _loader, _islands );
+		_keyFlash = Math.Max( 0, _keyFlash - delta );
+		bool flash = _keyFlash > 0 && (int)(_keyFlash * 6) % 2 == 0;
+		if ( _worldHud != null )
+		{
+			_worldHud.UpdateKeys( island.Cost, LobbyProgress.GoldenKeys, _state == State.Orbit, flash );
+			return;
+		}
 		// The key lies across the view above the island, its cost beside it.
 		var view = _camera.GlobalBasis;
 		var above = focus + Vector3.Up * (30f + Mathf.Sin( (float)_time * 2f ) * 1.2f);
@@ -267,9 +274,8 @@ public sealed partial class LobbyController : Node
 		_floatingKey.Visible = _floatingCount.Visible = _state == State.Orbit;
 		_floatingCount.Text = $"x{island.Cost}";
 
-		_keyFlash = Math.Max( 0, _keyFlash - delta );
 		_keys.Text = $"{LobbyProgress.GoldenKeys}×";
-		_keys.AddThemeColorOverride( "font_color", _keyFlash > 0 && (int)(_keyFlash * 6) % 2 == 0 ? Colors.Red : Colors.White );
+		_keys.AddThemeColorOverride( "font_color", flash ? Colors.Red : Colors.White );
 		_enter.Disabled = _state != State.Orbit || LobbyProgress.GoldenKeys < island.Cost;
 	}
 
@@ -282,7 +288,8 @@ public sealed partial class LobbyController : Node
 		bool changed = index != _selected;
 		_selected = index;
 		var island = _islands[index];
-		_name.Text = island.Name;
+		if ( _worldHud != null ) _worldHud.Select( island );
+		else _name.Text = island.Name;
 		_atmosphere.Select( index );
 		_music.LoadMusic( $"levels/{island.Park}/Sound/LobbyMusicHD.sdt", island.Park, inBackground: true );
 		if ( changed )
@@ -364,6 +371,18 @@ public sealed partial class LobbyController : Node
 		_flash.SetAnchorsPreset( Control.LayoutPreset.FullRect );
 		screen.AddChild( _flash );
 
+		_fade = new ColorRect { Color = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore };
+		_fade.SetAnchorsPreset( Control.LayoutPreset.FullRect );
+		screen.AddChild( _fade );
+
+		_worldHud = WorldLobbyHud.Create( _loader, this );
+		if ( _worldHud != null )
+		{
+			screen.AddChild( _worldHud );
+			return;
+		}
+		// Legacy mixed installs may have lobby.wad but only Inc's ui.wad.
+		BuildFloatingKey();
 		Label Text( int size, Color colour, Control.LayoutPreset preset, Rect2 offsets, HorizontalAlignment align )
 		{
 			var label = new Label { HorizontalAlignment = align, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -406,12 +425,6 @@ public sealed partial class LobbyController : Node
 		_enter.TextureDisabled = GameUiTextures.LoadOptional( "b_doorg" ) ?? _enter.TextureNormal;
 		Button( "b_arright", "Next park", () => Step( 1 ) );
 		Button( "b_cancel", "Back", () => Cancel() );
-
-		_fade = new ColorRect { Color = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore };
-		_fade.SetAnchorsPreset( Control.LayoutPreset.FullRect );
-		screen.AddChild( _fade );
-		// Under the buttons: the way back stays visible while the view dives.
-		screen.MoveChild( _fade, 1 );
 	}
 
 	private sealed partial class KeyIcon : Control

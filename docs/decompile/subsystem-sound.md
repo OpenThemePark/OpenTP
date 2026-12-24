@@ -356,3 +356,33 @@ F1 Advisor uses global SP numbers directly. This tests the global costume branch
 00465330 requests group 5, movement minus one. 004e0b20 computes integer milliseconds as ticks times 1000 divided by 30. 00715ab0 generates M14, gestures, M15. The duration table at 00715850 zeroes M14 only for planning. 00715bc0 reads 20-word rows from 009dd350. Global SP_0127 uses row 11 (14,11,1,12,1,15) and SP_0204 row 16 (14,11,9,15). Empty rows fall back to generation. Playback completion and channel advancement are separate in 00716ed0.
 
 Global advisor.MD2 has animated non-renderable parents 33 (head), 34 (right hand, screen left), 35 (left hand). The M14/M15 clips animate these without direct hand rotations. The dialogue path unfolds their static frames, then composes the sampled parent transforms after local hand rotations. Godot lighting on the white gloves is a presentation choice, not a reconstruction of native light coefficients.
+
+### Park sound sequences and script parameters (Inc)
+
+Game.exe 006a7ac9..006a7bac dispatches SETOBJPARAM by slot through
+00652390 and 0089c860. 008a31d0 matches parameter bytes. 008a35ea
+seeds the first control from event +0x12. The script slot is a handle
+for stopping or changing a set of sounds. ADDOBJ alone says nothing
+about repeating a sample.
+
+* 008a34e0 reads flags at event +0x10. Bit 8 enables a looping sample,
+  bit 4 advances a sequence. 008a7e80 also recognizes the trivial
+  single-sample case. 008a3d28..008a3d97 compares cumulative sample
+  thresholds and skips a repeated index for more than two variants.
+* 008a7fce..008a7ff7 resolves one-based links to 42-byte groups.
+  008a5c00..008a5d0b starts at the first group and selects eligible
+  destinations using inclusive link bytes 6 and 7 and weight +0x1e.
+  008a3920 computes delay from unsigned words +0x10 and +0x12.
+* Water sealout.RSE issues four local rides 237 requests on slot 69
+  with WAIT 1000 between calls. Seven short samples are alternatives,
+  flags zero. Water ambient 115 is a different sound with links and
+  delays. Water spins uses 206 (loop) and 207 (one-shot) on slot 69.
+* Global ambient 6 starts at SDT 51. Parameter 20 in bus.RSE switches
+  between 0 and 75. Groups 1..4 use different PCM segments and link
+  to brake 50, idle 49 and departure 48. A generator queues gapless
+  sequences ahead of the mix thread. Fixed loops use AudioStreamWav.
+
+The Godot implementation uses presentation-only randomness, independent
+of simulation. It does not reproduce the global mixer RNG sequence,
+every control modulation or native voice prioritisation. Identical live
+requests per emitter, marker and handle are coalesced.

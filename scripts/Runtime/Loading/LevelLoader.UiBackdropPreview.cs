@@ -93,7 +93,7 @@ public partial class LevelLoader
 			TextureFilter = StandardMaterial3D.TextureFilterEnum.NearestWithMipmaps,
 		};
 
-	private ArrayMesh? BuildUiSingleStateMesh(
+	internal ArrayMesh? BuildUiSingleStateMesh(
 		OpenTP.ModelFile model,
 		int meshIndex,
 		Dictionary<string, ImageTexture> texCache,

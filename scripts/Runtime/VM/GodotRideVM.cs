@@ -70,6 +70,7 @@ public partial class GodotRideVM : Node
 		if (_particles is { PivotIndex: -1 } && AnimationHost is LevelLoader loader)
 			loader.BindRseParticles(CompactAnimationNodes, _particles);
 		_machine.ObjectCue += OnObjectCue;
+		_machine.SoundParameter += OnSoundParameter;
 		if ( AnimationHost is LevelLoader { ParkAudio: { } bank } && GetParent() is Node3D root )
 		{
 			var sounds = _sounds = new ParkSoundEmitter { Name = "ParkSounds", Bank = bank };
@@ -83,6 +84,9 @@ public partial class GodotRideVM : Node
 				$"[GodotRideVM] '{Name}' ready: {_machine.Program.Instructions.Count} instructions, " +
 				$"{Math.Max( 1, RseData.VariableCount )} vars, strings=[{string.Join( ",", RseData.Strings )}]" );
 	}
+
+	private void OnSoundParameter( int slot, int parameter, int value )
+		=> _sounds?.SetParameter( slot, parameter, value );
 
 	private void OnObjectCue( OpenTP.RseOpcode op, int kind, int node, int id, int slot )
 	{
@@ -247,6 +251,7 @@ public partial class GodotRideVM : Node
 				_particles?.Stop();
 				_sounds?.StopAll();
 				_machine.ObjectCue += OnObjectCue;
+				_machine.SoundParameter += OnSoundParameter;
 				// Let init writes run before delivering the new command.
 				_machine.Advance( 0, MaxStepsPerTick );
 			}

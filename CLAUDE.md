@@ -51,4 +51,5 @@ If code or format knowledge changes, update:
 1. the touched canonical page under `docs/`,
 2. `docs/reference/supported-formats.md` when support status changed,
 3. `docs/summary/current-state.md`,
-4. `docs/summary/page-catalog.md`.
+4. `docs/summary/page-catalog.md`,
+5. the topic's row in `docs/summary/progress.md`.

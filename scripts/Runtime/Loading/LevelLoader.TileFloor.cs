@@ -7,7 +7,8 @@ public partial class LevelLoader
 {
 	private const float FloorTerrainClearanceY = -0.01f;
 	private const float FloorTileBrightness = 1.0f;
-	private const float LockedHoardingTileBrightness = 0.33f;
+	// Measured on a capture of the original: closed grass and water show at 0.46 to 0.55.
+	private const float LockedHoardingTileBrightness = 0.53f;
 
 	private readonly Dictionary<Vector2I, ParkTerrainRuntime.TerrainFloorTileInfo> _floorTilesByMapCoord = new();
 
@@ -19,7 +20,9 @@ public partial class LevelLoader
 			["fantasy"] = "terrain.wad/textures/jgr_bas1.wct",
 			["space"] = "terrain.wad/textures/sfl_bas1.wct",
 			["science"] = "sharetex.wad/base1.fsh",
-			["water"] = "terrain.wad/proc_tex/base1.fsh",
+			// The snow. proc_tex layers stone (base), ice (mid) and snow (top) with cover
+			// masks; that blend is not reproduced, only the layer that shows.
+			["water"] = "terrain.wad/proc_tex/top1.fsh",
 			["arabian"] = "Sharetex.wad/an_g04.fsh",
 		};
 
@@ -196,7 +199,8 @@ public partial class LevelLoader
 		// locked and dimmed like Inc's closed land.
 		ResetLand();
 		var fenced = SamLoader.LoadLevel( $"levels/{CurrentLevel}" );
-		if ( HoardingLine( fenced ).Count > 1 )
+		// Inc parks have a hoardings line too, but their closed land comes from hoardings.map.
+		if ( !UsesHoardingsMapBuildMask( CurrentLevel ) && HoardingLine( fenced ).Count > 1 )
 		{
 			var outside = EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ).ToHashSet();
 			outside.ExceptWith( HoardedTiles( fenced, outside.ToArray(), bbMinTx, bbMinTy ) );
@@ -252,7 +256,8 @@ public partial class LevelLoader
 			bool active = true;
 			void UpdateCover()
 			{
-				if ( GodotObject.IsInstanceValid( cover ) ) cover.Visible = !active || !obstacle.IsVisibleInTree();
+				if ( GodotObject.IsInstanceValid( cover ) )
+					cover.Visible = !active || !obstacle.IsVisibleInTree();
 			}
 			obstacle.VisibilityChanged += UpdateCover;
 			vm.ObstaclePresentationActive += value =>
@@ -337,7 +342,7 @@ public partial class LevelLoader
 			{
 				var batches = covers.GetValueOrDefault( coord, floorBatches );
 				QueueFloorTile( batches, floorMaterial.Value.Material, floorMaterial.Value.Index,
-					tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding, draw, register, visualLocks.Contains( coord ), regions.GetValueOrDefault( coord ) );
+					tx, ty, rtx, rty, tileHeights, nearBoundary, lockedByHoarding, draw, register, regions.GetValueOrDefault( coord ) );
 				if ( draw ) realTileCount++;
 			}
 
@@ -349,12 +354,9 @@ public partial class LevelLoader
 			int batchCount = 0;
 			foreach ( var (cover, batches) in obstacleFloors )
 				foreach ( var batch in batches.Values )
-					batchCount += batch.Emit( cover, _coverQuads ) > 0 ? 1 : 0;
+					batchCount += batch.Emit( cover ) > 0 ? 1 : 0;
 			foreach ( var batch in floorBatches.Values )
 				batchCount += batch.Emit( tilesNode, _floorQuads ) > 0 ? 1 : 0;
-			// Land for sale is shaded tile by tile, so that buying can light it.
-			ShadeFloor( _landLocks, LockedHoardingTileBrightness );
-
 			GD.Print( $"[LevelLoader] Floor: {realTileCount} textured tile(s) in {batchCount} batch mesh instance(s)" );
 		}
 		else
@@ -368,6 +370,8 @@ public partial class LevelLoader
 		_terrainModule.InitializePathTiles( parent );
 		if ( floorLockedHoardingTiles.Count > 0 || pathLockedHoardingTiles.Count > 0 || obstacleLockedTiles.Count > 0 )
 			ApplyTerrainBrightnessMask();
+		UpdateParkShade();
+		ShadeTunnelInside();
 		RefreshMissionPreview();
 
 		// ── Emit debug node (hidden by default) ───────────────────────────────
@@ -728,7 +732,7 @@ public partial class LevelLoader
 		bool lockedByHoarding,
 		bool draw,
 		bool register,
-		bool dimFloor, PreviewRegion? region )
+		PreviewRegion? region )
 	{
 		const float ts = TileGrid.TileWorldSize;
 		var tileOrigin = OpenTP.Simulation.World.ParkMapTransform.TileOrigin( tx, ty, _bbMinTx, _bbMinTy, ts );
@@ -745,7 +749,7 @@ public partial class LevelLoader
 
 		if ( draw )
 		{
-			float brightness = dimFloor ? LockedHoardingTileBrightness : FloorTileBrightness;
+			float brightness = FloorTileBrightness;
 			int brightnessKey = Mathf.RoundToInt( brightness * 1000f );
 			var key = new FloorTileBatchKey( materialIndex, brightnessKey, region?.Number ?? -1 );
 			if ( !floorBatches.TryGetValue( key, out var batch ) )
@@ -952,6 +956,7 @@ public partial class LevelLoader
 
 	private void ApplyTerrainBrightnessMask( bool preservePose = false )
 	{
+		UpdateParkShade();
 		foreach ( var model in _terrainModels )
 		{
 			if ( !GodotObject.IsInstanceValid( model.Instance ) )
@@ -1066,48 +1071,9 @@ public partial class LevelLoader
 		anim.Instance.Mesh = anim.Mesh;
 	}
 
+	// Locked land is shaded per pixel (LevelLoader.ParkShade.cs); vertices stay white.
 	private Color[] BuildTerrainVertexBrightnessColors( MeshInstance3D mesh, Vector3[] vertices )
-	{
-		var colors = new Color[vertices.Length];
-		for ( int i = 0; i < vertices.Length; i++ )
-		{
-			float brightness = ResolveTerrainVertexBrightnessFactor( mesh, vertices[i] );
-			colors[i] = new Color( brightness, brightness, brightness, 1.0f );
-		}
-
-		return colors;
-	}
-
-	private float ResolveTerrainVertexBrightnessFactor( MeshInstance3D mesh, Vector3 vertex )
-	{
-		if ( TryTerrainVertexToMapTile( mesh, vertex, out var mapCoord ) &&
-			 _terrainBrightnessByMapCoord.TryGetValue( mapCoord, out float tileBrightness ) )
-		{
-			return tileBrightness;
-		}
-
-		return _terrainGlobalBrightnessFactor;
-	}
-
-	private bool TryTerrainVertexToMapTile( MeshInstance3D mesh, Vector3 vertex, out Vector2I mapCoord )
-	{
-		const float tileSize = TileGrid.TileWorldSize;
-		if ( !mesh.IsInsideTree() )
-		{
-			mapCoord = new Vector2I();
-			return false;
-		}
-
-		var worldVertex = mesh.GlobalTransform * vertex;
-		var relativeTile = OpenTP.Simulation.World.ParkMapTransform.WorldToRelativeTile(
-			worldVertex.X, worldVertex.Z, tileSize );
-		int relativeTx = Mathf.FloorToInt( relativeTile.MapX );
-		int relativeTy = Mathf.FloorToInt( relativeTile.MapY );
-		int tx = _bbMinTx + relativeTx;
-		int ty = _bbMinTy + relativeTy;
-		mapCoord = new Vector2I( tx, ty );
-		return (uint)tx < TileGrid.Width && (uint)ty < TileGrid.Height;
-	}
+		=> BuildWhiteVertexColors( vertices.Length );
 
 	private static Vector3[] RecalculateQuadNormals( IReadOnlyList<Vector3> vertices, IReadOnlyList<int> indices )
 	{

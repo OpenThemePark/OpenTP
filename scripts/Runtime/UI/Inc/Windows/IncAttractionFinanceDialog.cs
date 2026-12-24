@@ -9,6 +9,12 @@ internal sealed partial class IncAttractionFinanceDialog : IncParkWindow
 {
 	private Node3D? _selected;
 
+	internal void OpenFor( Node3D root )
+	{
+		Open();
+		_selected = root;
+	}
+
 	protected override string Caption => S( 179 );
 
 	protected override string Explanation => T(

@@ -20,9 +20,9 @@ public partial class LevelLoader
 
 	// A manual replay can interrupt a blink. M14 hides the lids at tick
 	// zero but has no corresponding open-eye key, so restore initial visibility.
-	internal void ResetAdvisorPose( Godot.MeshInstance3D mesh )
+	internal void ResetAdvisorPose( Godot.MeshInstance3D mesh, int[] hiddenAtRest )
 	{
-		_hiddenMeshes.Remove( mesh );
+		_hiddenMeshes[mesh] = hiddenAtRest.ToDictionary( part => part, _ => new HashSet<int> { -1 } );
 		foreach ( var clip in _compactTerrainAnimations )
 			if ( clip.Instance == mesh ) clip.LastSeekFraction = -1f;
 	}

@@ -11,12 +11,17 @@ public partial class AdvisorDialogue : CanvasLayer
 	internal static int PartId( string name ) => name switch
 	{
 		"Left Antennae" => 19, "Right Antennae" => 20, "Right hand" => 21,
-		"Spatula" => 14, "Fast Food Hat" => 13, "Wooly Hat" => 3, "Mutant Eye" => 18,
+		"Spatula" => 14, "Fast Food Hat" => 13, "Wooly Hat" => 3,
 		"Ticket Hat" => 9, "Kiosk Hat" => 8, "Bowler Hat" => 11, "Bowler_BTie" => 12,
 		"Security Hat" => 6, "Handyman Hat" => 7, "Hardhat" => 5, "Garden hat" => 24,
-		"Research Hat" => 10, "Ticket2" => -1,
+		"Research Hat" => 10,
 		_ => 0
 	};
+
+	// A park presenter's golden tickets and mutant eye are off until a clip's visibility
+	// track shows them: only the award clips (M18-M20) name the tickets, and M16 shows
+	// Halloween's eye in place of the left one. The global model has none of these.
+	internal static bool HiddenAtRest( string name ) => name is "Ticket" or "Ticket2" or "Mutant Eye";
 
 	// Global model branch of Advisor_InitSpeechCueTable (00708bf0),
 	// grouped by SP sound ID for manual calls. Theme slots are separate.
@@ -173,7 +178,7 @@ public partial class AdvisorDialogue : CanvasLayer
 		else if ( speech == 204 ) _sequence.AddRange( new[] { 11, 9 } );
 		else BuildGestures( voice.GetLength() );
 		_sequence.Add( 15 );
-		_loader.ResetAdvisorPose( _mesh );
+		_loader.ResetAdvisorPose( _mesh, _mesh.GetMeta( "AdvisorHiddenAtRest" ).AsInt32Array() );
 		_loader.SeekAnimation( _motions[14].Node, 0 );
 		ApplyCostume();
 		_voice.Stream = voice;

@@ -330,6 +330,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 			// Floor tile grid
 			var floorNode = AddNamedChild( "floor" );
 			BuildTileFloor( terrainBase, texCache, floorNode );
+			SettleSpecialRides();
 			TryApplyDiscoveredSaveState();
 			ResetFinance( levelName );
 		}

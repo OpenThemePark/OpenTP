@@ -44,10 +44,9 @@ public partial class LevelLoader
 			vm.SetVar( "VAR_BREAKSTAT", status == RideStatus.BrokenDown ? 1 : 0 );
 		}
 
-		var hoarding = attraction.GetChildren().OfType<RideHoarding>().FirstOrDefault();
 		if ( status == RideStatus.Open )
 		{
-			hoarding?.Lower();
+			attraction.GetChildren().OfType<RideHoarding>().FirstOrDefault()?.Lower();
 			return;
 		}
 
@@ -59,24 +58,30 @@ public partial class LevelLoader
 			RideStatus.Upgrading => "Upgrade",
 			_ => "Closed",
 		};
+		WallIn( attraction, name, attraction.GetMeta( "footprint" ).AsGodotArray<Vector2I>() );
+	}
+
+	private void WallIn( Node3D attraction, string picture, Godot.Collections.Array<Vector2I> footprint, bool standing = false )
+	{
 		var textures = GetOrLoadWadTextureCache( ResolveWadPath( $"levels/{CurrentLevel}/miscmesh.wad" ) );
-		textures.TryGetValue( name, out var picture );
+		textures.TryGetValue( picture, out var texture );
+		var hoarding = attraction.GetChildren().OfType<RideHoarding>().FirstOrDefault();
 		if ( hoarding == null )
 		{
 			hoarding = new RideHoarding { Name = "hoarding", TopLevel = true };
 			attraction.AddChild( hoarding );
 			hoarding.GlobalTransform = Transform3D.Identity;
-			var edges = HoardingEdges( attraction, out var centre );
+			var edges = HoardingEdges( attraction, footprint, out var centre );
 			hoarding.Build( edges, centre );
 		}
-		hoarding.Raise( picture );
+		hoarding.Raise( texture, standing );
 	}
 
 	// One panel per side of a footprint tile that has no footprint tile beyond it (004A8D60).
-	private List<(Vector3, Vector3, Vector3)> HoardingEdges( Node3D attraction, out Vector3 centre )
+	private List<(Vector3, Vector3, Vector3)> HoardingEdges( Node3D attraction, Godot.Collections.Array<Vector2I> footprint, out Vector3 centre )
 	{
 		const float half = TileGrid.TileWorldSize / 2;
-		var cells = new HashSet<Vector2I>( attraction.GetMeta( "footprint" ).AsGodotArray<Vector2I>() );
+		var cells = new HashSet<Vector2I>( footprint );
 		var plate = attraction.GetMeta( "plate_points", System.Array.Empty<Vector3>() ).AsVector3Array();
 		var edges = new List<(Vector3, Vector3, Vector3)>();
 		var bounds = new List<Vector3>();

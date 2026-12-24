@@ -69,6 +69,7 @@ public static class GameOptions
 	public static bool Tooltips { get; set; } = true;
 	public static bool Confirmations { get; set; } = true;
 	public static bool AnimateMenus { get; set; } = true;
+	public static bool RadialMouseMenu { get; set; }
 	public static bool ShowTipOfTheDay { get; set; } = true;
 	public static int GameSpeedPercent { get; set; } = 100;
 	public static CameraRotationMode RotationMode { get; set; } = CameraRotationMode.Smooth;
@@ -138,6 +139,7 @@ public static class GameOptions
 		Tooltips = GetBool( config, "game", "tooltips", Tooltips );
 		Confirmations = GetBool( config, "game", "confirmations", Confirmations );
 		AnimateMenus = GetBool( config, "game", "animate_menus", AnimateMenus );
+		RadialMouseMenu = GetBool( config, "game", "radial_mouse_menu", false );
 		ShowTipOfTheDay = GetBool( config, "game", "show_tip_of_the_day", ShowTipOfTheDay );
 		GameSpeedPercent = GetInt( config, "game", "game_speed_percent", GameSpeedPercent, 20, 200 );
 		RotationMode = GetEnum( config, "game", "rotation_mode", RotationMode );
@@ -177,6 +179,7 @@ public static class GameOptions
 		config.SetValue( "game", "tooltips", Tooltips );
 		config.SetValue( "game", "confirmations", Confirmations );
 		config.SetValue( "game", "animate_menus", AnimateMenus );
+		config.SetValue( "game", "radial_mouse_menu", RadialMouseMenu );
 		config.SetValue( "game", "show_tip_of_the_day", ShowTipOfTheDay );
 		config.SetValue( "game", "game_speed_percent", GameSpeedPercent );
 		config.SetValue( "game", "rotation_mode", RotationMode.ToString() );

@@ -28,6 +28,7 @@ public partial class LevelLoader
 	public override void _Process( double delta )
 	{
 		_animationModule.Process( delta );
+		LowerBuiltSpecials();
 		// Time only passes in a playable park.
 		if ( Finance != null )
 			_clockModule.Advance( delta );

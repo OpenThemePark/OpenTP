@@ -14,6 +14,7 @@ public partial class IncPersonnelFileDialog : Control
 	private static readonly Color Blue = new( 0.13f, 0.30f, 0.58f );
 	private static readonly string[] Parks = { "science", "water", "arabian" };
 	private readonly string?[] _profiles = new string?[4];
+	private readonly string?[] _archives = new string?[4];
 	private readonly List<Node3D> _selectedTabs = new();
 	private readonly List<Control> _fields = new();
 	private readonly List<Label> _entries = new();
@@ -65,11 +66,39 @@ public partial class IncPersonnelFileDialog : Control
 			int slot = GetProfileSortKey( dir );
 			if ( slot is >= 1 and <= 4 ) _profiles[slot - 1] ??= dir;
 		}
-		// Players who only have OpenTP saves take the free tabs.
-		foreach ( var dir in EnumerateOwnProfileDirectories() )
+		// In the development project the original saves can still be in OGData
+		// after the player moved the active installation elsewhere.
+		var own = EnumerateOwnProfileDirectories().Where( dir =>
+			!_profiles.Any( p => p != null && SameName( p, dir ) ) ).ToList();
+		Array.Clear( _archives );
+		if ( OS.HasFeature( "editor" ) )
+		{
+			string users = ProjectSettings.GlobalizePath( "res://OGData/save/users" );
+			var archives = Directory.Exists( users ) ? Directory.GetDirectories( users ) : Array.Empty<string>();
+			foreach ( var archive in archives.OrderBy( GetProfileSortKey ) )
+			{
+				int slot = GetProfileSortKey( archive ) - 1;
+				if ( (uint)slot >= _profiles.Length ) continue;
+				string name = StripProfilePrefix( Path.GetFileName( archive ) );
+				int existing = Array.FindIndex( _profiles, p => p != null && SameName( p, name ) );
+				if ( existing >= 0 )
+				{
+					if ( _profiles[existing] != archive ) _archives[existing] = archive;
+					continue;
+				}
+				// Reserve space for current players while keeping original tab numbers
+				// stable after their first OpenTP save.
+				if ( own.RemoveAll( dir => SameName( archive, dir ) ) == 0 &&
+					_profiles.Count( p => p == null ) <= own.Count ) continue;
+				if ( _profiles[slot] != null ) slot = Array.IndexOf( _profiles, null );
+				if ( slot >= 0 ) _profiles[slot] = archive;
+			}
+		}
+		foreach ( var dir in own )
 		{
 			int free = Array.IndexOf( _profiles, null );
-			if ( free >= 0 && !_profiles.Any( p => p != null && SameName( p, dir ) ) ) _profiles[free] = dir;
+			if ( free < 0 ) break;
+			_profiles[free] = dir;
 		}
 		_selectedProfileIndex = 0;
 		if (_canvas == null)
@@ -263,11 +292,29 @@ public partial class IncPersonnelFileDialog : Control
 		_files.Sort( (a, b) => File.GetLastWriteTimeUtc( b.Path ).CompareTo( File.GetLastWriteTimeUtc( a.Path ) ) );
 		foreach ( var file in _files )
 			_saves.AddItem( $"{Path.GetFileNameWithoutExtension( file.Path )}   ·   {ParkTitle( file.Park )}   ·   {File.GetLastWriteTime( file.Path ):dd/MM/yyyy HH:mm}" );
+		// Extra versions are explicit load choices only. Never let an archived
+		// autosave take over the active installation's resume action.
+		int activeCount = _files.Count;
+		if ( _archives[index] is string archive && archive != root )
+		{
+			foreach ( string park in Parks )
+			{
+				string dir = Path.Combine( archive, park );
+				if ( !Directory.Exists( dir ) ) continue;
+				foreach ( string path in Directory.EnumerateFiles( dir, "*.tpws", OpenTP.GameFolders.AnyCase ).OrderByDescending( File.GetLastWriteTimeUtc ) )
+				{
+					if ( _files.Any( f => f.Park == park && Path.GetFileName( f.Path ).Equals( Path.GetFileName( path ), StringComparison.OrdinalIgnoreCase )
+						&& File.ReadAllBytes( f.Path ).AsSpan().SequenceEqual( File.ReadAllBytes( path ) ) ) ) continue;
+					_files.Add( (park, path) );
+					_saves.AddItem( $"{Path.GetFileNameWithoutExtension( path )}   ·   {ParkTitle( park )}   ·   {File.GetLastWriteTime( path ):dd/MM/yyyy HH:mm}   ·   Archive" );
+				}
+			}
+		}
 		_load.Disabled = _files.Count == 0;
 		var gms = !Directory.Exists( root ) ? null : Directory.EnumerateFiles( root ).FirstOrDefault( p => Path.GetFileName( p ).Equals( "autosave.GMS", StringComparison.OrdinalIgnoreCase ) );
 		if ( gms == null )
 		{
-			_resume = _files.Count > 0 ? 0 : -1;
+			_resume = activeCount > 0 ? 0 : -1;
 			_enter.Disabled = _resume < 0;
 			return;
 		}
@@ -275,7 +322,7 @@ public partial class IncPersonnelFileDialog : Control
 		{
 			var profile = PersonnelSummary.Read( gms );
 			if ( profile == null ) return;
-			_resume = _files.FindIndex( f => f.Park == profile.Park && Path.GetFileName( f.Path ).Equals( "autosave.TPWS", StringComparison.OrdinalIgnoreCase ) );
+			_resume = _files.FindIndex( 0, activeCount, f => f.Park == profile.Park && Path.GetFileName( f.Path ).Equals( "autosave.TPWS", StringComparison.OrdinalIgnoreCase ) );
 			// A park saved since in OpenTP is where the player left off.
 			if ( _files.Count > 0 && _files[0].Path.EndsWith( OpenTP.ParkSnapshot.Extension, StringComparison.OrdinalIgnoreCase ) )
 				_resume = 0;

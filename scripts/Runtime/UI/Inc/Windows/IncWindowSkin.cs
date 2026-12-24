@@ -31,6 +31,17 @@ internal static partial class IncWindowSkin
 		return box;
 	}
 
+	public static Control CenteredPanel( Vector2 size )
+	{
+		var panel = new Control { Name = "WindowPanel" };
+		panel.SetAnchorsPreset( Control.LayoutPreset.Center );
+		panel.OffsetLeft = -size.X / 2;
+		panel.OffsetTop = -size.Y / 2;
+		panel.OffsetRight = size.X / 2;
+		panel.OffsetBottom = size.Y / 2;
+		return panel;
+	}
+
 	public static void Backdrop( Control panel )
 	{
 		var waves = new WaveBackground();
@@ -68,6 +79,23 @@ internal static partial class IncWindowSkin
 		var box = Box( open ? SheetColour : IdleColour, Round( 12, scale ), Round( 5, scale ) );
 		box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
 		tab.AddThemeStyleboxOverride( "panel", box );
+	}
+
+	/// <summary>
+	/// The original's gauge: red to green over the whole width, shown up to the value.
+	/// </summary>
+	public static void DrawGauge( CanvasItem on, Rect2 bar, float value )
+	{
+		on.DrawRect( bar, new Color( 0.2f, 0.2f, 0.22f ) );
+		float filled = bar.Size.X * Mathf.Clamp( value, 0, 1 );
+		const int Segments = 32;
+		float step = bar.Size.X / Segments;
+		for ( int i = 0; i < Segments && i * step < filled; i++ )
+		{
+			float t = i / (Segments - 1f);
+			on.DrawRect( new Rect2( bar.Position.X + i * step, bar.Position.Y, Mathf.Min( step + 0.5f, filled - i * step ), bar.Size.Y ),
+				t < 0.5f ? new Color( 1, t * 2, 0 ) : new Color( 2 * (1 - t), 1 - (t - 0.5f) * 0.3f, 0 ) );
+		}
 	}
 
 	public static Label Title( string text, float scale, int size = 22 )

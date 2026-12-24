@@ -225,7 +225,7 @@ void fragment() {
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( shade );
 
-		var panel = new Control { Position = new Vector2( 200, 70 ), Size = new Vector2( 1280, 880 ) };
+		var panel = IncWindowSkin.CenteredPanel( new Vector2( 1280, 880 ) );
 		AddChild( panel );
 		IncWindowSkin.Backdrop( panel );
 		var margin = new MarginContainer { Size = panel.Size };

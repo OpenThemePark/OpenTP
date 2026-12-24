@@ -82,12 +82,13 @@ public partial class ParkCursorController
 	/// <summary>The tile the next exit path stroke starts from.</summary>
 	public Vector2I ExitPathEnd() => _exitTiles.Count > 0 ? _exitTiles[^1] : new Vector2I( -1, -1 );
 
-	private void BeginQueue( Vector2I ride )
+	internal void BeginQueue( Vector2I ride, bool edit = false )
 	{
 		SetTool( TerrainCursorTool.Queue );
 		_queueRide = ride;
 		UiWindowStack.Push( LeaveRideConnection, blocksCamera: false );
-		if ( _context.Terrain.IsQueueConnected( ride ) )
+		if ( edit && _context.Terrain is ParkTerrainRuntime terrain ) terrain.EditingQueue = ride;
+		else if ( _context.Terrain.IsQueueConnected( ride ) )
 			OnQueueConnected();
 	}
 
@@ -96,6 +97,7 @@ public partial class ParkCursorController
 	// Whatever was built stays; only the mode and the turned view are undone.
 	private void EndRideConnection()
 	{
+		if ( _context.Terrain is ParkTerrainRuntime terrain ) terrain.EditingQueue = null;
 		UiWindowStack.Remove( LeaveRideConnection );
 		_exitTiles.Clear();
 		if ( _yawBeforeExit is { } yaw )

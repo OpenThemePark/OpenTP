@@ -17,7 +17,7 @@ public readonly record struct DemolishedAttraction(
 /// The park account of the running level: the Standard.sam tuning and the ported finance object
 /// (Game.exe:005bfb70 to 005c1300). Rebuilt on every level load.
 /// </summary>
-public sealed class ParkFinance : IParkMessageReceiver
+public sealed class ParkFinance : IParkMessageReceiver, IBankAccountStatistics
 {
 	/// <summary>The finance object is created with the park, before anything the player places.</summary>
 	public const ushort FinanceEntityId = 1;
@@ -28,7 +28,7 @@ public sealed class ParkFinance : IParkMessageReceiver
 	public ParkFinance( ParkEconomyTuning tuning )
 	{
 		Tuning = tuning;
-		Account = tuning.CreateAccount();
+		Account = tuning.CreateAccount( this );
 	}
 
 	public ParkEconomyTuning Tuning { get; }
@@ -40,6 +40,19 @@ public sealed class ParkFinance : IParkMessageReceiver
 	/// drives it.
 	/// </summary>
 	public int CurrentTurn { get; set; }
+
+	// Money in and out since the last month close, and in the month before it. OpenTPI's own
+	// count for the hiring window; the ParkMap statistics behind it are not ported.
+	private int _monthIn, _monthOut;
+	private (int In, int Out)? _lastMonth;
+
+	/// <summary>Last month's money in and out, or this month's so far before the first close.</summary>
+	public (int In, int Out) MonthFigures => _lastMonth ?? (_monthIn, _monthOut);
+
+	void IBankAccountStatistics.AddIncome( int amount ) => _monthIn = unchecked(_monthIn + amount);
+	void IBankAccountStatistics.AddExpenditure( int amount ) => _monthOut = unchecked(_monthOut + amount);
+	void IBankAccountStatistics.AddAdmissionTakings( int amount ) { }
+	void IBankAccountStatistics.RecordAdmissionPayment( int amount ) { }
 
 	/// <summary>ParkMap statistic +0x20f28: running costs debited since the park opened.</summary>
 	public RideMonthlyParkStatisticsState RunningCosts { get; } = new();
@@ -60,6 +73,8 @@ public sealed class ParkFinance : IParkMessageReceiver
 		if ( messageCode == 0x0c )
 		{
 			Account.CloseAccountingPeriod( CurrentTurn );
+			_lastMonth = (_monthIn, _monthOut);
+			_monthIn = _monthOut = 0;
 			// A lost park (mode 4) ignores the message from then on.
 			if ( !_bankrupt && BankruptcyCore.IsBankrupt( Balance, Account.LastBalance, Account.TurnEnteredRed,
 					 (uint)CurrentTurn, (int)GameTimeFunnyClockCore.DefaultFunnySecondsPerRealSecond ) )

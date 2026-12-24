@@ -17,7 +17,6 @@ public partial class LevelLoader
 	private readonly HashSet<Vector2I> _ownedCells = new();
 	private readonly HashSet<Vector2I> _landLocks = new();
 	private readonly HashSet<Vector2I> _landNotForSale = new();
-	private readonly Dictionary<Vector2I, FloorQuad> _coverQuads = new();
 	private TpiLevelInfo? _landLevel;
 	private Vector2I _landOrigin, _landEnd;
 
@@ -42,7 +41,6 @@ public partial class LevelLoader
 		_ownedCells.Clear();
 		_landLocks.Clear();
 		_landNotForSale.Clear();
-		_coverQuads.Clear();
 		_fencePieces.Clear();
 	}
 
@@ -97,32 +95,8 @@ public partial class LevelLoader
 		_terrainModule.SetLockedHoardingTiles( _landLocks );
 		ApplyParkLockBrightnessMask( _landLocks, Array.Empty<Vector2I>(), Array.Empty<Vector2I>() );
 		ApplyTerrainBrightnessMask( preservePose: true );
-		ShadeFloor( cells, FloorTileBrightness );
 		SpawnFence( TraceFence() );
 		return true;
-	}
-
-	/// <summary>Sets the light of single floor tiles through their vertex colours.</summary>
-	private void ShadeFloor( IEnumerable<Vector2I> cells, float light )
-	{
-		var quads = new List<FloorQuad>();
-		foreach ( var cell in cells )
-		{
-			if ( _floorQuads.TryGetValue( cell, out var quad ) ) quads.Add( quad );
-			if ( _coverQuads.TryGetValue( cell, out var cover ) ) quads.Add( cover );
-		}
-		foreach ( var group in quads.GroupBy( quad => quad.Instance ) )
-		{
-			var mesh = (ArrayMesh)group.Key.Mesh;
-			var arrays = mesh.SurfaceGetArrays( 0 );
-			var colors = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
-			foreach ( var quad in group )
-				for ( int i = 0; i < 5; i++ )
-					colors[quad.FirstVertex + i] = new Color( light, light, light );
-			arrays[(int)Mesh.ArrayType.Color] = colors;
-			mesh.ClearSurfaces();
-			mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
-		}
 	}
 
 	/// <summary>The rail round the owned cells, from one side of the gate to the other.</summary>

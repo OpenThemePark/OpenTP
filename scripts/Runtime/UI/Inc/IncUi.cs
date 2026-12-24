@@ -6,6 +6,9 @@ using Godot;
 /// </summary>
 public partial class IncUi : Node
 {
+	internal ParkCursorController Cursor { get; private set; } = null!;
+	internal IncBuildLayer Build { get; private set; } = null!;
+
 	public void Init( GameUiContext context )
 	{
 		Name        = "IncUi";
@@ -14,11 +17,11 @@ public partial class IncUi : Node
 		var soundPlayer = new UiSoundPlayer();
 		AddChild( soundPlayer );
 
-		var buildLayer = new IncBuildLayer();
+		var buildLayer = Build = new IncBuildLayer();
 		AddChild( buildLayer );
 		buildLayer.Init( context.Loader, context.UiScale );
 
-		var cursorController = new ParkCursorController();
+		var cursorController = Cursor = new ParkCursorController();
 		AddChild( cursorController );
 		cursorController.Init( context, buildLayer );
 		buildLayer.BindCursorController( cursorController );

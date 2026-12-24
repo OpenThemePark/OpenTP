@@ -55,17 +55,15 @@ func start():
 	for view in views:
 		camera.set("_target", gate if view == "far" else start_at)
 		camera.set("_zoom", views[view])
-		for mode in ["off", "on", "rim"]:
+		for mode in ["off", "on"]:
 			lighting.find_child("Enhancedlighting", true, false).button_pressed = mode != "off"
-			lighting.find_child("Rimlightonhover", true, false).button_pressed = mode == "rim"
 			await frames(30)
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/%s_%s.png" % [args[1], view, mode])
-	# Hover the first ride: only it gets the rim.
+	# Hover the first ride: only it brightens.
 	camera.set("_target", start_at)
 	camera.set("_zoom", 3.0)
 	lighting.find_child("Enhancedlighting", true, false).button_pressed = true
-	lighting.find_child("Rimlightonhover", true, false).button_pressed = true
 	await frames(60)
 	root.warp_mouse(camera.unproject_position(start_at + Vector3(0, 8, 0)))
 	await frames(30)

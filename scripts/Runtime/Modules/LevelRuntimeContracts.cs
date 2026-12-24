@@ -72,6 +72,8 @@ public interface IParkTerrainRuntime
 	bool CanPlaceObject( TpiObjectInfo obj, int tileX, int tileY );
 	bool PlaceObjectFootprint( TpiObjectInfo obj, int tileX, int tileY );
 	void RegisterPlacedObject( Node3D root, TpiObjectInfo obj, int tileX, int tileY );
+	/// <summary>The quarter turns a placed object stands at, or null if it was not placed on the grid.</summary>
+	int? PlacedTurns( Node3D root );
 	bool CanPlacePathTiles( IReadOnlyList<Vector2I> coords );
 	int PlacePathTiles( IReadOnlyList<Vector2I> coords );
 	/// <summary>Tiles of this stroke that are not paths yet.</summary>

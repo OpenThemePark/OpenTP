@@ -66,6 +66,11 @@ public sealed partial class ParkVisitors
 			ride.CloseMonth();
 	}
 
+	internal void ToggleMechanic( Node3D root )
+	{
+		if ( RideAt( root ) is { } ride ) _visitors.ToggleMechanicRequest( ride );
+	}
+
 	public void Repaired( NativeRide ride )
 	{
 		var attraction = _attractions.Values.FirstOrDefault( entry => entry.Ride == ride );

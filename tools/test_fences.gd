@@ -54,6 +54,7 @@ func start():
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.current = true
+	camera.cull_mask &= ~(1 << 19)  # shaded as the park's own cameras
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 500
 	camera.far = 4000
@@ -70,11 +71,11 @@ func start():
 		return total / 169
 	var inside: float = light.call(420.0, -260.0)
 	var outside: float = light.call(150.0, -260.0)
-	check(outside < inside * 0.6, "dimmed outside (%.2f against %.2f)" % [outside, inside])
-	var road: float = light.call(480.0, -60.0)
+	check(outside < inside * 0.7, "dimmed outside (%.2f against %.2f)" % [outside, inside])
+	var road: float = light.call(480.0, -100.0)
 	camera.look_at_from_position(Vector3(300, 1000, -260), Vector3(300, 0, -260), Vector3(0, 0, -1))
-	var verge: float = light.call(360.0, -60.0)
-	check(verge > inside * 0.6, "the entrance esplanade stays lit (%.2f, road %.2f)" % [verge, road])
+	var verge: float = light.call(360.0, -100.0)
+	check(verge > inside * 0.7, "the entrance esplanade stays lit (%.2f, road %.2f)" % [verge, road])
 
 	# "Buy Land": a 2x2 cursor, free to the tile; two of its places frame the land.
 	var from := Vector2i(43, 63)

@@ -12,6 +12,6 @@ void fragment() {
 	if (col.a < AlphaRef) {
 		discard;
 	}
-	ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness;
+	ALBEDO = col.rgb * COLOR.rgb * HoverBrightness * TileBrightness * park_light(INV_VIEW_MATRIX, VERTEX, CAMERA_VISIBLE_LAYERS);
 	ALPHA = col.a * COLOR.a;
 }

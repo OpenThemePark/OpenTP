@@ -337,7 +337,7 @@ public partial class LevelLoader
 				? new AdvisorPose( spawned, anim ) : null,
 			Translations = new CompactTranslations( spawned.Hierarchy, anim.PositionTracks, authoredPose ),
 			RouteTracks = BindRouteTracks( spawned, anim ),
-			VisibilityTracks = BindVisibilityTracks( spawned, anim ),
+			VisibilityTracks = BindVisibilityTracks( spawned, anim, System.IO.Path.GetFileName( fileName ) ),
 			Instance = spawned.Instance,
 			Mesh = spawned.Mesh,
 			Surfaces = spawned.Surfaces,

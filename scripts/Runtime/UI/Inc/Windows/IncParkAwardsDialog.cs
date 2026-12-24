@@ -157,10 +157,10 @@ public sealed partial class IncParkAwardsDialog : Control
         // Slot 0x36B0 — window bounds (virtual 359,235 → 1979,1121; ÷2 for design pixels)
         _panel = new Control { Visible = false, ClipContents = true };
         _panel.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-        _panel.OffsetLeft   =  _scale.I( 180 );
-        _panel.OffsetTop    =  _scale.I( 118 );
-        _panel.OffsetRight  = -_scale.I(  35 );
-        _panel.OffsetBottom = -_scale.I( 208 );
+        _panel.OffsetLeft = _scale.F( 107.5f );
+        _panel.OffsetRight = -_panel.OffsetLeft;
+        _panel.OffsetTop = _scale.F( 163f );
+        _panel.OffsetBottom = -_panel.OffsetTop;
         AddChild( _panel );
 
         IncWindowSkin.Backdrop( _panel );

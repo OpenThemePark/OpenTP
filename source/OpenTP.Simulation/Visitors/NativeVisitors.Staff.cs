@@ -326,8 +326,20 @@ public sealed partial class NativeVisitors
 			staff.State = NativeStaffState.Walking;
 	}
 
+	// A manual call uses the usual patrol, routing and service time. Cancelling
+	// withdraws that request only. Breakdowns still require automatic service.
+	public void ToggleMechanicRequest( NativeRide ride )
+	{
+		if ( !ride.MechanicRequested && (byte)ride.Life == 0 ) return;
+		ride.MechanicRequested = !ride.MechanicRequested;
+		if ( NeedsRepair( ride ) ) return;
+		foreach ( var staff in _staff )
+			if ( staff.Job == NativeStaffJob.Mechanic && staff.RideId == ride.Id )
+				Done( staff );
+	}
+
 	private static bool NeedsRepair( NativeRide ride )
-		=> (byte)ride.Life != 0 && (ride.Script.Get( "VAR_BREAKSTAT" ) != 0 || ride.Script.Get( "VAR_WORN" ) != 0);
+		=> (byte)ride.Life != 0 && (ride.MechanicRequested || ride.Script.Get( "VAR_BREAKSTAT" ) != 0 || ride.Script.Get( "VAR_WORN" ) != 0);
 
 	private void Finish( NativeStaff staff )
 	{

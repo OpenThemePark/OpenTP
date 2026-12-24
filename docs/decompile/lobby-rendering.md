@@ -10,6 +10,8 @@ source_paths:
   - scripts/Runtime/Loading/LevelLoader.Lobby.cs
   - scripts/Runtime/Rendering/LobbySkyPreview.cs
   - scripts/Runtime/Lobby/LobbyController.cs
+  - scripts/Runtime/UI/World/WorldLobbyHud.cs
+  - tools/test_world_lobby_ui.gd
   - scripts/Runtime/Lobby/LobbyFlyers.cs
   - scripts/Runtime/Lobby/LobbyAtmosphere.cs
   - scripts/Runtime/Rendering/Weather/PrecipitationEffect.cs
@@ -133,6 +135,27 @@ so the costs are thresholds that are not spent (probable):
 `LobbyController.cs` ports the three camera states, island cycling, the gate and
 the key lock, then calls `LevelLoader.Reload(park)`.
 
+### Theme Park World island interface
+
+World's French `tp.exe` uses the island window at VA `00757f60` (file offset
+`00356360`). This is distinct from the city screen at `00356190`. The MD2
+names in the World archive can differ from the hashed mesh names. For example,
+`islandlobby.MD2` contains `islandlob` and `f_lobbutbg.MD2` contains `lobbutbg`.
+`WorldLobbyHud` reads that game's own ui.wad without touching Inc's VFS pin.
+
+- `004b8b70` dispatches 1e0e8 (enter), 1e0e9 (online), 1e0f0 and 1e0f1
+  (previous and next). World UIHELPTEXT 343–346 supplies the mouse hints.
+  Online remains disabled. Escape is handled by LobbyController.
+- `004b8ce4..004b8e67` selects gkey state 3 and sets the title colour.
+  `004b9206..004b92dd` selects s_key 0 and s_X1 cost minus one, or
+  s_key 1 and s_X1 cost plus four when the park is locked.
+  `004b97cc` uses the owned-key format at `00758194`.
+- Godot draws the original MD2 states and WCT materials in an orthographic
+  viewport. The 2048 × 1536 positions extend to the edges on wide screens.
+  Big Limbo lettering, black masking on ipan, material filtering and depth
+  are presentation choices. Exact original type metrics and effects remain
+  unverified. Mixed installations without World's UI retain the older HUD.
+
 Choices that are not proven:
 
 - the native time unit `dt` (`DAT_00c064ec+8`) was not traced; 100 ms is used
@@ -146,8 +169,7 @@ Choices that are not proven:
 - in Godot coordinates the gate side is `-heading`, measured on the shipped models;
 - ISLANDFOV is used as the horizontal field of view;
 - the music is the selected park's `Sound/LobbyMusicHD.sdt`;
-- the golden key, its sparkles, the key icon and the button layout are OpenTPI
-  drawings: `lobby.wad` has no key model;
+- the fallback HUD draws a procedural key only when World UI assets are unavailable;
 - back and Escape while orbiting return to OpenTPI's title screen;
 - keys are a session value, 1 at start, settable in the debug menu (Attractions
   tab). Golden tickets are not earned.
@@ -201,3 +223,15 @@ restoration passed `tools/runtime_lobby_sky_test.py`; the Water reload interacti
 regression also passed. `tools/validate_docs.py` reports seven unrelated inherited
 page errors; this page is not among them.
 The original registry parser is also covered by `tools/test_island_parser_dataflow.py`.
+
+### World key effects
+
+World tp.exe 004b8ee0..004b8fa5 manages the affordable price sparkle (97).
+005e1e37 calls 004b8fd0, which emits 98 at 004b90a3 and cues event 4 at
+004b90b9. Both use X = 50000 and the vertical midpoint of the price.
+World Particle/par_lib.h and Tp2.plb identify KeySparkle and KeyPuff.
+WorldKeyParticles reads sequences 12 and 15 from Generic/Particles/SPR_PA
+in World's esprites.wad. ParticleSprite supplies its fixed-step emitter.
+The orthographic projection, sprite scale and half-second MD2 turn toward
+the centre are presentation choices. Exact camera-space motion is unverified.
+This effect changes no saved key balance.

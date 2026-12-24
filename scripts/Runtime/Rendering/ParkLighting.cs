@@ -8,7 +8,6 @@ using Godot;
 public partial class ParkLighting : CanvasLayer
 {
 	private static ParkLighting? _current;
-	private static bool _rimRegistered;
 
 	private Godot.Environment? _environment;
 	private DirectionalLight3D? _sun;
@@ -20,7 +19,7 @@ public partial class ParkLighting : CanvasLayer
 	private string _level = "";
 
 	private PanelContainer _panel = null!;
-	private CheckButton _enabled = null!, _occlusion = null!, _shadows = null!, _rim = null!, _untile = null!;
+	private CheckButton _enabled = null!, _occlusion = null!, _shadows = null!, _untile = null!;
 	private HSlider _distance = null!;
 
 	// One material for every blob, so the panel fades them all at once.
@@ -64,9 +63,6 @@ public partial class ParkLighting : CanvasLayer
 	{
 		_current = this;
 		Layer = 190;
-		if ( !_rimRegistered )
-			RenderingServer.GlobalShaderParameterAdd( "park_rim", RenderingServer.GlobalShaderParameterType.Float, 0f );
-		_rimRegistered = true;
 		_environment = GetParent().GetNodeOrNull<WorldEnvironment>( "WorldEnvironment" )?.Environment;
 		_sun = GetParent().GetNodeOrNull<DirectionalLight3D>( "Sun" );
 		_loader = GetParent().GetNodeOrNull<LevelLoader>( "LevelLoader" );
@@ -118,7 +114,6 @@ public partial class ParkLighting : CanvasLayer
 		bool on = park && _enabled.ButtonPressed;
 		RenderingServer.GlobalShaderParameterSet( "park_untile", _untile.ButtonPressed ? 1f : 0f );
 		SurfaceMaterials.SetLit( on );
-		RenderingServer.GlobalShaderParameterSet( "park_rim", on && _rim.ButtonPressed ? 0.6f : 0f );
 
 		BlobMaterial.AlbedoColor = new Color( 0f, 0f, 0f, on && _shadows.ButtonPressed ? 0.45f : 0f );
 
@@ -162,7 +157,6 @@ public partial class ParkLighting : CanvasLayer
 		_distance.ValueChanged += _ => Apply();
 		rows.AddChild( _distance );
 		_shadows = Toggle( rows, "Sun shadows", true );
-		_rim = Toggle( rows, "Rim light on hover", true );
 		_untile = Toggle( rows, "Varied ground", true );
 		AddChild( _panel );
 	}

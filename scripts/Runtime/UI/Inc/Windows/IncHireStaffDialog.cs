@@ -1,14 +1,15 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenTP.Simulation.Staff;
 
 /// <summary>
-/// The Hire Staff screen: one tab per role, a row per candidate of the pool with name,
-/// experience bar, monthly wage and agency (Game.exe:00540940 / 00540180). Highlighting a row
-/// shows the candidate's sprite (00540c60); hiring attaches the candidate to the cursor
-/// (Staff_SelectHiringCandidate, 00630d10). The layout follows the other management screens of
-/// the runtime, not the native widget file.
+/// The Hire Staff screen: one tab per role and a row per candidate of the pool with name and
+/// monthly wage (Game.exe:00540940 / 00540180). Highlighting a row shows the candidate's sprite
+/// (00540c60) and experience; hiring attaches the candidate to the cursor
+/// (Staff_SelectHiringCandidate, 00630d10). The layout follows the original's screen as played,
+/// not its widget file, and what its four money lines count has not been read from the exe.
 /// </summary>
 public sealed partial class IncHireStaffDialog : Control
 {
@@ -24,11 +25,8 @@ public sealed partial class IncHireStaffDialog : Control
 		new( SimulationStaffRole.Researcher,  "tab_sscientst",  UiString.HireScientists ),
 	};
 
-	private static readonly int[] ColUiStrings =
-		{ UiString.ColCandidateName, UiString.ColExperienceLevel, UiString.ColMonthlyWage, UiString.ColSupplyingAgency };
-	private static readonly int[] ColMinWidths = { 0, 110, 90, 150 };
-	/// <summary>UITEXT of agencies 0..3, table 009d2cd8.</summary>
-	private const int FirstAgencyName = 0x6e;
+	private static readonly int[] ColUiStrings = { UiString.ColCandidateName, UiString.ColMonthlyWage };
+	private const int WageColumnWidth = 130;
 
 	private LevelLoader _loader = null!;
 	private GameUiScale _scale;
@@ -37,6 +35,12 @@ public sealed partial class IncHireStaffDialog : Control
 	private Label _empty = null!;
 	private Tree _tree = null!;
 	private TextureRect _portrait = null!;
+	private Label _cash = null!;
+	private Label _income = null!, _wages = null!, _costs = null!, _result = null!;
+	private Control _skill = null!;
+	private float _skillValue;
+	private static string T( string english, string french )
+		=> GameOptions.Language == GameLanguage.French ? french : english;
 	private readonly Dictionary<int, IncMd2Button> _tabButtons = new();
 	private int _activeTab;
 	private ParkStaff? _staff;
@@ -79,6 +83,22 @@ public sealed partial class IncHireStaffDialog : Control
 		// A reload replaces the park and its pool.
 		if ( _panel.Visible && _loader.Staff != _staff )
 			CloseDialog();
+		else if ( _panel.Visible )
+			RefreshMoney();
+	}
+
+	private void RefreshMoney()
+	{
+		if ( _loader.Finance is not { } finance )
+			return;
+		var (taken, spent) = finance.MonthFigures;
+		int wages = _staff?.Members.Sum( member => member.MonthlyWage ) ?? 0;
+		int other = Math.Max( spent - wages, 0 );
+		_cash.Text = $"{finance.Balance} $";
+		_income.Text = $"{taken}$";
+		_wages.Text = $"{wages}$";
+		_costs.Text = $"{other}$";
+		_result.Text = $"{taken - wages - other}$";
 	}
 
 	private void Follow( ParkStaff? staff )
@@ -116,20 +136,33 @@ public sealed partial class IncHireStaffDialog : Control
 
 		var titleRow = new HBoxContainer { CustomMinimumSize = new Vector2( 0, _scale.I( 40 ) ) };
 		outer.AddChild( titleRow );
+		var balance = new Control { CustomMinimumSize = new Vector2( _scale.I( 110 ), 0 ) };
+		titleRow.AddChild( balance );
 		_title = IncWindowSkin.Title( "", _scale.F( 1 ) );
+		_title.HorizontalAlignment = HorizontalAlignment.Center;
 		titleRow.AddChild( _title );
+		_cash = IncWindowSkin.Title( "", _scale.F( 1 ), 20 );
+		_cash.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+		_cash.CustomMinimumSize = balance.CustomMinimumSize;
+		_cash.HorizontalAlignment = HorizontalAlignment.Right;
+		titleRow.AddChild( _cash );
 		titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 
-		var folder = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		var middle = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		middle.AddThemeConstantOverride( "separation", _scale.I( 16 ) );
+		outer.AddChild( middle );
+		BuildCandidate( middle );
+
+		var folder = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.3f };
 		folder.AddThemeConstantOverride( "separation", 0 );
-		outer.AddChild( folder );
+		middle.AddChild( folder );
 		var strip = new HBoxContainer();
 		strip.AddThemeConstantOverride( "separation", _scale.I( 2 ) );
 		folder.AddChild( strip );
 		for ( int i = 0; i < Tabs.Length; i++ )
 		{
 			int captured = i;
-			var button = IncMd2Button.CreateFromMd2( _loader, md2File: $"{Tabs[i].Texture}.MD2", size: _scale.V( 60, 60 ),
+			var button = IncMd2Button.CreateFromMd2( _loader, md2File: $"{Tabs[i].Texture}.MD2", size: _scale.V( 48, 48 ),
 				tooltip: Tabs[i].Role.ToString(), toggle: true, sound: UiSoundPlayer.UiSound.Select );
 			button.Name = Tabs[i].Role.ToString();
 			button.Pressed += () => SelectTab( captured );
@@ -137,35 +170,85 @@ public sealed partial class IncHireStaffDialog : Control
 			strip.AddChild( IncWindowSkin.Folder( button, _scale.F( 1 ) ) );
 		}
 
-		var middle = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-		middle.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
 		var sheet = IncWindowSkin.Sheet( _scale.F( 1 ) );
 		folder.AddChild( sheet );
-		sheet.AddChild( middle );
-		BuildList( middle );
-
-		var side2 = new VBoxContainer { CustomMinimumSize = new Vector2( _scale.I( 120 ), 0 ) };
-		middle.AddChild( side2 );
-		_portrait = new TextureRect
-		{
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			TextureFilter = TextureFilterEnum.Nearest,
-			SizeFlagsVertical = SizeFlags.ExpandFill,
-		};
-		side2.AddChild( _portrait );
+		var column = new VBoxContainer();
+		sheet.AddChild( column );
+		BuildList( column );
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-		side2.AddChild( buttons );
+		column.AddChild( buttons );
 		var okay = IncButton.Create( _loader, "okay", _scale.V( 32, 32 ), "OK" );
 		okay.Name = "Hire";
 		okay.Pressed += Hire;
 		buttons.AddChild( okay );
 	}
 
-	private void BuildList( HBoxContainer middle )
+	// The left side: the candidate's figure, their experience and the month's money.
+	private void BuildCandidate( HBoxContainer middle )
+	{
+		var side = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		side.AddThemeConstantOverride( "separation", _scale.I( 12 ) );
+		middle.AddChild( side );
+
+		var box = Panel( side );
+		box.SizeFlagsVertical = SizeFlags.ExpandFill;
+		box.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+		box.CustomMinimumSize = _scale.V( 170, 0 );
+		_portrait = new TextureRect
+		{
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+			TextureFilter = TextureFilterEnum.Nearest,
+		};
+		box.AddChild( _portrait );
+
+		var skill = new HBoxContainer();
+		Panel( side ).AddChild( skill );
+		var caption = Text( 12 );
+		caption.Text = T( "Ability", "Compétence" );
+		caption.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		skill.AddChild( caption );
+		_skill = new Control { CustomMinimumSize = _scale.V( 130, 12 ), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+		_skill.Draw += () => IncWindowSkin.DrawGauge( _skill, new Rect2( Vector2.Zero, _skill.Size ), _skillValue );
+		skill.AddChild( _skill );
+
+		var money = new GridContainer { Columns = 2 };
+		Panel( side ).AddChild( money );
+		var red = new Color( "e8261c" );
+		Label Line( string name, Color colour )
+		{
+			var left = Text( 12 );
+			left.Text = name;
+			left.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+			left.AddThemeColorOverride( "font_color", colour );
+			money.AddChild( left );
+			var right = Text( 12 );
+			right.HorizontalAlignment = HorizontalAlignment.Right;
+			right.AddThemeColorOverride( "font_color", colour );
+			money.AddChild( right );
+			return right;
+		}
+		_income = Line( T( "Money coming in", "Rentrées d'argent" ), Colors.White );
+		_wages = Line( T( "- Staff costs", "- Coûts du personnel" ), red );
+		_costs = Line( T( "- Other costs", "- Autres coûts" ), red );
+		_result = Line( UiText.Get( UiString.Balance ).Replace( '\n', ' ' ), Colors.White );
+	}
+
+	private PanelContainer Panel( Control parent )
+	{
+		var panel = new PanelContainer();
+		var style = IncWindowSkin.Box( new Color( 0.02f, 0.02f, 0.04f ), _scale.I( 8 ), _scale.I( 8 ) );
+		style.BorderColor = new Color( "14285a" );
+		style.SetBorderWidthAll( _scale.I( 3 ) );
+		panel.AddThemeStyleboxOverride( "panel", style );
+		parent.AddChild( panel );
+		return panel;
+	}
+
+	private void BuildList( VBoxContainer parent )
 	{
 		var frame = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-		middle.AddChild( frame );
+		parent.AddChild( frame );
 		UiViewportHelper.AddFlatBackdrop( frame, UiViewportHelper.FrameColour );
 
 		var margin = new MarginContainer();
@@ -185,7 +268,7 @@ public sealed partial class IncHireStaffDialog : Control
 		{
 			var cell = new Control
 			{
-				CustomMinimumSize = new Vector2( _scale.I( ColMinWidths[col] ), _scale.I( 36 ) ),
+				CustomMinimumSize = new Vector2( col == 0 ? 0 : _scale.I( WageColumnWidth ), _scale.I( 36 ) ),
 				SizeFlagsHorizontal = col == 0 ? SizeFlags.ExpandFill : SizeFlags.ShrinkCenter,
 			};
 			headers.AddChild( cell );
@@ -209,13 +292,13 @@ public sealed partial class IncHireStaffDialog : Control
 			SelectMode = Tree.SelectModeEnum.Row,
 			Columns = ColUiStrings.Length,
 		};
-		_tree.AddThemeFontSizeOverride( "font_size", _scale.I( 11 ) );
+		_tree.AddThemeFontSizeOverride( "font_size", _scale.I( 13 ) );
 		_tree.AddThemeColorOverride( "font_color", Colors.White );
 		for ( int col = 0; col < ColUiStrings.Length; col++ )
 		{
 			_tree.SetColumnExpand( col, col == 0 );
 			if ( col > 0 )
-				_tree.SetColumnCustomMinimumWidth( col, _scale.I( ColMinWidths[col] ) );
+				_tree.SetColumnCustomMinimumWidth( col, _scale.I( WageColumnWidth ) );
 		}
 		_tree.ItemSelected += Highlight;
 		_tree.ItemActivated += Hire;
@@ -261,13 +344,8 @@ public sealed partial class IncHireStaffDialog : Control
 			var item = _tree.CreateItem( root );
 			item.SetMetadata( 0, i );
 			item.SetText( 0, _staff.Pool.NameOf( slot ).Replace( '\n', ' ' ) );
-			// The original passes the percentage of MaxExperience to a bar of 1024 units.
-			int percent = _staff.ExperiencePercent( slot.Candidate.Experience );
-			item.SetTooltipText( 1, $"{percent} %" );
-			item.SetCellMode( 1, TreeItem.TreeCellMode.Custom );
-			item.SetCustomDrawCallback( 1, Callable.From<TreeItem, Rect2>( ( _, cell ) => DrawBar( cell, percent ) ) );
-			item.SetText( 2, $"$ {slot.Candidate.MonthlyWage}" );
-			item.SetText( 3, UiText.Get( FirstAgencyName + slot.Candidate.AgencyTier ).Replace( '\n', ' ' ) );
+			item.SetText( 1, $"{slot.Candidate.MonthlyWage}$" );
+			item.SetTextAlignment( 1, HorizontalAlignment.Right );
 			rows++;
 			if ( i == highlighted )
 				keep = item;
@@ -281,14 +359,15 @@ public sealed partial class IncHireStaffDialog : Control
 		{
 			_staff.HighlightedSlot = -1;
 			_portrait.Texture = null;
+			ShowSkill( 0 );
 		}
 	}
 
-	private void DrawBar( Rect2 cell, int percent )
+	private void ShowSkill( int percent )
 	{
-		var bar = cell.GrowIndividual( -6, -4, -6, -4 );
-		_tree.DrawRect( bar, new Color( 1f, 1f, 1f, 0.15f ) );
-		_tree.DrawRect( new Rect2( bar.Position, new Vector2( bar.Size.X * percent / 100f, bar.Size.Y ) ), new Color( "ffc800" ) );
+		_skillValue = percent / 100f;
+		_skill.TooltipText = $"{percent} %";
+		_skill.QueueRedraw();
 	}
 
 	private void Highlight()
@@ -297,6 +376,8 @@ public sealed partial class IncHireStaffDialog : Control
 			return;
 		int index = (int)item.GetMetadata( 0 );
 		_staff.HighlightedSlot = index;
+		// The original passes the percentage of MaxExperience to its gauge.
+		ShowSkill( _staff.ExperiencePercent( _staff.Pool.Slots[index].Candidate.Experience ) );
 		var path = _staff.SpritePath( _staff.Pool.Slots[index].Candidate );
 		_portrait.Texture = path != null ? TpiLoader.LoadTpcFrame( path ) : null;
 	}

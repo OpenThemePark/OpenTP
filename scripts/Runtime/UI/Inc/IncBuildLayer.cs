@@ -106,6 +106,14 @@ public partial class IncBuildLayer : CanvasLayer
 		_bottomBar.SetVisible( visible );
 	}
 
+	internal void ToggleParkMap()
+	{
+		if ( _mapDialog.Visible ) _mapDialog.Close();
+		else if ( !UiWindowStack.HasAny ) _mapDialog.Open( overview: false );
+	}
+
+	internal void ShowFinances( Node3D root ) => _attractFinanceDialog.OpenFor( root );
+
 	public void OpenParkAwards( string parkName = "" )
 	{
 		_parkAwardsDialog.SetParkName( parkName );

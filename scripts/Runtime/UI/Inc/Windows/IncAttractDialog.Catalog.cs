@@ -274,7 +274,7 @@ public sealed partial class IncAttractDialog
 			// What still needs research is not for sale yet.
 			.Where(x => x.Item.Metadata is not { } info || _loader.Visitors?.IsAvailable(info) != false)
 			.Select(x => new CatalogEntry(x.Item, x.Cost, x.Cost > 0 ? box! : x.Item))
-			.OrderBy(entry => entry.Tickets)
+			.OrderByDescending(entry => entry.Tickets)
 			.ThenBy(entry => entry.Title, StringComparer.OrdinalIgnoreCase)
 			.ToList();
 	}

@@ -317,6 +317,14 @@ public partial class ParkCursorController : Node
 		if ( mouse.ButtonIndex != MouseButton.Left || IsPointerOverBlockingUi() )
 			return;
 
+		if ( _tool == TerrainCursorTool.Pointer && _pendingStaffSlot == null &&
+			 _pendingPlacementObject == null && _pendingLandPurchaseObject == null &&
+			 HandleSelectionClick( mouse ) )
+		{
+			GetViewport()?.SetInputAsHandled();
+			return;
+		}
+
 		if ( !TryGetHoveredTile( out var hoveredTile, out var worldPoint ) )
 			return;
 
@@ -343,10 +351,6 @@ public partial class ParkCursorController : Node
 
 		switch ( _tool )
 		{
-			case TerrainCursorTool.Pointer:
-				if ( TryResumeQueue( hoveredTile ) )
-					GetViewport()?.SetInputAsHandled();
-				break;
 			case TerrainCursorTool.Queue:
 				HandleQueueClick( hoveredTile );
 				GetViewport()?.SetInputAsHandled();
@@ -369,6 +373,46 @@ public partial class ParkCursorController : Node
 				GetViewport()?.SetInputAsHandled();
 				break;
 		}
+	}
+
+	// A click on the selection tool: an unfinished queue goes on, anything else opens its
+	// window. With Ctrl the object is picked up to build another one.
+	private bool HandleSelectionClick( InputEventMouseButton mouse )
+	{
+		if ( mouse.CtrlPressed )
+		{
+			var source = ObjectInteractor.Pick( GetTree(), mouse.Position, o => CopyOf( o.Target ) != null );
+			return source != null && PickUpCopy( source.Target! );
+		}
+
+		if ( TryGetHoveredTile( out var tile, out _ ) && TryResumeQueue( tile ) )
+			return true;
+
+		var clicked = ObjectInteractor.Pick( GetTree(), mouse.Position, o => o.HasWindow );
+		clicked?.OpenWindow();
+		return clicked != null;
+	}
+
+	// The catalogue object a placed one came from, turned as it stands, or null for scenery,
+	// gates and anything else the park does not sell.
+	private IGameObject? CopyOf( Node3D? root )
+	{
+		if ( root == null || _context.Loader.CatalogObject( root.GetMeta( "dbg_catalog_id", "" ).AsString() )
+				is not { Metadata: { } info } definition || !LobbyProgress.InCatalogue( definition ) )
+			return null;
+		int turns = _context.Terrain.PlacedTurns( root ) ?? info.PlacementTurns;
+		return new TpiGameObject( definition.SubDir, definition.WadName, definition.WadPath, info.Turned( turns ) );
+	}
+
+	private bool PickUpCopy( Node3D root )
+	{
+		if ( CopyOf( root ) is not { } copy )
+			return false;
+		if ( CanSelectFromCatalogue( copy ) )
+			BeginObjectPlacement( copy );
+		else
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
+		return true;
 	}
 
 	private bool ShouldProcessCursor()
@@ -457,7 +501,12 @@ public partial class ParkCursorController : Node
 			return;
 		}
 
-		var destroyed = _context.Terrain.DestroyPlacedContentInRect( _deleteAnchor.Value, hoveredTile );
+		Demolish( _deleteAnchor.Value, hoveredTile );
+	}
+
+	internal void Demolish( Vector2I start, Vector2I end )
+	{
+		var destroyed = _context.Terrain.DestroyPlacedContentInRect( start, end );
 		if ( _context.Loader.Finance is { } finance && destroyed.Demolished is { } demolished )
 			foreach ( var attraction in demolished )
 				finance.RefundDemolition( attraction, _context.Loader.ParkTimeTicks );

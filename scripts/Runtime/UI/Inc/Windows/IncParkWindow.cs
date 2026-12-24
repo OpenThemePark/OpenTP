@@ -120,7 +120,7 @@ internal abstract partial class IncParkWindow : Control
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( shade );
 
-		_panel = new Control { Position = new Vector2( (1920 - WindowSize.X) / 2, 50 ), Size = WindowSize };
+		_panel = IncWindowSkin.CenteredPanel( WindowSize );
 		AddChild( _panel );
 		IncWindowSkin.Backdrop( _panel );
 		var margin = new MarginContainer { Size = WindowSize };

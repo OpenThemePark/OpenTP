@@ -94,7 +94,10 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - SGN sign rendering now groups split sign families such as `sign1` / `sign2`, spans rendered text across the combined sign width, and runs in Park HUD previews as well as the main park scene.
 - Park cursors are read straight from `ui/cursors/*.tga`: the path tool shows `Cpat`, and `Cend` when the tile under the pointer is itself an existing path (a path beside it does not count), with the `m_end.fsh` ground marker on that tile (`m_link.fsh` when the stroke ties a queue to a path); the queue tool shows `Cque`. This mapping is an OpenTPI choice, not read from the native code.
 - Compact animation parsing and playback for supported MD2 companion layouts.
-- A lighting prototype on F6 (sun, ambient occlusion, sun shadows, rim light on the hovered object), on by default in the parks, with blob shadows under visitors and staff, and a "Varied ground" switch against floor tile repetition ([runtime](../projects/godot-runtime.md#lighting-prototype)). Checked on the science park with a software renderer only; not tuned for the other parks or measured for frame cost.
+- Fixed special rides stand on the ground behind their wall until built, hidden animation nodes hide their subtree, and the hiring window follows the original ([runtime](../projects/godot-runtime.md#fixed-special-rides)).
+- Closed land is shaded per pixel from one tile mask, so water, obstacles and rides darken with the ground ([runtime](../projects/godot-runtime.md#shading-closed-land)).
+- A left click on the park gates or an attraction opens its window, hovering brightens the object, and Ctrl+click picks up a copy ([runtime](../projects/godot-runtime.md#clicking-park-objects)).
+- A lighting prototype on F6 (sun, ambient occlusion, sun shadows), on by default in the parks, with blob shadows under visitors and staff, and a "Varied ground" switch against floor tile repetition ([runtime](../projects/godot-runtime.md#lighting-prototype)). Checked on the science park with a software renderer only; not tuned for the other parks or measured for frame cost.
 - Companion animation files can now queue against base meshes that appear later in `qickload.txt`, instead of requiring the base mesh to have spawned first.
 - `m`-suffix compact animation companions now loop as idle animations during runtime playback.
 - Transform-track compact animations now use authored track ranges for loop/seek timing, avoiding long static holds at the end of short motion clips.
@@ -180,6 +183,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 - Full Bullfrog font (`.bf4`) implementation.
 - Full procedural terrain texture recreation from `base.lnd` and related control textures.
+- Water's ground shows only the snow layer (`terrain.wad/proc_tex/top1`, `top2`). The archive also holds stone (`base`) and ice (`mid`) layers, cover and blend masks and `settings.dat`; how `Game.exe` mixes them is not decompiled.
 - Complete coaster/material/video format support for `.cos`, `.mtr`, `.tgq`, and full particle runtime playback beyond `.plb` parsing.
 - Music progression tied to player movement and park state (currently plays sequentially by track name only).
 - A more polished public docs theme and deployment path for the new Astro site.

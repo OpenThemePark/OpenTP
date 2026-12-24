@@ -281,6 +281,38 @@ public sealed partial class MainMenu : Node
 		column.AddThemeConstantOverride( "separation", 18 );
 		panel.AddChild( column );
 
+		var folder = GameData.ModsDirectory;
+		var location = new HBoxContainer();
+		location.AddThemeConstantOverride( "separation", 24 );
+		column.AddChild( location );
+		var path = Text( folder, 26, Colors.White );
+		path.Name = "ModsPath";
+		path.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		path.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		path.MouseFilter = Control.MouseFilterEnum.Pass;
+		path.TooltipText = folder;
+		var open = SmallButton( T( "Open mods folder", "Ouvrir le dossier des mods" ), () =>
+		{
+			try
+			{
+				Directory.CreateDirectory( folder );
+				var error = OS.ShellOpen( new Uri( folder ).AbsoluteUri );
+				if ( error != Error.Ok ) throw new IOException( error.ToString() );
+				path.Text = folder;
+				path.Modulate = Colors.White;
+			}
+			catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException or UriFormatException )
+			{
+				path.Text = T( "Cannot open ", "Ouverture impossible de " ) + folder;
+				path.Modulate = new Color( "ff9d7a" );
+				GD.PushWarning( $"[Mods] {folder}: {ex.Message}" );
+			}
+		} );
+		open.Name = "OpenModsFolder";
+		open.TooltipText = folder;
+		location.AddChild( open );
+		location.AddChild( path );
+
 		var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 		column.AddChild( scroll );
@@ -288,7 +320,6 @@ public sealed partial class MainMenu : Node
 		list.AddThemeConstantOverride( "separation", 16 );
 		scroll.AddChild( list );
 
-		var folder = GameData.ModsDirectory;
 		var mods = ModCatalog.Scan( folder );
 		if ( mods.Count == 0 )
 			list.AddChild( Text( T( "No mod installed.", "Aucun mod installé." ), 36, Colors.White ) );
@@ -297,9 +328,6 @@ public sealed partial class MainMenu : Node
 
 		column.AddChild( Text( T( "Changes apply the next time the game starts. The online workshop does not exist yet.",
 			"Les changements s'appliquent au prochain démarrage. L'atelier en ligne n'existe pas encore." ), 26, new Color( 1, 1, 1, 0.75f ) ) );
-		var open = SmallButton( T( "Open the folder", "Ouvrir le dossier" ), () => OS.ShellOpen( folder ) );
-		open.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-		column.AddChild( open );
 	}
 
 	private Control ModCard( ModInfo mod )

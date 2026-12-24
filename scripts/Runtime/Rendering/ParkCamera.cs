@@ -171,6 +171,7 @@ public partial class ParkCamera : Camera3D
 	public override void _Ready()
 	{
 		GameOptions.EnsureLoaded();
+		CullMask &= ~LevelLoader.ParkViewLayer;
 		_smoothTarget = _target;
 		_smoothZoom   = _zoom;
 		ApplyParkTransform();
@@ -227,18 +228,21 @@ public partial class ParkCamera : Camera3D
 		ClampTarget();
 	}
 
-	// Right stick pans, triggers zoom. The left stick is the pointer (GamepadControls).
+	// Free movement between d-pad steps. Vertical orbit follows zoom, as with the mouse.
 	private void ReadSticks( float speed, float delta )
 	{
 		foreach ( int pad in GamepadControls.Pads )
 		{
-			var stick = new Vector2( Input.GetJoyAxis( pad, JoyAxis.RightX ), Input.GetJoyAxis( pad, JoyAxis.RightY ) );
-			if ( stick.Length() > 0.2f )
-			{
-				_target += RightDir( _smoothYaw ) * stick.X * speed;
-				_target -= FwdDir( _smoothYaw ) * stick.Y * speed;
-			}
+			if ( !GamepadControls.GridActive ) continue;
+			var move = new Vector2( Input.GetJoyAxis( pad, JoyAxis.LeftX ), Input.GetJoyAxis( pad, JoyAxis.LeftY ) ).LimitLength();
+			if ( move.Length() > 0.25f )
+				_target += (RightDir( _smoothYaw ) * move.X - FwdDir( _smoothYaw ) * move.Y) * speed;
+			float turn = Input.GetJoyAxis( pad, JoyAxis.RightX );
+			if ( Mathf.Abs( turn ) > 0.2f )
+				_orbitYaw -= turn * Mathf.DegToRad( RotateSpeedDeg ) * delta;
 			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerLeft ) - Input.GetJoyAxis( pad, JoyAxis.TriggerRight );
+			float tilt = Input.GetJoyAxis( pad, JoyAxis.RightY );
+			if ( Mathf.Abs( tilt ) > 0.2f ) zoom += tilt;
 			if ( Mathf.Abs( zoom ) > 0.1f )
 				_zoom = Mathf.Clamp( _zoom + zoom * 5f * delta, ZoomMin, ZoomMax );
 		}

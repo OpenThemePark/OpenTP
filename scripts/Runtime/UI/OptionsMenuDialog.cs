@@ -426,6 +426,10 @@ public partial class OptionsMenuDialog : Control
 		Toggle( "advisor", T( "Advisor", "Conseiller" ), "", GameOptions.EnableAdvisor, true, value => GameOptions.EnableAdvisor = value );
 		Toggle( "tooltips", T( "Tooltips", "Info-bulles" ), "", GameOptions.Tooltips, true, value => GameOptions.Tooltips = value );
 		Toggle( "confirmations", T( "Confirmations", "Confirmations" ), "", GameOptions.Confirmations, true, value => GameOptions.Confirmations = value );
+		Choice( "radial_mouse_menu", T( "Right-click menu", "Menu du clic droit" ),
+			T( "Triangle always opens the radial menu.", "Triangle ouvre toujours le menu radial." ),
+			new[] { false, true }, radial => radial ? "Radial" : T( "Classic", "Classique" ),
+			GameOptions.RadialMouseMenu, false, value => GameOptions.RadialMouseMenu = value );
 		Toggle( "animate_menus", T( "Animated menus", "Menus animés" ), "", GameOptions.AnimateMenus, true, value => GameOptions.AnimateMenus = value );
 		Toggle( "tips", T( "Tip of the day", "Astuce du jour" ), "", GameOptions.ShowTipOfTheDay, true, value => GameOptions.ShowTipOfTheDay = value );
 		Slide( "speed", T( "Game speed", "Vitesse du jeu" ), "", 20, 200, 5, "%", GameOptions.GameSpeedPercent, 100,

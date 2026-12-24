@@ -11,6 +11,10 @@ func check(ok: bool, what: String):
 	print(("ok   " if ok else "FAIL ") + what)
 	if not ok: failures += 1
 
+# The map tile (row, column) under a world point.
+func map_tile(loader, point: Vector3) -> Vector2i:
+	return Vector2i(floori(-point.z / 10.0), floori(point.x / 10.0)) + loader.ParkShadeOrigin
+
 func start():
 	var scene = load("res://scenes/main.tscn").instantiate()
 	var loader = scene.get_node("LevelLoader")
@@ -37,7 +41,7 @@ func start():
 		for i in arrays[Mesh.ARRAY_VERTEX].size():
 			var point: Vector3 = ground.global_transform * arrays[Mesh.ARRAY_VERTEX][i]
 			if point.y > 5 and point.x > 0 and point.x < 950 and point.z < -600 and point.z > -840:
-				if arrays[Mesh.ARRAY_COLOR][i].r < 0.5: dim += 1
+				if loader.ParkShadeAt(map_tile(loader, point)) < 0.6: dim += 1
 				else: lit += 1
 	check(dim > 100 and dim > lit * 10, "walls on locked land are dimmed (%d dim, %d lit)" % [dim, lit])
 

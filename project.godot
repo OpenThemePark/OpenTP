@@ -63,6 +63,14 @@ anti_aliasing/quality/msaa_3d=2
 
 [shader_globals]
 
+park_shade={
+"type": "sampler2D",
+"value": ""
+}
+park_shade_origin={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
 park_untile={
 "type": "float",
 "value": 1.0
