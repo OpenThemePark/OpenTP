@@ -189,7 +189,7 @@ func start():
 	check(page() == "mods", "workshop page: " + page())
 	await shot("mods")
 	var toggles := menu().find_children("mod_*", "Button", true, false)
-	check(toggles.size() == DirAccess.get_directories_at(OS.get_environment("OPENTPI_DATA") + "/mods").size(), "one card per mod: %d" % toggles.size())
+	check(toggles.size() == DirAccess.get_directories_at(OS.get_environment("OPENTPI_MODS") if OS.has_environment("OPENTPI_MODS") else ProjectSettings.globalize_path("res://mods")).size(), "one card per mod: %d" % toggles.size())
 	await press(KEY_ESCAPE)
 	await click(tile(0))
 	check(page() == "campaign", "campaign page: " + page())

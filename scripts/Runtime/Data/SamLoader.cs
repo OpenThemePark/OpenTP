@@ -54,7 +54,7 @@ public static class SamLoader
 
 		if ( !Directory.Exists( absDir ) ) return result;
 
-		foreach ( var wadFile in Directory.GetFiles( absDir, "*.wad" ) )
+		foreach ( var wadFile in Directory.GetFiles( absDir, "*.wad", OpenTP.GameFolders.AnyCase ) )
 		{
 			var wadName  = Path.GetFileNameWithoutExtension( wadFile );
 			// Scan common SAM filename conventions: same name as dir, or any .sam
@@ -143,7 +143,7 @@ public static class SamLoader
 	/// </summary>
 	public static OpenTP.Simulation.Finance.ParkEconomyTuning? LoadEconomyTuning( string level )
 	{
-		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var shared = ReadSharedSettings();
 		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
 		if ( shared == null || park == null )
 			return null;
@@ -183,7 +183,7 @@ public static class SamLoader
 	public static (OpenTP.Simulation.Staff.StaffCandidateTuning Candidates, OpenTP.Simulation.Staff.StaffPoolTuning Pool)?
 		LoadStaffSettings( string level )
 	{
-		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var shared = ReadSharedSettings();
 		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
 		if ( shared == null || park == null )
 			return null;
@@ -250,7 +250,7 @@ public static class SamLoader
 	public static (OpenTP.Simulation.Visitors.VisitorSettings Visitors, OpenTP.Simulation.Visitors.ArrivalSettings Arrival,
 		OpenTP.Simulation.Visitors.VisitorLayout Layout)? LoadVisitorSettings( string level )
 	{
-		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var shared = ReadSharedSettings();
 		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
 		if ( shared == null || park == null )
 			return null;
@@ -272,8 +272,8 @@ public static class SamLoader
 
 		// PeepTypes rows carry four values on one line, which SettingsFile does not keep.
 		var types = new System.Collections.Generic.SortedDictionary<int, OpenTP.Simulation.Visitors.VisitorType>();
-		foreach ( var path in new[] { "levels/Standard.sam", $"levels/{level}/Standard.sam" } )
-		foreach ( var line in (ReadRawText( path ) ?? string.Empty).Split( '\n' ) )
+		foreach ( var text in new[] { ReadIncSharedText(), ReadRawText( "levels/Standard.sam" ), ReadRawText( $"levels/{level}/Standard.sam" ) } )
+		foreach ( var line in (text ?? string.Empty).Split( '\n' ) )
 		{
 			var fields = line.Split( (char[]?)null, System.StringSplitOptions.RemoveEmptyEntries );
 			if ( fields.Length >= 4 && fields[0].StartsWith( "PeepTypes[", System.StringComparison.Ordinal ) &&
@@ -788,7 +788,7 @@ public static class SamLoader
 
 	private static string? ResolveCategoryDefaultsPath( string absCategoryDir, string objectVfsPath )
 	{
-		var files = Directory.GetFiles( absCategoryDir, "*.sam", SearchOption.TopDirectoryOnly );
+		var files = Directory.GetFiles( absCategoryDir, "*.sam", OpenTP.GameFolders.AnyCase );
 		if ( files.Length == 0 )
 			return null;
 		if ( files.Length == 1 )
@@ -869,6 +869,25 @@ public static class SamLoader
 			return new OpenTP.SettingsFile( stream );
 		}
 		catch { return null; }
+	}
+
+	// The simulation follows Theme Park Inc's rules. World's shared settings win where they
+	// exist; Inc's fill the keys World does not have (staff agencies, wages, visitor matching).
+	private static OpenTP.SettingsFile? ReadSharedSettings()
+	{
+		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		if ( shared != null && ReadIncSharedText() is { } text )
+			shared.Entries.AddRange( new OpenTP.SettingsFile( new System.IO.MemoryStream(
+				System.Text.Encoding.ASCII.GetBytes( text ) ) ).Entries );
+		return shared;
+	}
+
+	private static string? ReadIncSharedText()
+	{
+		if ( GameData.DataDirectory( OpenTP.GameTitle.Inc ) is not { } data )
+			return null;
+		var path = OpenTP.GameFolders.Resolve( data, "levels/Standard.sam" );
+		return System.IO.File.Exists( path ) ? System.IO.File.ReadAllText( path ) : null;
 	}
 
 	private static string? ReadRawText( string vfsPath )

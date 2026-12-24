@@ -18,28 +18,40 @@ public static class TpiLoader
 	/// <summary>The mounted game data directory.</summary>
 	public static string DataPath { get; private set; } = "";
 
-	/// <summary>Mount the game data directory (contains .wad files and loose assets).</summary>
+	/// <summary>Mount one game data directory, with its mods/ folder (tools and harnesses).</summary>
 	public static void Init( string dataPath, System.Collections.Generic.IReadOnlySet<string>? disabledMods = null )
+		=> Mounted( new OpenTP.BaseFileSystem( dataPath, disabledMods ), dataPath );
+
+	/// <summary>Mount mods over the data folders, the first one having priority. Later calls remount in place.</summary>
+	public static void Mount( System.Collections.Generic.IReadOnlyList<string> dataPaths,
+		System.Collections.Generic.IReadOnlyList<string> modPaths )
+	{
+		if ( _fs == null )
+		{
+			Mounted( new OpenTP.BaseFileSystem( dataPaths, modPaths ), dataPaths[0] );
+			return;
+		}
+
+		_fs.SetRoots( dataPaths, modPaths );
+		DataPath = System.IO.Path.GetFullPath( dataPaths[0] );
+		TexturePack.Init( _fs.ModRoots, _fs );
+		GD.Print( $"[TpiLoader] Mounted: {string.Join( " + ", dataPaths )}" );
+	}
+
+	private static void Mounted( OpenTP.BaseFileSystem fs, string dataPath )
 	{
 		// Logger must be set before any parser is called — parsers call Log.Info() etc.
 		OpenTP.Common.GlobalNamespace.Log = new OpenTP.Logger();
 		OpenTP.Logger.OnLog = ( severity, msg ) => GD.Print( $"[Parser] [{severity}] {msg}" );
 
 		DataPath = System.IO.Path.GetFullPath( dataPath );
-		_fs = new OpenTP.BaseFileSystem( dataPath, disabledMods );
+		_fs = fs;
 		_fs.RegisterArchiveHandler<OpenTP.WadArchive>( ".wad" );
 		OpenTP.Common.GlobalNamespace.FileSystem = _fs;
 		GD.Print( $"[TpiLoader] Mounted: {dataPath}" );
-		var fullDataPath = System.IO.Path.GetFullPath( dataPath );
-		TexturePack.Init( System.Linq.Enumerable.Where( _fs.MountedRoots,
-			root => !string.Equals( root, fullDataPath, System.StringComparison.OrdinalIgnoreCase ) ), _fs );
-		foreach ( var root in _fs.MountedRoots )
-		{
-			if ( string.Equals( root, fullDataPath, System.StringComparison.OrdinalIgnoreCase ) )
-				continue;
-
+		TexturePack.Init( _fs.ModRoots, _fs );
+		foreach ( var root in _fs.ModRoots )
 			GD.Print( $"[TpiLoader] Mod override root: {root}" );
-		}
 	}
 
 	/// <summary>Load a WAD-hosted or loose texture as an ImageTexture.

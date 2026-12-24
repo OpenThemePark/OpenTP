@@ -63,7 +63,8 @@ public sealed partial class MainMenu : Node
 
 		var music = new MusicPlayer();
 		AddChild( music );
-		music.LoadMusic( "levels/jungle/Sound/LobbyMusicHD.sdt", "jungle", inBackground: true );
+		if ( GameData.Has( OpenTP.GameTitle.World ) )
+			music.LoadMusic( "levels/jungle/Sound/LobbyMusicHD.sdt", "jungle", inBackground: true );
 
 		Show( MainPage );
 	}
@@ -224,16 +225,18 @@ public sealed partial class MainMenu : Node
 	{
 		Page = "campaign";
 		Heading( T( "Campaign", "Campagne" ) );
-		Tile( 0, "Theme Park World",
-			new Rect2( Left, 270, 800, 620 ), () => Load( "lobby" ), "jungle", 0.5f );
+		// World is optional: without its folder its tile stays greyed out.
+		Tile( 0, "Theme Park World", new Rect2( Left, 270, 800, 620 ),
+			GameData.Has( OpenTP.GameTitle.World ) ? () => Load( "lobby" ) : null, "jungle", 0.5f );
 		var inc = new Rect2( 1920 - Left - 800, 270, 800, 620 );
-		Tile( 1, "Theme Park Inc.", inc, () => Load( "wIntro" ), "", 0f, new Color( "6a3fb5" ),
-			picture: IncCover( inc.Size ) );
+		Tile( 1, "Theme Park Inc.", inc, () => Load( "wIntro" ),
+			"", 0f, new Color( "6a3fb5" ), picture: IncCover( inc.Size ) );
 	}
 
 	private static TextureRect? IncCover( Vector2 size )
 	{
-		var path = Path.Combine( TpiLoader.DataPath, "Init", "1280", "welcome.png" );
+		if ( GameData.DataDirectory( OpenTP.GameTitle.Inc ) is not { } data ) return null;
+		var path = OpenTP.GameFolders.Resolve( data, "Init/1280/welcome.png" );
 		if ( !File.Exists( path ) ) return null;
 		using var image = Image.LoadFromFile( path );
 		if ( image == null || image.IsEmpty() ) return null;
@@ -258,8 +261,9 @@ public sealed partial class MainMenu : Node
 	{
 		Page = "free";
 		Heading( T( "Free play", "Mode Libre" ) );
-		for ( int i = 0; i < ParkOrder.Length; i++ )
-			ParkTile( i, ParkOrder[i], new Rect2( 90 + i % 4 * 445, 260 + i / 4 * 350, 405, 310 ) );
+		var parks = ParkOrder.Where( GameData.HasLevel ).ToArray();
+		for ( int i = 0; i < parks.Length; i++ )
+			ParkTile( i, parks[i], new Rect2( 90 + i % 4 * 445, 260 + i / 4 * 350, 405, 310 ) );
 	}
 
 	private void ParkTile( int index, string park, Rect2 at )
@@ -300,7 +304,7 @@ public sealed partial class MainMenu : Node
 		list.AddThemeConstantOverride( "separation", 16 );
 		scroll.AddChild( list );
 
-		var folder = Path.Combine( TpiLoader.DataPath, "mods" );
+		var folder = GameData.ModsDirectory;
 		var mods = ModCatalog.Scan( folder );
 		if ( mods.Count == 0 )
 			list.AddChild( Text( T( "No mod installed.", "Aucun mod installé." ), 36, Colors.White ) );

@@ -29,7 +29,7 @@ public partial class LevelLoader
 			categoryDir = $"levels/{levelName}/{System.IO.Path.GetFileName( absDir )}";
 
 			var wadPaths = System.IO.Directory
-				.GetFiles( absDir, "*.wad" )
+				.GetFiles( absDir, "*.wad", OpenTP.GameFolders.AnyCase )
 				.OrderBy( p => System.IO.Path.GetFileNameWithoutExtension( p ),
 				          StringComparer.OrdinalIgnoreCase );
 

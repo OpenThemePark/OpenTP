@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Godot;
+using OpenTP;
 
 /// <summary>
 /// Parses and caches UITEXT.str (BFST format) using MBToUni.dat for character decoding.
@@ -32,7 +33,9 @@ public static class UiText
 	private static string?[] _strings = Array.Empty<string?>();
 	private static bool _loaded;
 	private static string?[] _objectNames = Array.Empty<string?>();
-	public static string? ObjectSign(int id) => ObjectSignNames.Lookup(id, _objectNames);
+	public static string? ObjectSign(int id) => ObjectSignNames.Lookup(id, _objectNames, _objectNamesFromWorld);
+	private static bool _objectNamesFromWorld;
+	private static string?[] _worldStrings = Array.Empty<string?>();
 	private static readonly Dictionary<string, string?[]> PersonnelTables = new();
 	internal static string Personnel( string table, int id )
 		=> PersonnelTables.TryGetValue( table, out var entries ) && (uint)id < (uint)entries.Length
@@ -49,8 +52,9 @@ public static class UiText
 		=> (uint)zeroBased < (uint)_monthNames.Length ? _monthNames[zeroBased] ?? $"[{zeroBased}]" : $"[{zeroBased}]";
 
 	/// <summary>
-	/// Load UITEXT.str and MBToUni.dat for the given language.
-	/// Must be called after TpiLoader.Init().
+	/// Load the tables for the given language. Must be called after GameData.Activate().
+	/// The interface is Theme Park Inc's, so UITEXT indices are Inc's in every park; park
+	/// content (object and staff names) comes from the mounted game.
 	/// </summary>
 	public static void Load( GameLanguage lang )
 	{
@@ -60,44 +64,90 @@ public static class UiText
 		_monthNames = Array.Empty<string?>();
 		_staffNames.Clear();
 		_strings = Array.Empty<string?>();
+		_worldStrings = Array.Empty<string?>();
 
-		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
-		if ( fs == null )
-		{
-			GD.PrintErr( "[UiText] FileSystem not initialised — call TpiLoader.Init() first." );
+		var active = GameData.Active;
+		const GameTitle ui = GameTitle.Inc;
+
+		_strings = ReadUiText( ui, lang );
+		if ( _strings.Length == 0 )
 			return;
-		}
+		_loaded = true;
+		if ( active == GameTitle.World )
+			_worldStrings = ReadUiText( GameTitle.World, lang );
 
-		string langFolder = LangFolder( lang );
-		string mbPath     = $"Language/{langFolder}/MBToUni.dat";
-		string uitextPath = $"Language/{langFolder}/UITEXT.str";
-
-		byte[] mbData;
-		byte[] uitextData;
-
-		try
-		{
-			mbData     = fs.ReadAllBytes( mbPath );
-			uitextData = fs.ReadAllBytes( uitextPath );
-		}
-		catch ( Exception ex )
-		{
-			GD.PrintErr( $"[UiText] Failed to load files for language '{lang}': {ex.Message}" );
-			return;
-		}
-
-		var table = ParseMbToUni( mbData );
-		if ( table == null )
-			return;
-
-		_strings = ParseBfst( uitextData, table );
 		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES" } )
+			if ( ReadTable( ui, lang, name ) is { } entries )
+				PersonnelTables[name] = entries;
+		_monthNames = ReadTable( ui, lang, "MONTHS" ) ?? Array.Empty<string?>();
+
+		var content = active;
+		_objectNamesFromWorld = content == GameTitle.World;
+		_objectNames = ReadTable( content, lang, "OBJECT_NAMES" ) ?? Array.Empty<string?>();
+		foreach ( string names in new[] { "HANDYMAN", "MECHANIC", "ENTERTAINER", "GUARD", "RESEARCHER", "GARDENER" } )
+			// Theme Park World has no gardeners: the other game's table stands in.
+			if ( (ReadTable( content, lang, $"{names}_NAMES" )
+				?? ReadTable( content == GameTitle.Inc ? GameTitle.World : GameTitle.Inc, lang, $"{names}_NAMES" )) is { } entries )
+				_staffNames[names] = entries;
+
+		GD.Print( $"[UiText] Loaded {_strings.Length} UITEXT strings from {ui}, content from {content}, for {lang}." );
+	}
+
+	/// <summary>
+	/// Returns the decoded string at the given Theme Park Inc index, or "[index]" if not available.
+	/// </summary>
+	public static string Get( int index )
+	{
+		if ( !_loaded )
+			return $"[{index}]";
+		// Theme Park World worded some lines differently: it has mechanics, not engineers.
+		if ( WorldIndices.TryGetValue( index, out int own ) && (uint)own < (uint)_worldStrings.Length && _worldStrings[own] is { } text )
+			return text;
+		if ( (uint)index >= (uint)_strings.Length )
+			return $"[{index}]";
+		return _strings[index] ?? $"[{index}]";
+	}
+
+	// UITEXT index in Theme Park Inc to the same line in Theme Park World.
+	private static readonly Dictionary<int, int> WorldIndices = new()
+	{
+		[214] = 140, [240] = 108,
+		[879] = 369, [880] = 370, [881] = 371, [882] = 372,
+		[891] = 381, [892] = 382, [893] = 383, [894] = 384,
+		[895] = 385, [898] = 388, [899] = 389, [900] = 390,
+	};
+
+	/// <summary>A game's copy of a language file, in the closest language that game has.</summary>
+	private static (byte[] Data, char[] Table)? ReadLanguageFile( GameTitle title, GameLanguage lang, string file )
+	{
+		if ( GameData.DataDirectory( title ) is not { } data )
+			return null;
+
+		foreach ( var folder in new[] { LangFolder( lang ), "English", "French" } )
 		{
-			try { PersonnelTables[name] = ParseBfst( fs.ReadAllBytes( $"Language/{langFolder}/{name}.str" ), table ); }
-			catch ( System.IO.IOException ) { }
+			var path = GameFolders.Resolve( data, $"Language/{folder}/{file}" );
+			var table = GameFolders.Resolve( data, $"Language/{folder}/MBToUni.dat" );
+			if ( !File.Exists( path ) || !File.Exists( table ) )
+				continue;
+			return ParseMbToUni( File.ReadAllBytes( table ) ) is { } chars ? (File.ReadAllBytes( path ), chars) : null;
 		}
+		return null;
+	}
+
+	private static string?[]? ReadTable( GameTitle title, GameLanguage lang, string name )
+		=> ReadLanguageFile( title, lang, $"{name}.str" ) is { } file ? ParseBfst( file.Data, file.Table ) : null;
+
+	private static string?[] ReadUiText( GameTitle title, GameLanguage lang )
+	{
+		if ( ReadLanguageFile( title, lang, "UITEXT.str" ) is not var (uitextData, table) )
+		{
+			GD.PrintErr( $"[UiText] No UITEXT.str for {title}." );
+			return Array.Empty<string?>();
+		}
+
+		var strings = ParseBfst( uitextData, table );
 		// UITEXT 27 alternates numbered arguments and word-aligned literal segments.
-		if ( _strings.Length > 28 && _strings[27] == "" )
+		if ( title == GameTitle.Inc && strings.Length > 28 && strings[27] == "" )
 		{
 			int start = 12 + BitConverter.ToInt32( uitextData, 12 + 27 * 4 );
 			int end = 12 + BitConverter.ToInt32( uitextData, 12 + 28 * 4 );
@@ -113,31 +163,9 @@ public static class UiText
 				}
 				else break;
 			}
-			_strings[27] = text.ToString();
+			strings[27] = text.ToString();
 		}
-		_loaded  = true;
-		try { _objectNames = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/OBJECT_NAMES.str"), table); }
-		catch (Exception ex) { GD.PushWarning($"OBJECT_NAMES: {ex.Message}"); }
-		try { _monthNames = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/MONTHS.str"), table); }
-		catch (Exception ex) { GD.PushWarning($"MONTHS: {ex.Message}"); }
-		foreach (string names in new[] { "HANDYMAN", "MECHANIC", "ENTERTAINER", "GUARD", "RESEARCHER", "GARDENER" })
-		{
-			try { _staffNames[names] = ParseBfst(fs.ReadAllBytes($"Language/{langFolder}/{names}_NAMES.str"), table); }
-			catch (Exception ex) { GD.PushWarning($"{names}_NAMES: {ex.Message}"); }
-		}
-		GD.Print( $"[UiText] Loaded {_strings.Length} UITEXT strings for {lang}." );
-	}
-
-	/// <summary>
-	/// Returns the decoded string at the given index, or "[index]" if not available.
-	/// </summary>
-	public static string Get( int index )
-	{
-		if ( !_loaded )
-			return $"[{index}]";
-		if ( (uint)index >= (uint)_strings.Length )
-			return $"[{index}]";
-		return _strings[index] ?? $"[{index}]";
+		return strings;
 	}
 
 	/// <summary>

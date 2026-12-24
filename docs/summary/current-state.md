@@ -28,6 +28,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
+- Game data comes from the player's Inc and World installs, chosen in a first-start wizard (Inc required, World optional); each park mounts its own game. Details: [godot-runtime.md](../projects/godot-runtime.md#game-data).
 - Save and load: the personnel file (intro office, or Load in the pause menu) opens original `TPWS`/`TPWI` saves and restores paths, placed objects with their queues, account and loans, staff and date. Save in the pause menu writes an `.otpsave` under `user://saves`; the original folder is never written. Loaded objects stand built, without their construction animation. Visitors, coasters, research, litter and script states are not restored. See [park state](../formats/sprite-terrain-save.md#park-state-in-a-tpws-save). `tools/test_save_load.gd` covers the round trip.
 - Toilets, staff room, bins and cameras of levels that ship a capitalised `Facilities` folder are in the catalogue on Linux too.
 - Frame rate: intro, science, water and jungle hold 60 FPS on a virtual display (before: 20-26). Animated meshes update in place, music conversion and sign finishing run off the main thread, and build-menu previews load asynchronously; the heaviest previews still take one 55-80 ms frame.

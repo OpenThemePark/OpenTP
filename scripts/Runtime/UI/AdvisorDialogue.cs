@@ -20,7 +20,7 @@ public partial class AdvisorDialogue : CanvasLayer
 
 	// Global model branch of Advisor_InitSpeechCueTable (00708bf0),
 	// grouped by SP sound ID for manual calls. Theme slots are separate.
-	private static int Costume( int speech ) => speech switch
+	private static int Costume( int speech ) => GameData.Active == OpenTP.GameTitle.World ? 0 : speech switch
 	{
 		>= 13 and <= 18 or >= 20 and <= 22 or >= 52 and <= 57 or >= 95 and <= 97 or >= 110 and <= 112 or >= 125
 			and <= 127 or >= 140 and <= 142 or >= 155 and <= 157 or >= 179 and <= 181 or >= 188 and <= 193 or >=

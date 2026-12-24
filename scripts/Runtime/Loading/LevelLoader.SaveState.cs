@@ -311,18 +311,18 @@ public partial class LevelLoader
 
 	private string? TryFindLatestLevelSavePath()
 	{
-		if ( _fs.MountedRoots.Count == 0 || string.IsNullOrWhiteSpace( CurrentLevel ) )
+		if ( string.IsNullOrWhiteSpace( CurrentLevel ) ||
+			GameData.DataDirectory( GameFolders.TitleOfLevel( CurrentLevel ) ) is not { } dataRoot )
 			return null;
 
-		string dataRoot = _fs.MountedRoots[0];
-		string usersRoot = Path.GetFullPath( Path.Combine( dataRoot, "..", "save", "users" ) );
+		string usersRoot = GameFolders.Resolve( Path.GetDirectoryName( dataRoot )!, "save/users" );
 		if ( !Directory.Exists( usersRoot ) )
 			return null;
 
 		var candidates = new List<string>();
 		foreach ( var userDir in Directory.GetDirectories( usersRoot ) )
 		{
-			string levelDir = Path.Combine( userDir, CurrentLevel );
+			string levelDir = GameFolders.Child( userDir, CurrentLevel );
 			if ( !Directory.Exists( levelDir ) )
 				continue;
 

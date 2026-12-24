@@ -421,10 +421,11 @@ public partial class IncPersonnelFileDialog : Control
 
 	private static IEnumerable<string> EnumerateProfileDirectories()
 	{
-		if ( string.IsNullOrEmpty( TpiLoader.DataPath ) )
+		// These files are Theme Park Inc's: its players and its parks.
+		if ( GameData.DataDirectory( OpenTP.GameTitle.Inc ) is not { } data )
 			yield break;
 
-		string usersRoot = Path.GetFullPath( Path.Combine( TpiLoader.DataPath, "..", "save", "users" ) );
+		string usersRoot = OpenTP.GameFolders.Resolve( Path.GetDirectoryName( data )!, "save/users" );
 		if ( !Directory.Exists( usersRoot ) )
 			yield break;
 

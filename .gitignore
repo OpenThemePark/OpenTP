@@ -6,6 +6,8 @@ bin
 obj
 *.import
 OGData/
+# Mods: user content, often derived from the original data.
+mods/
 idata/
 project.prp
 user/

@@ -11,7 +11,7 @@ var paused := false
 var camera := Camera3D.new()
 
 func _ready():
-	data = FileAccess.get_file_as_bytes("res://OGData/Data/Particle/Tp2.plb")
+	data = FileAccess.get_file_as_bytes(load("res://tools/game_data.gd").new().inc().path_join("Particle/Tp2.plb"))
 	add_child(description)
 	if data.size() < 8 or data.decode_u32(4) != 320 or data.decode_u32(0) == 0 or data.size() < 8+320*data.decode_u32(0):
 		description.text = "Bibliothèque Tp2.plb absente ou invalide"

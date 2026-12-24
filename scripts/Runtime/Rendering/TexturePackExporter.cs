@@ -26,14 +26,14 @@ public partial class TexturePackExporter : RefCounted
 		// What the engine reads: the game data, then each mod archive over it (highest name wins).
 		var sources = new Dictionary<string, Func<byte[]>>( StringComparer.OrdinalIgnoreCase );
 		Collect( root, sources, archivesOnly: false );
-		var mods = Path.Combine( root, "mods" );
+		var mods = GameData.ModsDirectory;
 		if ( Directory.Exists( mods ) )
 			foreach ( var mod in Directory.GetDirectories( mods ).OrderBy( Path.GetFileName, StringComparer.OrdinalIgnoreCase ) )
 				Collect( mod, sources, archivesOnly: true );
 		foreach ( var (path, read) in sources.OrderBy( e => e.Key, StringComparer.OrdinalIgnoreCase ) )
 			Add( path, read, sources.ContainsKey, output );
 
-		var report = adopt.Length == 0 ? "" : Adopt( Path.Combine( root, "mods", adopt ) );
+		var report = adopt.Length == 0 ? "" : Adopt( Path.Combine( mods, adopt ) );
 		WritePage( root, output );
 		return $"{_pictures.Count} pictures, {_pictures.Values.Sum( p => p.Uses.Count )} uses, {_unreadable} unreadable{report}\n{Path.Combine( output, "index.html" )}";
 	}
@@ -136,7 +136,7 @@ public partial class TexturePackExporter : RefCounted
 	private void WritePage( string dataDirectory, string output )
 	{
 		var packed = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
-		var mods = Path.Combine( dataDirectory, "mods" );
+		var mods = GameData.ModsDirectory;
 		if ( Directory.Exists( mods ) )
 			foreach ( var pack in Directory.GetDirectories( mods ) )
 				if ( Directory.Exists( Path.Combine( pack, "textures" ) ) )

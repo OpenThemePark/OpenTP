@@ -6,7 +6,7 @@ func _initialize():
 	start.call_deferred()
 
 func start():
-	var data = FileAccess.get_file_as_bytes("res://OGData/Data/Particle/Tp2.plb")
+	var data = FileAccess.get_file_as_bytes(load("res://tools/game_data.gd").new().inc().path_join("Particle/Tp2.plb"))
 	if data.size() < 8 or data.decode_u32(4) != 320 or data.size() < 8 + data.decode_u32(0)*320:
 		push_error("Missing or invalid particle library")
 		quit(1)

@@ -17,6 +17,12 @@ public partial class LevelLoader
 		_terrainModule.ClearLoadedTerrain( "lobby" );
 		_bbMinTx = _bbMinTy = _bbMaxTx = _bbMaxTy = 0;
 		_entranceWorld = new Vector2( -1, -1 );
+		// The islands are Theme Park World's: without it the menu has none.
+		if ( !GameData.Has( OpenTP.GameTitle.World ) )
+		{
+			AddChild( new MainMenu( this, new List<LobbyController.Island>() ) );
+			return;
+		}
 		var positions = new Dictionary<int, Vector2>();
 		foreach ( Match match in Regex.Matches( _fs.ReadAllText( "lobby.wad/lobby.txt" ),
 			@"ISLANDCAMERAPOSITION\((\d+),([^,]+),([^\)]+)\)" ) )

@@ -74,7 +74,7 @@ public partial class SkyBox : Node3D
 
 	private ImageTexture? TryLoadSkyTexture()
 	{
-		// The VFS root maps to OGData/Data/, so try those virtual paths.
+		// The VFS root is the game's Data folder, so try those virtual paths.
 		string[] candidates = {
 			$"levels/{LevelName}/sky/sky.tga",
 			$"levels/{LevelName}/ssky/sky.tga",

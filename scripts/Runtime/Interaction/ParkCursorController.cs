@@ -5,14 +5,14 @@ using System.Collections.Generic;
 public partial class ParkCursorController : Node
 {
 	// Godot cannot load legacy .ani/.cur cursor files directly, so use the matching
-	// imported .tga cursor atlases shipped in the same OGData folder.
-	private const string CURSOR_NORMAL = "res://OGData/Data/ui/cursors/Cnor.tga";
-	private const string CURSOR_NO_PLACE = "res://OGData/Data/ui/cursors/Cnog.tga";
-	private const string CURSOR_ERASE = "res://OGData/Data/ui/cursors/Cera.tga";
-	private const string CURSOR_CAMERA = "res://OGData/Data/ui/cursors/Ccam.tga";
-	private const string CURSOR_QUEUE = "res://OGData/Data/ui/cursors/Cque.tga";
-	private const string CURSOR_PATH = "res://OGData/Data/ui/cursors/Cpat.tga";
-	private const string CURSOR_PATH_END = "res://OGData/Data/ui/cursors/Cend.tga";
+	// .tga cursor atlases shipped beside them in the game data.
+	private const string CURSOR_NORMAL = "ui/cursors/Cnor.tga";
+	private const string CURSOR_NO_PLACE = "ui/cursors/Cnog.tga";
+	private const string CURSOR_ERASE = "ui/cursors/Cera.tga";
+	private const string CURSOR_CAMERA = "ui/cursors/Ccam.tga";
+	private const string CURSOR_QUEUE = "ui/cursors/Cque.tga";
+	private const string CURSOR_PATH = "ui/cursors/Cpat.tga";
+	private const string CURSOR_PATH_END = "ui/cursors/Cend.tga";
 	private const int CursorFrameCount = 4;
 	private const double CursorFrameDurationSeconds = 0.2d;
 	private const int CursorScale = 2;
@@ -100,8 +100,8 @@ public partial class ParkCursorController : Node
 
 		EnsurePreviewRoot();
 
-		// Load cursors from OGData
 		LoadCursors();
+		GameData.Changed += LoadCursors;
 
 		var blueTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/blue.tga" );
 		_pathPreviewMaterial = BuildPreviewMaterial(
@@ -1283,15 +1283,15 @@ public partial class ParkCursorController : Node
 
 	private static CursorAnimation? LoadCursorTexture( string path, string label )
 	{
-		if ( !ResourceLoader.Exists( path ) )
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		if ( !fs.FileExists( path ) )
 		{
 			GD.Print( $"Custom cursor '{label}' not available at {path}, using fallback cursor shape" );
 			return null;
 		}
 
-		// Read the file itself: Godot's imported copy under .godot/ can be missing.
 		var source = new Image();
-		if ( !Godot.FileAccess.FileExists( path ) || source.LoadTgaFromBuffer( Godot.FileAccess.GetFileAsBytes( path ) ) != Error.Ok )
+		if ( source.LoadTgaFromBuffer( fs.ReadAllBytes( path ) ) != Error.Ok )
 		{
 			GD.Print( $"Custom cursor '{label}' could not be loaded from {path}, using fallback cursor shape" );
 			return null;

@@ -44,7 +44,25 @@ related:
 
 - `source/OpenTP.Files/OpenTP.Files.csproj`
 - `source/OpenTP.Simulation/OpenTP.Simulation.csproj`
-- original game data under `OGData/Data` or `OPENTPI_DATA`
+- the player's own installs of Theme Park Inc and/or Theme Park World (see Game Data)
+
+## Game Data
+
+The runtime reads the original files from the install folders, never writes to them.
+
+- Folders are chosen in `DataSetupWizard` (first start, or Options > Game) and saved in `user://opentp_options.cfg` under `[data]` (`inc_path`, `world_path`). `OPENTPI_INC` and `OPENTPI_WORLD` override them.
+- `GameFolders` (`source/OpenTP.Files`) validates a folder, resolves names without regard to case and maps a level to its game: `lobby`, `jungle`, `hallow`, `fantasy`, `space` are World; the rest are Inc.
+- `GameData` mounts mods, then the level's game, then the other one. `LevelLoader` remounts in place on each level load.
+- A file missing from the first game is read from the other one. A folder listing comes from one game only, so same-named assets of both games are never mixed.
+- Always read from Inc, in every park: `ui.wad`, `Language/` bitmap fonts and UITEXT (the interface is Inc's).
+- From the park's game: advisor model, voice and lips (`sp_101` in World, `SP_0101` in Inc), object names (`ObjectSignNames` holds one table per executable), staff names.
+- World wording is mapped onto Inc UITEXT indices only for the lines listed in `UiText.WorldIndices`.
+- `levels/Standard.sam`: World values win, Inc fills the keys World lacks (staff, wages, visitor matching).
+- Theme Park Inc is required, World is optional. World alone waits for a custom interface that does not need Inc's.
+- Mods live in `mods/` at the project root (beside the executable once exported), or `OPENTPI_MODS`.
+- Reverse-engineering tools and unit tests still use the pinned copy under `OGData/`.
+
+Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu,science,jungle 101`
 
 ## Build / Test
 

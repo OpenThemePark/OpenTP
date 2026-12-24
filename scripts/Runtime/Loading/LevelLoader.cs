@@ -233,6 +233,10 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		ClearPlacementTemplateCache();
 		_terrainHeightField = null;
 		
+		// The advisor was a child of the level being left; its voice bank belongs to a game.
+		_advisorDialogue = null;
+		if ( GameData.Activate( levelName ) )
+			_advisorSpeech = null;
 		_fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		
 		EntranceGate = null;

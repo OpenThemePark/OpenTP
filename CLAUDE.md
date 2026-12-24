@@ -20,7 +20,9 @@
 
 ## Data Rules
 
-- `OGData/` is original game data. Treat it as read-only.
+- The game runs from the player's installs (`OPENTPI_INC`, `OPENTPI_WORLD` or the setup wizard). Treat them as read-only.
+- `OGData/` is the pinned copy for reverse-engineering tools and tests. Treat it as read-only.
+- `mods/` holds mods, outside any original data.
 - `extracted/` is generated output. It can be regenerated.
 - Prefer adapting equivalent logic from OpenTP when the format already exists there.
 

@@ -2378,8 +2378,9 @@ public partial class MainWindow
 		var map = new Dictionary<byte, char>();
 		try
 		{
-			var relativePath = Path.Combine( "OGData", "Data", "Language", "French", "MBToUni.dat" );
-			string path = Path.GetFullPath( Path.Combine( AppContext.BaseDirectory, "..", "..", "..", "..", "..", relativePath ) );
+			var data = OpenTP.GameFolders.DefaultDataDirectory( OpenTP.GameTitle.Inc )
+				?? OpenTP.GameFolders.DefaultDataDirectory( OpenTP.GameTitle.World );
+			string path = data == null ? "" : OpenTP.GameFolders.Resolve( data, "Language/French/MBToUni.dat" );
 			if ( !File.Exists( path ) )
 				return map;
 

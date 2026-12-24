@@ -1,12 +1,13 @@
-﻿using System.Text;
+using System.Text;
 
 namespace OpenTP;
 
 public class BaseFileSystem
 {
-	private readonly string basePath;
-	private readonly List<string> searchRoots;
-	private readonly Dictionary<string, Type> archiveHandlers = new();
+	private string basePath;
+	private List<string> searchRoots;
+	private List<string> modRoots;
+	private readonly Dictionary<string, Type> archiveHandlers = new( StringComparer.OrdinalIgnoreCase );
 	private readonly Dictionary<string, IArchive> archiveCache = new();
 
 	/// <param name="disabledMods">Folder names under mods/ to leave unmounted.</param>
@@ -17,7 +18,29 @@ public class BaseFileSystem
 
 		basePath = Path.GetFullPath( relativePath, Directory.GetCurrentDirectory() );
 		searchRoots = DiscoverSearchRoots( basePath, disabledMods );
+		modRoots = searchRoots.Where( root => root != basePath ).ToList();
 	}
+
+	/// <summary>Mods over one or more data folders, the first one having priority.</summary>
+	public BaseFileSystem( IReadOnlyList<string> dataRoots, IReadOnlyList<string> mods )
+	{
+		basePath = "";
+		searchRoots = modRoots = new();
+		SetRoots( dataRoots, mods );
+	}
+
+	/// <summary>Changes the mounted folders in place: whoever holds this file system follows.</summary>
+	public void SetRoots( IReadOnlyList<string> dataRoots, IReadOnlyList<string> mods )
+	{
+		basePath = Path.GetFullPath( dataRoots[0] );
+		modRoots = mods.Select( path => Path.GetFullPath( path ) ).ToList();
+		searchRoots = modRoots.Concat( dataRoots.Select( path => Path.GetFullPath( path ) ) ).ToList();
+	}
+
+	public IReadOnlyList<string> ModRoots => modRoots;
+
+	/// <summary>Paths starting with a key are read from that data folder before the others.</summary>
+	public Dictionary<string, string> Pinned { get; } = new( StringComparer.OrdinalIgnoreCase );
 
 	public IReadOnlyList<string> MountedRoots => searchRoots;
 
@@ -117,7 +140,7 @@ public class BaseFileSystem
 			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
 			{
 				var archive = GetArchive( candidate.ArchivePath );
-				if ( archive?.GetFile( candidate.InternalPath ) != null )
+				if ( archive != null && Holds( archive, candidate.InternalPath ) )
 					return archive.OpenFile( candidate.InternalPath );
 				continue;
 			}
@@ -144,7 +167,7 @@ public class BaseFileSystem
 			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
 			{
 				var archive = GetArchive( candidate.ArchivePath );
-				if ( archive?.GetFile( candidate.InternalPath ) != null )
+				if ( archive != null && Holds( archive, candidate.InternalPath ) )
 					return archive.GetFileSize( candidate.InternalPath );
 				continue;
 			}
@@ -163,7 +186,7 @@ public class BaseFileSystem
 			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
 			{
 				var archive = GetArchive( candidate.ArchivePath );
-				if ( archive?.GetFile( candidate.InternalPath ) != null )
+				if ( archive != null && Holds( archive, candidate.InternalPath ) )
 					return archive.GetModifiedTime();
 				continue;
 			}
@@ -190,17 +213,33 @@ public class BaseFileSystem
 		var results = new List<string>();
 		var seen = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
 
+		// A folder belongs to one game: the first data folder holding it is listed, mods over it.
+		// Merging both games mixes same-named assets, such as the two advisors' textures.
+		bool listed = false;
 		foreach ( var candidate in EnumerateCandidates( relativePath ) )
 		{
+			bool isMod = modRoots.Contains( candidate.Root );
+			if ( listed && !isMod )
+				continue;
+
 			if ( !string.IsNullOrEmpty( candidate.ArchivePath ) )
 			{
 				var archive = GetArchive( candidate.ArchivePath );
 				if ( archive == null )
 					continue;
 
-				var entries = directories
-					? archive.GetDirectories( candidate.InternalPath )
-					: archive.GetFiles( candidate.InternalPath );
+				string[] entries;
+				try
+				{
+					var files = archive.GetFiles( candidate.InternalPath );
+					var folders = archive.GetDirectories( candidate.InternalPath );
+					listed |= !isMod && (files.Length > 0 || folders.Length > 0);
+					entries = directories ? folders : files;
+				}
+				catch ( Exception ex ) when ( ex is FileNotFoundException or DirectoryNotFoundException )
+				{
+					continue;
+				}
 
 				foreach ( var entry in entries )
 				{
@@ -214,6 +253,7 @@ public class BaseFileSystem
 
 			if ( !Directory.Exists( candidate.AbsolutePath ) )
 				continue;
+			listed |= !isMod;
 
 			if ( directories )
 			{
@@ -251,6 +291,19 @@ public class BaseFileSystem
 		return results.ToArray();
 	}
 
+	// An archive without the file throws: the next mounted folder may have it.
+	private static bool Holds( IArchive archive, string internalPath )
+	{
+		try
+		{
+			return archive.GetFile( internalPath ) != null;
+		}
+		catch ( Exception ex ) when ( ex is FileNotFoundException or DirectoryNotFoundException )
+		{
+			return false;
+		}
+	}
+
 	private IArchive? GetArchive( string archivePath )
 	{
 		if ( archiveCache.TryGetValue( archivePath, out var archive ) )
@@ -286,7 +339,8 @@ public class BaseFileSystem
 				currentPath.Append( Path.DirectorySeparatorChar );
 			}
 
-			currentPath.Append( part );
+			var named = GameFolders.Child( currentPath.Length > 0 ? currentPath.ToString() : ".", part );
+			currentPath.Append( Path.GetFileName( named ) );
 
 			// Check if currentPath is itself a registered archive (e.g. path already has ".wad" extension)
 			{
@@ -302,7 +356,10 @@ public class BaseFileSystem
 			foreach ( var handler in archiveHandlers )
 			{
 				var extension = handler.Key;
-				var potentialArchivePath = $"{currentPath}{extension}";
+				var parent = Path.GetDirectoryName( currentPath.ToString() );
+				var potentialArchivePath = string.IsNullOrEmpty( parent )
+					? $"{currentPath}{extension}"
+					: GameFolders.Child( parent, Path.GetFileName( currentPath.ToString() ) + extension );
 
 				if ( archiveHandlers.ContainsKey( extension ) && File.Exists( potentialArchivePath ) )
 				{
@@ -322,7 +379,14 @@ public class BaseFileSystem
 
 	public string GetAbsolutePath( string relativePath )
 	{
-		return Path.Combine( basePath, relativePath.TrimStart( '/', '\\' ) );
+		// Always a game's folder: callers enumerate it, and a mod's folder only holds what it
+		// replaces. The mod's copy is still the one read, through the relative path.
+		foreach ( var candidate in EnumerateCandidates( relativePath ) )
+			if ( !modRoots.Contains( candidate.Root ) &&
+				 (File.Exists( candidate.AbsolutePath ) || Directory.Exists( candidate.AbsolutePath )) )
+				return candidate.AbsolutePath;
+
+		return GameFolders.Resolve( basePath, relativePath );
 	}
 
 	public string GetRelativePath( string absolutePath )
@@ -385,9 +449,12 @@ public class BaseFileSystem
 	private IEnumerable<(string Root, string AbsolutePath, string ArchivePath, string InternalPath)> EnumerateCandidates( string relativePath )
 	{
 		var trimmed = relativePath.TrimStart( '/', '\\' );
-		foreach ( var root in searchRoots )
+		var pinned = Pinned.FirstOrDefault( p => trimmed.StartsWith( p.Key, StringComparison.OrdinalIgnoreCase ) ).Value;
+		var ordered = pinned == null ? searchRoots
+			: modRoots.Append( pinned ).Concat( searchRoots.Except( modRoots ).Where( root => root != pinned ) ).ToList();
+		foreach ( var root in ordered )
 		{
-			var absolutePath = Path.Combine( root, trimmed );
+			var absolutePath = GameFolders.Resolve( root, trimmed );
 			var (archivePath, internalPath) = FindArchivePath( absolutePath );
 			yield return (root, absolutePath, archivePath, internalPath);
 		}

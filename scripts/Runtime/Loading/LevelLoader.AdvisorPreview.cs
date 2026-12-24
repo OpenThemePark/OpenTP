@@ -60,7 +60,8 @@ public partial class LevelLoader
 
 	public string CallAdvisor( int speechId )
 	{
-		string stem = $"SP_{speechId:D4}";
+		// Theme Park World numbers its clips on three digits, Inc on four.
+		string stem = GameData.Active == OpenTP.GameTitle.World ? $"sp_{speechId:D3}" : $"SP_{speechId:D4}";
 		try
 		{
 			string path = ResolveVfsPath( $"global/Speech/lips.wad/{stem}.LIP" );

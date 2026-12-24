@@ -34,7 +34,7 @@ internal sealed class LevelCategoryInstaller
 			return installed;
 		}
 
-		foreach ( var wadAbsPath in System.IO.Directory.GetFiles( absDir, "*.wad" ) )
+		foreach ( var wadAbsPath in System.IO.Directory.GetFiles( absDir, "*.wad", OpenTP.GameFolders.AnyCase ) )
 		{
 			var installedWad = _wadInstaller.Install(
 				new LevelWadInstallRequest(

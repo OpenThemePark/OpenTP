@@ -78,6 +78,10 @@ public static class GameOptions
 
 	public static GameLanguage Language { get; set; } = GameLanguage.English;
 
+	/// <summary>Install folders of the original games, empty when not chosen. See <see cref="GameData"/>.</summary>
+	public static string IncPath { get; set; } = "";
+	public static string WorldPath { get; set; } = "";
+
 	/// <summary>Folders of mods/ left unmounted, from the next start on.</summary>
 	public static HashSet<string> DisabledMods { get; } = new( StringComparer.OrdinalIgnoreCase );
 
@@ -140,6 +144,8 @@ public static class GameOptions
 		ExitViewTurnDegrees = GetInt( config, "game", "exit_view_turn_degrees", ExitViewTurnDegrees, 0, 180 );
 		ScrollingMode = GetEnum( config, "game", "scrolling_mode", ScrollingMode );
 		Language = GetEnum( config, "game", "language", Language );
+		IncPath = config.GetValue( "data", "inc_path", "" ).AsString();
+		WorldPath = config.GetValue( "data", "world_path", "" ).AsString();
 		DisabledMods.Clear();
 		DisabledMods.UnionWith( config.GetValue( "mods", "disabled", "" ).AsString()
 			.Split( '|', StringSplitOptions.RemoveEmptyEntries ) );
@@ -177,6 +183,8 @@ public static class GameOptions
 		config.SetValue( "game", "exit_view_turn_degrees", ExitViewTurnDegrees );
 		config.SetValue( "game", "scrolling_mode", ScrollingMode.ToString() );
 		config.SetValue( "game", "language", Language.ToString() );
+		config.SetValue( "data", "inc_path", IncPath );
+		config.SetValue( "data", "world_path", WorldPath );
 		config.SetValue( "mods", "disabled", string.Join( '|', DisabledMods ) );
 
 		config.Save( ConfigPath );

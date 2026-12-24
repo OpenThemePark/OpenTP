@@ -19,7 +19,7 @@ related:
 | Page | Kind | Status | Freshness | Summary |
 |---|---|---|---|---|
 | [index.md](../index.md) | index | active | 2026-04-07 | Canonical docs entrypoint. |
-| [summary/current-state.md](current-state.md) | summary | active | 2026-12-23 | Cross-project implementation snapshot. UiText BFST parser + UiString constants added. Research Lab dialog implemented from ResearchScreen_Open (0x00575570). |
+| [summary/current-state.md](current-state.md) | summary | active | 2026-12-24 | Cross-project implementation snapshot. UiText BFST parser + UiString constants added. Research Lab dialog implemented from ResearchScreen_Open (0x00575570). Game data folders and setup wizard. |
 | [summary/sub-agent-roster.md](sub-agent-roster.md) | summary | active | 2026-04-14 | Reusable delegation roles for recurring OpenTP work. |
 | [summary/page-catalog.md](page-catalog.md) | summary | active | 2026-04-19 | This catalog of maintained and archived pages. |
 | [reference/supported-formats.md](../reference/supported-formats.md) | reference | active | 2026-12-22 | Parser/viewer/runtime support matrix with current sprite runtime/FileTools status. |
@@ -55,7 +55,7 @@ related:
 | [formats/sign-definition.md](../formats/sign-definition.md) | format | partial | 2026-04-08 | SGN structure plus the current parser/runtime layout hints. |
 | [formats/sprite-terrain-save.md](../formats/sprite-terrain-save.md) | format | partial | 2026-12-24 | TPC, FPC, ESP, TPWS, LND, BF4, base.map, and adjacent formats, including the current TPC/FPC interpretation and decode notes. |
 | [projects/docs-site.md](../projects/docs-site.md) | project | active | 2026-04-19 | Astro-based generated docs site and markdown/template validation pipeline. |
-| [projects/godot-runtime.md](../projects/godot-runtime.md) | project | active | 2026-12-23 | Primary runtime architecture, subsystem map, runtime module contracts, installer/helper structure, park sky, lighting prototype and first person view. |
+| [projects/godot-runtime.md](../projects/godot-runtime.md) | project | active | 2026-12-24 | Primary runtime architecture, subsystem map, runtime module contracts, installer/helper structure, park sky, lighting prototype and first person view. Game data folders and setup wizard. |
 | [projects/simulation-core.md](../projects/simulation-core.md) | project | active | 2026-12-23 | Address-backed isolated gameplay ports, parity boundary, and rules for later Godot integration. |
 | [projects/open-tp-files.md](../projects/open-tp-files.md) | project | active | 2026-04-07 | Parser library structure and extension points. |
 | [projects/filetools.md](../projects/filetools.md) | project | active | 2026-04-14 | Active desktop inspection tool, preview architecture, and structured particle inspection support. |

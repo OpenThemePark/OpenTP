@@ -16,11 +16,8 @@ public partial class MainWindow : Avalonia.Controls.Window
 		TreeNodeVM.StatusUpdate = SetStatus;
 		SetupContextMenus();
 
-		var solutionDir = Path.GetFullPath( Path.Combine(
-			AppContext.BaseDirectory, "..", "..", "..", "..", ".." ) );
-		var defaultData = Path.Combine( solutionDir, "OGData", "Data" );
-		if ( !Directory.Exists( defaultData ) )
-			defaultData = string.Empty;
+		var defaultData = OpenTP.GameFolders.DefaultDataDirectory( OpenTP.GameTitle.Inc )
+			?? OpenTP.GameFolders.DefaultDataDirectory( OpenTP.GameTitle.World ) ?? string.Empty;
 
 		UpdateWindowTitle( defaultData );
 		if ( !string.IsNullOrEmpty( defaultData ) )

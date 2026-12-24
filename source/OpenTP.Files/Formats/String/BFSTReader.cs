@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text;
 
 namespace OpenTP;
@@ -14,14 +14,12 @@ internal sealed class BFSTReader : BaseFormat
 	{
 		var relativePath = Path.Combine( "Language", "English", "MBToUni.dat" );
 
+		var data = GameFolders.DefaultDataDirectory( GameTitle.Inc ) ?? GameFolders.DefaultDataDirectory( GameTitle.World );
 		var candidates = new[]
 		{
+			data == null ? relativePath : GameFolders.Resolve( data, relativePath ),
 			relativePath,
-			Path.Combine( "OGData", "Data", relativePath ),
-			Path.Combine( "..", "OGData", "Data", relativePath ),
-			Path.Combine( "..", "..", "OGData", "Data", relativePath ),
-			Path.Combine( AppContext.BaseDirectory, relativePath ),
-			Path.Combine( AppContext.BaseDirectory, "OGData", "Data", relativePath )
+			Path.Combine( AppContext.BaseDirectory, relativePath )
 		};
 
 		foreach ( var candidate in candidates )
@@ -30,30 +28,7 @@ internal sealed class BFSTReader : BaseFormat
 				return new BFMUReader( candidate );
 		}
 
-		var found = FindInParentDirectories( relativePath );
-		if ( found != null )
-			return new BFMUReader( found );
-
-		throw new FileNotFoundException( "Could not locate Language/English/MBToUni.dat for BFSTReader.", relativePath );
-	}
-
-	private static string? FindInParentDirectories( string relativePath )
-	{
-		var current = new DirectoryInfo( Directory.GetCurrentDirectory() );
-		for ( var i = 0; i < 6 && current != null; i++ )
-		{
-			var candidate = Path.Combine( current.FullName, relativePath );
-			if ( File.Exists( candidate ) )
-				return candidate;
-
-			candidate = Path.Combine( current.FullName, "OGData", "Data", relativePath );
-			if ( File.Exists( candidate ) )
-				return candidate;
-
-			current = current.Parent;
-		}
-
-		return null;
+		throw new FileNotFoundException( "Could not locate Language/English/MBToUni.dat for BFSTReader. Set OPENTPI_INC to the game folder.", relativePath );
 	}
 
 	public BFSTReader( string path )

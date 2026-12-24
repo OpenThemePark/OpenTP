@@ -5,7 +5,6 @@ set -e
 export PATH="/home/linuxbrew/.linuxbrew/opt/dotnet@8/bin:$PATH"
 export DOTNET_ROOT="/home/linuxbrew/.linuxbrew/opt/dotnet@8/libexec"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-export OPENTPI_DATA="${OPENTPI_DATA:-$SCRIPT_DIR/OGData/Data}"
 # Log level: TRACE (default/all), INFO, WARNING, ERROR
 export OPENTPI_LOGLEVEL="${OPENTPI_LOGLEVEL:-TRACE}"
 

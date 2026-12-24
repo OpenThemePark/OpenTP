@@ -312,6 +312,9 @@ public partial class OptionsMenuDialog : Control
 		Toggle( "tips", T( "Tip of the day", "Astuce du jour" ), "", GameOptions.ShowTipOfTheDay, true, value => GameOptions.ShowTipOfTheDay = value );
 		Slide( "speed", T( "Game speed", "Vitesse du jeu" ), "", 20, 200, 5, "%", GameOptions.GameSpeedPercent, 100,
 			value => GameOptions.GameSpeedPercent = value );
+		Section( T( "Game files", "Fichiers des jeux" ) );
+		_rows.AddChild( Push( "game_folders", T( "Change game folders…", "Changer les dossiers des jeux…" ),
+			() => AddChild( new DataSetupWizard( fromOptions: true ) ) ) );
 	}
 
 	private void LanguageRows()

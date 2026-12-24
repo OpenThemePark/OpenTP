@@ -18,7 +18,9 @@ func _run() -> void:
     await process_frame
     var ids := []
     for category in ["rides", "shops", "sideshow"]:
-        var dir := "%s/levels/%s/%s" % [OS.get_environment("OPENTPI_DATA"), loader.LevelName, category]
+        var games = load("res://tools/game_data.gd").new()
+        var data: String = games.world() if loader.LevelName in ["jungle", "hallow", "fantasy", "space"] else games.inc()
+        var dir := "%s/levels/%s/%s" % [data, loader.LevelName, category]
         for file in DirAccess.get_files_at(dir):
             if file.to_lower().ends_with(".wad"):
                 ids.append("%s/%s" % [category, file.get_basename()])

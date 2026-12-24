@@ -4,9 +4,8 @@
 extends SceneTree
 
 func _initialize():
-    var data = OS.get_environment("OPENTPI_DATA")
-    if data == "":
-        data = ProjectSettings.globalize_path("res://OGData/Data")
+    # One install's Data folder: OPENTPI_INC (or OPENTPI_WORLD), else the folder chosen in the game.
+    var data = load("res://tools/game_data.gd").new().inc()
     var args = OS.get_cmdline_user_args()
     var exporter = load("res://scripts/Runtime/Rendering/TexturePackExporter.cs").new()
     print(exporter.Export(data, ProjectSettings.globalize_path("res://extracted/texture-pack-originals"),

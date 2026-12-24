@@ -50,7 +50,7 @@ public partial class LevelLoader
 		var obsAbs = _fs.GetAbsolutePath( $"levels/{level}/obstacles" );
 		if ( System.IO.Directory.Exists( obsAbs ) )
 		{
-			foreach ( var wadAbs in System.IO.Directory.GetFiles( obsAbs, "*.wad" ) )
+			foreach ( var wadAbs in System.IO.Directory.GetFiles( obsAbs, "*.wad", OpenTP.GameFolders.AnyCase ) )
 			{
 				var name    = System.IO.Path.GetFileNameWithoutExtension( wadAbs );
 				var samPath = $"levels/{level}/obstacles/{name}/{name}.sam";

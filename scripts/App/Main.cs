@@ -18,8 +18,25 @@ public partial class Main : Node3D
 
 	public override void _Ready()
 	{
-		using var loading = new LoadingScreen( GetViewport() );
 		GameOptions.EnsureLoaded();
+		if ( GameData.IsConfigured )
+		{
+			Boot();
+			return;
+		}
+
+		var wizard = new DataSetupWizard();
+		wizard.Done += () =>
+		{
+			wizard.QueueFree();
+			Boot();
+		};
+		AddChild( wizard );
+	}
+
+	private void Boot()
+	{
+		using var loading = new LoadingScreen( GetViewport() );
 
 		var window = GetWindow();
 		if ( window != null )
@@ -28,29 +45,14 @@ public partial class Main : Node3D
 			window.FocusEntered += OnWindowFocusEntered;
 		}
 
-		var envPath  = System.Environment.GetEnvironmentVariable( "OPENTPI_DATA" );
-		var dataPath = !string.IsNullOrEmpty( envPath )
-			? envPath
-			: System.IO.Path.GetFullPath(
-				System.IO.Path.Combine(
-					ProjectSettings.GlobalizePath( "res://" ), "OGData", "Data" ) );
-
-		GD.Print( $"[Main] Data path: {dataPath}" );
-
-		if ( !System.IO.Directory.Exists( dataPath ) )
-		{
-			GD.PrintErr( $"[Main] Game data not found at: {dataPath}" );
-			GD.PrintErr( "[Main] Set OPENTPI_DATA env var to your Theme Park Inc Data/ folder." );
-			return;
-		}
-
-		TpiLoader.Init( dataPath, GameOptions.DisabledMods );
+		var loader = GetNode<LevelLoader>( "LevelLoader" );
+		GameData.Activate( loader.LevelName );
 		UiText.Load( GameOptions.Language );
 		GameOptions.Changed += () => UiText.Load( GameOptions.Language );
+		GameData.Changed += () => UiText.Load( GameOptions.Language );
 
 		// All child nodes with VFS access must be driven from here,
 		// because Godot fires children's _Ready() before the parent's.
-		var loader = GetNode<LevelLoader>( "LevelLoader" );
 		loader.LoadWithProgress( loader.LevelName, loading );
 
 		// Give the park camera its world-space bounds so it can constrain panning.
