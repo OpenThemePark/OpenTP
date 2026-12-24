@@ -52,6 +52,19 @@ public sealed partial class ParkMissions : Node
 		return false;
 	}
 
+	/// <summary>Whether a challenge was won or lost, or null while it has no result.</summary>
+	public bool? ChallengeWon( int id )
+		=> _progress.HasSectionKey( "challenges", $"{id}" ) ? _progress.GetValue( "challenges", $"{id}" ).AsBool() : null;
+
+	/// <summary>Gives a challenge its result; a first win pays its cash prize.</summary>
+	public void Resolve( ParkChallenge challenge, bool won )
+	{
+		if ( won && ChallengeWon( challenge.Id ) != true )
+			_loader.Finance?.AddIncome( challenge.Cash );
+		_progress.SetValue( "challenges", $"{challenge.Id}", won );
+		_progress.Save( Store );
+	}
+
 	public TpiMissionInfo? Mission => SamLoader.LoadMission( $"missions/miss{Number:00}.sam" );
 
 	/// <summary>Completion.EndingTheme of a mission file: 0 arabian, 1 science, 2 water.</summary>

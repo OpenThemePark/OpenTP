@@ -34,6 +34,16 @@ func run():
 	await create_timer(0.5).timeout
 	check(root.find_child("WindowSpeech", true, false).playing, "a challenge is read out")
 	await shot("challenges")
+	button("mission_fail").pressed.emit()
+	await create_timer(0.5).timeout
+	var offers: Tree = root.find_child("mission_offers", true, false)
+	var first := offers.get_root().get_first_child()
+	check(first == null or first.get_text(1) in ["Lost", "Échoué"], "a failed challenge says so")
+	button("mission_test").pressed.emit()
+	await create_timer(0.5).timeout
+	first = offers.get_root().get_first_child()
+	check(first == null or first.get_text(1) in ["Won", "Réussi"], "then won")
+	await shot("challenge_won")
 	button("mission_objectives").pressed.emit()
 	await create_timer(0.5).timeout
 	button("mission_test").pressed.emit()

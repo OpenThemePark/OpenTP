@@ -39,7 +39,7 @@ void fragment() {
 	private VBoxContainer _requirements = null!;
 	private ScrollContainer _scroll = null!;
 	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!, _backward = null!, _forward = null!,
-		_voice = null!, _proceed = null!, _test = null!;
+		_voice = null!, _proceed = null!, _test = null!, _fail = null!;
 
 	private bool _onChallenges;
 	private int _spoken;
@@ -152,7 +152,7 @@ void fragment() {
 		_proceed.Name = _missions.Completed && number < ParkMissions.Count - 1 ? "mission_next" : "mission_close";
 		_proceed.Text = _proceed.Name == "mission_next" ? T( "Next mission", "Mission suivante" ) : T( "Proceed", "Continuer" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
-		_test.Visible = OS.IsDebugBuild() && !_missions.Completed;
+		_test.Visible = _fail.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
 
 	private void ShowChallenge()
@@ -165,14 +165,19 @@ void fragment() {
 		{
 			var line = _list.CreateItem( tree );
 			line.SetText( 0, UiText.Personnel( "CHALLENGE_TITLES", offered[i].Id ) );
-			// None can be taken on yet, so none has a status.
-			line.SetText( 1, Caption( 65 ) );
+			// None can be taken on yet: only the debug buttons give one a status.
+			line.SetText( 1, _missions.ChallengeWon( offered[i].Id ) switch
+			{
+				true => T( "Won", "Réussi" ),
+				false => T( "Lost", "Échoué" ),
+				null => Caption( 65 ),
+			} );
 			line.SetTextAlignment( 1, HorizontalAlignment.Center );
 			line.SetMetadata( 0, i );
 			if ( i == _challenge )
 				line.Select( 0 );
 		}
-		_voice.Visible = _test.Visible = false;
+		_voice.Visible = _test.Visible = _fail.Visible = false;
 		_proceed.Name = "mission_close";
 		_proceed.Text = T( "Proceed", "Continuer" );
 		if ( offered.Count == 0 )
@@ -191,6 +196,7 @@ void fragment() {
 			_loader.PlaySpeech( challenge.Speech );
 		}
 		_voice.Visible = true;
+		_test.Visible = _fail.Visible = OS.IsDebugBuild();
 		var title = UiText.Personnel( "CHALLENGE_TITLES", challenge.Id );
 		_subject.Text = title;
 		// TAG_SYSTEM: 173 the president, then the five directors every other line from 178.
@@ -349,8 +355,11 @@ void fragment() {
 		var footer = Row( 16 );
 		footer.Alignment = BoxContainer.AlignmentMode.End;
 		rows.AddChild( footer );
-		_test = Push( "mission_test", T( "Test: pass", "Test : réussir" ), _missions.Complete );
+		// Debug builds only: the result of the mission, or of the challenge on screen.
+		_test = Push( "mission_test", T( "Test: pass", "Test : réussir" ), () => Decide( true ) );
 		footer.AddChild( _test );
+		_fail = Push( "mission_fail", T( "Test: fail", "Test : échouer" ), () => Decide( false ) );
+		footer.AddChild( _fail );
 		_voice = Push( "mission_voice", T( "Listen again", "Réécouter" ), () =>
 		{
 			if ( !_onChallenges )
@@ -417,6 +426,26 @@ void fragment() {
 		words.VerticalAlignment = VerticalAlignment.Center;
 		note.AddChild( words );
 		_offers.AddChild( note );
+	}
+
+	private void Decide( bool won )
+	{
+		if ( _onChallenges )
+		{
+			if ( Offered() is var offered && _challenge < offered.Count )
+			{
+				_missions.Resolve( offered[_challenge], won );
+				Build();
+			}
+		}
+		else if ( won )
+			_missions.Complete();
+		else
+		{
+			// A failed mission gets its manager dismissed.
+			Close();
+			_loader.EndPark( ParkOutcome.Dismissed );
+		}
 	}
 
 	private void Tab( bool challenges )

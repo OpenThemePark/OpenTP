@@ -170,6 +170,10 @@ briefing `SP_1000 + mission`, `SP_0907` when met, and for a challenge the base c
 message (list of 30 at `Game.exe:009cd144`, indexed by `ScriptIndex`), which plays when the
 offer comes on screen.
 
+Debug builds show "Test: pass" and "Test: fail" in the mission window. On a challenge they set
+its status (kept in `user://missions.cfg`, a first win pays the cash prize); a failed mission
+ends the park with the manager dismissed.
+
 An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) shows one of
 the two models: the replacement only once a completed mission has opened it.
 
