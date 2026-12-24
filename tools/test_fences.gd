@@ -71,6 +71,37 @@ func start():
 	var inside: float = light.call(420.0, -260.0)
 	var outside: float = light.call(150.0, -260.0)
 	check(outside < inside * 0.6, "dimmed outside (%.2f against %.2f)" % [outside, inside])
+	var road: float = light.call(480.0, -60.0)
+	camera.look_at_from_position(Vector3(300, 1000, -260), Vector3(300, 0, -260), Vector3(0, 0, -1))
+	var verge: float = light.call(360.0, -60.0)
+	check(verge > inside * 0.6, "the entrance esplanade stays lit (%.2f, road %.2f)" % [verge, road])
+
+	# "Buy Land": a 2x2 cursor, free to the tile; two of its places frame the land.
+	var from := Vector2i(43, 63)
+	var to := from + Vector2i(7, 7)
+	check(loader.LandRectangle(from, from).size() == 4, "the cursor is 2x2")
+	check(not loader.CanBuyLand(from, from + Vector2i(5, 6)), "not under 8x8")
+	check(not loader.CanBuyLand(Vector2i(60, 63), Vector2i(66, 69)), "not away from the park")
+	check(loader.CanBuyLand(from, to), "a 9x9 against the fence is for sale")
+	check(loader.CanBuyLand(from, from + Vector2i(6, 6)), "so is an 8x8")
+	check(loader.BuyLand(from, to), "bought")
+	check(not loader.CanBuyLand(from, to), "nothing left to buy in it")
+	check(loader.PlaceCatalogObjectAtTileById(id, to.x + 1, to.y + 1) != null, "can build on its far corner")
+	check(loader.PlaceCatalogObjectAtTileById(id, to.x + 2, to.y + 1) == null, "not a tile further")
+	ends.clear()
+	var after := 0
+	var seen := {}
+	for node in loader.find_children("*", "Node3D", true, false):
+		if not node.has_meta("dbg_hoarding_variant"): continue
+		after += 1
+		seen[node.get_meta("dbg_hoarding_anchor")] = true
+		if str(node.get_meta("dbg_hoarding_variant")).begins_with("ho_end"): ends.append(node.get_meta("dbg_hoarding_anchor"))
+	ends.sort()
+	check(after > pieces and seen.size() == after, "the fence goes round it (%d then %d pieces)" % [pieces, after])
+	check(ends == ["17,43", "17,51"], "still open at the gate only %s" % str(ends))
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("user://land_bought.png")
 
 	print("failures=", failures)
 	quit(1 if failures > 0 else 0)

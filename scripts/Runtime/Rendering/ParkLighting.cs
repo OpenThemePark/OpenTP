@@ -20,8 +20,36 @@ public partial class ParkLighting : CanvasLayer
 	private string _level = "";
 
 	private PanelContainer _panel = null!;
-	private CheckButton _enabled = null!, _occlusion = null!, _shadows = null!, _rim = null!;
+	private CheckButton _enabled = null!, _occlusion = null!, _shadows = null!, _rim = null!, _untile = null!;
 	private HSlider _distance = null!;
+
+	// One material for every blob, so the panel fades them all at once.
+	private static readonly StandardMaterial3D BlobMaterial = new()
+	{
+		ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+		Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+		AlbedoColor = new Color( 0f, 0f, 0f, 0f ),
+		AlbedoTexture = new GradientTexture2D
+		{
+			Width = 64, Height = 64,
+			Fill = GradientTexture2D.FillEnum.Radial,
+			FillFrom = new Vector2( 0.5f, 0.5f ),
+			FillTo = new Vector2( 0.5f, 0f ),
+			Gradient = new Gradient { Offsets = [0.4f, 1f], Colors = [Colors.White, new Color( 1f, 1f, 1f, 0f )] },
+		},
+	};
+
+	/// <summary>
+	/// The soft spot under a sprite person, whose flat picture casts no sun shadow. Seen
+	/// only with enhanced lighting and sun shadows on. Add it at the person's feet.
+	/// </summary>
+	public static MeshInstance3D CreateBlobShadow() => new()
+	{
+		Name = "blob_shadow",
+		Mesh = new PlaneMesh { Size = new Vector2( 3f, 3f ), Material = BlobMaterial },
+		Position = new Vector3( 0f, 0.15f, 0f ),
+		CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+	};
 
 	/// <summary>The level loader has just written the theme's own light colours.</summary>
 	public static void ThemeApplied()
@@ -88,8 +116,11 @@ public partial class ParkLighting : CanvasLayer
 		// The menu, the lobby and the intro set up their own light: leave them alone.
 		bool park = _level is not ("menu" or "lobby" or "wIntro");
 		bool on = park && _enabled.ButtonPressed;
+		RenderingServer.GlobalShaderParameterSet( "park_untile", _untile.ButtonPressed ? 1f : 0f );
 		SurfaceMaterials.SetLit( on );
 		RenderingServer.GlobalShaderParameterSet( "park_rim", on && _rim.ButtonPressed ? 0.6f : 0f );
+
+		BlobMaterial.AlbedoColor = new Color( 0f, 0f, 0f, on && _shadows.ButtonPressed ? 0.45f : 0f );
 
 		if ( !on && !_applied )
 			return;
@@ -132,6 +163,7 @@ public partial class ParkLighting : CanvasLayer
 		rows.AddChild( _distance );
 		_shadows = Toggle( rows, "Sun shadows", true );
 		_rim = Toggle( rows, "Rim light on hover", true );
+		_untile = Toggle( rows, "Varied ground", true );
 		AddChild( _panel );
 	}
 

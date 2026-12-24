@@ -20,9 +20,13 @@ public partial class LevelLoader
 		foreach ( var subDir in CatalogSubDirs )
 		{
 			var categoryDir = $"levels/{levelName}/{subDir}";
-			var absDir = _fs.GetAbsolutePath( categoryDir );
-			if ( !System.IO.Directory.Exists( absDir ) )
+			// Some levels ship "Facilities" with a capital, which Linux tells apart.
+			var levelDir = _fs.GetAbsolutePath( $"levels/{levelName}" );
+			var absDir = !System.IO.Directory.Exists( levelDir ) ? null : System.IO.Directory.GetDirectories( levelDir )
+				.FirstOrDefault( d => string.Equals( System.IO.Path.GetFileName( d ), subDir, StringComparison.OrdinalIgnoreCase ) );
+			if ( absDir == null )
 				continue;
+			categoryDir = $"levels/{levelName}/{System.IO.Path.GetFileName( absDir )}";
 
 			var wadPaths = System.IO.Directory
 				.GetFiles( absDir, "*.wad" )

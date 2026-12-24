@@ -179,7 +179,10 @@ public partial class LevelLoader
 		_clipLayers.Clear();
 		if ( GodotObject.IsInstanceValid( _parkCamera ) )
 		{
-			_parkCamera!.ProcessMode = _parkMode;
+			// The intro also holds this camera and may have given it back already:
+			// putting our remembered "disabled" on it would freeze it for good.
+			if ( _parkCamera!.ProcessMode == ProcessModeEnum.Disabled )
+				_parkCamera.ProcessMode = _parkMode;
 			if ( GodotObject.IsInstanceValid( _clipCamera ) && _clipCamera!.Current && _parkCamera.IsInsideTree() )
 				_parkCamera.MakeCurrent();
 		}

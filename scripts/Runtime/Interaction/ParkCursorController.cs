@@ -11,6 +11,8 @@ public partial class ParkCursorController : Node
 	private const string CURSOR_ERASE = "res://OGData/Data/ui/cursors/Cera.tga";
 	private const string CURSOR_CAMERA = "res://OGData/Data/ui/cursors/Ccam.tga";
 	private const string CURSOR_QUEUE = "res://OGData/Data/ui/cursors/Cque.tga";
+	private const string CURSOR_PATH = "res://OGData/Data/ui/cursors/Cpat.tga";
+	private const string CURSOR_PATH_END = "res://OGData/Data/ui/cursors/Cend.tga";
 	private const int CursorFrameCount = 4;
 	private const double CursorFrameDurationSeconds = 0.2d;
 	private const int CursorScale = 2;
@@ -56,6 +58,8 @@ public partial class ParkCursorController : Node
 	private TerrainCursorTool _tool = TerrainCursorTool.Pointer;
 	private Node3D _previewRoot = null!;
 	private ShaderMaterial _pathPreviewMaterial = null!;
+	private ShaderMaterial _pathJoinMaterial = null!;
+	private ShaderMaterial _queueLinkMaterial = null!;
 	private ShaderMaterial _pathPreviewInvalidMaterial = null!;
 	private ShaderMaterial _deletePreviewMaterial = null!;
 	private ShaderMaterial _objectPreviewMaterial = null!;
@@ -69,14 +73,18 @@ public partial class ParkCursorController : Node
 	private readonly Dictionary<Vector2I, Mesh> _previewMeshes = new();
 	private Vector2I? _pathAnchor;
 	private Vector2I? _deleteAnchor;
-	private Vector2I? _landPurchaseAnchor;
 	private IGameObject? _pendingPlacementObject;
 	private IGameObject? _pendingLandPurchaseObject;
+	private Vector2I? _landPurchaseAnchor;
 	private CursorAnimation? _cursorNormal;
 	private CursorAnimation? _cursorNoPlace;
 	private CursorAnimation? _cursorErase;
 	private CursorAnimation? _cursorCamera;
 	private CursorAnimation? _cursorQueue;
+	private CursorAnimation? _cursorPath;
+	private CursorAnimation? _cursorPathEnd;
+	// The stroke starts from an existing path or joins one.
+	private bool _onPath, _lastOnPath;
 	private TerrainCursorTool _lastCursorToolState = TerrainCursorTool.Pointer;
 	private bool _lastPlacementValidState = true;
 	private CursorAnimation? _activeCursorAnimation;
@@ -104,6 +112,15 @@ public partial class ParkCursorController : Node
 			LevelLoader.MakeSolidColour( 214, 74, 74 ),
 			rotate180: false,
 			flipHorizontal: false );
+		// The data's ground markers: m_link ties a queue to a path, m_end a path to a path.
+		_queueLinkMaterial = BuildPreviewMaterial(
+			TpiLoader.LoadTexture( "generic/dynamic/textures/m_link.fsh" ),
+			rotate180: true,
+			flipHorizontal: true );
+		_pathJoinMaterial = BuildPreviewMaterial(
+			TpiLoader.LoadTexture( "generic/dynamic/textures/m_end.fsh" ),
+			rotate180: true,
+			flipHorizontal: true );
 		_deletePreviewMaterial = BuildPreviewMaterial(
 			TpiLoader.LoadTexture( "generic/dynamic/textures/m_erase.fsh" ),
 			rotate180: true,
@@ -224,16 +241,16 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingLandPurchaseObject != null )
 		{
-			var tiles = _landPurchaseAnchor.HasValue
-				? BuildRectangleFill( _landPurchaseAnchor.Value, hoveredTile )
-				: BuildRectangleFill( hoveredTile, hoveredTile );
-			bool canPurchase = _landPurchaseAnchor.HasValue
-				? _context.Terrain.CanPurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile )
-				: true;
-			SyncPreview( tiles, PreviewKind.Path, canPurchase );
+			var corner = _landPurchaseAnchor ?? hoveredTile;
+			// The first corner is free; the rectangle shows whether it can be bought.
+			bool canPurchase = _landPurchaseAnchor == null || _context.Loader.CanBuyLand( corner, hoveredTile );
+			SyncPreview( _context.Loader.LandRectangle( corner, hoveredTile ), PreviewKind.Path, canPurchase );
 			UpdateCursor( canPurchase );
 			return;
 		}
+
+		if ( _tool is not (TerrainCursorTool.Path or TerrainCursorTool.ExitPath) )
+			_onPath = false;
 
 		switch ( _tool )
 		{
@@ -518,26 +535,19 @@ public partial class ParkCursorController : Node
 
 	private void HandleLandPurchaseClick( Vector2I hoveredTile )
 	{
-		if ( !_landPurchaseAnchor.HasValue )
+		if ( _landPurchaseAnchor is not { } corner )
 		{
 			_landPurchaseAnchor = hoveredTile;
-			SyncPreview( BuildRectangleFill( hoveredTile, hoveredTile ), PreviewKind.Path, true );
 			return;
 		}
 
-		if ( !_context.Terrain.CanPurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile ) )
+		if ( !_context.Loader.BuyLand( corner, hoveredTile ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
-			SyncPreview( BuildRectangleFill( _landPurchaseAnchor.Value, hoveredTile ), PreviewKind.Path, false );
 			return;
 		}
 
-		int purchased = _context.Terrain.PurchaseLandInRect( _landPurchaseAnchor.Value, hoveredTile );
-		if ( purchased > 0 )
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
-		else
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
-
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
 		_landPurchaseAnchor = null;
 		HidePreview();
 	}
@@ -609,8 +619,33 @@ public partial class ParkCursorController : Node
 	}
 
 	private void SyncPathPreview( IReadOnlyList<Vector2I> stroke )
-		=> SyncStrokePreview( stroke, length => _context.Terrain.CanPlacePathTiles( new[] { stroke[length - 1] } ) &&
+	{
+		SyncStrokePreview( stroke, length => _context.Terrain.CanPlacePathTiles( new[] { stroke[length - 1] } ) &&
 			CanAfford( PathCost( System.Linq.Enumerable.ToList( System.Linq.Enumerable.Take( stroke, length ) ) ) ) );
+
+		_onPath = JoinsPath( stroke );
+		// A path drawn up to the open end of a queue ties that queue.
+		if ( stroke.Count > 1 && TouchesOpenQueue( stroke[^1] ) )
+			MarkTile( stroke[^1], _queueLinkMaterial );
+		else if ( _onPath )
+			MarkTile( stroke[^1], _pathJoinMaterial );
+		UpdateCursor( _lastPlacementValidState );
+	}
+
+	private void MarkTile( Vector2I tile, ShaderMaterial marker )
+	{
+		if ( _previewTiles.TryGetValue( tile, out var preview ) && GodotObject.IsInstanceValid( preview ) )
+			preview.SetSurfaceOverrideMaterial( 0, marker );
+	}
+
+	private bool TouchesOpenQueue( Vector2I tile )
+		=> System.Linq.Enumerable.Any( _context.Terrain.UnfinishedQueues(),
+			queue => System.Math.Abs( queue.Item2.X - tile.X ) + System.Math.Abs( queue.Item2.Y - tile.Y ) <= 1 );
+
+	// The stroke ends on an existing path: laying it there connects the two. A path beside
+	// the end does not count.
+	private bool JoinsPath( IReadOnlyList<Vector2I> stroke )
+		=> stroke.Count > 0 && _context.Terrain.IsNormalPath( stroke[^1] );
 
 	// Blue up to the first obstacle of the stroke, red from there on.
 	private void SyncStrokePreview( IReadOnlyList<Vector2I> stroke, System.Func<int, bool> isValidUpTo )
@@ -639,7 +674,7 @@ public partial class ParkCursorController : Node
 		var active = new HashSet<Vector2I>( tiles );
 		foreach ( var coord in active )
 		{
-			if ( !_context.Terrain.TryGetTerrainTileWorldCenter( coord.X, coord.Y, out var worldCenter ) )
+			if ( !TryGetPreviewCentre( coord, out var worldCenter ) )
 				continue;
 
 			if ( !_previewTiles.TryGetValue( coord, out var tile ) || !GodotObject.IsInstanceValid( tile ) )
@@ -655,17 +690,7 @@ public partial class ParkCursorController : Node
 			}
 
 			tile.Visible = true;
-			// Over an attraction the selector lies on top of it instead of hiding underneath.
-			if ( _context.Terrain.TryGetObjectTop( coord, out float top ) )
-			{
-				tile.Mesh = _raisedPreviewMesh ??= BuildPreviewMesh( null );
-				tile.GlobalPosition = new Vector3( worldCenter.X, top, worldCenter.Z );
-			}
-			else
-			{
-				tile.Mesh = GetOrCreatePreviewMesh( coord, worldCenter );
-				tile.GlobalPosition = worldCenter;
-			}
+			PlacePreviewTile( tile, coord, worldCenter );
 			tile.SetSurfaceOverrideMaterial( 0, ResolvePreviewMaterial( kind, isValid ) );
 		}
 
@@ -676,6 +701,25 @@ public partial class ParkCursorController : Node
 		}
 	}
 
+	private bool TryGetPreviewCentre( Vector2I coord, out Vector3 centre )
+		=> _context.Terrain.TryGetTerrainTileWorldCenter( coord.X, coord.Y, out centre )
+			|| _context.Loader.TryGetTileGround( coord, out centre );
+
+	// Over an attraction, a cliff, a bank or the fence the selector lies on top
+	// instead of hiding underneath.
+	private void PlacePreviewTile( MeshInstance3D tile, Vector2I coord, Vector3 worldCenter )
+	{
+		bool raised = _context.Terrain.TryGetObjectTop( coord, out float top );
+		if ( _context.Loader.TryGetSceneryTop( coord, out float scenery ) && (!raised || scenery > top) )
+		{
+			raised = true;
+			top = scenery;
+		}
+
+		tile.Mesh = raised ? _raisedPreviewMesh ??= BuildPreviewMesh( null ) : GetOrCreatePreviewMesh( coord, worldCenter );
+		tile.GlobalPosition = raised ? new Vector3( worldCenter.X, top, worldCenter.Z ) : worldCenter;
+	}
+
 	private void SyncObjectPreview( IReadOnlyList<ObjectPreviewTile> tiles, bool canPlace )
 	{
 		EnsurePreviewRoot();
@@ -683,7 +727,7 @@ public partial class ParkCursorController : Node
 		foreach ( var preview in tiles )
 		{
 			active.Add( preview.Coord );
-			if ( !_context.Terrain.TryGetTerrainTileWorldCenter( preview.Coord.X, preview.Coord.Y, out var worldCenter ) )
+			if ( !TryGetPreviewCentre( preview.Coord, out var worldCenter ) )
 				continue;
 
 			if ( !_previewTiles.TryGetValue( preview.Coord, out var tile ) || !GodotObject.IsInstanceValid( tile ) )
@@ -699,8 +743,7 @@ public partial class ParkCursorController : Node
 			}
 
 			tile.Visible = true;
-			tile.Mesh = GetOrCreatePreviewMesh( preview.Coord, worldCenter );
-			tile.GlobalPosition = worldCenter;
+			PlacePreviewTile( tile, preview.Coord, worldCenter );
 			tile.SetSurfaceOverrideMaterial( 0, ResolveObjectPreviewMaterial( preview.Visual, preview.RotationTurns, canPlace ) );
 		}
 
@@ -722,9 +765,9 @@ public partial class ParkCursorController : Node
 
 	private void ClearAnchors()
 	{
+		_landPurchaseAnchor = null;
 		_pathAnchor = null;
 		_deleteAnchor = null;
-		_landPurchaseAnchor = null;
 	}
 
 	private ShaderMaterial ResolvePreviewMaterial( PreviewKind kind, bool isValid )
@@ -920,10 +963,10 @@ public partial class ParkCursorController : Node
 		return result;
 	}
 
-	private static bool IsLandPurchaseDefinition( IGameObject definition )
+	internal static bool IsLandPurchaseDefinition( IGameObject definition )
 	{
-		return definition.SubDir.Equals( "prout", System.StringComparison.OrdinalIgnoreCase ) &&
-			   definition.WadName.Equals( "feature_ground", System.StringComparison.OrdinalIgnoreCase );
+		return definition.SubDir.Equals( "features", System.StringComparison.OrdinalIgnoreCase ) &&
+			   definition.WadName.Equals( "ground", System.StringComparison.OrdinalIgnoreCase );
 	}
 
 	private Mesh GetOrCreatePreviewMesh( Vector2I coord, Vector3 worldCenter )
@@ -1098,6 +1141,8 @@ public partial class ParkCursorController : Node
 		material.SetShaderParameter( "RotateTexture180", rotate180 );
 		material.SetShaderParameter( "FlipTextureHorizontal", flipHorizontal );
 		material.SetShaderParameter( "RotateQuarterTurns", NormalizeQuarterTurns( rotateQuarterTurns ) );
+		// After the water, which is transparent too and would otherwise cover it.
+		material.RenderPriority = 10;
 		return material;
 	}
 
@@ -1232,6 +1277,8 @@ public partial class ParkCursorController : Node
 		_cursorErase = LoadCursorTexture( CURSOR_ERASE, "erase" );
 		_cursorCamera = LoadCursorTexture( CURSOR_CAMERA, "camera" );
 		_cursorQueue = LoadCursorTexture( CURSOR_QUEUE, "queue" );
+		_cursorPath = LoadCursorTexture( CURSOR_PATH, "path" );
+		_cursorPathEnd = LoadCursorTexture( CURSOR_PATH_END, "path end" );
 	}
 
 	private static CursorAnimation? LoadCursorTexture( string path, string label )
@@ -1242,17 +1289,11 @@ public partial class ParkCursorController : Node
 			return null;
 		}
 
-		var atlas = ResourceLoader.Load<Texture2D>( path );
-		if ( atlas == null )
+		// Read the file itself: Godot's imported copy under .godot/ can be missing.
+		var source = new Image();
+		if ( !Godot.FileAccess.FileExists( path ) || source.LoadTgaFromBuffer( Godot.FileAccess.GetFileAsBytes( path ) ) != Error.Ok )
 		{
 			GD.Print( $"Custom cursor '{label}' could not be loaded from {path}, using fallback cursor shape" );
-			return null;
-		}
-
-		var source = atlas.GetImage();
-		if ( source == null )
-		{
-			GD.Print( $"Custom cursor '{label}' image data is not readable at {path}, using fallback cursor shape" );
 			return null;
 		}
 
@@ -1318,11 +1359,12 @@ public partial class ParkCursorController : Node
 	private void UpdateCursor( bool isPlacementValid = true )
 	{
 		// Only update if tool or placement validity changed
-		if ( _lastCursorToolState == _tool && _lastPlacementValidState == isPlacementValid )
+		if ( _lastCursorToolState == _tool && _lastPlacementValidState == isPlacementValid && _lastOnPath == _onPath )
 			return;
 
 		_lastCursorToolState = _tool;
 		_lastPlacementValidState = isPlacementValid;
+		_lastOnPath = _onPath;
 
 		CursorAnimation? cursorAnimation = null;
 
@@ -1347,7 +1389,8 @@ public partial class ParkCursorController : Node
 				TerrainCursorTool.Delete => _cursorErase,
 				TerrainCursorTool.Camera => _cursorCamera,
 				TerrainCursorTool.Queue => _cursorQueue,
-				_ => _cursorNormal,  // Pointer, Path, Postcard
+				TerrainCursorTool.Path or TerrainCursorTool.ExitPath => _onPath ? _cursorPathEnd : _cursorPath,
+				_ => _cursorNormal,  // Pointer, Postcard
 			};
 
 			// If custom cursor not available, use built-in shapes

@@ -99,9 +99,6 @@ public interface IParkTerrainRuntime
 	DestroyPlacedContentResult DestroyPlacedContentInRect( Vector2I a, Vector2I b );
 	IReadOnlyList<Vector2I> DemolitionExtras( Vector2I a, Vector2I b );
 	bool TryGetObjectTop( Vector2I tile, out float worldY );
-	bool CanPurchaseLandInRect( Vector2I a, Vector2I b );
-	int CountPurchasableLandInRect( Vector2I a, Vector2I b );
-	int PurchaseLandInRect( Vector2I a, Vector2I b );
 	bool TryProjectMouseToTerrainTileWorld( Camera3D? camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 worldCenter );
 	bool TryGetTerrainTileWorldCenter( int tx, int ty, out Vector3 worldCenter );
 }

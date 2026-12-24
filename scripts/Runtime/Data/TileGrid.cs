@@ -112,6 +112,22 @@ public class TileGrid
 
 	// ── Mutation helpers ───────────────────────────────────────────────────────
 
+	/// <summary>
+	/// Readies a tile a save had built on. The shipped map still draws the first fence
+	/// (0x01, 0x08) where the park has since built. A building may also stand on the
+	/// shore marks (0x10 up) round the forecourt; a path there is the level's own paving.
+	/// Rivers stay as they are.
+	/// </summary>
+	public bool Claim( int x, int y, bool building )
+	{
+		if ( !InBounds( x, y ) || !building && _baseMap[y * Width + x] >= 0x10 || IsRiver( x, y ) )
+			return false;
+		byte tile = _tiles[y * Width + x];
+		if ( (tile is 0x01 or 0x08 || building && tile >= 0x10) && tile == _baseMap[y * Width + x] )
+			SetRaw( x, y, 0x00 );
+		return true;
+	}
+
 	/// <summary>Place a path tile. Only succeeds on buildable tiles.</summary>
 	public bool PlacePath( int x, int y )
 	{

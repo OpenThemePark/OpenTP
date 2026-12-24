@@ -102,7 +102,7 @@ func settings_checks(dialog: Control):
 	option("render_scale").value = 75
 	await use("upscaler_next")
 	await use("apply")
-	check(root.msaa_3d == Viewport.MSAA_4X and saved("msaa") == "4", "anti-aliasing applied and saved")
+	check(root.msaa_3d == Viewport.MSAA_8X and saved("msaa") == "8", "anti-aliasing applied and saved")
 	check(is_equal_approx(root.scaling_3d_scale, 0.75) and root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR, "render scale and upscaler applied")
 	check(load("res://shaders/surface_opaque.gdshader").code.contains("filter_linear_mipmap_anisotropic"), "surfaces filter anisotropically")
 	check(option("revert") == null, "no confirmation for a rendering change")
@@ -125,7 +125,7 @@ func settings_checks(dialog: Control):
 
 	await use("defaults")
 	await use("apply")
-	check(root.msaa_3d == Viewport.MSAA_2X and is_equal_approx(root.scaling_3d_scale, 1.0), "defaults restore the graphics")
+	check(root.msaa_3d == Viewport.MSAA_4X and is_equal_approx(root.scaling_3d_scale, 1.0), "defaults restore the graphics")
 	check(load("res://shaders/surface_opaque.gdshader").code.contains("filter_linear_mipmap;") or not load("res://shaders/surface_opaque.gdshader").code.contains("anisotropic"), "and the filtering")
 
 	await use("show_fps_next")

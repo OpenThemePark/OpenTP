@@ -821,3 +821,42 @@ Jungle, hallow, fantasy and space keep World's fence, which marks the land owned
 - Ported as OpenTPI choices, not read natively: tiles outside the fence refuse construction and take Inc's locked-land dimming; the variant draw uses a fixed seed.
 - Not ported: buying land, damaged pieces (cell flags `+0xe & 0xf`, indices `0x1a` / `0x1b` and `+9`…`+0x12`), and the extra gate-neighbour bit `004d8c00` gives two special cells.
 
+
+## Theme Park World land buying (`tp.exe`)
+
+Read:
+
+- "Buy Land" is `features/ground.wad` (`Info.Id 101`, `Info.Shape` 2x2,
+  `WhichUIType 4`); "Clear Land" is `groundc.wad` (`Info.Id 102`).
+- `005286a0` handles the four cells of a 2x2 block together. It sends command
+  `0x20b` (test) or `0x10b` (execute) per cell; `0x210`/`0x110` for the second
+  mode (`0052faf0`).
+- `00532fc0` routes bit `0x200` to the test `00535670` and bit `0x100` to
+  execution.
+- `Costs.MapCell 100` (`Standard.sam`).
+
+Not read:
+
+- the condition `00535670` applies to a block (cell types, owner);
+- where `Costs.MapCell` is consumed;
+- how the execution rebuilds the fence;
+- what "Clear Land" does.
+
+OpenTPI's behaviour:
+
+- the cursor is a 2x2 square sliding one tile at a time; two clicks frame a
+  rectangle from one square to the other, at least 8x8
+  (the minimum comes from play of the original, not from `tp.exe`);
+- every cell it adds costs `Costs.MapCell`;
+- own rules, to be replaced once read: the rectangle must touch owned land, the
+  forecourt is not for sale, and the fence is retraced as the outline of the
+  owned cells, open at the gate, one 2x2 piece every two tiles (an odd side
+  overlaps its last two). Unowned holes get no fence of their own.
+
+The 2x2 block of `005286a0` is how the original tool treats cells around the
+pointer; its link with the rectangle is not read.
+
+The cursor's selection is lifted tile by tile onto the highest scenery there
+(cliffs, banks, rocks, fence), as onto an attraction. The steps and gaps this
+leaves match the original game. Cells without floor (river, walls) take the
+terrain height.

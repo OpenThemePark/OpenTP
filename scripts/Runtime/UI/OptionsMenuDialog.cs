@@ -247,7 +247,7 @@ public partial class OptionsMenuDialog : Control
 		Choice( "msaa", T( "Anti-aliasing (MSAA)", "Anticrénelage (MSAA)" ),
 			T( "Smooths the edges of models.", "Lisse les contours des modèles." ),
 			new[] { 0, 2, 4, 8 }, value => value == 0 ? T( "Off", "Désactivé" ) : $"{value}×",
-			GameOptions.MsaaSamples, 2, value => GameOptions.MsaaSamples = value );
+			GameOptions.MsaaSamples, 4, value => GameOptions.MsaaSamples = value );
 		Choice( "smoothing", T( "Image anti-aliasing", "Anticrénelage d'image" ),
 			T( "Filters the finished picture, cut-out textures included. SMAA blurs less than FXAA.",
 				"Filtre l'image finale, textures découpées comprises. SMAA floute moins que FXAA." ),
@@ -256,7 +256,7 @@ public partial class OptionsMenuDialog : Control
 				ScreenSmoothing.Fxaa => "FXAA",
 				ScreenSmoothing.Smaa => "SMAA",
 				_ => T( "Off", "Désactivé" ),
-			}, GameOptions.Smoothing, ScreenSmoothing.Fxaa, value => GameOptions.Smoothing = value );
+			}, GameOptions.Smoothing, ScreenSmoothing.Off, value => GameOptions.Smoothing = value );
 		Choice( "sampling", T( "Texture filtering", "Filtrage des textures" ),
 			T( "Pixels keeps the original texels crisp. Anisotropic sharpens ground seen at a slant.",
 				"Pixels : texels d'origine bien nets. Anisotrope : sol plus net vu de biais." ),

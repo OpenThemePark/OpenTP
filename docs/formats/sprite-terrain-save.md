@@ -4,10 +4,13 @@ summary: Consolidated status page for sprite, terrain, tile-map, font, and save-
 kind: format
 status: partial
 audience: both
-last_verified: 2026-04-19
+last_verified: 2026-12-24
 source_paths:
   - source/OpenTP.Files/Formats/Sprite
   - source/OpenTP.Files/Formats/Save/TpwsSaveFile.cs
+  - source/OpenTP.Files/Formats/Save/TpwsParkReader.cs
+  - source/OpenTP.Files/Formats/Save/ParkSnapshot.cs
+  - scripts/Runtime/Loading/LevelLoader.SaveState.cs
   - scripts/Runtime/Data/TileGrid.cs
 related:
   - ../reference/supported-formats.md
@@ -49,6 +52,38 @@ This page groups formats that are supported or partially understood, but are not
 - `LND` is a terrain-related binary format that is only partially decoded.
 - `BF4` is the Bullfrog font format and is not yet implemented.
 
+## Park State In A `TPWS` Save
+
+`TpwsParkReader` reads the park from the first (World) chunk of a `TPWS` or `TPWI` file into a
+`ParkSnapshot`. Layout from `World_Load` (`0064bc00`) and checked on the sample saves.
+
+- World chunk: park header, 16384 map cells, `Used Thing Head` (u32) and `EATC`, then one record per
+  entity: next index (u32), model (u32), `LDMT`, type tag (4 bytes, reversed), fields.
+- Cells vary in size (status bits above), so their start is found backwards from the first record.
+  In the 29 byte tile the type is at offset 24: 1 path, 3 queue.
+- `OBJE`: angle in degrees (i32 at 8), `Info.Id` of the SAM (u16 at 12), tile of the shape's first
+  column and bottom row (u16 at 196), entrance (u16 at 198), exit (u16 at 210), queue length (i32 at
+  261). A tile index is `row * 128 + column + 1`; 0 and 1 mean none.
+- `BANK` (after 8 base bytes): admission fee, balance, last balance at 24, turn entered red, profit,
+  then 8 loans of 8 i32 from 36.
+- Staff (`HAND`, `MECH`, `ENTR`, `GUAR`, `RESE`, `GARD`): position in 1/256 tile (two u16 at 0),
+  wage at 396, UTF-16 name of 33 characters at 412, experience at 504, agency tier at 575.
+- The game tick (u32) sits 28 bytes before the five consecutive u16 slot indices of the `RLAB`,
+  `STAF`, `TAGS`, `UIMS` and `WEAT` records. The calendar derives from it.
+
+Axes: the runtime's tile `X` is the save's **row** and its `Y` the **column**, the same pair the
+obstacle SAMs author as `Obstacle.ShapeOffsetX/Y`. Read the other way round, the park loads
+mirrored. The save counts quarter turns opposite to `PlacementTurns`: `turns = (4 - angle / 90) % 4`.
+
+Not read: visitors, track rides and coasters, research, litter, script states, advisor, challenges,
+weather, per-object price and open state.
+
+### OpenTP Saves (`.otpsave`)
+
+The original format is never written. OpenTP saves the same `ParkSnapshot` as JSON under
+`user://saves/<player>/<level>/`, in runtime axes and with the original's angles. The personnel file
+lists them beside the original saves.
+
 ## Loader / Viewer Support
 
 - `TPC` and `FPC` now have working parser coverage plus active runtime decoding and FileTools sprite-sheet preview support.
@@ -85,7 +120,7 @@ This page groups formats that are supported or partially understood, but are not
 
 - Meaning of `ESP` animation ids above 2 and of the header bytes before `0x10E`.
 - Complete `LND` procedural terrain behavior.
-- Exact `TPWS` storage for tile/state/runtime terrain-derived data beyond the known path graph and object/state blocks.
+- `TPWS` records other than the ones listed under Park State.
 - Exact `GMS` field semantics.
 - Full original font layout/render behavior from `BF4`.
 

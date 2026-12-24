@@ -71,6 +71,23 @@ public sealed class ParkStaff : IStaffPoolPark
 		return member;
 	}
 
+	/// <summary>Puts a saved employee back without going through the hiring pool.</summary>
+	public StaffMember Restore( SimulationStaffRole role, string name, int wage, int experience, int agencyTier,
+		int spriteVariant, Vector2I tile, Node3D node )
+	{
+		var member = new StaffMember( _nextEntityId++, role, name, wage, experience, agencyTier, spriteVariant, tile, node );
+		_members.Add( member );
+		_messages.Register( new Wage( this, member ) );
+		return member;
+	}
+
+	/// <summary>The sprite sheet of an employee, or null when the park ships none for this role.</summary>
+	public string? SpritePath( SimulationStaffRole role, int variant )
+	{
+		var sheets = _sprites[role];
+		return sheets.Length == 0 ? null : sheets[(uint)variant % sheets.Length];
+	}
+
 	public int HiredCount( SimulationStaffRole role ) => _members.Count( member => member.Role == role );
 
 	public int SpriteVariantCount( SimulationStaffRole role ) => _sprites[role].Length;

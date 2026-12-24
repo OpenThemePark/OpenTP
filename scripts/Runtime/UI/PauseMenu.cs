@@ -113,8 +113,8 @@ public partial class PauseMenu : CanvasLayer
 		vbox.Alignment = BoxContainer.AlignmentMode.Center;
 		center.AddChild( vbox );
 
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuLoad ).Replace( '\n', ' ' ), null );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuSave ).Replace( '\n', ' ' ), null );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuLoad ).Replace( '\n', ' ' ), OpenPersonnelFile );
+		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuSave ).Replace( '\n', ' ' ), SavePark );
 		AddMenuItem( vbox, UiText.Get( UiString.SelectNewPlayer ).Replace( '\n', ' ' ), OpenPersonnelFile );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuConnect ).Replace( '\n', ' ' ), null );
 		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuOptions ).Replace( '\n', ' ' ), OpenOptions );
@@ -255,6 +255,12 @@ public partial class PauseMenu : CanvasLayer
 		_menuRoot.Visible = false;
 		if ( !paused )
 			_optionsDialog.CloseDialog();
+	}
+
+	private void SavePark()
+	{
+		if ( _loader?.SaveGame() == true )
+			SetPaused( false );
 	}
 
 	private void OpenOptions()

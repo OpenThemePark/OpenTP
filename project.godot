@@ -57,5 +57,11 @@ textures/canvas_textures/default_texture_repeat=1
 rendering_device/driver.windows="d3d12"
 textures/default_filters/use_nearest_mipmap_filter=true
 camera/depth_of_field/depth_of_field_bokeh_quality=2
-anti_aliasing/quality/msaa_3d=1
-anti_aliasing/quality/screen_space_aa=1
+anti_aliasing/quality/msaa_3d=2
+
+[shader_globals]
+
+park_untile={
+"type": "float",
+"value": 1.0
+}

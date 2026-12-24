@@ -60,9 +60,10 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 		}
 	}
 
-	private sealed class Body( Sprite3D node )
+	private sealed class Body( Sprite3D node, MeshInstance3D shadow )
 	{
 		public readonly Sprite3D Node = node;
+		public readonly MeshInstance3D Shadow = shadow;
 		public Vector3 Heading = Vector3.Back;
 		public float Phase;
 		public bool Seen;
@@ -252,7 +253,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 				Shaded = false,
 				Centered = false,
 				PixelSize = PixelSize,
-			} );
+			}, ParkLighting.CreateBlobShadow() );
+			body.Node.AddChild( body.Shadow );
 			AddChild( body.Node );
 			_bodies.Add( visitor.Id, body );
 		}
@@ -280,6 +282,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark
 		{
 			if ( !_bodies.TryGetValue( visitor.Id, out var body ) )
 				continue;
+			// A rider is up on the ride, away from the ground.
+			body.Shadow.Visible = visitor.State != NativeVisitorState.Riding;
 			if ( visitor.State == NativeVisitorState.Riding )
 			{
 				DrawRider( visitor, body, camera, firstPerson );

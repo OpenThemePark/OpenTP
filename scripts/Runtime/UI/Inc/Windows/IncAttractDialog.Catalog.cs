@@ -58,7 +58,8 @@ public sealed partial class IncAttractDialog
 				var entry = entries[i];
 				var metadata = entry.Definition.Metadata!;
 				var name = entry.Title;
-				var price = metadata.Upgrades.Length > 0 ? metadata.Upgrades[0].CostOfUpgrade.ToString("N0") : "N/A";
+				var price = ParkCursorController.IsLandPurchaseDefinition(entry.Definition) ? _loader.LandCellPrice.ToString("N0")
+					: metadata.Upgrades.Length > 0 ? metadata.Upgrades[0].CostOfUpgrade.ToString("N0") : "N/A";
 
 				var item = tree.CreateItem(treeRoot);
 				item.SetText(0, name);
@@ -251,7 +252,8 @@ public sealed partial class IncAttractDialog
 	{
 		var box = _loader.ObjectCatalog.Get("rides/mystery");
 		return _loader.ObjectCatalog.GetBySubDir(category.SubDir)
-			.Where(LobbyProgress.InCatalogue)
+			// "Buy Land" is marked hidden in its SAM (WhichUIType 4) but is picked here.
+			.Where(o => LobbyProgress.InCatalogue(o) || ParkCursorController.IsLandPurchaseDefinition(o))
 			.Select(o => (Item: o, Cost: LobbyProgress.TicketPrice(o)))
 			.Where(x => x.Cost == 0 || (box != null && x.Item.Category == ObjectCategory.Ride))
 			.Select(x => new CatalogEntry(x.Item, x.Cost, x.Cost > 0 ? box! : x.Item))

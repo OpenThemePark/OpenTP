@@ -320,7 +320,7 @@ public partial class LevelLoader
 
 	private void TriggerConstructAnimationsUnder( Node3D root )
 	{
-		if ( !EnableAnimations )
+		if ( !EnableAnimations || _placingBuilt )
 			return;
 
 		int triggered = 0;

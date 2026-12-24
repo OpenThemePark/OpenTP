@@ -75,6 +75,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		_queueNodesByMapCoord.Clear();
 		_lockedHoardingTiles.Clear();
 		_obstacleTiles.Clear();
+		_restoredTiles.Clear();
 		_pathTextureTable = null;
 
 		if ( _pathTilesNode != null && GodotObject.IsInstanceValid( _pathTilesNode ) )
@@ -425,49 +426,6 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		return worldY > float.MinValue;
 	}
 
-	public bool CanPurchaseLandInRect( Vector2I a, Vector2I b )
-		=> CountPurchasableLandInRect( a, b ) > 0;
-
-	public int CountPurchasableLandInRect( Vector2I a, Vector2I b )
-	{
-		int minX = Mathf.Min( a.X, b.X );
-		int maxX = Mathf.Max( a.X, b.X );
-		int minY = Mathf.Min( a.Y, b.Y );
-		int maxY = Mathf.Max( a.Y, b.Y );
-		int purchasable = 0;
-
-		for ( int y = minY; y <= maxY; y++ )
-		for ( int x = minX; x <= maxX; x++ )
-		{
-			if ( _lockedHoardingTiles.Contains( new Vector2I( x, y ) ) )
-				purchasable++;
-		}
-
-		return purchasable;
-	}
-
-	public int PurchaseLandInRect( Vector2I a, Vector2I b )
-	{
-		int minX = Mathf.Min( a.X, b.X );
-		int maxX = Mathf.Max( a.X, b.X );
-		int minY = Mathf.Min( a.Y, b.Y );
-		int maxY = Mathf.Max( a.Y, b.Y );
-		int purchased = 0;
-
-		for ( int y = minY; y <= maxY; y++ )
-		for ( int x = minX; x <= maxX; x++ )
-		{
-			var coord = new Vector2I( x, y );
-			if ( !_lockedHoardingTiles.Remove( coord ) )
-				continue;
-
-			ApplyHoardingTileVisual( coord );
-			purchased++;
-		}
-
-		return purchased;
-	}
-
 	public bool TryProjectMouseToTerrainTileWorld( Camera3D? camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 worldCenter )
 	{
 		mapCoord = default;
@@ -486,7 +444,8 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	public bool TryGetTerrainTileWorldCenter( int tx, int ty, out Vector3 worldCenter )
 	{
 		worldCenter = default;
-		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var floorTile ) )
+		if ( !_floorTilesByMapCoord.TryGetValue( new Vector2I( tx, ty ), out var floorTile ) &&
+			!TryGetRestoredFloor( new Vector2I( tx, ty ), out floorTile ) )
 			return false;
 
 		const float tileSize = TileGrid.TileWorldSize;
@@ -550,7 +509,8 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 	private bool IsTileOwnedForConstruction( Vector2I coord )
 	{
-		return !_lockedHoardingTiles.Contains( coord ) && !_obstacleTiles.Values.Any( tiles => tiles.Contains( coord ) );
+		return _restoredTiles.Contains( coord ) ||
+			!_lockedHoardingTiles.Contains( coord ) && !_obstacleTiles.Values.Any( tiles => tiles.Contains( coord ) );
 	}
 
 	private void ApplyHoardingTileVisual( Vector2I coord )

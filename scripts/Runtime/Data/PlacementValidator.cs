@@ -191,15 +191,28 @@ public static class PlacementValidator
 		{
 			int column = obj.MapOffsetX + cell.Dx;
 			int row = obj.MapOffsetY + (height - 1 - cell.Dy);
-			// One turn is a quarter turn about the cursor tile, the way the model yaws.
-			for ( int turn = 0; turn < obj.PlacementTurns; turn++ )
-				(column, row) = (-row, column);
-			int worldX = tileX + row;
-			int worldY = tileY + column;
+			var (x, y) = Place( obj, column, row );
+			int worldX = tileX + x;
+			int worldY = tileY + y;
 			if ( seen.Add( (worldX, worldY) ) )
 				result.Add( new PlacedShapeCell( worldX, worldY, cell.Dx, cell.Dy, cell.Type ) );
 		}
 
 		return result;
+	}
+
+	/// <summary>
+	/// Where the cell of the shape's first column and bottom row lands, from the cursor
+	/// tile, even when the shape leaves it open. An original save positions objects by it.
+	/// </summary>
+	public static (int X, int Y) ShapeOrigin( TpiObjectInfo obj )
+		=> Place( obj, obj.MapOffsetX, obj.MapOffsetY );
+
+	private static (int X, int Y) Place( TpiObjectInfo obj, int column, int row )
+	{
+		// One turn is a quarter turn about the cursor tile, the way the model yaws.
+		for ( int turn = 0; turn < obj.PlacementTurns; turn++ )
+			(column, row) = (-row, column);
+		return (row, column);
 	}
 }

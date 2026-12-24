@@ -327,7 +327,6 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 			var floorNode = AddNamedChild( "floor" );
 			BuildTileFloor( terrainBase, texCache, floorNode );
 			TryApplyDiscoveredSaveState();
-			// Saved balances are not parsed yet: a restored park starts from the SAM values.
 			ResetFinance( levelName );
 		}
 
@@ -345,6 +344,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		// are already warm and ResolveCaseInsensitiveCompanionPath works correctly.
 		loading.Draw( 50 );
 		PopulateCatalog( levelName );
+		ApplySelectedSave();
 		loading.Draw( 55 );
 		// Normal runs build each template on first use. Inspection tools need all of them.
 		if (PreloadCatalog)

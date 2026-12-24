@@ -7,7 +7,6 @@ using Godot;
 /// </summary>
 public partial class ParkCursorController
 {
-	private const string StaffRootName = "park_staff";
 	private int? _pendingStaffSlot;
 
 	public bool BeginStaffPlacement( int slot )
@@ -47,17 +46,7 @@ public partial class ParkCursorController
 			return;
 		}
 
-		var root = _context.Loader.GetNodeOrNull<Node3D>( StaffRootName );
-		if ( root == null )
-		{
-			root = new Node3D { Name = StaffRootName };
-			_context.Loader.AddChild( root );
-		}
-		// Standing frame only: the animation table of the .esp files is not read yet.
-		var node = new TpiSpriteNode { Name = $"staff_{staff.Members.Count}" };
-		root.AddChild( node );
-		node.LoadFromVfs( sprite );
-		node.GlobalPosition = centre;
+		var node = _context.Loader.CreateStaffSprite( sprite, centre );
 		staff.Hire( slot, tile, node );
 		_pendingStaffSlot = null;
 		HidePreview();

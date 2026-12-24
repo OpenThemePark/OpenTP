@@ -4,7 +4,7 @@ summary: Cross-project snapshot of what is implemented, what is partial, and whi
 kind: summary
 status: active
 audience: both
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 source_paths:
   - scripts/App/Main.cs
   - scripts/Runtime/Loading/LevelLoader.cs
@@ -28,6 +28,8 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
+- Save and load: the personnel file (intro office, or Load in the pause menu) opens original `TPWS`/`TPWI` saves and restores paths, placed objects with their queues, account and loans, staff and date. Save in the pause menu writes an `.otpsave` under `user://saves`; the original folder is never written. Loaded objects stand built, without their construction animation. Visitors, coasters, research, litter and script states are not restored. See [park state](../formats/sprite-terrain-save.md#park-state-in-a-tpws-save). `tools/test_save_load.gd` covers the round trip.
+- Toilets, staff room, bins and cameras of levels that ship a capitalised `Facilities` folder are in the catalogue on Linux too.
 - Frame rate: intro, science, water and jungle hold 60 FPS on a virtual display (before: 20-26). Animated meshes update in place, music conversion and sign finishing run off the main thread, and build-menu previews load asynchronously; the heaviest previews still take one 55-80 ms frame.
 - Placed rides that dig below ground (Diving Bell Drop) open the park floor under them.
 - Placed catalog objects sit on their footprint grid corner as authored. On slopes they stand at mid height, the rim of their base follows the ground, and the floor under them takes the shape of the base.
@@ -54,7 +56,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Absolute position keys keep the offset of their invisible parent nodes (science `jacobd` holders no longer slide forward after construction).
 - Park transports (bus, monorail, helicopter, seaplane, ferry) follow the routes authored in their models on all seven parks. Arrival, stop and departure loop as an animation test (`LevelLoader.TransportAnimationTest`); the original schedule is not implemented.
 - A Godot-independent `OpenTP.Simulation` domain contains exact isolated ports of the `GameLoop_Update` fixed-step scheduler/timing save transform, finance object's 32-bit state transitions, loan arithmetic, `Person_COS_Score` arithmetic/tables, `Staff_InitSlot` arithmetic, both candidate RNG recurrences, `Staff_ComputeMonthlyWage`, and the confirmed advisor queue/filter/mode/variant control flow. Its 665-record advisor descriptor catalog is reconstructed from `Game.exe` and guarded by a full-table SHA-256. Generic ledger/accounting, advisor prose, provisional curves, staff movement and guessed purchase hooks are inactive. Twenty-nine focused tests cover the current contracts.
-- **Park account and construction costs** are connected ([economy](../decompile/subsystem-economy-advisor.md#account-setup-spending-and-resale)): each park load creates the account from the `Standard.sam` files, the HUD shows the balance with the original bitmap font, format and colours, objects cost `Upgrades[0].CostOfUpgrade`, paths and queue tiles their `Costs.*` value, a park that cannot pay is refused, and demolition gives back the native resale amount. Watered vegetation gives nothing back (its rate is script-driven), land purchase is not charged (native path not traced), upgrades, loans and revenue are not connected yet. A restored `.tpws` save starts from the authored account. `tools/test_park_finance.gd` covers it with real clicks on a virtual display.
+- **Park account and construction costs** are connected ([economy](../decompile/subsystem-economy-advisor.md#account-setup-spending-and-resale)): each park load creates the account from the `Standard.sam` files, the HUD shows the balance with the original bitmap font, format and colours, objects cost `Upgrades[0].CostOfUpgrade`, paths and queue tiles their `Costs.*` value, a park that cannot pay is refused, and demolition gives back the native resale amount. Watered vegetation gives nothing back (its rate is script-driven), land purchase is not charged (native path not traced), upgrades, loans and revenue are not connected yet. A chosen save restores its account. `tools/test_park_finance.gd` covers it with real clicks on a virtual display.
 - Godot integration of the remaining finance and staff paths, and automatic advisor display, stays deferred until their complete original call chains are ported.
 - A Ghidra pass confirmed and named `AdmissionFee_Init` (`005bfb70`), `AdmissionFee_Set` (`005c0dd0`), `Loan_PayOff` (`005c10f0`), `Person_COS_Score` (`006101e0`), `Staff_InitSlot` (`006302c0`), `Staff_ComputeMonthlyWage` (`0062cd30`), `Staff_GenerateOpeningPool` (`00631f30`), `Advisor_QueueMessage` (`00718820`), `Advisor_FindReplacementSlot` (`00718e90`), `Advisor_PassesQueueFilter` (`00718b40`), `Advisor_UpdateScheduler` (`00718190`), `Advisor_InitResponseDescriptors` (`00729530`), `Advisor_BuildMessage` (`0071a930`), and `CAdvisor_ReceiveMessage` (`00719470`).
 - New Ghidra passes also confirmed and named `GameLoop_Update` (`006a4fd0`), `GameSystem_Save` (`006a2160`), and `GameSystem_Load` (`006a2390`), and verified the scheduler at `006a501c`–`006a50fb`, later budget reset at `006a574e`, initialization sites, and nine-record timing save/load transformation.
@@ -83,8 +85,9 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Park HUD ride previews now prefer authored paired `p...` preview families when present, so tracked rides can show their compact showcase model instead of the full in-park assembly.
 - If a ride ships multiple paired `p...` preview families, Park HUD now prefers the exact ride-name preview and skips numbered alternates such as `pwalrus2`.
 - SGN sign rendering now groups split sign families such as `sign1` / `sign2`, spans rendered text across the combined sign width, and runs in Park HUD previews as well as the main park scene.
+- Park cursors are read straight from `ui/cursors/*.tga`: the path tool shows `Cpat`, and `Cend` when the tile under the pointer is itself an existing path (a path beside it does not count), with the `m_end.fsh` ground marker on that tile (`m_link.fsh` when the stroke ties a queue to a path); the queue tool shows `Cque`. This mapping is an OpenTPI choice, not read from the native code.
 - Compact animation parsing and playback for supported MD2 companion layouts.
-- A lighting prototype on F6 (sun, ambient occlusion, sun shadows, rim light on the hovered object), on by default in the parks ([runtime](../projects/godot-runtime.md#lighting-prototype)). Checked on the science park with a software renderer only; not tuned for the other parks or measured for frame cost.
+- A lighting prototype on F6 (sun, ambient occlusion, sun shadows, rim light on the hovered object), on by default in the parks, with blob shadows under visitors and staff, and a "Varied ground" switch against floor tile repetition ([runtime](../projects/godot-runtime.md#lighting-prototype)). Checked on the science park with a software renderer only; not tuned for the other parks or measured for frame cost.
 - Companion animation files can now queue against base meshes that appear later in `qickload.txt`, instead of requiring the base mesh to have spawned first.
 - `m`-suffix compact animation companions now loop as idle animations during runtime playback.
 - Transform-track compact animations now use authored track ranges for loop/seek timing, avoiding long static holds at the end of short motion clips.
@@ -196,7 +199,10 @@ When a new feature lands or a file format understanding changes:
 
 ## Open Work (2026-12-23)
 
-- The World themes' park fence follows `tp.exe` and limits construction to the fenced land; buying land and damaged pieces are not ported.
+- World land buying ("Buy Land" in the Features tab) works with OpenTPI
+  placeholder rules; the `tp.exe` purchase condition, price reader and "Clear
+  Land" are still to be read. See `docs/decompile/subsystem-parkmap.md`.
+- The World themes' park fence follows `tp.exe` and limits construction to the fenced land; damaged pieces are not ported.
 - Ground seams were closed on science (bridge, fallen tree, placed rides); see `docs/decompile/subsystem-parkmap.md`. Other parks were not scanned. A few hairline slits remain along banks and fences. Obstacle tiles refuse building, and locked walls and river are dimmed; the native rules for both are not read.
 
 Nothing below is committed, and the user has not played the visitor work yet.

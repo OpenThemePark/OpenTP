@@ -147,6 +147,8 @@ public partial class ParkCursorController
 		var stroke = BuildOrthogonalPath( end, hoveredTile, disableLPositioning: true );
 		bool valid = stroke.Count < 2 || CanLayQueueStroke( stroke );
 		SyncStrokePreview( stroke, length => length < 2 || CanLayQueueStroke( stroke.GetRange( 0, length ) ) );
+		if ( stroke.Count > 1 && valid && _context.Terrain.PlanQueue( _queueRide, stroke ) == QueueLayResult.Connected )
+			MarkTile( stroke[^1], _queueLinkMaterial );
 		UpdateCursor( valid );
 	}
 

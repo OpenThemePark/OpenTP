@@ -65,6 +65,12 @@ public partial class IncPersonnelFileDialog : Control
 			int slot = GetProfileSortKey( dir );
 			if ( slot is >= 1 and <= 4 ) _profiles[slot - 1] ??= dir;
 		}
+		// Players who only have OpenTP saves take the free tabs.
+		foreach ( var dir in EnumerateOwnProfileDirectories() )
+		{
+			int free = Array.IndexOf( _profiles, null );
+			if ( free >= 0 && !_profiles.Any( p => p != null && SameName( p, dir ) ) ) _profiles[free] = dir;
+		}
 		_selectedProfileIndex = 0;
 		if (_canvas == null)
 		{
@@ -244,23 +250,35 @@ public partial class IncPersonnelFileDialog : Control
 		if ( _profiles[index] is not string root ) { _name.GrabFocus(); return; }
 		foreach ( string park in Parks )
 		{
-			string dir = Path.Combine( root, park );
-			if ( !Directory.Exists( dir ) ) continue;
-			foreach ( string path in Directory.EnumerateFiles( dir ) )
-				if ( Path.GetExtension( path ).Equals( ".tpws", StringComparison.OrdinalIgnoreCase ) )
-					_files.Add( (park, path) );
+			// The original profile and OpenTP's own folder of the same player.
+			foreach ( string dir in new[] { Path.Combine( root, park ),
+				Path.Combine( LevelLoader.SaveDirectory( StripProfilePrefix( Path.GetFileName( root ) ) ), park ) }.Distinct() )
+			{
+				if ( !Directory.Exists( dir ) ) continue;
+				foreach ( string path in Directory.EnumerateFiles( dir ) )
+					if ( Path.GetExtension( path ).ToLowerInvariant() is ".tpws" or OpenTP.ParkSnapshot.Extension )
+						_files.Add( (park, path) );
+			}
 		}
 		_files.Sort( (a, b) => File.GetLastWriteTimeUtc( b.Path ).CompareTo( File.GetLastWriteTimeUtc( a.Path ) ) );
 		foreach ( var file in _files )
 			_saves.AddItem( $"{Path.GetFileNameWithoutExtension( file.Path )}   ·   {ParkTitle( file.Park )}   ·   {File.GetLastWriteTime( file.Path ):dd/MM/yyyy HH:mm}" );
 		_load.Disabled = _files.Count == 0;
-		var gms = Directory.EnumerateFiles( root ).FirstOrDefault( p => Path.GetFileName( p ).Equals( "autosave.GMS", StringComparison.OrdinalIgnoreCase ) );
-		if ( gms == null ) return;
+		var gms = !Directory.Exists( root ) ? null : Directory.EnumerateFiles( root ).FirstOrDefault( p => Path.GetFileName( p ).Equals( "autosave.GMS", StringComparison.OrdinalIgnoreCase ) );
+		if ( gms == null )
+		{
+			_resume = _files.Count > 0 ? 0 : -1;
+			_enter.Disabled = _resume < 0;
+			return;
+		}
 		try
 		{
 			var profile = PersonnelSummary.Read( gms );
 			if ( profile == null ) return;
 			_resume = _files.FindIndex( f => f.Park == profile.Park && Path.GetFileName( f.Path ).Equals( "autosave.TPWS", StringComparison.OrdinalIgnoreCase ) );
+			// A park saved since in OpenTP is where the player left off.
+			if ( _files.Count > 0 && _files[0].Path.EndsWith( OpenTP.ParkSnapshot.Extension, StringComparison.OrdinalIgnoreCase ) )
+				_resume = 0;
 			_enter.Disabled = _resume < 0;
 			void Write( int row, string text ) => _entries[row].Text = text;
 			Write( 0, UiText.Personnel( "PROMOTIONLEVELS", profile.Rank ) );
@@ -294,6 +312,15 @@ public partial class IncPersonnelFileDialog : Control
 	private static string ParkTitle( string park ) => UiText.Personnel( "THEMENAMES",
 		park switch { "science" => 0, "water" => 1, "arabian" => 3, _ => -1 } );
 
+	private static IEnumerable<string> EnumerateOwnProfileDirectories()
+	{
+		string root = LevelLoader.SaveRoot;
+		return Directory.Exists( root ) ? Directory.GetDirectories( root ).OrderByDescending( Directory.GetLastWriteTimeUtc ) : [];
+	}
+
+	private static bool SameName( string profile, string own )
+		=> StripProfilePrefix( Path.GetFileName( profile ) ).Equals( Path.GetFileName( own ), StringComparison.OrdinalIgnoreCase );
+
 	private void Enter()
 	{
 		if ( IsNew && !_ok.Disabled ) EnterFile( -1 );
@@ -306,7 +333,7 @@ public partial class IncPersonnelFileDialog : Control
 		string player = IsNew ? _name.Text.Trim() : _tabs[_selectedProfileIndex].Text;
 		// miss00.sam starts in Land of Invention.
 		var (park, path) = IsNew ? ("science", (string?)null) : _files[index];
-		var save = path == null ? null : TpwsSaveLoader.LoadSave( path );
+		var save = path == null ? null : LevelLoader.ReadSave( path );
 		if ( path != null && save == null )
 		{
 			_message.Text = French ? "Impossible de lire cette sauvegarde." : "Could not read this save.";

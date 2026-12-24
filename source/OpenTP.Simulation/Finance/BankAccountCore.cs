@@ -71,6 +71,16 @@ public sealed class BankAccountCore
 	public int ProfitThisYear { get; private set; }
 	public IReadOnlyList<LoanState> Loans { get; }
 
+	/// <summary>Puts back the fields BankAccount_Serialize (005bfd50) reads from a save.</summary>
+	public void Restore( int balance, int admissionFee, int lastBalance, int turnEnteredRed, int profitThisYear )
+	{
+		Balance = balance;
+		AdmissionFee = admissionFee;
+		LastBalance = lastBalance;
+		TurnEnteredRed = turnEnteredRed;
+		ProfitThisYear = profitThisYear;
+	}
+
 	/// <summary>AdmissionFee_Set (005c0dd0), excluding diagnostic logging.</summary>
 	public void SetAdmissionFee( int amount ) => AdmissionFee = amount;
 

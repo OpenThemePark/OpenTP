@@ -194,13 +194,16 @@ public partial class LevelLoader
 		floorLockedHoardingTiles.UnionWith( pathLockedHoardingTiles );
 		// The World themes: land outside the park fence is not owned, so it is
 		// locked and dimmed like Inc's closed land.
+		ResetLand();
 		var fenced = SamLoader.LoadLevel( $"levels/{CurrentLevel}" );
 		if ( HoardingLine( fenced ).Count > 1 )
 		{
 			var outside = EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ).ToHashSet();
 			outside.ExceptWith( HoardedTiles( fenced, outside.ToArray(), bbMinTx, bbMinTy ) );
+			var forecourt = Forecourt( fenced, heightField, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
+			outside.ExceptWith( forecourt );
 			floorLockedHoardingTiles.UnionWith( outside );
-			visualLocks.UnionWith( outside );
+			InitializeLand( fenced, outside, forecourt, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 		}
 		_terrainModule.SetLockedHoardingTiles( floorLockedHoardingTiles );
 		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, pathLockedHoardingTiles, obstacleLockedTiles );
@@ -224,7 +227,6 @@ public partial class LevelLoader
 		_terrainModule.SetObstacleTiles( "terrain", Enumerable.Range( 0, TileGrid.Width )
 			.SelectMany( x => Enumerable.Range( 0, TileGrid.Height ).Select( y => new Vector2I( x, y ) ) )
 			.Where( cell => !drawableFloor.Contains( cell ) ) );
-		GD.Print( $"FLG {bbMinTx} {bbMinTy} {bbMaxTx} {bbMaxTy} " + string.Join( ";", EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ).Where( c => !drawableFloor.Contains( c ) ).Select( c => $"{c.X},{c.Y}" ) ) );
 		var regions = PrepareMissionPreview( visualLocks, floorLockedHoardingTiles, drawableFloor );
 		var floorBatches = new Dictionary<FloorTileBatchKey, FloorTileBatch>();
 		CollectBaseCorners( GetNode<Node3D>( "terrain" ) );
@@ -347,9 +349,11 @@ public partial class LevelLoader
 			int batchCount = 0;
 			foreach ( var (cover, batches) in obstacleFloors )
 				foreach ( var batch in batches.Values )
-					batchCount += batch.Emit( cover ) > 0 ? 1 : 0;
+					batchCount += batch.Emit( cover, _coverQuads ) > 0 ? 1 : 0;
 			foreach ( var batch in floorBatches.Values )
 				batchCount += batch.Emit( tilesNode, _floorQuads ) > 0 ? 1 : 0;
+			// Land for sale is shaded tile by tile, so that buying can light it.
+			ShadeFloor( _landLocks, LockedHoardingTileBrightness );
 
 			GD.Print( $"[LevelLoader] Floor: {realTileCount} textured tile(s) in {batchCount} batch mesh instance(s)" );
 		}
@@ -612,7 +616,9 @@ public partial class LevelLoader
 
 	private ShaderMaterial CreateFloorTileMaterial( ImageTexture texture )
 	{
-		var material = SurfaceMaterials.Create( texture );
+		// Untiling reads the texture past its edges, so it has to repeat.
+		var material = SurfaceMaterials.Create( texture, repeat: true );
+		material.SetShaderParameter( "Untile", true );
 		material.SetShaderParameter( "HoverBrightness", 1.0f );
 		material.SetShaderParameter( "TileBrightness", FloorTileBrightness );
 		return material;

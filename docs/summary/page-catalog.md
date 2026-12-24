@@ -4,7 +4,7 @@ summary: One-line index of maintained canonical docs.
 kind: summary
 status: active
 audience: both
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 source_paths:
   - docs
 related:
@@ -53,7 +53,7 @@ related:
 | [formats/sam.md](../formats/sam.md) | format | active | 2026-04-14 | Stable SAM syntax, category-default inheritance, and verified object-metadata semantics. |
 | [formats/sound-assets.md](../formats/sound-assets.md) | format | active | 2026-04-07 | SDT, BANK.map, SFX.map, and BFMU support summary. |
 | [formats/sign-definition.md](../formats/sign-definition.md) | format | partial | 2026-04-08 | SGN structure plus the current parser/runtime layout hints. |
-| [formats/sprite-terrain-save.md](../formats/sprite-terrain-save.md) | format | partial | 2026-04-19 | TPC, FPC, ESP, TPWS, LND, BF4, base.map, and adjacent formats, including the current TPC/FPC interpretation and decode notes. |
+| [formats/sprite-terrain-save.md](../formats/sprite-terrain-save.md) | format | partial | 2026-12-24 | TPC, FPC, ESP, TPWS, LND, BF4, base.map, and adjacent formats, including the current TPC/FPC interpretation and decode notes. |
 | [projects/docs-site.md](../projects/docs-site.md) | project | active | 2026-04-19 | Astro-based generated docs site and markdown/template validation pipeline. |
 | [projects/godot-runtime.md](../projects/godot-runtime.md) | project | active | 2026-12-23 | Primary runtime architecture, subsystem map, runtime module contracts, installer/helper structure, park sky, lighting prototype and first person view. |
 | [projects/simulation-core.md](../projects/simulation-core.md) | project | active | 2026-12-23 | Address-backed isolated gameplay ports, parity boundary, and rules for later Godot integration. |

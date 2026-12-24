@@ -60,6 +60,16 @@ public sealed class ParkCalendarClock : IGameLoopFixedStepEnvironment, IGameTime
 		UpdateCalendar();
 	}
 
+	/// <summary>Moves to a saved turn without replaying the calendar messages the park already had.</summary>
+	public void Restore( uint turn )
+	{
+		_restoring = true;
+		JumpToTurn( turn );
+		_restoring = false;
+	}
+
+	private bool _restoring;
+
 	private void UpdateCalendar()
 	{
 		_date = DateAt( Turn, FunnySecondsPerRealSecond );
@@ -91,7 +101,11 @@ public sealed class ParkCalendarClock : IGameLoopFixedStepEnvironment, IGameTime
 	void IGameLoopFixedStepEnvironment.AnimationSchedulerTick004e3a70() { }
 	void IGameLoopFixedStepEnvironment.EveryEightTicks006b0d50() { }
 
-	void IGameTimeCalendarEnvironment.BroadcastMessage( int messageCode ) => Messages.Broadcast( messageCode, _date );
+	void IGameTimeCalendarEnvironment.BroadcastMessage( int messageCode )
+	{
+		if ( !_restoring )
+			Messages.Broadcast( messageCode, _date );
+	}
 
 	// Spam mail, the open loan panel and the shares game are not implemented.
 	void IGameTimeCalendarEnvironment.Call004f82c0() { }

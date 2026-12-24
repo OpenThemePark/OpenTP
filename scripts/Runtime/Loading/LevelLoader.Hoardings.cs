@@ -71,6 +71,27 @@ public partial class LevelLoader
 		}
 	}
 
+	/// <summary>
+	/// The entrance esplanade, road and gate, which stay lit: the cells without
+	/// floor (terrain flag 0x1) joined to the entrance on the park's first row.
+	/// </summary>
+	private static HashSet<Vector2I> Forecourt( TpiLevelInfo level, OpenTP.TerrainHeightField heights,
+		int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy )
+	{
+		var found = new HashSet<Vector2I>();
+		var open = new Queue<Vector2I>();
+		open.Enqueue( new Vector2I( bbMinTx, bbMinTy + level.FixedItems.EntranceBX ) );
+		while ( open.TryDequeue( out var cell ) )
+		{
+			if ( cell.X < bbMinTx || cell.X > bbMaxTx || cell.Y < bbMinTy || cell.Y > bbMaxTy ||
+				(heights.GetCellFlags( cell.Y - bbMinTy, cell.X - bbMinTx ) & 1u) == 0 || !found.Add( cell ) )
+				continue;
+			foreach ( var step in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down } )
+				open.Enqueue( cell + step );
+		}
+		return found;
+	}
+
 	private static int FenceBit( Vector2I step )
 		=> step.X > 0 ? FenceEast : step.X < 0 ? FenceWest : step.Y > 0 ? FenceSouth : FenceNorth;
 
@@ -90,6 +111,9 @@ public partial class LevelLoader
 		_ => ("ho_fos1", 0),
 	};
 
+	private readonly List<SpawnedModelInfo> _fencePieces = new();
+	private (string Wad, Dictionary<string, ImageTexture> Textures, Node3D Parent) _fenceSource;
+
 	private void LoadHoardings( string wadVfsPath, Dictionary<string, ImageTexture> terrainTex, Node3D parent )
 	{
 		var textures = new Dictionary<string, ImageTexture>( terrainTex, StringComparer.OrdinalIgnoreCase );
@@ -104,6 +128,25 @@ public partial class LevelLoader
 			return;
 		}
 
+		_fenceSource = (wadVfsPath, textures, parent);
+		_fencePieces.Clear();
+		SpawnFence( line );
+	}
+
+	/// <summary>Replaces the fence pieces with those of <paramref name="line"/>.</summary>
+	private void SpawnFence( List<Vector2I> line )
+	{
+		var (wadVfsPath, textures, parent) = _fenceSource;
+		foreach ( var piece in _fencePieces )
+		{
+			_terrainModels.Remove( piece );
+			piece.Instance.GetParent()?.RemoveChild( piece.Instance );
+			piece.Instance.QueueFree();
+		}
+		_fencePieces.Clear();
+		_sceneryTops = null;
+
+		var level = SamLoader.LoadLevel( $"levels/{CurrentLevel}" );
 		var anchor = HoardingAnchor( level );
 		// Straight stretches swap in a variant now and then (0053a540). The original
 		// draws from the game's generator; a fixed seed keeps the park repeatable.
@@ -155,6 +198,7 @@ public partial class LevelLoader
 			spawned.Instance.SetMeta( "dbg_hoarding_variant", $"{name}.md2" );
 			spawned.Instance.SetMeta( "dbg_hoarding_anchor", $"{tile.X},{tile.Y}" );
 			_terrainModels.Add( spawned );
+			_fencePieces.Add( spawned );
 		}
 	}
 }

@@ -54,8 +54,8 @@ public static class GameOptions
 	public static bool ShowFps { get; set; }
 	public static int RenderScalePercent { get; set; } = 100;
 	public static UpscaleFilter Upscaler { get; set; } = UpscaleFilter.Bilinear;
-	public static int MsaaSamples { get; set; } = 2;
-	public static ScreenSmoothing Smoothing { get; set; } = ScreenSmoothing.Fxaa;
+	public static int MsaaSamples { get; set; } = 4;
+	public static ScreenSmoothing Smoothing { get; set; } = ScreenSmoothing.Off;
 	public static TextureSampling Sampling { get; set; } = TextureSampling.Smooth;
 
 	private static FpsCounter? _fpsCounter;

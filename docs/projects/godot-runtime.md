@@ -99,6 +99,9 @@ F6 opens a panel (`ParkLighting`): enhanced lighting, ambient occlusion and its 
 - Locked and locked-area surfaces stay dark, because their dimming is part of the surface colour.
 - The lit shaders turn each normal toward the viewer: floors and several models are wound or store normals the other way and would stay unlit.
 - Ambient and sun are calibrated so flat open ground matches the original pixels; only shadows, side faces and ambient occlusion darken.
+- Visitors and staff are flat pictures that cast no sun shadow, so each gets a soft blob at the feet (`ParkLighting.CreateBlobShadow`), shown with enhanced lighting and sun shadows.
+- "Varied ground" (on by default, independent of the lighting) hides the repeating floor tile: `surface_color` in `shaders/surface.gdshaderinc` reads the park floor textures at world positions, with a slowly changing shift, every other reading turned a quarter, and wide brightness patches. Terrain models keep their own UVs.
+- Anti-aliasing defaults are MSAA 4x with no image filter (Options still offers FXAA and SMAA; a saved choice wins).
 - `tools/capture_lighting.gd` captures the same park views off, on and with rim light, plus one hovered ride.
 
 ## Texture packs
