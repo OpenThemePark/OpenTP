@@ -58,6 +58,64 @@ public partial class LevelLoader
 
 	public void StopAdvisor() => _advisorDialogue?.Stop();
 
+	/// <summary>
+	/// A Theme Park World park introduces itself: its own costumed advisor
+	/// (levels/park/advisor.wad) says the park's only clip (levels/park/speech, sp_001).
+	/// </summary>
+	public void PresentPark()
+	{
+		if ( !GameOptions.EnableAdvisor || GameData.Active != OpenTP.GameTitle.World )
+			return;
+		var folder = $"levels/{CurrentLevel}";
+		if ( !_fs.FileExists( $"{folder}/speech/speechHD.SDT" ) )
+			return;
+		try
+		{
+			using var bank = new OpenTP.SdtArchive( new System.IO.MemoryStream( _fs.ReadAllBytes( $"{folder}/speech/speechHD.SDT" ) ) );
+			if ( CameraIntro.Decode( bank.soundFiles[0].SoundData ) is not { } voice )
+				return;
+			var lips = AdvisorDialogue.ReadLips( _fs.ReadAllBytes( $"{folder}/speech/lips/sp_001.LIP" ) );
+
+			// The park's archive only holds its costume; face and ticket come from the global one.
+			var textures = new Dictionary<string, ImageTexture>( System.StringComparer.OrdinalIgnoreCase );
+			var shared = ResolveVfsPath( "global/Advisor" );
+			MergeInto( textures, LoadTextureDir( shared ), overwrite: true );
+			MergeInto( textures, LoadTextureDir( $"{shared}/textures" ), overwrite: true );
+			MergeInto( textures, LoadAllTexturesFromWad( $"{folder}/advisor.wad" ), overwrite: true );
+			var model = new Node3D { Name = "park_advisor" };
+			model.SetMeta( "advisor_dialogue", true );
+			LoadWadMeshes( $"{folder}/advisor.wad", textures, model, "advisor-park",
+				rseControlled: true, autoPlayCompactAnimations: false, texAnimEnabled: true );
+
+			// Its own dialogue: the next call goes back to the global model.
+			_advisorDialogue?.QueueFree();
+			var dialogue = new AdvisorDialogue { Name = "ParkIntroduction", Layer = 110 };
+			AddChild( dialogue );
+			dialogue.Setup( this, model );
+			dialogue.Present( voice, lips );
+			_parkPresenter = dialogue;
+			_advisorDialogue = null;
+
+			// Escape (a pad's circle) sends the presenter away.
+			System.Action close = null!;
+			close = () =>
+			{
+				UiWindowStack.Remove( close );
+				if ( IsInstanceValid( dialogue ) ) dialogue.QueueFree();
+			};
+			UiWindowStack.Push( close, blocksCamera: false );
+			dialogue.VisibilityChanged += () => { if ( !dialogue.Visible ) close(); };
+			dialogue.TreeExiting += () => UiWindowStack.Remove( close );
+			GD.Print( $"[Advisor] {CurrentLevel} introduction, {voice.GetLength():0.0} s" );
+		}
+		catch ( System.Exception ex )
+		{
+			GD.PrintErr( $"[Advisor] {CurrentLevel} introduction: {ex}" );
+		}
+	}
+
+	private AdvisorDialogue? _parkPresenter;
+
 	public string CallAdvisor( int speechId )
 	{
 		// Theme Park World numbers its clips on three digits, Inc on four.
@@ -70,7 +128,10 @@ public partial class LevelLoader
 			var lips = AdvisorDialogue.ReadLips( _fs.ReadAllBytes( path ) );
 			if ( !AdvisorSpeech().TryGetValue( speechId, out var sample ) || CameraIntro.Decode( sample ) is not { } voice )
 				return $"{stem} — voix indisponible";
-			if ( _advisorDialogue == null )
+			if ( _parkPresenter != null && IsInstanceValid( _parkPresenter ) )
+				_parkPresenter.QueueFree();
+			_parkPresenter = null;
+			if ( _advisorDialogue == null || !IsInstanceValid( _advisorDialogue ) )
 			{
 				var dialogue = new AdvisorDialogue { Name = "AdvisorDialogue", Layer = 110 };
 				AddChild( dialogue );

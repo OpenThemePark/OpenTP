@@ -92,6 +92,8 @@ public partial class AdvisorDialogue : CanvasLayer
 		var container = new SubViewportContainer { Size = size, MouseFilter = Control.MouseFilterEnum.Ignore };
 		AddChild( container );
 		container.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.BottomRight, Control.LayoutPresetMode.KeepSize, 0 );
+		// Clear of the park's bottom bar.
+		container.Position += Vector2.Up * new GameUiScale( 2f ).F( IncHudOverlay.BarHeight );
 		container.TextureFilter = Control.TextureFilterEnum.Linear;
 		var view = new SubViewport { Size = size, TransparentBg = true, OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X };
 		container.AddChild( view );
@@ -113,7 +115,10 @@ public partial class AdvisorDialogue : CanvasLayer
 			if ( node is MeshInstance3D mesh && node.HasMeta( "SurfaceNames" ) ) _mesh = mesh;
 			if ( !node.HasMeta( "dbg_anim_file" ) ) continue;
 			string stem = Path.GetFileNameWithoutExtension( node.GetMeta( "dbg_anim_file" ).AsString() );
-			if ( !stem.StartsWith( "advisorm", StringComparison.OrdinalIgnoreCase ) || !int.TryParse( stem[8..], out int id ) ) continue;
+			// "advisorM3" (global) or "Advisor_JUNm3" (a World park's own presenter).
+			var motion = System.Text.RegularExpressions.Regex.Match( stem, @"^advisor(_[a-z]+)?m(\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase );
+			if ( !motion.Success ) continue;
+			int id = int.Parse( motion.Groups[2].Value );
 			// Animation_GetMovementDurationMs (004e0b20) truncates to whole ms.
 			int ticks = node.GetMeta( "dbg_anim_display_frames", 0 ).AsInt32();
 			double duration = (ticks * 1000 / 30) / 1000.0;
@@ -138,10 +143,24 @@ public partial class AdvisorDialogue : CanvasLayer
 		}
 	}
 
-	internal void Play( AudioStreamWav voice, int[] limits, int speech )
+	/// <summary>
+	/// A World park's introduction. M16 lasts exactly as long as the park's sp_001 in all four
+	/// parks; the M14 entrance and M15 exit around it follow the global advisor's sequences.
+	/// </summary>
+	internal void Present( AudioStreamWav voice, int[] limits )
+	{
+		if ( !_motions.ContainsKey( 16 ) ) throw new InvalidDataException( "Missing advisor M16" );
+		Play( voice, limits, 0, presentation: true );
+	}
+
+	/// <summary>True while the advisor is on screen.</summary>
+	internal bool Speaking => Visible;
+
+	internal void Play( AudioStreamWav voice, int[] limits, int speech, bool presentation = false )
 	{
 		Stop();
-		_costume = Costume( speech );
+		// A park presenter wears its own model: every part of it stays.
+		_costume = presentation ? 0 : Costume( speech );
 		_limits = limits;
 		_boundary = _motion = 0;
 		_elapsed = _start = _nextMouth = 0;
@@ -149,7 +168,8 @@ public partial class AdvisorDialogue : CanvasLayer
 		_sequence.Add( 14 );
 		// Global presets from 00708bf0 and 009dd350 (stride 0x50).
 		// The empty rows for SP_0095 and SP_0292 fall through to generation.
-		if ( speech == 127 ) _sequence.AddRange( new[] { 11, 1, 12, 1 } );
+		if ( presentation ) _sequence.Add( 16 );
+		else if ( speech == 127 ) _sequence.AddRange( new[] { 11, 1, 12, 1 } );
 		else if ( speech == 204 ) _sequence.AddRange( new[] { 11, 9 } );
 		else BuildGestures( voice.GetLength() );
 		_sequence.Add( 15 );

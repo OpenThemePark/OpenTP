@@ -1,0 +1,126 @@
+using Godot;
+using OpenTP.Simulation.Missions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+/// The Theme Park Inc campaign: the eighteen missions of missions/miss00..17.sam, one at a
+/// time, each played in the park its ending theme names. Progress is kept in user://missions.cfg.
+///
+/// Voices: SP_1000 + mission number is the briefing (eighteen consecutive clips for eighteen
+/// missions; the executable's call was not traced), SP_0907 "objective conditions met".
+/// </summary>
+public sealed partial class ParkMissions : Node
+{
+	public const int Count = 18;
+	private const int BriefingVoice = 1000, CompletedVoice = 907;
+	private const string Store = "user://missions.cfg";
+
+	private LevelLoader _loader = null!;
+	private readonly ConfigFile _progress = new();
+	private double _wait;
+	private string _park = "";
+
+	/// <summary>The window to show: a new briefing, or the mission just completed.</summary>
+	public event Action? Announce;
+
+	public int Number { get; private set; }
+	public bool Completed { get; private set; }
+
+	public void Init( LevelLoader loader )
+	{
+		_loader = loader;
+		Name = "ParkMissions";
+		_progress.Load( Store );
+		Number = Math.Clamp( _progress.GetValue( "campaign", "mission", 0 ).AsInt32(), 0, Count - 1 );
+		Completed = _progress.GetValue( "campaign", "completed", false ).AsBool();
+	}
+
+	public TpiMissionInfo? Mission => SamLoader.LoadMission( $"missions/miss{Number:00}.sam" );
+
+	/// <summary>Completion.EndingTheme of a mission file: 0 arabian, 1 science, 2 water.</summary>
+	public static string ParkOf( TpiMissionInfo mission ) => mission.EndingTheme switch { 0 => "arabian", 2 => "water", _ => "science" };
+
+	/// <summary>Whether the park on screen is the one the mission is played in.</summary>
+	public bool Here => Mission is { } mission && ParkOf( mission ).Equals( _loader.CurrentLevel, StringComparison.OrdinalIgnoreCase );
+
+	public override void _Process( double delta )
+	{
+		// A park just entered is left a moment before anyone speaks.
+		if ( _park != _loader.CurrentLevel )
+		{
+			_park = _loader.CurrentLevel;
+			_wait = 2;
+		}
+		_wait -= delta;
+		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
+			return;
+		_wait = 1;
+		if ( !Here )
+			return;
+
+		if ( !Completed && MissionRules.Complete( Requirements() ) )
+			Complete();
+		else if ( _progress.GetValue( "campaign", "briefed", -1 ).AsInt32() != Number )
+		{
+			Save( "briefed", Number );
+			Speak();
+			Announce?.Invoke();
+		}
+	}
+
+	public void Speak()
+	{
+		if ( GameOptions.EnableAdvisor )
+			_loader.CallAdvisor( Completed ? CompletedVoice : BriefingVoice + Number );
+	}
+
+	public void Complete()
+	{
+		Completed = true;
+		Save( "completed", true );
+		Speak();
+		Announce?.Invoke();
+	}
+
+	/// <summary>On to the following mission; its briefing comes when its park is on screen.</summary>
+	public void Next()
+	{
+		if ( !Completed || Number >= Count - 1 )
+			return;
+		Number++;
+		Completed = false;
+		Save( "mission", Number );
+		Save( "completed", false );
+		_wait = 0.5;
+	}
+
+	public IReadOnlyList<MissionRequirement> Requirements()
+	{
+		if ( Mission is not { } mission )
+			return Array.Empty<MissionRequirement>();
+
+		var obstacle = mission.BlockingObstacle is { } blocking
+			? new MissionObstacle( blocking.Type, blocking.ResearchEffort, blocking.GoldenTickets, blocking.Staff
+				.Select( s => new MissionStaffNeed( MissionRules.RoleOfStaffType( s.StaffType ), s.Ability, s.Number ) ).ToList() )
+			: null;
+		var goals = new MissionGoals( mission.Number, obstacle, mission.ObstacleOpenedId,
+			mission.ExitStatistics.Select( s => new MissionStatistic( (MissionStatisticType)s.Type, s.TargetValue ) ).ToList() );
+
+		// Research, training, golden tickets and obstacles are not simulated yet: left unknown.
+		var finance = _loader.Finance;
+		var facts = new MissionFacts(
+			BankBalance: finance == null ? null
+				: finance.Balance - finance.Account.Loans.Where( loan => loan.Bought != 0 ).Sum( loan => loan.Amount ),
+			VisitorsInPark: _loader.Visitors?.All.Count,
+			HiredStaff: _loader.Staff is { } staff ? staff.HiredCount : null );
+		return MissionRules.Evaluate( goals, facts );
+	}
+
+	private void Save( string key, Variant value )
+	{
+		_progress.SetValue( "campaign", key, value );
+		_progress.Save( Store );
+	}
+}

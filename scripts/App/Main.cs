@@ -153,8 +153,14 @@ public partial class Main : Node3D
 		if ( IsInstanceValid( _intro ) )
 			_intro!.Free();
 		_intro = null;
-		if ( _pauseMenu == null || !GetNode<LevelLoader>( "LevelLoader" ).CurrentLevel.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
+		var loader = GetNode<LevelLoader>( "LevelLoader" );
+		if ( _pauseMenu == null || !loader.CurrentLevel.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
+		{
+			// A World park has its own presenter, over the park itself.
+			if ( loader.CurrentLevel is not ("menu" or "lobby") )
+				loader.CallDeferred( nameof( LevelLoader.PresentPark ) );
 			return false;
+		}
 		_intro = new CameraIntro();
 		AddChild( _intro );
 		_intro.Completed += _pauseMenu.ShowIntroFiles;

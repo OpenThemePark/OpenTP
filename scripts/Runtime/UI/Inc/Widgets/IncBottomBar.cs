@@ -71,7 +71,7 @@ public sealed partial class IncBottomBar : Control
 			new MenuItemDef( "Park Gates" ),
 			new MenuItemDef( "Park Awards", "park_awards" ),
 			new MenuItemDef( "Park Statistics" ),
-			new MenuItemDef( "Objectives" ),
+			new MenuItemDef( "Objectives", "objectives" ),
 			new MenuItemDef( "Challenges" ),
 			new MenuItemDef( "Close Park" ),
 		}),

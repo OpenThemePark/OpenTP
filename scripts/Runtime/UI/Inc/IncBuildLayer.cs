@@ -13,6 +13,7 @@ public partial class IncBuildLayer : CanvasLayer
 	private IncParkAwardsDialog _parkAwardsDialog = null!;
 	private IncResearchLabDialog _researchLabDialog = null!;
 	private IncCameraStaticOverlay _cameraStaticOverlay = null!;
+	private IncMissionDialog _missionDialog = null!;
 	private ParkCursorController? _cursorController;
 
 	public void Init( LevelLoader loader, float uiScale = 1.0f )
@@ -52,6 +53,14 @@ public partial class IncBuildLayer : CanvasLayer
 		_bottomBar = new IncBottomBar();
 		root.AddChild( _bottomBar );
 		_bottomBar.Init( scale, OnBottomBarCommand );
+
+		var missions = new ParkMissions();
+		AddChild( missions );
+		missions.Init( loader );
+		_missionDialog = new IncMissionDialog();
+		root.AddChild( _missionDialog );
+		_missionDialog.Init( missions );
+		missions.Announce += _missionDialog.Open;
 
 		_cameraStaticOverlay = new IncCameraStaticOverlay();
 		root.AddChild( _cameraStaticOverlay );
@@ -94,6 +103,9 @@ public partial class IncBuildLayer : CanvasLayer
 				break;
 			case "park_awards":
 				_parkAwardsDialog.Open();
+				break;
+			case "objectives":
+				_missionDialog.Open();
 				break;
 			case "research_lab":
 				_researchLabDialog.Open();

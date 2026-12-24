@@ -455,7 +455,10 @@ public class BaseFileSystem
 		foreach ( var root in ordered )
 		{
 			var absolutePath = GameFolders.Resolve( root, trimmed );
-			var (archivePath, internalPath) = FindArchivePath( absolutePath );
+			// A loose file wins over an archive named like its folder (ui/ beside ui.wad).
+			// The archive named outright is of course still read as one.
+			var (archivePath, internalPath) = File.Exists( absolutePath ) && !archiveHandlers.ContainsKey( Path.GetExtension( absolutePath ) )
+				? (string.Empty, absolutePath) : FindArchivePath( absolutePath );
 			yield return (root, absolutePath, archivePath, internalPath);
 		}
 	}

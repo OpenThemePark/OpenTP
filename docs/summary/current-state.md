@@ -28,6 +28,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
+- World parks introduce themselves with their costumed advisor; Theme Park Inc's eighteen missions have a window, briefing voice and measurable objectives (research, training and obstacles are not simulated). Details: [godot-runtime.md](../projects/godot-runtime.md#theme-park-inc-missions).
 - Park HUD is a single bottom bar with a round action dock; settings have tabs on top. Details: [godot-runtime.md](../projects/godot-runtime.md#park-hud).
 - First Android build (debug APK, arm64) with touch and stick camera controls; see [godot-runtime.md](../projects/godot-runtime.md#android).
 - Game data comes from the player's Inc and World installs, chosen in a first-start wizard (Inc required, World optional); each park mounts its own game. Details: [godot-runtime.md](../projects/godot-runtime.md#game-data).

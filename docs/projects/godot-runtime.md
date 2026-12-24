@@ -68,6 +68,18 @@ Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu
 
 One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, path, demolish, first person) with the happiness gauge, money and date, the six category buttons (`IncBottomBar`), then compass, turn, zoom and game menu (`IncCameraCluster`). The postcard tool is no longer offered. Settings (`OptionsMenuDialog`) are a light sheet with picture tabs; with a pad: L1/R1 change tab, square applies, triangle restores defaults.
 
+## World park introductions
+
+`LevelLoader.PresentPark` (called by `Main.StartLevelIntro`) shows each World park's own presenter: the model of `levels/<park>/advisor.wad` (costume), the park's only clip `levels/<park>/speech` `sp_001` and its lips. Motion M16 lasts as long as that clip in all four parks (860, 795, 680, 710 display frames at 30/s), which is the evidence for playing it; the M14 entrance and M15 exit around it follow the global advisor's sequences and are not proven for this case. Escape dismisses the presenter.
+
+## Theme Park Inc missions
+
+- `ParkMissions` walks `missions/miss00..17.sam` in order, each in the park of its `Completion.EndingTheme`; progress in `user://missions.cfg`. Rules: `source/OpenTP.Simulation/Missions/MissionRules.cs`.
+- `IncMissionDialog` (Park menu > Objectives, and on arrival): `OPERATION`, `MISSION_DESC` / `OBJECTIVE_COMPLETE` with the mission's numbers inserted, and every condition.
+- Voices: `SP_1000 + mission` for the briefing and `SP_0907` on completion. The first is inferred (eighteen consecutive "mission" clips for eighteen missions), not traced in `Game.exe`; clip lengths do not follow the written briefings, so it is a short announcement at most.
+- Measured: visitors, bank balance less loans, hired staff. Not simulated yet, so shown as such and never met: research, staff training, golden tickets, opening obstacles, awards, shares. Debug builds have a button that passes the mission.
+- `ParkLand` boundaries (`BoundaryClicks`) and ending cutscenes are not applied.
+
 ## Android
 
 First version, for handhelds such as the AYN Thor (one screen).

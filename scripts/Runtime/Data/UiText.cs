@@ -76,7 +76,7 @@ public static class UiText
 		if ( active == GameTitle.World )
 			_worldStrings = ReadUiText( GameTitle.World, lang );
 
-		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES" } )
+		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES", "MISSION_DESC", "OBJECTIVE_COMPLETE", "ABILITIES" } )
 			if ( ReadTable( ui, lang, name ) is { } entries )
 				PersonnelTables[name] = entries;
 		_monthNames = ReadTable( ui, lang, "MONTHS" ) ?? Array.Empty<string?>();
@@ -147,7 +147,7 @@ public static class UiText
 
 		var strings = ParseBfst( uitextData, table );
 		// UITEXT 27 alternates numbered arguments and word-aligned literal segments.
-		if ( title == GameTitle.Inc && strings.Length > 28 && strings[27] == "" )
+		if ( title == GameTitle.Inc && strings.Length > 28 )
 		{
 			int start = 12 + BitConverter.ToInt32( uitextData, 12 + 27 * 4 );
 			int end = 12 + BitConverter.ToInt32( uitextData, 12 + 28 * 4 );
@@ -260,13 +260,29 @@ public static class UiText
 			if ( recStart + 1 >= data.Length )
 				continue;
 
-			int charCount = data[recStart + 1];
+			// Three bytes: briefings and advisor texts run past 255 characters.
+			int charCount = data[recStart + 1] | data[recStart + 2] << 8 | data[recStart + 3] << 16;
 			int payloadStart = recStart + 4;
 
 			if ( payloadStart + charCount > data.Length )
 				charCount = data.Length - payloadStart;
 
-			result[i] = DecodeBytes( data, payloadStart, charCount, table );
+			var text = new System.Text.StringBuilder( DecodeBytes( data, payloadStart, charCount, table ) );
+
+			// Further segments: a number to insert (type 2) or more words (type 1), word aligned.
+			int end = i + 1 < (int)numStrings ? 12 + (int)BitConverter.ToUInt32( data, 12 + (i + 1) * 4 ) : data.Length;
+			for ( int p = payloadStart + ((charCount + 3) & ~3); p + 4 <= end && end <= data.Length; )
+			{
+				int n = data[p + 1] | data[p + 2] << 8 | data[p + 3] << 16;
+				if ( data[p] == 2 ) { text.Append( $"{{{n}}}" ); p += 4; }
+				else if ( data[p] == 1 && p + 4 + n <= end )
+				{
+					text.Append( DecodeBytes( data, p + 4, n, table ) );
+					p += 4 + ((n + 3) & ~3);
+				}
+				else break;
+			}
+			result[i] = text.ToString();
 		}
 
 		return result;

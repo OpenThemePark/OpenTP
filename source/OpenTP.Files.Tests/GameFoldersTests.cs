@@ -34,6 +34,20 @@ public sealed class GameFoldersTests : IDisposable
 	}
 
 	[Fact]
+	public void A_loose_file_beats_an_archive_named_like_its_folder()
+	{
+		Write( "game/ui/cursors/a.tga", "loose" );
+		Write( "game/ui.wad", "not an archive" );
+		var fs = new BaseFileSystem( new[] { Path.Combine( _root, "game" ) }, Array.Empty<string>() );
+		fs.RegisterArchiveHandler<WadArchive>( ".wad" );
+
+		// The archive named outright is still opened as one, not handed back as a plain file.
+		Assert.ThrowsAny<Exception>( () => fs.GetFiles( "ui.wad" ) );
+		Assert.True( fs.FileExists( "ui/cursors/a.tga" ) );
+		Assert.Equal( "loose", fs.ReadAllText( "ui/cursors/a.tga" ) );
+	}
+
+	[Fact]
 	public void Levels_belong_to_their_game()
 	{
 		Assert.Equal( GameTitle.World, GameFolders.TitleOfLevel( "Jungle" ) );
