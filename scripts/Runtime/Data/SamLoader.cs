@@ -521,6 +521,7 @@ public static class SamLoader
 	{
 		ShapeOffsetX   = Int( sf, "Obstacle.ShapeOffsetX" ),
 		ShapeOffsetY   = Int( sf, "Obstacle.ShapeOffsetY" ),
+		ReplaceWithId  = Int( sf, "Obstacle.ReplaceWithID" ),
 		EntranceX      = Int( sf, "Obstacle.EntranceX" ),
 		EntranceY      = Int( sf, "Obstacle.EntranceY" ),
 		DeleteAfterUse = Bool( sf, "Obstacle.DeleteAfterUse" ),

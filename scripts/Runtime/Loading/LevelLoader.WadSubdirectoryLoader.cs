@@ -6,14 +6,45 @@ using System.IO;
 
 public partial class LevelLoader
 {
+	// Obstacles that leave another object behind, with that object's node.
+	private readonly List<(int Obstacle, Node3D Standing, Node3D Cleared)> _replacedObstacles = new();
+
 	private void LoadObstacles( string vfsBase, Dictionary<string, ImageTexture> terrainTex, Node3D parent )
-		=> InstallCategory(
+	{
+		var installed = _categoryInstaller.Install(
 			new LevelCategoryInstallRequest(
 				VfsBase: vfsBase,
 				TerrainTextures: terrainTex,
 				Parent: parent,
 				Label: "obstacle",
 				VisibilityPredicate: o => o?.IsObstacle == true || o?.IsCameraPath == true ) );
+
+		_replacedObstacles.Clear();
+		foreach ( var standing in installed )
+		{
+			if ( standing.ObjectInfo?.Obstacle is not { ReplaceWithId: > 0 } data )
+				continue;
+			int other = data.ReplaceWithId;
+			foreach ( var cleared in installed )
+				if ( cleared.ObjectInfo?.Id == other )
+					_replacedObstacles.Add( (standing.ObjectInfo.Id, standing.RootNode, cleared.RootNode) );
+		}
+
+		ShowObstacleStates();
+	}
+
+	/// <summary>One of the two models of a replaced obstacle shows: the lake, or what is left of it.</summary>
+	internal void ShowObstacleStates()
+	{
+		foreach ( var (obstacle, standing, cleared) in _replacedObstacles )
+		{
+			if ( !IsInstanceValid( standing ) || !IsInstanceValid( cleared ) )
+				continue;
+			bool gone = ParkMissions.ObstacleCleared( obstacle );
+			standing.Visible = !gone;
+			cleared.Visible = gone;
+		}
+	}
 
 	private void LoadFeatures( string vfsBase, Dictionary<string, ImageTexture> terrainTex, Node3D parent, TpiLevelInfo level )
 	{

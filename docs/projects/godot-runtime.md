@@ -165,6 +165,14 @@ All UI dialogs that embed 3D MD2 assets use `UiViewportHelper` (in `scripts/Runt
 ### FrameToMeshBounds — must always reset position first
 The Research Lab window puts a team on the mission obstacle or a locked object; the build
 catalogue hides what is not researched. The Training Room sends an employee with 30 %
+An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) shows one of
+the two models: the replacement only once a completed mission has opened it.
+
+The Research Lab window puts a team on the mission obstacle or a locked object; the build
+catalogue hides what is not researched. The Training Room sends an employee with 30 %
+experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
+tickets opens once its research and trained staff are there (stand-in).
+
 experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
 tickets opens once its research and trained staff are there (stand-in).
 

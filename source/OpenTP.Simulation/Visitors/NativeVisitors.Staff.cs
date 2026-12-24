@@ -145,6 +145,16 @@ public sealed partial class NativeVisitors
 		return true;
 	}
 
+	/// <summary>Staff_CancelTraining (0062e7a0): what was learnt so far is lost.</summary>
+	public void CancelTraining( int id )
+	{
+		if ( _staff.FirstOrDefault( staff => staff.Id == id ) is not { Learning: not 0 } staff )
+			return;
+		staff.Learning = 0;
+		staff.TrainingProgress = 0;
+		Done( staff );
+	}
+
 	// 0062aa50.
 	private void Study( NativeStaff staff )
 	{

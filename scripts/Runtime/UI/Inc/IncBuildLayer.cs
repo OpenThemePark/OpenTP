@@ -71,6 +71,7 @@ public partial class IncBuildLayer : CanvasLayer
 		_mapDialog = Window( new IncMapDialog() );
 		_staffDialog.Hire = _hireStaffDialog.Open;
 		_staffDialog.Train = _trainingDialog.Show;
+		_trainingDialog.ShowStaff = () => _staffDialog.Open();
 		_staffDialog.Patrol = member => _cursorController?.BeginPatrolArea( member );
 		T Window<T>( T window ) where T : IncParkWindow
 		{

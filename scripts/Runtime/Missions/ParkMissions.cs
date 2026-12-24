@@ -37,6 +37,21 @@ public sealed partial class ParkMissions : Node
 		Completed = _progress.GetValue( "campaign", "completed", false ).AsBool();
 	}
 
+	/// <summary>Whether a completed mission of the campaign has opened this obstacle.</summary>
+	internal static bool ObstacleCleared( int objectId )
+	{
+		var progress = new ConfigFile();
+		if ( progress.Load( Store ) != Error.Ok )
+			return false;
+		int number = progress.GetValue( "campaign", "mission", 0 ).AsInt32();
+		int done = progress.GetValue( "campaign", "completed", false ).AsBool() ? number : number - 1;
+		for ( int i = 0; i <= Math.Min( done, Count - 1 ); i++ )
+			if ( SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } mission &&
+				 (mission.BlockingObstacle?.Type == objectId || mission.ObstacleOpenedId == objectId) )
+				return true;
+		return false;
+	}
+
 	public TpiMissionInfo? Mission => SamLoader.LoadMission( $"missions/miss{Number:00}.sam" );
 
 	/// <summary>Completion.EndingTheme of a mission file: 0 arabian, 1 science, 2 water.</summary>
@@ -80,6 +95,7 @@ public sealed partial class ParkMissions : Node
 	{
 		Completed = true;
 		Save( "completed", true );
+		_loader.ShowObstacleStates();
 		Speak();
 		Announce?.Invoke();
 	}

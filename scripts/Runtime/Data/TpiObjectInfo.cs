@@ -266,6 +266,8 @@ public class TpiObstacleData
 	public string AfterShape    { get; set; } = "";  // terrain after obstacle cleared
 	public int    ShapeOffsetX  { get; set; }
 	public int    ShapeOffsetY  { get; set; }
+	/// <summary>Obstacle.ReplaceWithID: the object that stands here once this one is cleared.</summary>
+	public int    ReplaceWithId { get; set; }
 	public int    EntranceX     { get; set; }
 	public int    EntranceY     { get; set; }
 	public bool   DeleteAfterUse { get; set; }  // cliff/rock disappear after clearing

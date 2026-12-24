@@ -35,6 +35,8 @@ public sealed partial class ParkVisitors
 	/// <summary>Sends an employee to the training room.</summary>
 	internal bool Train( ushort entityId, int ability ) => _visitors.Train( entityId, ability );
 
+	internal void CancelTraining( ushort entityId ) => _visitors.CancelTraining( entityId );
+
 	internal NativeStaff? Employee( ushort entityId )
 		=> _staff.TryGetValue( entityId, out var entry ) ? entry.Person : null;
 

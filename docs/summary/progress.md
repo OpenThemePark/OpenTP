@@ -21,14 +21,16 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 | Topic | State | Works | Missing | Check |
 |---|---|---|---|---|
 | Game data and setup | Done | Inc and World installs, first-start wizard | | |
-| Building and paths | Partial | objects, paths, queues, demolition, costs | obstacles, land purchase cost, coasters | `tools/test_ride_queue.gd`, `test_park_finance.gd` |
+| Building and paths | Partial | objects, paths, queues, demolition, costs | land purchase cost | `tools/test_ride_queue.gd`, `test_park_finance.gd` |
 | Visitors: arrival and walking | Done | bus, gates, fee judgement, strolling | weather effect on arrivals | `tools/test_visitors.gd`, unit tests |
 | Visitors: needs | Partial | hunger, thirst, toilet, nausea, litter | thoughts, pranks, items in hand | unit tests |
 | Shops and side shows | Partial | chosen, paid, effects, prices | food ingredient, price opinion | unit tests, `test_park_life.gd` (shop sale) |
 | Rides | Partial | queue, ride, wear, breakdown, price | track rides, riders on some rides, upgrades | `tools/test_ride_visitors.gd` |
+| Track rides and coasters | Not started | | Placement preview of the original: two large side arrows for the track, a small in and out arrow pair for the queue and exit; ride loop | |
+| Obstacles | Partial | one model per replaced obstacle (the lake, then what is left of it) | the work that opens them, golden tickets | by hand |
 | Hiring and staff list | Done | pool, hire, fire, patrol areas | rename, move | `tools/test_park_staff.gd`, `test_park_windows.gd` |
 | Employee work | Partial | clean, repair, wander | tiredness, rest room, strikes, crime, plants, animation | unit test (repair) |
-| Training | Partial | room, ability by job, progress, experience gain | cost, cancelling, saving; job of each ability is inferred | unit test |
+| Training | Partial | room, window like the original, ability by job, progress, cancel, experience gain | cost, saving; job of each ability is inferred; the original offered an engineer only Ride Upgrading in one park, so abilities may unlock by level | unit test |
 | Research | Partial | lab, scientists, two projects, work rate, cost, locked catalogue | ride upgrades, research saved, per-category shares | unit test, `tools/test_research.gd` |
 | Missions | Partial | briefing, bank and visitor goals, research, staff, obstacle opening (stand-in) | golden tickets, awards, shares, obstacle work | `tools/test_missions.gd` |
 | Challenges | Not started | listed | playing them | |
