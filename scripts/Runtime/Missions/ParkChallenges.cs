@@ -8,16 +8,19 @@ using System.Text.RegularExpressions;
 public sealed record ParkChallenge( int Id, int Sender, int Days, int Preparation, int Target, int SecondTarget,
 	int Object, int Cash, int GoldenTickets, int Mission, int Script )
 {
-	// The offer message of each script (Game.exe:009cd144) and its speech clip, the base cue of
-	// that message in the advisor descriptors.
-	private static readonly int[] OfferSpeech =
+	// The offer message of each script (Game.exe:009cd144) and the base cue of that message. The
+	// directors' 86 clips are SP_1022 to SP_1107, their cues 902 to 987: each director has the
+	// lines shared by all their challenges first, then one offer clip per challenge.
+	private static readonly int[] OfferCue =
 	{
 		973, 914, 915, 934, 986, 916, 935, 917, 918, 974, 919, 958, 936, 975, 937,
 		920, 938, 987, 939, 940, 959, 941, 976, 942, 943, 944, 945, 977, 960, 921,
 	};
 
+	private const int DirectorClips = 120;
+
 	/// <summary>The clip the sender reads the offer with, or zero.</summary>
-	public int Speech => Script >= 1 && Script <= OfferSpeech.Length ? OfferSpeech[Script - 1] : 0;
+	public int Speech => Script >= 1 && Script <= OfferCue.Length ? OfferCue[Script - 1] + DirectorClips : 0;
 
 	/// <summary>The park of the object the challenge names, or null when any park will do.</summary>
 	public string? Park => (Object / 1000) switch { 1 => "science", 2 => "water", 3 => "arabian", _ => null };

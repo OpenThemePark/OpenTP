@@ -166,9 +166,10 @@ not keep reads `n/a`.
 Check: `tools/test_park_windows.gd -- <park> <shots>`.
 
 The mission window reads its mail aloud without the advisor, who is not the sender:
-briefing `SP_1000 + mission`, `SP_0907` when met, and for a challenge the base cue of its offer
-message (list of 30 at `Game.exe:009cd144`, indexed by `ScriptIndex`), which plays when the
-offer comes on screen.
+briefing `SP_1000 + mission`, `SP_0907` when met, and for a challenge the director's offer clip
+when it comes on screen: the base cue of its offer message (list of 30 at `Game.exe:009cd144`,
+indexed by `ScriptIndex`) plus 120, cues 902-987 being the clips `SP_1022`-`SP_1107` of
+`content/inc-speech-map.csv`.
 
 Debug builds show "Test: pass" and "Test: fail" in the mission window. On a challenge they set
 its status (kept in `user://missions.cfg`, a first win pays the cash prize); a failed mission
