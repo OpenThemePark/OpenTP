@@ -14,6 +14,13 @@ public partial class IncBuildLayer : CanvasLayer
 	private IncResearchLabDialog _researchLabDialog = null!;
 	private IncCameraStaticOverlay _cameraStaticOverlay = null!;
 	private IncMissionDialog _missionDialog = null!;
+	private IncStaffDialog _staffDialog = null!;
+	private IncTrainingDialog _trainingDialog = null!;
+	private IncFinanceDialog _financeDialog = null!;
+	private IncAttractionFinanceDialog _attractFinanceDialog = null!;
+	private IncParkInfoDialog _parkDialog = null!;
+	private IncVisitorDialog _visitorDialog = null!;
+	private IncMapDialog _mapDialog = null!;
 	private ParkCursorController? _cursorController;
 
 	public void Init( LevelLoader loader, float uiScale = 1.0f )
@@ -54,6 +61,23 @@ public partial class IncBuildLayer : CanvasLayer
 		_bottomBar = new IncBottomBar();
 		root.AddChild( _bottomBar );
 		_bottomBar.Init( scale, OnBottomBarCommand );
+
+		_staffDialog = Window( new IncStaffDialog() );
+		_trainingDialog = Window( new IncTrainingDialog() );
+		_financeDialog = Window( new IncFinanceDialog() );
+		_attractFinanceDialog = Window( new IncAttractionFinanceDialog() );
+		_parkDialog = Window( new IncParkInfoDialog() );
+		_visitorDialog = Window( new IncVisitorDialog() );
+		_mapDialog = Window( new IncMapDialog() );
+		_staffDialog.Hire = _hireStaffDialog.Open;
+		_staffDialog.Train = _trainingDialog.Show;
+		_staffDialog.Patrol = member => _cursorController?.BeginPatrolArea( member );
+		T Window<T>( T window ) where T : IncParkWindow
+		{
+			root.AddChild( window );
+			window.Init( loader );
+			return window;
+		}
 
 		var missions = new ParkMissions();
 		AddChild( missions );
@@ -98,6 +122,51 @@ public partial class IncBuildLayer : CanvasLayer
 				break;
 			case "attract_list":
 				_attractListDialog.Open();
+				break;
+			case "attract_finance":
+				_attractFinanceDialog.Open();
+				break;
+			case "staff_list":
+				_staffDialog.Open();
+				break;
+			case "staff_train":
+				_trainingDialog.Show( null );
+				break;
+			// Locating is what the map does.
+			case "staff_locate":
+			case "visitor_locate":
+			case "map_park":
+				_mapDialog.Open( overview: false );
+				break;
+			case "map_overview":
+				_mapDialog.Open( overview: true );
+				break;
+			case "staff_wages":
+				_financeDialog.Open( IncFinanceDialog.Page.Wages );
+				break;
+			case "finance_stats":
+				_financeDialog.Open( IncFinanceDialog.Page.Statistics );
+				break;
+			case "finance_loans":
+				_financeDialog.Open( IncFinanceDialog.Page.Loans );
+				break;
+			case "finance_shares":
+				_financeDialog.Open( IncFinanceDialog.Page.Shares );
+				break;
+			case "visitor_stats":
+				_visitorDialog.Open( statistics: true );
+				break;
+			case "visitor_list":
+				_visitorDialog.Open( statistics: false );
+				break;
+			case "park_gates":
+				_parkDialog.Open( gates: true );
+				break;
+			case "park_stats":
+				_parkDialog.Open( gates: false );
+				break;
+			case "challenges":
+				_missionDialog.OpenChallenges();
 				break;
 			case "staff_hire":
 				_hireStaffDialog.Open();

@@ -61,12 +61,24 @@ public sealed partial class ParkVisitors
 				_staff.Add( member.EntityId,
 					(member, _visitors.Hire( member.EntityId, Job( member.Role ), Native( member.Tile ) )) );
 
+		foreach ( var (member, person) in _staff.Values )
+			person.Zone = _level.Staff?.PatrolOf( member.EntityId ) is { } area
+				? Zone( area ) : null;
+
 		foreach ( var id in _staff.Keys.Where( id => members.All( member => member.EntityId != id ) ).ToList() )
 		{
 			_visitors.Fire( id );
 			_staff.Remove( id );
 		}
 	}
+
+	// Map tiles to native ones; the native x runs along the map's second axis.
+	private static (NativeCell Min, NativeCell Max) Zone( Rect2I area )
+		=> (Native( area.Position ), Native( area.End - Vector2I.One ));
+
+	/// <summary>What an employee is doing, or null when they are not in the park yet.</summary>
+	internal NativeStaffState? StateOf( ushort entityId )
+		=> _staff.TryGetValue( entityId, out var entry ) ? entry.Person.State : null;
 
 	private Vector3 Ground( NativeVector position )
 	{

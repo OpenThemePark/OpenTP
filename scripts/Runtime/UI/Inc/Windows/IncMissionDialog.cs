@@ -70,6 +70,12 @@ void fragment() {
 		Visible = true;
 	}
 
+	public void OpenChallenges()
+	{
+		Open();
+		Tab( true );
+	}
+
 	public void Close()
 	{
 		UiWindowStack.Remove( _close );

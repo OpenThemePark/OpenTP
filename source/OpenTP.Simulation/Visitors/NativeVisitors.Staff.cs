@@ -50,6 +50,14 @@ public sealed class NativeStaff
 	/// <summary>The litter tile being seen to.</summary>
 	public NativeCell? Litter { get; internal set; }
 
+	/// <summary>+0x24c to +0x258: the patrol rectangle, both corners included, or null.</summary>
+	public (NativeCell Min, NativeCell Max)? Zone { get; set; }
+
+	/// <summary>Staff_IsInPatrolZone (0062c610).</summary>
+	public bool Covers( NativeCell cell )
+		=> Zone is not { } zone ||
+		   cell.X >= zone.Min.X && cell.X <= zone.Max.X && cell.Y >= zone.Min.Y && cell.Y <= zone.Max.Y;
+
 	internal int Timer { get; set; }
 }
 
@@ -138,7 +146,7 @@ public sealed partial class NativeVisitors
 		{
 			var ride = _park.Rides
 				.Where( ride => (staff.Job == NativeStaffJob.Mechanic ? NeedsRepair( ride ) : ride.Dirty) &&
-					_staff.All( other => other.RideId != ride.Id ) )
+					staff.Covers( ride.Queue.Back ) && _staff.All( other => other.RideId != ride.Id ) )
 				.OrderBy( ride => Squared( here, ride.Queue.Back ) )
 				.FirstOrDefault( ride => staff.Walker.SetDestination( Centre( ride.Queue.Back ) ) );
 			if ( ride != null )
@@ -152,7 +160,7 @@ public sealed partial class NativeVisitors
 		if ( staff.Job == NativeStaffJob.Handyman )
 		{
 			var litter = _litter.Keys
-				.Where( cell => Distance( here, cell ) <= LitterSight && _staff.All( other => other.Litter != cell ) )
+				.Where( cell => staff.Covers( cell ) && Distance( here, cell ) <= LitterSight && _staff.All( other => other.Litter != cell ) )
 				.OrderBy( cell => Squared( here, cell ) )
 				.Cast<NativeCell?>()
 				.FirstOrDefault( cell => staff.Walker.SetDestination( Centre( cell!.Value ) ) );
@@ -164,7 +172,10 @@ public sealed partial class NativeVisitors
 			}
 		}
 
-		if ( RandomDestination( staff.Walker ) )
+		// Strayed or just assigned: back to the middle of the patrol area first.
+		var strayed = !staff.Covers( here ) && staff.Zone is { } zone && staff.Walker.SetDestination( Centre(
+			new NativeCell( (byte)((zone.Min.X + zone.Max.X) / 2), (byte)((zone.Min.Y + zone.Max.Y) / 2) ) ) );
+		if ( strayed || RandomDestination( staff.Walker ) )
 			staff.State = NativeStaffState.Walking;
 	}
 
