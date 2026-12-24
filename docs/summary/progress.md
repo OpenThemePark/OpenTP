@@ -39,4 +39,4 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 | Save and load | Partial | original saves, OpenTP saves of paths, objects, staff, account | visitors, research, training, prices, patrols | `tools/test_save_load.gd` |
 | Weather and park end | Partial | from the debug menu | game rules that trigger them | `tools/test_weather.gd`, `test_park_end.gd` |
 | World lobby and keys | Partial | four islands, flights | keys earned | `tools/test_lobby.gd` |
-| Android | Partial | debug APK, touch and pad | release build, frame rate on large parks | by hand |
+| Android | Partial | debug APK, touch and pad, dual screen on AYN Thor | release build, frame rate on large parks | by hand |

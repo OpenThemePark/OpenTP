@@ -52,6 +52,8 @@ public static class GameOptions
 	/// <summary>Frame rate cap, 0 for none.</summary>
 	public static int MaxFps { get; set; }
 	public static bool ShowFps { get; set; }
+	/// <summary>What a dual screen handheld does with its lower screen.</summary>
+	public static SecondScreenMode SecondScreen { get; set; } = SecondScreenMode.Auto;
 	public static int RenderScalePercent { get; set; } = 100;
 	public static UpscaleFilter Upscaler { get; set; } = UpscaleFilter.Bilinear;
 	public static int MsaaSamples { get; set; } = 4;
@@ -124,6 +126,7 @@ public static class GameOptions
 		WindowHeight = GetInt( config, "graphics", "window_height", WindowHeight, 0, 16384 );
 		MaxFps = GetInt( config, "graphics", "max_fps", MaxFps, 0, 1000 );
 		ShowFps = GetBool( config, "graphics", "show_fps", ShowFps );
+		SecondScreen = GetEnum( config, "graphics", "second_screen", SecondScreen );
 		RenderScalePercent = GetInt( config, "graphics", "render_scale_percent", RenderScalePercent, 50, 200 );
 		Upscaler = GetEnum( config, "graphics", "upscaler", Upscaler );
 		MsaaSamples = GetInt( config, "graphics", "msaa", MsaaSamples, 0, 8 );
@@ -164,6 +167,7 @@ public static class GameOptions
 		config.SetValue( "graphics", "window_height", WindowHeight );
 		config.SetValue( "graphics", "max_fps", MaxFps );
 		config.SetValue( "graphics", "show_fps", ShowFps );
+		config.SetValue( "graphics", "second_screen", SecondScreen.ToString() );
 		config.SetValue( "graphics", "render_scale_percent", RenderScalePercent );
 		config.SetValue( "graphics", "upscaler", Upscaler.ToString() );
 		config.SetValue( "graphics", "msaa", MsaaSamples );

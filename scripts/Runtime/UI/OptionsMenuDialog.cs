@@ -377,6 +377,15 @@ public partial class OptionsMenuDialog : Control
 				_ => T( "Bilinear", "Bilinéaire" ),
 			}, GameOptions.Upscaler, UpscaleFilter.Bilinear, value => GameOptions.Upscaler = value,
 			() => scale() > 100 ? T( "Supersampling", "Suréchantillonnage" ) : null );
+		Choice( "second_screen", T( "Second screen", "Second écran" ),
+			T( "Map, tools and menus go to the lower screen. The preview shows it in a corner.",
+				"Carte, outils et menus passent sur l'écran du bas. L'aperçu l'affiche dans un coin." ),
+			Enum.GetValues<SecondScreenMode>(), value => value switch
+			{
+				SecondScreenMode.Off => T( "Single screen", "Un seul écran" ),
+				SecondScreenMode.Preview => T( "Preview", "Aperçu" ),
+				_ => T( "Automatic", "Automatique" ),
+			}, GameOptions.SecondScreen, SecondScreenMode.Auto, value => GameOptions.SecondScreen = value );
 		Choice( "msaa", T( "Anti-aliasing (MSAA)", "Anticrénelage (MSAA)" ),
 			T( "Smooths the edges of models.", "Lisse les contours des modèles." ),
 			new[] { 0, 2, 4, 8 }, value => value == 0 ? T( "Off", "Désactivé" ) : $"{value}×",

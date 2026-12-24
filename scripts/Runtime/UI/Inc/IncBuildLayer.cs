@@ -61,6 +61,13 @@ public partial class IncBuildLayer : CanvasLayer
 		_bottomBar = new IncBottomBar();
 		root.AddChild( _bottomBar );
 		_bottomBar.Init( scale, OnBottomBarCommand );
+		// Below, the dock holds the left corner, so the categories move right.
+		SecondScreen.Dock( this, _bottomBar, docked =>
+		{
+			float shift = docked ? scale.F( 82 ) : 0;
+			_bottomBar.OffsetLeft = -scale.F( 280 ) + shift;
+			_bottomBar.OffsetRight = scale.F( 280 ) + shift;
+		} );
 
 		_staffDialog = Window( new IncStaffDialog() );
 		_trainingDialog = Window( new IncTrainingDialog() );
@@ -69,6 +76,7 @@ public partial class IncBuildLayer : CanvasLayer
 		_parkDialog = Window( new IncParkInfoDialog() );
 		_visitorDialog = Window( new IncVisitorDialog() );
 		_mapDialog = Window( new IncMapDialog() );
+		AddLowerScreenMap( root, scale );
 		_staffDialog.Hire = _hireStaffDialog.Open;
 		_staffDialog.Train = _trainingDialog.Show;
 		_trainingDialog.ShowStaff = () => _staffDialog.Open();
@@ -93,6 +101,23 @@ public partial class IncBuildLayer : CanvasLayer
 
 		_cameraStaticOverlay = new IncCameraStaticOverlay();
 		root.AddChild( _cameraStaticOverlay );
+	}
+
+	// The lower screen's own map, under the toolbar. It only exists on screen while docked.
+	private void AddLowerScreenMap( Control root, GameUiScale scale )
+	{
+		var map = _mapDialog.CreateLiveMap();
+		map.Name = "LowerMap";
+		map.Visible = false;
+		map.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
+		map.OffsetBottom = -scale.F( IncHudOverlay.BarHeight );
+		root.AddChild( map );
+		SecondScreen.Dock( this, map, docked =>
+		{
+			map.Visible = docked;
+			// Just above the background, so every button and popup takes the finger first.
+			if ( docked ) map.GetParent().MoveChild( map, 1 );
+		} );
 	}
 
 	public void BindCursorController( ParkCursorController cursorController )

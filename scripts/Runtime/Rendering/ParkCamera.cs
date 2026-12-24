@@ -102,6 +102,8 @@ public partial class ParkCamera : Camera3D
 	}
 
 	public float OrbitYaw => _orbitYaw;
+	/// <summary>The ground point the park view looks at.</summary>
+	public Vector3 ViewTarget => _target;
 
 	private Transform3D? _heldView;
 
