@@ -17,7 +17,7 @@ public sealed record StaffMember(
 	Node3D Node );
 
 /// <summary>The hiring pool and the employees of the loaded park.</summary>
-public sealed class ParkStaff : IStaffPoolPark
+public sealed partial class ParkStaff : IStaffPoolPark
 {
 	private readonly List<StaffMember> _members = new();
 	private readonly Dictionary<SimulationStaffRole, string[]> _sprites = new();
@@ -103,7 +103,8 @@ public sealed class ParkStaff : IStaffPoolPark
 
 		public void ReceiveParkMessage( int messageCode, GameTimeCalendarFields date )
 		{
-			if ( messageCode == 0x0c )
+			// A dismissed employee is no longer paid.
+			if ( messageCode == 0x0c && staff._members.Contains( member ) )
 				StaffMonthlyPayrollCore.ProcessMonthChanged( staff.Payroll, member.MonthlyWage, this );
 		}
 

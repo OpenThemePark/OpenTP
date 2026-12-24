@@ -91,7 +91,8 @@ public static class UiText
 			_worldStrings = ReadUiText( GameTitle.World, lang );
 
 		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES", "MISSION_DESC", "OBJECTIVE_COMPLETE", "ABILITIES",
-			"CHALLENGE_TITLES", "CHALLENGE_SPECIFIC", "CHALLENGE_GENERIC", "TAG_SYSTEM" } )
+			"CHALLENGE_TITLES", "CHALLENGE_SPECIFIC", "CHALLENGE_GENERIC", "TAG_SYSTEM",
+			"STAFF_TYPES", "STAFFSTATES", "KIDSTATES", "LOANNAMES" } )
 			if ( ReadTable( ui, lang, name ) is { } entries )
 				PersonnelTables[name] = entries;
 		_monthNames = ReadTable( ui, lang, "MONTHS" ) ?? Array.Empty<string?>();

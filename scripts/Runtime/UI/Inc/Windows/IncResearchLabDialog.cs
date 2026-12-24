@@ -67,6 +67,9 @@ public sealed partial class IncResearchLabDialog : Control
 	// ── Bottom action (widgets 0x4661/0x4662) ─────────────────────────────────────
 	private IncMd2Button _startNewBtn = null!;
 
+	private Label          _status             = null!;
+	private bool           _helping;
+
 	// ── Wiring ────────────────────────────────────────────────────────────────────
 	private LevelLoader _loader      = null!;
 	private GameUiScale _scale;
@@ -173,7 +176,8 @@ public sealed partial class IncResearchLabDialog : Control
 		outer.AddChild( row );
 
 		row.AddChild( IncWindowSkin.Title( UiText.Get( UiString.ResearchLab ).Replace( '\n', ' ' ), _scale.F( 1 ) ) );
-		row.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
+		// The help button swaps the status line for an explanation of the screen.
+		row.AddChild( IncWindowSkin.Help( _scale.F( 32 ), () => _helping = !_helping ) );
 		row.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 	}
 
@@ -210,6 +214,12 @@ public sealed partial class IncResearchLabDialog : Control
 		left.AddChild( BuildProjectSlot( 0 ) );
 		left.AddChild( BuildProjectSlot( 1 ) );
 		left.AddChild( BuildBottomAction() );
+
+		_status = new Label { Name = "ResearchStatus", HorizontalAlignment = HorizontalAlignment.Center,
+			AutowrapMode = TextServer.AutowrapMode.WordSmart };
+		_status.AddThemeColorOverride( "font_color", Colors.White );
+		_status.AddThemeFontSizeOverride( "font_size", _scale.I( 13 ) );
+		left.AddChild( _status );
 	}
 
 	// ── Right column: work-rate slider (0x4659) + value (0x465a) + opt btn (0x4660) ──
@@ -472,10 +482,26 @@ public sealed partial class IncResearchLabDialog : Control
 		if ( _cancelBtn1 != null )
 			_cancelBtn1.Visible = !string.IsNullOrEmpty( GetProjectName?.Invoke( 1 ) ?? "" );
 
-		// Work-rate slider sync.
-		int rate = GetWorkRate?.Invoke() ?? (int)_workRateSlider.Value;
-		_workRateSlider.SetValueNoSignal( rate );
-		_workRateValueLabel.Text = $"{rate}%";
+		// Without a research simulation there is no work rate to show and no project to start.
+		_workRateSlider.Editable = GetWorkRate != null;
+		_workRateSlider.SetValueNoSignal( GetWorkRate?.Invoke() ?? 0 );
+		_workRateValueLabel.Text = GetWorkRate is { } rate ? $"{rate()}%" : UiText.Line( 65 );
+		if ( OnStartNewProject == null )
+		{
+			_startNewBtn.Visible = false;
+			if ( _startNewShortcut != null )
+				_startNewShortcut.Visible = false;
+		}
+
+		bool french = GameOptions.Language == GameLanguage.French;
+		int scientists = _loader.Staff?.HiredCount( OpenTP.Simulation.Staff.SimulationStaffRole.Researcher ) ?? 0;
+		_status.Text = _helping
+			? french ? "Le labo de recherche fait découvrir de nouvelles attractions par les chercheurs."
+				: "The research lab is where scientists discover new attractions."
+			: !_loader.HasResearchRoom() ? UiText.Line( 104 )
+			: scientists == 0 ? UiText.Line( 105 )
+			: $"{UiText.Line( 482 )} : {scientists}. " + (french
+				? "La recherche n'est pas encore simulée." : "Research is not simulated yet.");
 
 		// Optional work-rate button: shown when any project is active.
 		// Mirrors FUN_0084b8e6(0x4660) conditional check in ResearchScreen_Open.

@@ -44,41 +44,41 @@ public sealed partial class IncBottomBar : Control
 			new MenuItemDef( "Build Attractions", "attract_build" ),
 			new MenuItemDef( "List All Attractions", "attract_list" ),
 			new MenuItemDef( "Research Lab", "research_lab" ),
-			new MenuItemDef( "Attraction Finance Controls" ),
+			new MenuItemDef( "Attraction Finance Controls", "attract_finance" ),
 		}),
 		new( "Staff", "giz_staff", new[]
 		{
 			new MenuItemDef( "Hire Staff", "staff_hire" ),
-			new MenuItemDef( "List All Staff" ),
-			new MenuItemDef( "Train Staff" ),
-			new MenuItemDef( "Locate Staff" ),
-			new MenuItemDef( "Staff Finance Controls" ),
+			new MenuItemDef( "List All Staff", "staff_list" ),
+			new MenuItemDef( "Train Staff", "staff_train" ),
+			new MenuItemDef( "Locate Staff", "staff_locate" ),
+			new MenuItemDef( "Staff Finance Controls", "staff_wages" ),
 		}),
 		new( "Visitors", "giz_visitors", new[]
 		{
-			new MenuItemDef( "Visitor Statistics" ),
-			new MenuItemDef( "List All Visitors" ),
-			new MenuItemDef( "Locate Visitors" ),
+			new MenuItemDef( "Visitor Statistics", "visitor_stats" ),
+			new MenuItemDef( "List All Visitors", "visitor_list" ),
+			new MenuItemDef( "Locate Visitors", "visitor_locate" ),
 		}),
 		new( "Finance", "giz_finance", new[]
 		{
-			new MenuItemDef( "Financial Statistics" ),
-			new MenuItemDef( "Loans" ),
-			new MenuItemDef( "Share Portfolio" ),
+			new MenuItemDef( "Financial Statistics", "finance_stats" ),
+			new MenuItemDef( "Loans", "finance_loans" ),
+			new MenuItemDef( "Share Portfolio", "finance_shares" ),
 		}),
 		new( "Park", "giz_park", new[]
 		{
-			new MenuItemDef( "Park Gates" ),
+			new MenuItemDef( "Park Gates", "park_gates" ),
 			new MenuItemDef( "Park Awards", "park_awards" ),
-			new MenuItemDef( "Park Statistics" ),
+			new MenuItemDef( "Park Statistics", "park_stats" ),
 			new MenuItemDef( "Objectives", "objectives" ),
-			new MenuItemDef( "Challenges" ),
-			new MenuItemDef( "Close Park" ),
+			new MenuItemDef( "Challenges", "challenges" ),
+			new MenuItemDef( "Close Park", "park_gates" ),
 		}),
 		new( "Maps", "giz_maps", new[]
 		{
-			new MenuItemDef( "Site Map" ),
-			new MenuItemDef( "Park Map" ),
+			new MenuItemDef( "Overview Map", "map_overview" ),
+			new MenuItemDef( "Park Map", "map_park" ),
 		}),
 	};
 

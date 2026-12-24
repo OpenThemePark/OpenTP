@@ -3028,6 +3028,7 @@ decompiled executable model:
 | `IncBuildLayer` | Bottom build bar plus attract/build dialog | gameplay toolbar + build/catalog dialog layer |
 | `IncHudOverlay` | Tool palette, status, compass/date overlay | always-on gameplay HUD widgets |
 | `IncAttractDialog` | Tabbed build catalog with 3-D preview | dialog/menu family built from primitive-backed widgets in the original game |
+| `IncParkWindow` subclasses | Staff, training, finance, park, visitor and map windows with the original strings and OpenTPI layouts ([runtime](../projects/godot-runtime.md#management-windows)) | the screen families inventoried above; their native layouts are not ported |
 | `ThemeParkWorldUi` | Placeholder only; logs a stub message | no real runtime equivalent yet |
 
 Observed current status in code:

@@ -4,7 +4,7 @@ summary: Overview of the primary implementation path built on Godot 4 and C# at 
 kind: project
 status: active
 audience: both
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 source_paths:
   - OpenTP.csproj
   - scripts/App
@@ -97,6 +97,34 @@ lines, door, ride list and previous / next. Entry price is read-only; users and 
 not simulated; speed changes wear, not excitement.
 
 In these mail tables byte `0x0C` separates words; only a doubled one starts a paragraph.
+
+## Management windows
+
+Every entry of the bottom bar opens a window (`Runtime/UI/Inc/Windows`), built on
+`IncParkWindow`: backdrop, title, help, one close button, folder tabs, content rebuilt on
+opening and values refreshed four times a second. Titles, columns and messages are the
+UITEXT, `STAFF_TYPES`, `STAFFSTATES`, `ABILITIES`, `LOANNAMES` and `KIDSTATES` strings.
+The layouts are OpenTPI's, not ports of the native widget files. A figure the runtime does
+not keep reads `n/a`.
+
+| Window | Works | Not yet |
+|---|---|---|
+| List All Staff | roster by role, employee file, fire (wages stop), follow, patrol area (two clicks, native `+0x24c..+0x258` rectangle) | energy, happiness, motivation, time employed, rename, move; patrol areas are not saved and nobody reads them yet (`ParkStaff.PatrolOf`) |
+| Training Room | roster, abilities list, detects a built `train_rm` | training |
+| Staff Finance Controls | wages per role | adjusting them |
+| Research Lab | says what is missing (lab, scientists) | projects, work rate |
+| Financial Statistics | balance, yearly profit, loans owed, running costs and wages paid | park value, income and takings |
+| Loans | take and repay the initially offered loans (amount below 10001) with the ported finance object | later loan unlocks (they need the park value) |
+| Share Portfolio | | everything |
+| Attraction Finance Controls | placed attractions with price and running cost | takings, price changes |
+| Park Gates (also "Edit entrance" and "Close Park") | ticket price, open or close the gate | |
+| Park Statistics | visitors in the park, park score, balance | arrival rate, totals |
+| Visitor list and statistics | status, happiness, cash, spending, follow | ride counts, time in park, thoughts, happiness bands |
+| Park Map, Overview Map | tiles with the `2dmap` pictures, staff, visitors, filters; overview renders the park from above; a click moves the camera | the park map does not tell lakes from other ground outside the park, nor water from walls inside it |
+
+"Locate Staff" and "Locate Visitors" open the park map. A visitor's status line is the
+`KIDSTATES` entry of the native state number: every ported state matches its wording.
+Check: `tools/test_park_windows.gd -- <park> <shots>`.
 
 ## Android
 
