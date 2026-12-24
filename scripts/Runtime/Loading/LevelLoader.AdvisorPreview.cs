@@ -116,6 +116,28 @@ public partial class LevelLoader
 
 	private AdvisorDialogue? _parkPresenter;
 
+	private AudioStreamPlayer? _speech;
+
+	/// <summary>A speech clip on its own, for a window whose sender is not the advisor.</summary>
+	internal void PlaySpeech( int speechId )
+	{
+		StopSpeech();
+		StopAdvisor();
+		if ( !GameOptions.EnableAdvisor || !AdvisorSpeech().TryGetValue( speechId, out var sample ) ||
+			 CameraIntro.Decode( sample ) is not { } voice )
+			return;
+		if ( _speech == null || !IsInstanceValid( _speech ) )
+			AddChild( _speech = new AudioStreamPlayer { Name = "WindowSpeech", ProcessMode = ProcessModeEnum.Always } );
+		_speech.Stream = voice;
+		_speech.Play();
+	}
+
+	internal void StopSpeech()
+	{
+		if ( _speech != null && IsInstanceValid( _speech ) )
+			_speech.Stop();
+	}
+
 	public string CallAdvisor( int speechId )
 	{
 		// Theme Park World numbers its clips on three digits, Inc on four.

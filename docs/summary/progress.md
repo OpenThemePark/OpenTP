@@ -33,7 +33,7 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 | Training | Partial | room, window like the original, ability by job, progress, cancel, experience gain | cost, saving; job of each ability is inferred; the original offered an engineer only Ride Upgrading in one park, so abilities may unlock by level | unit test |
 | Research | Partial | lab, scientists, two projects, work rate, cost, locked catalogue | ride upgrades, research saved, per-category shares | unit test, `tools/test_research.gd` |
 | Missions | Partial | briefing, bank and visitor goals, research, staff, obstacle opening (stand-in) | golden tickets, awards, shares, obstacle work | `tools/test_missions.gd` |
-| Challenges | Not started | listed | playing them | |
+| Challenges | Partial | listed, offer read aloud | playing them | |
 | Money | Partial | account, costs, wages, running costs, loans, bankruptcy | park value, income history, shares | `tools/test_park_charges.gd`, `test_park_bankruptcy.gd` |
 | Management windows | Partial | all bottom bar entries open | figures the game does not record read n/a; message centre | `tools/test_park_windows.gd` |
 | Save and load | Partial | original saves, OpenTP saves of paths, objects, staff, account | visitors, research, training, prices, patrols | `tools/test_save_load.gd` |

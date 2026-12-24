@@ -165,6 +165,11 @@ not keep reads `n/a`.
 `KIDSTATES` entry of the native state number: every ported state matches its wording.
 Check: `tools/test_park_windows.gd -- <park> <shots>`.
 
+The mission window reads its mail aloud without the advisor, who is not the sender:
+briefing `SP_1000 + mission`, `SP_0907` when met, and for a challenge the base cue of its offer
+message (list of 30 at `Game.exe:009cd144`, indexed by `ScriptIndex`), which plays when the
+offer comes on screen.
+
 An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) shows one of
 the two models: the replacement only once a completed mission has opened it.
 

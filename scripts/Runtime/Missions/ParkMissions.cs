@@ -85,11 +85,8 @@ public sealed partial class ParkMissions : Node
 		}
 	}
 
-	public void Speak()
-	{
-		if ( GameOptions.EnableAdvisor )
-			_loader.CallAdvisor( Completed ? CompletedVoice : BriefingVoice + Number );
-	}
+	// The window's mail speaks: the advisor is not the sender and does not appear.
+	public void Speak() => _loader.PlaySpeech( Completed ? CompletedVoice : BriefingVoice + Number );
 
 	public void Complete()
 	{

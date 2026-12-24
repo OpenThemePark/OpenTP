@@ -21,13 +21,18 @@ func run():
 	await create_timer(9.0).timeout
 	var dialog = root.find_child("MissionDialog", true, false)
 	check(dialog != null and dialog.visible, "the briefing opens on arrival")
-	check(root.find_child("AdvisorDialogue", true, false) != null, "the advisor speaks")
+	var speech = root.find_child("WindowSpeech", true, false)
+	check(speech != null and speech.stream != null, "the briefing is read out")
+	if speech: print("    briefing clip ", speech.stream.get_length(), " s, playing ", speech.playing)
+	var advisor = root.find_child("AdvisorDialogue", true, false)
+	check(advisor == null or not advisor.visible, "without the advisor on screen")
 	await shot("briefing")
 	button("mission_details").pressed.emit()
 	await create_timer(0.5).timeout
 	await shot("details")
 	button("mission_challenges").pressed.emit()
 	await create_timer(0.5).timeout
+	check(root.find_child("WindowSpeech", true, false).playing, "a challenge is read out")
 	await shot("challenges")
 	button("mission_objectives").pressed.emit()
 	await create_timer(0.5).timeout

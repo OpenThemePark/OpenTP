@@ -42,6 +42,7 @@ void fragment() {
 		_voice = null!, _proceed = null!, _test = null!;
 
 	private bool _onChallenges;
+	private int _spoken;
 	private int _challenge;
 	private Page _page;
 
@@ -62,6 +63,7 @@ void fragment() {
 
 	public void Open()
 	{
+		_spoken = 0;
 		_onChallenges = false;
 		_page = Page.Mail;
 		Build();
@@ -79,6 +81,7 @@ void fragment() {
 	public void Close()
 	{
 		UiWindowStack.Remove( _close );
+		_loader.StopSpeech();
 		Visible = false;
 	}
 
@@ -181,6 +184,13 @@ void fragment() {
 		}
 
 		var challenge = offered[_challenge];
+		// Each offer is read out when it comes on screen.
+		if ( _spoken != challenge.Id )
+		{
+			_spoken = challenge.Id;
+			_loader.PlaySpeech( challenge.Speech );
+		}
+		_voice.Visible = true;
 		var title = UiText.Personnel( "CHALLENGE_TITLES", challenge.Id );
 		_subject.Text = title;
 		// TAG_SYSTEM: 173 the president, then the five directors every other line from 178.
@@ -341,7 +351,13 @@ void fragment() {
 		rows.AddChild( footer );
 		_test = Push( "mission_test", T( "Test: pass", "Test : réussir" ), _missions.Complete );
 		footer.AddChild( _test );
-		_voice = Push( "mission_voice", T( "Listen again", "Réécouter" ), _missions.Speak );
+		_voice = Push( "mission_voice", T( "Listen again", "Réécouter" ), () =>
+		{
+			if ( !_onChallenges )
+				_missions.Speak();
+			else if ( Offered() is var offered && _challenge < offered.Count )
+				_loader.PlaySpeech( offered[_challenge].Speech );
+		} );
 		footer.AddChild( _voice );
 		_proceed = Push( "mission_close", "", () =>
 		{
@@ -405,6 +421,8 @@ void fragment() {
 
 	private void Tab( bool challenges )
 	{
+		_loader.StopSpeech();
+		_spoken = 0;
 		_onChallenges = challenges;
 		_page = Page.Mail;
 		Build();

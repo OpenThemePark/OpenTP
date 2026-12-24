@@ -6,8 +6,19 @@ using System.Text.RegularExpressions;
 
 /// <summary>A challenge of Challenges.sam. Challenges are shown, not yet played.</summary>
 public sealed record ParkChallenge( int Id, int Sender, int Days, int Preparation, int Target, int SecondTarget,
-	int Object, int Cash, int GoldenTickets, int Mission )
+	int Object, int Cash, int GoldenTickets, int Mission, int Script )
 {
+	// The offer message of each script (Game.exe:009cd144) and its speech clip, the base cue of
+	// that message in the advisor descriptors.
+	private static readonly int[] OfferSpeech =
+	{
+		973, 914, 915, 934, 986, 916, 935, 917, 918, 974, 919, 958, 936, 975, 937,
+		920, 938, 987, 939, 940, 959, 941, 976, 942, 943, 944, 945, 977, 960, 921,
+	};
+
+	/// <summary>The clip the sender reads the offer with, or zero.</summary>
+	public int Speech => Script >= 1 && Script <= OfferSpeech.Length ? OfferSpeech[Script - 1] : 0;
+
 	/// <summary>The park of the object the challenge names, or null when any park will do.</summary>
 	public string? Park => (Object / 1000) switch { 1 => "science", 2 => "water", 3 => "arabian", _ => null };
 }
@@ -35,7 +46,7 @@ public static class ParkChallenges
 			int Value( string key ) => c.Value.GetValueOrDefault( key );
 			return new ParkChallenge( c.Key, Value( "Sender" ), Value( "TargetTime" ), Value( "GracePeriodLimit" ),
 				Value( "TargetVal" ), Value( "TargetVal2" ), Value( "TargetObj" ), Value( "CashPrize" ),
-				Value( "GTPrize" ), Value( "MissionNeededToActivate" ) );
+				Value( "GTPrize" ), Value( "MissionNeededToActivate" ), Value( "ScriptIndex" ) );
 		} ).ToList();
 	}
 }
