@@ -342,6 +342,7 @@ public static class SamLoader
 		obj.RunsContinuously   = Bool( sf, "Info.RunsContinuously" );
 		obj.WhichUiType        = Int( sf, "Info.WhichUIType" );
 		obj.IsCameraPath       = Bool( sf, "Info.IsCameraPath" );
+		obj.GateTo             = Int( sf, "Info.GateTo" );
 		obj.GenderSpecific     = Int( sf, "Info.GenderSpecific" );
 		obj.RideTypeStringIndex = Int( sf, "Info.RideTypeStringIndex" );
 		obj.DurationUnit       = Int( sf, "Info.DurationUnit" );

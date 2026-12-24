@@ -21,6 +21,84 @@ public partial class LevelLoader
 		return controller.RequestOpen();
 	}
 
+	private const float GateShotSeconds = 8;
+	private Camera3D? _gateCamera;
+
+	/// <summary>A scripted camera is showing something.</summary>
+	internal bool CinematicPlaying => IsInstanceValid( _clipCamera ) || IsInstanceValid( _gateCamera );
+
+	/// <summary>
+	/// Opens the park's gate to another park and watches it. The gate's clip carries no camera of
+	/// its own; this framing is OpenTPI's.
+	/// </summary>
+	internal bool PlayGate( int park )
+	{
+		var gate = GetNodeOrNull( "obstacles" )?.GetChildren().OfType<Node3D>()
+			.FirstOrDefault( item => item.GetMeta( "gate_to", 0 ).AsInt32() == park );
+		var controller = gate?.GetChildren().OfType<GodotRideVM>().FirstOrDefault();
+		var camera = GetViewport().GetCamera3D();
+		if ( controller == null || camera == null || !controller.RequestOpen() )
+			return false;
+
+		// Seen from the side the park camera was on.
+		var meshes = gate!.FindChildren( "*", nameof(MeshInstance3D), true, false ).OfType<MeshInstance3D>().ToList();
+		if ( meshes.Count == 0 )
+			return true;
+		var from = camera.GlobalPosition;
+
+		var mode = camera.ProcessMode;
+		camera.ProcessMode = ProcessModeEnum.Disabled;
+		var layers = GetParent().GetNodeOrNull<Node>( "GameUiRoot" )?.FindChildren( "*", "CanvasLayer", true, false )
+			.OfType<CanvasLayer>().Where( layer => layer.Visible ).ToList() ?? new();
+		foreach ( var layer in layers )
+			layer.Hide();
+		_gateCamera = new Camera3D { Name = "ClipCamera", Fov = 55, Near = camera.Near, Far = camera.Far };
+		CinematicView.Apply( _gateCamera, GetParent() );
+		AddChild( _gateCamera );
+		_gateCamera.MakeCurrent();
+		PlayCinematicStatic();
+
+		var shot = _gateCamera;
+		// The clip raises the gate out of the ground, so the shot follows it.
+		void Follow()
+		{
+			var boxes = meshes.Where( mesh => IsInstanceValid( mesh ) )
+				.Select( mesh => mesh.GlobalTransform * mesh.GetAabb() ).ToList();
+			if ( boxes.Count == 0 || !IsInstanceValid( shot ) )
+				return;
+			var box = boxes.Aggregate( ( all, next ) => all.Merge( next ) );
+			var centre = box.GetCenter();
+			var size = Mathf.Clamp( box.Size.Length(), 20, 60 );
+			var back = from - centre;
+			back.Y = 0;
+			back = back.LengthSquared() > 1 ? back.Normalized() : Vector3.Back;
+			shot.LookAtFromPosition( centre + back * size * 1.4f + Vector3.Up * size * 0.7f, centre );
+		}
+
+		Follow();
+		var tree = GetTree();
+		System.Action follow = Follow;
+		tree.ProcessFrame += follow;
+		tree.CreateTimer( GateShotSeconds, processAlways: false ).Timeout += () =>
+		{
+			tree.ProcessFrame -= follow;
+			foreach ( var layer in layers )
+				if ( IsInstanceValid( layer ) )
+					layer.Show();
+			if ( IsInstanceValid( camera ) )
+			{
+				camera.ProcessMode = mode;
+				camera.MakeCurrent();
+			}
+			if ( IsInstanceValid( shot ) )
+			{
+				shot.QueueFree();
+				PlayCinematicStatic();
+			}
+		};
+		return true;
+	}
+
 	private static Node3D? FindNodeBySamId( Node root, int tileId )
 	{
 		foreach ( var child in root.GetChildren() )

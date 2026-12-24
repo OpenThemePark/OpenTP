@@ -50,6 +50,8 @@ public class TpiObjectInfo
 	public bool GotoExitMode       { get; set; }  // enters exit mode immediately on placement
 	public bool RunsContinuously   { get; set; }  // ride never stops between visitor sessions
 	public bool IsCameraPath       { get; set; }  // obstacle that visitors won't avoid, used for scripted camera paths
+	/// <summary>Info.GateTo: the park a gate obstacle leads to (1 science, 2 water, 3 arabian).</summary>
+	public int  GateTo             { get; set; }
 	public int  WhichUiType        { get; set; }  // 0=rides, 1=shops, 2=sideshows, 3=features, 4=hidden, 5=facilities
 	public int  GenderSpecific     { get; set; }  // 0=any, 1=boys, 2=girls
 	public int  RideTypeStringIndex { get; set; } // index into localised ride-type strings

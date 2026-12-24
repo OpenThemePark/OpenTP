@@ -118,6 +118,7 @@ internal sealed class LevelWadInstaller
 			itemNode.SetMeta( "dbg_ui_type", objectInfo.WhichUiType );
 			itemNode.SetMeta( "dbg_is_obstacle", objectInfo.IsObstacle );
 			itemNode.SetMeta( "dbg_is_camera_path", objectInfo.IsCameraPath );
+			itemNode.SetMeta( "gate_to", objectInfo.GateTo );
 			itemNode.SetMeta( "dbg_is_outside_feature", objectInfo.IsOutsideFeature );
 			if ( objectInfo.IsObstacle )
 			{

@@ -15,6 +15,10 @@ func button(name: String) -> Button:
 func run():
 	out = OS.get_cmdline_user_args()[0]
 	DirAccess.remove_absolute("user://missions.cfg")
+	# The arrival flight has its own test.
+	var seen := ConfigFile.new()
+	seen.set_value("arrivals", "science", true)
+	seen.save("user://missions.cfg")
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.get_node("LevelLoader").LevelName = "science"
 	root.add_child(scene)

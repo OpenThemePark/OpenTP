@@ -165,6 +165,12 @@ not keep reads `n/a`.
 `KIDSTATES` entry of the native state number: every ported state matches its wording.
 Check: `tools/test_park_windows.gd -- <park> <shots>`.
 
+The first time the campaign reaches a park its `Camera Path` object flies (kept in
+`user://missions.cfg`); the briefing waits for it. Completing the last mission before a new park
+opens the gate object whose `Info.GateTo` names it (1 science, 2 water, 3 arabian). A gate clip
+has no camera, so its framing is OpenTPI's; the opened state is not restored on a later load.
+`tools/test_cinematics.gd` covers both.
+
 The mission window reads its mail aloud without the advisor, who is not the sender:
 briefing `SP_1000 + mission`, `SP_0907` when met, and for a challenge the director's offer clip
 when it comes on screen: the base cue of its offer message (list of 30 at `Game.exe:009cd144`,

@@ -21,6 +21,7 @@ public sealed partial class ParkMissions : Node
 	private readonly ConfigFile _progress = new();
 	private double _wait;
 	private string _park = "";
+	private bool _arriving;
 
 	/// <summary>The window to show: a new briefing, or the mission just completed.</summary>
 	public event Action? Announce;
@@ -80,11 +81,30 @@ public sealed partial class ParkMissions : Node
 		{
 			_park = _loader.CurrentLevel;
 			_wait = 2;
+			_arriving = ParkNumber( _park ) != 0 && !_progress.GetValue( "arrivals", _park, false ).AsBool();
 		}
 		_wait -= delta;
 		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
 			return;
 		_wait = 1;
+		// The camera flies over a park the first time the campaign gets there.
+		if ( _arriving )
+		{
+			_arriving = false;
+			_progress.SetValue( "arrivals", _park, true );
+			_progress.Save( Store );
+			if ( _loader.PlayArrivalCamera() )
+				return;
+		}
+		if ( _loader.CinematicPlaying )
+			return;
+		// A newly unlocked park: its gate opens in the park that earned it.
+		int gate = _progress.GetValue( "campaign", "gate", 0 ).AsInt32();
+		if ( gate != 0 && _loader.PlayGate( gate ) )
+		{
+			Save( "gate", 0 );
+			return;
+		}
 		if ( !Here )
 			return;
 
@@ -105,9 +125,28 @@ public sealed partial class ParkMissions : Node
 	{
 		Completed = true;
 		Save( "completed", true );
+		Save( "gate", UnlockedPark() );
 		_loader.ShowObstacleStates();
 		Speak();
 		Announce?.Invoke();
+	}
+
+	/// <summary>The number Info.GateTo and object ids give a park, or zero.</summary>
+	private static int ParkNumber( string park ) => park.ToLowerInvariant() switch
+	{
+		"science" => 1, "water" => 2, "arabian" => 3, _ => 0,
+	};
+
+	// The park the next mission is the first to be played in, or zero.
+	private int UnlockedPark()
+	{
+		if ( Number >= Count - 1 || SamLoader.LoadMission( $"missions/miss{Number + 1:00}.sam" ) is not { } next )
+			return 0;
+		var park = ParkOf( next );
+		for ( int i = 0; i <= Number; i++ )
+			if ( SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } played && ParkOf( played ) == park )
+				return 0;
+		return ParkNumber( park );
 	}
 
 	/// <summary>On to the following mission; its briefing comes when its park is on screen.</summary>
