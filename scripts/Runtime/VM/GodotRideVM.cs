@@ -85,6 +85,39 @@ public partial class GodotRideVM : Node
 				$"{Math.Max( 1, RseData.VariableCount )} vars, strings=[{string.Join( ",", RseData.Strings )}]" );
 	}
 
+	/// <summary>Takes a vehicle off the park: hidden and not running until called.</summary>
+	internal void SendAway()
+	{
+		ProcessMode = ProcessModeEnum.Disabled;
+		_sounds?.StopAll();
+		_particles?.Stop();
+		if ( GetParent() is Node3D body )
+			body.Visible = false;
+	}
+
+	/// <summary>A new vehicle: its script starts over, with the arrival.</summary>
+	internal void Call()
+	{
+		if ( RseData == null || _runtimeHost == null )
+			return;
+		NewMachine();
+		ProcessMode = ProcessModeEnum.Inherit;
+		if ( GetParent() is Node3D body )
+			body.Visible = true;
+		SetVar( 0, 1 );
+	}
+
+	private void NewMachine()
+	{
+		_machine = new OpenTP.RseMachine( RseData!, _runtimeHost!, TourHost );
+		_particles?.Stop();
+		_sounds?.StopAll();
+		_machine.ObjectCue += OnObjectCue;
+		_machine.SoundParameter += OnSoundParameter;
+		// Let init writes run before delivering a command.
+		_machine.Advance( 0, MaxStepsPerTick );
+	}
+
 	private void OnSoundParameter( int slot, int parameter, int value )
 		=> _sounds?.SetParameter( slot, parameter, value );
 
@@ -247,13 +280,7 @@ public partial class GodotRideVM : Node
 			// Replaying its presentation needs a fresh script and local clock.
 			if ( GetVar( "VAR_ACN" ) != 0 || GetVar( "VAR_OBSTACLEFLAG" ) != 0 )
 			{
-				_machine = new OpenTP.RseMachine( RseData, _runtimeHost, TourHost );
-				_particles?.Stop();
-				_sounds?.StopAll();
-				_machine.ObjectCue += OnObjectCue;
-				_machine.SoundParameter += OnSoundParameter;
-				// Let init writes run before delivering the new command.
-				_machine.Advance( 0, MaxStepsPerTick );
+				NewMachine();
 			}
 			if ( IsActivationScript )
 			{
@@ -284,6 +311,16 @@ public partial class GodotRideVM : Node
 		if ( _opening ) ObstaclePresentationActive?.Invoke( true );
 		foreach ( var assignment in assignments )
 			SetVar( assignment.Name, assignment.Value );
+		return true;
+	}
+
+	/// <summary>An obstacle opened earlier: straight to the end of its script, unseen and unheard.</summary>
+	internal bool ShowOpened()
+	{
+		if ( AnimationHost is not LevelLoader loader || !RequestOpen() )
+			return false;
+		if ( _opening )
+			FinishPresentation( loader, true );
 		return true;
 	}
 

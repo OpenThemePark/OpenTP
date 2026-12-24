@@ -35,6 +35,22 @@ func flight(label: String):
 		await process_frame
 	check(camera() != "ClipCamera", label + " ends")
 
+# A camera of the test's own, to see what stands there.
+func look(item: Node, label: String):
+	var box := AABB()
+	for mesh in item.find_children("*", "MeshInstance3D", true, false):
+		var part: AABB = mesh.global_transform * mesh.get_aabb()
+		box = part if box.size == Vector3.ZERO else box.merge(part)
+	var eye := Camera3D.new()
+	root.add_child(eye)
+	var centre := box.get_center()
+	eye.look_at_from_position(centre + Vector3(0.6, 0.5, 1).normalized() * clampf(box.size.length(), 20, 60) * 1.5, centre)
+	eye.make_current()
+	for i in 30: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, label.replace(" ", "_")])
+	eye.queue_free()
+
 func enter() -> Node:
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.get_node("LevelLoader").LevelName = "science"
@@ -64,5 +80,14 @@ func start():
 	await flight("the gate to the water park opens")
 	progress.load("user://missions.cfg")
 	check(progress.get_value("campaign", "gate", -1) == 0, "and only once")
+	scene.queue_free()
+	await create_timer(1.0).timeout
+	scene = await enter()
+	await create_timer(3.0).timeout
+	var gate = scene.get_node("LevelLoader/obstacles/NS2WWgate")
+	check(gate.get_meta("obstacle_open", false), "the gate stands open after a reload")
+	check(camera() != "ClipCamera", "without its shot")
+	if out != "":
+		await look(gate, "gate after reload")
 	print("FAILURES ", failures)
 	quit(failures)

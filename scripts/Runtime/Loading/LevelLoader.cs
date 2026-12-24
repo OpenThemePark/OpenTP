@@ -16,7 +16,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 {
 	[Export] public bool PreloadCatalog { get; set; }
 	/// <summary>Cycles the park transports for animation testing; not the original schedule.</summary>
-	[Export] public bool TransportAnimationTest { get; set; } = true;
+	[Export] public bool TransportAnimationTest { get; set; }
 	private readonly GameClockModule _clockModule;
 	private readonly AnimationRuntimeModule _animationModule;
 	private readonly ParkTerrainRuntime _terrainModule;

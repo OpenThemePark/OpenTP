@@ -22,12 +22,12 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 |---|---|---|---|---|
 | Game data and setup | Done | Inc and World installs, first-start wizard | | |
 | Building and paths | Partial | objects, paths, queues, demolition, costs | land purchase cost | `tools/test_ride_queue.gd`, `test_park_finance.gd` |
-| Visitors: arrival and walking | Done | bus, gates, fee judgement, strolling | weather effect on arrivals | `tools/test_visitors.gd`, unit tests |
+| Visitors: arrival and walking | Done | bus, helicopter and monorail called on demand, gates, fee judgement, strolling | weather effect on arrivals, World island transports | `tools/test_visitors.gd`, `test_transport_calls.gd`, unit tests |
 | Visitors: needs | Partial | hunger, thirst, toilet, nausea, litter | thoughts, pranks, items in hand | unit tests |
 | Shops and side shows | Partial | chosen, paid, effects, prices | food ingredient, price opinion | unit tests, `test_park_life.gd` (shop sale) |
 | Rides | Partial | queue, ride, wear, breakdown, price | track rides, riders on some rides, upgrades | `tools/test_ride_visitors.gd` |
 | Track rides and coasters | Not started | | Placement preview of the original: two large side arrows for the track, a small in and out arrow pair for the queue and exit; ride loop | |
-| Cinematics | Partial | arrival flight on a new park, gate to a new park, obstacle cameras | gate stays closed after a reload; its sign shows placeholders | `tools/test_cinematics.gd` |
+| Cinematics | Partial | arrival flight on a new park, gate to a new park (open afterwards, board lettered), obstacle cameras | gate framing is OpenTPI's; board wording not checked against the original | `tools/test_cinematics.gd` |
 | Obstacles | Partial | one model per replaced obstacle (the lake, then what is left of it) | the work that opens them, golden tickets | by hand |
 | Hiring and staff list | Done | pool, hire, fire, patrol areas | rename, move | `tools/test_park_staff.gd`, `test_park_windows.gd` |
 | Employee work | Partial | clean, repair, wander | tiredness, rest room, strikes, crime, plants, animation | unit test (repair) |

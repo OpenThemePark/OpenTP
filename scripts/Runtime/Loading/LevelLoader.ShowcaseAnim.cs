@@ -27,15 +27,23 @@ public partial class LevelLoader
 	/// <summary>A scripted camera is showing something.</summary>
 	internal bool CinematicPlaying => IsInstanceValid( _clipCamera ) || IsInstanceValid( _gateCamera );
 
+	private GodotRideVM? GateTo( int park, out Node3D? gate )
+	{
+		gate = GetNodeOrNull( "obstacles" )?.GetChildren().OfType<Node3D>()
+			.FirstOrDefault( item => item.GetMeta( "gate_to", 0 ).AsInt32() == park );
+		return gate?.GetChildren().OfType<GodotRideVM>().FirstOrDefault();
+	}
+
+	/// <summary>A gate the campaign has already shown opening stands open.</summary>
+	internal bool ShowGateOpened( int park ) => GateTo( park, out _ )?.ShowOpened() == true;
+
 	/// <summary>
 	/// Opens the park's gate to another park and watches it. The gate's clip carries no camera of
 	/// its own; this framing is OpenTPI's.
 	/// </summary>
 	internal bool PlayGate( int park )
 	{
-		var gate = GetNodeOrNull( "obstacles" )?.GetChildren().OfType<Node3D>()
-			.FirstOrDefault( item => item.GetMeta( "gate_to", 0 ).AsInt32() == park );
-		var controller = gate?.GetChildren().OfType<GodotRideVM>().FirstOrDefault();
+		var controller = GateTo( park, out var gate );
 		var camera = GetViewport().GetCamera3D();
 		if ( controller == null || camera == null || !controller.RequestOpen() )
 			return false;

@@ -93,6 +93,15 @@ internal sealed class LevelWadInstaller
 
 		var sgnPath = _host.ResolveCaseInsensitiveCompanionPath( companionDir, $"{wadName}.sgn" );
 		var sgn = _host.TryLoadSgnFile( sgnPath, wadName );
+		// A gate to another park ships no sign of its own: its board is lettered like
+		// the park's entrance.
+		if ( sgn == null && objectInfo?.GateTo > 0 )
+		{
+			var gates = companionDir[..companionDir.LastIndexOf( '/' )]
+				.Replace( "obstacles", "features", StringComparison.OrdinalIgnoreCase ) + "/Gates.wad";
+			sgn = _host.TryLoadSgnFile( _host.ResolveCaseInsensitiveCompanionPath( gates, "gates.sgn" ), wadName );
+		}
+
 		if ( sgn != null )
 			_host.ApplySignsToChildren( itemNode, wadName, sgn, objectInfo?.Name );
 

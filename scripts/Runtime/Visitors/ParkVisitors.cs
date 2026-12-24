@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using OpenTP.Simulation.Timing;
 using OpenTP.Simulation.Visitors;
@@ -30,7 +31,9 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	private NativeVisitors _visitors = null!;
 	private NativeArrival _arrival = null!;
 	private ArrivalSettings _arrivalSettings = null!;
-	private GodotRideVM? _bus;
+	private static readonly string[] VehicleNames = { "bus", "heli", "mono" };
+	private readonly GodotRideVM?[] _vehicles = new GodotRideVM?[3];
+	private int _vehicle;
 	private int _minColumn, _minRow, _columns, _rows;
 	private float _sinceTurn;
 	private readonly HashSet<(int X, int Y)> _paths = [];
@@ -121,7 +124,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
 		level.AddChild( park );
 		level.Calendar.Messages.Register( park );
-		park.TakeOverBus();
+		park.TakeOverTransports();
 		return park;
 	}
 
@@ -141,9 +144,23 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	}
 
 	// Variable 1 of a transport script is its phase; after 6 the vehicle is gone.
-	public int TransportPhase => _bus?.GetVar( 1 ) is { } phase && phase != 6 ? phase : -1;
+	public int TransportPhase
+	{
+		get
+		{
+			if ( _vehicle == 0 || _vehicles[_vehicle - 1] is not { } script )
+				return -1;
+			var phase = script.GetVar( 1 );
+			if ( phase != 6 )
+				return phase;
+			script.SendAway();
+			_vehicle = 0;
+			return -1;
+		}
+	}
 
-	public bool OtherTransportRunning => false;
+	// 00650530.
+	public bool OtherTransportRunning => _vehicle > 1;
 
 	public void CollectAdmission() => _finance.Account.CollectAdmission();
 
@@ -163,10 +180,11 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	public void Turn( ulong turn )
 	{
 		SyncPaths();
-		if ( _bus != null )
+		if ( _vehicles.Any( vehicle => vehicle != null ) )
 			_arrival.Tick( (uint)turn, TransportPhase, _visitors.SomeoneWaitsForTransport,
 				() => NativeArrival.Count( _arrivalSettings, Score, 100, _visitors.All.Count ),
-				() => _visitors.Spawn(), () => _bus.SetVar( 0, 1 ) );
+				// A vehicle drops its load at its own stop: A, B or C.
+				() => _visitors.Spawn( _vehicle - 1 ), CallVehicle );
 		SyncRides();
 		SyncStaff();
 		AgeRides( (uint)turn );
@@ -191,26 +209,54 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			_bodies.Remove( id );
 	}
 
-	// The bus answers the arrival instead of the animation test loop.
-	private void TakeOverBus()
+	// The vehicles stay away until the arrival calls one, as in the game, which builds
+	// them on demand. The animation test keeps them running on their own instead.
+	private void TakeOverTransports()
 	{
 		var pending = new Stack<Node>();
 		pending.Push( _level );
-		while ( pending.Count > 0 && _bus == null )
+		while ( pending.Count > 0 )
 		{
 			var node = pending.Pop();
-			if ( node is GodotRideVM vm && node.Name.ToString().Equals( "bus_rse", System.StringComparison.OrdinalIgnoreCase ) )
-				_bus = vm;
+			if ( node is GodotRideVM vm )
+			{
+				var kind = System.Array.FindIndex( VehicleNames,
+					name => vm.Name.ToString().Equals( $"{name}_rse", System.StringComparison.OrdinalIgnoreCase ) );
+				if ( kind >= 0 )
+					_vehicles[kind] = vm;
+			}
+
 			foreach ( var child in node.GetChildren() )
 				pending.Push( child );
 		}
 
-		if ( _bus == null )
-			GD.PushWarning( "[Visitors] No bus in this park: nobody arrives" );
-		else if ( _bus.GetNodeOrNull( "TransportTestLoop" ) is { } loop )
+		if ( _vehicles.All( vehicle => vehicle == null ) )
+			GD.PushWarning( "[Visitors] No transport in this park: nobody arrives" );
+		if ( _level.TransportAnimationTest )
+			return;
+		foreach ( var vehicle in _vehicles )
+			vehicle?.SendAway();
+	}
+
+	// 0064fb90: one vehicle at a time. A missing one is replaced by the monorail,
+	// the helicopter or the bus, in that order.
+	private void CallVehicle( int kind )
+	{
+		if ( _vehicle != 0 )
 		{
-			_bus.RemoveChild( loop );
-			loop.QueueFree();
+			_vehicles[_vehicle - 1]?.SetVar( 0, 1 );
+			return;
+		}
+
+		if ( kind == 0 )
+			kind = 1 + (int)(GD.Randi() % 3);
+		foreach ( var next in new[] { kind, 3, 2, 1 } )
+		{
+			if ( _vehicles[next - 1] is not { } vehicle )
+				continue;
+			_vehicle = next;
+			vehicle.Call();
+			return;
 		}
 	}
 

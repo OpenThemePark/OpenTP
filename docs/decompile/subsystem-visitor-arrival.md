@@ -86,7 +86,15 @@ The arrival object holds the turn of the last departure (`+0x00`), the visitors 
    phase 4 sends it away. When somebody waits, phases `-1`, `0`, and 2 with nobody aboard,
    call it.
 
-`0064fb90` sets variable 0 of the vehicle script; variable 1 is the phase.
+`0064fb90` sets variable 0 of the running vehicle's script; variable 1 is the phase. Only one
+vehicle runs. With none running it builds one, after removing the last: 1 `bus`, 2 `heli`,
+3 `mono` (strings at `009d53ec`, `009d53f8`, `009d5404`), a missing one replaced by 3, 2, 1 in
+that order, and 0 (the homeward calls, step 3) drawn at random from the three. At phase 6
+`00650130` forgets the vehicle and returns `-1`. `006508f0` gives its drop-off stop: A, B, C.
+
+The runtime keeps the three scripts loaded, hidden and stopped until called, and restarts the
+called one (`ParkVisitors`, `tools/test_transport_calls.gd`). Hiding at phase 6 is OpenTPI's:
+the original keeps the object until the next call. The random draw uses Godot's generator.
 
 ```
 n = trunc((score + Arrival.NewParkBonus) * (weather% * 0.01f) / max(1, Arrival.PointsPerVisitor))
@@ -314,6 +322,5 @@ staff tiredness, rest rooms, patrol areas, training, strikes, crime, plants and 
 - Riders that walk on (`WALKON`) or sit (`ADDHEAD`) are not drawn.
 - Thoughts, pranks, the advisor price messages.
 - Weather does not change the load (always 100%).
-- Only the bus is used (the larger vehicles need more than 36 people).
 - The order of the sprite sheets within a generation (`006902f0`) is unverified.
 - Booth facing (`0061a540`, state 4) is not applied.

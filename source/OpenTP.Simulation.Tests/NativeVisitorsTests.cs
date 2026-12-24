@@ -364,10 +364,10 @@ public class NativeVisitorsTests
 		var spawned = 0;
 		var commands = 0;
 		for ( uint turn = 1; turn <= 103; turn++ )
-			arrival.Tick( turn, 2, false, () => 2, () => spawned++, () => commands++ );
+			arrival.Tick( turn, 2, false, () => 2, () => spawned++, _ => commands++ );
 		Assert.False( arrival.Offloading );
 		for ( uint turn = 104; turn <= 108; turn++ )
-			arrival.Tick( turn, 2, false, () => 2, () => spawned++, () => commands++ );
+			arrival.Tick( turn, 2, false, () => 2, () => spawned++, _ => commands++ );
 		Assert.Equal( (2, 1, false), (spawned, commands, arrival.Offloading) );
 	}
 }

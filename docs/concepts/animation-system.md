@@ -82,7 +82,7 @@ Animation in the current runtime is a layered system:
 
 - Route following for animated nodes (`LevelLoader.CompactRoutes.cs`), used by the park transports (bus, monorail, helicopter, seaplane, ferry). See [MD2 models](../formats/md2-models.md).
 - `TRIGANIM` publishes the clip length into its third operand when it is a variable, and `WAIT4ANIM` lets a looping clip finish its cycle.
-- `TransportAnimationLoop` is an animation test, not the original dispatcher. It answers the transport scripts after a fixed pause. Disable with `LevelLoader.TransportAnimationTest`. Check with `tools/test_transports.gd`.
+- `TransportAnimationLoop` is an animation test, not the original dispatcher. It answers the transport scripts after a fixed pause and is off; `LevelLoader.TransportAnimationTest` turns it on. In play the [arrival](../decompile/subsystem-visitor-arrival.md#arrival-005bcb10-005bcd60) calls the vehicles. Check with `tools/test_transports.gd`.
 
 ## Script-driven clips (all objects)
 
@@ -117,7 +117,7 @@ The native park opening (`005D0400`) plays the `Camera Path` object (`Info.IsCam
 
 ## Missing
 
-- The original arrival and departure intervals of the park transports.
+- The dispatch of World's island transports (seaplane, ferry).
 
 - Exhaustive verification for every animation asset variant.
 - A canonical viewer/editor for compact animation state inspection.

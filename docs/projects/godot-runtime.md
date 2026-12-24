@@ -168,8 +168,11 @@ Check: `tools/test_park_windows.gd -- <park> <shots>`.
 The first time the campaign reaches a park its `Camera Path` object flies (kept in
 `user://missions.cfg`); the briefing waits for it. Completing the last mission before a new park
 opens the gate object whose `Info.GateTo` names it (1 science, 2 water, 3 arabian). A gate clip
-has no camera, so its framing is OpenTPI's; the opened state is not restored on a later load.
-`tools/test_cinematics.gd` covers both.
+has no camera, so its framing is OpenTPI's. A gate shown once stands open on later loads: its
+script runs to the end unseen (`GodotRideVM.ShowOpened`). A gate to another park ships no SGN;
+its blank boards are lettered with the park's `features/Gates.wad/gates.sgn` and the name of the
+destination's entrance, which is OpenTPI's choice (the `iwsign` art beside them is shipped).
+`tools/test_cinematics.gd` covers these.
 
 The mission window reads its mail aloud without the advisor, who is not the sender:
 briefing `SP_1000 + mission`, `SP_0907` when met, and for a challenge the director's offer clip

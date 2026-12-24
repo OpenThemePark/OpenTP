@@ -22,6 +22,7 @@ public sealed partial class ParkMissions : Node
 	private double _wait;
 	private string _park = "";
 	private bool _arriving;
+	private int _openedGate;
 
 	/// <summary>The window to show: a new briefing, or the mission just completed.</summary>
 	public event Action? Announce;
@@ -82,7 +83,10 @@ public sealed partial class ParkMissions : Node
 			_park = _loader.CurrentLevel;
 			_wait = 2;
 			_arriving = ParkNumber( _park ) != 0 && !_progress.GetValue( "arrivals", _park, false ).AsBool();
+			_openedGate = _progress.GetValue( "gates", _park, 0 ).AsInt32();
 		}
+		if ( _openedGate != 0 && _loader.ShowGateOpened( _openedGate ) )
+			_openedGate = 0;
 		_wait -= delta;
 		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
 			return;
@@ -102,6 +106,7 @@ public sealed partial class ParkMissions : Node
 		int gate = _progress.GetValue( "campaign", "gate", 0 ).AsInt32();
 		if ( gate != 0 && _loader.PlayGate( gate ) )
 		{
+			_progress.SetValue( "gates", _park, gate );
 			Save( "gate", 0 );
 			return;
 		}

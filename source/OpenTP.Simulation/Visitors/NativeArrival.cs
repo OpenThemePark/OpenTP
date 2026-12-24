@@ -37,8 +37,11 @@ public sealed class NativeArrival
 
 	/// <summary>One park turn.</summary>
 	/// <param name="count">The size of a load leaving now.</param>
-	/// <param name="command">0064fb90: variable 0 of the vehicle script.</param>
-	public void Tick( uint turn, int phase, bool someoneWaits, Func<int> count, Action spawn, Action command )
+	/// <param name="command">
+	/// 0064fb90: tells the running vehicle to go on, or with none running calls one:
+	/// 1 the bus, 2 the helicopter, 3 the monorail, 0 any of them.
+	/// </param>
+	public void Tick( uint turn, int phase, bool someoneWaits, Func<int> count, Action spawn, Action<int> command )
 	{
 		if ( !Offloading && (turn >> 2) - (_lastDeparture >> 2) > (uint)_settings.TimeBetweenArrivals )
 		{
@@ -49,7 +52,7 @@ public sealed class NativeArrival
 		if ( Offloading )
 		{
 			if ( phase is -1 or 6 )
-				command();
+				command( Aboard < 36 ? 1 : Aboard <= 60 ? 2 : 3 );
 			else if ( phase == 2 )
 			{
 				if ( Aboard > 0 )
@@ -61,7 +64,7 @@ public sealed class NativeArrival
 				{
 					_lastDeparture = turn;
 					Offloading = false;
-					command();
+					command( 0 );
 				}
 			}
 		}
@@ -69,9 +72,9 @@ public sealed class NativeArrival
 		if ( !someoneWaits )
 		{
 			if ( phase == 4 )
-				command();
+				command( 0 );
 		}
 		else if ( phase is -1 or 0 || phase == 2 && Aboard == 0 )
-			command();
+			command( 0 );
 	}
 }

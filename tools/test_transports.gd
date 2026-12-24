@@ -24,6 +24,8 @@ func start():
 	var scene = load("res://scenes/main.tscn").instantiate()
 	var loader = scene.get_node("LevelLoader")
 	loader.LevelName = OS.get_cmdline_user_args()[0]
+	# The dispatcher only calls vehicles for visitors; this follows the scripts alone.
+	loader.TransportAnimationTest = true
 	root.add_child(scene)
 	for i in 4: await process_frame
 	var tracks = {}

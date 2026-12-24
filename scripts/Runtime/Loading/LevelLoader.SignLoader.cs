@@ -89,10 +89,12 @@ public partial class LevelLoader
 				continue;
 
 			var surfaceNames = mesh.GetMeta( "SurfaceNames" ).AsString().Split( '|' );
+			// A gate to another park has painted "iwsign" panels beside its blank boards.
+			bool gateBoards = root.GetMeta( "gate_to", 0 ).AsInt32() > 0;
 			for ( int i = 0; i < surfaceNames.Length; i++ )
 			{
 				int score = ScoreSignSurface( surfaceNames[i] );
-				if ( score <= 0 )
+				if ( score <= 0 || gateBoards && surfaceNames[i].StartsWith( "iw", System.StringComparison.OrdinalIgnoreCase ) )
 					continue;
 
 				string groupKey = GetSignSurfaceGroupKey( surfaceNames[i] );
@@ -148,6 +150,10 @@ public partial class LevelLoader
 		bool gate = _signGateId > 0 && root.HasMeta("dbg_sam_id") &&
 			root.GetMeta("dbg_sam_id").AsInt32() == _signGateId;
 		if (root.HasMeta("dbg_sam_id")) displayName = UiText.ObjectSign(root.GetMeta("dbg_sam_id").AsInt32()) ?? displayName;
+		// Its board names the park it leads to, after that park's entrance (id x601). The
+		// obstacle's own name is its operation's; the original board was not observed.
+		int leadsTo = root.GetMeta("gate_to", 0).AsInt32();
+		if (leadsTo > 0) displayName = UiText.ObjectSign(leadsTo * 1000 + 601) ?? displayName;
 		if (gate) _gateSign = (root, objectName, sgn);
 		string signText = gate
 			? (string.IsNullOrWhiteSpace(ParkName) ? IslandName(_signLevel) ?? UiText.ObjectSign(_signGateId) ?? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(_signLevel) : ParkName)
