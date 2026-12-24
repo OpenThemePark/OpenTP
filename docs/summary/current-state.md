@@ -28,6 +28,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
+- Theme Park Inc challenges run in the park for the types it can measure (visitors present, average happiness, customers of a ride): offer, accept in the mission window, preparation, result, cash and golden tickets, which an obstacle then costs. Rules: [challenges](../decompile/subsystem-challenges.md); wiring: `ParkMissions.Challenges.cs`. A challenge under way is not saved.
 - Research and staff training run in the park; progress by topic is in [progress.md](progress.md).
 - Visitors get hungry, thirsty, sick and need toilets; they buy at shops and side shows, use toilets, drop litter; hired handymen and mechanics clean and repair, other employees wander. Attraction prices are editable. Staff tiredness, patrol areas, golden tickets are not simulated. Details: [arrival and walking](../decompile/subsystem-visitor-arrival.md#needs-shops-and-litter).
 - World parks introduce themselves with their costumed advisor; Theme Park Inc's eighteen missions have a mail-style window (Objectives and Challenges tabs; challenges are listed, not played), briefing voice and measurable objectives (golden tickets are not simulated). Details: [godot-runtime.md](../projects/godot-runtime.md#theme-park-inc-missions).

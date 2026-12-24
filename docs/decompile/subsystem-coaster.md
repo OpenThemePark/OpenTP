@@ -4,7 +4,7 @@ summary: Coaster struct layout, track/pylon/cross-section hierarchy, car list, a
 kind: reference
 status: active
 audience: both
-last_verified: 2026-04-24
+last_verified: 2026-12-24
 source_paths:
   - OGData/Game.exe
 related:
@@ -320,3 +320,27 @@ determination based on the cross-section's position within the train's segment a
 - Segment IDs are read then fixed up through `00481120(coaster+0x3c, saved_id)` after car/state
   reconstruction. Cross-section resource field `+0x0c` is recreated through `004c44a0`; geometry
   float pointers `+0x28/+0x2c` come from new allocations and receive only serialized payloads.
+
+---
+
+## Port status and order
+
+Nothing of this runs in OpenTPI yet (checked 2026-12-24).
+
+Found in the data:
+
+- 51 prebuilt layouts, `Data/my coasters/*.cos` and `Data/My Coasters/*.cos` (two folders that differ
+  only by case). All start with version `2` and a UTF-16 name. No parser exists.
+- `Game.exe` names pylon fields `Level`, `Loft`, `Rotate`, `Wobble`, `Pitch`, `IsSpecial`,
+  `IsFirstSpecial` (strings at `009ae640`), and editor actions `ACTION_COASTER_*` (55–68).
+- `CoasterEditExtents` in the settings bounds the editor.
+
+Order of work, each step visible in game:
+
+1. Parse `.cos`: trace the reader, match pylon records to the fields above.
+2. Draw a prebuilt layout: pylons and rail spline (`004cbd10`, not yet traced).
+3. Run a train on it (`004765e0`), then board visitors through the existing queue.
+4. Track rides without free height (go-karts, water rides): placement with the two track arrows and the
+   queue/exit pair noted in [progress](../summary/progress.md).
+5. The editor: place, move, loft, rotate, wobble, stack, close the loop, costs.
+6. Save and load.

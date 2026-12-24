@@ -30,6 +30,7 @@ related:
 | [concepts/sign-rendering.md](../concepts/sign-rendering.md) | concept | partial | 2026-12-22 | SGN loading, layout hints, and park/Park HUD sign application status. |
 | [concepts/reverse-engineering.md](../concepts/reverse-engineering.md) | concept | active | 2026-04-07 | How decompilation findings are used and where they remain uncertain. |
 | [decompile/subsystem-renderer.md](../decompile/subsystem-renderer.md) | reference | active | 2026-12-22 | Native transparency rules (texture alpha classes, state words, draw order) and the three Godot surface materials. |
+| [decompile/subsystem-challenges.md](../decompile/subsystem-challenges.md) | reference | active | 2026-12-24 | Challenge trigger, offer, preparation, run, win and fail tests in Game.exe, with addresses. |
 | [decompile/subsystem-parkmap.md](../decompile/subsystem-parkmap.md) | reference | active | 2026-12-23 | ParkMap block (0x1EAB90 bytes): tile grid (A), path nodes (B), MapEffect array (C, 5-short/cell), effect template table; Section D = Ride Rating Summary Cache; terrain height system; placed-object ground conform; ride queues; 40+ named functions. |
 | [decompile/subsystem-peep.md](../decompile/subsystem-peep.md) | reference | active | 2026-12-23 | Peep struct (0xAC stride), PeepGroup AI (9-state machine), entity table, staff slot layout, hiring pool, Hire Staff screen and placement, and tick functions. |
 | [decompile/subsystem-visitor-arrival.md](../decompile/subsystem-visitor-arrival.md) | reference | active | 2026-12-23 | Arrival, spawn, gate admission, walking, riding and leaving of visitors; what is ported and how the runtime runs it. |
@@ -42,7 +43,7 @@ related:
 | [decompile/subsystem-flyingride.md](../decompile/subsystem-flyingride.md) | reference | active | 2026-04-24 | Flying ride: island simulation struct (0x122c B, 20 peep sub-slots), visual entity (0x74 B), flying mesh (0x5c B), script keywords, and named functions. |
 | [decompile/lobby-rendering.md](../decompile/lobby-rendering.md) | reference | active | 2026-12-23 | Lobby islands, native camera states, key-locked park entry and the OpenTPI port. |
 | [decompile/park-end.md](../decompile/park-end.md) | reference | active | 2026-12-23 | Native bankruptcy, dismissal and win flow, the end.wad celebration and the OpenTPI port. |
-| [decompile/subsystem-coaster.md](../decompile/subsystem-coaster.md) | reference | active | 2026-04-24 | Roller coaster layout, sim tick, car advancement, pylon/cross-section hierarchy, and save/load notes. |
+| [decompile/subsystem-coaster.md](../decompile/subsystem-coaster.md) | reference | active | 2026-12-24 | Roller coaster layout, sim tick, car advancement, pylon/cross-section hierarchy, save/load notes and port order. |
 | [decompile/subsystem-sound.md](../decompile/subsystem-sound.md) | reference | active | 2026-04-26 | SFX/speech/music asset loading (WAD/SDT/BANK.map), sound category handles, advisor music cue table, animation sequencing, and 10 named functions. |
 | [formats/wad-archives.md](../formats/wad-archives.md) | format | active | 2026-04-19 | WAD archive container structure, loader usage, and FileTools browsing support. |
 | [formats/fsh-fshpi-textures.md](../formats/fsh-fshpi-textures.md) | format | active | 2026-12-22 | SHPI texture-family coverage for FSH assets and related runtime/FileTools usage. |

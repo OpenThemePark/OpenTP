@@ -39,7 +39,7 @@ void fragment() {
 	private VBoxContainer _requirements = null!;
 	private ScrollContainer _scroll = null!;
 	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!, _backward = null!, _forward = null!,
-		_voice = null!, _proceed = null!, _test = null!, _fail = null!;
+		_voice = null!, _proceed = null!, _test = null!, _fail = null!, _accept = null!;
 
 	private bool _onChallenges;
 	private int _spoken;
@@ -149,6 +149,7 @@ void fragment() {
 				_requirements.AddChild( Line( requirement ) );
 
 		_voice.Visible = true;
+		_accept.Visible = false;
 		_proceed.Name = _missions.Completed && number < ParkMissions.Count - 1 ? "mission_next" : "mission_close";
 		_proceed.Text = _proceed.Name == "mission_next" ? T( "Next mission", "Mission suivante" ) : T( "Proceed", "Continuer" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
@@ -165,19 +166,25 @@ void fragment() {
 		{
 			var line = _list.CreateItem( tree );
 			line.SetText( 0, UiText.Personnel( "CHALLENGE_TITLES", offered[i].Id ) );
-			// None can be taken on yet: only the debug buttons give one a status.
-			line.SetText( 1, _missions.ChallengeWon( offered[i].Id ) switch
+			line.SetText( 1, _missions.ChallengeStateOf( offered[i].Id ) switch
 			{
-				true => T( "Won", "Réussi" ),
-				false => T( "Lost", "Échoué" ),
-				null => Caption( 65 ),
+				OpenTP.Simulation.Missions.ChallengeState.Offered when _missions.ChallengeWon( offered[i].Id ) == null
+					=> T( "Offered", "Proposé" ),
+				OpenTP.Simulation.Missions.ChallengeState.Preparing => T( "Preparing", "Préparation" ),
+				OpenTP.Simulation.Missions.ChallengeState.Running => T( "Running", "En cours" ),
+				_ => _missions.ChallengeWon( offered[i].Id ) switch
+				{
+					true => T( "Won", "Réussi" ),
+					false => T( "Lost", "Échoué" ),
+					null => Caption( 65 ),
+				},
 			} );
 			line.SetTextAlignment( 1, HorizontalAlignment.Center );
 			line.SetMetadata( 0, i );
 			if ( i == _challenge )
 				line.Select( 0 );
 		}
-		_voice.Visible = _test.Visible = _fail.Visible = false;
+		_voice.Visible = _test.Visible = _fail.Visible = _accept.Visible = false;
 		_proceed.Name = "mission_close";
 		_proceed.Text = T( "Proceed", "Continuer" );
 		if ( offered.Count == 0 )
@@ -197,6 +204,7 @@ void fragment() {
 		}
 		_voice.Visible = true;
 		_test.Visible = _fail.Visible = OS.IsDebugBuild();
+		_accept.Visible = _missions.ChallengeStateOf( challenge.Id ) == OpenTP.Simulation.Missions.ChallengeState.Offered;
 		var title = UiText.Personnel( "CHALLENGE_TITLES", challenge.Id );
 		_subject.Text = title;
 		// TAG_SYSTEM: 173 the president, then the five directors every other line from 178.
@@ -360,6 +368,12 @@ void fragment() {
 		footer.AddChild( _test );
 		_fail = Push( "mission_fail", T( "Test: fail", "Test : échouer" ), () => Decide( false ) );
 		footer.AddChild( _fail );
+		_accept = Push( "mission_accept", T( "Accept", "Accepter" ), () =>
+		{
+			if ( Offered() is var offered && _challenge < offered.Count && _missions.AcceptChallenge( offered[_challenge].Id ) )
+				Build();
+		} );
+		footer.AddChild( _accept );
 		_voice = Push( "mission_voice", T( "Listen again", "Réécouter" ), () =>
 		{
 			if ( !_onChallenges )
@@ -421,7 +435,8 @@ void fragment() {
 
 		var note = new PanelContainer { CustomMinimumSize = new Vector2( 0, 130 ) };
 		note.AddThemeStyleboxOverride( "panel", Screen() );
-		var words = Text( T( "Challenges are not simulated yet.", "Les défis ne sont pas encore simulés." ), 23, Label_ );
+		var words = Text( T( "Some challenges are not simulated yet and are never offered.",
+			"Certains défis ne sont pas encore simulés et ne sont jamais proposés." ), 23, Label_ );
 		words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		words.VerticalAlignment = VerticalAlignment.Center;
 		note.AddChild( words );

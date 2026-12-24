@@ -26,15 +26,15 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 | Visitors: needs | Partial | hunger, thirst, toilet, nausea, litter | thoughts, pranks, items in hand | unit tests |
 | Shops and side shows | Partial | chosen, paid, effects, prices | food ingredient, price opinion | unit tests, `test_park_life.gd` (shop sale) |
 | Rides | Partial | queue, ride, wear, breakdown, price | track rides, riders on some rides, upgrades | `tools/test_ride_visitors.gd` |
-| Track rides and coasters | Not started | | Placement preview of the original: two large side arrows for the track, a small in and out arrow pair for the queue and exit; ride loop | |
+| Track rides and coasters | Not started | | [port order](../decompile/subsystem-coaster.md#port-status-and-order); Placement preview of the original: two large side arrows for the track, a small in and out arrow pair for the queue and exit; ride loop | |
 | Cinematics | Partial | arrival flight on a new park, gate to a new park (open afterwards, board lettered), obstacle cameras | gate framing is OpenTPI's; board wording not checked against the original | `tools/test_cinematics.gd` |
-| Obstacles | Partial | one model per replaced obstacle (the lake, then what is left of it) | the work that opens them, golden tickets | by hand |
+| Obstacles | Partial | one model per replaced obstacle (the lake, then what is left of it) | the work that opens them | by hand |
 | Hiring and staff list | Done | pool, hire, fire, patrol areas | rename, move | `tools/test_park_staff.gd`, `test_park_windows.gd` |
 | Employee work | Partial | clean, repair, wander | tiredness, rest room, strikes, crime, plants, animation | unit test (repair) |
 | Training | Partial | room, window like the original, ability by job, progress, cancel, experience gain | cost, saving; job of each ability is inferred; the original offered an engineer only Ride Upgrading in one park, so abilities may unlock by level | unit test |
 | Research | Partial | lab, scientists, two projects, work rate, cost, locked catalogue | ride upgrades, research saved, per-category shares | unit test, `tools/test_research.gd` |
-| Missions | Partial | briefing, bank and visitor goals, research, staff, obstacle opening (stand-in) | golden tickets, awards, shares, obstacle work | `tools/test_missions.gd` |
-| Challenges | Partial | listed, offer read aloud | playing them | |
+| Missions | Partial | briefing, bank and visitor goals, research, staff, obstacle opening (stand-in), golden tickets | awards, shares, obstacle work | `tools/test_missions.gd` |
+| Challenges | Partial | listed, read aloud; offered, accepted, prepared, run, won or lost with cash and golden tickets for the visitor, happiness and ride-customer types (6 of 30) ([traced](../decompile/subsystem-challenges.md)) | figures of the other types; a challenge under way is not saved | unit tests, `tools/test_challenges.gd` |
 | Money | Partial | account, costs, wages, running costs, loans, bankruptcy | park value, income history, shares | `tools/test_park_charges.gd`, `test_park_bankruptcy.gd` |
 | Management windows | Partial | all bottom bar entries open | figures the game does not record read n/a; message centre | `tools/test_park_windows.gd` |
 | Save and load | Partial | original saves, OpenTP saves of paths, objects, staff, account | visitors, research, training, prices, patrols | `tools/test_save_load.gd` |

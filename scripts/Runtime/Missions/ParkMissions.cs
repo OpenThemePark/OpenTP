@@ -19,7 +19,7 @@ public sealed partial class ParkMissions : Node
 
 	private LevelLoader _loader = null!;
 	private readonly ConfigFile _progress = new();
-	private double _wait;
+	private double _wait, _challengeWait = 2;
 	private string _park = "";
 	private bool _arriving;
 	private int _openedGate;
@@ -58,11 +58,14 @@ public sealed partial class ParkMissions : Node
 	public bool? ChallengeWon( int id )
 		=> _progress.HasSectionKey( "challenges", $"{id}" ) ? _progress.GetValue( "challenges", $"{id}" ).AsBool() : null;
 
-	/// <summary>Gives a challenge its result; a first win pays its cash prize.</summary>
+	/// <summary>Gives a challenge its result; a first win pays its cash and golden tickets.</summary>
 	public void Resolve( ParkChallenge challenge, bool won )
 	{
 		if ( won && ChallengeWon( challenge.Id ) != true )
+		{
 			_loader.Finance?.AddIncome( challenge.Cash );
+			_progress.SetValue( "campaign", "tickets", GoldenTickets + Math.Max( 1, challenge.GoldenTickets ) );
+		}
 		_progress.SetValue( "challenges", $"{challenge.Id}", won );
 		_progress.Save( Store );
 	}
@@ -87,6 +90,12 @@ public sealed partial class ParkMissions : Node
 		}
 		if ( _openedGate != 0 && _loader.ShowGateOpened( _openedGate ) )
 			_openedGate = 0;
+		_challengeWait -= delta;
+		if ( _challengeWait <= 0 && !GetTree().Paused )
+		{
+			_challengeWait = 1;
+			StepChallenges( Day );
+		}
 		_wait -= delta;
 		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
 			return;
@@ -128,6 +137,9 @@ public sealed partial class ParkMissions : Node
 
 	public void Complete()
 	{
+		// The obstacle's golden tickets are paid as it opens.
+		if ( !Completed && Mission?.BlockingObstacle is { } obstacle )
+			Save( "tickets", Math.Max( 0, GoldenTickets - obstacle.GoldenTickets ) );
 		Completed = true;
 		Save( "completed", true );
 		Save( "gate", UnlockedPark() );
@@ -178,14 +190,14 @@ public sealed partial class ParkMissions : Node
 		var goals = new MissionGoals( mission.Number, obstacle, mission.ObstacleOpenedId,
 			mission.ExitStatistics.Select( s => new MissionStatistic( (MissionStatisticType)s.Type, s.TargetValue ) ).ToList() );
 
-		// Golden tickets are not simulated yet: left unknown.
 		var finance = _loader.Finance;
 		var visitors = _loader.Visitors;
 		var staffed = _loader.Staff;
 		bool? researched = obstacle == null || visitors == null ? null : visitors.Research.IsDone( obstacle.ObjectId );
-		// Stand-in for the work on an obstacle: it opens once its research and staff are there
-		// and it costs no golden tickets.
-		bool? opened = obstacle != null && staffed != null && obstacle.GoldenTickets == 0 &&
+		// Stand-in for the work on an obstacle: it opens once its research, staff and golden
+		// tickets are there.
+		int tickets = Completed && obstacle != null ? Math.Max( GoldenTickets, obstacle.GoldenTickets ) : GoldenTickets;
+		bool? opened = obstacle != null && staffed != null && tickets >= obstacle.GoldenTickets &&
 			(obstacle.ResearchEffort <= 0 || researched == true) &&
 			obstacle.Staff.All( need => Trained( need.Role, need.Ability ) >= need.Number ) ? true : null;
 		var facts = new MissionFacts(
@@ -196,6 +208,7 @@ public sealed partial class ParkMissions : Node
 			TrainedStaff: staffed != null ? Trained : null,
 			HasResearchLab: visitors == null ? null : _loader.HasResearchRoom(),
 			ObstacleResearched: researched,
+			GoldenTickets: tickets,
 			ObstacleOpened: opened );
 		return MissionRules.Evaluate( goals, facts );
 	}

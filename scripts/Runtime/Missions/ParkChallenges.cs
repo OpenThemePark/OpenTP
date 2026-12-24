@@ -4,10 +4,17 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-/// <summary>A challenge of Challenges.sam. Challenges are shown, not yet played.</summary>
+/// <summary>A challenge of Challenges.sam.</summary>
 public sealed record ParkChallenge( int Id, int Sender, int Days, int Preparation, int Target, int SecondTarget,
 	int Object, int Cash, int GoldenTickets, int Mission, int Script )
 {
+	public int Type { get; init; }
+	public int Trigger { get; init; }
+	public int MinDays { get; init; }
+	public int MaxDays { get; init; }
+	public int Delay { get; init; }
+	public bool CheckAtEndOnly { get; init; }
+
 	// The offer message of each script (Game.exe:009cd144) and the base cue of that message. The
 	// directors' 86 clips are SP_1022 to SP_1107, their cues 902 to 987: each director has the
 	// lines shared by all their challenges first, then one offer clip per challenge.
@@ -65,7 +72,11 @@ public static class ParkChallenges
 			int Value( string key ) => c.Value.GetValueOrDefault( key );
 			return new ParkChallenge( c.Key, Value( "Sender" ), Value( "TargetTime" ), Value( "GracePeriodLimit" ),
 				Value( "TargetVal" ), Value( "TargetVal2" ), Value( "TargetObj" ), Value( "CashPrize" ),
-				Value( "GTPrize" ), Value( "MissionNeededToActivate" ), Value( "ScriptIndex" ) );
+				Value( "GTPrize" ), Value( "MissionNeededToActivate" ), Value( "ScriptIndex" ) )
+			{
+				Type = Value( "Type" ), Trigger = Value( "TriggerData" ), MinDays = Value( "MinDaysTilTrigger" ),
+				MaxDays = Value( "MaxDaysTilTrigger" ), Delay = Value( "DaysDelay" ), CheckAtEndOnly = Value( "CheckAtEndOnly" ) != 0,
+			};
 		} ).ToList();
 	}
 }
