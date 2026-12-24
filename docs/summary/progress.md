@@ -26,7 +26,7 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 | Visitors: needs | Partial | hunger, thirst, toilet, nausea, litter | thoughts, pranks, items in hand | unit tests |
 | Shops and side shows | Partial | chosen, paid, effects, prices | food ingredient, price opinion | unit tests, `test_park_life.gd` (shop sale) |
 | Rides | Partial | queue, ride, wear, breakdown, price | track rides, riders on some rides, upgrades | `tools/test_ride_visitors.gd` |
-| Track rides and coasters | Not started | | [port order](../decompile/subsystem-coaster.md#port-status-and-order); Placement preview of the original: two large side arrows for the track, a small in and out arrow pair for the queue and exit; ride loop | |
+| Track rides and coasters | Not started | prebuilt designs (`.cos`) are read by the parser, not shown; [port order](../decompile/subsystem-coaster.md#port-status-and-order); Placement preview of the original: two large side arrows for the track, a small in and out arrow pair for the queue and exit; ride loop | |
 | Cinematics | Partial | arrival flight on a new park, gate to a new park (open afterwards, board lettered), obstacle cameras | gate framing is OpenTPI's; board wording not checked against the original | `tools/test_cinematics.gd` |
 | Obstacles | Partial | one model per replaced obstacle (the lake, then what is left of it) | the work that opens them | by hand |
 | Hiring and staff list | Done | pool, hire, fire, patrol areas | rename, move | `tools/test_park_staff.gd`, `test_park_windows.gd` |

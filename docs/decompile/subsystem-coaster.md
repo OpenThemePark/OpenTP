@@ -329,18 +329,36 @@ Nothing of this runs in OpenTPI yet (checked 2026-12-24).
 
 Found in the data:
 
-- 51 prebuilt layouts, `Data/my coasters/*.cos` and `Data/My Coasters/*.cos` (two folders that differ
-  only by case). All start with version `2` and a UTF-16 name. No parser exists.
+- 51 prebuilt layouts in the pinned copy, `Data/my coasters/*.cos` and `Data/My Coasters/*.cos` (two
+  folders that differ only by case); the checked Inc install has none. Parsed by
+  `OpenTP.Files` `CosFile`.
 - `Game.exe` names pylon fields `Level`, `Loft`, `Rotate`, `Wobble`, `Pitch`, `IsSpecial`,
   `IsFirstSpecial` (strings at `009ae640`), and editor actions `ACTION_COASTER_*` (55–68).
 - `CoasterEditExtents` in the settings bounds the editor.
 
 Order of work, each step visible in game:
 
-1. Parse `.cos`: trace the reader, match pylon records to the fields above.
+1. Parse `.cos`: done; the four pylon values are not yet named.
 2. Draw a prebuilt layout: pylons and rail spline (`004cbd10`, not yet traced).
 3. Run a train on it (`004765e0`), then board visitors through the existing queue.
 4. Track rides without free height (go-karts, water rides): placement with the two track arrows and the
    queue/exit pair noted in [progress](../summary/progress.md).
 5. The editor: place, move, loft, rotate, wobble, stack, close the loop, costs.
 6. Save and load.
+
+## `.cos` design file
+
+Writer `0048f110` (called by `00493440`), little-endian, no compression. All 51 files parse to their
+last byte.
+
+| Part | Content |
+|---|---|
+| version | u32 `2` |
+| name | 33 pairs of UTF-16 characters: line 1 and line 2 interleaved |
+| header | five i32: unknown (0), ride `Info.Id`, cost (likely), origin x, origin y |
+| size | i32 width, i32 depth |
+| footprint | 40 x 40 cells of 8 bytes: i32 value, u8 flag, 3 padding |
+| pylons | i32 count, then count x (i32 x, i32 y, u8 flag bit 6, u8 flag bit 7) |
+| records | count x (i32 flags, i32 kind, f32 `+0xe0`, f32 `+0xe8`, f32 `+0xd8`, f32 `+0xdc`, i32 n, n x i32 segments) |
+
+Which of `Level`, `Loft`, `Rotate`, `Wobble`, `Pitch` each float is stays open.
