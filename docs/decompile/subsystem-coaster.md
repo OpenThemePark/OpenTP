@@ -376,3 +376,13 @@ In each coaster archive (read from `levels/arabian/rides/apcoast.wad`):
   and `cc_stack` whose `StackHeightNode` gives 18.88 per level.
 - `track.MD2`: one straight piece, 10 units long.
 - `looppylon*.MD2`: loop parts, not used yet.
+
+## Buying a design
+
+A design's ride id is the `Info.Id` of the ride it is built from. In the build window such a ride
+offers its designs or its station alone; the chosen one is drawn around the placed station and goes
+with it. Not done: the anchor tile is assumed, not traced; the track takes no footprint, costs
+nothing, is not saved and carries no visitors.
+
+Each ride's archive names its pieces differently (`stdpylon`/`pylon`/`pole`, `car`/`cart`); the log
+and boat rides have no `track.MD2` and get a plain strip.

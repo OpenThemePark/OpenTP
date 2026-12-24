@@ -546,6 +546,7 @@ public partial class ParkCursorController : Node
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
 		_context.Loader.Finance?.PayObject( _pendingPlacementObject.Metadata );
+		_context.Loader.BuildChosenCoaster( placedNode, _pendingPlacementObject.Metadata.Id, hoveredTile );
 		bool queueStarted = PlaceObjectAttachmentPaths( _pendingPlacementObject.Metadata, hoveredTile );
 		var (shapeWidth, shapeHeight) = PlacementValidator.GetShapeSize( _pendingPlacementObject.Metadata.Shape );
 		if ( shapeWidth <= 0 )

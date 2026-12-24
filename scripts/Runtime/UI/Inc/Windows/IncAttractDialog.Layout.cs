@@ -292,6 +292,9 @@ public sealed partial class IncAttractDialog
 		_revealButton = new Button { Name = "RevealRide", Visible = false };
 		_revealButton.Pressed += RevealRide;
 		buttonRow.AddChild(_revealButton);
+		_designButton = new Button { Name = "CoasterDesign", Visible = false };
+		_designButton.Pressed += NextDesign;
+		buttonRow.AddChild(_designButton);
 		_placeButton = IncButton.Create(_loader, "okay", _scale.V(32, 32), "Place selected object");
 		_placeButton.Pressed += OnPlacePressed;
 		buttonRow.AddChild(_placeButton);

@@ -1,32 +1,50 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
 /// <summary>
-/// A preview of a saved coaster design with the coaster's own pylon and track models. Cells,
-/// levels and order come from the file and the heights from the pylon's marker nodes; the
-/// curve between pylons is a stand-in, and special pylons are drawn as standard ones.
+/// Saved coaster designs drawn with the coaster's own pylon, track and car models. Cells,
+/// levels and order come from the file and heights from the pylon pieces; the curve between
+/// pylons is a stand-in, special pylons are drawn as standard ones and nobody rides.
 /// </summary>
 public partial class LevelLoader
 {
-	// stdpylon.MD2: TrackDummyCentre stands at 8.73; each level adds the cc_stack piece, whose
-	// StackHeightNode is 18.88 higher.
-	private const float PylonTop = 8.73f, PylonLevel = 18.88f;
+	/// <summary>A design the player can take: its file, sign name and listed price.</summary>
+	public sealed record CoasterDesign( string File, string Name, int Cost );
 
-	/// <summary>The designs of the player's Inc install for this park's coasters.</summary>
-	public string[] CoasterDesigns()
+	private sealed record CoasterModels( MeshInstance3D[] Cap, MeshInstance3D[] Stack, MeshInstance3D[] Track,
+		MeshInstance3D[] Car );
+
+	/// <summary>The design the next placed coaster is built with, chosen in the build window.</summary>
+	public string? ChosenCoasterDesign { get; set; }
+
+	// The player's designs, by the Info.Id of the ride each is built from.
+	private static IEnumerable<(string File, OpenTP.CosFile Design)> InstalledCoasterDesigns()
 	{
 		if ( GameData.DataDirectory( OpenTP.GameTitle.Inc ) is not { } data )
-			return [];
-		int park = CurrentLevel.ToLowerInvariant() switch { "science" => 1, "water" => 2, "arabian" => 3, _ => 0 };
-		return new[] { "my coasters", "My Coasters" }.Select( folder => Path.Combine( data, folder ) )
+			yield break;
+		foreach ( var file in new[] { "my coasters", "My Coasters" }.Select( folder => Path.Combine( data, folder ) )
 			.Where( Directory.Exists ).SelectMany( folder => Directory.GetFiles( folder, "*.cos" ) )
-			.Distinct( StringComparer.Ordinal ).Order( StringComparer.Ordinal )
-			.Where( file => Read( file ) is { } design && design.ObjectId / 1000 == park ).ToArray();
+			.Distinct( StringComparer.Ordinal ).Order( StringComparer.Ordinal ) )
+			if ( ReadCoaster( file ) is { } design )
+				yield return (file, design);
 	}
 
-	private static OpenTP.CosFile? Read( string file )
+	public IReadOnlyList<CoasterDesign> CoasterDesignsFor( int objectId )
+		=> InstalledCoasterDesigns().Where( d => d.Design.ObjectId == objectId )
+			.Select( d => new CoasterDesign( d.File, $"{d.Design.NameFirst} {d.Design.NameSecond}".Trim(), d.Design.Cost ) )
+			.ToList();
+
+	/// <summary>The designs for this park's rides.</summary>
+	public string[] CoasterDesigns()
+	{
+		int park = CurrentLevel.ToLowerInvariant() switch { "science" => 1, "water" => 2, "arabian" => 3, _ => 0 };
+		return InstalledCoasterDesigns().Where( d => d.Design.ObjectId / 1000 == park ).Select( d => d.File ).ToArray();
+	}
+
+	private static OpenTP.CosFile? ReadCoaster( string file )
 	{
 		try
 		{
@@ -39,32 +57,67 @@ public partial class LevelLoader
 		}
 	}
 
-	/// <summary>Draws one design with its origin cell on a map tile, replacing the last one.</summary>
+	/// <summary>Draws one of the park's designs on a map tile, replacing the last preview.</summary>
 	public string ShowCoasterDesign( int index, Vector2I origin )
 	{
 		HideCoasterDesign();
 		var files = CoasterDesigns();
-		if ( files.Length == 0 || Read( files[Mathf.PosMod( index, files.Length )] ) is not { } design )
+		if ( files.Length == 0 || ReadCoaster( files[Mathf.PosMod( index, files.Length )] ) is not { } design ||
+			 DrawCoaster( design, origin ) is not { } holder )
 			return "";
+		holder.Name = "coaster_preview";
+		return $"{design.NameFirst} {design.NameSecond}".Trim() + $" ({design.Pylons.Count} pylons)";
+	}
 
-		if ( ModelsOfCoaster( design.ObjectId ) is not var (cap, stack, trackParts, carParts) )
-			return "";
-		var holder = new Node3D { Name = "coaster_preview" };
-		AddChild( holder );
+	public void HideCoasterDesign()
+	{
+		if ( GetNodeOrNull( "coaster_preview" ) is not { } old )
+			return;
+		RemoveChild( old );
+		old.QueueFree();
+	}
 
-		var trackBox = Bounds( trackParts );
-		var capCentre = Bounds( cap ).GetCenter() with { Y = 0 };
+	/// <summary>
+	/// Builds the chosen design with a ride just placed, gone with it. The design's cells are
+	/// read from the ride's anchor tile, which is not yet traced in Game.exe.
+	/// </summary>
+	public void BuildChosenCoaster( Node3D ride, int objectId, Vector2I anchor )
+	{
+		if ( ChosenCoasterDesign is not { } file || ReadCoaster( file ) is not { } design || design.ObjectId != objectId ||
+			 DrawCoaster( design, anchor ) is not { } holder )
+			return;
+		ride.TreeExiting += () =>
+		{
+			if ( IsInstanceValid( holder ) )
+				holder.QueueFree();
+		};
+	}
+
+	private Node3D? DrawCoaster( OpenTP.CosFile design, Vector2I origin )
+	{
+		if ( ModelsOfCoaster( design.ObjectId ) is not { } models || design.Pylons.Count < 2 )
+			return null;
+		var holder = new Node3D { Name = "coaster" };
+		AddChild( holder, forceReadableName: true );
+
+		var capBox = Bounds( models.Cap );
+		var capCentre = capBox.GetCenter() with { Y = 0 };
+		// The pylon's top carries the track; a stacked level is as high as its own piece, and
+		// the rides without one repeat the pylon.
+		var stack = models.Stack.Length > 0 ? models.Stack : models.Cap;
+		var stackBox = Bounds( stack );
+		float top = capBox.End.Y, level = stackBox.Size.Y;
+		var trackBox = models.Track.Length > 0 ? Bounds( models.Track ) : new Aabb( new( -1, -0.5f, -5 ), new( 2, 1, 10 ) );
 
 		var tops = design.Pylons.Select( pylon =>
 		{
 			var foot = holder.ToLocal( MapTileCentre( origin + new Vector2I( pylon.Cell.X, pylon.Cell.Y ) ) );
 			var turn = new Transform3D( new Basis( Vector3.Up, pylon.ValueE0 ), foot ) *
 				new Transform3D( Basis.Identity, -capCentre );
-			for ( int level = 0; level < pylon.Kind; level++ )
-				Stamp( holder, stack, turn.Translated( Vector3.Up * (level * PylonLevel - PylonTop) ) );
-			Stamp( holder, cap, turn.Translated( Vector3.Up * (pylon.Kind * PylonLevel) ) );
-			// The rail's underside rests on the pylon.
-			return foot + Vector3.Up * (PylonTop + pylon.Kind * PylonLevel + trackBox.Size.Y / 2);
+			for ( int i = 0; i < pylon.Kind; i++ )
+				Stamp( holder, stack, turn.Translated( Vector3.Up * (i * level - stackBox.Position.Y) ) );
+			Stamp( holder, models.Cap, turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
+			return foot + Vector3.Up * (top + pylon.Kind * level + trackBox.Size.Y / 2);
 		} ).ToArray();
 
 		var curve = new Curve3D();
@@ -72,6 +125,18 @@ public partial class LevelLoader
 		{
 			var tangent = (tops[(i + 1) % tops.Length] - tops[(i - 1 + tops.Length) % tops.Length]) / 6;
 			curve.AddPoint( tops[i % tops.Length], -tangent, tangent );
+		}
+		var track = models.Track;
+		MeshInstance3D? plain = null;
+		if ( track.Length == 0 )
+		{
+			// Water rides generate their trough from cross-sections, not traced yet.
+			plain = new MeshInstance3D
+			{
+				Mesh = new BoxMesh { Size = trackBox.Size },
+				MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color( 0.45f, 0.3f, 0.2f ) },
+			};
+			track = [plain];
 		}
 		float length = curve.GetBakedLength();
 		int pieces = Mathf.Max( 1, Mathf.RoundToInt( length / (trackBox.Size.Z / 2) ) );
@@ -84,50 +149,59 @@ public partial class LevelLoader
 				continue;
 			var facing = Basis.LookingAt( piece.Normalized(),
 				Math.Abs( piece.Normalized().Y ) > 0.99f ? Vector3.Right : Vector3.Up );
-			Stamp( holder, trackParts, new Transform3D( facing * Basis.FromScale( new Vector3( 1, 1, piece.Length() / trackBox.Size.Z ) ),
+			Stamp( holder, track, new Transform3D( facing * Basis.FromScale( new Vector3( 1, 1, piece.Length() / trackBox.Size.Z ) ),
 				(from + to) / 2 ) * new Transform3D( Basis.Identity, -trackBox.GetCenter() ) );
 		}
-		// Five cars, as the game groups them, down in the trough of the track.
-		var carBox = Bounds( carParts );
-		var seat = new Vector3( -carBox.GetCenter().X, -trackBox.Size.Y / 2 - carBox.Position.Y + 1f, -carBox.GetCenter().Z );
-		var cars = Enumerable.Range( 0, 5 ).Select( _ =>
-		{
-			var car = new Node3D();
-			Stamp( car, carParts, new Transform3D( Basis.Identity, seat ) );
-			return car;
-		} ).ToArray();
-		var train = new CoasterTrain();
-		holder.AddChild( train );
-		train.Init( curve, cars, carBox.Size.Z + 0.5f );
 
-		foreach ( var part in cap.Concat( stack ).Concat( trackParts ).Concat( carParts ) )
+		if ( models.Car.Length > 0 )
+		{
+			// Five cars, as the game groups them, down in the trough of the track.
+			var carBox = Bounds( models.Car );
+			var seat = new Vector3( -carBox.GetCenter().X, -trackBox.Size.Y / 2 - carBox.Position.Y + 1f, -carBox.GetCenter().Z );
+			var cars = Enumerable.Range( 0, 5 ).Select( _ =>
+			{
+				var car = new Node3D();
+				Stamp( car, models.Car, new Transform3D( Basis.Identity, seat ) );
+				return car;
+			} ).ToArray();
+			var train = new CoasterTrain();
+			holder.AddChild( train );
+			train.Init( curve, cars, carBox.Size.Z + 0.5f );
+		}
+
+		plain?.Free();
+		foreach ( var part in models.Cap.Concat( models.Stack ).Concat( models.Track ).Concat( models.Car ) )
 			part.Free();
-		return $"{design.NameFirst} {design.NameSecond}".Trim() + $" ({design.Pylons.Count} pylons)";
+		return holder;
 	}
 
-	/// <summary>The meshes of the pylon and track models in a coaster's archive.</summary>
-	private (MeshInstance3D[] Cap, MeshInstance3D[] Stack, MeshInstance3D[] Track, MeshInstance3D[] Car)? ModelsOfCoaster( int objectId )
+	/// <summary>The pieces in a ride's own archive; they are named differently from ride to ride.</summary>
+	private CoasterModels? ModelsOfCoaster( int objectId )
 	{
-		// A design may name a variant the catalogue does not sell; any coaster of the park will do.
-		var coasters = _objectCatalog.GetAll()
-			.Where( o => !string.IsNullOrEmpty( o.WadPath ) && _fs.FileExists( $"{o.WadPath}/stdpylon.MD2" ) )
-			.OrderBy( o => o.Metadata?.Id == objectId ? 0 : 1 ).FirstOrDefault();
-		if ( coasters == null )
+		var ride = _objectCatalog.GetAll().FirstOrDefault( o => o.Metadata?.Id == objectId );
+		if ( ride == null || string.IsNullOrEmpty( ride.WadPath ) )
 			return null;
 
-		var textures = new System.Collections.Generic.Dictionary<string, ImageTexture>(
-			GetOrBuildTerrainTextureCache(), StringComparer.OrdinalIgnoreCase );
-		foreach ( var entry in GetOrLoadWadTextureCache( coasters.WadPath ) )
+		var textures = new Dictionary<string, ImageTexture>( GetOrBuildTerrainTextureCache(), StringComparer.OrdinalIgnoreCase );
+		foreach ( var entry in GetOrLoadWadTextureCache( ride.WadPath ) )
 			textures[entry.Key] = entry.Value;
 
 		// The loader merges a model into one instance: one part at a time is spawned by leaving
 		// the others without faces, which keeps the transform hierarchy whole.
-		MeshInstance3D[] Part( string file, string? name )
+		MeshInstance3D[] Part( Func<string, bool> wanted, params string[] files )
 		{
-			var model = new OpenTP.ModelFile( new MemoryStream( _fs.ReadAllBytes( $"{coasters.WadPath}/{file}" ) ) );
+			var file = files.FirstOrDefault( name => _fs.FileExists( $"{ride.WadPath}/{name}" ) );
+			if ( file == null )
+				return [];
+			var model = new OpenTP.ModelFile( new MemoryStream( _fs.ReadAllBytes( $"{ride.WadPath}/{file}" ) ) );
+			bool any = false;
 			foreach ( var mesh in model.Meshes )
-				if ( name != null && !mesh.Name.TrimEnd( '\0' ).Equals( name, StringComparison.OrdinalIgnoreCase ) )
+				if ( wanted( mesh.Name.TrimEnd( '\0' ).ToLowerInvariant() ) )
+					any = true;
+				else
 					mesh.Indices = [];
+			if ( !any )
+				return [];
 			// Kept off the tree: the stamps copy the mesh and its transform.
 			var template = new Node3D();
 			SpawnModel( model, file, textures, template, out _ );
@@ -138,8 +212,12 @@ public partial class LevelLoader
 			return parts;
 		}
 
-		var models = (Part( "stdpylon.MD2", "cc_pylon" ), Part( "stdpylon.MD2", "cc_stack" ), Part( "track.MD2", null ), Part( "car.MD2", null ));
-		return models is ([_, ..], [_, ..], [_, ..], [_, ..]) ? models : null;
+		string[] pylons = ["stdpylon.MD2", "pylon.MD2", "pole.MD2"];
+		var cap = Part( name => name.Contains( "pylon" ), pylons );
+		if ( cap.Length == 0 )
+			return null;
+		return new CoasterModels( cap, Part( name => name is "cc_stack" or "stack", pylons ),
+			Part( _ => true, "track.MD2" ), Part( _ => true, "car.MD2", "cart.MD2" ) );
 	}
 
 	private static Aabb Bounds( MeshInstance3D[] parts )
@@ -153,13 +231,5 @@ public partial class LevelLoader
 			holder.AddChild( copy );
 			copy.Transform = at * part.Transform;
 		}
-	}
-
-	public void HideCoasterDesign()
-	{
-		if ( GetNodeOrNull( "coaster_preview" ) is not { } old )
-			return;
-		RemoveChild( old );
-		old.QueueFree();
 	}
 }

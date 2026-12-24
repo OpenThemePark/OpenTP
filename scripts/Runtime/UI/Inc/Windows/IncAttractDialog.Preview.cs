@@ -127,6 +127,7 @@ public sealed partial class IncAttractDialog
 	private void UpdateTicketButton()
 	{
 		_shownBalance = LobbyProgress.GoldenTickets;
+		UpdateDesignButton();
 		int cost = _currentSelection?.Tickets ?? 0;
 		_placeButton.Visible = cost == 0;
 		_revealButton.Visible = cost > 0;
@@ -165,6 +166,7 @@ public sealed partial class IncAttractDialog
 		}
 		GD.Print($"[IncAttractDialog] Place request for {_currentSelection.Definition.DisplayName}");
 		CloseDialog();
+		_loader.ChosenCoasterDesign = SelectedDesign;
 		PlaceRequested?.Invoke(_currentSelection.Definition);
 	}
 
