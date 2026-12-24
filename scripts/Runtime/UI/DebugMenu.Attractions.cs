@@ -42,6 +42,21 @@ public partial class DebugMenu
 		count.ValueChanged += value => LobbyProgress.GoldenKeys = (int)value;
 		keys.AddChild( count );
 		tab.AddChild( keys );
+
+		// Coasters are not built yet: a design is only drawn, around the tile in view.
+		var coaster = new Button { Text = "Preview next coaster design" };
+		int design = 0;
+		coaster.Pressed += () =>
+		{
+			var view = GetViewport().GetCamera3D();
+			var middle = GetViewport().GetVisibleRect().Size / 2;
+			var from = view.ProjectRayOrigin( middle );
+			var along = view.ProjectRayNormal( middle );
+			var ground = along.Y < -0.01f ? from - along * (from.Y / along.Y) : from;
+			var name = _loader.ShowCoasterDesign( design++, _loader.MapTileAt( ground ) );
+			coaster.Text = name.Length == 0 ? "No coaster design for this park" : $"Next design (showing {name})";
+		};
+		tab.AddChild( coaster );
 		tab.VisibilityChanged += () => { if ( tab.IsVisibleInTree() ) RefreshAttractions(); };
 	}
 

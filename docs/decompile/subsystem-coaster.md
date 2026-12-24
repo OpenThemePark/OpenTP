@@ -339,7 +339,8 @@ Found in the data:
 Order of work, each step visible in game:
 
 1. Parse `.cos`: done; the four pylon values are not yet named.
-2. Draw a prebuilt layout: pylons and rail spline (`004cbd10`, not yet traced).
+2. Draw a prebuilt layout: preview done (`LevelLoader.CoasterPreview.cs`, debug menu, Attractions tab)
+   with stand-in level height and curve; the spline (`004cbd10`) and the ride's models are not traced.
 3. Run a train on it (`004765e0`), then board visitors through the existing queue.
 4. Track rides without free height (go-karts, water rides): placement with the two track arrows and the
    queue/exit pair noted in [progress](../summary/progress.md).
@@ -361,4 +362,6 @@ last byte.
 | pylons | i32 count, then count x (i32 x, i32 y, u8 flag bit 6, u8 flag bit 7) |
 | records | count x (i32 flags, i32 kind, f32 `+0xe0`, f32 `+0xe8`, f32 `+0xd8`, f32 `+0xdc`, i32 n, n x i32 segments) |
 
-Which of `Level`, `Loft`, `Rotate`, `Wobble`, `Pitch` each float is stays open.
+The reader (`0048ff00`) stacks each pylon `kind` times (its level) and adds the placement rotation to
+`+0xe0` (so `+0xe0` is `Rotate`). File order is track order. Which of `Loft`, `Wobble`, `Pitch` the
+other three floats are stays open.
