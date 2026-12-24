@@ -64,6 +64,10 @@ The runtime reads the original files from the install folders, never writes to t
 
 Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu,science,jungle 101`
 
+## Park HUD
+
+One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, path, demolish, first person) with the happiness gauge, money and date, the six category buttons (`IncBottomBar`), then compass, turn, zoom and game menu (`IncCameraCluster`). The postcard tool is no longer offered. Settings (`OptionsMenuDialog`) are a light sheet with picture tabs; with a pad: L1/R1 change tab, square applies, triangle restores defaults.
+
 ## Android
 
 First version, for handhelds such as the AYN Thor (one screen).
@@ -75,7 +79,7 @@ DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --
 - Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
 - Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
 - Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
-- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): left stick or d-pad moves a pointer, A clicks, X right-clicks, B/Start are Escape, right stick pans, triggers zoom, shoulders turn the view.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`, no visible pointer): in a park the d-pad or left stick moves the square tile by tile; in menus and windows it jumps between buttons; triangle (Godot Y) switches the park between both. Cross clicks, square right-clicks, circle/Start are Escape, Select opens the debug menu, right stick pans, triggers zoom, shoulders turn the view or change tab. In first person the left stick walks, the right stick looks around. Button hints are drawn at the top.
 - Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
 
 ## Build / Test

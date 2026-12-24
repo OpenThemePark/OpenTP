@@ -105,6 +105,8 @@ public partial class CamcorderCamera : Camera3D
 		if ( !_isActive )
 			return;
 
+		LookWithStick( (float)delta );
+
 		// Handle movement input (Arrow keys or ZQSD for AZERTY keyboards)
 		var motion = Vector2.Zero;
 
@@ -131,6 +133,21 @@ public partial class CamcorderCamera : Camera3D
 				var moved = _groundPosition - before;
 				_footsteps.Advance( this, _terrainHeightSource, new Vector2( moved.X, moved.Z ).Length(), isRunning );
 			}
+		}
+	}
+
+	// The pad's right stick turns the head. Walking already comes through the ui_ actions.
+	private void LookWithStick( float delta )
+	{
+		foreach ( int pad in GamepadControls.Pads )
+		{
+			var stick = new Vector2( Input.GetJoyAxis( pad, JoyAxis.RightX ), Input.GetJoyAxis( pad, JoyAxis.RightY ) );
+			if ( stick.Length() < 0.2f )
+				continue;
+			const float degreesPerSecond = 130f;
+			_yaw -= Mathf.DegToRad( stick.X * degreesPerSecond * delta );
+			PitchDegrees = Mathf.Clamp( PitchDegrees - stick.Y * degreesPerSecond * delta, MinPitchDegrees, MaxPitchDegrees );
+			ApplyGroundTransform();
 		}
 	}
 

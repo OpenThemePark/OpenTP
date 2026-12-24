@@ -1,80 +1,82 @@
 using Godot;
 using OpenTP.Simulation.Finance;
 
-/// <summary>Top-left status area: happiness gauge + money label.</summary>
+/// <summary>Money and date on the bottom bar, right of the action dock.</summary>
 public sealed partial class IncStatusWidget : Control
 {
 	private GameUiScale _scale;
-	private LevelLoader _loader = null!;
-	private Bf4Label _money = null!;
+	private GameUiContext _context = null!;
+	private Bf4Label _money = null!, _date = null!;
 	private GameLanguage _fontLanguage;
 	private int? _shownBalance;
 
-	public void Init( GameUiScale scale, LevelLoader loader )
+	public void Init( GameUiScale scale, GameUiContext context )
 	{
 		_scale      = scale;
-		_loader     = loader;
+		_context    = context;
 		MouseFilter = MouseFilterEnum.Ignore;
 		Build();
 		RefreshBalance();
+		RefreshDate();
 	}
 
 	private void Build()
 	{
-		AnchorLeft   = 0f; AnchorRight  = 0f;
-		AnchorTop    = 0f; AnchorBottom = 0f;
-		OffsetLeft   =  _scale.F( 8 );
-		OffsetRight  =  _scale.F( 220 );
-		OffsetTop    =  _scale.F( 6 );
+		AnchorTop = AnchorBottom = 1f;
+		OffsetLeft = _scale.F( 178 );
+		OffsetRight = _scale.F( 306 );
+		OffsetTop = -_scale.F( IncHudOverlay.BarHeight - 4 );
+		OffsetBottom = -_scale.F( 4 );
 
-		var hbox = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		hbox.SetAnchorsPreset( LayoutPreset.FullRect );
-		hbox.AddThemeConstantOverride( "separation", _scale.I( 10 ) );
-		AddChild( hbox );
+		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+		column.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		AddChild( column );
 
-		// Happiness gauge — left 64×128 half of the 128×128 sprite sheet.
-		Texture2D? gaugeTex = null;
-		var fullTex = GameUiTextures.Load( "happyguage" );
-		if ( fullTex != null )
-			gaugeTex = new AtlasTexture { Atlas = fullTex, Region = new Rect2( 0, 0, 64, 128 ) };
-
-		var gauge = new TextureRect
-		{
-			Texture           = gaugeTex,
-			CustomMinimumSize = _scale.V( 48, 96 ),
-			StretchMode       = TextureRect.StretchModeEnum.KeepAspectCentered,
-			ExpandMode        = TextureRect.ExpandModeEnum.IgnoreSize,
-		};
-		hbox.AddChild( gauge );
-
-		// Same art scale as the gauge. The native size variant per resolution is not proven,
-		// nor is the shadow displacement; its colour and alpha are those of 0054af60.
 		_money = new Bf4Label
 		{
-			Name              = "Money",
-			PixelScale        = _scale.F( 0.75f ),
-			ShadowColour      = new Color( 0, 0, 0, MoneyDisplayCore.ShadowAlpha / 255f ),
-			ShadowOffset      = new Vector2( -4, 4 ),
-			SizeFlagsVertical = SizeFlags.ExpandFill,
-			MouseFilter       = MouseFilterEnum.Ignore,
+			Name         = "Money",
+			PixelScale   = _scale.F( 0.5f ),
+			ShadowColour = new Color( 0, 0, 0, MoneyDisplayCore.ShadowAlpha / 255f ),
+			ShadowOffset = new Vector2( -3, 3 ),
+			MouseFilter  = MouseFilterEnum.Ignore,
+		};
+		// Colour and (1,1) shadow of UI_RefreshDate (0054b410); the shadow colour is not read.
+		_date = new Bf4Label
+		{
+			Name         = "Date",
+			PixelScale   = _scale.F( 0.65f ),
+			ShadowColour = new Color( 0, 0, 0, MoneyDisplayCore.ShadowAlpha / 255f ),
+			ShadowOffset = new Vector2( 2, 2 ),
+			MouseFilter  = MouseFilterEnum.Ignore,
 		};
 		_fontLanguage = GameOptions.Language;
-		_money.SetFont( "CASHBIG", _fontLanguage );
-		hbox.AddChild( _money );
+		SetFonts();
+		column.AddChild( _money );
+		column.AddChild( _date );
 	}
 
-	public override void _Process( double delta ) => RefreshBalance();
+	private void SetFonts()
+	{
+		_money.SetFont( "CASHBIG", _fontLanguage );
+		_date.SetFont( "DATEBIG", _fontLanguage );
+	}
 
-	/// <summary>UI_RefreshBalanceLabel (0054af60): text and colour follow the account.</summary>
-	private void RefreshBalance()
+	public override void _Process( double delta )
 	{
 		if ( _fontLanguage != GameOptions.Language )
 		{
 			_fontLanguage = GameOptions.Language;
-			_money.SetFont( "CASHBIG", _fontLanguage );
+			SetFonts();
+			_shownBalance = null;
 		}
+		RefreshBalance();
+		RefreshDate();
+	}
 
-		int? balance = _loader.Finance?.Balance;
+	/// <summary>UI_RefreshBalanceLabel (0054af60): text and colour follow the account.</summary>
+	private void RefreshBalance()
+	{
+		int? balance = _context.Loader.Finance?.Balance;
 		if ( balance == _shownBalance )
 			return;
 		_shownBalance = balance;
@@ -85,4 +87,6 @@ public sealed partial class IncStatusWidget : Control
 		uint colour = MoneyDisplayCore.Colour( value );
 		_money.SetText( MoneyDisplayCore.Format( value ), new Color( colour << 8 | 0xff ) );
 	}
+
+	private void RefreshDate() => _date.SetText( _context.Clock.CurrentDateString, new Color( "e6e6ff" ) );
 }

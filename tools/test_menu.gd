@@ -153,7 +153,7 @@ func settings_checks(dialog: Control):
 		await shot("options_" + tab)
 	await use("language_next")
 	await use("apply")
-	check(option("tab_graphics").text == "Graphismes", "the options follow the language at once")
+	check(option("tab_graphics").tooltip_text == "Graphismes", "the options follow the language at once")
 	await use("tab_graphics")
 	await shot("options_french")
 	await use("tab_language")

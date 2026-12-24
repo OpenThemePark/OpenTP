@@ -13,7 +13,6 @@ public partial class IncBuildLayer : CanvasLayer
 	private IncParkAwardsDialog _parkAwardsDialog = null!;
 	private IncResearchLabDialog _researchLabDialog = null!;
 	private IncCameraStaticOverlay _cameraStaticOverlay = null!;
-	private IncMd2Button _menuButton = null!;
 	private ParkCursorController? _cursorController;
 
 	public void Init( LevelLoader loader, float uiScale = 1.0f )
@@ -54,19 +53,6 @@ public partial class IncBuildLayer : CanvasLayer
 		root.AddChild( _bottomBar );
 		_bottomBar.Init( scale, OnBottomBarCommand );
 
-		_menuButton = IncButton.Create( loader, "options", scale.V( 42, 42 ), "Game menu" );
-		_menuButton.AnchorLeft = 1f;
-		_menuButton.AnchorRight = 1f;
-		_menuButton.AnchorTop = 0f;
-		_menuButton.AnchorBottom = 1f;
-		_menuButton.OffsetLeft = -scale.F( 58 );
-		_menuButton.OffsetRight = -scale.F( 16 );
-		_menuButton.OffsetTop = scale.F( 58 );
-		_menuButton.OffsetBottom = scale.F( 16 );
-		_menuButton.ZIndex = 80;
-		_menuButton.Pressed += OpenGameMenu;
-		root.AddChild( _menuButton );
-
 		_cameraStaticOverlay = new IncCameraStaticOverlay();
 		root.AddChild( _cameraStaticOverlay );
 	}
@@ -80,7 +66,6 @@ public partial class IncBuildLayer : CanvasLayer
 	public void SetBottomBarVisible( bool visible )
 	{
 		_bottomBar.SetVisible( visible );
-		_menuButton.Visible = visible;
 	}
 
 	public void OpenParkAwards( string parkName = "" )
@@ -119,32 +104,5 @@ public partial class IncBuildLayer : CanvasLayer
 	private void OnPlaceRequested( IGameObject definition )
 	{
 		_cursorController?.BeginObjectPlacement( definition );
-	}
-
-	private void OpenGameMenu()
-	{
-		var pauseMenu = FindFirstNodeOfType<PauseMenu>( GetTree().Root );
-		if ( pauseMenu == null )
-		{
-			GD.PrintErr( "[IncBuildLayer] PauseMenu not found; cannot open game menu." );
-			return;
-		}
-
-		pauseMenu.OpenGameMenu();
-	}
-
-	private static T? FindFirstNodeOfType<T>( Node root ) where T : Node
-	{
-		if ( root is T result )
-			return result;
-
-		foreach ( var child in root.GetChildren() )
-		{
-			var found = FindFirstNodeOfType<T>( child );
-			if ( found != null )
-				return found;
-		}
-
-		return null;
 	}
 }

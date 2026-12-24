@@ -54,7 +54,9 @@ public sealed partial class MainMenu : Node
 		layer.AddChild( _screen );
 		_screen.AddChild( Gradient( new Color( "0b86cf" ), new Color( "13c4f4" ) ) );
 		var title = Text( "OpenTPI", 110, Colors.White );
-		title.Position = new Vector2( Left, 50 );
+		title.Position = new Vector2( 0, 30 );
+		title.Size = new Vector2( 1920, 140 );
+		title.HorizontalAlignment = HorizontalAlignment.Center;
 		_screen.AddChild( title );
 		_options = new OptionsMenuDialog();
 		_options.Init( GetTree().Root );
@@ -83,63 +85,6 @@ public sealed partial class MainMenu : Node
 		LobbyController.AnimateIslands( _loader, _islands );
 		if ( _globe != null && IsInstanceValid( _globe ) )
 			_globe.RotateY( (float)delta * 0.25f );
-	}
-
-	private sealed partial class RoundButton : Button
-	{
-		public enum Glyph { Back, Mods, Gear, Power }
-
-		private readonly Glyph _glyph;
-
-		public RoundButton( Glyph glyph )
-		{
-			_glyph = glyph;
-			CustomMinimumSize = new Vector2( 96, 96 );
-			FocusMode = FocusModeEnum.None;
-			MouseDefaultCursorShape = CursorShape.PointingHand;
-			foreach ( var state in new[] { "normal", "hover", "pressed", "focus" } )
-				AddThemeStyleboxOverride( state, new StyleBoxEmpty() );
-			MouseEntered += QueueRedraw;
-			MouseExited += QueueRedraw;
-		}
-
-		public override void _Draw()
-		{
-			var c = Size / 2f;
-			float r = Mathf.Min( Size.X, Size.Y ) / 2f - 4f;
-			DrawCircle( c + new Vector2( 0, 4 ), r + 2f, new Color( 0, 0, 0, 0.25f ) );
-			DrawCircle( c, r, IsHovered() ? new Color( "1a86d8" ) : new Color( "0a4f8f" ) );
-			DrawCircle( c - new Vector2( 0, r * 0.28f ), r * 0.66f, new Color( 1, 1, 1, 0.13f ) );
-			DrawArc( c, r, 0, Mathf.Tau, 64, IsHovered() ? new Color( "ffd83d" ) : Colors.White, 5f, true );
-			var white = Colors.White;
-			float u = r / 44f;
-			switch ( _glyph )
-			{
-				case Glyph.Back:
-					DrawPolyline( new[] { c + new Vector2( 2, -18 ) * u, c + new Vector2( -18, 0 ) * u, c + new Vector2( 2, 18 ) * u }, white, 8 * u, true );
-					DrawLine( c + new Vector2( -16, 0 ) * u, c + new Vector2( 20, 0 ) * u, white, 8 * u, true );
-					break;
-				case Glyph.Mods: // Four blocks, one set apart.
-					foreach ( var at in new[] { new Vector2( -19, -1 ), new Vector2( -19, 19 ), new Vector2( 1, 19 ) } )
-						DrawRect( new Rect2( c + (at - new Vector2( 0, 2 )) * u, new Vector2( 17, 17 ) * u ), white );
-					DrawSetTransform( c + new Vector2( 11, -13 ) * u, Mathf.Pi / 4f );
-					DrawRect( new Rect2( new Vector2( -8.5f, -8.5f ) * u, new Vector2( 17, 17 ) * u ), white );
-					DrawSetTransform( Vector2.Zero );
-					break;
-				case Glyph.Gear:
-					for ( int tooth = 0; tooth < 8; tooth++ )
-					{
-						var direction = Vector2.FromAngle( tooth * Mathf.Tau / 8f );
-						DrawLine( c + direction * 14 * u, c + direction * 24 * u, white, 9 * u, true );
-					}
-					DrawArc( c, 13 * u, 0, Mathf.Tau, 40, white, 9 * u, true );
-					break;
-				case Glyph.Power:
-					DrawArc( c + new Vector2( 0, 2 ) * u, 18 * u, -Mathf.Pi / 2f + 0.65f, Mathf.Pi * 1.5f - 0.65f, 48, white, 7 * u, true );
-					DrawLine( c + new Vector2( 0, -23 ) * u, c + new Vector2( 0, -1 ) * u, white, 7 * u, true );
-					break;
-			}
-		}
 	}
 
 	// Escape goes back one page; P and Escape never reach the in-game pause menu from here.
@@ -180,28 +125,55 @@ public sealed partial class MainMenu : Node
 	{
 		_icons?.QueueFree();
 		_icons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End,
-			Position = new Vector2( 1920 - Left - 640, 56 ), Size = new Vector2( 640, 140 ) };
-		_icons.AddThemeConstantOverride( "separation", 26 );
+			Position = new Vector2( 1920 - 40 - 760, 36 ), Size = new Vector2( 760, 80 ) };
+		_icons.AddThemeConstantOverride( "separation", 30 );
 		_page.AddChild( _icons );
 		if ( _history.Count > 0 )
-			Icon( "back", RoundButton.Glyph.Back, T( "Back", "Retour" ), Back );
-		Icon( "mods", RoundButton.Glyph.Mods, "Mods", () => { if ( Page != "mods" ) Show( ModsPage ); } );
-		Icon( "settings", RoundButton.Glyph.Gear, T( "Settings", "Paramètres" ), () => _options.Open() );
-		Icon( "quit", RoundButton.Glyph.Power, T( "Quit", "Quitter" ), () => GetTree().Quit() );
+			Entry( "back", "circle", T( "Back", "Retour" ), Back );
+		Entry( "mods", "square", "Mods", () => { if ( Page != "mods" ) Show( ModsPage ); } );
+		Entry( "settings", "options", T( "Settings", "Paramètres" ), () => _options.Open() );
+		_quit = Entry( "quit", "triangle", T( "Quit", "Quitter" ), () => GetTree().Quit() );
 	}
 
-	private void Icon( string name, RoundButton.Glyph glyph, string caption, Action pressed )
+	private Button _quit = null!;
+
+	/// <summary>The pad's shortcuts, the ones written beside each entry.</summary>
+	public bool PadShortcut( JoyButton button )
 	{
-		var column = new VBoxContainer { CustomMinimumSize = new Vector2( 120, 0 ), MouseFilter = Control.MouseFilterEnum.Ignore };
-		var button = new RoundButton( glyph ) { Name = $"icon_{name}", TooltipText = caption,
-			SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+		if ( UiWindowStack.HasAny )
+			return false;
+		switch ( button )
+		{
+			case JoyButton.X:
+				if ( Page != "mods" ) Show( ModsPage );
+				return true;
+			case JoyButton.Start:
+				_options.Open();
+				return true;
+			case JoyButton.Y: // twice, so that a stray press does not leave the game
+				if ( _quit.HasMeta( "armed" ) ) GetTree().Quit();
+				_quit.SetMeta( "armed", true );
+				_quit.Text = T( "Press again", "Encore pour quitter" );
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private Button Entry( string name, string prompt, string caption, Action pressed )
+	{
+		var button = new Button { Name = $"icon_{name}", Text = caption, Flat = true, FocusMode = Control.FocusModeEnum.None,
+			MouseDefaultCursorShape = Control.CursorShape.PointingHand, CustomMinimumSize = new Vector2( 0, 64 ),
+			Icon = GD.Load<Texture2D>( $"res://content/input/ps_{prompt}.png" ) };
+		button.AddThemeConstantOverride( "icon_max_width", 48 );
+		button.AddThemeConstantOverride( "h_separation", 10 );
+		button.AddThemeFontSizeOverride( "font_size", 30 );
+		button.AddThemeColorOverride( "font_color", Colors.White );
+		button.AddThemeColorOverride( "font_hover_color", new Color( "ffd83d" ) );
 		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.TextClick );
 		button.Pressed += pressed;
-		column.AddChild( button );
-		var label = Text( caption, 24, Colors.White );
-		label.HorizontalAlignment = HorizontalAlignment.Center;
-		column.AddChild( label );
-		_icons.AddChild( column );
+		_icons.AddChild( button );
+		return button;
 	}
 
 	private void Rebuild()
@@ -212,13 +184,25 @@ public sealed partial class MainMenu : Node
 	private void MainPage()
 	{
 		Page = "main";
-		Tile( 0, T( "Campaign", "Campagne" ),
-			Slot( 0, 250, 700 ), () => Show( CampaignPage ), "jungle", 0f );
-		Tile( 1, T( "Free play", "Mode Libre" ),
-			Slot( 1, 250, 700 ), () => Show( FreePage ), "fantasy", 0f );
-		var multiplayer = Slot( 2, 250, 700 );
-		Tile( 2, T( "Multiplayer", "Multijoueur" ),
-			multiplayer, null, "", 0f, picture: GlobeView( multiplayer.Size ) );
+		Tile( 0, T( "Campaign", "Campagne" ), new Rect2( 90, 230, 900, 440 ), () => Show( CampaignPage ), "jungle", 0f );
+		Tile( 1, T( "Free play", "Mode Libre" ), new Rect2( 90, 700, 900, 320 ), () => Show( FreePage ), "fantasy", 0f );
+		// Not open yet: the globe turns on its own, with no frame.
+		var at = new Rect2( 1070, 220, 760, 760 );
+		if ( GlobeView( at.Size ) is { } globe )
+		{
+			globe.Position = at.Position;
+			_page.AddChild( globe );
+		}
+		var multiplayer = new Button { Name = "tile2", Position = at.Position, Size = at.Size, Disabled = true,
+			FocusMode = Control.FocusModeEnum.None };
+		foreach ( var state in new[] { "normal", "hover", "pressed", "disabled", "focus" } )
+			multiplayer.AddThemeStyleboxOverride( state, new StyleBoxEmpty() );
+		_page.AddChild( multiplayer );
+		var soon = Text( T( "Multiplayer — soon", "Multijoueur — bientôt" ), 34, new Color( 1, 1, 1, 0.8f ) );
+		soon.Position = new Vector2( at.Position.X, at.End.Y - 20 );
+		soon.Size = new Vector2( at.Size.X, 50 );
+		soon.HorizontalAlignment = HorizontalAlignment.Center;
+		_page.AddChild( soon );
 	}
 
 	private void CampaignPage()
@@ -470,7 +454,7 @@ public sealed partial class MainMenu : Node
 	private Control GlobeView( Vector2 size )
 	{
 		var holder = new SubViewportContainer { Size = size, Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
-		var viewport = new SubViewport { Size = (Vector2I)size, OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X,
+		var viewport = new SubViewport { Size = (Vector2I)size, OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, TransparentBg = true,
 			RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
 		holder.AddChild( viewport );
 		_globe = _loader.LoadGlobeScene( viewport );
@@ -490,7 +474,7 @@ public sealed partial class MainMenu : Node
 			Fov = 45f, Near = radius * 0.05f, Far = radius * 40f,
 			Environment = new Godot.Environment
 			{
-				BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color( "050b1f" ),
+				BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color( 0, 0, 0, 0 ),
 				AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White,
 			},
 		};

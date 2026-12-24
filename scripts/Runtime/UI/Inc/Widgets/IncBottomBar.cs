@@ -137,10 +137,10 @@ public sealed partial class IncBottomBar : Control
 		AnchorTop    = 1f;   AnchorBottom = 1f;
 		OffsetLeft   = -_scale.F( 280 );
 		OffsetRight  =  _scale.F( 280 );
-		OffsetTop    = -_scale.F( 74 );
-		OffsetBottom = -_scale.F( 2 );
+		OffsetTop    = -_scale.F( IncHudOverlay.BarHeight );
+		OffsetBottom = 0;
 
-		var panel = new CenterContainer();
+		var panel = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
 		panel.SetAnchorsPreset( LayoutPreset.FullRect );
 		AddChild( panel );
 
@@ -263,6 +263,9 @@ public sealed partial class IncBottomBar : Control
 		_activeStem = stem;
 		SyncGizmoPressedState();
 		_menuPopup.Visible = true;
+		// Escape (and a pad's circle) closes the bubble like any window.
+		UiWindowStack.Remove( CloseMenu );
+		UiWindowStack.Push( CloseMenu, blocksCamera: false );
 		CallDeferred( nameof(PositionActiveMenu) );
 	}
 
@@ -286,7 +289,7 @@ public sealed partial class IncBottomBar : Control
 			FocusMode = FocusModeEnum.None,
 			MouseDefaultCursorShape = CursorShape.PointingHand,
 		};
-		button.AddThemeFontSizeOverride( "font_size", _scale.I( 11 ) );
+		button.AddThemeFontSizeOverride( "font_size", _scale.I( 15 ) );
 		button.AddThemeColorOverride( "font_color", new Color( "e6eef5" ) );
 		button.AddThemeColorOverride( "font_hover_color", Colors.White );
 		button.AddThemeColorOverride( "font_disabled_color", new Color( 1f, 1f, 1f, 0.45f ) );
@@ -329,6 +332,7 @@ public sealed partial class IncBottomBar : Control
 
 	private void CloseMenu()
 	{
+		UiWindowStack.Remove( CloseMenu );
 		_activeStem = null;
 		_menuPopup.Visible = false;
 		SyncGizmoPressedState();

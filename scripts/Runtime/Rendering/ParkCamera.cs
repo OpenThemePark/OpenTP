@@ -205,6 +205,19 @@ public partial class ParkCamera : Camera3D
 		}
 	}
 
+	/// <summary>Moves the view by one tile towards a screen direction, onto a tile centre.</summary>
+	public void StepTile( Vector2I direction, float size, Vector2 tileOffset )
+	{
+		var wanted = RightDir( _orbitYaw ) * direction.X - FwdDir( _orbitYaw ) * direction.Y;
+		var step = Mathf.Abs( wanted.X ) > Mathf.Abs( wanted.Z )
+			? new Vector2( Mathf.Sign( wanted.X ) * size, 0 ) : new Vector2( 0, Mathf.Sign( wanted.Z ) * size );
+		float Snap( float value, float offset ) => Mathf.Round( (value - offset) / size ) * size + offset;
+		_target.X = Snap( _target.X, tileOffset.X ) + step.X;
+		_target.Z = Snap( _target.Z, tileOffset.Y ) + step.Y;
+		ClampTarget();
+		UpdateTargetHeightFromTerrain();
+	}
+
 	private void Pan( Vector2 pixels )
 	{
 		float scale = Mathf.Lerp( 0.5f, 0.6f, ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin ) );
@@ -217,7 +230,7 @@ public partial class ParkCamera : Camera3D
 	// Right stick pans, triggers zoom. The left stick is the pointer (GamepadControls).
 	private void ReadSticks( float speed, float delta )
 	{
-		foreach ( int pad in Input.GetConnectedJoypads() )
+		foreach ( int pad in GamepadControls.Pads )
 		{
 			var stick = new Vector2( Input.GetJoyAxis( pad, JoyAxis.RightX ), Input.GetJoyAxis( pad, JoyAxis.RightY ) );
 			if ( stick.Length() > 0.2f )

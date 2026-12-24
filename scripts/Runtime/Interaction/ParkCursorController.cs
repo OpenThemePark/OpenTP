@@ -270,6 +270,10 @@ public partial class ParkCursorController : Node
 			case TerrainCursorTool.Delete:
 				SyncDeletePreview( _deleteAnchor ?? hoveredTile, hoveredTile );
 				break;
+			// With a pad there is no pointer: the square is the cursor.
+			case TerrainCursorTool.Pointer when GamepadControls.GridActive:
+				SyncPreview( new[] { hoveredTile }, PreviewKind.Path, true );
+				break;
 			default:
 				HidePreview();
 				break;

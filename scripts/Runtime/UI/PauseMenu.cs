@@ -100,77 +100,160 @@ public partial class PauseMenu : CanvasLayer
 		return root;
 	}
 
+	private enum Symbol { Resume, Save, Load, Player, Options, Home, Quit }
+
+	// A blue column on the left; the rest of the screen only veils the park, which stays in view.
 	private Control BuildPauseMenu()
 	{
-		var root = BuildOverlayRoot( 0.55f );
+		var root = BuildOverlayRoot( 0.28f );
+		var french = GameOptions.Language == GameLanguage.French;
 
-		var center = new CenterContainer();
-		center.SetAnchorsPreset( Control.LayoutPreset.FullRect );
-		root.AddChild( center );
+		var side = new Panel { AnchorBottom = 1f, OffsetRight = 600 };
+		side.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = new Color( 0.29f, 0.61f, 0.83f, 0.95f ) } );
+		root.AddChild( side );
 
-		var vbox = new VBoxContainer();
-		vbox.AddThemeConstantOverride( "separation", 14 );
-		vbox.Alignment = BoxContainer.AlignmentMode.Center;
-		center.AddChild( vbox );
+		var column = new VBoxContainer { Position = new Vector2( 50, 56 ), Size = new Vector2( 500, 960 ) };
+		column.AddThemeConstantOverride( "separation", 18 );
+		side.AddChild( column );
 
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuLoad ).Replace( '\n', ' ' ), OpenPersonnelFile );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuSave ).Replace( '\n', ' ' ), SavePark );
-		AddMenuItem( vbox, UiText.Get( UiString.SelectNewPlayer ).Replace( '\n', ' ' ), OpenPersonnelFile );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuConnect ).Replace( '\n', ' ' ), null );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuOptions ).Replace( '\n', ' ' ), OpenOptions );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuCoasterKit ).Replace( '\n', ' ' ), null );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuResume ).Replace( '\n', ' ' ), () => SetPaused( false ) );
-		AddMenuItem( vbox, GameOptions.Language == GameLanguage.French ? "Menu principal" : "Main menu", ReturnToMainMenu );
-		AddMenuItem( vbox, UiText.Get( UiString.PauseMenuQuit ).Replace( '\n', ' ' ), () => GetTree().Quit() );
+		var title = new Label { Text = "OpenTPI", HorizontalAlignment = HorizontalAlignment.Center };
+		title.AddThemeFontSizeOverride( "font_size", 92 );
+		title.AddThemeColorOverride( "font_color", Colors.White );
+		column.AddChild( title );
+		var paused = new Label { Text = "PAUSE", HorizontalAlignment = HorizontalAlignment.Center };
+		paused.AddThemeFontSizeOverride( "font_size", 34 );
+		paused.AddThemeColorOverride( "font_color", new Color( 1, 1, 1, 0.75f ) );
+		column.AddChild( paused );
+		column.AddChild( new Control { CustomMinimumSize = new Vector2( 0, 24 ) } );
 
+		AddMenuItem( column, Symbol.Resume, french ? "Reprendre" : "Resume", () => SetPaused( false ) );
+		AddMenuItem( column, Symbol.Save, french ? "Sauvegarder" : "Save", SavePark );
+		AddMenuItem( column, Symbol.Load, french ? "Charger" : "Load", OpenPersonnelFile );
+		AddMenuItem( column, Symbol.Player, french ? "Changer de joueur" : "New player", OpenPersonnelFile );
+		AddMenuItem( column, Symbol.Options, french ? "Paramètres" : "Settings", OpenOptions );
+		AddMenuItem( column, Symbol.Home, french ? "Menu principal" : "Main menu", ReturnToMainMenu );
+		AddMenuItem( column, Symbol.Quit, french ? "Quitter" : "Quit", () => GetTree().Quit() );
+
+		var help = BuildPadHelp( french );
+		root.AddChild( help );
+		root.VisibilityChanged += () => help.Visible = Input.GetConnectedJoypads().Count > 0;
 		return root;
 	}
 
-	private void AddMenuItem( VBoxContainer parent, string label, System.Action? action )
+	private void AddMenuItem( VBoxContainer parent, Symbol symbol, string label, System.Action action )
 	{
-		var button = new Button();
-		button.Text = label;
-		button.CustomMinimumSize = new Vector2( 280, 54 );
-		button.Flat = true;
-		button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+		var button = new Button { Text = label, Alignment = HorizontalAlignment.Left, FocusMode = Control.FocusModeEnum.None,
+			CustomMinimumSize = new Vector2( 500, 84 ), MouseDefaultCursorShape = Control.CursorShape.PointingHand, ClipText = true };
+		button.AddThemeFontSizeOverride( "font_size", 32 );
+		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+			button.AddThemeColorOverride( state, Colors.White );
 
-		var font = LoadBiglaFont();
-		if ( font != null )
-			button.AddThemeFontOverride( "font", font );
-		button.AddThemeFontSizeOverride( "font_size", 72 );
-
-		var transparent = new StyleBoxFlat { BgColor = new Color( 0, 0, 0, 0 ) };
-		var hover = new StyleBoxFlat
+		StyleBoxFlat Box( Color colour, bool outlined )
 		{
-			BgColor = new Color( 1, 1, 1, 0.07f ),
-			CornerRadiusTopLeft = 6,
-			CornerRadiusTopRight = 6,
-			CornerRadiusBottomLeft = 6,
-			CornerRadiusBottomRight = 6,
-		};
-		button.AddThemeStyleboxOverride( "normal", transparent );
-		button.AddThemeStyleboxOverride( "hover", hover );
-		button.AddThemeStyleboxOverride( "pressed", hover );
-		button.AddThemeStyleboxOverride( "focus", transparent );
-
-		var brandColor = new Color( "#10bfbb" );
-		button.AddThemeColorOverride( "font_color", brandColor );
-		button.AddThemeColorOverride( "font_hover_color", Colors.White );
-		button.AddThemeColorOverride( "font_pressed_color", Colors.White );
-
-		if ( action != null )
-		{
-			button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.MenuText );
-			button.Pressed += action.Invoke;
+			var box = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 92, ShadowColor = new Color( 0, 0, 0, 0.2f ),
+				ShadowSize = 2, ShadowOffset = new Vector2( 0, 3 ) };
+			box.SetCornerRadiusAll( 14 );
+			if ( outlined )
+			{
+				box.SetBorderWidthAll( 4 );
+				box.BorderColor = Colors.White;
+			}
+			return box;
 		}
-		else
-		{
-			button.Disabled = true;
-			button.MouseDefaultCursorShape = Control.CursorShape.Arrow;
-			button.AddThemeColorOverride( "font_color", brandColor * new Color( 1, 1, 1, 0.35f ) );
-		}
+		button.AddThemeStyleboxOverride( "normal", Box( new Color( "2f6d99" ), false ) );
+		button.AddThemeStyleboxOverride( "hover", Box( new Color( "3a82b5" ), true ) );
+		button.AddThemeStyleboxOverride( "pressed", Box( new Color( "24587d" ), true ) );
 
+		var picture = new Control { Size = new Vector2( 92, 84 ), MouseFilter = Control.MouseFilterEnum.Ignore };
+		picture.Draw += () => DrawSymbol( picture, symbol, new Vector2( 46, 42 ) );
+		button.AddChild( picture );
+
+		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.MenuText );
+		button.Pressed += action;
 		parent.AddChild( button );
+	}
+
+	private static void DrawSymbol( Control on, Symbol symbol, Vector2 c )
+	{
+		var white = Colors.White;
+		void Line( float x1, float y1, float x2, float y2 ) => on.DrawLine( c + new Vector2( x1, y1 ), c + new Vector2( x2, y2 ), white, 5, true );
+		void Path( params Vector2[] points ) => on.DrawPolyline( System.Array.ConvertAll( points, p => c + p ), white, 5, true );
+		switch ( symbol )
+		{
+			case Symbol.Resume:
+				on.DrawColoredPolygon( new[] { c + new Vector2( -11, -17 ), c + new Vector2( 19, 0 ), c + new Vector2( -11, 17 ) }, white );
+				break;
+			case Symbol.Save or Symbol.Load: // An arrow into or out of a tray.
+				Path( new( -18, 6 ), new( -18, 18 ), new( 18, 18 ), new( 18, 6 ) );
+				Line( 0, -18, 0, 8 );
+				if ( symbol == Symbol.Save ) Path( new( -9, -1 ), new( 0, 8 ), new( 9, -1 ) );
+				else Path( new( -9, -9 ), new( 0, -18 ), new( 9, -9 ) );
+				break;
+			case Symbol.Player:
+				on.DrawCircle( c + new Vector2( 0, -9 ), 9, white );
+				on.DrawArc( c + new Vector2( 0, 20 ), 17, Mathf.Pi, Mathf.Tau, 24, white, 6, true );
+				break;
+			case Symbol.Options:
+				for ( int tooth = 0; tooth < 8; tooth++ )
+				{
+					var direction = Vector2.FromAngle( tooth * Mathf.Tau / 8f );
+					on.DrawLine( c + direction * 11, c + direction * 20, white, 7, true );
+				}
+				on.DrawArc( c, 11, 0, Mathf.Tau, 32, white, 6, true );
+				break;
+			case Symbol.Home:
+				Path( new( -20, -2 ), new( 0, -20 ), new( 20, -2 ) );
+				Path( new( -13, -5 ), new( -13, 18 ), new( 13, 18 ), new( 13, -5 ) );
+				break;
+			case Symbol.Quit:
+				on.DrawArc( c + new Vector2( 0, 2 ), 17, -Mathf.Pi / 2f + 0.65f, Mathf.Pi * 1.5f - 0.65f, 40, white, 5, true );
+				Line( 0, -21, 0, -1 );
+				break;
+		}
+	}
+
+	// The pad's controls, on a veil the park shows through.
+	private static Control BuildPadHelp( bool french )
+	{
+		var panel = new PanelContainer { Position = new Vector2( 850, 190 ), Size = new Vector2( 840, 700 ),
+			MouseFilter = Control.MouseFilterEnum.Ignore };
+		var box = new StyleBoxFlat { BgColor = new Color( 0.05f, 0.17f, 0.30f, 0.72f ) };
+		box.SetCornerRadiusAll( 28 );
+		box.SetContentMarginAll( 40 );
+		panel.AddThemeStyleboxOverride( "panel", box );
+		var rows = new VBoxContainer();
+		rows.AddThemeConstantOverride( "separation", 14 );
+		panel.AddChild( rows );
+
+		Label Text( string text, int size )
+		{
+			var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
+			label.AddThemeFontSizeOverride( "font_size", size );
+			label.AddThemeColorOverride( "font_color", Colors.White );
+			return label;
+		}
+		rows.AddChild( Text( french ? "Commandes de base" : "Basic controls", 40 ) );
+		foreach ( var (pictures, english, translated) in new[]
+		{
+			(new[] { "dpad" }, "Move the square, browse menus", "Déplacer le carré, parcourir les menus"),
+			(new[] { "cross" }, "Select, place", "Sélectionner, poser"),
+			(new[] { "circle" }, "Back, cancel", "Retour, annuler"),
+			(new[] { "square" }, "Object actions", "Actions sur l'objet"),
+			(new[] { "triangle" }, "Square or bar buttons", "Carré ou boutons de la barre"),
+			(new[] { "r" }, "Camera", "Caméra"),
+			(new[] { "l1", "r1" }, "Turn the view, change tab", "Pivoter la vue, changer d'onglet"),
+			(new[] { "share" }, "Debug menu", "Menu debug"),
+		} )
+		{
+			var row = new HBoxContainer();
+			row.AddThemeConstantOverride( "separation", 8 );
+			foreach ( var name in pictures )
+				row.AddChild( new TextureRect { Texture = GD.Load<Texture2D>( $"res://content/input/ps_{name}.png" ),
+					CustomMinimumSize = new Vector2( 58, 58 ), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize } );
+			row.AddChild( Text( "  " + (french ? translated : english), 30 ) );
+			rows.AddChild( row );
+		}
+		return panel;
 	}
 
 	private void ReturnToMainMenu()

@@ -36,4 +36,5 @@ public static class UiWindowStack
 
 	public static bool BlocksCamera => _stack.Exists( entry => entry.BlocksCamera );
 	public static bool HasAny => _stack.Count > 0;
+	public static int Count => _stack.Count;
 }

@@ -10,7 +10,9 @@ using System.Linq;
 public partial class OptionsMenuDialog : Control
 {
 	private const ulong ConfirmMilliseconds = 15000;
-	private static readonly Color Back = new( "082a47" ), Side = new( "0a3961" ), Accent = new( "ffd83d" );
+	// A light sheet under a blue header carrying the tabs, as on a console.
+	private static readonly Color Header = new( "4a9bd4" ), Sheet = new( "e6e7e9" ), Footer = new( "c9cbce" ),
+		Accent = new( "2f7fbd" ), Ink = new( "333a40" ), Pill = new( "ffffff" ), Side = new( "0a3961" );
 
 	private Node? _applyRoot;
 	private Action _closeAction = null!, _revertAction = null!;
@@ -96,41 +98,53 @@ public partial class OptionsMenuDialog : Control
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_screen.AddChild( shade );
 
-		var panel = new PanelContainer { Position = new Vector2( 180, 40 ), Size = new Vector2( 1560, 1000 ) };
-		panel.AddThemeStyleboxOverride( "panel", Box( Back, 24, 0 ) );
+		var panel = new PanelContainer { Position = new Vector2( 210, 76 ), Size = new Vector2( 1500, 990 ) };
+		panel.AddThemeStyleboxOverride( "panel", Box( Sheet, 28, 0 ) );
 		_screen.AddChild( panel );
-		var split = new HBoxContainer();
+		var split = new VBoxContainer();
 		split.AddThemeConstantOverride( "separation", 0 );
 		panel.AddChild( split );
 
-		var sidebar = new PanelContainer { CustomMinimumSize = new Vector2( 360, 0 ) };
-		sidebar.AddThemeStyleboxOverride( "panel", Box( Side, 24, 28 ) );
-		split.AddChild( sidebar );
-		var categories = new VBoxContainer();
+		var header = new PanelContainer();
+		var headerBox = Box( Header, 0, 0 );
+		headerBox.CornerRadiusTopLeft = headerBox.CornerRadiusTopRight = 28;
+		headerBox.ContentMarginLeft = headerBox.ContentMarginRight = 24;
+		headerBox.ContentMarginTop = 14;
+		header.AddThemeStyleboxOverride( "panel", headerBox );
+		split.AddChild( header );
+		var top = new VBoxContainer();
+		top.AddThemeConstantOverride( "separation", 8 );
+		header.AddChild( top );
+		top.AddChild( Text( T( "Settings", "Paramètres" ), 36, Colors.White ) );
+		var categories = new HBoxContainer();
 		categories.AddThemeConstantOverride( "separation", 10 );
-		sidebar.AddChild( categories );
-		categories.AddChild( Text( "Options", 48, Colors.White ) );
-		categories.AddChild( new Control { CustomMinimumSize = new Vector2( 0, 24 ) } );
+		top.AddChild( categories );
 
-		var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		foreach ( var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" } )
+		var margin = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		foreach ( var side in new[] { "margin_left", "margin_right", "margin_top" } )
 			margin.AddThemeConstantOverride( side, 30 );
 		split.AddChild( margin );
 		var body = new VBoxContainer();
-		body.AddThemeConstantOverride( "separation", 18 );
+		body.AddThemeConstantOverride( "separation", 8 );
 		margin.AddChild( body );
 		var holder = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
 		body.AddChild( holder );
-		_help = Text( "", 24, new Color( 1, 1, 1, 0.7f ) );
-		_help.CustomMinimumSize = new Vector2( 0, 60 );
+		_help = Text( "", 22, Ink with { A = 0.7f } );
+		_help.CustomMinimumSize = new Vector2( 0, 44 );
 		_help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		body.AddChild( _help );
+
+		var bottom = new PanelContainer();
+		var bottomBox = Box( Footer, 0, 16 );
+		bottomBox.CornerRadiusBottomLeft = bottomBox.CornerRadiusBottomRight = 28;
+		bottom.AddThemeStyleboxOverride( "panel", bottomBox );
+		split.AddChild( bottom );
 		var footer = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-		footer.AddThemeConstantOverride( "separation", 18 );
-		body.AddChild( footer );
-		footer.AddChild( Push( "defaults", T( "Defaults", "Par défaut" ), Restore ) );
-		footer.AddChild( Push( "close", T( "Close", "Fermer" ), CloseDialog ) );
-		footer.AddChild( Push( "apply", T( "Apply", "Appliquer" ), Apply, new Color( "1c7c4a" ) ) );
+		footer.AddThemeConstantOverride( "separation", 16 );
+		bottom.AddChild( footer );
+		footer.AddChild( Action( "apply", T( "Apply", "Appliquer" ), "square", Apply ) );
+		footer.AddChild( Action( "defaults", T( "Defaults", "Par défaut" ), "triangle", Restore ) );
+		footer.AddChild( Action( "close", T( "Back", "Retour" ), "circle", CloseDialog ) );
 
 		Page( categories, holder, "graphics", T( "Graphics", "Graphismes" ), Graphics );
 		Page( categories, holder, "sound", T( "Sound", "Son" ), Sound );
@@ -142,15 +156,17 @@ public partial class OptionsMenuDialog : Control
 		Refresh();
 	}
 
-	private void Page( VBoxContainer categories, Control holder, string name, string title, Action fill )
+	private void Page( HBoxContainer categories, Control holder, string name, string title, Action fill )
 	{
 		int index = _pages.Count;
-		var tab = Push( $"tab_{name}", title, () => Select( index ) );
-		tab.Alignment = HorizontalAlignment.Left;
+		var tab = new TabButton( name ) { Name = $"tab_{name}", TooltipText = title,
+			CustomMinimumSize = new Vector2( 150, 66 ), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		tab.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
+		tab.Pressed += () => Select( index );
 		categories.AddChild( tab );
 		_tabs.Add( tab );
 
-		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
 		scroll.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		holder.AddChild( scroll );
 		_rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -167,9 +183,111 @@ public partial class OptionsMenuDialog : Control
 		for ( int i = 0; i < _pages.Count; i++ )
 		{
 			_pages[i].Visible = i == page;
-			_tabs[i].AddThemeStyleboxOverride( "normal", Box( i == page ? new Color( "1a70b8" ) : Colors.Transparent, 12, 16 ) );
+			((TabButton)_tabs[i]).Chosen( i == page );
 		}
 		_help.Text = "";
+	}
+
+	// ── Pad shortcuts, shown on the footer buttons ────────────────────────────
+	public void NextTab( int step )
+	{
+		if ( _confirm == null )
+			Select( Mathf.PosMod( _page + step, _pages.Count ) );
+	}
+
+	public void PadApply()
+	{
+		if ( _confirm == null )
+			Apply();
+	}
+
+	public void PadDefaults()
+	{
+		if ( _confirm == null )
+			Restore();
+	}
+
+	private static Button Action( string name, string text, string prompt, Action pressed )
+	{
+		var button = Push( name, text, pressed, Pill );
+		button.Icon = GD.Load<Texture2D>( $"res://content/input/ps_{prompt}.png" );
+		button.AddThemeConstantOverride( "icon_max_width", 44 );
+		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+			button.AddThemeColorOverride( state, Accent );
+		return button;
+	}
+
+	/// <summary>A tab drawn as a picture of its page: white when chosen.</summary>
+	private sealed partial class TabButton : Button
+	{
+		private readonly string _page;
+		private bool _chosen;
+
+		public TabButton( string page )
+		{
+			_page = page;
+			FocusMode = FocusModeEnum.None;
+			MouseDefaultCursorShape = CursorShape.PointingHand;
+		}
+
+		public void Chosen( bool chosen )
+		{
+			_chosen = chosen;
+			var box = OptionsMenuDialog.Box( chosen ? Sheet : new Color( 0, 0, 0, 0.18f ), 0, 0 );
+			box.CornerRadiusTopLeft = box.CornerRadiusTopRight = 14;
+			foreach ( var state in new[] { "normal", "hover", "pressed", "focus" } )
+				AddThemeStyleboxOverride( state, box );
+			QueueRedraw();
+		}
+
+		public override void _Draw()
+		{
+			var c = Size / 2f;
+			var ink = _chosen ? Accent : Colors.White;
+			void Line( float x1, float y1, float x2, float y2, float width = 4 )
+				=> DrawLine( c + new Vector2( x1, y1 ), c + new Vector2( x2, y2 ), ink, width, true );
+			void Frame( float x, float y, float w, float h ) => DrawRect( new Rect2( c + new Vector2( x, y ), new Vector2( w, h ) ), ink, false, 4 );
+			switch ( _page )
+			{
+				case "graphics": // A screen on its foot.
+					Frame( -22, -18, 44, 28 );
+					Line( 0, 10, 0, 18 );
+					Line( -12, 18, 12, 18 );
+					break;
+				case "sound": // Two joined notes.
+					DrawCircle( c + new Vector2( -10, 13 ), 7, ink );
+					DrawCircle( c + new Vector2( 14, 9 ), 7, ink );
+					Line( -4, 13, -4, -13 );
+					Line( 20, 9, 20, -17 );
+					Line( -4, -13, 20, -17, 7 );
+					break;
+				case "camera":
+					Frame( -22, -10, 44, 28 );
+					Line( -10, -15, 8, -15, 6 );
+					DrawArc( c + new Vector2( 0, 4 ), 8, 0, Mathf.Tau, 24, ink, 4, true );
+					break;
+				case "game": // A pad.
+					Frame( -24, -12, 48, 24 );
+					Line( -18, 0, -6, 0 );
+					Line( -12, -6, -12, 6 );
+					DrawCircle( c + new Vector2( 9, 3 ), 4, ink );
+					DrawCircle( c + new Vector2( 17, -4 ), 4, ink );
+					break;
+				case "language": // A globe.
+					DrawArc( c, 19, 0, Mathf.Tau, 40, ink, 4, true );
+					Line( -19, 0, 19, 0, 3 );
+					Line( 0, -19, 0, 19, 3 );
+					DrawArc( c + new Vector2( -14, 0 ), 24, -0.9f, 0.9f, 20, ink, 3, true );
+					DrawArc( c + new Vector2( 14, 0 ), 24, Mathf.Pi - 0.9f, Mathf.Pi + 0.9f, 20, ink, 3, true );
+					break;
+				default: // A keyboard.
+					Frame( -24, -14, 48, 28 );
+					foreach ( var x in new[] { -15, -5, 5, 15 } )
+						DrawCircle( c + new Vector2( x, -4 ), 3, ink );
+					Line( -12, 6, 12, 6 );
+					break;
+			}
+		}
 	}
 
 	private void Graphics()
@@ -342,31 +460,40 @@ public partial class OptionsMenuDialog : Control
 
 	private void Section( string title )
 	{
-		var label = Text( title, 30, Accent );
+		var label = Text( title.ToUpper(), 24, Accent );
 		label.CustomMinimumSize = new Vector2( 0, 40 );
 		label.VerticalAlignment = VerticalAlignment.Bottom;
 		_rows.AddChild( label );
 	}
 
+	// Label on the sheet, control in a white pill on the right.
 	private HBoxContainer Row( string label, string help )
 	{
-		var panel = new PanelContainer { CustomMinimumSize = new Vector2( 0, 48 ) };
-		panel.AddThemeStyleboxOverride( "panel", Box( new Color( 1, 1, 1, 0.06f ), 10, 4 ) );
-		_rows.AddChild( panel );
-		var row = new HBoxContainer();
-		row.AddThemeConstantOverride( "separation", 14 );
-		panel.AddChild( row );
-		var name = Text( "  " + label, 26, Colors.White );
+		var line = new HBoxContainer { CustomMinimumSize = new Vector2( 0, 50 ) };
+		line.AddThemeConstantOverride( "separation", 14 );
+		_rows.AddChild( line );
+		var name = Text( "   " + label, 26, Ink );
 		name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		name.VerticalAlignment = VerticalAlignment.Center;
-		row.AddChild( name );
-		panel.MouseEntered += () => _help.Text = help;
+		line.AddChild( name );
+
+		var pill = new PanelContainer { CustomMinimumSize = new Vector2( 620, 0 ) };
+		var box = Box( Pill, 14, 4 );
+		box.ShadowColor = new Color( "9fb8cc" );
+		box.ShadowSize = 2;
+		box.ShadowOffset = new Vector2( 0, 2 );
+		pill.AddThemeStyleboxOverride( "panel", box );
+		line.AddChild( pill );
+		var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		row.AddThemeConstantOverride( "separation", 14 );
+		pill.AddChild( row );
+		line.MouseEntered += () => _help.Text = help;
 		return row;
 	}
 
 	private static Label Value( string text )
 	{
-		var label = Text( text, 26, Colors.White );
+		var label = Text( text, 26, Accent );
 		label.CustomMinimumSize = new Vector2( 420, 0 );
 		label.HorizontalAlignment = HorizontalAlignment.Center;
 		label.VerticalAlignment = VerticalAlignment.Center;
@@ -388,7 +515,10 @@ public partial class OptionsMenuDialog : Control
 		var next = Push( $"{name}_next", "›", () => { index++; Refresh(); } );
 		foreach ( var arrow in new[] { previous, next } )
 		{
-			arrow.CustomMinimumSize = new Vector2( 60, 40 );
+			arrow.CustomMinimumSize = new Vector2( 76, 40 );
+			foreach ( var colour in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+				arrow.AddThemeColorOverride( colour, Accent );
+			arrow.AddThemeColorOverride( "font_disabled_color", Accent with { A = 0.25f } );
 			foreach ( var state in new[] { "normal", "hover", "pressed", "disabled" } )
 			{
 				var box = (StyleBoxFlat)arrow.GetThemeStylebox( state ).Duplicate();
@@ -425,8 +555,15 @@ public partial class OptionsMenuDialog : Control
 		var row = Row( label, help );
 		var slider = new HSlider { Name = name, MinValue = min, MaxValue = max, Step = step, Value = current,
 			CustomMinimumSize = new Vector2( 440, 40 ), SizeFlagsVertical = SizeFlags.ShrinkCenter, Scrollable = false };
+		var track = Box( Accent with { A = 0.25f }, 7, 0 );
+		track.ContentMarginTop = track.ContentMarginBottom = 7;
+		var filled = Box( Accent, 7, 0 );
+		filled.ContentMarginTop = filled.ContentMarginBottom = 7;
+		slider.AddThemeStyleboxOverride( "slider", track );
+		slider.AddThemeStyleboxOverride( "grabber_area", filled );
+		slider.AddThemeStyleboxOverride( "grabber_area_highlight", filled );
 		row.AddChild( slider );
-		var value = Text( "", 26, Colors.White );
+		var value = Text( "", 26, Accent );
 		value.CustomMinimumSize = new Vector2( 116, 0 );
 		value.HorizontalAlignment = HorizontalAlignment.Right;
 		value.VerticalAlignment = VerticalAlignment.Center;
@@ -539,15 +676,15 @@ public partial class OptionsMenuDialog : Control
 
 	private static Button Push( string name, string text, Action pressed, Color? colour = null )
 	{
-		var normal = colour ?? new Color( 1, 1, 1, 0.12f );
+		var normal = colour ?? Accent with { A = 0.14f };
 		var button = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2( 190, 58 ),
 			FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand };
 		button.AddThemeFontSizeOverride( "font_size", 28 );
 		button.AddThemeStyleboxOverride( "normal", Box( normal, 12, 14 ) );
-		var lit = Box( colour?.Lightened( 0.2f ) ?? new Color( 1, 1, 1, 0.24f ), 12, 14 );
+		var lit = Box( colour?.Lightened( 0.2f ) ?? Accent with { A = 0.3f }, 12, 14 );
 		button.AddThemeStyleboxOverride( "hover", lit );
 		button.AddThemeStyleboxOverride( "pressed", lit );
-		button.AddThemeStyleboxOverride( "disabled", Box( new Color( 1, 1, 1, 0.03f ), 12, 14 ) );
+		button.AddThemeStyleboxOverride( "disabled", Box( Accent with { A = 0.05f }, 12, 14 ) );
 		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
 		button.Pressed += pressed;
 		return button;
