@@ -64,6 +64,20 @@ The runtime reads the original files from the install folders, never writes to t
 
 Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu,science,jungle 101`
 
+## Android
+
+First version, for handhelds such as the AYN Thor (one screen).
+
+```bash
+DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --export-debug Android build/OpenTPI.apk
+```
+
+- Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
+- Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
+- Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): left stick or d-pad moves a pointer, A clicks, X right-clicks, B/Start are Escape, right stick pans, triggers zoom, shoulders turn the view.
+- Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
+
 ## Build / Test
 
 ```bash

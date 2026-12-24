@@ -27,19 +27,9 @@ public partial class LevelLoader
 		{
 			// Fonts are pre-extracted to extracted/fonts/ directory
 			var fontsDir = "res://extracted/fonts";
-			var fontDirInfo = DirAccess.Open(fontsDir);
-			
-			if (fontDirInfo == null)
-			{
-				GD.PrintErr($"[LevelLoader] Could not open fonts directory: {fontsDir}");
-				return;
-			}
-
 			int fontCount = 0;
-			fontDirInfo.ListDirBegin();
-			string? filename = fontDirInfo.GetNext();
-			
-			while (!string.IsNullOrEmpty(filename))
+			// ResourceLoader also lists the originals in an exported build, where DirAccess sees .import files.
+			foreach (string filename in ResourceLoader.ListDirectory(fontsDir))
 			{
 				// Only load TTF files (skip .import files)
 				if (filename.EndsWith(".ttf", System.StringComparison.OrdinalIgnoreCase))
@@ -57,8 +47,6 @@ public partial class LevelLoader
 						GD.PrintErr($"[LevelLoader] Failed to load font {filename}: {ex.Message}");
 					}
 				}
-				
-				filename = fontDirInfo.GetNext();
 			}
 
 			GD.Print($"[LevelLoader] Loaded {fontCount} TTF fonts");

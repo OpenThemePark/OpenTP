@@ -38,6 +38,9 @@ public static class GameData
 			var variable = System.Environment.GetEnvironmentVariable( "OPENTPI_MODS" );
 			if ( !string.IsNullOrEmpty( variable ) )
 				return Path.GetFullPath( variable );
+			if ( OS.HasFeature( "android" ) )
+				// Shared storage: the app's private folder cannot be filled from a file manager.
+				return "/storage/emulated/0/OpenTPI/mods";
 			return OS.HasFeature( "editor" )
 				? ProjectSettings.GlobalizePath( "res://mods" )
 				: Path.Combine( Path.GetDirectoryName( OS.GetExecutablePath() )!, "mods" );

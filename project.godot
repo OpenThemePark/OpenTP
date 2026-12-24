@@ -17,6 +17,7 @@ run/max_fps=60
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 config/icon="uid://gnxvftcmtfp3"
+config/quit_on_go_back=false
 
 [autoload]
 
@@ -56,6 +57,7 @@ textures/canvas_textures/default_texture_filter=0
 textures/canvas_textures/default_texture_repeat=1
 rendering_device/driver.windows="d3d12"
 textures/default_filters/use_nearest_mipmap_filter=true
+textures/vram_compression/import_etc2_astc=true
 camera/depth_of_field/depth_of_field_bokeh_quality=2
 anti_aliasing/quality/msaa_3d=2
 

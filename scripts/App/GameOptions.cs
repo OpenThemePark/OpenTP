@@ -271,6 +271,10 @@ public static class GameOptions
 
 	private static void ApplyWindow()
 	{
+		// A handheld is always full screen.
+		if ( OS.HasFeature( "mobile" ) )
+			return;
+
 		var mode = ScreenMode switch
 		{
 			ScreenModeSetting.Borderless => DisplayServer.WindowMode.Fullscreen,

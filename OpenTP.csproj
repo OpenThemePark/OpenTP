@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <!-- Godot's Android export of C# needs .NET 9. -->
+    <TargetFramework Condition="'$(GodotTargetPlatform)' == 'android'">net9.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -24,6 +26,8 @@
       <ExcludeAssets>native</ExcludeAssets>
     </ProjectReference>
     <ProjectReference Include="source/OpenTP.Simulation/OpenTP.Simulation.csproj" />
+    <!-- MPEG audio decoder (MIT): the games' sounds, on every platform. -->
+    <PackageReference Include="NLayer" Version="3.1.1" />
   </ItemGroup>
 
   <Target Name="CleanGodotMonoTemp" BeforeTargets="Clean">

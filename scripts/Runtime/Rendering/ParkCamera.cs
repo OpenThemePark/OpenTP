@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 /// <summary>
 /// Two modes:
@@ -176,8 +177,64 @@ public partial class ParkCamera : Camera3D
 		ApplyFogState();
 	}
 
+	// Two fingers: drag to pan, pinch to zoom, twist to turn.
+	private readonly System.Collections.Generic.Dictionary<int, Vector2> _fingers = new();
+
+	private void TrackTouch( InputEvent ev )
+	{
+		if ( ev is InputEventScreenTouch touch )
+		{
+			if ( touch.Pressed ) _fingers[touch.Index] = touch.Position;
+			else _fingers.Remove( touch.Index );
+		}
+		if ( ev is not InputEventScreenDrag drag || !_fingers.ContainsKey( drag.Index ) )
+			return;
+
+		var before = _fingers[drag.Index];
+		_fingers[drag.Index] = drag.Position;
+		if ( _fingers.Count != 2 || _heldView != null || !Current || MenuOpen() )
+			return;
+
+		var other = _fingers.First( finger => finger.Key != drag.Index ).Value;
+		Pan( (drag.Position - before) / 2f );
+		float was = before.DistanceTo( other ), now = drag.Position.DistanceTo( other );
+		if ( was > 1f && now > 1f )
+		{
+			_zoom = Mathf.Clamp( _zoom * was / now, ZoomMin, ZoomMax );
+			_orbitYaw += (drag.Position - other).Angle() - (before - other).Angle();
+		}
+	}
+
+	private void Pan( Vector2 pixels )
+	{
+		float scale = Mathf.Lerp( 0.5f, 0.6f, ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin ) );
+		_target -= RightDir( _smoothYaw ) * pixels.X * scale;
+		_target += FwdDir( _smoothYaw ) * pixels.Y * scale;
+		_target.Y = 0f;
+		ClampTarget();
+	}
+
+	// Right stick pans, triggers zoom. The left stick is the pointer (GamepadControls).
+	private void ReadSticks( float speed, float delta )
+	{
+		foreach ( int pad in Input.GetConnectedJoypads() )
+		{
+			var stick = new Vector2( Input.GetJoyAxis( pad, JoyAxis.RightX ), Input.GetJoyAxis( pad, JoyAxis.RightY ) );
+			if ( stick.Length() > 0.2f )
+			{
+				_target += RightDir( _smoothYaw ) * stick.X * speed;
+				_target -= FwdDir( _smoothYaw ) * stick.Y * speed;
+			}
+			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerLeft ) - Input.GetJoyAxis( pad, JoyAxis.TriggerRight );
+			if ( Mathf.Abs( zoom ) > 0.1f )
+				_zoom = Mathf.Clamp( _zoom + zoom * 5f * delta, ZoomMin, ZoomMax );
+		}
+	}
+
 	public override void _Input( InputEvent ev )
 	{
+		TrackTouch( ev );
+
 		if ( _heldView != null || !Current || MenuOpen() ||
 		     ( ev is InputEventMouse && PointerOverUi() ) )
 		{
@@ -285,16 +342,7 @@ public partial class ParkCamera : Camera3D
 		}
 
 		if ( _panning && ev is InputEventMouseMotion mm )
-		{
-			float t     = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
-			float scale = Mathf.Lerp( 0.5f, 0.6f, t );
-			var right   = RightDir( _smoothYaw );
-			var fwd     = FwdDir( _smoothYaw );
-			_target -= right * mm.Relative.X * scale;
-			_target += fwd   * mm.Relative.Y * scale;
-			_target.Y = 0f;
-			ClampTarget();
-		}
+			Pan( mm.Relative );
 	}
 
 	private bool MenuOpen()
@@ -363,8 +411,11 @@ public partial class ParkCamera : Camera3D
 				_orbitYaw += Mathf.DegToRad( RotateSpeedDeg ) * (float)delta;
 		}
 
-		// Edge scroll: pan when cursor is within EdgeZonePx of the screen border
-		if ( GameOptions.UsesBorderScrolling() && !PointerOverUi() )
+		ReadSticks( speed, (float)delta );
+
+		// Edge scroll: pan when cursor is within EdgeZonePx of the screen border.
+		// Not on touch screens: the pointer stays where the last finger left.
+		if ( GameOptions.UsesBorderScrolling() && !OS.HasFeature( "mobile" ) && !PointerOverUi() )
 			EdgeScroll( speed * EdgeScrollSpeed, fwdMove, rightMove );
 
 		ClampTarget();

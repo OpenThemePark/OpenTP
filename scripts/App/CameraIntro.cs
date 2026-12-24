@@ -198,29 +198,14 @@ public partial class CameraIntro : Node
         catch (System.Exception ex) { GD.PushError($"Intro unavailable: {ex}"); Finish(); }
     }
 
-    // Same ffmpeg dependency as MusicPlayer. No decoded asset is written to disk.
+    // No decoded asset is written to disk.
     internal static AudioStreamWav? Decode(byte[] mp2)
     {
         var data = DecodePcm(mp2);
         return data == null ? null : new AudioStreamWav { Format=AudioStreamWav.FormatEnum.Format16Bits, MixRate=22050, Data=data };
     }
 
-    internal static byte[]? DecodePcm(byte[] mp2)
-    {
-        using var proc = new System.Diagnostics.Process();
-        proc.StartInfo = new System.Diagnostics.ProcessStartInfo("ffmpeg",
-            "-nostdin -loglevel fatal -i pipe:0 -ac 1 -ar 22050 -f s16le pipe:1")
-            { UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true };
-        proc.Start();
-        using var pcm = new MemoryStream();
-        var read = proc.StandardOutput.BaseStream.CopyToAsync(pcm);
-        proc.StandardInput.BaseStream.Write(mp2);
-        proc.StandardInput.Close();
-        read.GetAwaiter().GetResult();
-        proc.WaitForExit();
-        if (proc.ExitCode != 0 || pcm.Length == 0) return null;
-        return pcm.ToArray();
-    }
+    internal static byte[]? DecodePcm(byte[] mp2) => Mp2Audio.Mono22050(mp2);
 
     public override void _Input(InputEvent input)
     {

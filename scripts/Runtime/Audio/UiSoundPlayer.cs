@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using OpenTP;
 
@@ -65,8 +64,6 @@ public partial class UiSoundPlayer : Node
 	private readonly Dictionary<UiSound, AudioStream> _streams = new();
 	private readonly AudioStreamPlayer[] _pool = new AudioStreamPlayer[8];
 	private int _poolNext;
-	private readonly string _tempDir = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "opentpi_ui_sfx" );
-	private bool _ffmpegAvailable;
 	private float _volumeScale = 0.85f;
 
 	public override void _Ready()
@@ -80,16 +77,6 @@ public partial class UiSoundPlayer : Node
 			_pool[i] = new AudioStreamPlayer { Bus = "Master", VolumeDb = ResolveVolumeDb() };
 			AddChild( _pool[i] );
 		}
-
-		_ffmpegAvailable = CheckFfmpeg();
-		if ( !_ffmpegAvailable )
-		{
-			GD.PrintErr( "[UiSoundPlayer] ffmpeg not found — UI sounds disabled." );
-			return;
-		}
-
-		if ( !System.IO.Directory.Exists( _tempDir ) )
-			System.IO.Directory.CreateDirectory( _tempDir );
 
 		LoadSounds( "global/sound/sfUiHD.sdt", SoundStems );
 		LoadSounds( "global/sound/SfxHD.sdt", new() { [UiSound.ParkEnter] = "keyexplode" } );
@@ -120,7 +107,8 @@ public partial class UiSoundPlayer : Node
 					continue;
 				}
 
-				var audioStream = ConvertMp2ToOgg( stem, mp2.SoundData, sound == UiSound.CameraStatic );
+				// Game.exe 0x006a5381 starts a 300 ms timer for event 309 (0x006a53b8).
+				var audioStream = Mp2Audio.Stream( mp2.SoundData, sound == UiSound.CameraStatic ? 0.3 : 0 );
 				if ( audioStream != null )
 					_streams[sound] = audioStream;
 			}
@@ -131,50 +119,6 @@ public partial class UiSoundPlayer : Node
 		}
 	}
 
-	private AudioStream? ConvertMp2ToOgg( string stem, byte[] audioData, bool cameraStatic )
-	{
-		var safeName = new string( stem.Select( c => char.IsLetterOrDigit( c ) ? c : '_' ).ToArray() );
-		var srcPath  = System.IO.Path.Combine( _tempDir, $"ui_{safeName}.mp2" );
-		var oggPath  = System.IO.Path.Combine( _tempDir, $"ui_{safeName}.ogg" );
-
-		try
-		{
-			System.IO.File.WriteAllBytes( srcPath, audioData );
-
-			// Game.exe 0x006a5381 starts a 300 ms timer for event 309 (0x006a53b8).
-			var limit = cameraStatic ? "-t 0.300 " : "";
-			var psi = new ProcessStartInfo
-			{
-				FileName  = "ffmpeg",
-				Arguments = $"-y -loglevel error -i \"{srcPath}\" {limit}-vn -c:a libvorbis -q:a 4 \"{oggPath}\"",
-				RedirectStandardError = true,
-				UseShellExecute = false,
-				CreateNoWindow = true,
-			};
-
-			using var proc = Process.Start( psi );
-			if ( proc == null ) return null;
-			proc.WaitForExit( 8000 );
-
-			if ( proc.ExitCode != 0 || !System.IO.File.Exists( oggPath ) )
-			{
-				var err = proc.StandardError.ReadToEnd();
-				GD.PrintErr( $"[UiSoundPlayer] ffmpeg failed for {stem}: {err}" );
-				return null;
-			}
-
-			var loaded = AudioStreamOggVorbis.LoadFromFile( oggPath );
-			TryDelete( srcPath );
-			TryDelete( oggPath );
-			return loaded;
-		}
-		catch ( Exception ex )
-		{
-			GD.PrintErr( $"[UiSoundPlayer] Convert error for {stem}: {ex.Message}" );
-			TryDelete( srcPath );
-			return null;
-		}
-	}
 
 	private void PlaySound( UiSound sound )
 	{
@@ -203,31 +147,7 @@ public partial class UiSoundPlayer : Node
 			Instance = null;
 	}
 
-	private static bool CheckFfmpeg()
-	{
-		try
-		{
-			var psi = new ProcessStartInfo
-			{
-				FileName = "ffmpeg",
-				Arguments = "-version",
-				RedirectStandardOutput = true,
-				RedirectStandardError  = true,
-				UseShellExecute = false,
-				CreateNoWindow  = true,
-			};
-			using var p = Process.Start( psi );
-			if ( p == null ) return false;
-			p.WaitForExit( 2000 );
-			return p.ExitCode == 0;
-		}
-		catch { return false; }
-	}
 
-	private static void TryDelete( string path )
-	{
-		try { if ( System.IO.File.Exists( path ) ) System.IO.File.Delete( path ); } catch { }
-	}
 
 	private float ResolveVolumeDb()
 	{

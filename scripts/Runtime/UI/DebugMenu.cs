@@ -1049,8 +1049,7 @@ public partial class DebugMenu : CanvasLayer
 			$"State: [color=#ffdd88]{state}[/color]\n" +
 			$"Track: [color=#aaddff]{currentTrack}[/color]\n" +
 			$"Index: {player.CurrentTrackIndex + 1}/{System.Math.Max( player.TrackCount, 1 )}\n" +
-			$"Position: {player.PlaybackPositionSeconds:F1}s\n" +
-			$"ffmpeg: {( player.FfmpegAvailable ? "[color=#77dd77]available[/color]" : "[color=#dd7777]missing[/color]" )}";
+			$"Position: {player.PlaybackPositionSeconds:F1}s";
 
 		int[] selected = _audioTrackList.GetSelectedItems();
 		int selectedIndex = selected.Length > 0 ? selected[0] : -1;
@@ -1129,7 +1128,6 @@ public partial class DebugMenu : CanvasLayer
 			$"[color=#88ccff][b]Sound effects[/b][/color]\n" +
 			$"Bank: [color=#aaddff]{bank.Path}[/color]\n" +
 			$"Entries: {files.Count}\n" +
-			$"ffmpeg: {( _debugSfxPlayer?.FfmpegAvailable == true ? "[color=#77dd77]available[/color]" : "[color=#dd7777]missing[/color]" )}\n" +
 			"[color=#8899cc]SFX playback uses a separate one-shot pool and does not control level music.[/color]";
 
 		UpdateAudioSfxButtons( files.Count > 0 && _audioSfxList.GetSelectedItems().Length > 0 );

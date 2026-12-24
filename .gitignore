@@ -30,3 +30,6 @@ tools/session-state/
 
 # Separate git repository with its own history
 tools/orbit-catalogue/
+
+# Exported builds.
+build/

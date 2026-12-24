@@ -19,6 +19,7 @@ public partial class Main : Node3D
 	public override void _Ready()
 	{
 		GameOptions.EnsureLoaded();
+		AddChild( new GamepadControls() );
 		if ( GameData.IsConfigured )
 		{
 			Boot();
@@ -32,6 +33,15 @@ public partial class Main : Node3D
 			Boot();
 		};
 		AddChild( wizard );
+	}
+
+	// Android's back gesture stands for Escape.
+	public override void _Notification( int what )
+	{
+		if ( what != NotificationWMGoBackRequest )
+			return;
+		GamepadControls.Press( Key.Escape, true );
+		GamepadControls.Press( Key.Escape, false );
 	}
 
 	private void Boot()

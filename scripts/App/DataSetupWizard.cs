@@ -46,6 +46,15 @@ public sealed partial class DataSetupWizard : CanvasLayer
 			"OpenTPI reads the original files from your own installs and never changes them. Theme Park Inc. is required, Theme Park World is optional.",
 			"OpenTPI lit les fichiers d'origine dans vos installations et ne les modifie jamais. Theme Park Inc. est obligatoire, Theme Park World est facultatif." ), 28 ) );
 
+		if ( OS.HasFeature( "android" ) )
+		{
+			// Reading folders the player copied needs "all files access"; this opens its settings page.
+			OS.RequestPermissions();
+			column.AddChild( Text( T(
+				"Copy the game folders to the device, then allow access to all files.",
+				"Copiez les dossiers des jeux sur l'appareil, puis autorisez l'accès à tous les fichiers." ), 28 ) );
+		}
+
 		_incState = Row( column, "inc", T( "Theme Park Inc. (required)", "Theme Park Inc. (obligatoire)" ), _inc, GameOptions.IncPath, GameTitle.Inc );
 		_worldState = Row( column, "world", T( "Theme Park World (optional)", "Theme Park World (facultatif)" ), _world, GameOptions.WorldPath, GameTitle.World );
 
@@ -60,7 +69,25 @@ public sealed partial class DataSetupWizard : CanvasLayer
 		} ) );
 		_confirm = Push( "confirm", _fromOptions ? T( "Save and restart", "Enregistrer et redémarrer" ) : T( "Continue", "Continuer" ), Confirm );
 		buttons.AddChild( _confirm );
+		if ( OS.HasFeature( "android" ) )
+		{
+			Suggest( _inc, "Theme Park Inc" );
+			Suggest( _world, "Theme Park World" );
+		}
 		Check();
+	}
+
+	private static void Suggest( LineEdit edit, string folder )
+	{
+		if ( edit.Text == "" )
+			edit.Text = $"/storage/emulated/0/{folder}";
+	}
+
+	// Back from the permission page: the folders may be readable now.
+	public override void _Notification( int what )
+	{
+		if ( what == Node.NotificationApplicationFocusIn && _confirm != null )
+			Check();
 	}
 
 	private Label Row( VBoxContainer column, string name, string title, LineEdit edit, string value, GameTitle game )
@@ -89,7 +116,8 @@ public sealed partial class DataSetupWizard : CanvasLayer
 		{
 			FileMode = FileDialog.FileModeEnum.OpenDir,
 			Access = FileDialog.AccessEnum.Filesystem,
-			UseNativeDialog = true,
+			// Android's native picker returns content URIs, which the file system cannot open.
+			UseNativeDialog = !OS.HasFeature( "android" ),
 			Title = title,
 			Size = new Vector2I( 1200, 800 ),
 		};

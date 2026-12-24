@@ -59,7 +59,11 @@ public static class GameFolders
 		lock ( Listings )
 		{
 			if ( !Listings.TryGetValue( folder, out var entries ) )
-				Listings[folder] = entries = Directory.GetFileSystemEntries( folder );
+			{
+				// Android forbids listing the folders above shared storage.
+				try { Listings[folder] = entries = Directory.GetFileSystemEntries( folder ); }
+				catch ( Exception ex ) when ( ex is UnauthorizedAccessException or IOException ) { return exact; }
+			}
 			return entries.FirstOrDefault( entry => Path.GetFileName( entry ).Equals( name, StringComparison.OrdinalIgnoreCase ) )
 				?? exact;
 		}
