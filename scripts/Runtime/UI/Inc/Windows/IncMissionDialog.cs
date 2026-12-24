@@ -436,6 +436,7 @@ void fragment() {
 			{
 				_missions.Resolve( offered[_challenge], won );
 				Build();
+				_loader.PlaySpeech( offered[_challenge].ResultSpeech( won, (int)(GD.Randi() % 6) ) );
 			}
 		}
 		else if ( won )

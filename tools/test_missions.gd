@@ -34,8 +34,10 @@ func run():
 	await create_timer(0.5).timeout
 	check(root.find_child("WindowSpeech", true, false).playing, "a challenge is read out")
 	await shot("challenges")
+	var offer_clip: AudioStream = root.find_child("WindowSpeech", true, false).stream
 	button("mission_fail").pressed.emit()
 	await create_timer(0.5).timeout
+	check(root.find_child("WindowSpeech", true, false).stream != offer_clip, "the director says it is lost")
 	var offers: Tree = root.find_child("mission_offers", true, false)
 	var first := offers.get_root().get_first_child()
 	check(first == null or first.get_text(1) in ["Lost", "Échoué"], "a failed challenge says so")
