@@ -340,7 +340,8 @@ Order of work, each step visible in game:
 
 1. Parse `.cos`: done; the four pylon values are not yet named.
 2. Draw a prebuilt layout: preview done (`LevelLoader.CoasterPreview.cs`, debug menu, Attractions tab)
-   with stand-in level height and curve; the spline (`004cbd10`) and the ride's models are not traced.
+   with the coaster's own pylon and track models and a stand-in curve; the spline (`004cbd10`) is not
+   traced and special pylons are drawn as standard ones.
 3. Run a train on it (`004765e0`), then board visitors through the existing queue.
 4. Track rides without free height (go-karts, water rides): placement with the two track arrows and the
    queue/exit pair noted in [progress](../summary/progress.md).
@@ -365,3 +366,12 @@ last byte.
 The reader (`0048ff00`) stacks each pylon `kind` times (its level) and adds the placement rotation to
 `+0xe0` (so `+0xe0` is `Rotate`). File order is track order. Which of `Loft`, `Wobble`, `Pitch` the
 other three floats are stays open.
+
+## Pylon and track models
+
+In each coaster archive (read from `levels/arabian/rides/apcoast.wad`):
+
+- `stdpylon.MD2`: `base` tile quad (10 units), `cc_pylon` whose `TrackDummyCentre` is at height 8.73,
+  and `cc_stack` whose `StackHeightNode` gives 18.88 per level.
+- `track.MD2`: one straight piece, 10 units long.
+- `looppylon*.MD2`: loop parts, not used yet.
