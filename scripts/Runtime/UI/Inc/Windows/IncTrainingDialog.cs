@@ -29,9 +29,7 @@ internal sealed partial class IncTrainingDialog : IncParkWindow
 		Open();
 	}
 
-	private bool HasTrainingRoom => Level.PlacedAttractions().Any( root =>
-		Level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName
-			.StartsWith( "train_rm", System.StringComparison.OrdinalIgnoreCase ) == true );
+	private bool HasTrainingRoom => Level.HasTrainingRoom();
 
 	private static readonly (string English, string French, int Width)[] Headings =
 	{

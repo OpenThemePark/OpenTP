@@ -188,8 +188,7 @@ public sealed partial class ParkVisitors
 			// Any path against the building will do; the walk takes the first it can reach.
 			if ( info.Usage.ThinkingSpace )
 				_labs.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
-			if ( _level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName
-					.StartsWith( "train_rm", System.StringComparison.OrdinalIgnoreCase ) == true )
+			if ( LevelLoader.IsTrainingRoom( _level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName ) )
 				_schools.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
 			if ( info.Usage.HoldsLitter )
 				_bins.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );

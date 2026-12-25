@@ -58,6 +58,15 @@ public partial class LevelLoader
 	/// <summary>Whether an obstacle's shot is still running.</summary>
 	internal bool ObstaclePresenting( int objectId ) => ObstacleScript( objectId )?.HoldingObstacleCamera == true;
 
+	/// <summary>The training room's archive: train_rm, but trn_rm in the water park.</summary>
+	internal static bool IsTrainingRoom( string? wadName )
+		=> wadName != null && (wadName.StartsWith( "train_rm", System.StringComparison.OrdinalIgnoreCase ) ||
+			wadName.StartsWith( "trn_rm", System.StringComparison.OrdinalIgnoreCase ));
+
+	/// <summary>Whether the park has a training room built.</summary>
+	public bool HasTrainingRoom() => PlacedAttractions().Any( root =>
+		IsTrainingRoom( ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName ) );
+
 	/// <summary>The catalogue entry of an object id (Info.Id), or empty.</summary>
 	public string CatalogIdOf( int objectId )
 		=> GetNodeOrNull( "_placement_templates" )?.GetChildren()
