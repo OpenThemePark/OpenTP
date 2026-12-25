@@ -87,7 +87,8 @@ public partial class LevelLoader
 
 				var musicPlayer = new MusicPlayer();
 				_owner.AddChild( musicPlayer );
-				musicPlayer.LoadLevelMusic( levelName );
+				musicPlayer.LoadParkMusic( levelName,
+					() => OpenTP.MusicSequencer.LevelFromVisitors( _owner.Visitors?.OnFootCount ?? 0 ) );
 				GD.Print( $"[LevelLoader] Music initialized for {levelName}" );
 			}
 

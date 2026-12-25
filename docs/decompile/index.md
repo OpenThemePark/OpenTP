@@ -167,6 +167,10 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `006a6110` | `Scape_Load` (`scape.omp` sounds and particles) | confirmed | [subsystem-sound.md](subsystem-sound.md) |
 | `00652a90` | `Sound_PlayAtPosSized` (positioned request with a seventh argument) | confirmed | [subsystem-sound.md](subsystem-sound.md) |
 | `006530e0` | `Sound_SetArea` (X/Z rectangle of a voice) | confirmed | [subsystem-sound.md](subsystem-sound.md) |
+| `008a5c00` | `MusicVoice_NextGroup` (range of the current group that holds parameter 4) | confirmed | [subsystem-music.md](subsystem-music.md) |
+| `008a3cd0` | `MusicVoice_NextTrack` (weighted draw, no immediate repeat) | confirmed | [subsystem-music.md](subsystem-music.md) |
+| `00657050` | `Music_SetLevel` | confirmed | [subsystem-music.md](subsystem-music.md) |
+| `005b05a0` | `ParkStatistics_MusicLevel` (visitors on foot / 2) | confirmed | [subsystem-music.md](subsystem-music.md) |
 | `0089d1d0` | `Sound_StoreVoiceArea` (stores rectangle, flag `0x1000`) | confirmed | [subsystem-sound.md](subsystem-sound.md) |
 | `00409f43` | `Screen_GameUpdate` (thunk → `Game_InitGameMode`) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |
 | `006a4fd0` | `GameLoop_Update` (slot 0: fixed 31ms steps, camera, render, screenshot) | confirmed | [subsystem-gamescreen.md](subsystem-gamescreen.md) |

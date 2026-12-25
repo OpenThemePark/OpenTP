@@ -161,7 +161,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - `OpenTP.Files` TPWS parsing is now chunk-aware on the read path: it BILZ-decompresses the save body, validates the fixed sync-marker sequence, exposes the marker-delimited chunk table, and surfaces confirmed `World`, `Clock`, and `Camera` chunk views plus the older path-tile/object-pool convenience fields. The earlier guessed TPWS gameplay-state fields were removed so FileTools no longer labels object-pool bytes as mission/share data.
 - `GmsFile` now exposes the fixed STAT/AMTA/MEHT/DTOT/RAHS/MAPS section order as explicit section records. FileTools now reads the player-facing share fields from `DTOT` (`NumberOwned`, percentage, company name, current value) and keeps `RAHS` visible only as raw data until its semantics are confirmed.
 - The featured object of `ShowcaseAnim_Play` is the `Camera Path`; its flight replaces the former showcase hook and plays only on request (`--cameraIntro true`).
-- Sequential music playback from level `musichd.sdt` archives via `MusicPlayer` component (ffmpeg-based MP2→WAV conversion).
+- Park music follows the original: short tracks joined without a fade, from an intensity group chosen by the number of visitors on foot ([park music](../decompile/subsystem-music.md), `tools/test_music.gd`). 40 arabian and 15 water tracks are unreadable in the checked installs.
 - Parsers for the currently supported formats listed in [supported formats](../reference/supported-formats.md).
 
 - **UITEXT string loader fully mapped**: `UIText_GetString` (`00500f60`) confirmed. Takes `(uint index, char unicode_flag)`; reads the global UITEXT table handle from `DAT_00a0d5fc`; calls `StringTable_GetEntry` (`008935a0`) which does bounds-check + pointer-array lookup at `this+0x0C`; converts MB→Unicode via `DAT_00a0d5e4` converter object into a static 0x3FFF-wchar buffer at `DAT_00a4e56c`. `Language_LoadAllTables` (`004468e0`) loads all 31 string tables at startup; UITEXT is table slot `+0x1C5` (table ID `0x3EF`). All 31 .str table names and IDs documented in `subsystem-research.md`. **Research Lab screen mapped**: `ResearchScreen_Open` (`00575570`) sets title widget `0x4658` via `UIText_GetString(0x11D=285)` ("Research Lab") and populates 6 category buttons with indices `0x11D–0x122` and `0x126`. Entry path: `Entity_OnClick` (`00503630`) → `entity.flags & 0x200` → open. 6 new functions named; subsystem-research.md updated.
@@ -188,7 +188,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Full procedural terrain texture recreation from `base.lnd` and related control textures.
 - Water's ground shows only the snow layer (`terrain.wad/proc_tex/top1`, `top2`). The archive also holds stone (`base`) and ice (`mid`) layers, cover and blend masks and `settings.dat`; how `Game.exe` mixes them is not decompiled.
 - Complete coaster/material/video format support for `.cos`, `.mtr`, `.tgq`, and full particle runtime playback beyond `.plb` parsing.
-- Music progression tied to player movement and park state (currently plays sequentially by track name only).
+- Attract and park release screens' music values (21, 0); lobby and menu music still plays its tracks in order.
 - A more polished public docs theme and deployment path for the new Astro site.
 
 ## Active Structure

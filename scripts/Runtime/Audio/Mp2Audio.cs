@@ -10,7 +10,7 @@ using System.IO;
 internal static class Mp2Audio
 {
 	/// <summary>Signed 16-bit PCM at the clip's own rate and channel count, null when unreadable.</summary>
-	private static (byte[] Pcm, int Rate, int Channels)? Decode( byte[] mpeg )
+	public static (byte[] Pcm, int Rate, int Channels)? Decode( byte[] mpeg )
 	{
 		try
 		{

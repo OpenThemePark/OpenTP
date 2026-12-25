@@ -45,6 +45,7 @@ related:
 | [decompile/park-end.md](../decompile/park-end.md) | reference | active | 2026-12-23 | Native bankruptcy, dismissal and win flow, the end.wad celebration and the OpenTPI port. |
 | [decompile/subsystem-coaster.md](../decompile/subsystem-coaster.md) | reference | active | 2026-12-24 | Roller coaster layout, sim tick, car advancement, pylon/cross-section hierarchy, save/load notes and port order. |
 | [decompile/subsystem-sound.md](../decompile/subsystem-sound.md) | reference | active | 2026-04-26 | SFX/speech/music asset loading (WAD/SDT/BANK.map), sound category handles, advisor music cue table, animation sequencing, and 10 named functions. |
+| [decompile/subsystem-music.md](../decompile/subsystem-music.md) | reference | active | 2026-12-25 | Park music: visitor count to intensity group, weighted track draw, joins, damaged archives. |
 | [formats/wad-archives.md](../formats/wad-archives.md) | format | active | 2026-04-19 | WAD archive container structure, loader usage, and FileTools browsing support. |
 | [formats/fsh-fshpi-textures.md](../formats/fsh-fshpi-textures.md) | format | active | 2026-12-22 | SHPI texture-family coverage for FSH assets and related runtime/FileTools usage. |
 | [formats/md2-models.md](../formats/md2-models.md) | format | active | 2026-12-22 | Bullfrog MD2 mesh, routes and compact animation companion coverage. |

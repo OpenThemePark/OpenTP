@@ -217,6 +217,10 @@ to the Godot runtime.
 
 Positions are shifted right by 10 for sounds. `0065bd10` receives the raw values.
 
+## Park music
+
+The `cat_music` voice has its own page: [park music](subsystem-music.md).
+
 ## Advisor Response System
 
 > **Scope:** This is **not** general park background music. It is the in-game advisor's speech/music pipeline — triggered when the advisor has a response to deliver. General ambient/ride/UI SFX are handled by the category system above.

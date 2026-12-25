@@ -6,11 +6,11 @@ using OpenTP;
 
 /// <summary>
 /// Loads and plays music tracks from a level's MusicHD.sdt file.
-/// Plays tracks sequentially by name order.
+/// Plays tracks sequentially by name order, except in a park: see MusicPlayer.Park.cs.
 /// MPEG tracks are decoded to PCM (Mp2Audio).
 /// Uses two AudioStreamPlayers for gap-reduced track switching.
 /// </summary>
-public partial class MusicPlayer : Node
+public sealed partial class MusicPlayer : Node
 {
 	private AudioStreamPlayer _playerA = null!;
 	private AudioStreamPlayer _playerB = null!;
@@ -41,7 +41,9 @@ public partial class MusicPlayer : Node
 		: "";
 	public bool IsPaused => _activePlayer != null && _activePlayer.StreamPaused;
 	public bool IsPlaying => (_playerA != null && _playerA.Playing) || (_playerB != null && _playerB.Playing);
-	public float PlaybackPositionSeconds => _activePlayer?.GetPlaybackPosition() ?? 0f;
+	public float PlaybackPositionSeconds => _clip is { } clip
+		? (float)_clipFrame / clip.Rate
+		: _activePlayer?.GetPlaybackPosition() ?? 0f;
 
 	public void SetVolumeScale( float scale )
 	{
@@ -78,6 +80,7 @@ public partial class MusicPlayer : Node
 
 	public override void _Process( double delta )
 	{
+		ProcessPark();
 		if ( !_startWhenReady || _preparedNext is not { IsCompleted: true } )
 			return;
 		_startWhenReady = false;
@@ -314,6 +317,7 @@ public partial class MusicPlayer : Node
 
 	public void Stop()
 	{
+		StopPark();
 		CancelScheduledCrossfade();
 		_crossfadeTween?.Kill();
 		_crossfadeTween = null;
@@ -355,6 +359,9 @@ public partial class MusicPlayer : Node
 
 	public void NextTrack()
 	{
+		if ( SkipParkTrack() )
+			return;
+
 		if ( _trackNames.Count == 0 )
 			return;
 
@@ -367,6 +374,9 @@ public partial class MusicPlayer : Node
 
 	public void PlayTrack( int index )
 	{
+		if ( PlayParkTrack( index ) )
+			return;
+
 		if ( index < 0 || index >= _trackNames.Count )
 			return;
 

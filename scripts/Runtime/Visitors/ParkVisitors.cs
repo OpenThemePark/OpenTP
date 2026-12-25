@@ -79,6 +79,15 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 
 	public IReadOnlyList<NativeVisitor> All => _visitors.All;
 
+	/// <summary>
+	/// 0060be00: the people the park music counts stand on open ground (0), a path (1), a
+	/// queue (3, 9) or tile type 10. Riders are left out too; where the original keeps them
+	/// is not traced.
+	/// </summary>
+	public int OnFootCount => System.Linq.Enumerable.Count( _visitors.All, visitor =>
+		visitor.State != NativeVisitorState.Riding &&
+		_map.TileAt( visitor.Walker.Position.X >> 16, visitor.Walker.Position.Y >> 16 ).Type is 0 or 1 or 3 or 9 or 10 );
+
 	/// <summary>One line on who is where, for the log and the tools.</summary>
 	public string Describe()
 	{

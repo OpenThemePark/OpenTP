@@ -39,5 +39,6 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 | Management windows | Partial | all bottom bar entries open | figures the game does not record read n/a; message centre | `tools/test_park_windows.gd` |
 | Save and load | Partial | original saves, OpenTP saves of paths, objects, staff, account | visitors, research, training, prices, patrols | `tools/test_save_load.gd` |
 | Weather and park end | Partial | from the debug menu | game rules that trigger them | `tools/test_weather.gd`, `test_park_end.gd` |
+| Park music | Done | tracks by number of visitors on foot, joined without a fade ([rule](../decompile/subsystem-music.md)) | attract screen values; damaged arabian and water tracks in the checked installs | `tools/test_music.gd`, unit tests |
 | World lobby and keys | Partial | four islands, flights | keys earned | `tools/test_lobby.gd` |
 | Android | Partial | debug APK, touch and pad | release build, frame rate on large parks | by hand |

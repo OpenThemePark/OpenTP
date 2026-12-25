@@ -98,7 +98,7 @@ With the selection tool, hovering brightens an object (`ObjectInteractor`, facto
 
 A park model carries two golden tickets (`Ticket`, `Ticket2`) and, in three parks, a `Mutant Eye`. They have no switchable-part marker (tickets) or are optional (eye), and only visibility tracks name them: the award clips M18-M20 for the tickets, Halloween's M16 for the eye, which replaces the left eye from tick 629. `AdvisorDialogue.HiddenAtRest` therefore starts them hidden and lets the clips show them. This rule is read from the model data; how `tp.exe` sets the rest state has not been traced.
 
-In-park music is read from `levels/<park>/Music/MusicHD.sdt`. A World install can lack these folders while having lobby music: the setup checked here did, and copying the four folders from a full copy of the data restored it (jungle loads 129 tracks). Whether the original setup leaves them on the disc is unverified.
+In-park music is read from `levels/<park>/Music/MusicHD.sdt` and `cat_musicSFX.map` and follows the [original's rule](../decompile/subsystem-music.md). A World install can lack these folders while having lobby music: the setup checked here did, and copying the four folders from a full copy of the data restored it (jungle loads 129 tracks). Whether the original setup leaves them on the disc is unverified.
 
 ## Theme Park Inc missions
 
