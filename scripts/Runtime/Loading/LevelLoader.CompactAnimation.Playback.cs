@@ -385,9 +385,12 @@ public partial class LevelLoader
 		anim.RseEffects?.UpdateAnchors( animatedMeshTransforms );
 
 		UploadPose( anim.Instance, anim.Mesh, anim.Surfaces, animatedMeshTransforms,
-			surface => anim.Deformations?.Affects( surface ) == true,
+			surface => anim.Deformations?.Affects( surface ) == true || HeldPose( anim )?.Deformations?.Affects( surface ) == true,
 			(surface, vertices) =>
 			{
+				// What an earlier movement raised stays up where this one says nothing.
+				if ( HeldPose( anim ) is {} held )
+					held.Deformations?.Apply( surface, held.TransformDurationTicks, animatedMeshTransforms, vertices );
 				anim.Deformations?.Apply( surface, timeMs, animatedMeshTransforms, vertices );
 				return anim.Deformations?.ApplyUvs( surface, timeMs, anim.Surfaces[surface].Uvs ) ?? anim.Surfaces[surface].Uvs;
 			} );

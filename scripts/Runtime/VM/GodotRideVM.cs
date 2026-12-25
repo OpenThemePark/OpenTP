@@ -291,7 +291,9 @@ public partial class GodotRideVM : Node
 		if ( IsActivationScript || HasVar( "VAR_OBSTACLETRIG" ) )
 		{
 			if ( _opening || _runtimeHost.IsMoving ) return true;
-			_previousMovement = null;
+			// The clearing starts from the site: what the raising put up is still there.
+			if ( !_siteReady )
+				_previousMovement = null;
 			// A completed obstacle often ends in an infinite ENDSLICE loop.
 			// Replaying its presentation needs a fresh script and local clock.
 			// A site left standing has answered its first command and waits for the next.
@@ -531,10 +533,6 @@ public partial class GodotRideVM : Node
 		public void LoopAnimation( int animationId, int section, int channel )
 		{
 			_owner.SetMeta( "dbg_rse_last_loop", $"{animationId}|{section}|{channel}|{_owner.CompactAnimationResourcePath}" );
-			// The loop a works site waits in names only what moves in it, and the clip playback
-			// drops the rest, barriers included: the last picture of the raising is kept instead.
-			if ( _owner.SettingUp )
-				return;
 			if ( _owner.HmpAnim != null )
 			{
 				_owner.HmpAnim.LoopSection( section );
@@ -561,6 +559,12 @@ public partial class GodotRideVM : Node
 			}
 
 			StopReplacedCompactAnimation( metadataNode, companionFile, channel );
+			// The loop an obstacle waits in keeps what its last movement put up: the works site.
+			if ( _owner.IsObstacle && animationHost is LevelLoader movement && Slot( channel ) == 0 )
+			{
+				movement.PrepareMovement( metadataNode, _owner._previousMovement );
+				movement.HoldRaised( metadataNode, _owner._previousMovement );
+			}
 			if ( !animationHost.LoopRseCompactAnimation( metadataNode ) )
 			{
 				ReportUnconnectedAnimationRequest( animationId, section, 0, channel );
@@ -606,7 +610,11 @@ public partial class GodotRideVM : Node
 
 			StopReplacedCompactAnimation( metadataNode, companionFile, channel );
 			if ( animationHost is LevelLoader loader )
+			{
 				loader.PrepareMovement( metadataNode, Slot( channel ) == 0 ? _owner._previousMovement : Clip( channel ) );
+				if ( _owner.IsObstacle && Slot( channel ) == 0 )
+					loader.HoldRaised( metadataNode, _owner._previousMovement );
+			}
 			if ( !animationHost.StartRseCompactAnimation( metadataNode ) )
 			{
 				ReportUnconnectedAnimationRequest( animationId, segment, direction, channel );
