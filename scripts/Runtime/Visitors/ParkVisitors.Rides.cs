@@ -54,6 +54,7 @@ public sealed partial class ParkVisitors
 		public bool Seen;
 		public GodotRideVM? Script;
 		public Counter? Counter;
+		public Coaster? Coaster;
 		public bool Queued;
 		public int Speed;
 	}
@@ -99,14 +100,17 @@ public sealed partial class ParkVisitors
 		{
 			attraction.Seen = false;
 			attraction.Counter?.Tick();
+			attraction.Coaster?.Tick();
 		}
 
 		SyncStalls();
 
 		foreach ( var (root, info, cells, entrance, path, exit) in _level.QueueLayouts() )
 		{
-			if ( !IsRide( info ) && !IsSideshow( info ) ||
-				 root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( vm => vm.TakesPassengers ) is not { } script )
+			// A ride with a built track is ridden on its train, whatever its script can do.
+			var train = _level.TrainOf( root );
+			var script = root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( vm => vm.TakesPassengers );
+			if ( !IsRide( info ) && !IsSideshow( info ) || script == null && train == null )
 				continue;
 
 			var tiles = cells.Select( Native ).ToArray();
@@ -115,10 +119,13 @@ public sealed partial class ParkVisitors
 				// Nobody heads for a queue that has not reached a path yet.
 				if ( path == null )
 					continue;
+				var coaster = train == null ? null
+					: new Coaster( train, System.Math.Max( 1, info.Upgrades.FirstOrDefault()?.InitCapacity ?? 1 ) );
 				var ride = new NativeRide( _nextRide++, Settings( info ),
-					new NativeRideQueue( tiles, Native( entrance ), Native( path.Value ) ), new Script( script ) );
+					new NativeRideQueue( tiles, Native( entrance ), Native( path.Value ) ),
+					coaster != null ? coaster : new Script( script! ) );
 				attraction = new Attraction( ride, root ) { Tiles = tiles, Path = ride.Queue.Path,
-					Script = script, Queued = true, Speed = info.Upgrades.FirstOrDefault()?.InitSpeed ?? 50 };
+					Script = script, Coaster = coaster, Queued = true, Speed = info.Upgrades.FirstOrDefault()?.InitSpeed ?? 50 };
 				_map.SetQueue( tiles, attraction.Path );
 				_attractions.Add( root.GetInstanceId(), attraction );
 				_rides.Add( ride );
@@ -135,7 +142,7 @@ public sealed partial class ParkVisitors
 
 			attraction.Seen = true;
 			attraction.Ride.Open = path != null && _level.GetRideStatus( root ) == RideStatus.Open &&
-				script.GetVarByName( "VAR_BROKEN" ) == 0;
+				attraction.Ride.Script.Get( "VAR_BROKEN" ) == 0;
 			attraction.Ride.Exit = exit is { } tile ? Native( tile ) : null;
 			attraction.Ride.ExitDoor = exit is { } stub ? Door( root, stub ) : null;
 			attraction.Ride.AgeDays = _level.AttractionAge( root );

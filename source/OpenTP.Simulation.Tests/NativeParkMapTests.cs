@@ -32,6 +32,18 @@ public class NativeParkMapTests
 	}
 
 	[Fact]
+	public void APathLaidBesideAQueueLeavesItsLinks()
+	{
+		var map = new NativeParkMap( new byte[NativeParkMap.MapDataOffset + 128 * 128], ( _, _ ) => true );
+		map.SetPath( 20, 20, true );
+		map.SetQueue( [new NativeCell( 20, 22 ), new NativeCell( 20, 21 )], new NativeCell( 20, 20 ) );
+		var links = map.TileAt( 20, 21 ).Connections;
+		Assert.NotEqual( 0, links );
+		map.SetPath( 21, 21, true );
+		Assert.Equal( links, map.TileAt( 20, 21 ).Connections );
+	}
+
+	[Fact]
 	public void LaidPathsJoinTheirNeighboursAndRestampTheirBlock()
 	{
 		var map = new NativeParkMap( new byte[NativeParkMap.MapDataOffset + 128 * 128], ( _, _ ) => true );

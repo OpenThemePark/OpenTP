@@ -111,20 +111,33 @@ public partial class LevelLoader
 	{
 		if ( _chosenDesign is not { } design || design.ObjectId != objectId || DrawCoaster( design.ObjectId, design.Pylons, anchor ) is not { } holder )
 			return false;
-		TieToRide( holder, ride );
+		TieToRide( holder, ride, anchor );
 		return true;
 	}
 
-	private static void TieToRide( Node3D track, Node3D ride )
-		=> ride.TreeExiting += () =>
+	private readonly Dictionary<ulong, CoasterTrain> _trains = new();
+
+	/// <summary>The train of a placed ride's track, if it has one.</summary>
+	public CoasterTrain? TrainOf( Node3D ride ) => _trains.GetValueOrDefault( ride.GetInstanceId() );
+
+	private void TieToRide( Node3D track, Node3D ride, Vector2I anchor )
+	{
+		var id = ride.GetInstanceId();
+		if ( track.GetNodeOrNull<CoasterTrain>( "train" ) is { } train )
 		{
+			train.Park( track.ToLocal( MapTileCentre( anchor ) ) );
+			_trains[id] = train;
+		}
+		ride.TreeExiting += () =>
+		{
+			_trains.Remove( id );
 			if ( IsInstanceValid( track ) )
 				track.QueueFree();
 		};
+	}
 
-	/// <summary>A pylon of level -1 is the station: the rail passes through it, nothing is drawn.
-	/// A NaN turn faces the pylon along the rail.</summary>
-	private Node3D? DrawCoaster( int objectId, IReadOnlyList<OpenTP.CosPylon> pylons, Vector2I origin )
+	/// <summary>A NaN turn faces the pylon along the rail. An open track has no train yet.</summary>
+	private Node3D? DrawCoaster( int objectId, IReadOnlyList<OpenTP.CosPylon> pylons, Vector2I origin, bool closed = true )
 	{
 		if ( ModelsOfCoaster( objectId ) is not { } models || pylons.Count < 2 )
 			return null;
@@ -142,26 +155,24 @@ public partial class LevelLoader
 
 		var feet = pylons.Select( pylon =>
 			holder.ToLocal( MapTileCentre( origin + new Vector2I( pylon.Cell.X, pylon.Cell.Y ) ) ) ).ToArray();
+		int Next( int i, int by ) => closed ? Mathf.PosMod( i + by, feet.Length ) : Math.Clamp( i + by, 0, feet.Length - 1 );
 		var tops = pylons.Select( ( pylon, at ) =>
 		{
 			var foot = feet[at];
-			var along = feet[(at + 1) % feet.Length] - feet[(at - 1 + feet.Length) % feet.Length];
+			var along = feet[Next( at, 1 )] - feet[Next( at, -1 )];
 			float yaw = float.IsNaN( pylon.ValueE0 ) ? Mathf.Atan2( along.X, along.Z ) : pylon.ValueE0;
 			var turn = new Transform3D( new Basis( Vector3.Up, yaw ), foot ) *
 				new Transform3D( Basis.Identity, -capCentre );
-			if ( pylon.Kind >= 0 )
-			{
-				for ( int i = 0; i < pylon.Kind; i++ )
-					Stamp( holder, stack, turn.Translated( Vector3.Up * (i * level - stackBox.Position.Y) ) );
-				Stamp( holder, models.Cap, turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
-			}
-			return foot + Vector3.Up * (top + Math.Max( 0, pylon.Kind ) * level + trackBox.Size.Y / 2);
+			for ( int i = 0; i < pylon.Kind; i++ )
+				Stamp( holder, stack, turn.Translated( Vector3.Up * (i * level - stackBox.Position.Y) ) );
+			Stamp( holder, models.Cap, turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
+			return foot + Vector3.Up * (top + pylon.Kind * level + trackBox.Size.Y / 2);
 		} ).ToArray();
 
 		var curve = new Curve3D();
-		for ( int i = 0; i <= tops.Length; i++ )
+		for ( int i = 0; i < (closed ? tops.Length + 1 : tops.Length); i++ )
 		{
-			var tangent = (tops[(i + 1) % tops.Length] - tops[(i - 1 + tops.Length) % tops.Length]) / 6;
+			var tangent = (tops[Next( i % tops.Length, 1 )] - tops[Next( i % tops.Length, -1 )]) / 6;
 			curve.AddPoint( tops[i % tops.Length], -tangent, tangent );
 		}
 		var track = models.Track;
@@ -191,7 +202,7 @@ public partial class LevelLoader
 				(from + to) / 2 ) * new Transform3D( Basis.Identity, -trackBox.GetCenter() ) );
 		}
 
-		if ( models.Car.Length > 0 )
+		if ( closed && models.Car.Length > 0 )
 		{
 			// Five cars, as the game groups them, down in the trough of the track.
 			var carBox = Bounds( models.Car );

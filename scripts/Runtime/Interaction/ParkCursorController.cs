@@ -553,7 +553,7 @@ public partial class ParkCursorController : Node
 		}
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
-		int placedId = _pendingPlacementObject.Metadata.Id;
+		var placedInfo = _pendingPlacementObject.Metadata;
 		_context.Loader.Finance?.PayObject( _pendingPlacementObject.Metadata );
 		if ( _context.Loader.BuildChosenCoaster( placedNode, _pendingPlacementObject.Metadata.Id, hoveredTile ) )
 		{
@@ -581,11 +581,11 @@ public partial class ParkCursorController : Node
 		}
 
 		// A track ride bought without a design has its track built before its queue.
-		if ( _context.Loader.BuildOwnTrack && _context.Loader.IsTrackRide( placedId ) )
+		if ( _context.Loader.BuildOwnTrack && _context.Loader.IsTrackRide( placedInfo.Id ) )
 		{
 			var builder = new CoasterBuilder();
 			AddChild( builder );
-			builder.Start( _context.Loader, _context.Terrain, placedNode, placedId, hoveredTile, Connect );
+			builder.Start( _context.Loader, _context.Terrain, placedNode, placedInfo, hoveredTile, Connect );
 		}
 		else Connect();
 	}

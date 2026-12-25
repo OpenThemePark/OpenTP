@@ -37,18 +37,36 @@ public partial class LevelLoader
 			Value( "fCostPer2DLength", 10 ), Value( "fCostPerHeight", 10 ) );
 	}
 
-	// The station's own point of the loop, then the pylons in the order they were set.
-	private static List<OpenTP.CosPylon> Loop( Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level)> pylons )
-		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level) ).Prepend( (Cell: Vector2I.Zero, Level: -1) )
+	// DefaultCoaster.OffsetX of the track rides.
+	private const int StartPylonDistance = 4;
+
+	/// <summary>
+	/// The pylons a station comes with: the shape's '&lt;' and '&gt;' cells, and the start pylon
+	/// ('I' of CoasterPlacementShape) beyond the '&lt;' side. Empty when the shape has neither.
+	/// </summary>
+	public static Vector2I[] StationPylons( TpiObjectInfo info, Vector2I anchor )
+	{
+		var cells = PlacementValidator.GetPlacedShapeCells( info, anchor.X, anchor.Y );
+		var left = cells.Where( c => c.Type == '<' ).Select( c => new Vector2I( c.TileX, c.TileY ) ).ToArray();
+		var right = cells.Where( c => c.Type == '>' ).Select( c => new Vector2I( c.TileX, c.TileY ) ).ToArray();
+		if ( left.Length == 0 || right.Length == 0 )
+			return [];
+		var away = (left[0] - right[0]).Sign();
+		return [left[0] + away * StartPylonDistance, left[0], right[0]];
+	}
+
+	private static List<OpenTP.CosPylon> Pylons( Vector2I anchor, IEnumerable<(Vector2I Tile, int Level)> pylons )
+		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level) )
 			.Select( p => new OpenTP.CosPylon( new OpenTP.CosCell( p.Cell.X, p.Cell.Y, false, false ), 0, p.Level,
 				float.NaN, 0, 0, 0, [] ) )
 			.ToList();
 
-	public int TrackPrice( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level)> pylons )
+	/// <summary>The price of the pylons the player set, and of the link back to the start.</summary>
+	public int TrackPrice( int objectId, Vector2I from, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level)> pylons )
 	{
 		var rules = PylonRulesOf( objectId );
 		float price = 0;
-		var last = anchor;
+		var last = from;
 		foreach ( var (tile, level) in pylons )
 		{
 			// World units: ten a tile, and the pylon models' 8.73 plus 18.88 a level.
@@ -57,16 +75,15 @@ public partial class LevelLoader
 			last = tile;
 		}
 		if ( pylons.Count > 0 )
-			price += rules.PerLength * 10 * ((Vector2)(anchor - last)).Length();
+			price += rules.PerLength * 10 * ((Vector2)(start - last)).Length();
 		return Mathf.RoundToInt( price );
 	}
 
 	/// <summary>Redraws the track being built.</summary>
-	public void ShowTrackDraft( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level)> pylons )
+	public void ShowTrackDraft( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level)> pylons, bool closed )
 	{
 		ClearTrackDraft();
-		if ( pylons.Count > 0 )
-			_draft = DrawCoaster( objectId, Loop( anchor, pylons ), anchor );
+		_draft = DrawCoaster( objectId, Pylons( anchor, pylons ), anchor, closed );
 	}
 
 	public void ClearTrackDraft()
@@ -77,11 +94,11 @@ public partial class LevelLoader
 	}
 
 	/// <summary>Turns the draft into the ride's track: it goes with the ride from then on.</summary>
-	public void KeepTrackDraft( Node3D ride )
+	public void KeepTrackDraft( Node3D ride, Vector2I anchor )
 	{
 		if ( _draft == null )
 			return;
-		TieToRide( _draft, ride );
+		TieToRide( _draft, ride, anchor );
 		_draft = null;
 	}
 }

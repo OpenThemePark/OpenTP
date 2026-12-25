@@ -62,51 +62,44 @@ func run():
 	if builder:
 		var funds: int = loader.ParkBalance
 		check(not builder.Finish(), "a loop needs pylons")
-		var set_count := 0
-		# A rough ring around the station, rising to the far side.
-		var ring := [Vector2i(4, 0), Vector2i(8, 3), Vector2i(8, 8), Vector2i(4, 11), Vector2i(0, 11),
-			Vector2i(-4, 8), Vector2i(-4, 3), Vector2i(8, -4), Vector2i(-8, 8), Vector2i(12, 8), Vector2i(0, 15)]
-		var levels := [0, 1, 2, 3, 2, 1, 0, 0, 0, 0, 0]
-		var level := 0
-		for i in ring.size():
-			builder.ChangeLevel(levels[i] - level)
-			level = levels[i]
-			if builder.AddPylon(anchor + ring[i]): set_count += 1
-			if set_count == 7: break
-		check(set_count >= 3, "pylons are set on free ground (%d)" % set_count)
+		check(builder.ValidTiles().size() > 20, "yellow cells show where to build (%d)" % builder.ValidTiles().size())
+		check(not builder.AddPylon(builder.EndTile + Vector2i(1, 0)), "a pylon too near is refused")
 		var camera := Camera3D.new()
 		root.add_child(camera)
 		var target: Vector3 = loader.MapTileCentre(anchor + Vector2i(2, 5))
 		camera.look_at_from_position(target + Vector3(110, 150, 110), target)
 		camera.current = true
 		await frames(30)
-		# A real click on a free tile of the ground must set one more pylon.
-		var clicked := false
+		await shot("%s/build_%s.png" % [args[1], args[0]])
+		# A real click on a yellow cell must set a pylon.
 		var label: Label = builder.find_children("*", "Label", true, false)[0]
-		for offset in [Vector2i(14, 2), Vector2i(-8, 0), Vector2i(12, -4), Vector2i(2, 17)]:
-			var at := camera.unproject_position(loader.MapTileCentre(anchor + offset))
-			if not root.get_visible_rect().grow(-120).has_point(at): continue
-			var before := label.text
+		var clicked := false
+		for tile in builder.ValidTiles():
+			var at := camera.unproject_position(loader.MapTileCentre(tile))
+			if not root.get_visible_rect().grow(-160).has_point(at): continue
+			var before: Vector2i = builder.EndTile
 			root.warp_mouse(at)
 			var motion := InputEventMouseMotion.new()
 			motion.position = at
 			root.push_input(motion, true)
-			await frames(3)
+			await frames(5)
+			await shot("%s/ghost_%s.png" % [args[1], args[0]])
 			var press := InputEventMouseButton.new()
 			press.button_index = MOUSE_BUTTON_LEFT
 			press.pressed = true
 			press.position = at
 			root.push_input(press, true)
 			await frames(5)
-			clicked = label.text != before
+			clicked = builder.EndTile != before
 			if clicked: break
-		check(clicked, "a click on the ground sets a pylon")
-		await shot("%s/build_%s.png" % [args[1], args[0]])
+		check(clicked, "a click on a yellow cell sets a pylon")
+		builder.Undo()
+		check(preload("res://tools/coaster_loop.gd").new().link(builder), "pylons lead back to the start")
 		check(builder.Finish(), "the loop closes")
 		print("  paid ", funds - loader.ParkBalance)
 		check(funds - loader.ParkBalance > 500, "the track is paid")
 		await frames(10)
-		var tracks := func(): return loader.get_children().filter(func(n): return n.name.begins_with("coaster")).size()
+		var tracks := func(): return loader.get_children().filter(func(n): return n.has_node("train")).size()
 		check(tracks.call() == 1 and root.find_child("CoasterBuilder", true, false) == null, "the ride keeps its track")
 	print("FAILURES ", failures)
 	quit(failures)

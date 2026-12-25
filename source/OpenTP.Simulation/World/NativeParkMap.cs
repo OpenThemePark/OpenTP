@@ -151,6 +151,10 @@ public sealed class NativeParkMap : INativeWalkMap
 	// Neighbouring paths are always joined: bit 0x01 north, 0x04 east, 0x10 south, 0x40 west.
 	private void Join( int x, int y )
 	{
+		// A queue keeps the links it was laid with, whatever changes beside it.
+		if ( _tiles[y * Size + x].Type == 3 )
+			return;
+
 		byte connections = 0;
 		if ( _tiles[y * Size + x].Type == 1 )
 		{

@@ -377,18 +377,26 @@ In each coaster archive (read from `levels/arabian/rides/apcoast.wad`):
 - `track.MD2`: one straight piece, 10 units long.
 - `looppylon*.MD2`: loop parts, not used yet.
 
-## Buying a design
+## Buying and building
 
 A design's ride id is the `Info.Id` of the ride it is built from. In the build window such a ride
 lists its designs on lines under its name; a design is drawn around the placed station and goes with
-it. Buying the ride's own line opens the track builder (`CoasterBuilder.cs`): a click sets a pylon,
-Page Up/Down change its level, the loop closes back at the station. `coaster.sam` gives
-`uiMaxStackedPylons`, `fCostPerUnit`, `fCostPer2DLength` and `fCostPerHeight`; OpenTPI applies them in
-world units, which does not reproduce the shipped designs' costs (0.6 to 2.1 times), so the price is
-an estimate. Loop and special pylons, loft, wobble and `fMinHeight`/`fMaxHeight` are not offered. The file's footprint grid holds the station at its origin and the pylon cells, which confirms
-the anchor tile. The pylon cells must be free ground, belong to the ride and are freed with it; the
-file's cost is paid with the ride (its meaning as a price is inferred). Not done: no refund on
-demolition, the track is not saved and carries no visitors.
+it. The file's footprint grid holds the station at its origin and the pylon cells, which confirms
+the anchor tile. The file's cost is paid with the ride (its meaning as a price is inferred).
+
+Buying the ride's own line gives the station its pylons and an open track (`CoasterBuilder.cs`):
+the shape's `<` and `>` cells and the start pylon four cells beyond (`CoasterPlacementShape` `I`).
+Yellow cells show where the next pylon may go, a blue ghost follows the mouse, and a click on the
+start pylon links the loop. Reach (3 to 8 cells) and turn (a right angle at most) are read off the
+51 shipped designs; `uiMinPlaceDist`, `uiMaxPlaceDist` and the angle fields have no value in the
+data and their defaults are not traced. `coaster.sam` gives `uiMaxStackedPylons` and the cost
+rates, which applied in world units do not reproduce the shipped costs (0.6 to 2.1 times).
+
+Visitors ride a closed track: the script's `COAST` is not ported, so the train answers the boarding
+variables (`ParkVisitors.Coasters.cs`): load, one lap, unload. Riders are not drawn.
+
+Not done: loop and special pylons, loft and wobble, editing a closed track, refund on demolition,
+saving the track.
 
 Each ride's archive names its pieces differently (`stdpylon`/`pylon`/`pole`, `car`/`cart`); the log
 and boat rides have no `track.MD2` and get a plain strip.
