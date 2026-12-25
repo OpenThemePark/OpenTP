@@ -95,6 +95,28 @@ func run():
 		check(clicked, "a click on a yellow cell sets a pylon")
 		builder.Undo()
 		check(preload("res://tools/coaster_loop.gd").new().link(builder), "pylons lead back to the start")
+		var palette = builder.find_child("Palette", true, false)
+		check(palette != null and builder.find_child("cb_track", true, false) != null, "the original panel is on the left")
+		var count: int = builder.PylonCount
+		builder.SetTool("cb_loft")
+		builder.Click(builder.TileAt(1))
+		check(builder.LevelAt(1) == 1, "a support is raised")
+		builder.SetTool("cb_rotate")
+		builder.Click(builder.TileAt(1))
+		builder.SetTool("cb_move")
+		var from: Vector2i = builder.TileAt(1)
+		builder.Click(from)
+		for step in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]:
+			builder.Click(from + step)
+			if builder.TileAt(1) != from: break
+		check(builder.TileAt(1) != from, "a support is moved")
+		builder.SetTool("cb_delpylon")
+		builder.Click(builder.TileAt(1))
+		var removed: bool = builder.PylonCount == count - 1
+		check(removed, "a support is removed")
+		builder.SetTool("cb_track")
+		await frames(30)
+		await shot("%s/palette_%s.png" % [args[1], args[0]])
 		check(builder.Finish(), "the loop closes")
 		print("  paid ", funds - loader.ParkBalance)
 		check(funds - loader.ParkBalance > 500, "the track is paid")

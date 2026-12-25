@@ -14,6 +14,8 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	// uiMinPlaceDist and uiMaxPlaceDist have no value in the data: no shipped pylon is nearer
 	// than three cells, and nearly all are within eight.
 	private const int MinReach = 3, MaxReach = 8, MinPylons = 2;
+	// The widest gap of the shipped designs, left when a support is taken out.
+	private const int LongestSpan = 17;
 
 	private LevelLoader _loader = null!;
 	private IParkTerrainRuntime _terrain = null!;
@@ -23,7 +25,11 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	private Vector2I[] _station = [];
 	private Action _done = null!;
 	private Action _leave = null!;
-	private readonly List<(Vector2I Tile, int Level)> _pylons = [];
+	// A NaN yaw faces the pylon along the rail.
+	private readonly List<(Vector2I Tile, int Level, float Yaw)> _pylons = [];
+	private readonly Dictionary<string, IncMd2Button> _tools = [];
+	private string _tool = "cb_track";
+	private int _moving = -1;
 	private readonly Node3D _marks = new() { Name = "build_marks" };
 	private readonly Node3D _ghost = new() { Name = "build_ghost" };
 	private Vector2I? _hovered;
@@ -46,6 +52,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		loader.AddChild( _marks );
 		loader.AddChild( _ghost );
 		BuildPanel();
+		BuildPalette();
 		_leave = Cancel;
 		UiWindowStack.Push( _leave, blocksCamera: false );
 		Refresh();
@@ -79,12 +86,158 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			row.AddChild( button );
 			return button;
 		}
-		Add( "Lower", "Lower (Page Down)", "Baisser (Page suiv.)", () => ChangeLevel( -1 ) );
-		Add( "Raise", "Raise (Page Up)", "Monter (Page préc.)", () => ChangeLevel( 1 ) );
 		Add( "Undo", "Undo (Backspace)", "Annuler le dernier (Retour)", Undo );
 		_finish = Add( "Finish", "Link to the start (Enter)", "Relier au départ (Entrée)", () => Finish() );
 		Add( "NoTrack", "Stop here (Escape)", "Arrêter là (Échap)", Cancel );
 	}
+
+	// The original's panel, in its order; a tool not ported yet stays grey.
+	private void BuildPalette()
+	{
+		bool french = GameOptions.Language == GameLanguage.French;
+		var panel = new PanelContainer { Name = "Palette" };
+		panel.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.CenterLeft, Control.LayoutPresetMode.Minsize, 12 );
+		panel.GrowVertical = Control.GrowDirection.Both;
+		AddChild( panel );
+		var column = new VBoxContainer();
+		panel.AddChild( column );
+		var close = IncButton.Create( _loader, "close", new Vector2( 56, 56 ), french ? "Fermer" : "Close" );
+		close.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
+		close.Pressed += Cancel;
+		column.AddChild( close );
+		var grid = new GridContainer { Columns = 2 };
+		column.AddChild( grid );
+		foreach ( var (stem, english, other, ported) in new[]
+		{
+			("cb_track", "Build a support", "Construire un support", true),
+			("cb_prefabloop", "Prefabricated loop", "Looping préfabriqué", false),
+			("cb_loft", "Raise a support", "Monter un support", true),
+			("cb_loop", "Loop", "Looping", false),
+			("cb_rotate", "Turn a support", "Tourner un support", true),
+			("cb_swapup", "Swap upwards", "Permuter vers le haut", false),
+			("cb_incline", "Incline", "Inclinaison", false),
+			("cb_swapdown", "Swap downwards", "Permuter vers le bas", false),
+			("cb_move", "Move a support", "Déplacer un support", true),
+			("cb_pylon", "Insert a support", "Insérer un support", true),
+			("cb_deltrack", "Remove the track", "Supprimer la piste", true),
+			("cb_delpylon", "Remove a support", "Supprimer un support", true),
+		} )
+		{
+			var button = IncButton.Create( _loader, stem, new Vector2( 64, 64 ), french ? other : english, toggle: true );
+			button.Name = stem;
+			grid.AddChild( button );
+			button.Disabled = !ported;
+			if ( !ported )
+				continue;
+			_tools[stem] = button;
+			button.Pressed += () => SetTool( stem );
+		}
+		_tools[_tool].SetActive( true );
+	}
+
+	public void SetTool( string tool )
+	{
+		if ( tool == "cb_deltrack" )
+		{
+			_pylons.Clear();
+			tool = "cb_track";
+		}
+		_tools[_tool].SetActive( false );
+		_tool = tool;
+		_tools[_tool].SetActive( true );
+		_moving = -1;
+		Refresh();
+	}
+
+	/// <summary>What a click on a map tile does with the tool in hand.</summary>
+	public void Click( Vector2I tile )
+	{
+		int at = _pylons.FindLastIndex( p => p.Tile == tile );
+		switch ( _tool )
+		{
+			case "cb_track":
+				if ( tile == StartTile ) Finish();
+				else AddPylon( tile );
+				return;
+			case "cb_pylon":
+				Insert( tile );
+				break;
+			case "cb_move" when _moving >= 0:
+				MoveTo( tile );
+				break;
+			case "cb_move" when at >= 0:
+				_moving = at;
+				break;
+			case "cb_loft" when at >= 0:
+				_pylons[at] = _pylons[at] with { Level = (_pylons[at].Level + 1) % (_maxLevel + 1) };
+				break;
+			case "cb_rotate" when at >= 0:
+				var yaw = float.IsNaN( _pylons[at].Yaw ) ? AlongRail( at ) : _pylons[at].Yaw;
+				_pylons[at] = _pylons[at] with { Yaw = yaw + Mathf.Pi / 4 };
+				break;
+			case "cb_delpylon" when at >= 0 && (Neighbour( at, 1 ) == StartTile ||
+				((Vector2)(Neighbour( at, 1 ) - Neighbour( at, -1 ))).Length() <= LongestSpan):
+				_pylons.RemoveAt( at );
+				break;
+			default:
+				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+				return;
+		}
+		Refresh();
+	}
+
+	// The pylon before or after one of the player's, counting the station's at both ends.
+	private Vector2I Neighbour( int at, int by )
+	{
+		int index = at + by;
+		return index < 0 ? _station[^1] : index >= _pylons.Count ? StartTile : _pylons[index].Tile;
+	}
+
+	private float AlongRail( int at )
+	{
+		var along = _loader.MapTileCentre( Neighbour( at, 1 ) ) - _loader.MapTileCentre( Neighbour( at, -1 ) );
+		return Mathf.Atan2( along.X, along.Z );
+	}
+
+	// The open end has nothing to join on its far side until the loop is linked.
+	private bool Joins( Vector2I from, Vector2I to )
+	{
+		float reach = ((Vector2)(to - from)).Length();
+		return to == StartTile || reach is >= MinReach and <= MaxReach;
+	}
+
+	private bool Free( Vector2I tile ) => !_station.Contains( tile ) && _terrain.CanReserve( [tile] );
+
+	private void MoveTo( Vector2I tile )
+	{
+		if ( !Free( tile ) || !Joins( Neighbour( _moving, -1 ), tile ) || !Joins( tile, Neighbour( _moving, 1 ) ) )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+			return;
+		}
+		_pylons[_moving] = _pylons[_moving] with { Tile = tile };
+		_moving = -1;
+	}
+
+	// Into the stretch of rail the cell lengthens the least.
+	private void Insert( Vector2I tile )
+	{
+		var places = Enumerable.Range( 0, _pylons.Count )
+			.Where( at => Joins( Neighbour( at, -1 ), tile ) && Joins( tile, _pylons[at].Tile ) )
+			.OrderBy( at => ((Vector2)(tile - Neighbour( at, -1 ))).Length() + ((Vector2)(_pylons[at].Tile - tile)).Length() -
+				((Vector2)(_pylons[at].Tile - Neighbour( at, -1 ))).Length() )
+			.ToList();
+		if ( !Free( tile ) || places.Count == 0 )
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+		else
+			_pylons.Insert( places[0], (tile, _level, float.NaN) );
+	}
+
+	public int PylonCount => _pylons.Count;
+
+	public int LevelAt( int index ) => _pylons[index].Level;
+
+	public Vector2I TileAt( int index ) => _pylons[index].Tile;
 
 	public override void _Input( InputEvent ev )
 	{
@@ -92,10 +245,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			 GetViewport().GuiGetHoveredControl() == null )
 		{
 			if ( TileUnder( click.Position ) is { } tile )
-			{
-				if ( tile == StartTile ) Finish();
-				else AddPylon( tile );
-			}
+				Click( tile );
 		}
 		else if ( ev is InputEventKey { Pressed: true, Echo: false } key &&
 				  key.Keycode is Key.Pageup or Key.Pagedown or Key.Backspace or Key.Enter )
@@ -165,7 +315,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return false;
 		}
-		_pylons.Add( (tile, _level) );
+		_pylons.Add( (tile, _level, float.NaN) );
 		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LaySmall );
 		Refresh();
 		return true;
@@ -187,7 +337,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 
 	private int Price => _loader.TrackPrice( _objectId, _station[^1], StartTile, _pylons );
 
-	private List<(Vector2I Tile, int Level)> Track => _station.Select( tile => (tile, 0) ).Concat( _pylons ).ToList();
+	private List<(Vector2I Tile, int Level, float Yaw)> Track => _station.Select( tile => (tile, 0, float.NaN) ).Concat( _pylons ).ToList();
 
 	/// <summary>Links the loop to the start pylon: the ground is taken and the track paid.</summary>
 	public bool Finish()
@@ -257,7 +407,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	{
 		foreach ( var child in _ghost.GetChildren() )
 			child.QueueFree();
-		if ( _hovered is not { } tile || !(Allowed( tile ) || tile == StartTile && CanLink()) )
+		if ( _tool != "cb_track" || _hovered is not { } tile || !(Allowed( tile ) || tile == StartTile && CanLink()) )
 			return;
 		Vector3 Top( Vector2I at, int level ) => _loader.MapTileCentre( at ) + Vector3.Up * (10.5f + level * 18.88f);
 		var from = Top( EndTile, _pylons.Count > 0 ? _pylons[^1].Level : 0 );
@@ -285,10 +435,18 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		foreach ( var child in _marks.GetChildren() )
 			child.QueueFree();
 		var yellow = Flat( new Color( 1f, 0.82f, 0f, 0.55f ) );
-		foreach ( var tile in ValidTiles() )
-			Mark( tile, yellow );
-		if ( CanLink() )
-			Mark( StartTile, Flat( new Color( 0.2f, 0.6f, 1f, 0.8f ) ) );
+		var blueMark = Flat( new Color( 0.2f, 0.6f, 1f, 0.8f ) );
+		if ( _tool == "cb_track" )
+		{
+			foreach ( var tile in ValidTiles() )
+				Mark( tile, yellow );
+			if ( CanLink() )
+				Mark( StartTile, blueMark );
+		}
+		else
+			// The supports the tool in hand can act on; the one being moved stands out.
+			for ( int i = 0; i < _pylons.Count; i++ )
+				Mark( _pylons[i].Tile, i == _moving ? blueMark : yellow );
 		ShowGhost();
 		bool french = GameOptions.Language == GameLanguage.French;
 		_status.Text = french

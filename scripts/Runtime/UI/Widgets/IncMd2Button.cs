@@ -78,7 +78,8 @@ public sealed partial class IncMd2Button : Control
 		bool toggle = false,
 		UiSoundPlayer.UiSound sound = UiSoundPlayer.UiSound.Button )
 	{
-		var display = Md2StateControl.Create( loader, $"b_{stem}.MD2", size );
+		// The coaster panel's models are cb_{name}.MD2.
+		var display = Md2StateControl.Create( loader, stem.StartsWith( "cb_" ) ? $"{stem}.MD2" : $"b_{stem}.MD2", size );
 		display.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 
 		var btn = new IncMd2Button( display )

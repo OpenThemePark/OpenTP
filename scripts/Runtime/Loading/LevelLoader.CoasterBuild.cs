@@ -55,19 +55,19 @@ public partial class LevelLoader
 		return [left[0] + away * StartPylonDistance, left[0], right[0]];
 	}
 
-	private static List<OpenTP.CosPylon> Pylons( Vector2I anchor, IEnumerable<(Vector2I Tile, int Level)> pylons )
-		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level) )
+	private static List<OpenTP.CosPylon> Pylons( Vector2I anchor, IEnumerable<(Vector2I Tile, int Level, float Yaw)> pylons )
+		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level, p.Yaw) )
 			.Select( p => new OpenTP.CosPylon( new OpenTP.CosCell( p.Cell.X, p.Cell.Y, false, false ), 0, p.Level,
-				float.NaN, 0, 0, 0, [] ) )
+				p.Yaw, 0, 0, 0, [] ) )
 			.ToList();
 
 	/// <summary>The price of the pylons the player set, and of the link back to the start.</summary>
-	public int TrackPrice( int objectId, Vector2I from, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level)> pylons )
+	public int TrackPrice( int objectId, Vector2I from, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level, float Yaw)> pylons )
 	{
 		var rules = PylonRulesOf( objectId );
 		float price = 0;
 		var last = from;
-		foreach ( var (tile, level) in pylons )
+		foreach ( var (tile, level, _) in pylons )
 		{
 			// World units: ten a tile, and the pylon models' 8.73 plus 18.88 a level.
 			price += rules.PerPylon + rules.PerLength * 10 * ((Vector2)(tile - last)).Length() +
@@ -80,7 +80,7 @@ public partial class LevelLoader
 	}
 
 	/// <summary>Redraws the track being built.</summary>
-	public void ShowTrackDraft( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level)> pylons, bool closed )
+	public void ShowTrackDraft( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level, float Yaw)> pylons, bool closed )
 	{
 		ClearTrackDraft();
 		_draft = DrawCoaster( objectId, Pylons( anchor, pylons ), anchor, closed );
