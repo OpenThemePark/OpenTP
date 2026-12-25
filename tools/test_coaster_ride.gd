@@ -63,6 +63,10 @@ func start():
 	if builder == null:
 		quit(1)
 		return
+	# A support may break a path: some yellow cell lies on the stretch below the station.
+	var on_path: Array = builder.ValidTiles().filter(func(t): return paved.any(func(n):
+		return Vector2i(n.get_meta("dbg_path_map_x"), n.get_meta("dbg_path_map_y")) == t))
+	check(not on_path.is_empty(), "yellow cells cover paths too (%d)" % on_path.size())
 	check(preload("res://tools/coaster_loop.gd").new().link(builder), "pylons lead back to the start")
 	check(builder.Finish(), "the track closes")
 	await frames(10)

@@ -64,7 +64,19 @@ public sealed class SavedObject
 	public SavedTile? Exit { get; set; }
 	/// <summary>Queue tiles from the entrance outwards.</summary>
 	public List<SavedTile> Queue { get; set; } = new();
+	/// <summary>A track ride's pylons, null for other objects.</summary>
+	public SavedTrack? Track { get; set; }
 }
+
+public sealed class SavedTrack
+{
+	/// <summary>Whether the loop is linked; an open track has no train.</summary>
+	public bool Closed { get; set; }
+	public List<SavedPylon> Pylons { get; set; } = new();
+}
+
+/// <summary>A pylon, from the ride's anchor tile. No yaw faces it along the rail.</summary>
+public sealed record SavedPylon( int X, int Y, int Level, float? Yaw );
 
 public sealed class SavedStaff
 {

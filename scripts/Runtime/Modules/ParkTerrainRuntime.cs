@@ -196,22 +196,30 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		return true;
 	}
 
-	/// <summary>Whether a track's pylons can stand on these cells: owned, free ground only.</summary>
+	/// <summary>
+	/// Whether a track's pylons can stand on these cells: owned ground or a path, which they
+	/// break. Never an attraction, a queue or the gate's own path.
+	/// </summary>
 	public bool CanReserve( IReadOnlyList<Vector2I> cells )
 		=> _tileGrid != null && cells.All( cell => _tileGrid.InBounds( cell.X, cell.Y ) && IsTileOwnedForConstruction( cell ) &&
 			!_queuesByCell.ContainsKey( cell ) && !_placedObjectAnchorByMapCoord.ContainsKey( cell ) &&
-			_tileGrid.IsBuildable( cell.X, cell.Y ) );
+			_tileGrid.IsWalkable( cell.X, cell.Y ) && !_tileGrid.IsEntrance( cell.X, cell.Y ) );
 
 	/// <summary>Adds cells to a placed object's ground, freed with it.</summary>
 	public void Reserve( Vector2I anchor, IReadOnlyList<Vector2I> cells )
 	{
 		if ( _tileGrid == null || !_placedObjectsByAnchor.TryGetValue( anchor, out var instance ) )
 			return;
+		var dirty = new HashSet<Vector2I>();
 		foreach ( var cell in cells )
 		{
+			if ( _tileGrid.IsPath( cell.X, cell.Y ) )
+				AddDirtyPathTileSet( dirty, cell );
+			_pathTileStatesByMapCoord.Remove( cell );
 			_tileGrid.SetRaw( cell.X, cell.Y, ObjectFootprintTileValue );
 			_placedObjectAnchorByMapCoord[cell] = anchor;
 		}
+		RefreshPathTiles( dirty );
 		// The object's "footprint" meta keeps the building alone: the ground is shaped from it.
 		_placedObjectsByAnchor[anchor] = instance with { Footprint = instance.Footprint.Concat( cells ).ToList() };
 	}

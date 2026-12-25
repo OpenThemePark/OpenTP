@@ -218,6 +218,7 @@ public partial class LevelLoader
 			return null;
 		}
 		_terrainModule.RegisterPlacedObject( root, metadata, tile.X, tile.Y );
+		RestoreTrack( root, metadata.Id, tile, saved.Track );
 		return (tile, tiles);
 	}
 

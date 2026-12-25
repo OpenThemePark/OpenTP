@@ -399,8 +399,11 @@ act on the player's supports before the loop is linked; a linked track cannot be
 Visitors ride a closed track: the script's `COAST` is not ported, so the train answers the boarding
 variables (`ParkVisitors.Coasters.cs`): load, one lap, unload. Riders are not drawn.
 
-Not done: loop and special pylons, loft and wobble, editing a closed track, refund on demolition,
-saving the track.
+A support may break a path, never an attraction, a queue or the gate's path. An OpenTP save keeps
+each ride's pylons and whether the loop is linked (`SavedTrack`); the coaster chunks of original
+saves are not read.
+
+Not done: loop and special pylons, loft and wobble, editing a closed track, refund on demolition.
 
 Each ride's archive names its pieces differently (`stdpylon`/`pylon`/`pole`, `car`/`cart`); the log
 and boat rides have no `track.MD2` and get a plain strip.

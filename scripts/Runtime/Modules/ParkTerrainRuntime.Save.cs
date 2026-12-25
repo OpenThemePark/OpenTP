@@ -71,6 +71,7 @@ public partial class ParkTerrainRuntime
 							break;
 						}
 			}
+			saved.Track = LevelLoader.TrackOf( placed.Root );
 			save.Objects.Add( saved );
 		}
 

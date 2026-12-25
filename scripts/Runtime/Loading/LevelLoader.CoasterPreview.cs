@@ -123,6 +123,7 @@ public partial class LevelLoader
 	private void TieToRide( Node3D track, Node3D ride, Vector2I anchor )
 	{
 		var id = ride.GetInstanceId();
+		ride.SetMeta( TrackMeta, track.GetMeta( TrackMeta ) );
 		if ( track.GetNodeOrNull<CoasterTrain>( "train" ) is { } train )
 		{
 			train.Park( track.ToLocal( MapTileCentre( anchor ) ) );
@@ -143,6 +144,7 @@ public partial class LevelLoader
 			return null;
 		var holder = new Node3D { Name = "coaster" };
 		AddChild( holder, forceReadableName: true );
+		Remember( holder, pylons, closed );
 
 		var capBox = Bounds( models.Cap );
 		var capCentre = capBox.GetCenter() with { Y = 0 };
