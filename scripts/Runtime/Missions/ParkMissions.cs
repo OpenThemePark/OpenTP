@@ -88,6 +88,30 @@ public sealed partial class ParkMissions : Node
 	/// <summary>The player's promotion level: challenges give it, agencies and missions ask for it.</summary>
 	public int PromotionLevel => _progress.GetValue( "campaign", "promotion", 0 ).AsInt32();
 
+	// levels/Standard.sam, ShareInfo. The initial holding and every SharePrize add up to
+	// 15300 of the 30000 shares: the 51 % the last mission asks for.
+	private const int SharesIssued = 30000, InitialShares = 1000;
+
+	public int SharesOwned => InitialShares + _progress.GetValue( "campaign", "shares", 0 ).AsInt32();
+
+	// ParkAward types of 00606be0, each won once. Only training is measured yet.
+	private const int TrainingAward = 5;
+	// levels/Standard.sam, ParkAward.Training and TrainingMinStaff.
+	private const int TrainedShare = 50, TrainedMinStaff = 10;
+
+	public int Awards => _progress.HasSection( "awards" ) ? _progress.GetSectionKeys( "awards" ).Length : 0;
+
+	// 005b3460 and 005b2f40: every kind of employee counts.
+	private void GiveAwards()
+	{
+		if ( _progress.HasSectionKey( "awards", $"{TrainingAward}" ) || _loader.Staff is not { } staff ||
+			 staff.Members.Count < TrainedMinStaff ||
+			 staff.Members.Count( member => staff.AbilityOf( member.EntityId ) != 0 ) * 100 / staff.Members.Count < TrainedShare )
+			return;
+		_progress.SetValue( "awards", $"{TrainingAward}", true );
+		_progress.Save( Store );
+	}
+
 	// How many of a theme's park challenges are won (0 arabian, 1 science, 2 water).
 	private int ChallengesWonIn( int theme )
 	{
@@ -106,6 +130,7 @@ public sealed partial class ParkMissions : Node
 		{
 			_loader.Finance?.AddIncome( challenge.Cash );
 			_progress.SetValue( "campaign", "tickets", GoldenTickets + Math.Max( 1, challenge.GoldenTickets ) );
+			_progress.SetValue( "campaign", "shares", SharesOwned - InitialShares + challenge.Shares );
 			_progress.SetValue( "campaign", "promotion", Math.Max( PromotionLevel, challenge.Promotion ) );
 		}
 		_progress.SetValue( "challenges", $"{challenge.Id}", won );
@@ -139,6 +164,7 @@ public sealed partial class ParkMissions : Node
 		{
 			_challengeWait = 1;
 			StepChallenges( Day );
+			GiveAwards();
 		}
 		// Said as soon as the shot is over, over the mission window if it is still open.
 		if ( _announcePending && !_loader.CinematicPlaying )
@@ -225,6 +251,12 @@ public sealed partial class ParkMissions : Node
 			 _loader.SolveObstacle( solved.Type, watch: true ) && _loader.CinematicPlaying )
 		{
 			_announcePending = true;
+			return;
+		}
+		// The last mission ends the game.
+		if ( Mission?.EndOfGame == true )
+		{
+			_loader.EndPark( ParkOutcome.Won );
 			return;
 		}
 		Speak();
@@ -320,6 +352,8 @@ public sealed partial class ParkMissions : Node
 			ObstacleOpened: opened )
 		{
 			PromotionLevel = PromotionLevel,
+			SharePercent = SharesOwned * 100 / SharesIssued,
+			ParkAwards = Awards,
 			ChallengesWon = mission.RequiredChallengeCount > 0 ? ChallengesWonIn( mission.RequiredChallengeTheme ) : null,
 		};
 		return MissionRules.Evaluate( goals, facts );

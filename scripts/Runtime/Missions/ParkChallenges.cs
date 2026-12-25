@@ -16,6 +16,8 @@ public sealed record ParkChallenge( int Id, int Sender, int Days, int Preparatio
 	public bool CheckAtEndOnly { get; init; }
 	/// <summary>PromoGiven: the promotion level winning it brings, or zero.</summary>
 	public int Promotion { get; init; }
+	/// <summary>SharePrize: company shares winning it brings.</summary>
+	public int Shares { get; init; }
 
 	// The offer message of each script (Game.exe:009cd144) and the base cue of that message. The
 	// directors' 86 clips are SP_1022 to SP_1107, their cues 902 to 987: each director has the
@@ -79,6 +81,7 @@ public static class ParkChallenges
 				Type = Value( "Type" ), Trigger = Value( "TriggerData" ), MinDays = Value( "MinDaysTilTrigger" ),
 				MaxDays = Value( "MaxDaysTilTrigger" ), Delay = Value( "DaysDelay" ), CheckAtEndOnly = Value( "CheckAtEndOnly" ) != 0,
 				Promotion = Value( "PromoGiven" ),
+				Shares = Value( "SharePrize" ),
 			};
 		} ).ToList();
 	}
