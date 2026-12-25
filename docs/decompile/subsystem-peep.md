@@ -30,6 +30,10 @@ tile-occupancy tracking to the actual Peep/PeepGroup objects. It is **not** the 
 
 ---
 
+The park visitor of the shipped game (type 1 person, state at +0x2c0), with its walk pace,
+thoughts, voices and card, is covered in
+[subsystem-visitor-arrival.md](subsystem-visitor-arrival.md).
+
 ## Peep Array
 
 | Global | Value / Role |

@@ -46,7 +46,10 @@ public sealed record VisitorSettings(
 	int PercentageOfParents,
 	int PercentageOfGrandparents,
 	IReadOnlyList<VisitorType> Types,
-	RideChoiceSettings Choice );
+	RideChoiceSettings Choice )
+{
+	public ThoughtSettings Thoughts { get; init; } = new();
+}
 
 /// <summary>The fixed tiles of a park from FixedItemInfo and TicketBooth.</summary>
 public sealed record VisitorLayout(
@@ -99,6 +102,9 @@ public interface INativeVisitorPark
 
 	/// <summary>An employee has finished learning.</summary>
 	void Trained( NativeStaff staff );
+
+	/// <summary>A person makes themselves heard: a sound of cat_kids at their place.</summary>
+	void Voice( NativeVisitor person, int sound ) { }
 }
 
 /// <summary>One person of type 1.</summary>
@@ -120,8 +126,35 @@ public sealed class NativeVisitor
 
 	public NativeVisitorState State { get; internal set; }
 
+	/// <summary>The state a card names: a gesture is part of what it interrupts.</summary>
+	public NativeVisitorState ShownState => State == NativeVisitorState.Emote ? BeforeEmote : State;
+
 	/// <summary>+0x34: 0 kid, 1 parent, 2 grandparent.</summary>
 	public int Generation { get; internal set; }
+
+	/// <summary>+0x200: the number the lists call the person by.</summary>
+	public int Number => Id;
+
+	/// <summary>The last thought (thoughts object +0x80), zero before the first.</summary>
+	public int Thought { get; internal set; }
+
+	/// <summary>Whether its bubble is up (+0x84).</summary>
+	public bool ThoughtShown { get; internal set; }
+
+	/// <summary>+0x8c of the thoughts object: the turn of the last bubble.</summary>
+	internal uint ThoughtTurn { get; set; }
+
+	/// <summary>+0x1ec, +0x1f4, +0x1f8 and +0x1f0: what the visitor card counts.</summary>
+	public int RidesTried { get; internal set; }
+
+	public int SideshowsTried { get; internal set; }
+
+	public int PrizesWon { get; internal set; }
+
+	public int Purchases { get; internal set; }
+
+	/// <summary>+0x2a8: the excitement this person likes.</summary>
+	public int PreferredExcitement { get; internal set; }
 
 	/// <summary>+0x21a: index in PeepTypes.</summary>
 	public int Type { get; internal set; }

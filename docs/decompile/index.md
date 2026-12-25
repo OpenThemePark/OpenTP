@@ -438,6 +438,14 @@ x86 PE, MSVC, base `0x00400000`. 21,105 functions. Build date: **Jan 5 2001 10:1
 | `00615b40` | state 3: wait for the gates | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
 | `00616790` | state 5: cross the gate | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
 | `00614a40` | state 6: decide what to do in the park | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0060b460` | walk step and sprite frame time (ported, `NativeAnimation`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00638960` | thought and its bubble (ported, `NativeThought`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `006388f0` | bubble expiry (ported) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0060fc60` | thought from needs and mood (ported) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0060be90` | play a `cat_kids` sound at a person | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00657080` | crowd murmur level (ported) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `00599400` | visitor card (`00599b80` fills it) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
+| `0051e4a0` | List All Visitors window | likely | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
 | `00618620` | state 0x16: walk to the bus stop | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
 | `00618790` | state 0x1e: wait for the bus | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |
 | `0064f640` | park open and close (`park+0x1eab44`) | confirmed | [subsystem-visitor-arrival.md](subsystem-visitor-arrival.md) |

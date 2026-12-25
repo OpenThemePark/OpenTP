@@ -10,8 +10,8 @@ namespace OpenTP.Simulation.Visitors;
 /// at 006118d0 with 00612740 and 00611da0, and the bin states of 00614a40 and 00616f10.
 /// </summary>
 /// <remarks>
-/// Not ported: the weather tick, pranks, thought bubbles, balloons and other items in hand,
-/// and the special ingredient of food.
+/// Not ported: the weather tick, pranks, balloons and other items in hand, and the special
+/// ingredient of food.
 /// </remarks>
 public sealed partial class NativeVisitors
 {
@@ -40,7 +40,10 @@ public sealed partial class NativeVisitors
 
 		if ( (_turn & 15) == 0 )
 		{
+			var before = (int)person.Toilet;
 			person.Toilet = Bound( person.Toilet + 1 );
+			if ( before < 0x5f && (int)person.Toilet >= 0x5f )
+				Think( person, NativeThought.NeedTheLoo );
 			person.Hunger = Bound( person.Hunger + 2 );
 			person.Thirst = Bound( person.Thirst + 2 );
 		}
@@ -57,6 +60,33 @@ public sealed partial class NativeVisitors
 			if ( (int)person.Toilet == 100 )
 				Cheer( person, -1 );
 		}
+
+		// One time in ten the person's state of mind comes out.
+		if ( _random.Next() % 10 == 0 &&
+			 NativeThought.Mood( person, Mess( cell ), _settings.Thoughts ) is var mood && mood != 0 )
+		{
+			// One person in sixteen says so.
+			if ( mood == NativeThought.NeedTheLoo && (person.Id & 0xf) == 0 )
+				_park.Voice( person, 0x85 );
+			Think( person, mood );
+		}
+	}
+
+	// 005b1690 counts over a square of four tiles around: the litter against the path tiles.
+	private float Mess( NativeCell at )
+	{
+		int littered = 0, paths = 0;
+		for ( var x = Math.Max( 0, at.X - 4 ); x <= Math.Min( Size - 1, at.X + 4 ); x++ )
+		for ( var y = Math.Max( 0, at.Y - 4 ); y <= Math.Min( Size - 1, at.Y + 4 ); y++ )
+		{
+			if ( _map.TileAt( x, y ).Type != 1 )
+				continue;
+			paths++;
+			if ( _litter.ContainsKey( new NativeCell( (byte)x, (byte)y ) ) )
+				littered++;
+		}
+
+		return paths == 0 ? 0 : (float)littered / paths;
 	}
 
 	// 00614a40, before anything else is decided.
@@ -64,7 +94,8 @@ public sealed partial class NativeVisitors
 	{
 		if ( (int)person.Nausea == 100 && roll % 3 == 0 )
 		{
-			Emote( person );
+			Emote( person, SickAct );
+			_park.Voice( person, 0xcc );
 			Drop( Cell( person ), 7 );
 			person.Nausea = 0;
 			return true;
@@ -113,16 +144,30 @@ public sealed partial class NativeVisitors
 			person.Spent += person.Owed;
 			ride.Takings += person.Owed;
 			_park.CollectSale( person.Owed, stall?.CostOfGoods ?? 0 );
+			// 006126d0: the money is heard changing hands.
+			_park.Voice( person, 0xd0 );
 			person.Owed = 0;
 		}
 
+		// 006118d0 counts what kind of thing was tried.
+		if ( stall == null )
+			person.RidesTried++;
+		else if ( stall.Kind == StallKind.Shop )
+			person.Purchases++;
+		else if ( stall.Kind == StallKind.Sideshow )
+			person.SideshowsTried++;
+
 		if ( stall is { Kind: StallKind.Sideshow } && !person.Won )
 		{
+			Think( person, NativeThought.Disliked );
 			Cheer( person, -_settings.SmallHappinessChange );
 			ride.Served( person.Happiness );
 			return;
 		}
 
+		var before = person.Happiness;
+		if ( stall is { Kind: StallKind.Sideshow } )
+			person.PrizesWon++;
 		ApplyExcitement( person, ride );
 		Cheer( person, ride.Settings.HappinessEffect );
 		if ( stall != null )
@@ -146,7 +191,28 @@ public sealed partial class NativeVisitors
 			}
 		}
 
+		// A shop's change also weighs the quality and portion, which are not ported.
+		if ( stall is not { Kind: StallKind.Shop or StallKind.Toilet } )
+			React( person, person.Happiness - before );
 		ride.Served( person.Happiness );
+	}
+
+	// The end of 00612740: what the change in happiness brings to mind, against
+	// PeepInfo.HappyDiffForVGood (24), Good (14), Poor (5) and VPoor (1).
+	private void React( NativeVisitor person, float change )
+	{
+		if ( change > 14 )
+		{
+			Think( person, NativeThought.Great );
+			if ( change > 24 )
+				Say( person, CheerAct( person ) );
+		}
+		else if ( change < 5 )
+		{
+			Think( person, NativeThought.Disliked );
+			if ( change < 1 )
+				Say( person, SadAct );
+		}
 	}
 
 	// 00612740, the toilet branch, and 005e78e0.

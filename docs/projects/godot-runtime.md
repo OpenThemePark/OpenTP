@@ -158,7 +158,7 @@ not keep reads `n/a`.
 | Attraction Finance Controls | placed attractions with price and running cost | takings, price changes |
 | Park Gates (also "Edit entrance" and "Close Park") | ticket price, open or close the gate | |
 | Park Statistics | visitors in the park, park score, balance | arrival rate, totals |
-| Visitor list and statistics | status, happiness, cash, spending, follow | ride counts, time in park, thoughts, happiness bands |
+| Visitor list, card and statistics (click a visitor for the card) | number, kind, satisfaction, thought, counts, preferred excitement, status, follow, averages | happiness bands, visitors to date |
 | Park Map, Overview Map | tiles with the `2dmap` pictures, staff, visitors, filters; overview renders the park from above; a click moves the camera | the park map does not tell lakes from other ground outside the park, nor water from walls inside it |
 
 "Locate Staff" and "Locate Visitors" open the park map. A visitor's status line is the

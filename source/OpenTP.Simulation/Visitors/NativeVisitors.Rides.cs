@@ -10,7 +10,7 @@ namespace OpenTP.Simulation.Visitors;
 /// </summary>
 /// <remarks>
 /// Not ported: the price of a ride, weather, items in hand, sickness, the detour to a side
-/// show while walking, and the thought bubbles. The way from the queue onto the ride is a
+/// show while walking. The way from the queue onto the ride is a
 /// straight step, and riders reappear on the path at the exit.
 /// </remarks>
 public sealed partial class NativeVisitors
@@ -79,6 +79,9 @@ public sealed partial class NativeVisitors
 			Aboard( ride, head );
 		else
 		{
+			// 006197f0.
+			if ( head.Id % 3 == 0 )
+				Think( head, NativeThought.Angry );
 			Unqueue( ride, head.Id );
 			Dismiss( head );
 		}
@@ -218,6 +221,8 @@ public sealed partial class NativeVisitors
 		}
 
 		// Not traced: what 00617f80 does with an empty purse. Here the person turns away.
+		if ( ride.Price > person.Cash )
+			Think( person, NativeThought.Disliked );
 		if ( !ride.Queue.HasRoom || ride.Price > person.Cash )
 		{
 			Enter( person, NativeVisitorState.Deciding );
@@ -226,12 +231,15 @@ public sealed partial class NativeVisitors
 
 		if ( ride.Excitement != 0 && Math.Abs( _settings.Types[person.Type].Excitement - ride.Excitement ) > 44 )
 		{
+			Think( person, ride.Excitement < _settings.Types[person.Type].Excitement
+				? NativeThought.Bored : NativeThought.Scared );
 			Refuse( person, ride );
 			person.LastChoice = 0;
 			Enter( person, NativeVisitorState.Deciding );
 		}
 		else if ( ride.Tolerance <= ride.Queue.People.Count )
 		{
+			Think( person, NativeThought.QueueTooLong );
 			Refuse( person, ride );
 			Enter( person, NativeVisitorState.Deciding );
 		}
@@ -292,6 +300,7 @@ public sealed partial class NativeVisitors
 		{
 			if ( ride.Tolerance < person.QueueIndex )
 			{
+				Think( person, NativeThought.QueueTooLong );
 				Quit( person, ride );
 				return;
 			}
@@ -311,7 +320,10 @@ public sealed partial class NativeVisitors
 		{
 			// Too long at one place, without even the patience to show it.
 			if ( _turn > person.LastChoice + 100 )
+			{
+				Think( person, NativeThought.Bored );
 				Quit( person, ride );
+			}
 			else if ( person.State == NativeVisitorState.InQueue )
 				_random.Next();
 			return;
@@ -319,11 +331,20 @@ public sealed partial class NativeVisitors
 
 		var happiness = (int)person.Happiness;
 		if ( happiness > 80 )
-			Emote( person );
+			Emote( person, CheerAct( person ) );
 		else if ( happiness is >= 10 and < 20 )
-			Emote( person );
+			Emote( person, UpsetAct );
 		else if ( happiness < 10 )
+		{
+			Think( person, NativeThought.Unhappy );
 			Quit( person, ride );
+		}
+		else if ( (int)person.Toilet > 80 )
+		{
+			Think( person, NativeThought.NeedTheLoo );
+			if ( ride.Settings.Stall?.Kind != StallKind.Toilet )
+				Quit( person, ride );
+		}
 	}
 
 	// 00617f80: onto the ride, then VAR_LETMEON names who got on (005e4420).
@@ -389,8 +410,11 @@ public sealed partial class NativeVisitors
 			ride.Called = 0;
 	}
 
+	// 00619700: a person who gives up grumbles, one in eight aloud.
 	private void Quit( NativeVisitor person, NativeRide ride )
 	{
+		if ( (person.Id & 7) == 0 )
+			_park.Voice( person, 0x80 );
 		Unqueue( ride, person.Id );
 		Dismiss( person );
 	}

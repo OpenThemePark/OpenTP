@@ -302,6 +302,16 @@ public static class SamLoader
 				Value( "PeepInfo.PerfectExcitementMatch" ), Value( "PeepInfo.GoodExcitementMatch" ),
 				Value( "PeepInfo.OKExcitementMatch" ), Value( "PeepInfo.PerfectRide" ),
 				Value( "PeepInfo.GoodRide" ), Value( "PeepInfo.OKRide" ) ) );
+		// What brings a thought bubble up; the shipped values stand where a file has none.
+		var thoughts = new OpenTP.Simulation.Visitors.ThoughtSettings();
+		float Threshold( string name, float shipped ) => float.TryParse( park[$"PeepInfo.ThoughtBubble{name}"]
+				?? shared[$"PeepInfo.ThoughtBubble{name}"], System.Globalization.NumberStyles.Float,
+			System.Globalization.CultureInfo.InvariantCulture, out float value ) ? value : shipped;
+		visitors = visitors with { Thoughts = new(
+			(int)Threshold( "Hungry", thoughts.Hungry ), (int)Threshold( "Thirsty", thoughts.Thirsty ),
+			(int)Threshold( "NeedTheLoo", thoughts.NeedTheLoo ), (int)Threshold( "Sick", thoughts.Sick ),
+			Threshold( "Mess", thoughts.Mess ), (int)Threshold( "Happy", thoughts.Happy ),
+			(int)Threshold( "Unhappy", thoughts.Unhappy ) ) };
 		var arrival = new OpenTP.Simulation.Visitors.ArrivalSettings(
 			Value( "Arrival.MinPeople" ), Value( "Arrival.TimeBetweenArrivals" ),
 			Value( "Arrival.NewParkBonus" ), Value( "Arrival.PointsPerVisitor" ) );
