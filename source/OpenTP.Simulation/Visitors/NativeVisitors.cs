@@ -95,6 +95,16 @@ public sealed partial class NativeVisitors
 		return visitor;
 	}
 
+	/// <summary>Puts a person inside the park as one who has paid, for the debug menu.</summary>
+	public void Admit( NativeVisitor visitor, NativeCell tile )
+	{
+		visitor.Walker.Teleport( Centre( tile ) );
+		visitor.Walker.Mode = 0;
+		visitor.PreviousPosition = visitor.Walker.Position;
+		visitor.Paid = true;
+		visitor.State = NativeVisitorState.Deciding;
+	}
+
 	/// <summary>One park turn of every person.</summary>
 	public void Tick( uint turn )
 	{

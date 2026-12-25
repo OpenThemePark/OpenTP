@@ -23,6 +23,13 @@ public sealed class NativeArrival
 	/// <summary>+0x10.</summary>
 	public bool Offloading { get; private set; }
 
+	/// <summary>Puts people aboard at once, for the debug menu.</summary>
+	public void Board( int count )
+	{
+		Aboard += count;
+		Offloading = true;
+	}
+
 	/// <summary>
 	/// Game.exe:005bcd60, the size of a load: score and new park bonus, scaled by the
 	/// weather, per points of one visitor, and no more than the park may still take.

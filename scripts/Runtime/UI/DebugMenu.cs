@@ -211,6 +211,7 @@ public partial class DebugMenu : CanvasLayer
 		BuildAudioTab();
 		BuildWeatherTab();
 		BuildAttractionsTab();
+		BuildVisitorsTab();
 		var particles = new VBoxContainer { Name = "Particules" };
 		particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
 		_tabs.AddChild( particles );

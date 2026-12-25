@@ -284,6 +284,10 @@ Loading a park plays its terrain idle clips and spawns [scape.omp](../formats/sc
 
 `ParkVisitors` runs the ported visitor simulation on the park turn and draws it as billboards. The park starts closed: open the entrance gate from its menu to let visitors in, and set the ticket price from "Edit entrance". Visitors also queue for and ride attractions that have a queue, an exit on a path and a `BOUNCE` script. `tools/test_visitors.gd -- <park>` checks the loop and `tools/test_ride_visitors.gd -- science` a whole ride on a virtual display. See [arrival and walking](../decompile/subsystem-visitor-arrival.md).
 
+The **Visitors** tab of the debug menu skips the wait: it puts people at the bus stop, puts paid
+visitors in the middle of the view (refused off the park), or calls the bus, helicopter or
+monorail with a chosen load (`ParkVisitors.Debug.cs`, `tools/test_debug_visitors.gd`).
+
 ## Object voices
 
 `ParkSoundEmitter` follows its object root. Some park features bake their placement into the MD2 vertices and keep the root at the origin (Science `install1`, `instal2`, `water`): on its first cue the emitter then moves to the centre of the object's meshes and widens its range by their half diagonal. Until native anchors are identified this is an approximation.
