@@ -138,6 +138,12 @@ public partial class GodotRideVM : Node
 	private bool _entering;
 	internal bool HoldingObstacleCamera => _opening;
 	private bool _skipping;
+	private bool _siteReady;
+	/// <summary>Whether the presentation on screen only erects the works site.</summary>
+	internal bool SettingUp { get; private set; }
+	internal bool SiteReady => _siteReady;
+	/// <summary>Whether the obstacle has been asked to clear.</summary>
+	internal bool Solved { get; private set; }
 	private ParkSoundEmitter? _sounds;
 	private RseParticles? _particles;
 	internal RseParticles? IntroParticles => _particles;
@@ -161,6 +167,16 @@ public partial class GodotRideVM : Node
 		{
 			_entering = false;
 			SetVar( "VAR_ACN", 0 );
+			if ( SettingUp )
+			{
+				// The site stands until the mission is met.
+				_siteReady = true;
+				_opening = false;
+				ObstaclePresentationActive?.Invoke( false );
+				SettingUp = false;
+				if ( AnimationHost is LevelLoader host ) host.ReturnFromObstacle( this );
+				return;
+			}
 			SetVar( "VAR_ATV", 2 );
 			_machine.Advance( 0, MaxStepsPerTick );
 		}
@@ -271,7 +287,7 @@ public partial class GodotRideVM : Node
 		SetMeta( "dbg_rse_request_open", Name.ToString() );
 		if ( _machine == null || RseData == null || _runtimeHost == null ) return false;
 		// An opened bridge can be walked across.
-		if ( IsObstacle ) GetParent()?.SetMeta( "obstacle_open", true );
+		if ( IsObstacle && !SettingUp ) GetParent()?.SetMeta( "obstacle_open", true );
 		if ( IsActivationScript || HasVar( "VAR_OBSTACLETRIG" ) )
 		{
 			if ( _opening || _runtimeHost.IsMoving ) return true;
@@ -281,6 +297,7 @@ public partial class GodotRideVM : Node
 			if ( GetVar( "VAR_ACN" ) != 0 || GetVar( "VAR_OBSTACLEFLAG" ) != 0 )
 			{
 				NewMachine();
+				_siteReady = false;
 			}
 			if ( IsActivationScript )
 			{
@@ -291,13 +308,18 @@ public partial class GodotRideVM : Node
 					op.Operands is [{ Kind: OpenTP.RseOperandKind.Variable, Value: var variable },
 						{ Kind: OpenTP.RseOperandKind.Literal, Value: var value }] && variable == index && value == command );
 				if ( !HasCommand( 2 ) ) return false;
-				_entering = IsObstacle && HasCommand( 1 ) && FindBoundClip( 5, 0 ) != null;
+				_entering = !_siteReady && IsObstacle && HasCommand( 1 ) && FindBoundClip( 5, 0 ) != null;
+				if ( SettingUp && !_entering ) return false;
+				Solved |= !SettingUp;
 				_opening = IsObstacle;
 				if ( _opening ) ObstaclePresentationActive?.Invoke( true );
 				return SetVar( "VAR_ATV", _entering ? 1 : 2 );
 			}
 		}
 
+		// Only an activation script has a works site of its own.
+		if ( SettingUp ) return false;
+		Solved = true;
 		var assignments = OpenTP.Simulation.Animation.RseObstacleOpenCommand.BuildAssignments( VariableNames );
 		if ( assignments.Count == 0 )
 		{
@@ -312,6 +334,23 @@ public partial class GodotRideVM : Node
 		foreach ( var assignment in assignments )
 			SetVar( assignment.Name, assignment.Value );
 		return true;
+	}
+
+	/// <summary>Erects the works site and leaves the obstacle standing; false when the script has none.</summary>
+	internal bool RequestSetup()
+	{
+		if ( !IsObstacle || !IsActivationScript || _siteReady || Solved || _opening ) return false;
+		SettingUp = true;
+		bool started = RequestOpen() && _opening;
+		if ( !started ) SettingUp = false;
+		return started;
+	}
+
+	/// <summary>Runs what is left of the presentation at once, unseen and unheard.</summary>
+	internal void SkipPresentation()
+	{
+		if ( _opening && AnimationHost is LevelLoader loader )
+			FinishPresentation( loader, true );
 	}
 
 	/// <summary>An obstacle opened earlier: straight to the end of its script, unseen and unheard.</summary>

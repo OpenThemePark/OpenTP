@@ -57,8 +57,12 @@ func run():
 	check(button("mission_next").visible, "a passed mission offers the next one")
 	await shot("completed")
 	button("mission_next").pressed.emit()
+	# Mission 1's works site is filmed first.
 	await create_timer(3.0).timeout
-	check(dialog.visible, "the second briefing follows")
+	for i in 600:
+		if dialog.visible and button("mission_test").visible: break
+		await create_timer(0.2).timeout
+	check(dialog.visible and button("mission_test").visible, "the second briefing follows")
 	await shot("second")
 	var progress := ConfigFile.new()
 	progress.load("user://missions.cfg")

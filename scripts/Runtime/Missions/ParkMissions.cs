@@ -23,6 +23,8 @@ public sealed partial class ParkMissions : Node
 	private string _park = "";
 	private bool _arriving;
 	private int _openedGate;
+	private bool _announcePending;
+	private List<int>? _workObstacles;
 
 	/// <summary>The window to show: a new briefing, or the mission just completed.</summary>
 	public event Action? Announce;
@@ -101,6 +103,13 @@ public sealed partial class ParkMissions : Node
 			_challengeWait = 1;
 			StepChallenges( Day );
 		}
+		// Said as soon as the shot is over, over the mission window if it is still open.
+		if ( _announcePending && !_loader.CinematicPlaying )
+		{
+			_announcePending = false;
+			Speak();
+			Announce?.Invoke();
+		}
 		_wait -= delta;
 		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
 			return;
@@ -115,6 +124,8 @@ public sealed partial class ParkMissions : Node
 				return;
 		}
 		if ( _loader.CinematicPlaying )
+			return;
+		if ( ShowObstacleWork() )
 			return;
 		// A newly unlocked park: its gate opens in the park that earned it.
 		int gate = _progress.GetValue( "campaign", "gate", 0 ).AsInt32();
@@ -150,8 +161,36 @@ public sealed partial class ParkMissions : Node
 		Save( "gate", UnlockedPark() );
 		_loader.ShowObstacleStates();
 		_loader.RefreshMissionPreview();
+		// The obstacle clears on screen before the mail says so.
+		if ( Here && Mission?.BlockingObstacle is { Staff.Length: > 0 } solved &&
+			 _loader.SolveObstacle( solved.Type, watch: true ) && _loader.CinematicPlaying )
+		{
+			_announcePending = true;
+			return;
+		}
 		Speak();
 		Announce?.Invoke();
+	}
+
+	/// <summary>
+	/// The obstacles that take work: cleared ones are shown so, and the current mission's gets
+	/// its works site, watched once. True when a shot has just started.
+	/// </summary>
+	private bool ShowObstacleWork()
+	{
+		_workObstacles ??= Enumerable.Range( 0, Count )
+			.Select( i => SamLoader.LoadMission( $"missions/miss{i:00}.sam" )?.BlockingObstacle is { Staff.Length: > 0 } work ? work.Type : 0 )
+			.ToList();
+		for ( int i = 0; i < MissionsDone(); i++ )
+			if ( _workObstacles[i] != 0 )
+				_loader.SolveObstacle( _workObstacles[i], watch: false );
+		if ( !Here || Completed || _workObstacles[Number] == 0 )
+			return false;
+		bool watch = _progress.GetValue( "campaign", "site", -1 ).AsInt32() != Number;
+		if ( !_loader.SetUpObstacle( _workObstacles[Number], watch ) || !watch )
+			return false;
+		Save( "site", Number );
+		return true;
 	}
 
 	/// <summary>The number Info.GateTo and object ids give a park, or zero.</summary>

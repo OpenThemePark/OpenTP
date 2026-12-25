@@ -74,7 +74,7 @@ public partial class LevelLoader
 					samId != id || item.GetNodeOrNull<GodotRideVM>( $"{item.Name}_rse" ) is not {} vm ) continue;
 				vm.ObstaclePresentationActive += active =>
 				{
-					if ( active || region.Open || !_previewRegions.Contains( region ) ) return;
+					if ( active || vm.SettingUp || region.Open || !_previewRegions.Contains( region ) ) return;
 					_manualExpansions.Add( region.Number );
 					while ( PreviewMission + 1 < MissionCount && _manualExpansions.Remove( PreviewMission ) )
 						PreviewMission++;

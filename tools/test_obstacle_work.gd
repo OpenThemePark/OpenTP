@@ -1,0 +1,63 @@
+# godot4 --path . --script res://tools/test_obstacle_work.gd -- [/absolute/shots]   (throwaway XDG_DATA_HOME)
+# Mission 1: the lake gets its works site on arrival, and clears when the mission is passed.
+extends SceneTree
+const LAKE := 1703
+var failures := 0
+var out := ""
+var loader: Node
+func _initialize(): run.call_deferred()
+func check(ok: bool, what: String):
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok: failures += 1
+func shot(name: String):
+	if out == "": return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, name])
+func wait_state(state: String, limit: int) -> bool:
+	for i in limit:
+		if loader.ObstacleState(LAKE) == state: return true
+		await process_frame
+	return false
+func frames(count: int):
+	for i in count: await process_frame
+func run():
+	var args := OS.get_cmdline_user_args()
+	out = args[0] if args.size() > 0 else ""
+	var seen := ConfigFile.new()
+	seen.set_value("arrivals", "science", true)
+	seen.set_value("campaign", "mission", 1)
+	seen.save("user://missions.cfg")
+	var scene = load("res://scenes/main.tscn").instantiate()
+	loader = scene.get_node("LevelLoader")
+	loader.LevelName = "science"
+	root.add_child(scene)
+	check(await wait_state("setting up", 600), "the works site goes up on arrival")
+	await frames(90)
+	await shot("setup_playing")
+	check(await wait_state("site", 3000), "the site stands, the lake not yet cleared")
+	check(loader.OpenExpansions() == 1, "no land opens with the site")
+	await frames(150)
+	await shot("site")
+	root.find_child("ParkMissions", true, false).Complete()
+	check(loader.ObstacleState(LAKE) == "solved", "passing the mission clears the lake")
+	await frames(120)
+	await shot("solving")
+	await frames(2400)
+	await shot("solved")
+	check(loader.OpenExpansions() == 2, "its land opens")
+	for window in root.find_children("MissionDialog", "", true, false): window.hide()
+	for node in loader.get_node("obstacles").get_children():
+		if node.get_meta("dbg_sam_id", 0) == LAKE or str(node.get_meta("dbg_sam_id", "")) == str(LAKE):
+			print("standing lake visible ", node.visible)
+			check(not node.visible, "the standing lake is gone")
+	var park: Node
+	for node in root.find_children("*", "Node", true, false):
+		var script = node.get_script()
+		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
+	for i in 90:
+		park.set("_target", Vector3(380, 0, -170))
+		park.set("_zoom", 3.0)
+		await process_frame
+	await shot("after")
+	print("OBSTACLE_WORK_TEST failures=", failures)
+	quit(1 if failures else 0)
