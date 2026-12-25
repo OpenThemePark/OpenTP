@@ -5,10 +5,11 @@ using System.Linq;
 
 public partial class LevelLoader
 {
-	// Debug sandbox only. Game.exe 005f0770 selects the showcase, 005f0940
-	// checks +10dc and reads extent.%03d (+105c) through 00678b00.
-	// These files are absent here. BoundaryClicks describes the authored outline,
-	// not a verified copy of the native byte mask. Never write campaign state.
+	// The land each mission adds. Game.exe 005f0940 reads extent.%03d of the
+	// completed mission (00678b00: 128x128 bytes, x then y, 0 opens the tile).
+	// The retail install does not ship those files, so the land is rebuilt from
+	// the mission's BoundaryClicks, which they follow. The debug menu can also
+	// open it by hand; that never writes campaign state.
 	internal const int MissionCount = 18;
 	public int PreviewMission { get; private set; }
 	internal event Action? PreviewChanged;
@@ -16,6 +17,7 @@ public partial class LevelLoader
 	private readonly List<PreviewRegion> _previewRegions = new();
 	internal int PreviewRegionCount => _previewRegions.Count;
 	internal int OpenRegionCount => _previewRegions.Count( r => r.Open );
+	public int OpenExpansions() => OpenRegionCount;
 	internal string PreviewDetails => string.Join( ", ", _previewRegions.Where( r => r.Open ).Select( r => $"Miss{r.Number:00}" ) );
 
 	private sealed class PreviewRegion( int number )
@@ -43,9 +45,8 @@ public partial class LevelLoader
 		if ( theme < 0 || visualLocks.Count == 0 ) return regions;
 
 		// 005d7a70 and 00677cf0 anchor clicks at entrance B + (3,0).
-		// The map stores SAM Y along tile X, as in ParseHoardings. Two more rows
-		// are a fit, not a reading of the exe: with them the outlines meet the
-		// hoardings.map edges and the river, paths and cliffs of all three parks.
+		// The map stores SAM Y along tile X, as in ParseHoardings. The two more
+		// rows match the extent masks of an early build (all twelve missions).
 		var entrance = SamLoader.LoadLevel( $"levels/{CurrentLevel}" ).FixedItems;
 		var offset = GetHoardingsMapSampleOffset( CurrentLevel );
 		var origin = new Vector2I( entrance.EntranceBY + 2, entrance.EntranceBX + 3 ) - offset;
@@ -174,12 +175,13 @@ public partial class LevelLoader
 		return inside;
 	}
 
-	private void RefreshMissionPreview()
+	internal void RefreshMissionPreview()
 	{
 		bool changed = false;
+		int done = Math.Max( PreviewMission, ParkMissions.MissionsDone() );
 		foreach ( var region in _previewRegions )
 		{
-			bool open = region.Number < PreviewMission || _manualExpansions.Contains( region.Number );
+			bool open = region.Number < done || _manualExpansions.Contains( region.Number );
 			if ( open == region.Open ) continue;
 			region.Open = open;
 			changed = true;

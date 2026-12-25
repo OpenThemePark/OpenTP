@@ -4,7 +4,7 @@ summary: Overview of the primary implementation path built on Godot 4 and C# at 
 kind: project
 status: active
 audience: both
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 source_paths:
   - OpenTP.csproj
   - scripts/App
@@ -104,6 +104,7 @@ In-park music is read from `levels/<park>/Music/MusicHD.sdt` and `cat_musicSFX.m
 
 - `ParkMissions` walks `missions/miss00..17.sam` in order, each in the park of its `Completion.EndingTheme`; progress in `user://missions.cfg`. Rules: `source/OpenTP.Simulation/Missions/MissionRules.cs`.
 - `IncMissionDialog` (Park menu > Objectives, and on arrival): `OPERATION`, `MISSION_DESC` / `OBJECTIVE_COMPLETE` with the mission's numbers inserted, and every condition.
+- A completed mission opens its land (`LevelLoader.MissionPreview.cs`, rebuilt from `BoundaryClicks`: [mission land](../decompile/subsystem-parkmap.md#theme-park-inc-mission-land)); `tools/test_land_expansion.gd`.
 - Voices: `SP_1000 + mission` for the briefing and `SP_0907` on completion. The first is inferred (eighteen consecutive "mission" clips for eighteen missions), not traced in `Game.exe`; clip lengths do not follow the written briefings, so it is a short announcement at most.
 - Measured: visitors, bank balance less loans, hired staff. Not simulated yet, so shown as such and never met: research, staff training, golden tickets, opening obstacles, awards, shares. Debug builds have a button that passes the mission.
 - `ParkLand` boundaries (`BoundaryClicks`) and ending cutscenes are not applied.

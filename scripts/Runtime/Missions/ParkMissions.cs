@@ -39,15 +39,20 @@ public sealed partial class ParkMissions : Node
 		Completed = _progress.GetValue( "campaign", "completed", false ).AsBool();
 	}
 
-	/// <summary>Whether a completed mission of the campaign has opened this obstacle.</summary>
-	internal static bool ObstacleCleared( int objectId )
+	/// <summary>How many missions of the campaign are completed.</summary>
+	internal static int MissionsDone()
 	{
 		var progress = new ConfigFile();
 		if ( progress.Load( Store ) != Error.Ok )
-			return false;
+			return 0;
 		int number = progress.GetValue( "campaign", "mission", 0 ).AsInt32();
-		int done = progress.GetValue( "campaign", "completed", false ).AsBool() ? number : number - 1;
-		for ( int i = 0; i <= Math.Min( done, Count - 1 ); i++ )
+		return Math.Clamp( progress.GetValue( "campaign", "completed", false ).AsBool() ? number + 1 : number, 0, Count );
+	}
+
+	/// <summary>Whether a completed mission of the campaign has opened this obstacle.</summary>
+	internal static bool ObstacleCleared( int objectId )
+	{
+		for ( int i = 0; i < MissionsDone(); i++ )
 			if ( SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } mission &&
 				 (mission.BlockingObstacle?.Type == objectId || mission.ObstacleOpenedId == objectId) )
 				return true;
@@ -144,6 +149,7 @@ public sealed partial class ParkMissions : Node
 		Save( "completed", true );
 		Save( "gate", UnlockedPark() );
 		_loader.ShowObstacleStates();
+		_loader.RefreshMissionPreview();
 		Speak();
 		Announce?.Invoke();
 	}
