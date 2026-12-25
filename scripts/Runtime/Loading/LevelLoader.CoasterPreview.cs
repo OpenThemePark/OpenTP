@@ -204,6 +204,7 @@ public partial class LevelLoader
 		// The rail is a Bezier whose control points stand a third of a tangent from each pylon:
 		// fCurviness times the gap, and on a loop's pylons straight up, then straight down
 		// (GetTangentsFromZVector), 2.1 gaps towards the other loop pylon and 1.7 away.
+		var banks = AutoBanks( shape, pylons, tops, east, south, closed );
 		var curve = new Curve3D();
 		var marks = new List<(float At, float Bank, bool Loop)>();
 		for ( int i = 0; i < (closed ? tops.Length + 1 : tops.Length); i++ )
@@ -213,7 +214,7 @@ public partial class LevelLoader
 			float Reach( int towards ) => tops[here].DistanceTo( tops[towards] ) / 3 *
 				(loop == 0 ? Curviness : LoopOf( pylons[towards].Flags ) != 0 ? 2.1f : 1.7f);
 			curve.AddPoint( tops[here], -way * Reach( Next( here, -1 ) ), way * Reach( Next( here, 1 ) ) );
-			marks.Add( (curve.GetBakedLength(), pylons[here].ValueD8, loop != 0) );
+			marks.Add( (curve.GetBakedLength(), banks[here], loop != 0) );
 		}
 
 		// The floor's own up is carried along the rail, so a loop turns it over, and is brought

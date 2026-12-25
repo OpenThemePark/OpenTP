@@ -438,7 +438,11 @@ Defaults of the game's coaster type, which no shipped `coaster.sam` overrides un
 - Train: each step `v += fAccelerationPerHeight (1.5) x height lost`, kept between `fMinSpeed` and the
   speed setting's limit; `sTrainType.uiMaxCars` cars. Units are taken as world units a second.
 
+- Banking (`GetBankAtBrace`): a hand-built pylon leans by its turn x the speed there /
+  `fAutoBankDivisor` / the two gaps beside it, unless `bNoAutoBanking`.
+- Lift: where the speed carried from the station falls to the floor on a climb, the rail takes
+  `asCrossSectionEdges2` and its chain texture scrolls at `fScrollRate`.
+
 Not reproduced: the loft, rotate, incline and bank animations of the pylon models, the gap between
-stacked braces, automatic banking of hand-built track (`fAutoBankDivisor`), the lift section, the
-loop, swap and incline tools, editing a closed track, several trains, riders drawn, excitement from
+stacked braces, the loop, swap and incline tools, editing a closed track, several trains, riders drawn, excitement from
 the track, the coaster chunks of original saves.
