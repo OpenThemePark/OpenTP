@@ -166,7 +166,6 @@ public partial class GodotRideVM : Node
 		if ( _entering && GetVar( "VAR_ACN" ) != 0 && GetVar( "VAR_ATV" ) == 0 )
 		{
 			_entering = false;
-			SetVar( "VAR_ACN", 0 );
 			if ( SettingUp )
 			{
 				// The site stands until the mission is met.
@@ -177,6 +176,7 @@ public partial class GodotRideVM : Node
 				if ( AnimationHost is LevelLoader host ) host.ReturnFromObstacle( this );
 				return;
 			}
+			SetVar( "VAR_ACN", 0 );
 			SetVar( "VAR_ATV", 2 );
 			_machine.Advance( 0, MaxStepsPerTick );
 		}
@@ -294,7 +294,10 @@ public partial class GodotRideVM : Node
 			_previousMovement = null;
 			// A completed obstacle often ends in an infinite ENDSLICE loop.
 			// Replaying its presentation needs a fresh script and local clock.
-			if ( GetVar( "VAR_ACN" ) != 0 || GetVar( "VAR_OBSTACLEFLAG" ) != 0 )
+			// A site left standing has answered its first command and waits for the next.
+			if ( _siteReady )
+				SetVar( "VAR_ACN", 0 );
+			else if ( GetVar( "VAR_ACN" ) != 0 || GetVar( "VAR_OBSTACLEFLAG" ) != 0 )
 			{
 				NewMachine();
 				_siteReady = false;
@@ -528,6 +531,10 @@ public partial class GodotRideVM : Node
 		public void LoopAnimation( int animationId, int section, int channel )
 		{
 			_owner.SetMeta( "dbg_rse_last_loop", $"{animationId}|{section}|{channel}|{_owner.CompactAnimationResourcePath}" );
+			// The loop a works site waits in names only what moves in it, and the clip playback
+			// drops the rest, barriers included: the last picture of the raising is kept instead.
+			if ( _owner.SettingUp )
+				return;
 			if ( _owner.HmpAnim != null )
 			{
 				_owner.HmpAnim.LoopSection( section );

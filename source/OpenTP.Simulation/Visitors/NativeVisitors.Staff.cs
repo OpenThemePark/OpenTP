@@ -117,7 +117,14 @@ public sealed partial class NativeVisitors
 	public const int CleaningTurns = 20, RepairTurns = 80, LitterSight = 16, EntertainmentReach = 3;
 
 	/// <summary>AllStaffConstants of Standard.sam.</summary>
-	public const int MaxExperience = 100000, MinExperienceForTraining = 30000, TrainingExperience = 5000,
+	/// <summary>
+	/// What the training window asks for (00639b20, a constant of the executable).
+	/// MinExperienceForTraining of Standard.sam (30000) is only read when an employee is dropped
+	/// on the training room (00629b20), to send them there at once; that gesture is not ported.
+	/// </summary>
+	public const int TrainingWindowExperience = 10000;
+
+	public const int MaxExperience = 100000, TrainingExperience = 5000,
 		SkillIncrement = 10, TrainingLength = 3000;
 
 	/// <summary>The abilities of ABILITIES.str a job can learn: the ones the missions ask of it.</summary>
@@ -137,7 +144,7 @@ public sealed partial class NativeVisitors
 			return false;
 		var (first, last) = AbilitiesOf( staff.Job );
 		if ( ability < first || ability > last || ability == staff.Ability ||
-			 staff.Experience < MinExperienceForTraining || _park.TrainingRooms.Count == 0 )
+			 staff.Experience < TrainingWindowExperience || _park.TrainingRooms.Count == 0 )
 			return false;
 		staff.Learning = ability;
 		staff.TrainingProgress = 0;

@@ -383,7 +383,7 @@ public class NativeVisitorsTests
 		var (visitors, park, _) = Build();
 		park.Schools.Add( new NativeCell( 12, 25 ) );
 		var gardener = visitors.Hire( 1, NativeStaffJob.Gardener, new NativeCell( 10, 25 ) );
-		gardener.Experience = 20000;
+		gardener.Experience = 9999;
 		Assert.False( visitors.Train( 1, 10 ) );
 		gardener.Experience = 40000;
 		gardener.TrainingBonus = 20;

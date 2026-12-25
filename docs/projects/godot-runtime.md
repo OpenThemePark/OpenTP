@@ -118,6 +118,7 @@ In-park music is read from `levels/<park>/Music/MusicHD.sdt` and `cat_musicSFX.m
 - The intro room is lit softly without cast shadows, with screen space bounce light and a filmic curve (`ParkLighting`), an OpenTPI choice.
 - A passed mission leads to the next once its shot has played; only the first mission opens its mail on its own. The window's Start button stays greyed until the objective is met, L1/R1 switch its tabs and the right stick scrolls the mail.
 - Once researched, the lab and research conditions leave the list; the tracker shows the research percentage while a team is on the obstacle. A works site leaves the floor and tiles under the obstacle as they were.
+- A works site keeps the last picture of its raising: the script's waiting loop is not applied while it goes up, because the clip playback drops the barriers in it. Training needs 10 % experience (`00639b20`); `MinExperienceForTraining` only serves the drop on the training room (`00629b20`, not ported). Pad bindings: [pad controls](../concepts/pad-controls.md).
 - Voices: `SP_1000 + mission` for the briefing and `SP_0907` on completion. The first is inferred (eighteen consecutive "mission" clips for eighteen missions), not traced in `Game.exe`; clip lengths do not follow the written briefings, so it is a short announcement at most.
 - Measured: visitors, bank balance less loans, hired staff. Not simulated yet, so shown as such and never met: research, staff training, golden tickets, opening obstacles, awards, shares. Debug builds have a button that passes the mission.
 - `ParkLand` boundaries (`BoundaryClicks`) and ending cutscenes are not applied.
@@ -203,7 +204,7 @@ An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) 
 the two models: the replacement only once a completed mission has opened it.
 
 The Research Lab window puts a team on the mission obstacle or a locked object; the build
-catalogue hides what is not researched. The Training Room sends an employee with 30 %
+catalogue hides what is not researched. The Training Room sends an employee with 10 %
 experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
 tickets opens once its research and trained staff are there (stand-in).
 

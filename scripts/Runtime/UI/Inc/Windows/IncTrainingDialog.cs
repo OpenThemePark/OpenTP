@@ -20,8 +20,8 @@ internal sealed partial class IncTrainingDialog : IncParkWindow
 	protected override string Caption => S( 226 );
 
 	protected override string Explanation => T(
-		"Build a Training Room, then pick the ability to teach in an employee's row. It takes 30 % experience.",
-		"Construisez une salle de formation, puis choisissez l'aptitude à enseigner sur la ligne d'un employé. Il faut 30 % d'expérience." );
+		"Build a Training Room, then pick the ability to teach in an employee's row. It takes 10 % experience.",
+		"Construisez une salle de formation, puis choisissez l'aptitude à enseigner sur la ligne d'un employé. Il faut 10 % d'expérience." );
 
 	public void Show( StaffMember? member )
 	{
@@ -108,11 +108,11 @@ internal sealed partial class IncTrainingDialog : IncParkWindow
 			int index = shown == 0 ? -1 : ability.GetItemIndex( shown );
 			if ( ability.Selected != index && !ability.GetPopup().Visible )
 				ability.Selected = index;
-			bool experienced = person?.Experience >= NativeVisitors.MinExperienceForTraining;
+			bool experienced = person?.Experience >= NativeVisitors.TrainingWindowExperience;
 			ability.Disabled = learning != 0 || !experienced || !HasTrainingRoom;
-			ability.TooltipText = experienced ? "" : T( "Needs 30 % experience.", "Il faut 30 % d'expérience." );
+			ability.TooltipText = experienced ? "" : T( "Needs 10 % experience.", "Il faut 10 % d'expérience." );
 			if ( index < 0 )
-				ability.Text = experienced ? "—" : T( "Needs 30 % experience", "Il faut 30 % d'expérience" );
+				ability.Text = experienced ? "—" : T( "Needs 10 % experience", "Il faut 10 % d'expérience" );
 			progress.Value = learning == 0 ? 0 : person!.TrainingProgress * 100.0 / NativeVisitors.TrainingLength;
 			progress.ShowPercentage = learning != 0;
 			cancel.Disabled = learning == 0;

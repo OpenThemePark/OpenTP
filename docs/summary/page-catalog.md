@@ -27,6 +27,7 @@ related:
 | [concepts/rendering-order.md](../concepts/rendering-order.md) | concept | active | 2026-12-23 | Render/load order for level objects and visual systems. |
 | [concepts/level-loading.md](../concepts/level-loading.md) | concept | active | 2026-12-22 | Level directory structure, terrain height/texturing roles, terrain-snapped per-tile floor rendering, tile-floor theme mapping, loader responsibilities, runtime module boundaries, and installer helpers. |
 | [concepts/animation-system.md](../concepts/animation-system.md) | concept | active | 2026-12-23 | M-file, route following, HMP, RSE, texture-swap, bind diagnostics, and runtime animation inspection tools. |
+| [concepts/pad-controls.md](../concepts/pad-controls.md) | concept | partial | 2026-12-25 | Pad rules of the park windows, and the Objectives and Challenges bindings. |
 | [concepts/sign-rendering.md](../concepts/sign-rendering.md) | concept | partial | 2026-12-22 | SGN loading, layout hints, and park/Park HUD sign application status. |
 | [concepts/reverse-engineering.md](../concepts/reverse-engineering.md) | concept | active | 2026-04-07 | How decompilation findings are used and where they remain uncertain. |
 | [decompile/subsystem-renderer.md](../decompile/subsystem-renderer.md) | reference | active | 2026-12-22 | Native transparency rules (texture alpha classes, state words, draw order) and the three Godot surface materials. |

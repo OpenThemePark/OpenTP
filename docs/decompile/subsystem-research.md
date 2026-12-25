@@ -240,7 +240,7 @@ Progress and morale are both clamped to `[0.0, 100.0]`.
 
 Inferred or OpenTPI choices: the work rate is the multiplier at lab `+0x24ec`, starting at
 `StartingWorkLoad`; scientists are shared between teams; an object with a research cost is
-locked until researched; `MinExperienceForTraining` is enforced; abilities 1-6 belong to
+locked until researched; the training window asks for 10000 experience (`00639b20`); abilities 1-6 belong to
 engineers, 7-8 to cleaners, 9 to guards, 10-14 to gardeners (read off the mission files).
 Not ported: upgrades of placed rides, tiredness, cancelling a training.
 
