@@ -22,7 +22,7 @@ that some rules are missing or stand-ins, **Not started** that nothing runs.
 |---|---|---|---|---|
 | Game data and setup | Done | Inc and World installs, first-start wizard | | |
 | Building and paths | Partial | objects, paths, queues, demolition, costs | land purchase cost | `tools/test_ride_queue.gd`, `test_park_finance.gd` |
-| Visitors: arrival and walking | Done | bus, helicopter and monorail called on demand, gates, fee judgement, strolling | weather effect on arrivals, World island transports | `tools/test_visitors.gd`, `test_transport_calls.gd`, unit tests |
+| Visitors: arrival and walking | Done | all transports called on demand, gates, fee judgement, strolling | weather effect on arrivals, island vehicle sizes inferred | `tools/test_visitors.gd`, `test_transport_calls.gd`, unit tests |
 | Visitors: needs | Partial | hunger, thirst, toilet, nausea, litter | thoughts, pranks, items in hand | unit tests |
 | Shops and side shows | Partial | chosen, paid, effects, prices | food ingredient, price opinion | unit tests, `test_park_life.gd` (shop sale) |
 | Rides | Partial | queue, ride, wear, breakdown, price | track rides, riders on some rides, upgrades | `tools/test_ride_visitors.gd` |

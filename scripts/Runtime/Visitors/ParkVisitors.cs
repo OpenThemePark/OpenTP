@@ -31,9 +31,13 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	private NativeVisitors _visitors = null!;
 	private NativeArrival _arrival = null!;
 	private ArrivalSettings _arrivalSettings = null!;
-	private static readonly string[] VehicleNames = { "bus", "heli", "mono" };
+	// The three places of each game: Game.exe names bus, heli and mono; tp.exe lists bus,
+	// seaplane and ferry in the same layout, so their places are inferred.
+	private static readonly string[][] VehicleNames = { new[] { "bus" }, new[] { "heli", "seaplane" }, new[] { "mono", "ferry" } };
 	private readonly GodotRideVM?[] _vehicles = new GodotRideVM?[3];
 	private int _vehicle;
+	// Parks without a third drop-off share the last one.
+	private int _busStops;
 	private int _minColumn, _minRow, _columns, _rows;
 	private float _sinceTurn;
 	private readonly HashSet<(int X, int Y)> _paths = [];
@@ -130,6 +134,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 
 	public bool Closed => _level.EntranceGate is not { } gate || gate.GetVar( "VAR_COMMAND" ) != 1;
 
+		park._busStops = settings.Layout.BusStops.Count;
 	public bool GatesOpen => _level.EntranceGate is { } gate && gate.GetVar( "VAR_STATUS" ) == 1;
 
 	public int AdmissionFee => _finance.Account.AdmissionFee;
@@ -184,7 +189,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			_arrival.Tick( (uint)turn, TransportPhase, _visitors.SomeoneWaitsForTransport,
 				() => NativeArrival.Count( _arrivalSettings, Score, 100, _visitors.All.Count ),
 				// A vehicle drops its load at its own stop: A, B or C.
-				() => _visitors.Spawn( _vehicle - 1 ), CallVehicle );
+				() => _visitors.Spawn( System.Math.Min( _vehicle, _busStops ) - 1 ), CallVehicle );
 		SyncRides();
 		SyncStaff();
 		AgeRides( (uint)turn );
@@ -220,8 +225,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			var node = pending.Pop();
 			if ( node is GodotRideVM vm )
 			{
-				var kind = System.Array.FindIndex( VehicleNames,
-					name => vm.Name.ToString().Equals( $"{name}_rse", System.StringComparison.OrdinalIgnoreCase ) );
+				var kind = System.Array.FindIndex( VehicleNames, names => names.Any(
+					name => vm.Name.ToString().Equals( $"{name}_rse", System.StringComparison.OrdinalIgnoreCase ) ) );
 				if ( kind >= 0 )
 					_vehicles[kind] = vm;
 			}

@@ -92,6 +92,9 @@ vehicle runs. With none running it builds one, after removing the last: 1 `bus`,
 that order, and 0 (the homeward calls, step 3) drawn at random from the three. At phase 6
 `00650130` forgets the vehicle and returns `-1`. `006508f0` gives its drop-off stop: A, B, C.
 
+World's `tp.exe` lists `bus`, `seaplane`, `Ferry` side by side; the runtime gives them the same
+three places and the same load sizes, which is inferred and not traced.
+
 The runtime keeps the three scripts loaded, hidden and stopped until called, and restarts the
 called one (`ParkVisitors`, `tools/test_transport_calls.gd`). Hiding at phase 6 is OpenTPI's:
 the original keeps the object until the next call. The random draw uses Godot's generator.

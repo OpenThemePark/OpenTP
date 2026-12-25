@@ -117,7 +117,7 @@ The native park opening (`005D0400`) plays the `Camera Path` object (`Info.IsCam
 
 ## Missing
 
-- The dispatch of World's island transports (seaplane, ferry).
+- A trace of the transport dispatch in World's `tp.exe`.
 
 - Exhaustive verification for every animation asset variant.
 - A canonical viewer/editor for compact animation state inspection.
