@@ -200,8 +200,9 @@ public sealed partial class CoasterBuilder : CanvasLayer
 
 	private float AlongRail( int at )
 	{
-		var along = _loader.MapTileCentre( Neighbour( at, 1 ) ) - _loader.MapTileCentre( Neighbour( at, -1 ) );
-		return Mathf.Atan2( along.X, along.Z );
+		// The design's own measure: from the second axis of the cells towards the first.
+		var along = Neighbour( at, 1 ) - Neighbour( at, -1 );
+		return Mathf.Atan2( along.X, along.Y );
 	}
 
 	// The open end has nothing to join on its far side until the loop is linked.
@@ -443,7 +444,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			child.QueueFree();
 		if ( _tool is not ("cb_track" or "cb_prefabloop") || _hovered is not { } tile || !(Allowed( tile ) || tile == StartTile && CanLink()) )
 			return;
-		Vector3 Top( Vector2I at, int level ) => _loader.MapTileCentre( at ) + Vector3.Up * (10.5f + level * 18.88f);
+		Vector3 Top( Vector2I at, int level ) => _loader.MapTileCentre( at ) + Vector3.Up * _loader.TrackHeight( _objectId, level );
 		var from = Top( EndTile, _pylons.Count > 0 ? _pylons[^1].Level : 0 );
 		var to = Top( tile, tile == StartTile ? 0 : _level );
 		var onward = (_loader.MapTileCentre( EndTile ) - _loader.MapTileCentre( Before )).Normalized() * from.DistanceTo( to ) / 3;

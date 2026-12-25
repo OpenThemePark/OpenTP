@@ -374,7 +374,7 @@ In each coaster archive (read from `levels/arabian/rides/apcoast.wad`):
 
 - `stdpylon.MD2`: `base` tile quad (10 units), `cc_pylon` whose `TrackDummyCentre` is at height 8.73,
   and `cc_stack` whose `StackHeightNode` gives 18.88 per level.
-- `track.MD2`: one straight piece, 10 units long.
+- `track.MD2`: one straight piece, 10 units long; not used to draw the rail.
 - `looppylon*.MD2`: loop parts, not used yet.
 
 ## Buying and building
@@ -414,3 +414,16 @@ on demolition.
 
 Each ride's archive names its pieces differently (`stdpylon`/`pylon`/`pole`, `car`/`cart`); the log
 and boat rides have no `track.MD2` and get a plain strip.
+
+## Pylon and track geometry
+
+- Height (`00473bf0`): `fMinHeight + (fMaxHeight - fMinHeight) * loft`, from `coaster.sam`. In a
+  `.cos` record the floats are yaw (`+0xe0`), loft (`+0xe8`), bank (`+0xd8`) and pitch (`+0xdc`); the
+  second integer is the brace's rank on its pylon, not a height level. Braces stacked on one pylon add
+  their heights; the gap the game adds between them is not traced.
+- Yaw is `atan2(dx, dz)` in the design's cells (799 of the shipped pylons agree). A positive pitch goes
+  down and the bank has the sign of the turn (both read off the designs).
+- The track passes along the pylon model's X axis (`TrackDummyIn`, `TrackDummyOut`).
+- The rail is `coaster.sam`'s `asCrossSectionPoints1` / `asCrossSectionEdges1` swept along the curve
+  with `asTextureData`. The curve is a Bezier with controls a third of the way along each pylon's
+  direction; the game's own tangent lengths are not reproduced.

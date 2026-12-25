@@ -16,7 +16,10 @@ public partial class LevelLoader
 		{
 			Closed = closed,
 			Pylons = pylons.Select( p => new SavedPylon( p.Cell.X, p.Cell.Y, p.Kind,
-				float.IsNaN( p.ValueE0 ) ? null : p.ValueE0, LoopOf( p.Flags ) ) ).ToList(),
+				float.IsNaN( p.ValueE0 ) ? null : p.ValueE0, LoopOf( p.Flags ) )
+			{
+				Loft = float.IsNaN( p.ValueE8 ) ? null : p.ValueE8, Pitch = p.ValueDC, Bank = p.ValueD8,
+			} ).ToList(),
 		} ) );
 
 	private static int LoopFlags( int loop ) => loop switch { 1 => LoopStart, 2 => LoopEnd, _ => 0 };
@@ -31,7 +34,7 @@ public partial class LevelLoader
 		if ( track == null )
 			return;
 		var pylons = track.Pylons.Select( p => new CosPylon( new CosCell( p.X, p.Y, false, false ), LoopFlags( p.Loop ), p.Level,
-			p.Yaw ?? float.NaN, 0, 0, 0, [] ) ).ToList();
+			p.Yaw ?? float.NaN, p.Loft ?? float.NaN, p.Bank, p.Pitch, [] ) ).ToList();
 		if ( DrawCoaster( objectId, pylons, anchor, track.Closed ) is not { } holder )
 			return;
 		var cells = pylons.Select( p => anchor + new Vector2I( p.Cell.X, p.Cell.Y ) ).Distinct().ToList();

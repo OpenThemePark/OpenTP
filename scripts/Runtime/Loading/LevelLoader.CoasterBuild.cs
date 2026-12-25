@@ -58,7 +58,7 @@ public partial class LevelLoader
 	private static List<OpenTP.CosPylon> Pylons( Vector2I anchor, IEnumerable<(Vector2I Tile, int Level, float Yaw, int Loop)> pylons )
 		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level, p.Yaw, p.Loop) )
 			.Select( p => new OpenTP.CosPylon( new OpenTP.CosCell( p.Cell.X, p.Cell.Y, false, false ), LoopFlags( p.Loop ), p.Level,
-				p.Yaw, 0, 0, 0, [] ) )
+				p.Yaw, float.NaN, 0, 0, [] ) )
 			.ToList();
 
 	/// <summary>The price of the pylons the player set, and of the link back to the start.</summary>
@@ -66,14 +66,15 @@ public partial class LevelLoader
 	{
 		var rules = PylonRulesOf( objectId );
 		var looping = PylonRulesOf( objectId, 1 );
+		var shape = ShapeOfTrack( objectId );
 		float price = 0;
 		var last = from;
 		foreach ( var (tile, level, _, loop) in pylons )
 		{
 			var rate = loop == 0 ? rules : looping;
-			// World units: ten a tile, and the pylon models' 8.73 plus 18.88 a level.
+			// World units: ten a tile.
 			price += rate.PerPylon + rate.PerLength * 10 * ((Vector2)(tile - last)).Length() +
-				rate.PerHeight * (8.73f + level * 18.88f);
+				rate.PerHeight * LevelHeight( shape, level );
 			last = tile;
 		}
 		if ( pylons.Count > 0 )

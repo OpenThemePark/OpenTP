@@ -76,7 +76,13 @@ public sealed class SavedTrack
 }
 
 /// <summary>A pylon, from the ride's anchor tile. No yaw faces it along the rail.</summary>
-public sealed record SavedPylon( int X, int Y, int Level, float? Yaw, int Loop = 0 );
+public sealed record SavedPylon( int X, int Y, int Level, float? Yaw, int Loop = 0 )
+{
+	/// <summary>A design's own loft, pitch and bank; null on a hand-built pylon.</summary>
+	public float? Loft { get; init; }
+	public float Pitch { get; init; }
+	public float Bank { get; init; }
+}
 
 public sealed class SavedStaff
 {
