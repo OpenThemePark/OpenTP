@@ -135,6 +135,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			System.Array.ConvertAll( park._sheets, sheets => sheets.Length ), park,
 			new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)System.DateTime.Now.Ticks) ) );
 		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
+		park._busStops = settings.Layout.BusStops.Count;
 		level.AddChild( park );
 		level.Calendar.Messages.Register( park );
 		park.TakeOverTransports();
@@ -143,7 +144,6 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 
 	public bool Closed => _level.EntranceGate is not { } gate || gate.GetVar( "VAR_COMMAND" ) != 1;
 
-		park._busStops = settings.Layout.BusStops.Count;
 	public bool GatesOpen => _level.EntranceGate is { } gate && gate.GetVar( "VAR_STATUS" ) == 1;
 
 	public int AdmissionFee => _finance.Account.AdmissionFee;
