@@ -380,8 +380,12 @@ In each coaster archive (read from `levels/arabian/rides/apcoast.wad`):
 ## Buying a design
 
 A design's ride id is the `Info.Id` of the ride it is built from. In the build window such a ride
-offers its designs or its station alone; the chosen one is drawn around the placed station and goes
-with it. The file's footprint grid holds the station at its origin and the pylon cells, which confirms
+lists its designs on lines under its name; a design is drawn around the placed station and goes with
+it. Buying the ride's own line opens the track builder (`CoasterBuilder.cs`): a click sets a pylon,
+Page Up/Down change its level, the loop closes back at the station. `coaster.sam` gives
+`uiMaxStackedPylons`, `fCostPerUnit`, `fCostPer2DLength` and `fCostPerHeight`; OpenTPI applies them in
+world units, which does not reproduce the shipped designs' costs (0.6 to 2.1 times), so the price is
+an estimate. Loop and special pylons, loft, wobble and `fMinHeight`/`fMaxHeight` are not offered. The file's footprint grid holds the station at its origin and the pylon cells, which confirms
 the anchor tile. The pylon cells must be free ground, belong to the ride and are freed with it; the
 file's cost is paid with the ride (its meaning as a price is inferred). Not done: no refund on
 demolition, the track is not saved and carries no visitors.

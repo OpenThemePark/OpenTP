@@ -32,19 +32,18 @@ func run():
 		return n.get_script() and n.get_script().resource_path.ends_with("IncAttractDialog.cs"))[0]
 	dialog.Open("rides")
 	await frames(30)
-	var picker: Button = dialog.find_child("CoasterDesign", true, false)
 	var found := false
 	for tree in dialog.find_children("*", "Tree", true, false):
 		if not tree.is_visible_in_tree() or not tree.get_root(): continue
 		var item: TreeItem = tree.get_root().get_first_child()
 		while item and not found:
-			tree.set_selected(item, 0)
-			await frames(5)
-			found = picker.visible
-			if not found: item = item.get_next()
+			if item.get_first_child():
+				tree.set_selected(item.get_first_child(), 0)
+				tree.scroll_to_item(item)
+				found = true
+			item = item.get_next()
 	check(found, "a coaster offers its designs")
 	if found:
-		print("  ", picker.text)
 		await frames(60)
 		await shot("%s/buy_%s.png" % [args[1], args[0]])
 		dialog.ConfirmPlacement()

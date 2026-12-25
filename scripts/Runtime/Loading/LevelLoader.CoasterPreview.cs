@@ -89,7 +89,7 @@ public partial class LevelLoader
 		HideCoasterDesign();
 		var files = CoasterDesigns();
 		if ( files.Length == 0 || ReadCoaster( files[Mathf.PosMod( index, files.Length )] ) is not { } design ||
-			 DrawCoaster( design, origin ) is not { } holder )
+			 DrawCoaster( design.ObjectId, design.Pylons, origin ) is not { } holder )
 			return "";
 		holder.Name = "coaster_preview";
 		return $"{design.NameFirst} {design.NameSecond}".Trim() + $" ({design.Pylons.Count} pylons)";
@@ -109,19 +109,24 @@ public partial class LevelLoader
 	/// </summary>
 	public bool BuildChosenCoaster( Node3D ride, int objectId, Vector2I anchor )
 	{
-		if ( _chosenDesign is not { } design || design.ObjectId != objectId || DrawCoaster( design, anchor ) is not { } holder )
+		if ( _chosenDesign is not { } design || design.ObjectId != objectId || DrawCoaster( design.ObjectId, design.Pylons, anchor ) is not { } holder )
 			return false;
-		ride.TreeExiting += () =>
-		{
-			if ( IsInstanceValid( holder ) )
-				holder.QueueFree();
-		};
+		TieToRide( holder, ride );
 		return true;
 	}
 
-	private Node3D? DrawCoaster( OpenTP.CosFile design, Vector2I origin )
+	private static void TieToRide( Node3D track, Node3D ride )
+		=> ride.TreeExiting += () =>
+		{
+			if ( IsInstanceValid( track ) )
+				track.QueueFree();
+		};
+
+	/// <summary>A pylon of level -1 is the station: the rail passes through it, nothing is drawn.
+	/// A NaN turn faces the pylon along the rail.</summary>
+	private Node3D? DrawCoaster( int objectId, IReadOnlyList<OpenTP.CosPylon> pylons, Vector2I origin )
 	{
-		if ( ModelsOfCoaster( design.ObjectId ) is not { } models || design.Pylons.Count < 2 )
+		if ( ModelsOfCoaster( objectId ) is not { } models || pylons.Count < 2 )
 			return null;
 		var holder = new Node3D { Name = "coaster" };
 		AddChild( holder, forceReadableName: true );
@@ -135,15 +140,22 @@ public partial class LevelLoader
 		float top = capBox.End.Y, level = stackBox.Size.Y;
 		var trackBox = models.Track.Length > 0 ? Bounds( models.Track ) : new Aabb( new( -1, -0.5f, -5 ), new( 2, 1, 10 ) );
 
-		var tops = design.Pylons.Select( pylon =>
+		var feet = pylons.Select( pylon =>
+			holder.ToLocal( MapTileCentre( origin + new Vector2I( pylon.Cell.X, pylon.Cell.Y ) ) ) ).ToArray();
+		var tops = pylons.Select( ( pylon, at ) =>
 		{
-			var foot = holder.ToLocal( MapTileCentre( origin + new Vector2I( pylon.Cell.X, pylon.Cell.Y ) ) );
-			var turn = new Transform3D( new Basis( Vector3.Up, pylon.ValueE0 ), foot ) *
+			var foot = feet[at];
+			var along = feet[(at + 1) % feet.Length] - feet[(at - 1 + feet.Length) % feet.Length];
+			float yaw = float.IsNaN( pylon.ValueE0 ) ? Mathf.Atan2( along.X, along.Z ) : pylon.ValueE0;
+			var turn = new Transform3D( new Basis( Vector3.Up, yaw ), foot ) *
 				new Transform3D( Basis.Identity, -capCentre );
-			for ( int i = 0; i < pylon.Kind; i++ )
-				Stamp( holder, stack, turn.Translated( Vector3.Up * (i * level - stackBox.Position.Y) ) );
-			Stamp( holder, models.Cap, turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
-			return foot + Vector3.Up * (top + pylon.Kind * level + trackBox.Size.Y / 2);
+			if ( pylon.Kind >= 0 )
+			{
+				for ( int i = 0; i < pylon.Kind; i++ )
+					Stamp( holder, stack, turn.Translated( Vector3.Up * (i * level - stackBox.Position.Y) ) );
+				Stamp( holder, models.Cap, turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
+			}
+			return foot + Vector3.Up * (top + Math.Max( 0, pylon.Kind ) * level + trackBox.Size.Y / 2);
 		} ).ToArray();
 
 		var curve = new Curve3D();

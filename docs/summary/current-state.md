@@ -28,7 +28,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 ## Implemented
 
-- `.cos` coaster designs are parsed (`CosFile`) and can be chosen when buying their ride (`tools/test_coaster_buy.gd`); the debug menu previews a design with the game's pylon, track and car models on a stand-in curve, no coaster runs yet ([coaster](../decompile/subsystem-coaster.md#cos-design-file)).
+- Track rides are built pylon by pylon (`CoasterBuilder.cs`) or from a design. `.cos` coaster designs are parsed (`CosFile`) and can be chosen when buying their ride (`tools/test_coaster_buy.gd`); the debug menu previews a design with the game's pylon, track and car models on a stand-in curve, no coaster runs yet ([coaster](../decompile/subsystem-coaster.md#cos-design-file)).
 - Theme Park Inc challenges run in the park for the types it can measure (shop sales and drink and ice takings, visitors present, average happiness, customers of a ride): offer, accept in the mission window, preparation, result, cash and golden tickets, which an obstacle then costs. Rules: [challenges](../decompile/subsystem-challenges.md); wiring: `ParkMissions.Challenges.cs`. A challenge under way is not saved.
 - Research and staff training run in the park; progress by topic is in [progress.md](progress.md).
 - Visitors get hungry, thirsty, sick and need toilets; they buy at shops and side shows, use toilets, drop litter; hired handymen and mechanics clean and repair, other employees wander. Attraction prices are editable. Staff tiredness, patrol areas, golden tickets are not simulated. Details: [arrival and walking](../decompile/subsystem-visitor-arrival.md#needs-shops-and-litter).
@@ -48,6 +48,7 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 - Path previews turn red from the first obstacle and lie on top of attractions. The Delete key selects demolition, whose preview covers the whole attraction and its queue.
 - Options: display mode, monitor, window size, VSync, frame cap, render scale and upscaler, anti-aliasing and texture filtering; mods are described by `mod.json` ([runtime](../projects/godot-runtime.md)).
 - The game starts on a title screen: campaign (Theme Park World lobby, or Theme Park Inc starting `wIntro`), free play, mods, settings; multiplayer is disabled ([runtime](../projects/godot-runtime.md), `tools/test_menu.gd`).
+- Save and Load in the pause menu open a named save list with a free play tab and a campaign tab ([runtime](../projects/godot-runtime.md), `tools/test_save_window.gd`).
 - The `lobby` level is playable: arrows choose one of the four islands, golden keys lock parks, and entering turns to the gate, opens it and loads the park ([lobby](../decompile/lobby-rendering.md), `tools/test_lobby.gd`). Keys are not earned yet; lightning, flying creatures and the online globe are not ported.
 - The lobby has its butterflies and bats, rain, lightning, island sounds and camera flights ([lobby](../decompile/lobby-rendering.md)); the flight paths and time unit are OpenTPI choices. Its sky, clouds, fog, rain and bolts are OpenTPI effects around the native fog range.
 - Gate and ride signs show the painted board stored in their `.sgn`; the island parks' gates carry the island name ([sign](../decompile/subsystem-sign.md)).

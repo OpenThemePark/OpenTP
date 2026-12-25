@@ -70,6 +70,7 @@ public sealed partial class IncAttractDialog
 				item.SetCustomColor(2, new Color("2fd12f"));
 				item.SetTooltipText(2, owned.ToString());
 				item.SetMetadata(0, i);
+				AddDesignLines(tree, item, i, metadata.Id);
 			}
 
 			tree.ItemSelected += () =>
@@ -80,6 +81,7 @@ public sealed partial class IncAttractDialog
 				if (selected == null) return;
 
 				int idx = (int)selected.GetMetadata(0);
+				_selectedDesign = selected.GetMetadata(1).VariantType == Variant.Type.String ? (string)selected.GetMetadata(1) : null;
 				if (_tabEntries.TryGetValue(currentTab, out var list) && idx >= 0 && idx < list.Count)
 				{
 					_currentSelection = list[idx];

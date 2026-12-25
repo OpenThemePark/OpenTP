@@ -553,6 +553,7 @@ public partial class ParkCursorController : Node
 		}
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
+		int placedId = _pendingPlacementObject.Metadata.Id;
 		_context.Loader.Finance?.PayObject( _pendingPlacementObject.Metadata );
 		if ( _context.Loader.BuildChosenCoaster( placedNode, _pendingPlacementObject.Metadata.Id, hoveredTile ) )
 		{
@@ -573,8 +574,20 @@ public partial class ParkCursorController : Node
 
 		_pendingPlacementObject = null;
 		HidePreview();
-		if ( queueStarted )
-			BeginQueue( hoveredTile );
+		void Connect()
+		{
+			if ( queueStarted )
+				BeginQueue( hoveredTile );
+		}
+
+		// A track ride bought without a design has its track built before its queue.
+		if ( _context.Loader.BuildOwnTrack && _context.Loader.IsTrackRide( placedId ) )
+		{
+			var builder = new CoasterBuilder();
+			AddChild( builder );
+			builder.Start( _context.Loader, _context.Terrain, placedNode, placedId, hoveredTile, Connect );
+		}
+		else Connect();
 	}
 
 	private bool CanAfford( int cost ) => _context.Loader.Finance?.CanAfford( cost ) ?? true;

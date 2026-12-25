@@ -1,39 +1,31 @@
 using Godot;
 using System.Collections.Generic;
 
-// A track ride is bought with one of the player's saved designs, or as its station alone.
-public sealed partial class IncAttractDialog
+// A track ride's line builds its track by hand; the lines under it are the player's saved
+// designs, each built as it is.
+public sealed partial class IncAttractDialog : Control
 {
-	private Button _designButton = null!;
-	private IReadOnlyList<LevelLoader.CoasterDesign> _designs = [];
-	private int _designOf = -1, _design;
+	private string? _selectedDesign;
 
-	private void UpdateDesignButton()
+	private void AddDesignLines( Tree tree, TreeItem ride, int entryIndex, int objectId )
 	{
-		int id = _currentSelection?.Definition.Metadata?.Id ?? -1;
-		if ( id != _designOf )
+		foreach ( var design in _loader.CoasterDesignsFor( objectId ) )
 		{
-			_designOf = id;
-			_designs = id > 0 ? _loader.CoasterDesignsFor( id ) : [];
-			_design = 0;
+			var line = tree.CreateItem( ride );
+			line.SetText( 0, "↳ " + design.Name );
+			line.SetText( 1, design.Cost.ToString( "N0" ) );
+			line.SetMetadata( 0, entryIndex );
+			line.SetMetadata( 1, design.File );
 		}
-		_designButton.Visible = _designs.Count > 0;
-		if ( _designs.Count == 0 )
-			return;
-		bool french = GameOptions.Language == GameLanguage.French;
-		_designButton.Text = _design < _designs.Count
-			? $"{(french ? "Circuit" : "Track")} {_design + 1}/{_designs.Count} : {_designs[_design].Name}"
-			: french ? "Gare seule, sans circuit" : "Station only, no track";
 	}
 
 	/// <summary>The window's own place button, for the headless test.</summary>
 	public void ConfirmPlacement() => OnPlacePressed();
 
-	private void NextDesign()
+	private void ChooseTrack( CatalogEntry entry )
 	{
-		_design = (_design + 1) % (_designs.Count + 1);
-		UpdateDesignButton();
+		int id = entry.Definition.Metadata?.Id ?? -1;
+		_loader.ChosenCoasterDesign = _selectedDesign;
+		_loader.BuildOwnTrack = _selectedDesign == null && id > 0 && _loader.IsTrackRide( id );
 	}
-
-	private string? SelectedDesign => _design < _designs.Count ? _designs[_design].File : null;
 }
