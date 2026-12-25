@@ -34,6 +34,9 @@ public partial class LevelLoader
 		return true;
 	}
 
+	/// <summary>Whether an obstacle's shot is still running.</summary>
+	internal bool ObstaclePresenting( int objectId ) => ObstacleScript( objectId )?.HoldingObstacleCamera == true;
+
 	/// <summary>The catalogue entry of an object id (Info.Id), or empty.</summary>
 	public string CatalogIdOf( int objectId )
 		=> GetNodeOrNull( "_placement_templates" )?.GetChildren()

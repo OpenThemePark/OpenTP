@@ -24,7 +24,8 @@ public sealed partial class ParkMissions : Node
 	private bool _arriving;
 	private int _openedGate;
 	private bool _announcePending;
-	private List<int>? _workObstacles;
+	private int _presented;
+	private List<int>? _workObstacles, _opened;
 
 	/// <summary>The window to show: a new briefing, or the mission just completed.</summary>
 	public event Action? Announce;
@@ -167,9 +168,10 @@ public sealed partial class ParkMissions : Node
 			GiveAwards();
 		}
 		// Said as soon as the shot is over, over the mission window if it is still open.
-		if ( _announcePending && !_loader.CinematicPlaying )
+		if ( _announcePending && !_loader.CinematicPlaying && !_loader.ObstaclePresenting( _presented ) )
 		{
 			_announcePending = false;
+			_loader.RefreshMissionPreview();
 			Speak();
 			Announce?.Invoke();
 		}
@@ -242,14 +244,16 @@ public sealed partial class ParkMissions : Node
 		Save( "completed", true );
 		Save( "gate", UnlockedPark() );
 		_loader.ShowObstacleStates();
-		_loader.RefreshMissionPreview();
-		// The obstacle clears on screen before the mail says so.
-		if ( Here && Mission?.BlockingObstacle is { Staff.Length: > 0 } solved &&
-			 _loader.SolveObstacle( solved.Type, watch: true ) && _loader.CinematicPlaying )
+		// What the mission opens plays on screen before the mail says so.
+		if ( Here && Mission is { } passed && Opens( passed ) is var opened && opened != 0 &&
+			 _loader.SolveObstacle( opened, watch: true ) && _loader.ObstaclePresenting( opened ) )
 		{
+			// The new land lights up once the shot is over.
 			_announcePending = true;
+			_presented = opened;
 			return;
 		}
+		_loader.RefreshMissionPreview();
 		// The last mission ends the game.
 		if ( Mission?.EndOfGame == true )
 		{
@@ -258,6 +262,14 @@ public sealed partial class ParkMissions : Node
 		}
 		Speak();
 		Announce?.Invoke();
+	}
+
+	// The obstacle or park fence a mission opens in its own park. The gates between parks
+	// (x750) are opened by the gate's own shot.
+	private static int Opens( TpiMissionInfo mission )
+	{
+		int id = mission.BlockingObstacle?.Type ?? mission.ObstacleOpenedId;
+		return id % 1000 == 750 ? 0 : id;
 	}
 
 	/// <summary>
@@ -269,9 +281,11 @@ public sealed partial class ParkMissions : Node
 		_workObstacles ??= Enumerable.Range( 0, Count )
 			.Select( i => SamLoader.LoadMission( $"missions/miss{i:00}.sam" )?.BlockingObstacle is { Staff.Length: > 0 } work ? work.Type : 0 )
 			.ToList();
+		_opened ??= Enumerable.Range( 0, Count )
+			.Select( i => SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } mission ? Opens( mission ) : 0 ).ToList();
 		for ( int i = 0; i < MissionsDone(); i++ )
-			if ( _workObstacles[i] != 0 )
-				_loader.SolveObstacle( _workObstacles[i], watch: false );
+			if ( _opened[i] != 0 )
+				_loader.SolveObstacle( _opened[i], watch: false );
 		if ( !Here || Completed || _workObstacles[Number] == 0 )
 			return false;
 		bool watch = _progress.GetValue( "campaign", "site", -1 ).AsInt32() != Number;

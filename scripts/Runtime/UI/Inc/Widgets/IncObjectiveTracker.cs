@@ -75,7 +75,7 @@ public partial class IncObjectiveTracker : PanelContainer
 			!_loader.CinematicPlaying && !UiWindowStack.HasAny;
 		if ( !Visible ) return;
 
-		var requirements = _missions.Requirements();
+		var requirements = _missions.Requirements().Where( r => r.Kind != OpenTP.Simulation.Missions.MissionRequirementKind.Open ).ToList();
 		bool folded = GameOptions.ObjectiveTrackerFolded;
 		var words = requirements.Select( IncMissionDialog.Describe ).ToList();
 		string now = $"{_missions.Number} {folded} {_missions.AwaitingStart} " +

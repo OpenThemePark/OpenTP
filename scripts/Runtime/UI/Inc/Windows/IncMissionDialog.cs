@@ -147,6 +147,9 @@ void fragment() {
 		else
 			foreach ( var requirement in _missions.Requirements() )
 			{
+				// Opening the area is what the mission gives, not something to do.
+				if ( requirement.Kind == MissionRequirementKind.Open )
+					continue;
 				_requirements.AddChild( Line( requirement ) );
 				if ( requirement.Kind != MissionRequirementKind.Staff )
 					continue;
@@ -163,7 +166,7 @@ void fragment() {
 		if ( !_onChallenges && _missions.AwaitingStart )
 		{
 			_proceed.Name = "mission_activate";
-			_proceed.Text = T( "Proceed", "Continuer" );
+			_proceed.Text = Caption( 82 );
 		}
 		SparkleHint.Set( _proceed, _proceed.Name == "mission_activate" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
