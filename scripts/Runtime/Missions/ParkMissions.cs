@@ -170,14 +170,15 @@ public sealed partial class ParkMissions : Node
 			StepChallenges( Day );
 			GiveAwards();
 		}
-		// Said as soon as the shot is over, over the mission window if it is still open.
+		// The new land lights up once the shot is over.
 		if ( _announcePending && !_loader.CinematicPlaying && !_loader.ObstaclePresenting( _presented ) )
 		{
 			_announcePending = false;
 			_loader.RefreshMissionPreview();
-			Speak();
-			Announce?.Invoke();
 		}
+		// A passed mission leads straight to the next, once its shot has played.
+		if ( Completed && !_announcePending && !_loader.CinematicPlaying )
+			Next();
 		_wait -= delta;
 		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
 			return;
@@ -211,8 +212,12 @@ public sealed partial class ParkMissions : Node
 		else if ( _progress.GetValue( "campaign", "briefed", -1 ).AsInt32() != Number )
 		{
 			Save( "briefed", Number );
-			Speak();
-			Announce?.Invoke();
+			// Only the first mission opens its mail on its own, to show where it is.
+			if ( Number == 0 )
+			{
+				Speak();
+				Announce?.Invoke();
+			}
 		}
 	}
 
@@ -256,7 +261,6 @@ public sealed partial class ParkMissions : Node
 		if ( Here && Mission is { } passed && Opens( passed ) is var opened && opened != 0 &&
 			 _loader.SolveObstacle( opened, watch: true ) && _loader.ObstaclePresenting( opened ) )
 		{
-			// The new land lights up once the shot is over.
 			_announcePending = true;
 			_presented = opened;
 			return;
@@ -268,8 +272,6 @@ public sealed partial class ParkMissions : Node
 			_loader.EndPark( ParkOutcome.Won );
 			return;
 		}
-		Speak();
-		Announce?.Invoke();
 	}
 
 	// The obstacle or park fence a mission opens in its own park. The gates between parks

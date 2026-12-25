@@ -116,6 +116,7 @@ In-park music is read from `levels/<park>/Music/MusicHD.sdt` and `cat_musicSFX.m
 - On Proceed the obstacle or park fence the mission opens is filmed first; its land lights up when the shot ends. `tools/test_first_mission.gd`.
 - A park first visited opens straight on its arrival flight. `tools/test_arrival_cut.gd`.
 - The intro room is lit softly without cast shadows, with screen space bounce light and a filmic curve (`ParkLighting`), an OpenTPI choice.
+- A passed mission leads to the next once its shot has played; only the first mission opens its mail on its own. The window's Start button stays greyed until the objective is met, L1/R1 switch its tabs and the right stick scrolls the mail.
 - Voices: `SP_1000 + mission` for the briefing and `SP_0907` on completion. The first is inferred (eighteen consecutive "mission" clips for eighteen missions), not traced in `Game.exe`; clip lengths do not follow the written briefings, so it is a short announcement at most.
 - Measured: visitors, bank balance less loans, hired staff. Not simulated yet, so shown as such and never met: research, staff training, golden tickets, opening obstacles, awards, shares. Debug builds have a button that passes the mission.
 - `ParkLand` boundaries (`BoundaryClicks`) and ending cutscenes are not applied.

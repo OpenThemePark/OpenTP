@@ -17,13 +17,6 @@ public sealed partial class IncMissionDialog : Control
 	// ui.wad/objectim.MD2 picture of each mission, matched on what the pictures show.
 	private static readonly int[] MissionPictures = { 9, 11, 2, 14, 3, 7, 5, 4, 10, 12, 4, 16, 13, 15, 4, 6, 8, 3 };
 
-	private const string Round = @"
-shader_type canvas_item;
-void fragment() {
-	COLOR.a *= 1.0 - smoothstep(0.485, 0.5, distance(UV, vec2(0.5)));
-}
-";
-
 	private enum Page { Mail, Details, Help }
 
 	private ParkMissions _missions = null!;
@@ -38,8 +31,9 @@ void fragment() {
 	private Tree _list = null!;
 	private VBoxContainer _requirements = null!;
 	private ScrollContainer _scroll = null!;
-	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!, _backward = null!, _forward = null!,
-		_voice = null!, _proceed = null!, _test = null!, _fail = null!, _accept = null!;
+	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!,
+		_voice = null!, _proceed = null!, _test = null!, _accept = null!;
+	private TextureRect _previousTab = null!, _nextTab = null!;
 
 	private bool _onChallenges;
 	private int _spoken;
@@ -116,8 +110,8 @@ void fragment() {
 		_requirements.Visible = _page == Page.Details;
 		_words.Visible = _page != Page.Details;
 		_details.Text = _page == Page.Mail ? Caption( 859 ) : T( "Back to the mail", "Revenir au message" );
-		_backward.Text = "▲";
-		_forward.Text = "▼";
+		// The shoulder buttons switch tabs: said only with a pad at hand.
+		_previousTab.Modulate = _nextTab.Modulate = new Color( 1, 1, 1, Input.GetConnectedJoypads().Count > 0 ? 1 : 0 );
 	}
 
 	private void ShowMission()
@@ -141,7 +135,7 @@ void fragment() {
 		_words.Text = $"{words}\n\n{_from.Text}\n{T( "President", "Président" )}, Theme Park Inc.";
 
 		var park = mission == null ? "" : ParkName( ParkMissions.ParkOf( mission ) );
-		_requirements.AddChild( Text( $"Mission {number + 1} / {ParkMissions.Count}   ·   {park}", 24, Accent ) );
+		_requirements.AddChild( Text( T( "Objective status", "Statut de l'objectif" ), 22, Accent ) );
 		if ( !_missions.Here )
 			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 24, Ink ) );
 		else
@@ -161,16 +155,13 @@ void fragment() {
 
 		_voice.Visible = true;
 		_accept.Visible = false;
-		_proceed.Name = _missions.Completed && number < ParkMissions.Count - 1 ? "mission_next" : "mission_close";
-		_proceed.Text = _proceed.Name == "mission_next" ? T( "Next mission", "Mission suivante" ) : T( "Proceed", "Continuer" );
-		if ( !_onChallenges && _missions.AwaitingStart )
-		{
-			_proceed.Name = "mission_activate";
-			_proceed.Text = Caption( 82 );
-		}
+		_proceed.Visible = true;
+		_proceed.Name = _missions.AwaitingStart ? "mission_activate" : "mission_close";
+		_proceed.Text = T( "Start", "Commencer" );
+		_proceed.Disabled = !_missions.AwaitingStart;
 		SparkleHint.Set( _proceed, _proceed.Name == "mission_activate" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
-		_test.Visible = _fail.Visible = OS.IsDebugBuild() && !_missions.Completed;
+		_test.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
 
 	private void ShowChallenge()
@@ -201,9 +192,11 @@ void fragment() {
 			if ( i == _challenge )
 				line.Select( 0 );
 		}
-		_voice.Visible = _test.Visible = _fail.Visible = _accept.Visible = false;
+		_voice.Visible = _test.Visible = _accept.Visible = false;
+		// A challenge is accepted with its own button; the cross closes the window.
 		_proceed.Name = "mission_close";
-		_proceed.Text = T( "Proceed", "Continuer" );
+		_proceed.Visible = false;
+		SparkleHint.Set( _proceed, false );
 		if ( offered.Count == 0 )
 		{
 			_subject.Text = _from.Text = "—";
@@ -220,7 +213,7 @@ void fragment() {
 			_loader.PlaySpeech( challenge.Speech );
 		}
 		_voice.Visible = true;
-		_test.Visible = _fail.Visible = OS.IsDebugBuild();
+		_test.Visible = OS.IsDebugBuild();
 		_accept.Visible = _missions.ChallengeStateOf( challenge.Id ) == OpenTP.Simulation.Missions.ChallengeState.Offered;
 		var title = UiText.Personnel( "CHALLENGE_TITLES", challenge.Id );
 		_subject.Text = title;
@@ -269,15 +262,24 @@ void fragment() {
 		var panel = IncWindowSkin.CenteredPanel( new Vector2( 1280, 880 ) );
 		AddChild( panel );
 		IncWindowSkin.Backdrop( panel );
-		var margin = new MarginContainer { Size = panel.Size };
-		foreach ( var (side, space) in new[] { ("margin_left", 40), ("margin_right", 40), ("margin_top", 24), ("margin_bottom", 30) } )
+		var frameRows = Column( 0 );
+		frameRows.Size = panel.Size;
+		panel.AddChild( frameRows );
+		var titleBar = new PanelContainer();
+		var plain = IncWindowSkin.Box( new Color( GameData.Active == OpenTP.GameTitle.World ? "1f5a2c" : "1f4e80" ), 32, 12 );
+		plain.CornerRadiusBottomLeft = plain.CornerRadiusBottomRight = 0;
+		plain.ContentMarginLeft = plain.ContentMarginRight = 40;
+		titleBar.AddThemeStyleboxOverride( "panel", plain );
+		frameRows.AddChild( titleBar );
+		var margin = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		foreach ( var (side, space) in new[] { ("margin_left", 40), ("margin_right", 40), ("margin_top", 18), ("margin_bottom", 30) } )
 			margin.AddThemeConstantOverride( side, space );
-		panel.AddChild( margin );
+		frameRows.AddChild( margin );
 		var rows = Column( 14 );
 		margin.AddChild( rows );
 
 		var header = Row( 12 );
-		rows.AddChild( header );
+		titleBar.AddChild( header );
 		_window = IncWindowSkin.Title( "", 1, 40 );
 		header.AddChild( _window );
 		var help = IncWindowSkin.Help( 60, () => { _page = _page == Page.Help ? Page.Mail : Page.Help; Build(); } );
@@ -295,8 +297,16 @@ void fragment() {
 		folder.AddChild( tabs );
 		_objectivesTab = Push( "mission_objectives", Caption( 463 ), () => Tab( false ) );
 		_challengesTab = Push( "mission_challenges", Caption( 464 ), () => Tab( true ) );
+		// The pad pictures the other windows use.
+		TextureRect Shoulder( string name ) => new()
+		{
+			Texture = GD.Load<Texture2D>( $"res://content/input/ps_{name}.png" ), CustomMinimumSize = new Vector2( 52, 52 ),
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+		};
+		tabs.AddChild( _previousTab = Shoulder( "l1" ) );
 		tabs.AddChild( _objectivesTab );
 		tabs.AddChild( _challengesTab );
+		tabs.AddChild( _nextTab = Shoulder( "r1" ) );
 
 		var sheet = IncWindowSkin.Sheet();
 		folder.AddChild( sheet );
@@ -304,7 +314,7 @@ void fragment() {
 		sheet.AddChild( columns );
 
 		var sides = Column( 0 );
-		sides.CustomMinimumSize = new Vector2( 460, 0 );
+		sides.CustomMinimumSize = new Vector2( 390, 0 );
 		columns.AddChild( sides );
 		var left = _objective = Column( 24 );
 		sides.AddChild( left );
@@ -319,7 +329,7 @@ void fragment() {
 		var frame = new PanelContainer();
 		frame.AddThemeStyleboxOverride( "panel", Screen() );
 		left.AddChild( frame );
-		_picture = Picture( new Vector2( 440, 440 ) );
+		_picture = Picture( new Vector2( 370, 370 ) );
 		frame.AddChild( _picture );
 
 		var screen = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -328,16 +338,14 @@ void fragment() {
 		var mail = Column( 14 );
 		screen.AddChild( mail );
 
-		// The head of the mail, as a mail client lays it out: portrait, sender, recipient, subject.
+		// The head of the mail, as the original: sender, recipient, subject, the portrait to the right.
 		var envelope = Row( 20 );
 		mail.AddChild( envelope );
 		_portrait = Picture( new Vector2( 112, 112 ) );
-		_portrait.Material = new ShaderMaterial { Shader = new Shader { Code = Round } };
-		envelope.AddChild( _portrait );
 		var fields = Column( 4 );
 		fields.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		envelope.AddChild( fields );
-		_from = Text( "", 32, Ink );
+		_from = Text( "", 28, Ink );
 		_from.AddThemeFontOverride( "font", new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.8f } );
 		_from.ClipText = true;
 		fields.AddChild( _from );
@@ -345,8 +353,8 @@ void fragment() {
 		{
 			var line = Row( 10 );
 			fields.AddChild( line );
-			line.AddChild( Text( Caption( caption ), 23, Label_ ) );
-			var value = Text( "", 23, Ink );
+			line.AddChild( Text( Caption( caption ), 21, Label_ ) );
+			var value = Text( "", 21, Ink );
 			value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 			value.ClipText = true;
 			line.AddChild( value );
@@ -354,14 +362,14 @@ void fragment() {
 		}
 		_to = Field( 855 );
 		_subject = Field( 857 );
-		mail.AddChild( new HSeparator() );
+		envelope.AddChild( _portrait );
 
 		_scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
 		mail.AddChild( _scroll );
 		var body = Column( 10 );
 		body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		_scroll.AddChild( body );
-		_words = Text( "", 25, Ink );
+		_words = Text( "", 22, Ink );
 		_words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		body.AddChild( _words );
 		_requirements = Column( 10 );
@@ -369,13 +377,9 @@ void fragment() {
 
 		var bar = Row( 12 );
 		mail.AddChild( bar );
-		_backward = Triangle( "mission_backward", () => Step( -1 ) );
-		bar.AddChild( _backward );
 		_details = Push( "mission_details", "", () => { _page = _page == Page.Mail ? Page.Details : Page.Mail; Build(); } );
 		_details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		bar.AddChild( _details );
-		_forward = Triangle( "mission_forward", () => Step( 1 ) );
-		bar.AddChild( _forward );
 
 		var footer = Row( 16 );
 		footer.Alignment = BoxContainer.AlignmentMode.End;
@@ -383,8 +387,6 @@ void fragment() {
 		// Debug builds only: the result of the mission, or of the challenge on screen.
 		_test = Push( "mission_test", T( "Test: pass", "Test : réussir" ), () => Decide( true ) );
 		footer.AddChild( _test );
-		_fail = Push( "mission_fail", T( "Test: fail", "Test : échouer" ), () => Decide( false ) );
-		footer.AddChild( _fail );
 		_accept = Push( "mission_accept", T( "Accept", "Accepter" ), () =>
 		{
 			if ( Offered() is var offered && _challenge < offered.Count && _missions.AcceptChallenge( offered[_challenge].Id ) )
@@ -402,16 +404,43 @@ void fragment() {
 		_proceed = Push( "mission_close", "", () =>
 		{
 			bool clear = _proceed.Name == "mission_activate";
-			if ( _proceed.Name == "mission_next" )
-				_missions.Next();
 			Close();
 			if ( clear )
 				_missions.Complete();
 		} );
 		_proceed.CustomMinimumSize = new Vector2( 360, 68 );
+		_proceed.AddThemeStyleboxOverride( "disabled", IncWindowSkin.Box( new Color( "5c6773" ), 14, 12 ) );
+		_proceed.AddThemeColorOverride( "font_disabled_color", new Color( "b8bec6" ) );
 		footer.AddChild( _proceed );
 
 		_missions.Announce += () => { if ( Visible ) Build(); };
+	}
+
+	private const float ScrollSpeed = 900;
+
+	// The right stick scrolls the mail.
+	public override void _Process( double delta )
+	{
+		if ( !IsVisibleInTree() )
+			return;
+		foreach ( int pad in Input.GetConnectedJoypads() )
+		{
+			float push = Input.GetJoyAxis( pad, JoyAxis.RightY );
+			if ( Mathf.Abs( push ) > 0.2f )
+				_scroll.ScrollVertical += (int)Math.Round( push * ScrollSpeed * delta );
+		}
+	}
+
+	// Shoulder buttons switch tabs.
+	public override void _Input( InputEvent input )
+	{
+		if ( !IsVisibleInTree() ||
+			 input is not InputEventJoypadButton { ButtonIndex: JoyButton.LeftShoulder or JoyButton.RightShoulder } shoulder )
+			return;
+		bool challenges = shoulder.ButtonIndex == JoyButton.RightShoulder;
+		if ( shoulder.Pressed && challenges != _onChallenges )
+			Tab( challenges );
+		GetViewport().SetInputAsHandled();
 	}
 
 	/// <summary>The challenges side: every offer with its status, and a note under them.</summary>
@@ -475,7 +504,10 @@ void fragment() {
 			}
 		}
 		else if ( won )
+		{
+			Close();
 			_missions.Complete();
+		}
 		else
 		{
 			// A failed mission gets its manager dismissed.
@@ -492,9 +524,6 @@ void fragment() {
 		_page = Page.Mail;
 		Build();
 	}
-
-	/// <summary>The yellow arrows go up and down a long mail.</summary>
-	private void Step( int direction ) => _scroll.ScrollVertical += direction * 120;
 
 	/// <summary>A condition and where it stands, in words.</summary>
 	internal static (string Label, string State) Describe( MissionRequirement requirement )
@@ -528,18 +557,20 @@ void fragment() {
 	private static Control Line( MissionRequirement requirement )
 	{
 		var (label, state) = Describe( requirement );
+		bool counted = requirement.Target > 1;
 
 		var row = Row( 12 );
-		var mark = Text( requirement.Met ? "✔" : "•", 26, requirement.Met ? Arrow : Accent );
+		var mark = Text( requirement.Met ? "✔" : "", 24, new Color( "5cff6a" ) );
 		mark.CustomMinimumSize = new Vector2( 24, 0 );
 		row.AddChild( mark );
 		var lines = Column( 0 );
 		lines.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		row.AddChild( lines );
-		var name = Text( label, 25, Ink );
+		var name = Text( label, 22, Ink );
 		name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		lines.AddChild( name );
-		lines.AddChild( Text( state, 21, requirement.Current == null ? Ink with { A = 0.5f } : Accent ) );
+		if ( counted || requirement.Current == null )
+			lines.AddChild( Text( state, 19, requirement.Current == null ? Ink with { A = 0.5f } : Accent ) );
 		return row;
 	}
 
@@ -634,7 +665,7 @@ void fragment() {
 	{
 		foreach ( var state in new[] { "normal", "hover", "pressed" } )
 		{
-			var box = Box( open ? IncWindowSkin.SheetColour : new Color( 0.08f, 0.2f, 0.33f, state == "normal" ? 0.55f : 0.75f ), 14, 12 );
+			var box = Box( open ? IncWindowSkin.SheetColour : state == "normal" ? new Color( "12365a" ) : new Color( "1b4a78" ), 14, 12 );
 			box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
 			tab.AddThemeStyleboxOverride( state, box );
 		}
@@ -654,14 +685,5 @@ void fragment() {
 		}
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
 			button.AddThemeColorOverride( state, Colors.White );
-	}
-
-	private static Button Triangle( string name, Action pressed )
-	{
-		var button = Push( name, "", pressed );
-		button.CustomMinimumSize = new Vector2( 80, 58 );
-		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
-			button.AddThemeColorOverride( state, Arrow );
-		return button;
 	}
 }

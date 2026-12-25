@@ -38,13 +38,8 @@ func run():
 	await create_timer(0.5).timeout
 	check(root.find_child("WindowSpeech", true, false).playing, "a challenge is read out")
 	await shot("challenges")
-	var offer_clip: AudioStream = root.find_child("WindowSpeech", true, false).stream
-	button("mission_fail").pressed.emit()
-	await create_timer(0.5).timeout
-	check(root.find_child("WindowSpeech", true, false).stream != offer_clip, "the director says it is lost")
 	var offers: Tree = root.find_child("mission_offers", true, false)
 	var first := offers.get_root().get_first_child()
-	check(first == null or first.get_text(1) in ["Lost", "Échoué"], "a failed challenge says so")
 	button("mission_test").pressed.emit()
 	await create_timer(0.5).timeout
 	first = offers.get_root().get_first_child()
@@ -53,19 +48,20 @@ func run():
 	button("mission_objectives").pressed.emit()
 	await create_timer(0.5).timeout
 	button("mission_test").pressed.emit()
-	# What the mission opens is filmed before the mail says it is done.
+	# What the mission opens is filmed, then the next mission starts on its own, without a window.
+	var progress_now := ConfigFile.new()
 	for i in 600:
 		await create_timer(0.2).timeout
-		if button("mission_next") != null: break
-	check(button("mission_next") != null and button("mission_next").visible, "a passed mission offers the next one")
-	await shot("completed")
-	button("mission_next").pressed.emit()
-	# Mission 1's works site is filmed first.
-	await create_timer(3.0).timeout
-	for i in 600:
-		if dialog.visible and button("mission_test").visible: break
-		await create_timer(0.2).timeout
-	check(dialog.visible and button("mission_test").visible, "the second briefing follows")
+		progress_now.load("user://missions.cfg")
+		if progress_now.get_value("campaign", "briefed", -1) == 1: break
+	var loader = scene.get_node("LevelLoader")
+	var missions = root.find_child("ParkMissions", true, false)
+	print("    state '", loader.ObstacleState(1700), "' opened ", loader.OpenExpansions(), " mission ", progress_now.get_value("campaign", "mission", -1),
+		" completed ", progress_now.get_value("campaign", "completed", false), " paused ", paused, " processing ", missions.can_process())
+	check(progress_now.get_value("campaign", "briefed", -1) == 1, "the second mission follows on its own")
+	check(not dialog.visible, "without its window")
+	dialog.Open()
+	await create_timer(1.0).timeout
 	await shot("second")
 	var progress := ConfigFile.new()
 	progress.load("user://missions.cfg")

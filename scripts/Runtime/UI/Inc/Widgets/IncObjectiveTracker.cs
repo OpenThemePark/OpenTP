@@ -27,10 +27,8 @@ public partial class IncObjectiveTracker : PanelContainer
 		OffsetRight = -16;
 		OffsetLeft = -376;
 		OffsetTop = 120;
-		var back = new StyleBoxFlat { BgColor = new Color( 0.05f, 0.14f, 0.26f, 0.82f ) };
-		back.SetCornerRadiusAll( 12 );
-		back.SetContentMarginAll( 10 );
-		AddThemeStyleboxOverride( "panel", back );
+		// Words straight on the park, outlined to stay readable.
+		AddThemeStyleboxOverride( "panel", new StyleBoxEmpty() );
 
 		var rows = new VBoxContainer();
 		AddChild( rows );
@@ -58,6 +56,7 @@ public partial class IncObjectiveTracker : PanelContainer
 		var button = new Button { Name = name, Text = text, Flat = true, FocusMode = FocusModeEnum.None,
 			MouseDefaultCursorShape = CursorShape.PointingHand };
 		button.AddThemeFontSizeOverride( "font_size", 22 );
+		Outline( button );
 		button.Pressed += pressed;
 		return button;
 	}
@@ -91,21 +90,30 @@ public partial class IncObjectiveTracker : PanelContainer
 			_lines.RemoveChild( child );
 			child.QueueFree();
 		}
+		// Only a count is worth saying: what is done is struck through and dimmed.
 		for ( int i = 0; !folded && i < words.Count; i++ )
-			Line( $"{(requirements[i].Met ? "✔" : "•")} {words[i].Label} : {words[i].State}",
-				requirements[i].Met ? new Color( "9dffa0" ) : Colors.White );
+			Line( requirements[i].Target > 1 ? $"{words[i].Label} : {words[i].State}" : words[i].Label, requirements[i].Met );
 		if ( !folded && _missions.AwaitingStart )
 			Line( GameOptions.Language == GameLanguage.French ? "Tout est prêt : menu Parc, Objectifs."
-				: "All set: Park menu, Objectives.", new Color( "ffe56b" ) );
+				: "All set: Park menu, Objectives.", false, new Color( "ffe56b" ) );
 		ResetSize();
 	}
 
-	private void Line( string text, Color colour )
+	private void Line( string text, bool done, Color? colour = null )
 	{
-		var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-			CustomMinimumSize = new Vector2( 340, 0 ) };
-		label.AddThemeFontSizeOverride( "font_size", 19 );
-		label.AddThemeColorOverride( "font_color", colour );
+		var label = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false,
+			MouseFilter = MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2( 340, 0 ),
+			AutowrapMode = TextServer.AutowrapMode.WordSmart };
+		label.Text = done ? $"[s]{text}[/s]" : text;
+		label.AddThemeFontSizeOverride( "normal_font_size", 19 );
+		label.AddThemeColorOverride( "default_color", done ? new Color( 0.62f, 0.66f, 0.72f ) : colour ?? Colors.White );
+		Outline( label );
 		_lines.AddChild( label );
+	}
+
+	private static void Outline( Control words )
+	{
+		words.AddThemeColorOverride( "font_outline_color", new Color( 0, 0, 0, 0.85f ) );
+		words.AddThemeConstantOverride( "outline_size", 6 );
 	}
 }
