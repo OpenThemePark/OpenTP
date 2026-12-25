@@ -30,10 +30,11 @@ public partial class ParkCamera : Camera3D
 	// ── Park cam constants ────────────────────────────────────────────────────
 
 	private const float ZoomMin    = 1f;
-	private const float ZoomMax    = 10f;
+	// Stop one level before the full scale so height and pan speed keep their existing steps.
+	private const float ZoomScaleMax = 10f;
+	private const float ZoomMax    = ZoomScaleMax - 1f;
 	private const float HeightMin  = 40f;
 	private const float HeightMax  = 190f;
-	private const float PitchFarZoomThreshold = 7f;
 	private const float PitchClose = -45f;   // degrees below horizontal (zoomed in)
 	private const float PitchFar   = -90f;   // degrees below horizontal (zoomed out / top-down)
 
@@ -68,6 +69,8 @@ public partial class ParkCamera : Camera3D
 
 	public void SetParkBounds( Rect2 bounds, Vector2 entrance )
 	{
+		_padPitch = null;
+		_movingByStick = false;
 		_hasBounds = true;
 		_boundsMin = bounds.Position;
 		_boundsMax = bounds.End;
@@ -221,31 +224,53 @@ public partial class ParkCamera : Camera3D
 
 	private void Pan( Vector2 pixels )
 	{
-		float scale = Mathf.Lerp( 0.5f, 0.6f, ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin ) );
+		float scale = Mathf.Lerp( 0.5f, 0.6f, ZoomFraction );
 		_target -= RightDir( _smoothYaw ) * pixels.X * scale;
 		_target += FwdDir( _smoothYaw ) * pixels.Y * scale;
 		_target.Y = 0f;
 		ClampTarget();
 	}
 
-	// Free movement between d-pad steps. Vertical orbit follows zoom, as with the mouse.
+	private float? _padPitch;
+	private bool _movingByStick;
+
+	// Use the terrain's actual grid origin, including parks with an offset.
+	private void SnapAfterPan()
+	{
+		if ( GetParent().GetNodeOrNull<LevelLoader>( "LevelLoader" ) is not {} level ||
+			!level.TerrainRuntime.TryProjectMouseToTerrainTileWorld( this, GetViewport().GetVisibleRect().GetCenter(), out _, out var tile ) ) return;
+		float size = TileGrid.TileWorldSize;
+		_target.X = tile.X + Mathf.Round( (_target.X - tile.X) / size ) * size;
+		_target.Z = tile.Z + Mathf.Round( (_target.Z - tile.Z) / size ) * size;
+	}
+
 	private void ReadSticks( float speed, float delta )
 	{
+		if ( !GamepadControls.GridActive ) { _movingByStick = false; return; }
+		bool moving = false;
 		foreach ( int pad in GamepadControls.Pads )
 		{
-			if ( !GamepadControls.GridActive ) continue;
 			var move = new Vector2( Input.GetJoyAxis( pad, JoyAxis.LeftX ), Input.GetJoyAxis( pad, JoyAxis.LeftY ) ).LimitLength();
 			if ( move.Length() > 0.25f )
+			{
+				moving = true;
 				_target += (RightDir( _smoothYaw ) * move.X - FwdDir( _smoothYaw ) * move.Y) * speed;
+			}
 			float turn = Input.GetJoyAxis( pad, JoyAxis.RightX );
 			if ( Mathf.Abs( turn ) > 0.2f )
 				_orbitYaw -= turn * Mathf.DegToRad( RotateSpeedDeg ) * delta;
 			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerLeft ) - Input.GetJoyAxis( pad, JoyAxis.TriggerRight );
 			float tilt = Input.GetJoyAxis( pad, JoyAxis.RightY );
-			if ( Mathf.Abs( tilt ) > 0.2f ) zoom += tilt;
+			if ( Mathf.Abs( tilt ) > 0.2f )
+			{
+				float pitch = _padPitch ?? DefaultPitch();
+				_padPitch = Mathf.Clamp( pitch + tilt * 55f * delta, PitchFar, PitchClose );
+			}
 			if ( Mathf.Abs( zoom ) > 0.1f )
 				_zoom = Mathf.Clamp( _zoom + zoom * 5f * delta, ZoomMin, ZoomMax );
 		}
+		if ( _movingByStick && !moving ) SnapAfterPan();
+		_movingByStick = moving;
 	}
 
 	public override void _Input( InputEvent ev )
@@ -407,7 +432,7 @@ public partial class ParkCamera : Camera3D
 		}
 
 		// ── Park cam process ──────────────────────────────────────────────────
-		float t     = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
+		float t     = ZoomFraction;
 		float speed = Mathf.Lerp( 160f, 500f, t ) * (float)delta;
 
 		var fwdMove   = FwdDir( _smoothYaw );
@@ -508,12 +533,15 @@ public partial class ParkCamera : Camera3D
 		_target.Y = 0f;
 	}
 
+	private float ZoomFraction => ( _smoothZoom - ZoomMin ) / ( ZoomScaleMax - ZoomMin );
+
+	private float DefaultPitch() => Mathf.Lerp( PitchClose, PitchFar, Mathf.Clamp( ZoomFraction, 0f, 1f ) );
+
 	private void ApplyParkTransform()
 	{
-		float zoomT    = ( _smoothZoom - ZoomMin ) / ( ZoomMax - ZoomMin );
-		float pitchT   = Mathf.Clamp( ( _smoothZoom - ZoomMin ) / ( PitchFarZoomThreshold - ZoomMin ), 0f, 1f );
+		float zoomT    = ZoomFraction;
 		float h        = Mathf.Lerp( HeightMin, HeightMax, zoomT );
-		float pitchRad = Mathf.DegToRad( Mathf.Lerp( PitchClose, PitchFar, pitchT ) );
+		float pitchRad = Mathf.DegToRad( _padPitch ?? DefaultPitch() );
 		float absPitch = Mathf.Abs( pitchRad );
 
 		// Horizontal distance behind target (approaches 0 at top-down)

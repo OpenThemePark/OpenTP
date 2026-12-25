@@ -1,7 +1,7 @@
 using Godot;
 using OpenTP.Simulation.Finance;
 
-/// <summary>Money and date on the bottom bar, right of the action dock.</summary>
+/// <summary>Park balance and date above the play area.</summary>
 public sealed partial class IncStatusWidget : Control
 {
 	private GameUiScale _scale;
@@ -22,11 +22,13 @@ public sealed partial class IncStatusWidget : Control
 
 	private void Build()
 	{
-		AnchorTop = AnchorBottom = 1f;
-		OffsetLeft = _scale.F( 178 );
-		OffsetRight = _scale.F( 306 );
-		OffsetTop = -_scale.F( IncHudOverlay.BarHeight - 4 );
-		OffsetBottom = -_scale.F( 4 );
+		Position = _scale.V( 17, 10 );
+		Size = _scale.V( 126, 46 );
+		var plate = new Panel { MouseFilter = MouseFilterEnum.Ignore, Position = _scale.V( -8, -3 ), Size = _scale.V( 142, 52 ) };
+		var style = new StyleBoxFlat { BgColor = IncHudOverlay.BarColour };
+		style.SetCornerRadiusAll( _scale.I( 9 ) );
+		plate.AddThemeStyleboxOverride( "panel", style );
+		AddChild( plate );
 
 		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
 		column.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -35,7 +37,7 @@ public sealed partial class IncStatusWidget : Control
 		_money = new Bf4Label
 		{
 			Name         = "Money",
-			PixelScale   = _scale.F( 0.5f ),
+			PixelScale   = _scale.F( 0.42f ),
 			ShadowColour = new Color( 0, 0, 0, MoneyDisplayCore.ShadowAlpha / 255f ),
 			ShadowOffset = new Vector2( -3, 3 ),
 			MouseFilter  = MouseFilterEnum.Ignore,
@@ -44,7 +46,7 @@ public sealed partial class IncStatusWidget : Control
 		_date = new Bf4Label
 		{
 			Name         = "Date",
-			PixelScale   = _scale.F( 0.65f ),
+			PixelScale   = _scale.F( 0.58f ),
 			ShadowColour = new Color( 0, 0, 0, MoneyDisplayCore.ShadowAlpha / 255f ),
 			ShadowOffset = new Vector2( 2, 2 ),
 			MouseFilter  = MouseFilterEnum.Ignore,

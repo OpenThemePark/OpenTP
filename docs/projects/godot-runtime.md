@@ -66,7 +66,7 @@ Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu
 
 ## Park HUD
 
-One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, path, demolish, first person) with the happiness gauge, money and date, the six category buttons (`IncBottomBar`), then compass, turn, zoom and game menu (`IncCameraCluster`). The postcard tool is no longer offered. Settings (`OptionsMenuDialog`) are a light sheet with picture tabs; with a pad: L1/R1 change tab, square applies, triangle restores defaults.
+One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, path, demolish, first person) with the happiness gauge, money and date, the six category buttons (`IncBottomBar`), and a separate upper-right game menu (`IncCameraCluster`). Controller hints sit above the strip or its active popup. The postcard tool is no longer offered. Settings (`OptionsMenuDialog`) are a light sheet with picture tabs; with a pad: L1/R1 change tab, square applies, triangle restores defaults.
 
 ## Shading closed land
 
@@ -76,9 +76,11 @@ The mission contours are a fit and overshoot by a tile or two, so a patch of one
 
 The World park-fence rule applies to World parks only; Inc parks take their closed land from `hoardings.map`.
 
-## Visibility tracks
+## Node visibility
 
-A hidden node hides its subtree: the balloon shop's balloon has no track and hangs from a pipe that its construction clip shows at tick 32 (`LevelLoader.CompactVisibility.cs`). That the original walks the hierarchy this way is read from the model data, not traced in the exe. Three rules are OpenTPI's own: the balloon itself waits for its pipe's nozzle (tick 82), `Box18` of the Water tunnel, a wreck piece its clips only lower, is hidden when the clip ends, and the tunnel's inside is shaded to 0.65 (`LevelLoader.TunnelShade.cs`).
+`Game.exe` keeps one hidden bit (flag `0x10`) per node, not inherited by its children ([native rule](../decompile/native-animation-model-binding.md#node-visibility)). `LevelLoader.CompactVisibility.cs` follows it: a clip that starts hides the nodes of its own list, visibility tracks show and hide per tick, and the clip that replaces it shows that list and every node it animated. The balloon shop's balloon is on the construction clip's list and has no track, so it appears when the idle clip takes over; the World advisors' tickets are on every introduction clip's list. The advisor's switchable pieces (costume and each park's headgear) are left to its cue.
+
+Two rules remain OpenTPI's own: `Box18` of the Water tunnel, a wreck piece its clips only lower, is hidden when the clip ends, and the tunnel's inside is shaded to 0.65 (`LevelLoader.TunnelShade.cs`).
 
 ## Fixed special rides
 
@@ -95,8 +97,6 @@ With the selection tool, hovering brightens an object (`ObjectInteractor`, facto
 ## World park introductions
 
 `LevelLoader.PresentPark` (called by `Main.StartLevelIntro`) shows each World park's own presenter: the model of `levels/<park>/advisor.wad` (costume), the park's only clip `levels/<park>/speech` `sp_001` and its lips. Motion M16 lasts as long as that clip in all four parks (860, 795, 680, 710 display frames at 30/s), which is the evidence for playing it; the M14 entrance and M15 exit around it follow the global advisor's sequences and are not proven for this case. Escape dismisses the presenter.
-
-A park model carries two golden tickets (`Ticket`, `Ticket2`) and, in three parks, a `Mutant Eye`. They have no switchable-part marker (tickets) or are optional (eye), and only visibility tracks name them: the award clips M18-M20 for the tickets, Halloween's M16 for the eye, which replaces the left eye from tick 629. `AdvisorDialogue.HiddenAtRest` therefore starts them hidden and lets the clips show them. This rule is read from the model data; how `tp.exe` sets the rest state has not been traced.
 
 In-park music is read from `levels/<park>/Music/MusicHD.sdt` and `cat_musicSFX.map` and follows the [original's rule](../decompile/subsystem-music.md). A World install can lack these folders while having lobby music: the setup checked here did, and copying the four folders from a full copy of the data restored it (jungle loads 129 tracks). Whether the original setup leaves them on the disc is unverified.
 
@@ -204,7 +204,7 @@ DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --
 - Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
 - Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
 - Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
-- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans quickly, right stick rotates and zooms, triggers zoom. Triangle opens object actions, Cross confirms, Circle cancels, Square switches park buttons, Share toggles the park map, Start pauses/resumes and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates and tilts, triggers zoom. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
 - Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
 
 ## Build / Test
@@ -338,6 +338,7 @@ draws them through one `SubViewport` per tile; the main 3D view is off meanwhile
 
 - Campaign: Theme Park World (the [lobby](../decompile/lobby-rendering.md)) or
   Theme Park Inc (starts `wIntro` directly; its intro also plays after a level change, `Main.StartLevelIntro`). Neither saves progress yet.
+- wIntro ends on the tabletop: the camera holds its last pose and nothing opens by itself. Skip turns into the continue arrow (`b_play`, control `0x1b199`, `009ba228`, hidden at creation by `0052d5a0`); clicking it opens the personnel files and the UI, as Skip and Escape do (`0052d418`). The camera stays there until the level changes, and the miniature (meshes under node 155) turns on the table, also behind the UI, one turn in 20 s (rate not traced: cameram.MD2 has no rotation track for it). Which native event sends the `0x401` show message was not traced: the arrow appears after the last line.
 - Free play: any of the seven parks, no keys.
 - Multiplayer: disabled. Its tile shows the online lobby's globe
   (`lobby.wad/globe/globe.MD2`, without the plane and pins), turning slowly.
@@ -381,3 +382,16 @@ workshop.
 - Post-load runtime behavior now routes through explicit clock, animation, and terrain module contracts.
 - Exact gameplay cores are intentionally disconnected from Godot while their callers remain incomplete; the runtime does not substitute generic ledger, staff, payroll, or advisor rules.
 - This is the implementation path canonical docs should optimize around.
+
+## Save and load window
+
+The pause menu's Save and Load open `IncSaveDialog`, laid out after the original's
+"Sauvegarder partie" window: a name and date list, a name field, the bomb, OK and
+cancel. Two tabs split free play (`user://saves/_free/<park>/`) from campaign
+(`user://saves/<player>/<park>/`). Saving writes into the running park's own tab
+(the other one is read-and-delete only); replacing or deleting asks first. A park
+is campaign when it was reached through the lobby or the personnel file
+(`LevelLoader.Campaign`). Loading works from any park. In `wIntro`, Load still
+opens the personnel file. Original `.TPWS` parks are loaded from the personnel
+file, not listed here. The tabs are OpenTPI's own, not the original's.
+Test: `tools/test_save_window.gd`.

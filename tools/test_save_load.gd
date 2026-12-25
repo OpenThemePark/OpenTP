@@ -49,6 +49,10 @@ func saves() -> PopupMenu:
 
 # Opens the profile's tab and picks the first listed save containing `text`.
 func load_save(profile: int, text: String) -> bool:
+	# The tab is found by player name: the install's own profiles move the slots.
+	for i in 4:
+		var tab = dialog().find_child("Profile%d" % i, true, false)
+		if tab.text == "OpenTP": profile = i
 	dialog().find_child("Profile%d" % profile, true, false).pressed.emit()
 	await frames(10)
 	var list := saves()
@@ -76,6 +80,15 @@ func own_saves(dir: String) -> Array:
 		if file.ends_with(".otpsave"): found.append(dir + "/" + file)
 	return found
 
+func confirm_save(name: String):
+	await frames(20)
+	var window = root.find_child("SaveWindow", true, false)
+	var field: LineEdit = window.find_child("SaveName", true, false)
+	field.text = name
+	field.text_changed.emit(name)
+	window.find_child("Okay", true, false).pressed.emit()
+	await frames(30)
+
 func start():
 	var args = OS.get_cmdline_user_args()
 	out = args[0] if args.size() > 0 else ""
@@ -88,7 +101,7 @@ func start():
 	# The intro opens the personnel file by itself only after its speech.
 	menu.call("OpenGameMenu")
 	await frames(5)
-	var button = root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and ("player" in b.text.to_lower() or "joueur" in b.text.to_lower()))
+	var button = root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and b.text in ["Load", "Charger"])
 	button[0].pressed.emit()
 	await frames(30)
 	check(dialog().visible, "personnel file opens in wIntro")
@@ -111,7 +124,7 @@ func start():
 	if save.is_empty():
 		save = root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and ("save" in b.text.to_lower() or "sauve" in b.text.to_lower()))
 	save[0].pressed.emit()
-	await frames(30)
+	await confirm_save("first")
 	var written := own_saves(data + "/saves")
 	check(written.size() == 1, "OpenTP save written")
 	if written.is_empty():
@@ -123,7 +136,7 @@ func start():
 	await wait_level("wIntro")
 	menu.call("OpenGameMenu")
 	await frames(5)
-	button = root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and ("player" in b.text.to_lower() or "joueur" in b.text.to_lower()))
+	button = root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and b.text in ["Load", "Charger"])
 	button[0].pressed.emit()
 	await frames(30)
 	check(await load_save(1, written[0].get_file().get_basename()), "OpenTP save listed")
@@ -139,7 +152,7 @@ func start():
 	await frames(5)
 	save = root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and ("save" in b.text.to_lower() or "sauve" in b.text.to_lower()))
 	save[0].pressed.emit()
-	await frames(30)
+	await confirm_save("second")
 	written = own_saves(data + "/saves")
 	written.sort()
 	check(written.size() == 2, "second save written")

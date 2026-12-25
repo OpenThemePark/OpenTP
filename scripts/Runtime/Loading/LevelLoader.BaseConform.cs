@@ -10,6 +10,9 @@ public partial class LevelLoader
 {
 	private const float BaseGroundHeight = 0.15f;
 	private const float BaseGridTolerance = 0.1f;
+	// A transparent ground decal needs the floor behind it. Keep the two
+	// depth values distinct even when all four corners snap to the same tile.
+	private const float GroundDecalClearance = 0.02f;
 
 	// Per surface, in mesh space. Kept because every animated pose rewrites the vertices.
 	private readonly ConditionalWeakTable<MeshInstance3D, Vector3[][]> _groundOffsets = new();
@@ -84,6 +87,22 @@ public partial class LevelLoader
 					if ( !flat[a] || !flat[b] || !flat[c] ) continue;
 					coverage.Cover( place * vertices[a], place * vertices[b], place * vertices[c], _bbMinTx, _bbMinTy );
 					plate.Add( (shaped[a], shaped[b], shaped[c]) );
+				}
+
+				// Keep the unbiased plate for terrain seams and sloped underlays.
+				// Apply the separation only to the rendered, fully flat surface,
+				// including subsequent poses rebuilt from the original mesh.
+				if ( vertices.Length > 0 && flat.All( value => value ) &&
+					instance.GetActiveMaterial( s ) is ShaderMaterial material &&
+					material.GetShaderParameter( "Color" ).As<Texture2D>() is { } texture &&
+					SurfaceMaterials.AlphaOf( texture ).Mode != OpenTP.TextureAlphaMode.Opaque )
+				{
+					// Godot sorts transparent surfaces on the same instance together.
+					// Draw the decal before foliage or water, even when both use blending.
+					material.RenderPriority = -1;
+					var lift = intoMesh * (Vector3.Up * GroundDecalClearance);
+					for ( int i = 0; i < vertices.Length; i++ ) offsets[s][i] += lift;
+					moved = true;
 				}
 			}
 			if ( !moved ) continue;

@@ -539,6 +539,7 @@ public partial class LevelLoader
 				if ( anim.Tabletop is {} loop )
 				{
 					loop.Phase = ( loop.Phase + delta * 1000 / System.Math.Max( 0.1, _owner.AnimationTickMs ) ) % ( loop.End - loop.Start );
+					loop.Seconds += delta;
 					_owner.RebuildTransformAnimatedMesh( anim, loop.Start + (float)loop.Phase, loop );
 				}
 				if ( anim.HasCompleted || !anim.IsPlaying )

@@ -56,6 +56,8 @@ public partial class LevelLoader
 				RouteTracks = originalState.RouteTracks,
 				UnkeyedMeshes = originalState.UnkeyedMeshes,
 				VisibilityTracks = originalState.VisibilityTracks,
+				ClipHidden = originalState.ClipHidden,
+				ClipTargets = originalState.ClipTargets,
 				CameraPath = originalState.CameraPath,
 				SourceMeshes = originalState.SourceMeshes,
 				LocalMeshTransforms = originalState.LocalMeshTransforms,

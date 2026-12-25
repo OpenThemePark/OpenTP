@@ -106,6 +106,8 @@ public partial class IncBuildLayer : CanvasLayer
 		_bottomBar.SetVisible( visible );
 	}
 
+	internal IncAttractDialog? ActiveCatalogue => _attractDialog.PadActive ? _attractDialog : null;
+
 	internal void ToggleParkMap()
 	{
 		if ( _mapDialog.Visible ) _mapDialog.Close();

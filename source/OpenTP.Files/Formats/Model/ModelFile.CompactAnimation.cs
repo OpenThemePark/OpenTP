@@ -71,6 +71,15 @@ public partial class ModelFile
 		public CompactPlaybackData? Playback { get; init; }
 		public CompactTransformPlaybackData? TransformPlayback { get; init; }
 		public int[] UnkeyedNodes { get; init; } = Array.Empty<int>();
+		/// <summary>
+		/// Nodes hidden while this clip is the node's current one: clip header count +0x1a,
+		/// list +0x38. Game.exe sets their flag 0x10 when the clip starts (004defa0) and
+		/// clears it, with that of every node the clip animates, when another replaces it
+		/// (004de800).
+		/// </summary>
+		public int[] HiddenNodes { get; init; } = Array.Empty<int>();
+		/// <summary>Every node a track of this clip names.</summary>
+		public int[] TargetNodes { get; init; } = Array.Empty<int>();
 		public CompactPositionTrack[] PositionTracks { get; init; } = Array.Empty<CompactPositionTrack>();
 		public CompactVertexAnimationTrack[] VertexAnimationTracks { get; init; } = Array.Empty<CompactVertexAnimationTrack>();
 		public CompactPathTrack[] PathTracks { get; init; } = Array.Empty<CompactPathTrack>();
@@ -278,6 +287,18 @@ public partial class ModelFile
 	}
 	}
 
+	private static int[] ReadHiddenNodes( BinaryReader reader, long length, uint clip )
+	{
+		if ( clip + 0x3c > length ) return Array.Empty<int>();
+		int count = ReadUInt16At( reader, clip + 0x1a );
+		uint offset = ReadUInt32At( reader, clip + 0x38 );
+		if ( count == 0 || offset == 0 || !IsValidRange( offset, count * 2, length ) ) return Array.Empty<int>();
+		var nodes = new int[count];
+		for ( int i = 0; i < count; i++ )
+			nodes[i] = ReadUInt16At( reader, offset + (uint)(i * 2) );
+		return nodes;
+	}
+
 	private bool TryReadMorphCompactAnimation( BinaryReader reader, long length, uint animationBlockOffset,
 		uint secondaryBlockOffset, uint descriptorOffset, int frameCount, int frameDurationMs )
 	{
@@ -341,6 +362,7 @@ public partial class ModelFile
 			Payload = payload,
 			Scalars = scalars,
 			Playback = TryBuildPlaybackData( frameCount, totalAffectedVertices, segments, payload, scalars ),
+			HiddenNodes = ReadHiddenNodes( reader, length, animationBlockOffset ),
 		};
 
 		return true;
@@ -359,6 +381,7 @@ public partial class ModelFile
 		var vertexTracks = new List<CompactVertexAnimationTrack>();
 		var positions = new List<CompactPositionTrack>();
 		var unkeyed = new List<int>();
+		var targets = new List<int>();
 		var paths = new List<CompactPathTrack>();
 		var visibility = new List<CompactVisibilityTrack>();
 		var uvs = new List<CompactUvTrack>();
@@ -371,6 +394,7 @@ public partial class ModelFile
 			// +0x10 and +0x12 are separate rotation and scale key counts.
 			int keyframeCount = ReadUInt16At( reader, trackOffset + 0x10 );
 			int targetMeshIndex = checked( (int)ReadUInt32At( reader, trackOffset + 0x14 ) );
+			targets.Add( targetMeshIndex & 0xffff );
 			// A node record can carry only the auxiliary +0x30 table,
 			// without supplying a new transform or vertex stream.
 			if ( nativeFlags == 0x20000 && ReadUInt32At( reader, trackOffset + 0x30 ) != 0 )
@@ -454,6 +478,8 @@ public partial class ModelFile
 				? null
 				: new CompactTransformPlaybackData { Tracks = tracks.ToArray() },
 			UnkeyedNodes = unkeyed.ToArray(),
+			HiddenNodes = ReadHiddenNodes( reader, length, animationBlockOffset ),
+			TargetNodes = targets.ToArray(),
 			PositionTracks = positions.ToArray(),
 			PathTracks = paths.ToArray(),
 			VisibilityTracks = visibility.ToArray(),

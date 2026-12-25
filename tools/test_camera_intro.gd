@@ -1,5 +1,5 @@
 # godot --headless --fixed-fps 60 --script res://tools/test_camera_intro.gd
-# Run without --headless for a one-shot preview. Space/Enter skips the preview.
+# Waits for the continue arrow, checks that nothing opens by itself, then presses it.
 extends SceneTree
 
 var camera: Camera3D
@@ -16,7 +16,9 @@ var original_aspect: int
 var voices := []
 var saw_portrait := false
 var at_end := Vector3.ZERO
-var orbiting := false
+var still := true
+var clicked_at := -1.0
+var had_arrow := false
 var shutter: MeshInstance3D
 var shutter_surface := -1
 var aperture := []
@@ -82,8 +84,6 @@ func start():
         return
     var aspect = camera.get_viewport().get_visible_rect().size.aspect()
     print("wIntro horizontal=", camera.fov, " vertical=", rad_to_deg(2 * atan(tan(deg_to_rad(camera.fov / 2.0)) / aspect)))
-    if "--loop" in OS.get_cmdline_user_args():
-        intro.set_meta("keep_orbiting", true)
     for part in vm.get_parent().find_children("*", "MeshInstance3D", true, false):
         var names = str(part.get_meta("SurfaceNames", "")).split("|")
         if names.has("woodendoors"):
@@ -130,24 +130,31 @@ func _process(delta):
         var voice = intro.get_meta("intro_voice", 0)
         if voice and not voices.has(voice):
             voices.append(voice)
-        if elapsed < 27:
+        if elapsed < 30:
             at_end = camera.position
-        elif elapsed > 30 and at_end.distance_to(camera.position) > 5:
-            orbiting = true
-    if not is_instance_valid(intro) or (elapsed > 55.0 and DisplayServer.get_name() == "headless"):
-        if DisplayServer.get_name() == "headless" and elapsed < 43.3:
-            return false
-        var restored := camera.process_mode == original_mode and not is_instance_valid(intro)
-        restored = restored and camera.keep_aspect == original_aspect and is_equal_approx(camera.fov, original_fov)
+        elif at_end.distance_to(camera.position) > 0.01:
+            still = false
+        var arrow = intro.find_child("ContinueIntro", true, false)
+        if arrow and arrow.visible and clicked_at < 0:
+            var dialog_early = root.find_child("PersonnelFile", true, false)
+            had_arrow = dialog_early == null or not dialog_early.visible
+            clicked_at = elapsed
+        # Leave the arrow on screen a moment: nothing may open by itself.
+        elif clicked_at >= 0 and elapsed > clicked_at + 8 and arrow.visible:
+            var waiting = root.find_child("PersonnelFile", true, false)
+            had_arrow = had_arrow and (waiting == null or not waiting.visible)
+            arrow.emit_signal("Pressed")
+    if not is_instance_valid(intro) or intro.has_meta("intro_finished"):
+        var held := is_instance_valid(intro) and camera.process_mode == Node.PROCESS_MODE_DISABLED
         var opened: bool = aperture.size() == 3 and aperture[0] < 8 and aperture[1] > 10 and aperture[1] < 30 and aperture[2] > 35 and aperture[2] < 41
         print("Tube01 backwards frames=", regressions)
         print("Tabletop samples=", table_samples, " passed=", table_ok)
         var dialog = root.find_child("PersonnelFile", true, false)
         var files_open: bool = dialog != null and dialog.visible and dialog.has_node("PersonnelFileCanvas/Profile3")
         print("wIntro portrait=", saw_portrait, " files=", files_open)
-        var passed := saw_portrait and files_open and table_samples == 4 and table_ok and opened and regressions == 0 and restored and finished and moved and events == 135 and voices == [1018,1019,1020] and orbiting
-        print("wIntro voices=", voices, " orbit=",orbiting, " passed=",passed)
-        print("wIntro time=%.2f moved=%s events=%d flag=%s restored=%s" % [elapsed, moved, events, finished, restored])
+        var passed := saw_portrait and files_open and table_samples == 4 and table_ok and opened and regressions == 0 and held and finished and moved and events == 135 and voices == [1018,1019,1020] and still and had_arrow
+        print("wIntro voices=", voices, " still=",still, " arrow=", had_arrow, " passed=",passed)
+        print("wIntro time=%.2f moved=%s events=%d flag=%s held=%s" % [elapsed, moved, events, finished, held])
         ready_to_test = false
-        quit(0 if passed or (restored and DisplayServer.get_name() != "headless") else 1)
+        quit(0 if passed or (held and DisplayServer.get_name() != "headless") else 1)
     return false

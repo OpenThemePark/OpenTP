@@ -24,7 +24,8 @@ public partial class LevelLoader
 
 internal sealed partial class ScapeSounds : Node3D
 {
-	private readonly List<(ParkSoundEmitter Emitter, Rect2 Area, float Height)> _areas = new();
+	private sealed record Place( Rect2 Area, float Height, float Range );
+	private readonly Dictionary<(int Kind, int Id), (ParkSoundEmitter Emitter, List<Place> Places)> _sounds = new();
 
 	internal void Spawn( OpenTP.ScapeFile file, ParkSoundBank? bank )
 	{
@@ -46,37 +47,57 @@ internal sealed partial class ScapeSounds : Node3D
 			int kind = entry.LevelBank ? 4 : 8;
 			if ( bank?.Select( kind, entry.Id ) == null ) continue;
 
-			// Type 1 hands Size*2 to the request; taken here as the full-volume distance.
-			var emitter = new ParkSoundEmitter { Name = $"Sound_{entry.Id}_{slot}", Bank = bank, Position = position };
-			float range = entry.Size * 2 / 1024f;
-			if ( range > 0 )
+			// One voice per sound, at whichever of its places is nearest. A shore is a
+			// row of records with one short loop: played together they stay in phase,
+			// add up and drive the limiter into noise. OpenTPI's own mixing choice; how
+			// the original's mixer shares voices between them was not traced.
+			if ( !_sounds.TryGetValue( (kind, entry.Id), out var sound ) )
 			{
-				emitter.UnitSize = range;
-				emitter.FootprintRadius = range;
+				var emitter = new ParkSoundEmitter { Name = $"Sound_{entry.Id}_{kind}", Bank = bank, Position = position };
+				_sounds[(kind, entry.Id)] = sound = (emitter, new());
+				AddChild( emitter );
+				emitter.ObjectCue( OpenTP.RseOpcode.ADDOBJ, kind, 0, entry.Id, slot++ );
 			}
-			AddChild( emitter );
-			emitter.ObjectCue( OpenTP.RseOpcode.ADDOBJ, kind, 0, entry.Id, slot++ );
 
-			if ( entry.Kind != OpenTP.ScapeFile.RecordKind.AreaSound ) continue;
-			var from = World( entry.X, 0, entry.Z );
-			var to = World( entry.X + entry.SpanX, 0, entry.Z + entry.SpanZ );
-			var area = new Rect2( from.X, from.Z, to.X - from.X, to.Z - from.Z ).Abs();
-			_areas.Add( (emitter, area, position.Y) );
+			// Type 1 hands Size*2 to the request; taken here as the full-volume distance.
+			var area = new Rect2( position.X, position.Z, 0, 0 );
+			if ( entry.Kind == OpenTP.ScapeFile.RecordKind.AreaSound )
+			{
+				var from = World( entry.X, 0, entry.Z );
+				var to = World( entry.X + entry.SpanX, 0, entry.Z + entry.SpanZ );
+				area = new Rect2( from.X, from.Z, to.X - from.X, to.Z - from.Z ).Abs();
+			}
+			sound.Places.Add( new Place( area, position.Y, entry.Size * 2 / 1024f ) );
 		}
-		SetProcess( _areas.Count != 0 );
+		SetProcess( _sounds.Count != 0 );
 	}
 
-	// An area sound is heard from the point of its rectangle nearest the listener.
+	// Each sound is heard from the point nearest the listener among all its places.
 	public override void _Process( double delta )
 	{
 		var camera = GetViewport().GetCamera3D();
 		if ( camera == null ) return;
 		var listener = camera.GlobalPosition;
-		foreach ( var (emitter, area, height) in _areas )
-			emitter.GlobalPosition = new Vector3(
-				Mathf.Clamp( listener.X, area.Position.X, area.End.X ),
-				height,
-				Mathf.Clamp( listener.Z, area.Position.Y, area.End.Y ) );
+		foreach ( var (emitter, places) in _sounds.Values )
+		{
+			float best = float.MaxValue;
+			var at = emitter.GlobalPosition;
+			float range = 0;
+			foreach ( var place in places )
+			{
+				var point = new Vector3(
+					Mathf.Clamp( listener.X, place.Area.Position.X, place.Area.End.X ),
+					place.Height,
+					Mathf.Clamp( listener.Z, place.Area.Position.Y, place.Area.End.Y ) );
+				float distance = listener.DistanceSquaredTo( point );
+				if ( distance >= best ) continue;
+				(best, at, range) = (distance, point, place.Range);
+			}
+			emitter.GlobalPosition = at;
+			if ( range <= 0 ) continue;
+			emitter.UnitSize = range;
+			emitter.FootprintRadius = range;
+		}
 	}
 
 	private static Vector3 World( int x, int y, int z ) => new( x / 1024f, y / 1024f, -z / 1024f );

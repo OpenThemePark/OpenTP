@@ -21,7 +21,7 @@ func drawn(item):
 		for i in mesh.mesh.get_surface_count():
 			var arrays = mesh.mesh.surface_get_arrays(i)
 			var v = arrays[Mesh.ARRAY_VERTEX]
-			var idx = arrays[Mesh.ARRAY_INDEX]
+			var idx = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else range(v.size())
 			for t in range(0, idx.size(), 3):
 				if idx[t] == idx[t + 1] and idx[t] == idx[t + 2]: continue
 				count += 1

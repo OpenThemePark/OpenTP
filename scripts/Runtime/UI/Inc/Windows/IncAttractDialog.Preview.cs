@@ -52,7 +52,7 @@ public sealed partial class IncAttractDialog
 
 	private void ShowEntryPreview(CatalogEntry entry)
 	{
-		var previewNode = _loader.BuildCatalogPreviewNode(entry.Preview.SubDir, entry.Preview.WadName);
+		var previewNode = _loader.CreateCatalogPreview(entry.Preview.SubDir, entry.Preview.WadName, includeGround: entry.Tickets == 0);
 		_previewPivot.AddChild(previewNode);
 		_previewPivot.Rotation = Vector3.Zero;
 		_currentPreviewNode = previewNode;

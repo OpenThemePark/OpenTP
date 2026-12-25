@@ -1,14 +1,14 @@
 using Godot;
 
 /// <summary>
-/// CanvasLayer (Layer=21) for the always-visible HUD: the bottom bar, its round action dock,
-/// money and date, and the camera buttons. The category buttons sit on the bar from
+/// CanvasLayer (Layer=21) for the always-visible HUD: the bottom bar, tool shortcuts,
+/// money and date, and the game menu. The category buttons sit on the bar from
 /// <see cref="IncBuildLayer"/>, above its windows.
 /// </summary>
 public partial class IncHudOverlay : CanvasLayer
 {
 	/// <summary>Height of the bottom bar in interface units.</summary>
-	public const float BarHeight = 62f;
+	public const float BarHeight = 45f;
 	internal static readonly Color BarColour = new( 0.05f, 0.17f, 0.30f, 0.94f );
 	internal static readonly Color EdgeColour = new( "5fb4e8" );
 
@@ -28,7 +28,7 @@ public partial class IncHudOverlay : CanvasLayer
 		root.MouseFilter = Control.MouseFilterEnum.Ignore;
 		AddChild( root );
 
-		// Everything but the dock, which also leaves the first person view.
+		// Hide the park HUD in first person.
 		_bar = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
 		_bar.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
 		root.AddChild( _bar );
@@ -45,10 +45,10 @@ public partial class IncHudOverlay : CanvasLayer
 
 		var cluster = new IncCameraCluster();
 		_bar.AddChild( cluster );
-		cluster.Init( scale, context, OpenGameMenu );
+		cluster.Init( scale, OpenGameMenu );
 
 		var toolPalette = new IncToolPalette();
-		root.AddChild( toolPalette );
+		_bar.AddChild( toolPalette );
 		toolPalette.Init( scale, cursorController );
 	}
 

@@ -139,6 +139,34 @@ public partial class LevelLoader
 	private sealed record TabletopLoop( float Start, float End, int Lift, N.Quaternion?[] Corrections )
 	{
 		public double Phase;
+		// The miniature also turns on the table. No track of cameram.MD2 turns node
+		// 155 and the native turn was not traced: the rate is the one OpenTPI had
+		// chosen for its camera orbit, one turn in 20 s after a 1 s ease-in.
+		public double Seconds;
+		public HashSet<int> Meshes = new();
+		public N.Vector3? Centre;
+
+		public N.Matrix4x4[] Turn( N.Matrix4x4[] transforms, OpenTP.ModelFile.Mesh[] meshes )
+		{
+			if ( Centre is null )
+			{
+				N.Vector3 low = new( float.MaxValue ), high = new( float.MinValue );
+				foreach ( int i in Meshes )
+					foreach ( var vertex in meshes[i].Vertices )
+					{
+						var point = N.Vector3.Transform( new N.Vector3( vertex.Position.X, vertex.Position.Y, vertex.Position.Z ), transforms[i] );
+						low = N.Vector3.Min( low, point );
+						high = N.Vector3.Max( high, point );
+					}
+				Centre = (low + high) / 2;
+			}
+			double eased = Seconds < 1 ? Seconds * Seconds / 2 : Seconds - 0.5;
+			var turn = N.Matrix4x4.CreateRotationY( (float)(eased * System.Math.Tau / 20), Centre.Value );
+			var turned = (N.Matrix4x4[])transforms.Clone();
+			foreach ( int i in Meshes )
+				turned[i] *= turn;
+			return turned;
+		}
 	}
 
 	internal void LoopTabletop( Node metadataNode, float start, int lift )
@@ -154,7 +182,16 @@ public partial class LevelLoader
 		for ( int i = 0; i < first.Length; i++ )
 			if ( first[i] is {} a && last[i] is {} b )
 				corrections[i] = N.Quaternion.Normalize( b * N.Quaternion.Inverse( a ) );
-		anim.Tabletop = new TabletopLoop( start, end, lift, corrections );
+		var loop = new TabletopLoop( start, end, lift, corrections );
+		var nodes = anim.Translations.Nodes;
+		foreach ( var node in nodes.Where( n => n.IsRenderable && n.VisibleMeshIndex < anim.SourceMeshes.Length ) )
+			for ( int at = node.ParentIndex; at >= 0; at = nodes[at].ParentIndex )
+				if ( at == lift )
+				{
+					loop.Meshes.Add( node.VisibleMeshIndex );
+					break;
+				}
+		anim.Tabletop = loop;
 	}
 
 	// The VM still advances its section and completion flags. During a cinematic
@@ -220,11 +257,13 @@ public partial class LevelLoader
 			}
 		}
 
+		StartClips( baseState.Instance, parts.Select( part => (part.State, part.TimeTicks) ).ToList() );
+		foreach ( var (state, tick) in parts )
+			ApplyVisibility( state, tick );
 		foreach ( var (state, tick) in parts )
 		{
 			state.Translations.Apply( mergedLocalTransforms, tick );
 			ApplyRoutePoses( state, tick, mergedLocalTransforms, combinedRotations );
-			ApplyVisibility( state, tick );
 		}
 
 		var animatedMeshTransforms = ComposeModelMeshTransforms(
@@ -371,6 +410,7 @@ public partial class LevelLoader
 		}
 		anim.Advisor?.Apply( playbackLocalTransforms, activeRotations, timeMs );
 		ApplyRoutePoses( anim, timeMs, playbackLocalTransforms, activeRotations );
+		StartClips( anim.Instance, new[] { (anim, timeMs) } );
 		ApplyVisibility( anim, timeMs );
 		// The park ground's idle clip only moves UVs. Keep the loaded pose: composing
 		// it again loses the boundary hoarding placement (ApplyTerrainBoundaryMeshCorrections).
@@ -382,6 +422,8 @@ public partial class LevelLoader
 				anim.InheritParentBasis,
 				activeRotations,
 				anim.Deformations?.HasPlacedRoot == true ? null : anim.SourceMeshes );
+		if ( loop is { Meshes.Count: > 0 } )
+			animatedMeshTransforms = loop.Turn( animatedMeshTransforms, anim.SourceMeshes );
 		anim.RseEffects?.UpdateAnchors( animatedMeshTransforms );
 
 		UploadPose( anim.Instance, anim.Mesh, anim.Surfaces, animatedMeshTransforms,

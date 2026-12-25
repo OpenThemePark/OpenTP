@@ -72,6 +72,11 @@ func click_at(at: Vector2):
 func start():
 	var args = OS.get_cmdline_user_args()
 	out = args[1] if args.size() > 1 else ""
+	# The mission mail would cover the park and take the click.
+	var seen := ConfigFile.new()
+	seen.set_value("arrivals", args[0], true)
+	seen.set_value("campaign", "briefed", 0)
+	seen.save("user://missions.cfg")
 	var scene = load("res://scenes/main.tscn").instantiate()
 	loader = scene.get_node("LevelLoader")
 	loader.LevelName = args[0]

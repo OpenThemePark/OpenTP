@@ -819,7 +819,8 @@ Jungle, hallow, fantasy and space keep World's fence, which marks the land owned
 - One piece covers 2×2 tiles (models are 20 units wide; every shipped click is even).
 - Clicks are anchored at entrance B `+(3,0)`: three columns along, on the entrance's row. That is Inc's anchor (`005d7a70`, `00677cf0`); World's own reader has not been read.
 - Ported as OpenTPI choices, not read natively: tiles outside the fence refuse construction and take Inc's locked-land dimming; the variant draw uses a fixed seed.
-- Not ported: buying land, damaged pieces (cell flags `+0xe & 0xf`, indices `0x1a` / `0x1b` and `+9`…`+0x12`), and the extra gate-neighbour bit `004d8c00` gives two special cells.
+- At the two gate cells, `0053aa1d–0053aa54` ORs the neighbour mask with its opposite from `004d8c00`. The open rail therefore meets the entrance with two full straight pieces, including after land purchases.
+- Damaged pieces (cell flags `+0xe & 0xf`, indices `0x1a` / `0x1b` and `+9`…`+0x12`) remain unported.
 
 
 ## Theme Park World land buying (`tp.exe`)

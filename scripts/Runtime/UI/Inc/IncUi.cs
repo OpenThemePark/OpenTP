@@ -7,11 +7,14 @@ using Godot;
 public partial class IncUi : Node
 {
 	internal ParkCursorController Cursor { get; private set; } = null!;
+	internal float BarPixels { get; private set; }
 	internal IncBuildLayer Build { get; private set; } = null!;
 
 	public void Init( GameUiContext context )
 	{
 		Name        = "IncUi";
+		AddToGroup( "park_inc_ui" );
+		BarPixels = new GameUiScale( context.UiScale ).F( IncHudOverlay.BarHeight );
 		ProcessMode = ProcessModeEnum.Always;
 
 		var soundPlayer = new UiSoundPlayer();

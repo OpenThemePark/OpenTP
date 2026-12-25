@@ -102,7 +102,7 @@ void fragment() {
     private int I(int p)=>BitConverter.ToInt32(Data,p);
     private int S(int p)=>BitConverter.ToInt16(Data,p);
     private int _timer,_delay,_first,_count,_spin;
-    private bool _preview,_continuous,_secondary,_linked;
+    private bool _preview,_continuous,_useDefinitionVelocity,_linked;
     private Vector3I _motion,_velocity;
     private readonly List<ParticleSprite> _children=new();
     private Vector3 Center=>GlobalPosition+ToWorld(_motion);
@@ -116,10 +116,11 @@ void fragment() {
 
     // A standalone preview has no RSE marker. Use the ordinary spawn vector
     // stored in the definition, as in 0065bd10. The oracle uses 0065b6e0.
-    public void Preview(int id) { _secondary=true; PreviewDirectional(id); }
+    public void Preview(int id) { _preview=true; Configure(id,new Stream(),useDefinitionVelocity:true); }
     public void PreviewDirectional(int id) { _preview=true; Configure(id,new Stream()); }
-    internal void Configure(int id,Stream rng)
+    internal void Configure(int id,Stream rng,bool useDefinitionVelocity=false)
     {
+        _useDefinitionVelocity=useDefinitionVelocity;
         var bank=_bank??=new Bank();
         _entry=bank.Library.Entries[id];
         _rng=rng;
@@ -150,7 +151,7 @@ void fragment() {
         _slots.Clear();
         _motion=Vector3I.Zero;
         _velocity=new Vector3I(I(0x2c),I(0x30),I(0x34));
-        if(_secondary)
+        if(_useDefinitionVelocity)
         {
             int jitter=S(0x12);
             _velocity+=new Vector3I(_rng.Mod(jitter),_rng.Mod(jitter),_rng.Mod(jitter));
@@ -203,10 +204,10 @@ void fragment() {
     private void Child(int id,Vector3 position,bool linked=false)
     {
         if(id==_entry.Index || !Valid(id)) return;
-        var child=new ParticleSprite { TopLevel=true,_secondary=true,_linked=linked };
+        var child=new ParticleSprite { TopLevel=true,_linked=linked };
         AddChild(child);
         child.GlobalPosition=position;
-        child.Configure(id,_rng);
+        child.Configure(id,_rng,useDefinitionVelocity:true);
         child.SetProcess(false);
         _children.Add(child);
     }
@@ -248,7 +249,7 @@ void fragment() {
         {
             int spread=S(0x50);
             p.Velocity=new Vector3I(_rng.Mod(spread),_rng.Mod(spread),_rng.Mod(spread));
-            p.Velocity+=_secondary ? new Vector3I(I(0x38),I(0x3c),I(0x40)) : Direction*I(0xb0)/1024;
+            p.Velocity+=_useDefinitionVelocity ? new Vector3I(I(0x38),I(0x3c),I(0x40)) : Direction*I(0xb0)/1024;
         }
         if(Data[0x6c]!=0) p.Velocity+=_velocity;
         _slots.Add(p);

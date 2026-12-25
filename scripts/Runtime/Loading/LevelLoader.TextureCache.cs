@@ -7,7 +7,7 @@ using System.Collections.Generic;
 public partial class LevelLoader
 {
 	private static readonly string[] TextureSubdirs =
-		{ "spathtex", "gtexture", "", "textures", "pathtex" };
+		{ "gtexture", "", "textures" };
 
 	// Some WADs contain a copy of a model but omit its textures. A matching
 	// filename alone is insufficient: different parks reuse names for different art.
@@ -107,7 +107,7 @@ public partial class LevelLoader
 	}
 
 	/// <summary>
-	/// Loads all textures from a WAD — root and all known texture subdirs.
+	/// Loads model textures from a WAD. Paths have their own texture table.
 	/// </summary>
 	private Dictionary<string, ImageTexture> LoadAllTexturesFromWad( string wadBase, Dictionary<string, ImageTexture>? existing = null )
 	{

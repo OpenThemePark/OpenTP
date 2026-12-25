@@ -42,7 +42,7 @@ Positions are in 1/1024 world units. The Godot position is `(X, Y, -Z) / 1024`.
 
 ## Loader / Viewer Support
 
-`OpenTP.ScapeFile` parses the records. `LevelLoader.SpawnScape` creates a `Scape` node under `terrain`: sounds reuse `ParkSoundEmitter` as persistent voices, particles reuse `ParticleSprite`. An area sound is moved every frame to the point of its rectangle nearest the camera. FileTools has no viewer.
+`OpenTP.ScapeFile` parses the records. `LevelLoader.SpawnScape` creates a `Scape` node under `terrain`: sounds reuse `ParkSoundEmitter` as persistent voices, particles reuse `ParticleSprite`. Each sound id has one voice, moved every frame to the point nearest the camera among all its records and rectangles: records of one shore played together stay in phase and saturate. This is an OpenTPI mixing choice. FileTools has no viewer.
 
 ## Current Knowledge
 

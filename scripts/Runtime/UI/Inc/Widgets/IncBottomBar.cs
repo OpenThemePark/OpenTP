@@ -36,7 +36,7 @@ public sealed partial class IncBottomBar : Control
 		}
 	}
 
-	private static readonly Theme TooltipTheme = BuildTooltipTheme();
+	private static bool French => GameOptions.Language == GameLanguage.French;
 	private static readonly GizmoMenuDef[] GizmoMenus =
 	{
 		new( "Attractions", "giz_attract", new[]
@@ -84,7 +84,7 @@ public sealed partial class IncBottomBar : Control
 
 	private GameUiScale _scale;
 	private Action<string> _onMenuCommand = null!;
-	private readonly Dictionary<string, TextureButton> _gizmoButtons = new();
+	private readonly Dictionary<string, Button> _gizmoButtons = new();
 	private readonly Dictionary<string, GizmoMenuDef> _menuByStem = new( StringComparer.OrdinalIgnoreCase );
 	private Control _menuPopup = null!;
 	private PanelContainer _menuPanel = null!;
@@ -132,50 +132,66 @@ public sealed partial class IncBottomBar : Control
 
 	private void Build()
 	{
-		// Mirror the original _bar PanelContainer's anchors exactly.
-		AnchorLeft   = 0.5f; AnchorRight  = 0.5f;
-		AnchorTop    = 1f;   AnchorBottom = 1f;
-		OffsetLeft   = -_scale.F( 280 );
-		OffsetRight  =  _scale.F( 280 );
-		OffsetTop    = -_scale.F( IncHudOverlay.BarHeight );
-		OffsetBottom = 0;
+		AnchorLeft = 0.42f;
+		AnchorRight = AnchorTop = AnchorBottom = 1f;
+		OffsetTop = -_scale.F( IncHudOverlay.BarHeight );
+		OffsetRight = -_scale.F( 6 );
+		MouseFilter = MouseFilterEnum.Ignore;
+		var buttons = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+		buttons.AddThemeConstantOverride( "separation", _scale.I( 4 ) );
+		AddChild( buttons );
+		string[] labels = French
+			? new[] { "Attractions", "Personnel", "Visiteurs", "Finances", "Parc", "Carte" }
+			: new[] { "Attractions", "Staff", "Visitors", "Finances", "Park", "Map" };
+		for ( int i = 0; i < GizmoMenus.Length; i++ )
+			buttons.AddChild( CreateGizmoButton( GizmoMenus[i].TextureStem, labels[i] ) );
 
-		var panel = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-		panel.SetAnchorsPreset( LayoutPreset.FullRect );
-		AddChild( panel );
-
-		var buttons = new HBoxContainer();
-		buttons.Alignment = BoxContainer.AlignmentMode.Center;
-		buttons.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
-		panel.AddChild( buttons );
-
-		buttons.AddChild( CreateGizmoButton( "giz_attract",  "Attract" ) );
-		buttons.AddChild( CreateGizmoButton( "giz_staff",    "Staff" ) );
-		buttons.AddChild( CreateGizmoButton( "giz_visitors", "Visitors" ) );
-		buttons.AddChild( CreateGizmoButton( "giz_finance",  "Finance" ) );
-		buttons.AddChild( CreateGizmoButton( "giz_park",     "Park" ) );
-		buttons.AddChild( CreateGizmoButton( "giz_maps",     "Maps" ) );
-
+		void Fit()
+		{
+			var minimum = buttons.GetCombinedMinimumSize();
+			if ( minimum.X <= 0 || Size.X <= 0 ) return;
+			float factor = Mathf.Min( 1, Size.X / minimum.X );
+			buttons.Size = new Vector2( Size.X / factor, minimum.Y );
+			buttons.Scale = Vector2.One * factor;
+			buttons.Position = new Vector2( 0, (Size.Y - minimum.Y * factor) / 2 );
+		}
+		Resized += Fit;
+		buttons.MinimumSizeChanged += Fit;
+		Fit();
 		BuildMenuPopup();
 	}
 
-	private TextureButton CreateGizmoButton( string baseName, string tooltip )
+	private Button CreateGizmoButton( string baseName, string label )
 	{
-		var button = new TextureButton
+		var button = new Button
 		{
-			CustomMinimumSize = _scale.V( 48, 48 ),
-			StretchMode       = TextureButton.StretchModeEnum.KeepAspectCentered,
-			TextureNormal     = GameUiTextures.Load( $"{baseName}.fsh" ),
-			TextureHover      = GameUiTextures.LoadOptional( $"{baseName}h.fsh" ) ?? GameUiTextures.Load( $"{baseName}.fsh" ),
-			TexturePressed    = GameUiTextures.LoadOptional( $"{baseName}hd.fsh" ) ?? GameUiTextures.Load( $"{baseName}.fsh" ),
-			TextureDisabled   = GameUiTextures.LoadOptional( $"{baseName}d.fsh" ) ?? GameUiTextures.Load( $"{baseName}.fsh" ),
-			IgnoreTextureSize = true,
-			Theme             = TooltipTheme,
-			TooltipText       = tooltip,
-			ToggleMode        = true,
+			Name = baseName, Text = label, Icon = GameUiTextures.Load( $"{baseName}.fsh" ),
+			ExpandIcon = true, IconAlignment = HorizontalAlignment.Left, ToggleMode = true,
+			FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill, TextureFilter = TextureFilterEnum.LinearWithMipmaps,
 		};
+		int fontSize = _scale.I( 13 );
+		button.AddThemeFontSizeOverride( "font_size", fontSize );
+		button.AddThemeConstantOverride( "icon_max_width", _scale.I( 24 ) );
+		button.AddThemeConstantOverride( "h_separation", _scale.I( 4 ) );
+		float width = button.GetThemeFont( "font" ).GetStringSize( label, fontSize: fontSize ).X;
+		button.CustomMinimumSize = new Vector2( width + _scale.F( 39 ), _scale.F( 34 ) );
+		StyleBoxFlat Tab( string colour, bool active )
+		{
+			var box = new StyleBoxFlat { BgColor = new Color( colour ), ContentMarginLeft = _scale.F( 5 ),
+				ContentMarginRight = _scale.F( 5 ), BorderColor = new Color( "95f4ff" ), BorderWidthBottom = active ? _scale.I( 2 ) : 0 };
+			box.SetCornerRadiusAll( _scale.I( 7 ) );
+			return box;
+		}
+		button.AddThemeStyleboxOverride( "normal", Tab( "17446c", false ) );
+		button.AddThemeStyleboxOverride( "hover", Tab( "217eb0", true ) );
+		button.AddThemeStyleboxOverride( "pressed", Tab( "086e9f", true ) );
+		button.AddThemeStyleboxOverride( "hover_pressed", Tab( "086e9f", true ) );
+		foreach ( string state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
+			button.AddThemeColorOverride( state, Colors.White );
 		button.Pressed += () => UiSoundPlayer.Play( UiSoundPlayer.UiSound.Button );
 		button.Pressed += () => ToggleMenu( baseName );
+		button.AddToGroup( "park_toolbar" );
 		_gizmoButtons[baseName] = button;
 		return button;
 	}
@@ -184,10 +200,12 @@ public sealed partial class IncBottomBar : Control
 	{
 		_menuPopup = new Control
 		{
+			Name = "ToolbarPopup",
 			Visible = false,
 			ZIndex = 50,
 		};
 		AddChild( _menuPopup );
+		_menuPopup.AddToGroup( "park_toolbar_popup" );
 
 		_menuPanel = new PanelContainer
 		{
@@ -256,7 +274,7 @@ public sealed partial class IncBottomBar : Control
 
 		ClearMenuItems();
 
-		_menuTitle.Text = menu.Title;
+		_menuTitle.Text = button.Text;
 		foreach ( var item in menu.Items )
 			_menuItems.AddChild( CreateMenuItemButton( item ) );
 
@@ -265,7 +283,7 @@ public sealed partial class IncBottomBar : Control
 		_menuPopup.Visible = true;
 		// Escape (and a pad's circle) closes the bubble like any window.
 		UiWindowStack.Remove( CloseMenu );
-		UiWindowStack.Push( CloseMenu, blocksCamera: false );
+		UiWindowStack.Push( CloseMenu );
 		CallDeferred( nameof(PositionActiveMenu) );
 	}
 
@@ -324,7 +342,8 @@ public sealed partial class IncBottomBar : Control
 		var buttonRect = button.GetGlobalRect();
 		var localOrigin = GetGlobalRect().Position;
 		var buttonCenter = buttonRect.GetCenter() - localOrigin;
-		float x = buttonCenter.X - popupSize.X * 0.5f;
+		float x = Mathf.Clamp( buttonCenter.X - popupSize.X * 0.5f, -localOrigin.X + 8, Size.X - popupSize.X );
+		_menuAnchor.Position = new Vector2( buttonCenter.X - x - _menuAnchor.Size.X / 2, _menuAnchor.Position.Y );
 		float y = buttonRect.Position.Y - localOrigin.Y - popupSize.Y - _scale.F( 6 );
 
 		_menuPopup.Position = new Vector2( x, y );
@@ -342,21 +361,5 @@ public sealed partial class IncBottomBar : Control
 	{
 		foreach ( var pair in _gizmoButtons )
 			pair.Value.ButtonPressed = pair.Key == _activeStem;
-	}
-
-	private static Theme BuildTooltipTheme()
-	{
-		var theme = new Theme();
-		var panel = new StyleBoxFlat
-		{
-			BgColor                = new Color( "0ec0bb" ),
-			CornerRadiusTopLeft    = 8, CornerRadiusTopRight    = 8,
-			CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
-			ContentMarginLeft      = 10, ContentMarginRight     = 10,
-			ContentMarginTop       = 6,  ContentMarginBottom    = 6,
-		};
-		theme.SetStylebox( "panel", "TooltipPanel", panel );
-		theme.SetColor( "font_color", "TooltipLabel", Colors.White );
-		return theme;
 	}
 }
