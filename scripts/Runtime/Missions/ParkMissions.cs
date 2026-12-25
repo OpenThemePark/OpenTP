@@ -157,6 +157,9 @@ public sealed partial class ParkMissions : Node
 			_wait = 2;
 			_arriving = ParkNumber( _park ) != 0 && !_progress.GetValue( "arrivals", _park, false ).AsBool();
 			_openedGate = _progress.GetValue( "gates", _park, 0 ).AsInt32();
+			// The first flight over a park starts with it, before its own view is seen.
+			if ( _arriving )
+				FlyOver();
 		}
 		if ( _openedGate != 0 && _loader.ShowGateOpened( _openedGate ) )
 			_openedGate = 0;
@@ -179,15 +182,9 @@ public sealed partial class ParkMissions : Node
 		if ( _wait > 0 || UiWindowStack.HasAny || GetTree().Paused )
 			return;
 		_wait = 1;
-		// The camera flies over a park the first time the campaign gets there.
-		if ( _arriving )
-		{
-			_arriving = false;
-			_progress.SetValue( "arrivals", _park, true );
-			_progress.Save( Store );
-			if ( _loader.PlayArrivalCamera() )
-				return;
-		}
+		// A park whose flight could not start at once tries again here.
+		if ( _arriving && FlyOver() )
+			return;
 		if ( _loader.CinematicPlaying )
 			return;
 		if ( ShowObstacleWork() )
@@ -231,6 +228,17 @@ public sealed partial class ParkMissions : Node
 		=> _loader.Staff?.Members
 			.Where( member => member.Role == need.Role && _loader.Staff.AbilityOf( member.EntityId ) == need.Ability )
 			.Take( need.Target ).Select( member => member.Name.Replace( '\n', ' ' ) ) ?? [];
+
+	// The camera flies over a park the first time the campaign gets there.
+	private bool FlyOver()
+	{
+		if ( !_loader.PlayArrivalCamera() )
+			return false;
+		_arriving = false;
+		_progress.SetValue( "arrivals", _park, true );
+		_progress.Save( Store );
+		return true;
+	}
 
 	// The window's mail speaks: the advisor is not the sender and does not appear.
 	public void Speak() => _loader.PlaySpeech( Completed ? CompletedVoice : BriefingVoice + Number );

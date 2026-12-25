@@ -53,8 +53,11 @@ func run():
 	button("mission_objectives").pressed.emit()
 	await create_timer(0.5).timeout
 	button("mission_test").pressed.emit()
-	await create_timer(3.0).timeout
-	check(button("mission_next").visible, "a passed mission offers the next one")
+	# What the mission opens is filmed before the mail says it is done.
+	for i in 600:
+		await create_timer(0.2).timeout
+		if button("mission_next") != null: break
+	check(button("mission_next") != null and button("mission_next").visible, "a passed mission offers the next one")
 	await shot("completed")
 	button("mission_next").pressed.emit()
 	# Mission 1's works site is filmed first.
