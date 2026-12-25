@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 public partial class LevelLoader
 {
 	private sealed record TrackShape( float MinHeight, float MaxHeight, float InitialHeight,
-		(float X, float Y, float U)[] Points, (int Texture, int From, int To)[] Edges, string[] Textures );
+		(float X, float Y, float U)[] Points, (int Texture, int From, int To)[] Edges, string[] Textures, int Cars, TrainRules Train );
 
 	private TrackShape ShapeOfTrack( int objectId )
 	{
@@ -41,7 +41,12 @@ public partial class LevelLoader
 
 		float min = Number( "asPylonControls[0].fMinHeight", 10 );
 		return new TrackShape( min, Number( "asPylonControls[0].fMaxHeight", 100 ),
-			Number( "sCoasterType.fInitialPylonLoftHeight", min ), points.ToArray(), edges.ToArray(), textures.ToArray() );
+			Number( "sCoasterType.fInitialPylonLoftHeight", min ), points.ToArray(), edges.ToArray(), textures.ToArray(),
+			Math.Max( 1, (int)Number( "sTrainType.uiMaxCars", 3 ) ),
+			// Defaults of the game's coaster type where the file says nothing.
+			new TrainRules( Number( "sCoasterType.fAccelerationPerHeight", 1.5f ), Number( "sCoasterType.fUphillAccelModifier", 1 ),
+				Number( "sCoasterType.fDownhillAccelModifier", 1 ), Number( "sCoasterType.fMinSpeed", 5 ),
+				Number( "sCoasterType.fMaxSpeedAtMinSetting", 80 ), Number( "sCoasterType.fMaxSpeedAtMaxSetting", 130 ) ) );
 	}
 
 	// A hand-built level: the height a new pylon starts at, then thirds up to the highest.
@@ -65,7 +70,7 @@ public partial class LevelLoader
 		Dictionary<string, ImageTexture> textures )
 	{
 		float length = curve.GetBakedLength();
-		int steps = Mathf.Max( 2, Mathf.CeilToInt( length / 2 ) );
+		int steps = Mathf.Max( 2, Mathf.CeilToInt( length / 1.5f ) );
 		var rings = new Vector3[steps + 1][];
 		for ( int i = 0; i <= steps; i++ )
 		{

@@ -115,6 +115,7 @@ func run():
 		builder.Undo()
 		check(builder.PylonCount == before_loop, "and goes as a whole")
 		builder.SetTool("cb_track")
+		while builder.PylonCount > 0: builder.Undo()
 		check(preload("res://tools/coaster_loop.gd").new().link(builder), "the loop is linked again")
 		var palette = builder.find_child("Palette", true, false)
 		check(palette != null and builder.find_child("cb_track", true, false) != null, "the original panel is on the left")

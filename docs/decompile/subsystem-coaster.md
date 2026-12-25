@@ -387,10 +387,7 @@ the anchor tile. The file's cost is paid with the ride (its meaning as a price i
 Buying the ride's own line gives the station its pylons and an open track (`CoasterBuilder.cs`):
 the shape's `<` and `>` cells and the start pylon four cells beyond (`CoasterPlacementShape` `I`).
 Yellow cells show where the next pylon may go, a blue ghost follows the mouse, and a click on the
-start pylon links the loop. Reach (3 to 8 cells) and turn (a right angle at most) are read off the
-51 shipped designs; `uiMinPlaceDist`, `uiMaxPlaceDist` and the angle fields have no value in the
-data and their defaults are not traced. `coaster.sam` gives `uiMaxStackedPylons` and the cost
-rates, which applied in world units do not reproduce the shipped costs (0.6 to 2.1 times).
+start pylon links the loop.
 
 The builder's left panel uses the original models `ui.wad/cb_*.MD2`: build, raise, turn (45°),
 move, insert, remove a support, set a prefabricated loop and remove the track work; the single loop,
@@ -427,3 +424,21 @@ and boat rides have no `track.MD2` and get a plain strip.
 - The rail is `coaster.sam`'s `asCrossSectionPoints1` / `asCrossSectionEdges1` swept along the curve
   with `asTextureData`. The curve is a Bezier with controls a third of the way along each pylon's
   direction; the game's own tangent lengths are not reproduced.
+
+## Placement, price, curve and speed
+
+Defaults of the game's coaster type, which no shipped `coaster.sam` overrides unless said:
+
+- Reach: squared distance 9 to 64 cells (loop pylons 9 to 81). Angle at the last pylon at least 80 to
+  50 degrees over that reach, 140 to 110 out of the station.
+- Price of a design: the ride's price plus, per pylon, `fCostPerUnit` + `fCostPer2DLength` x cells to
+  the next + `fCostPerHeight` x height / 10 (within a few percent on the 51 designs).
+- Curve: Bezier controls a third of a tangent from each pylon; tangent `1.25` x gap, and on a loop's
+  pylons straight up then straight down, 2.1 gaps towards the other loop pylon and 1.7 away.
+- Train: each step `v += fAccelerationPerHeight (1.5) x height lost`, kept between `fMinSpeed` and the
+  speed setting's limit; `sTrainType.uiMaxCars` cars. Units are taken as world units a second.
+
+Not reproduced: the loft, rotate, incline and bank animations of the pylon models, the gap between
+stacked braces, automatic banking of hand-built track (`fAutoBankDivisor`), the lift section, the
+loop, swap and incline tools, editing a closed track, several trains, riders drawn, excitement from
+the track, the coaster chunks of original saves.

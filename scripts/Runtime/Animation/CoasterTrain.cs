@@ -1,17 +1,18 @@
 using Godot;
 
 /// <summary>
-/// Cars running along a coaster preview's curve. The speed is a stand-in for Coaster_SimTick
-/// (Game.exe:004765e0): a steady pull, faster the further below the highest point.
+/// Cars running along a coaster's curve. The speed follows the game's rule (the type's
+/// fAccelerationPerHeight times the height lost or won, between fMinSpeed and the speed
+/// setting's limit), taken as units a second.
 /// </summary>
 public sealed partial class CoasterTrain : Node3D
 {
-	private const float PullSpeed = 14f, Gravity = 30f;
 
 	private Curve3D _curve = null!;
 	private Node3D[] _cars = [];
 	private System.Func<float, Vector3> _up = _ => Vector3.Up;
-	private float _spacing, _highest;
+	private float _spacing, _speed;
+	private TrainRules _rules = null!;
 
 	private float _lap;
 
@@ -40,15 +41,15 @@ public sealed partial class CoasterTrain : Node3D
 	/// <summary>Distance of the front car along the curve.</summary>
 	public float Travelled { get; private set; }
 
-	public void Init( Curve3D curve, Node3D[] cars, float spacing, System.Func<float, Vector3> up )
+	public void Init( Curve3D curve, Node3D[] cars, float spacing, System.Func<float, Vector3> up, TrainRules rules )
 	{
 		_up = up;
+		_rules = rules;
+		_speed = rules.MinSpeed;
 		_curve = curve;
 		_cars = cars;
 		_spacing = spacing;
 		Name = "train";
-		foreach ( var point in curve.GetBakedPoints() )
-			_highest = Mathf.Max( _highest, point.Y );
 		foreach ( var car in cars )
 			AddChild( car );
 		Place();
@@ -58,9 +59,14 @@ public sealed partial class CoasterTrain : Node3D
 	{
 		if ( !Looping && !Running )
 			return;
-		float drop = Mathf.Max( 0, _highest - _curve.SampleBaked( Travelled ).Y );
-		float step = Mathf.Sqrt( PullSpeed * PullSpeed + Gravity * drop ) * (float)delta;
+		float step = _speed * (float)delta;
+		float before = _curve.SampleBaked( Travelled ).Y;
 		Travelled = Mathf.PosMod( Travelled + step, _curve.GetBakedLength() );
+		float drop = before - _curve.SampleBaked( Travelled ).Y;
+		// The ride's speed setting is halfway until it reaches the train.
+		float limit = (_rules.MaxSpeedAtMinSetting + _rules.MaxSpeedAtMaxSetting) / 2;
+		_speed = Mathf.Clamp( _speed + _rules.PerHeight * drop * (drop < 0 ? _rules.Uphill : _rules.Downhill),
+			_rules.MinSpeed, Mathf.Max( _rules.MinSpeed, limit ) );
 		_lap += step;
 		if ( Running && _lap >= _curve.GetBakedLength() )
 		{
@@ -85,3 +91,7 @@ public sealed partial class CoasterTrain : Node3D
 		}
 	}
 }
+
+/// <summary>The figures of sCoasterType that drive a train.</summary>
+public sealed record TrainRules( float PerHeight, float Uphill, float Downhill, float MinSpeed, float MaxSpeedAtMinSetting,
+	float MaxSpeedAtMaxSetting );

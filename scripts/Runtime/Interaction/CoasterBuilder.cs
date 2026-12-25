@@ -6,13 +6,12 @@ using System.Linq;
 /// <summary>
 /// Track building after a station is placed, as the original does it: the station comes with
 /// its pylons and an open track, yellow cells show where the next pylon may go, a blue ghost
-/// follows the mouse and a click on the start pylon links the loop. The reach and turn limits
-/// are read off the shipped designs, not traced in Game.exe.
+/// follows the mouse and a click on the start pylon links the loop. Reach and turn limits are
+/// the standard pylon's defaults in the game, which no coaster.sam changes.
 /// </summary>
 public sealed partial class CoasterBuilder : CanvasLayer
 {
-	// uiMinPlaceDist and uiMaxPlaceDist have no value in the data: no shipped pylon is nearer
-	// than three cells, and nearly all are within eight.
+	// uiMinPlaceDist and uiMaxPlaceDist: squared, 9 and 64.
 	private const int MinReach = 3, MaxReach = 8, MinPylons = 2;
 	// The widest gap of the shipped designs, left when a support is taken out.
 	private const int LongestSpan = 17;
@@ -292,12 +291,20 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		return tile;
 	}
 
-	/// <summary>Within reach, no sharper than a right angle, on free ground or over an own pylon.</summary>
+	/// <summary>
+	/// Within reach, on free ground or over an own pylon, and the angle at the last pylon no
+	/// sharper than fMinXZAngleAtMinDist to AtMaxDist allow: 80 to 50 degrees, and 140 to 110
+	/// on the way out of the station.
+	/// </summary>
 	private bool Allowed( Vector2I tile )
 	{
 		var step = (Vector2)(tile - EndTile);
 		float reach = step.Length();
-		return reach >= MinReach && reach <= MaxReach && step.Dot( EndTile - Before ) >= 0 &&
+		if ( reach < MinReach || reach > MaxReach )
+			return false;
+		float far = (reach - MinReach) / (MaxReach - MinReach);
+		float least = _pylons.Count == 0 ? Mathf.Lerp( 140, 110, far ) : Mathf.Lerp( 80, 50, far );
+		return Mathf.RadToDeg( Mathf.Abs( step.AngleTo( Before - EndTile ) ) ) >= least - 0.5f &&
 			!_station.Contains( tile ) && (_pylons.Any( p => p.Tile == tile ) || _terrain.CanReserve( [tile] ));
 	}
 
@@ -370,7 +377,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		Refresh();
 	}
 
-	private int Price => _loader.TrackPrice( _objectId, _station[^1], StartTile, _pylons );
+	private int Price => _loader.TrackPrice( _objectId, StartTile, _pylons );
 
 	private List<(Vector2I Tile, int Level, float Yaw, int Loop)> Track => _station.Select( tile => (tile, 0, float.NaN, 0) ).Concat( _pylons ).ToList();
 

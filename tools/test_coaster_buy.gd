@@ -61,7 +61,7 @@ func run():
 		check(placed, "the ride stands with its track")
 		print("  spots tried ", tried)
 		print("  paid ", funds - loader.ParkBalance)
-		check(funds - loader.ParkBalance > 5000, "the track is paid with the ride")
+		check(funds - loader.ParkBalance > 5000 and funds - loader.ParkBalance < 20000, "the ride and its track are paid once")
 		if placed:
 			check(loader.has_node("coaster/train"), "a train runs on it")
 			var ride: Node3D = loader.get_node("placed_objects").get_child(-1)

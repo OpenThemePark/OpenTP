@@ -61,24 +61,25 @@ public partial class LevelLoader
 				p.Yaw, float.NaN, 0, 0, [] ) )
 			.ToList();
 
-	/// <summary>The price of the pylons the player set, and of the link back to the start.</summary>
-	public int TrackPrice( int objectId, Vector2I from, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level, float Yaw, int Loop)> pylons )
+	/// <summary>
+	/// The price of the pylons the player set, per pylon: fCostPerUnit, fCostPer2DLength for each
+	/// cell to the next one and fCostPerHeight for each ten of height. A shipped design's price
+	/// is its ride's plus this, within a few percent.
+	/// </summary>
+	public int TrackPrice( int objectId, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level, float Yaw, int Loop)> pylons )
 	{
 		var rules = PylonRulesOf( objectId );
 		var looping = PylonRulesOf( objectId, 1 );
 		var shape = ShapeOfTrack( objectId );
 		float price = 0;
-		var last = from;
-		foreach ( var (tile, level, _, loop) in pylons )
+		for ( int i = 0; i < pylons.Count; i++ )
 		{
+			var (tile, level, _, loop) = pylons[i];
+			var next = i + 1 < pylons.Count ? pylons[i + 1].Tile : start;
 			var rate = loop == 0 ? rules : looping;
-			// World units: ten a tile.
-			price += rate.PerPylon + rate.PerLength * 10 * ((Vector2)(tile - last)).Length() +
-				rate.PerHeight * LevelHeight( shape, level );
-			last = tile;
+			price += rate.PerPylon + rate.PerLength * ((Vector2)(next - tile)).Length() +
+				rate.PerHeight * LevelHeight( shape, level ) / 10;
 		}
-		if ( pylons.Count > 0 )
-			price += rules.PerLength * 10 * ((Vector2)(start - last)).Length();
 		return Mathf.RoundToInt( price );
 	}
 

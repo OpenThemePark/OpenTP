@@ -19,7 +19,6 @@ public partial class LevelLoader
 
 	// A loop's pylons carry bit 6 of their flags, the one it starts from bit 7 too.
 	internal const int LoopStart = 0xC0, LoopEnd = 0x40;
-	private const float LoopRadius = 14f;
 
 	internal static int LoopOf( int flags ) => (flags & 0xC0) switch { LoopStart => 1, LoopEnd => 2, _ => 0 };
 
@@ -46,7 +45,9 @@ public partial class LevelLoader
 		if ( _chosenDesign is not { } design || design.ObjectId != objectId )
 			return ([], 0);
 		var cells = design.Pylons.Select( p => anchor + new Vector2I( p.Cell.X, p.Cell.Y ) ).Distinct().Except( building ).ToList();
-		return (cells, design.Cost);
+		// A design is priced with its ride, which is paid as any object is.
+		var ride = _objectCatalog.GetAll().FirstOrDefault( o => o.Metadata?.Id == objectId )?.Metadata;
+		return (cells, Math.Max( 0, design.Cost - (ride == null ? 0 : ParkFinance.CataloguePrice( ride )) ));
 	}
 
 	// The player's designs, by the Info.Id of the ride each is built from.
@@ -200,74 +201,62 @@ public partial class LevelLoader
 			Stamp( holder, head, turn.Translated( Vector3.Up * gap ) );
 		}
 
+		// The rail is a Bezier whose control points stand a third of a tangent from each pylon:
+		// fCurviness times the gap, and on a loop's pylons straight up, then straight down
+		// (GetTangentsFromZVector), 2.1 gaps towards the other loop pylon and 1.7 away.
 		var curve = new Curve3D();
-		var spans = new List<(float From, float To, Vector3 Way)>();
-		var marks = new List<(float At, float Bank)>();
+		var marks = new List<(float At, float Bank, bool Loop)>();
 		for ( int i = 0; i < (closed ? tops.Length + 1 : tops.Length); i++ )
 		{
-			int here = i % tops.Length, after = (here + 1) % tops.Length;
-			float behind = tops[here].DistanceTo( tops[Next( here, -1 )] ) / 3;
-			float ahead = tops[here].DistanceTo( tops[Next( here, 1 )] ) / 3;
-			var into = -ways[here] * behind;
-			// The end of a loop leaves it the way it was going.
-			var onward = here > 0 && LoopOf( pylons[here].Flags ) == 2 && LoopOf( pylons[here - 1].Flags ) == 1
-				? LoopSpeed( tops[here - 1], tops[here], 1 ) / (3 * LoopSteps)
-				: ways[here] * ahead;
-			if ( LoopOf( pylons[here].Flags ) != 1 || LoopOf( pylons[after].Flags ) != 2 || i == tops.Length )
-			{
-				curve.AddPoint( tops[here], into, onward );
-				marks.Add( (curve.GetBakedLength(), pylons[here].ValueD8) );
-				continue;
-			}
-			var (a, b) = (tops[here], tops[after]);
-			float start = 0;
-			for ( int step = 0; step < LoopSteps; step++ )
-			{
-				float t = step / (float)LoopSteps;
-				var speed = LoopSpeed( a, b, t ) / (3 * LoopSteps);
-				curve.AddPoint( LoopPoint( a, b, t ), step == 0 ? into : -speed, speed );
-				if ( step == 0 )
-				{
-					start = curve.GetBakedLength();
-					marks.Add( (start, pylons[here].ValueD8) );
-				}
-			}
-			// The loop ends at the next pylon's point, added on the next turn of this loop.
-			var end = LoopSpeed( a, b, 1 );
-			curve.AddPoint( b, -end / (3 * LoopSteps), Vector3.Zero );
-			spans.Add( (start, curve.GetBakedLength(), ((b - a) * flat).Normalized()) );
-			curve.RemovePoint( curve.PointCount - 1 );
+			int here = i % tops.Length, loop = LoopOf( pylons[here].Flags );
+			var way = loop switch { 1 => Vector3.Up, 2 => Vector3.Down, _ => ways[here] };
+			float Reach( int towards ) => tops[here].DistanceTo( tops[towards] ) / 3 *
+				(loop == 0 ? Curviness : LoopOf( pylons[towards].Flags ) != 0 ? 2.1f : 1.7f);
+			curve.AddPoint( tops[here], -way * Reach( Next( here, -1 ) ), way * Reach( Next( here, 1 ) ) );
+			marks.Add( (curve.GetBakedLength(), pylons[here].ValueD8, loop != 0) );
 		}
 
-		// Upside down at the top of a loop, leaning into the turns as the pylons bank.
-		Vector3 Up( float at )
+		// The floor's own up is carried along the rail, so a loop turns it over, and is brought
+		// back level, leaning as the pylons bank, outside the loops.
+		float length = curve.GetBakedLength();
+		var ups = new Vector3[Mathf.Max( 2, Mathf.CeilToInt( length / 1.5f ) ) + 1];
+		var up = Vector3.Up;
+		int mark = 1;
+		for ( int i = 0; i < ups.Length; i++ )
 		{
-			foreach ( var span in spans )
-				if ( at > span.From && at < span.To )
-				{
-					float turned = Mathf.Tau * (at - span.From) / (span.To - span.From);
-					return Vector3.Up * Mathf.Cos( turned ) - span.Way * Mathf.Sin( turned );
-				}
-			int next = marks.FindIndex( mark => mark.At >= at );
-			if ( next <= 0 )
-				return Vector3.Up;
-			var (from, to) = (marks[next - 1], marks[next]);
-			float bank = Mathf.Lerp( from.Bank, to.Bank, (at - from.At) / Mathf.Max( 0.01f, to.At - from.At ) );
-			var forward = (curve.SampleBaked( at + 0.5f, true ) - curve.SampleBaked( at, true )).Normalized();
-			// A quarter turn from the way ahead, the side a positive turn goes to.
-			var side = east * -forward.Dot( south ) + south * forward.Dot( east );
-			return Vector3.Up * Mathf.Cos( bank ) + side * Mathf.Sin( bank );
+			float at = length * i / (ups.Length - 1);
+			while ( mark < marks.Count - 1 && marks[mark].At < at )
+				mark++;
+			var forward = (curve.SampleBaked( Mathf.Min( at + 0.5f, length ), true ) -
+				curve.SampleBaked( Mathf.Max( at - 0.5f, 0 ), true )).Normalized();
+			up -= forward * forward.Dot( up );
+			up = up.LengthSquared() < 0.0001f ? Vector3.Up : up.Normalized();
+			var (from, to) = (marks[mark - 1], marks[mark]);
+			if ( !from.Loop || !to.Loop )
+			{
+				float bank = Mathf.Lerp( from.Bank, to.Bank, (at - from.At) / Mathf.Max( 0.01f, to.At - from.At ) );
+				// A quarter turn from the way ahead, the side a positive turn goes to.
+				var side = east * -forward.Dot( south ) + south * forward.Dot( east );
+				var level = Vector3.Up * Mathf.Cos( bank ) + side * Mathf.Sin( bank );
+				level -= forward * forward.Dot( level );
+				if ( level.LengthSquared() > 0.05f && level.Normalized().Dot( up ) > -0.9f )
+					up = up.Lerp( level.Normalized(), 0.15f ).Normalized();
+				else if ( level.LengthSquared() > 0.05f )
+					up = up.Rotated( forward, 0.2f );
+			}
+			ups[i] = up;
 		}
+		Vector3 Up( float at ) => ups[Mathf.Clamp( Mathf.RoundToInt( at / length * (ups.Length - 1) ), 0, ups.Length - 1 )];
 
 		foreach ( var part in Sweep( shape, curve, Up, textures ) )
 			holder.AddChild( part );
 
 		if ( closed && models.Car.Length > 0 )
 		{
-			// Five cars, as the game groups them, on the floor of the track.
+			// sTrainType.uiMaxCars of them, on the floor of the track.
 			var carBox = Bounds( models.Car );
 			var seat = new Vector3( -carBox.GetCenter().X, -carBox.Position.Y, -carBox.GetCenter().Z );
-			var cars = Enumerable.Range( 0, 5 ).Select( _ =>
+			var cars = Enumerable.Range( 0, shape.Cars ).Select( _ =>
 			{
 				var car = new Node3D();
 				Stamp( car, models.Car, new Transform3D( Basis.Identity, seat ) );
@@ -275,7 +264,7 @@ public partial class LevelLoader
 			} ).ToArray();
 			var train = new CoasterTrain();
 			holder.AddChild( train );
-			train.Init( curve, cars, carBox.Size.Z + 0.5f, Up );
+			train.Init( curve, cars, carBox.Size.Z + 0.5f, Up, shape.Train );
 		}
 
 		foreach ( var part in models.Cap.Concat( models.Stack ).Concat( models.Car ).Concat( models.Loop ) )
@@ -329,21 +318,8 @@ public partial class LevelLoader
 			Part( name => name.Contains( "pylon" ), "looppylon.MD2", "loopyl.MD2", "lppylon.MD2" ) ), textures);
 	}
 
-	private const int LoopSteps = 12;
-
-	// A turn of the circle while moving from one pylon to the other. The original's own loop
-	// spline is not traced.
-	private static Vector3 LoopPoint( Vector3 a, Vector3 b, float t )
-	{
-		var way = ((b - a) with { Y = 0 }).Normalized();
-		return a.Lerp( b, t ) + way * LoopRadius * Mathf.Sin( Mathf.Tau * t ) +
-			Vector3.Up * LoopRadius * (1 - Mathf.Cos( Mathf.Tau * t )) +
-			// Aside, so that the way up and the way down do not cross.
-			way.Cross( Vector3.Up ) * 4f * Mathf.Sin( Mathf.Pi * t );
-	}
-
-	private static Vector3 LoopSpeed( Vector3 a, Vector3 b, float t )
-		=> (LoopPoint( a, b, t + 0.001f ) - LoopPoint( a, b, t - 0.001f )) / 0.002f;
+	// sCoasterType's default tangent factor (fCurviness).
+	private const float Curviness = 1.25f;
 
 	internal static Basis Facing( Vector3 forward, Vector3 up )
 		=> Basis.LookingAt( forward, Math.Abs( forward.Dot( up.Normalized() ) ) > 0.99f ? Vector3.Right : up );
