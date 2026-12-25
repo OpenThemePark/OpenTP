@@ -240,7 +240,7 @@ public partial class ParkCamera : Camera3D
 			float turn = Input.GetJoyAxis( pad, JoyAxis.RightX );
 			if ( Mathf.Abs( turn ) > 0.2f )
 				_orbitYaw -= turn * Mathf.DegToRad( RotateSpeedDeg ) * delta;
-			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerLeft ) - Input.GetJoyAxis( pad, JoyAxis.TriggerRight );
+			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerRight ) - Input.GetJoyAxis( pad, JoyAxis.TriggerLeft );
 			float tilt = Input.GetJoyAxis( pad, JoyAxis.RightY );
 			if ( Mathf.Abs( tilt ) > 0.2f ) zoom += tilt;
 			if ( Mathf.Abs( zoom ) > 0.1f )
