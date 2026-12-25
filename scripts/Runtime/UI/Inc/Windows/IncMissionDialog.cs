@@ -163,8 +163,9 @@ void fragment() {
 		if ( !_onChallenges && _missions.AwaitingStart )
 		{
 			_proceed.Name = "mission_activate";
-			_proceed.Text = T( "Clear the obstacle", "Dégager l'obstacle" );
+			_proceed.Text = T( "Proceed", "Continuer" );
 		}
+		SparkleHint.Set( _proceed, _proceed.Name == "mission_activate" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
 		_test.Visible = _fail.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
@@ -492,7 +493,8 @@ void fragment() {
 	/// <summary>The yellow arrows go up and down a long mail.</summary>
 	private void Step( int direction ) => _scroll.ScrollVertical += direction * 120;
 
-	private static Control Line( MissionRequirement requirement )
+	/// <summary>A condition and where it stands, in words.</summary>
+	internal static (string Label, string State) Describe( MissionRequirement requirement )
 	{
 		string label = requirement.Kind switch
 		{
@@ -517,6 +519,12 @@ void fragment() {
 		string state = requirement.Current is { } current
 			? counted ? $"{Math.Min( current, requirement.Target )} / {requirement.Target}" : requirement.Met ? T( "Done", "Fait" ) : T( "To do", "À faire" )
 			: (counted ? $"{requirement.Target} — " : "") + T( "not simulated yet", "pas encore simulé" );
+		return (label, state);
+	}
+
+	private static Control Line( MissionRequirement requirement )
+	{
+		var (label, state) = Describe( requirement );
 
 		var row = Row( 12 );
 		var mark = Text( requirement.Met ? "✔" : "•", 26, requirement.Met ? Arrow : Accent );

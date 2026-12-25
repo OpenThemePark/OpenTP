@@ -45,9 +45,22 @@ func run():
 	if close != null and close.is_visible_in_tree(): close.pressed.emit()
 	await frames(5)
 	missions.ForceReady = true
-	for i in 300:
-		if dialog.visible: break
-		await process_frame
+	await create_timer(4.0).timeout
+	check(missions.AwaitingStart and not dialog.visible, "ready: the advisor says so, no window on its own")
+	var tracker: Control = root.find_child("ObjectiveTracker", true, false)
+	check(tracker != null, "the objective tracker exists")
+	var fold: Button = root.find_child("objective_fold", true, false)
+	var open_height := tracker.size.y
+	check(open_height > 150, "it lists the conditions (%d px)" % open_height)
+	await shot("tracker")
+	fold.pressed.emit()
+	await create_timer(1.0).timeout
+	check(tracker.size.y < 90, "and folds to its title (%d px)" % tracker.size.y)
+	fold.pressed.emit()
+	await create_timer(1.0).timeout
+	await shot("ready")
+	dialog.Open()
+	await frames(5)
 	var activate: Button = root.find_child("mission_activate", true, false)
 	check(activate != null and activate.is_visible_in_tree(), "with everything there, the mail offers to clear it")
 	check(loader.ObstacleState(LAKE) == "site", "nothing clears on its own")

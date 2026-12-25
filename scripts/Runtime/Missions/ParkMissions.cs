@@ -201,14 +201,13 @@ public sealed partial class ParkMissions : Node
 		if ( !Here )
 			return;
 
+		// A met objective waits for the player's Proceed; the advisor says it is ready.
 		bool met = !Completed && (ForceReady || MissionRules.Complete( Requirements() ));
-		// An obstacle waits for the player to start its clearing; the rest passes on its own.
-		if ( met && !TakesWork )
-			Complete();
-		else if ( met && _progress.GetValue( "campaign", "ready", -1 ).AsInt32() != Number )
+		if ( met && _progress.GetValue( "campaign", "ready", -1 ).AsInt32() != Number )
 		{
 			Save( "ready", Number );
-			Announce?.Invoke();
+			if ( GameOptions.EnableAdvisor )
+				_loader.CallAdvisor( CompletedVoice );
 		}
 		else if ( _progress.GetValue( "campaign", "briefed", -1 ).AsInt32() != Number )
 		{
@@ -218,13 +217,11 @@ public sealed partial class ParkMissions : Node
 		}
 	}
 
-	private bool TakesWork => Mission?.BlockingObstacle is { Staff.Length: > 0 };
-
 	/// <summary>Stands in for the conditions in tests of what follows them.</summary>
 	public bool ForceReady { get; set; }
 
-	/// <summary>Whether the obstacle can be cleared now: everything is there and the player has not said so.</summary>
-	public bool AwaitingStart => !Completed && Here && TakesWork &&
+	/// <summary>Whether the objective is met and waits for the player's Proceed.</summary>
+	public bool AwaitingStart => !Completed && Here &&
 		(ForceReady || MissionRules.Complete( Requirements() ));
 
 	/// <summary>The employees filling an ability an obstacle asks for; they are assigned on their own.</summary>
@@ -337,9 +334,9 @@ public sealed partial class ParkMissions : Node
 		// Stand-in for the work on an obstacle: it opens once its research, staff and golden
 		// tickets are there.
 		int tickets = Completed && obstacle != null ? Math.Max( GoldenTickets, obstacle.GoldenTickets ) : GoldenTickets;
-		bool? opened = obstacle != null && staffed != null && tickets >= obstacle.GoldenTickets &&
+		bool? opened = obstacle == null || staffed == null ? null : tickets >= obstacle.GoldenTickets &&
 			(obstacle.ResearchEffort <= 0 || researched == true) &&
-			obstacle.Staff.All( need => Trained( need.Role, need.Ability ) >= need.Number ) ? true : null;
+			obstacle.Staff.All( need => Trained( need.Role, need.Ability ) >= need.Number ) ? true : false;
 		var facts = new MissionFacts(
 			BankBalance: finance == null ? null
 				: finance.Balance - finance.Account.Loans.Where( loan => loan.Bought != 0 ).Sum( loan => loan.Amount ),

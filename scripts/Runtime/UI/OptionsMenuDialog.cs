@@ -432,6 +432,7 @@ public partial class OptionsMenuDialog : Control
 			GameOptions.RadialMouseMenu, false, value => GameOptions.RadialMouseMenu = value );
 		Toggle( "animate_menus", T( "Animated menus", "Menus animés" ), "", GameOptions.AnimateMenus, true, value => GameOptions.AnimateMenus = value );
 		Toggle( "tips", T( "Tip of the day", "Astuce du jour" ), "", GameOptions.ShowTipOfTheDay, true, value => GameOptions.ShowTipOfTheDay = value );
+		Toggle( "objective_tracker", T( "Objective on screen", "Objectif à l'écran" ), "", GameOptions.ShowObjectiveTracker, true, value => GameOptions.ShowObjectiveTracker = value );
 		Slide( "speed", T( "Game speed", "Vitesse du jeu" ), "", 20, 200, 5, "%", GameOptions.GameSpeedPercent, 100,
 			value => GameOptions.GameSpeedPercent = value );
 		Section( T( "Game files", "Fichiers des jeux" ) );

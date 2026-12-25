@@ -36,6 +36,8 @@ func run():
 		if progress("promotion", 0) > 0: break
 	check(progress("promotion", 0) == 2, "winning it makes the player a manager")
 	await create_timer(4.0).timeout
-	check(progress("completed", false), "mission 2 then passes")
+	check(missions.AwaitingStart and not progress("completed", false), "mission 2 is then ready to proceed")
+	missions.Complete()
+	check(progress("completed", false), "and passes")
 	print("PROMOTION_TEST failures=", failures)
 	quit(1 if failures else 0)
