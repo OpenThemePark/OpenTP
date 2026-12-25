@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class ParkCursorController : Node
 {
@@ -232,9 +233,12 @@ public partial class ParkCursorController : Node
 		if ( _pendingPlacementObject?.Metadata != null )
 		{
 			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
+			var track = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata.Id, hoveredTile,
+				previewTiles.Select( tile => tile.Coord ) );
 			bool canPlace = _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) &&
-				CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) );
-			SyncObjectPreview( previewTiles, canPlace );
+				_context.Terrain.CanReserve( track.Cells ) &&
+				CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) + track.Cost );
+			SyncObjectPreview( previewTiles.Concat( track.Cells.Select( cell => new ObjectPreviewTile( cell, ObjectPreviewVisual.Footprint, 0 ) ) ).ToList(), canPlace );
 			UpdateCursor( canPlace );
 			return;
 		}
@@ -524,8 +528,12 @@ public partial class ParkCursorController : Node
 		if ( _pendingPlacementObject?.Metadata == null )
 			return;
 
+		// A chosen track needs its pylon cells free and is paid with the ride.
+		var plan = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata.Id, hoveredTile,
+			BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile ).Select( tile => tile.Coord ) );
 		if ( !_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) ||
-			!CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) ) )
+			!_context.Terrain.CanReserve( plan.Cells ) ||
+			!CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) + plan.Cost ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return;
@@ -546,7 +554,11 @@ public partial class ParkCursorController : Node
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
 		_context.Loader.Finance?.PayObject( _pendingPlacementObject.Metadata );
-		_context.Loader.BuildChosenCoaster( placedNode, _pendingPlacementObject.Metadata.Id, hoveredTile );
+		if ( _context.Loader.BuildChosenCoaster( placedNode, _pendingPlacementObject.Metadata.Id, hoveredTile ) )
+		{
+			_context.Terrain.Reserve( hoveredTile, plan.Cells );
+			_context.Loader.Finance?.Withdraw( plan.Cost );
+		}
 		bool queueStarted = PlaceObjectAttachmentPaths( _pendingPlacementObject.Metadata, hoveredTile );
 		var (shapeWidth, shapeHeight) = PlacementValidator.GetShapeSize( _pendingPlacementObject.Metadata.Shape );
 		if ( shapeWidth <= 0 )

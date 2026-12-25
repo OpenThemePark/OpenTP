@@ -49,14 +49,20 @@ func run():
 		await shot("%s/buy_%s.png" % [args[1], args[0]])
 		dialog.ConfirmPlacement()
 		await frames(10)
+		var funds: int = loader.ParkBalance
 		var placed := false
-		for row in [35, 45, 25, 55]:
-			for column in range(45, 75, 5):
+		var tried := 0
+		for row in range(16, 90, 3):
+			for column in range(16, 110, 3):
 				if placed: break
 				controller.HandleObjectPlacementClick(Vector2i(row, column))
 				await frames(2)
 				placed = loader.has_node("coaster")
+				tried += 1
 		check(placed, "the ride stands with its track")
+		print("  spots tried ", tried)
+		print("  paid ", funds - loader.ParkBalance)
+		check(funds - loader.ParkBalance > 5000, "the track is paid with the ride")
 		if placed:
 			check(loader.has_node("coaster/train"), "a train runs on it")
 			var ride: Node3D = loader.get_node("placed_objects").get_child(-1)

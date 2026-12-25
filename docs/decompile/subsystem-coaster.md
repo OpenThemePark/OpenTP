@@ -381,8 +381,10 @@ In each coaster archive (read from `levels/arabian/rides/apcoast.wad`):
 
 A design's ride id is the `Info.Id` of the ride it is built from. In the build window such a ride
 offers its designs or its station alone; the chosen one is drawn around the placed station and goes
-with it. Not done: the anchor tile is assumed, not traced; the track takes no footprint, costs
-nothing, is not saved and carries no visitors.
+with it. The file's footprint grid holds the station at its origin and the pylon cells, which confirms
+the anchor tile. The pylon cells must be free ground, belong to the ride and are freed with it; the
+file's cost is paid with the ride (its meaning as a price is inferred). Not done: no refund on
+demolition, the track is not saved and carries no visitors.
 
 Each ride's archive names its pieces differently (`stdpylon`/`pylon`/`pole`, `car`/`cart`); the log
 and boat rides have no `track.MD2` and get a plain strip.

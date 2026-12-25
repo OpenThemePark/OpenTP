@@ -18,7 +18,30 @@ public partial class LevelLoader
 		MeshInstance3D[] Car );
 
 	/// <summary>The design the next placed coaster is built with, chosen in the build window.</summary>
-	public string? ChosenCoasterDesign { get; set; }
+	public string? ChosenCoasterDesign
+	{
+		get => _chosenCoaster;
+		set
+		{
+			_chosenCoaster = value;
+			_chosenDesign = value == null ? null : ReadCoaster( value );
+		}
+	}
+
+	private string? _chosenCoaster;
+	private OpenTP.CosFile? _chosenDesign;
+
+	/// <summary>
+	/// The ground the chosen design takes beside a ride's own, under its pylons, and its price.
+	/// Nothing when no design is chosen for this ride.
+	/// </summary>
+	public (IReadOnlyList<Vector2I> Cells, int Cost) CoasterPlan( int objectId, Vector2I anchor, IEnumerable<Vector2I> building )
+	{
+		if ( _chosenDesign is not { } design || design.ObjectId != objectId )
+			return ([], 0);
+		var cells = design.Pylons.Select( p => anchor + new Vector2I( p.Cell.X, p.Cell.Y ) ).Distinct().Except( building ).ToList();
+		return (cells, design.Cost);
+	}
 
 	// The player's designs, by the Info.Id of the ride each is built from.
 	private static IEnumerable<(string File, OpenTP.CosFile Design)> InstalledCoasterDesigns()
@@ -57,6 +80,9 @@ public partial class LevelLoader
 		}
 	}
 
+	/// <summary>The park's money, for the headless test.</summary>
+	public int ParkBalance => Finance?.Balance ?? 0;
+
 	/// <summary>Draws one of the park's designs on a map tile, replacing the last preview.</summary>
 	public string ShowCoasterDesign( int index, Vector2I origin )
 	{
@@ -81,16 +107,16 @@ public partial class LevelLoader
 	/// Builds the chosen design with a ride just placed, gone with it. The design's cells are
 	/// read from the ride's anchor tile, which is not yet traced in Game.exe.
 	/// </summary>
-	public void BuildChosenCoaster( Node3D ride, int objectId, Vector2I anchor )
+	public bool BuildChosenCoaster( Node3D ride, int objectId, Vector2I anchor )
 	{
-		if ( ChosenCoasterDesign is not { } file || ReadCoaster( file ) is not { } design || design.ObjectId != objectId ||
-			 DrawCoaster( design, anchor ) is not { } holder )
-			return;
+		if ( _chosenDesign is not { } design || design.ObjectId != objectId || DrawCoaster( design, anchor ) is not { } holder )
+			return false;
 		ride.TreeExiting += () =>
 		{
 			if ( IsInstanceValid( holder ) )
 				holder.QueueFree();
 		};
+		return true;
 	}
 
 	private Node3D? DrawCoaster( OpenTP.CosFile design, Vector2I origin )

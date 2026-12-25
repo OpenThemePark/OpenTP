@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
@@ -193,6 +194,26 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 		RefreshPathTiles( dirty );
 		return true;
+	}
+
+	/// <summary>Whether a track's pylons can stand on these cells: owned, free ground only.</summary>
+	public bool CanReserve( IReadOnlyList<Vector2I> cells )
+		=> _tileGrid != null && cells.All( cell => _tileGrid.InBounds( cell.X, cell.Y ) && IsTileOwnedForConstruction( cell ) &&
+			!_queuesByCell.ContainsKey( cell ) && !_placedObjectAnchorByMapCoord.ContainsKey( cell ) &&
+			_tileGrid.IsBuildable( cell.X, cell.Y ) );
+
+	/// <summary>Adds cells to a placed object's ground, freed with it.</summary>
+	public void Reserve( Vector2I anchor, IReadOnlyList<Vector2I> cells )
+	{
+		if ( _tileGrid == null || !_placedObjectsByAnchor.TryGetValue( anchor, out var instance ) )
+			return;
+		foreach ( var cell in cells )
+		{
+			_tileGrid.SetRaw( cell.X, cell.Y, ObjectFootprintTileValue );
+			_placedObjectAnchorByMapCoord[cell] = anchor;
+		}
+		// The object's "footprint" meta keeps the building alone: the ground is shaped from it.
+		_placedObjectsByAnchor[anchor] = instance with { Footprint = instance.Footprint.Concat( cells ).ToList() };
 	}
 
 	public void RegisterPlacedObject( Node3D root, TpiObjectInfo obj, int tileX, int tileY )

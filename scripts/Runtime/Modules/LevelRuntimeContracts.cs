@@ -78,6 +78,8 @@ public interface IParkTerrainRuntime
 	int PlacePathTiles( IReadOnlyList<Vector2I> coords );
 	/// <summary>Tiles of this stroke that are not paths yet.</summary>
 	bool CanStandStaff( Vector2I coord );
+	bool CanReserve( IReadOnlyList<Vector2I> cells );
+	void Reserve( Vector2I anchor, IReadOnlyList<Vector2I> cells );
 	int CountNewPathTiles( IReadOnlyList<Vector2I> coords );
 	/// <summary>Queue tiles a stroke from the queue's end would add.</summary>
 	int CountQueueCells( Vector2I ride, IReadOnlyList<Vector2I> stroke );
