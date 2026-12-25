@@ -20,6 +20,11 @@ public sealed partial class ParkMissions
 	// The later two (005c4dd0): one ride's excitement, with the "dirty" thought kept out of the
 	// park's three commonest, or with that ride's satisfaction.
 	private const int CleanExcitement = 55, ExcitingAndLiked = 56;
+	// Share challenges on one ride: a happy thought among the three commonest; riders with the
+	// ride kept in repair; excitement and repair; riders as a share of the visitors.
+	private const int HappyPark = 50, RidersInRepair = 52, ExcitingInRepair = 53, RidersOfVisitors = 58;
+	// THOUGHTS.str line 8 counts as happy too (005c4dd0 case 0x32).
+	private const int OtherHappyThought = 8;
 	// UsageInfo.ShopType and SpecialIngredient.
 	private const int FoodShop = 2, DrinkShop = 4, BalloonShop = 6;
 	private const int Sausage = 1, Ice = 3, Sugar = 4;
@@ -75,21 +80,25 @@ public sealed partial class ParkMissions
 		{
 			if ( run.State == ChallengeState.Won )
 				continue;
+			var target = Rides( info => info.Id == challenge.Object ).FirstOrDefault();
 			run.Value = challenge.Type switch
 			{
 				Happiness => visitors.All.Count == 0 ? 0 : (int)visitors.All.Average( v => v.Happiness ),
 				VisitorCount => visitors.All.Count,
 				SafetyReview => (int)Rides( info => info.WhichUiType == 0 ).Select( ride => ride.Condition ).DefaultIfEmpty( 100 ).Min(),
 				RideSatisfaction => Rides( info => info.Id == challenge.Object ).Select( ride => ride.Satisfaction ).FirstOrDefault(),
-				CleanExcitement or ExcitingAndLiked =>
-					Rides( info => info.Id == challenge.Object ).Select( ride => ride.Excitement ).FirstOrDefault(),
+				CleanExcitement or ExcitingAndLiked or ExcitingInRepair => target?.Excitement ?? 0,
+				HappyPark => Commonest( visitors ).Any( t => t == NativeThought.Happy || t == OtherHappyThought ) ? 1 : 0,
 				_ => Total( challenge ) - _baselines.GetValueOrDefault( id ),
 			};
-			if ( challenge.Type is CleanExcitement or ExcitingAndLiked )
-				run.Value2 = challenge.Type == CleanExcitement
-					? visitors.All.Where( v => v.Thought != 0 ).GroupBy( v => v.Thought )
-						.OrderByDescending( g => g.Count() ).Take( 3 ).Any( g => g.Key == NativeThought.Dirty ) ? 1 : 0
-					: Rides( info => info.Id == challenge.Object ).Select( ride => ride.Satisfaction ).FirstOrDefault();
+			run.Value2 = challenge.Type switch
+			{
+				CleanExcitement => Commonest( visitors ).Contains( NativeThought.Dirty ) ? 1 : 0,
+				ExcitingAndLiked => target?.Satisfaction ?? 0,
+				RidersInRepair or ExcitingInRepair => (int)(target?.Condition ?? 0),
+				RidersOfVisitors => visitors.All.Count,
+				_ => 0,
+			};
 			run.CheckTrigger( day, Number, Triggered( challenge, visitors.All.Count ) );
 
 			var before = run.State;
@@ -113,7 +122,8 @@ public sealed partial class ParkMissions
 		var inPark = SamLoader.LoadLevel( $"levels/{_boardPark}" ).ChallengeTypes;
 		foreach ( var c in ParkChallenges.Load() )
 		{
-			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked) ||
+			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked
+					or HappyPark or RidersInRepair or ExcitingInRepair or RidersOfVisitors) ||
 				 ChallengeWon( c.Id ) == true )
 				continue;
 			_runs.Add( c.Id, (c, new ChallengeRun( new ChallengeRule( c.Type, c.Days, c.Preparation, c.Target,
@@ -122,6 +132,11 @@ public sealed partial class ParkMissions
 		_board = new ChallengeBoard( _runs.Values.Select( e => e.Run ).ToList(), DaysBetweenOffers );
 	}
 
+	// The three thoughts most visitors have in mind (005b0830).
+	private static IEnumerable<int> Commonest( ParkVisitors visitors )
+		=> visitors.All.Where( v => v.Thought != 0 ).GroupBy( v => v.Thought )
+			.OrderByDescending( g => g.Count() ).Take( 3 ).Select( g => g.Key );
+
 	// The count a challenge measures from its acceptance on.
 	private int Total( ParkChallenge challenge ) => challenge.Type switch
 	{
@@ -129,7 +144,8 @@ public sealed partial class ParkMissions
 		Drinks => Rides( IsDrinkShop ).Sum( ride => ride.Customers ),
 		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ),
 		DrinkAndIceTakings => Rides( info => IsDrinkShop( info ) || IsIceShop( info ) ).Sum( ride => ride.Takings ),
-		RideCustomers => Rides( info => info.Id == challenge.Object ).Sum( ride => ride.Customers ),
+		RideCustomers or RidersInRepair or RidersOfVisitors =>
+			Rides( info => info.Id == challenge.Object ).Sum( ride => ride.Customers ),
 		_ => 0,
 	};
 
@@ -139,7 +155,8 @@ public sealed partial class ParkMissions
 		HotDogs => Rides( IsHotDogShop ).Any(),
 		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ) >= challenge.Trigger,
 		DrinkAndIceTakings => Rides( IsDrinkShop ).Any() && Rides( IsIceShop ).Any() && visitors > 25,
-		RideCustomers or RideSatisfaction or CleanExcitement or ExcitingAndLiked => Rides( info => info.Id == challenge.Object ).Any(),
+		RideCustomers or RideSatisfaction or CleanExcitement or ExcitingAndLiked or HappyPark or RidersInRepair
+			or ExcitingInRepair or RidersOfVisitors => Rides( info => info.Id == challenge.Object ).Any(),
 		_ => visitors >= challenge.Trigger,
 	};
 

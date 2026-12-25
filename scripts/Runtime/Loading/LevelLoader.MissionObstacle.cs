@@ -34,6 +34,16 @@ public partial class LevelLoader
 		return true;
 	}
 
+	/// <summary>The catalogue entry of an object id (Info.Id), or empty.</summary>
+	public string CatalogIdOf( int objectId )
+		=> GetNodeOrNull( "_placement_templates" )?.GetChildren()
+			.Select( template => template.GetMeta( "dbg_catalog_id", "" ).AsString() )
+			.FirstOrDefault( id => _objectCatalog.Get( id )?.Metadata?.Id == objectId ) ?? "";
+
+	/// <summary>Whether visitors can ride a placed attraction: its script seats them, or it has a train.</summary>
+	public bool TakesVisitors( Node3D root )
+		=> TrainOf( root ) != null || root.GetChildren().OfType<GodotRideVM>().Any( vm => vm.TakesPassengers );
+
 	/// <summary>"solved", "site", "setting up" or "standing"; empty without such an obstacle.</summary>
 	public string ObstacleState( int objectId )
 		=> ObstacleScript( objectId ) is not { } vm ? ""
