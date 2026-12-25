@@ -139,11 +139,8 @@ public sealed partial class IncMissionDialog : Control
 		if ( !_missions.Here )
 			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 24, Ink ) );
 		else
-			foreach ( var requirement in _missions.Requirements() )
+			foreach ( var requirement in _missions.Listed() )
 			{
-				// Opening the area is what the mission gives, not something to do.
-				if ( requirement.Kind == MissionRequirementKind.Open )
-					continue;
 				_requirements.AddChild( Line( requirement ) );
 				if ( requirement.Kind != MissionRequirementKind.Staff )
 					continue;

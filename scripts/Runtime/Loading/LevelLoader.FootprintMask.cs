@@ -91,7 +91,8 @@ public partial class LevelLoader
 			_terrainModule.SetObstacleTiles( name, tiles );
 			if ( GetNodeOrNull<GodotRideVM>( $"obstacles/{name}/{name}_rse" ) is not { } vm ) continue;
 			var after = footprints.ClearedTilesByWadName.GetValueOrDefault( name ) ?? [];
-			vm.ObstaclePresentationActive += active => _terrainModule.SetObstacleTiles( name, active ? tiles : after );
+			// A works site going up clears nothing.
+			vm.ObstaclePresentationActive += active => _terrainModule.SetObstacleTiles( name, active || vm.SettingUp ? tiles : after );
 		}
 	}
 

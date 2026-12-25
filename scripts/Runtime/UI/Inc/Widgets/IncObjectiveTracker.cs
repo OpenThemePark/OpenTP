@@ -74,10 +74,11 @@ public partial class IncObjectiveTracker : PanelContainer
 			!_loader.CinematicPlaying && !UiWindowStack.HasAny;
 		if ( !Visible ) return;
 
-		var requirements = _missions.Requirements().Where( r => r.Kind != OpenTP.Simulation.Missions.MissionRequirementKind.Open ).ToList();
+		var requirements = _missions.Listed().ToList();
+		int? research = _missions.ResearchPercent;
 		bool folded = GameOptions.ObjectiveTrackerFolded;
 		var words = requirements.Select( IncMissionDialog.Describe ).ToList();
-		string now = $"{_missions.Number} {folded} {_missions.AwaitingStart} " +
+		string now = $"{_missions.Number} {folded} {_missions.AwaitingStart} {research} " +
 			string.Join( "|", words.Select( w => w.Label + w.State ) );
 		if ( now == _shown ) return;
 		_shown = now;
@@ -93,6 +94,8 @@ public partial class IncObjectiveTracker : PanelContainer
 		// Only a count is worth saying: what is done is struck through and dimmed.
 		for ( int i = 0; !folded && i < words.Count; i++ )
 			Line( requirements[i].Target > 1 ? $"{words[i].Label} : {words[i].State}" : words[i].Label, requirements[i].Met );
+		if ( !folded && research is { } percent )
+			Line( $"{(GameOptions.Language == GameLanguage.French ? "Recherche" : "Research")} : {percent} %", false, new Color( "7fc4ff" ) );
 		if ( !folded && _missions.AwaitingStart )
 			Line( GameOptions.Language == GameLanguage.French ? "Tout est prêt : menu Parc, Objectifs."
 				: "All set: Park menu, Objectives.", false, new Color( "ffe56b" ) );

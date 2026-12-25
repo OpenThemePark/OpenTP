@@ -31,7 +31,12 @@ func run():
 	loader = scene.get_node("LevelLoader")
 	loader.LevelName = "science"
 	root.add_child(scene)
-	check(await wait_state("setting up", 600), "the works site goes up on arrival")
+	await create_timer(12.0).timeout
+	check(loader.ObstacleState(LAKE) == "standing", "no site before the research: '%s'" % loader.ObstacleState(LAKE))
+	var work: Node = root.find_child("ParkMissions", true, false)
+	for window in root.find_children("MissionDialog", "", true, false): window.Close()
+	work.ForceResearched = true
+	check(await wait_state("setting up", 600), "the works site goes up when the research ends")
 	await frames(90)
 	await shot("setup_playing")
 	check(await wait_state("site", 3000), "the site stands, the lake not yet cleared")
@@ -51,7 +56,7 @@ func run():
 	check(tracker != null, "the objective tracker exists")
 	var fold: Button = root.find_child("objective_fold", true, false)
 	var open_height := tracker.size.y
-	check(open_height > 150, "it lists the conditions (%d px)" % open_height)
+	check(open_height > 90, "it lists the conditions (%d px)" % open_height)
 	await shot("tracker")
 	fold.pressed.emit()
 	await create_timer(1.0).timeout

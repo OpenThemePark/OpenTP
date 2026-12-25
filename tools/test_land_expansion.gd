@@ -22,7 +22,10 @@ func run():
 	check(before == 1, "arriving at mission 1, the land of mission 0 is open (%d)" % before)
 	var missions: Node = root.find_child("ParkMissions", true, false)
 	missions.Complete()
-	await create_timer(1.0).timeout
+	# The land lights up once the clearing has been filmed.
+	for i in 600:
+		if loader.OpenExpansions() == 2: break
+		await create_timer(0.2).timeout
 	var after: int = loader.OpenExpansions()
 	check(after == 2, "passing mission 1 opens its land (%d)" % after)
 	print("LAND_EXPANSION_TEST failures=", failures)

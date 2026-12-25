@@ -221,6 +221,47 @@ public sealed partial class ParkMissions : Node
 		}
 	}
 
+	/// <summary>Stands in for the research in tests of what follows it.</summary>
+	public bool ForceResearched { get; set; }
+
+	/// <summary>Whether the current obstacle needs no more research. Kept: the lab's work is not saved.</summary>
+	public bool Researched
+	{
+		get
+		{
+			if ( Mission?.BlockingObstacle is not { ResearchEffort: > 0 } blocking )
+				return true;
+			if ( _progress.GetValue( "campaign", "researched", -1 ).AsInt32() == Number )
+				return true;
+			if ( !ForceResearched && !(Here && _loader.Visitors?.Research.IsDone( blocking.Type ) == true) )
+				return false;
+			Save( "researched", Number );
+			return true;
+		}
+	}
+
+	/// <summary>How far the lab is with the current obstacle, or null while no team is on it.</summary>
+	public int? ResearchPercent
+	{
+		get
+		{
+			if ( Mission?.BlockingObstacle is not { } blocking || _loader.Visitors?.Research is not { } lab )
+				return null;
+			for ( int team = 0; team < OpenTP.Simulation.Research.ResearchLab.Teams; team++ )
+				if ( lab.Project( team ) is { } project && project.ObjectId == blocking.Type )
+					return project.Percent;
+			return null;
+		}
+	}
+
+	/// <summary>The conditions still worth listing: research and its lab leave once it is done.</summary>
+	public IEnumerable<MissionRequirement> Listed()
+	{
+		bool researched = Researched;
+		return Requirements().Where( r => r.Kind != MissionRequirementKind.Open &&
+			!(researched && r.Kind is MissionRequirementKind.ResearchLab or MissionRequirementKind.Research) );
+	}
+
 	/// <summary>Stands in for the conditions in tests of what follows them.</summary>
 	public bool ForceReady { get; set; }
 
@@ -296,7 +337,9 @@ public sealed partial class ParkMissions : Node
 		for ( int i = 0; i < MissionsDone(); i++ )
 			if ( _opened[i] != 0 )
 				_loader.SolveObstacle( _opened[i], watch: false );
-		if ( !Here || Completed || _workObstacles[Number] == 0 )
+		// The site goes up once the scientists have found how to clear the obstacle
+		// (005f0f50 case 0x24), at once when there is nothing to research.
+		if ( !Here || Completed || _workObstacles[Number] == 0 || !Researched )
 			return false;
 		bool watch = _progress.GetValue( "campaign", "site", -1 ).AsInt32() != Number;
 		if ( !_loader.SetUpObstacle( _workObstacles[Number], watch ) || !watch )
@@ -354,7 +397,7 @@ public sealed partial class ParkMissions : Node
 		var finance = _loader.Finance;
 		var visitors = _loader.Visitors;
 		var staffed = _loader.Staff;
-		bool? researched = obstacle == null || visitors == null ? null : visitors.Research.IsDone( obstacle.ObjectId );
+		bool? researched = obstacle == null || visitors == null ? null : Researched;
 		// Stand-in for the work on an obstacle: it opens once its research, staff and golden
 		// tickets are there.
 		int tickets = Completed && obstacle != null ? Math.Max( GoldenTickets, obstacle.GoldenTickets ) : GoldenTickets;

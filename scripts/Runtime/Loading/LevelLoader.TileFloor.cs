@@ -262,6 +262,9 @@ public partial class LevelLoader
 			obstacle.VisibilityChanged += UpdateCover;
 			vm.ObstaclePresentationActive += value =>
 			{
+				// The works site leaves the obstacle standing: no floor comes back under it.
+				if ( !value && vm.SettingUp )
+					return;
 				active = value;
 				UpdateCover();
 				// Restore tiles when a removable obstacle has finished clearing.
