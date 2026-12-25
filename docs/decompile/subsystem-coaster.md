@@ -392,6 +392,10 @@ start pylon links the loop. Reach (3 to 8 cells) and turn (a right angle at most
 data and their defaults are not traced. `coaster.sam` gives `uiMaxStackedPylons` and the cost
 rates, which applied in world units do not reproduce the shipped costs (0.6 to 2.1 times).
 
+The builder's left panel uses the original models `ui.wad/cb_*.MD2`: build, raise, turn (45°),
+move, insert, remove a support and remove the track work; loops, swap and incline are grey. The tools
+act on the player's supports before the loop is linked; a linked track cannot be reopened.
+
 Visitors ride a closed track: the script's `COAST` is not ported, so the train answers the boarding
 variables (`ParkVisitors.Coasters.cs`): load, one lap, unload. Riders are not drawn.
 
