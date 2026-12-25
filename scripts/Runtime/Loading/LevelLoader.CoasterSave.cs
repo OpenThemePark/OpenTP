@@ -16,8 +16,10 @@ public partial class LevelLoader
 		{
 			Closed = closed,
 			Pylons = pylons.Select( p => new SavedPylon( p.Cell.X, p.Cell.Y, p.Kind,
-				float.IsNaN( p.ValueE0 ) ? null : p.ValueE0 ) ).ToList(),
+				float.IsNaN( p.ValueE0 ) ? null : p.ValueE0, LoopOf( p.Flags ) ) ).ToList(),
 		} ) );
+
+	private static int LoopFlags( int loop ) => loop switch { 1 => LoopStart, 2 => LoopEnd, _ => 0 };
 
 	/// <summary>The track of a placed ride, or null when it has none.</summary>
 	internal static SavedTrack? TrackOf( Node3D ride )
@@ -28,7 +30,7 @@ public partial class LevelLoader
 	{
 		if ( track == null )
 			return;
-		var pylons = track.Pylons.Select( p => new CosPylon( new CosCell( p.X, p.Y, false, false ), 0, p.Level,
+		var pylons = track.Pylons.Select( p => new CosPylon( new CosCell( p.X, p.Y, false, false ), LoopFlags( p.Loop ), p.Level,
 			p.Yaw ?? float.NaN, 0, 0, 0, [] ) ).ToList();
 		if ( DrawCoaster( objectId, pylons, anchor, track.Closed ) is not { } holder )
 			return;

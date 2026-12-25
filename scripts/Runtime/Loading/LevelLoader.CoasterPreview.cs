@@ -15,7 +15,13 @@ public partial class LevelLoader
 	public sealed record CoasterDesign( string File, string Name, int Cost );
 
 	private sealed record CoasterModels( MeshInstance3D[] Cap, MeshInstance3D[] Stack, MeshInstance3D[] Track,
-		MeshInstance3D[] Car );
+		MeshInstance3D[] Car, MeshInstance3D[] Loop );
+
+	// A loop's pylons carry bit 6 of their flags, the one it starts from bit 7 too.
+	internal const int LoopStart = 0xC0, LoopEnd = 0x40;
+	private const float LoopRadius = 14f;
+
+	internal static int LoopOf( int flags ) => (flags & 0xC0) switch { LoopStart => 1, LoopEnd => 2, _ => 0 };
 
 	/// <summary>The design the next placed coaster is built with, chosen in the build window.</summary>
 	public string? ChosenCoasterDesign
@@ -167,15 +173,33 @@ public partial class LevelLoader
 				new Transform3D( Basis.Identity, -capCentre );
 			for ( int i = 0; i < pylon.Kind; i++ )
 				Stamp( holder, stack, turn.Translated( Vector3.Up * (i * level - stackBox.Position.Y) ) );
-			Stamp( holder, models.Cap, turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
+			Stamp( holder, LoopOf( pylon.Flags ) != 0 && models.Loop.Length > 0 ? models.Loop : models.Cap,
+				turn.Translated( Vector3.Up * (pylon.Kind * level) ) );
 			return foot + Vector3.Up * (top + pylon.Kind * level + trackBox.Size.Y / 2);
 		} ).ToArray();
 
 		var curve = new Curve3D();
+		var loops = new List<(Vector3 From, Vector3 To)>();
 		for ( int i = 0; i < (closed ? tops.Length + 1 : tops.Length); i++ )
 		{
 			var tangent = (tops[Next( i % tops.Length, 1 )] - tops[Next( i % tops.Length, -1 )]) / 6;
-			curve.AddPoint( tops[i % tops.Length], -tangent, tangent );
+			int here = i % tops.Length, after = (here + 1) % tops.Length;
+			if ( LoopOf( pylons[here].Flags ) != 1 || LoopOf( pylons[after].Flags ) != 2 || i == tops.Length )
+			{
+				// The end of a loop leaves it the way it was going.
+				if ( here > 0 && LoopOf( pylons[here].Flags ) == 2 && LoopOf( pylons[here - 1].Flags ) == 1 )
+					tangent = LoopSpeed( tops[here - 1], tops[here], 1 ) / (3 * LoopSteps);
+				curve.AddPoint( tops[here], -tangent, tangent );
+				continue;
+			}
+			var (a, b) = (tops[here], tops[after]);
+			for ( int step = 0; step < LoopSteps; step++ )
+			{
+				float t = step / (float)LoopSteps;
+				var speed = LoopSpeed( a, b, t ) / (3 * LoopSteps);
+				curve.AddPoint( LoopPoint( a, b, t ), step == 0 ? -tangent : -speed, speed );
+			}
+			loops.Add( (a, b) );
 		}
 		var track = models.Track;
 		MeshInstance3D? plain = null;
@@ -190,6 +214,19 @@ public partial class LevelLoader
 			track = [plain];
 		}
 		float length = curve.GetBakedLength();
+		var spans = loops.Select( l => (From: curve.GetClosestOffset( l.From ), To: curve.GetClosestOffset( l.To ),
+			Way: ((l.To - l.From) with { Y = 0 }).Normalized()) ).ToArray();
+		// Upside down at the top of a loop, level everywhere else.
+		Vector3 Up( float at )
+		{
+			foreach ( var span in spans )
+				if ( at > span.From && at < span.To )
+				{
+					float turned = Mathf.Tau * (at - span.From) / (span.To - span.From);
+					return Vector3.Up * Mathf.Cos( turned ) - span.Way * Mathf.Sin( turned );
+				}
+			return Vector3.Up;
+		}
 		int pieces = Mathf.Max( 1, Mathf.RoundToInt( length / (trackBox.Size.Z / 2) ) );
 		for ( int i = 0; i < pieces; i++ )
 		{
@@ -198,8 +235,7 @@ public partial class LevelLoader
 			var piece = to - from;
 			if ( piece.LengthSquared() < 0.01f )
 				continue;
-			var facing = Basis.LookingAt( piece.Normalized(),
-				Math.Abs( piece.Normalized().Y ) > 0.99f ? Vector3.Right : Vector3.Up );
+			var facing = Facing( piece.Normalized(), Up( length * (i + 0.5f) / pieces ) );
 			Stamp( holder, track, new Transform3D( facing * Basis.FromScale( new Vector3( 1, 1, piece.Length() / trackBox.Size.Z ) ),
 				(from + to) / 2 ) * new Transform3D( Basis.Identity, -trackBox.GetCenter() ) );
 		}
@@ -217,11 +253,11 @@ public partial class LevelLoader
 			} ).ToArray();
 			var train = new CoasterTrain();
 			holder.AddChild( train );
-			train.Init( curve, cars, carBox.Size.Z + 0.5f );
+			train.Init( curve, cars, carBox.Size.Z + 0.5f, Up );
 		}
 
 		plain?.Free();
-		foreach ( var part in models.Cap.Concat( models.Stack ).Concat( models.Track ).Concat( models.Car ) )
+		foreach ( var part in models.Cap.Concat( models.Stack ).Concat( models.Track ).Concat( models.Car ).Concat( models.Loop ) )
 			part.Free();
 		return holder;
 	}
@@ -268,8 +304,28 @@ public partial class LevelLoader
 		if ( cap.Length == 0 )
 			return null;
 		return new CoasterModels( cap, Part( name => name is "cc_stack" or "stack", pylons ),
-			Part( _ => true, "track.MD2" ), Part( _ => true, "car.MD2", "cart.MD2" ) );
+			Part( _ => true, "track.MD2" ), Part( _ => true, "car.MD2", "cart.MD2" ),
+			Part( name => name.Contains( "pylon" ), "looppylon.MD2", "loopyl.MD2", "lppylon.MD2" ) );
 	}
+
+	private const int LoopSteps = 12;
+
+	// A turn of the circle while moving from one pylon to the other. The original's own loop
+	// spline is not traced.
+	private static Vector3 LoopPoint( Vector3 a, Vector3 b, float t )
+	{
+		var way = ((b - a) with { Y = 0 }).Normalized();
+		return a.Lerp( b, t ) + way * LoopRadius * Mathf.Sin( Mathf.Tau * t ) +
+			Vector3.Up * LoopRadius * (1 - Mathf.Cos( Mathf.Tau * t )) +
+			// Aside, so that the way up and the way down do not cross.
+			way.Cross( Vector3.Up ) * 4f * Mathf.Sin( Mathf.Pi * t );
+	}
+
+	private static Vector3 LoopSpeed( Vector3 a, Vector3 b, float t )
+		=> (LoopPoint( a, b, t + 0.001f ) - LoopPoint( a, b, t - 0.001f )) / 0.002f;
+
+	internal static Basis Facing( Vector3 forward, Vector3 up )
+		=> Basis.LookingAt( forward, Math.Abs( forward.Dot( up.Normalized() ) ) > 0.99f ? Vector3.Right : up );
 
 	private static Aabb Bounds( MeshInstance3D[] parts )
 		=> parts.Select( part => part.Transform * part.Mesh.GetAabb() ).Aggregate( (a, b) => a.Merge( b ) );

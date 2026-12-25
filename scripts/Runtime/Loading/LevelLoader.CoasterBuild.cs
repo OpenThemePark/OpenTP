@@ -23,14 +23,14 @@ public partial class LevelLoader
 		=> _objectCatalog.GetAll().FirstOrDefault( o => o.Metadata?.Id == objectId ) is { WadPath.Length: > 0 } ride &&
 		   new[] { "stdpylon.MD2", "pylon.MD2", "pole.MD2" }.Any( file => _fs.FileExists( $"{ride.WadPath}/{file}" ) );
 
-	public PylonRules PylonRulesOf( int objectId )
+	public PylonRules PylonRulesOf( int objectId, int control = 0 )
 	{
 		var ride = _objectCatalog.GetAll().FirstOrDefault( o => o.Metadata?.Id == objectId );
 		var text = ride != null && _fs.FileExists( $"{ride.WadPath}/coaster.sam" )
 			? System.Text.Encoding.Latin1.GetString( _fs.ReadAllBytes( $"{ride.WadPath}/coaster.sam" ) )
 			: "";
 		float Value( string key, float otherwise )
-			=> Regex.Match( text, $@"(?m)^asPylonControls\[0\]\.{key}[ \t]+(\d+(\.\d+)?)" ) is { Success: true } match
+			=> Regex.Match( text, $@"(?m)^asPylonControls\[{control}\]\.{key}[ \t]+(\d+(\.\d+)?)" ) is { Success: true } match
 				? float.Parse( match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture )
 				: otherwise;
 		return new( (int)Value( "uiMaxStackedPylons", 4 ), Value( "fCostPerUnit", 40 ),
@@ -55,23 +55,25 @@ public partial class LevelLoader
 		return [left[0] + away * StartPylonDistance, left[0], right[0]];
 	}
 
-	private static List<OpenTP.CosPylon> Pylons( Vector2I anchor, IEnumerable<(Vector2I Tile, int Level, float Yaw)> pylons )
-		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level, p.Yaw) )
-			.Select( p => new OpenTP.CosPylon( new OpenTP.CosCell( p.Cell.X, p.Cell.Y, false, false ), 0, p.Level,
+	private static List<OpenTP.CosPylon> Pylons( Vector2I anchor, IEnumerable<(Vector2I Tile, int Level, float Yaw, int Loop)> pylons )
+		=> pylons.Select( p => (Cell: p.Tile - anchor, p.Level, p.Yaw, p.Loop) )
+			.Select( p => new OpenTP.CosPylon( new OpenTP.CosCell( p.Cell.X, p.Cell.Y, false, false ), LoopFlags( p.Loop ), p.Level,
 				p.Yaw, 0, 0, 0, [] ) )
 			.ToList();
 
 	/// <summary>The price of the pylons the player set, and of the link back to the start.</summary>
-	public int TrackPrice( int objectId, Vector2I from, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level, float Yaw)> pylons )
+	public int TrackPrice( int objectId, Vector2I from, Vector2I start, IReadOnlyList<(Vector2I Tile, int Level, float Yaw, int Loop)> pylons )
 	{
 		var rules = PylonRulesOf( objectId );
+		var looping = PylonRulesOf( objectId, 1 );
 		float price = 0;
 		var last = from;
-		foreach ( var (tile, level, _) in pylons )
+		foreach ( var (tile, level, _, loop) in pylons )
 		{
+			var rate = loop == 0 ? rules : looping;
 			// World units: ten a tile, and the pylon models' 8.73 plus 18.88 a level.
-			price += rules.PerPylon + rules.PerLength * 10 * ((Vector2)(tile - last)).Length() +
-				rules.PerHeight * (8.73f + level * 18.88f);
+			price += rate.PerPylon + rate.PerLength * 10 * ((Vector2)(tile - last)).Length() +
+				rate.PerHeight * (8.73f + level * 18.88f);
 			last = tile;
 		}
 		if ( pylons.Count > 0 )
@@ -80,7 +82,7 @@ public partial class LevelLoader
 	}
 
 	/// <summary>Redraws the track being built.</summary>
-	public void ShowTrackDraft( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level, float Yaw)> pylons, bool closed )
+	public void ShowTrackDraft( int objectId, Vector2I anchor, IReadOnlyList<(Vector2I Tile, int Level, float Yaw, int Loop)> pylons, bool closed )
 	{
 		ClearTrackDraft();
 		_draft = DrawCoaster( objectId, Pylons( anchor, pylons ), anchor, closed );

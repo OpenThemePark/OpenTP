@@ -26,7 +26,9 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	private Action _done = null!;
 	private Action _leave = null!;
 	// A NaN yaw faces the pylon along the rail.
-	private readonly List<(Vector2I Tile, int Level, float Yaw)> _pylons = [];
+	private readonly List<(Vector2I Tile, int Level, float Yaw, int Loop)> _pylons = [];
+	// A loop stands on two pylons this far apart, along the way the track was going.
+	private const int LoopLength = 3;
 	private readonly Dictionary<string, IncMd2Button> _tools = [];
 	private string _tool = "cb_track";
 	private int _moving = -1;
@@ -110,7 +112,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		foreach ( var (stem, english, other, ported) in new[]
 		{
 			("cb_track", "Build a support", "Construire un support", true),
-			("cb_prefabloop", "Prefabricated loop", "Looping préfabriqué", false),
+			("cb_prefabloop", "Prefabricated loop", "Looping préfabriqué", true),
 			("cb_loft", "Raise a support", "Monter un support", true),
 			("cb_loop", "Loop", "Looping", false),
 			("cb_rotate", "Turn a support", "Tourner un support", true),
@@ -159,13 +161,16 @@ public sealed partial class CoasterBuilder : CanvasLayer
 				if ( tile == StartTile ) Finish();
 				else AddPylon( tile );
 				return;
+			case "cb_prefabloop":
+				AddLoop( tile );
+				return;
 			case "cb_pylon":
 				Insert( tile );
 				break;
 			case "cb_move" when _moving >= 0:
 				MoveTo( tile );
 				break;
-			case "cb_move" when at >= 0:
+			case "cb_move" when at >= 0 && _pylons[at].Loop == 0:
 				_moving = at;
 				break;
 			case "cb_loft" when at >= 0:
@@ -177,7 +182,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 				break;
 			case "cb_delpylon" when at >= 0 && (Neighbour( at, 1 ) == StartTile ||
 				((Vector2)(Neighbour( at, 1 ) - Neighbour( at, -1 ))).Length() <= LongestSpan):
-				_pylons.RemoveAt( at );
+				RemoveAt( at );
 				break;
 			default:
 				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
@@ -230,7 +235,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		if ( !Free( tile ) || places.Count == 0 )
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 		else
-			_pylons.Insert( places[0], (tile, _level, float.NaN) );
+			_pylons.Insert( places[0], (tile, _level, float.NaN, 0) );
 	}
 
 	public int PylonCount => _pylons.Count;
@@ -315,10 +320,39 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return false;
 		}
-		_pylons.Add( (tile, _level, float.NaN) );
+		_pylons.Add( (tile, _level, float.NaN, 0) );
 		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LaySmall );
 		Refresh();
 		return true;
+	}
+
+	// The two pylons of a loop: one on the cell clicked, one further on.
+	public bool AddLoop( Vector2I tile )
+	{
+		var step = tile - EndTile;
+		var way = Mathf.Abs( step.X ) >= Mathf.Abs( step.Y )
+			? new Vector2I( Math.Sign( step.X ), 0 )
+			: new Vector2I( 0, Math.Sign( step.Y ) );
+		var exit = tile + way * LoopLength;
+		if ( !Allowed( tile ) || !Free( exit ) )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+			return false;
+		}
+		_pylons.Add( (tile, _level, float.NaN, 1) );
+		_pylons.Add( (exit, _level, float.NaN, 2) );
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LaySmall );
+		Refresh();
+		return true;
+	}
+
+	// A loop goes as a whole.
+	private void RemoveAt( int at )
+	{
+		if ( _pylons[at].Loop != 0 )
+			_pylons.RemoveRange( _pylons[at].Loop == 1 ? at : at - 1, 2 );
+		else
+			_pylons.RemoveAt( at );
 	}
 
 	public void ChangeLevel( int by )
@@ -331,13 +365,13 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	{
 		if ( _pylons.Count == 0 )
 			return;
-		_pylons.RemoveAt( _pylons.Count - 1 );
+		RemoveAt( _pylons.Count - 1 );
 		Refresh();
 	}
 
 	private int Price => _loader.TrackPrice( _objectId, _station[^1], StartTile, _pylons );
 
-	private List<(Vector2I Tile, int Level, float Yaw)> Track => _station.Select( tile => (tile, 0, float.NaN) ).Concat( _pylons ).ToList();
+	private List<(Vector2I Tile, int Level, float Yaw, int Loop)> Track => _station.Select( tile => (tile, 0, float.NaN, 0) ).Concat( _pylons ).ToList();
 
 	/// <summary>Links the loop to the start pylon: the ground is taken and the track paid.</summary>
 	public bool Finish()
@@ -407,7 +441,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	{
 		foreach ( var child in _ghost.GetChildren() )
 			child.QueueFree();
-		if ( _tool != "cb_track" || _hovered is not { } tile || !(Allowed( tile ) || tile == StartTile && CanLink()) )
+		if ( _tool is not ("cb_track" or "cb_prefabloop") || _hovered is not { } tile || !(Allowed( tile ) || tile == StartTile && CanLink()) )
 			return;
 		Vector3 Top( Vector2I at, int level ) => _loader.MapTileCentre( at ) + Vector3.Up * (10.5f + level * 18.88f);
 		var from = Top( EndTile, _pylons.Count > 0 ? _pylons[^1].Level : 0 );
@@ -436,7 +470,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			child.QueueFree();
 		var yellow = Flat( new Color( 1f, 0.82f, 0f, 0.55f ) );
 		var blueMark = Flat( new Color( 0.2f, 0.6f, 1f, 0.8f ) );
-		if ( _tool == "cb_track" )
+		if ( _tool is "cb_track" or "cb_prefabloop" )
 		{
 			foreach ( var tile in ValidTiles() )
 				Mark( tile, yellow );

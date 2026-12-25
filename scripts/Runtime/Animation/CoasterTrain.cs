@@ -10,6 +10,7 @@ public sealed partial class CoasterTrain : Node3D
 
 	private Curve3D _curve = null!;
 	private Node3D[] _cars = [];
+	private System.Func<float, Vector3> _up = _ => Vector3.Up;
 	private float _spacing, _highest;
 
 	private float _lap;
@@ -39,8 +40,9 @@ public sealed partial class CoasterTrain : Node3D
 	/// <summary>Distance of the front car along the curve.</summary>
 	public float Travelled { get; private set; }
 
-	public void Init( Curve3D curve, Node3D[] cars, float spacing )
+	public void Init( Curve3D curve, Node3D[] cars, float spacing, System.Func<float, Vector3> up )
 	{
+		_up = up;
 		_curve = curve;
 		_cars = cars;
 		_spacing = spacing;
@@ -79,8 +81,7 @@ public sealed partial class CoasterTrain : Node3D
 			if ( ahead.LengthSquared() < 0.0001f )
 				continue;
 			var forward = ahead.Normalized();
-			_cars[i].Transform = new Transform3D( Basis.LookingAt( forward,
-				Mathf.Abs( forward.Y ) > 0.99f ? Vector3.Right : Vector3.Up ), position );
+			_cars[i].Transform = new Transform3D( LevelLoader.Facing( forward, _up( at ) ), position );
 		}
 	}
 }

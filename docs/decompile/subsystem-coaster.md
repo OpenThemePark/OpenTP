@@ -393,7 +393,8 @@ data and their defaults are not traced. `coaster.sam` gives `uiMaxStackedPylons`
 rates, which applied in world units do not reproduce the shipped costs (0.6 to 2.1 times).
 
 The builder's left panel uses the original models `ui.wad/cb_*.MD2`: build, raise, turn (45°),
-move, insert, remove a support and remove the track work; loops, swap and incline are grey. The tools
+move, insert, remove a support, set a prefabricated loop and remove the track work; the single loop,
+swap and incline are grey. The tools
 act on the player's supports before the loop is linked; a linked track cannot be reopened.
 
 Visitors ride a closed track: the script's `COAST` is not ported, so the train answers the boarding
@@ -403,7 +404,13 @@ A support may break a path, never an attraction, a queue or the gate's path. An 
 each ride's pylons and whether the loop is linked (`SavedTrack`); the coaster chunks of original
 saves are not read.
 
-Not done: loop and special pylons, loft and wobble, editing a closed track, refund on demolition.
+A loop is a pair of pylons whose record flags carry bit `0x40`, the first also bit `0x80` (in "The
+King", six pairs in a row make its corkscrews); the builder's prefabricated loop sets such a pair
+three cells apart, at the rates of `asPylonControls[1]`. The loop's shape drawn between the pair is
+OpenTPI's: the original's loop spline is not traced.
+
+Not done: the single loop tool, other special pylons, loft and wobble, editing a closed track, refund
+on demolition.
 
 Each ride's archive names its pieces differently (`stdpylon`/`pylon`/`pole`, `car`/`cart`); the log
 and boat rides have no `track.MD2` and get a plain strip.

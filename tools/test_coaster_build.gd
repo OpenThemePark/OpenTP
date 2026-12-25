@@ -95,6 +95,27 @@ func run():
 		check(clicked, "a click on a yellow cell sets a pylon")
 		builder.Undo()
 		check(preload("res://tools/coaster_loop.gd").new().link(builder), "pylons lead back to the start")
+		# A prefabricated loop is two supports, gone together.
+		builder.Undo()
+		builder.Undo()
+		var before_loop: int = builder.PylonCount
+		builder.SetTool("cb_prefabloop")
+		for tile in builder.ValidTiles():
+			builder.Click(tile)
+			if builder.PylonCount > before_loop: break
+		check(builder.PylonCount == before_loop + 2, "a loop stands on two supports")
+		var look := Camera3D.new()
+		root.add_child(look)
+		var at: Vector3 = loader.MapTileCentre(builder.EndTile)
+		look.look_at_from_position(at + Vector3(70, 45, 70), at + Vector3(0, 18, 0))
+		look.current = true
+		await frames(30)
+		await shot("%s/loop_%s.png" % [args[1], args[0]])
+		camera.current = true
+		builder.Undo()
+		check(builder.PylonCount == before_loop, "and goes as a whole")
+		builder.SetTool("cb_track")
+		check(preload("res://tools/coaster_loop.gd").new().link(builder), "the loop is linked again")
 		var palette = builder.find_child("Palette", true, false)
 		check(palette != null and builder.find_child("cb_track", true, false) != null, "the original panel is on the left")
 		var count: int = builder.PylonCount

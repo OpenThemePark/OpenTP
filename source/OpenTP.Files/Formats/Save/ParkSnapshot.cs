@@ -76,7 +76,7 @@ public sealed class SavedTrack
 }
 
 /// <summary>A pylon, from the ride's anchor tile. No yaw faces it along the rail.</summary>
-public sealed record SavedPylon( int X, int Y, int Level, float? Yaw );
+public sealed record SavedPylon( int X, int Y, int Level, float? Yaw, int Loop = 0 );
 
 public sealed class SavedStaff
 {
