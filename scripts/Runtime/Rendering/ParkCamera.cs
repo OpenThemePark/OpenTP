@@ -30,9 +30,9 @@ public partial class ParkCamera : Camera3D
 	// ── Park cam constants ────────────────────────────────────────────────────
 
 	private const float ZoomMin    = 1f;
-	// Stop one level before the full scale so height and pan speed keep their existing steps.
+	// Stop short of the full scale, so height and pan speed keep their existing steps.
 	private const float ZoomScaleMax = 10f;
-	private const float ZoomMax    = ZoomScaleMax - 1f;
+	private const float ZoomMax    = ZoomScaleMax - 3f;
 	private const float HeightMin  = 40f;
 	private const float HeightMax  = 190f;
 	private const float PitchClose = -45f;   // degrees below horizontal (zoomed in)
@@ -103,6 +103,8 @@ public partial class ParkCamera : Camera3D
 	}
 
 	public float OrbitYaw => _orbitYaw;
+	/// <summary>The ground point the park view looks at.</summary>
+	public Vector3 ViewTarget => _target;
 
 	private Transform3D? _heldView;
 
@@ -233,6 +235,7 @@ public partial class ParkCamera : Camera3D
 
 	private float? _padPitch;
 	private bool _movingByStick;
+	private bool _turnHeld; // one quarter turn for each push of the right stick
 
 	// Use the terrain's actual grid origin, including parks with an offset.
 	private void SnapAfterPan()
@@ -257,8 +260,19 @@ public partial class ParkCamera : Camera3D
 				_target += (RightDir( _smoothYaw ) * move.X - FwdDir( _smoothYaw ) * move.Y) * speed;
 			}
 			float turn = Input.GetJoyAxis( pad, JoyAxis.RightX );
-			if ( Mathf.Abs( turn ) > 0.2f )
-				_orbitYaw -= turn * Mathf.DegToRad( RotateSpeedDeg ) * delta;
+			if ( GameOptions.RotationMode == CameraRotationMode.Smooth )
+			{
+				if ( Mathf.Abs( turn ) > 0.2f )
+					_orbitYaw -= turn * Mathf.DegToRad( RotateSpeedDeg ) * delta;
+			}
+			else if ( Mathf.Abs( turn ) < 0.3f )
+				_turnHeld = false;
+			else if ( Mathf.Abs( turn ) > 0.7f && !_turnHeld )
+			{
+				_turnHeld = true;
+				if ( turn > 0 ) RotateRight90();
+				else RotateLeft90();
+			}
 			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerLeft ) - Input.GetJoyAxis( pad, JoyAxis.TriggerRight );
 			float tilt = Input.GetJoyAxis( pad, JoyAxis.RightY );
 			if ( Mathf.Abs( tilt ) > 0.2f )

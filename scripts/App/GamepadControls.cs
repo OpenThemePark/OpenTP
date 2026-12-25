@@ -86,7 +86,7 @@ public sealed partial class GamepadControls : CanvasLayer
 	public override void _Process( double delta )
 	{
 		if ( GetTree().GetFirstNodeInGroup( "park_tool_palette" ) is IncToolPalette tools )
-			tools.Visible = !_padInUse;
+			tools.Visible = !_padInUse || SecondScreen.Instance?.Shows( tools ) == true;
 		_overlay.Visible = !_wheel.Visible;
 		if ( _wheel.Visible ) return;
 		bool walking = Walking;
@@ -119,8 +119,11 @@ public sealed partial class GamepadControls : CanvasLayer
 		if ( _padInUse && !grid && !walking && _focused == null && catalogue == null &&
 			(park || UiWindowStack.BlocksCamera || GetTree().Paused || Loader?.CurrentLevel == "menu") )
 			JumpToButton( Vector2I.Zero );
-		_overlay.Frame = catalogue == null && _padInUse && !grid && _focused != null
+		Rect2? frame = catalogue == null && _padInUse && !grid && _focused != null
 			? _focused.GetGlobalTransformWithCanvas() * new Rect2( Vector2.Zero, _focused.Size ) : null;
+		bool below = _focused != null && SecondScreen.Instance?.Shows( _focused ) == true;
+		_overlay.Frame = below ? null : frame;
+		SecondScreen.Instance?.Frame( below ? frame : null );
 		_overlay.Hints = !_padInUse ? null : walking ? Hints.Walk : grid ? Hints.Grid : park ? Hints.ParkButtons : Hints.Menu;
 		_overlay.Reticle = grid;
 		if ( grid && ParkUi?.Cursor is {} cursor )
@@ -273,10 +276,14 @@ public sealed partial class GamepadControls : CanvasLayer
 		_focused = control;
 		Callable.From( () =>
 		{
-			if ( _focused == control && IsInstanceValid( control ) && control.IsVisibleInTree() && !control.IsQueuedForDeletion() )
+			if ( _focused == control && IsInstanceValid( control ) && control.IsVisibleInTree() && !control.IsQueuedForDeletion() &&
+				SecondScreen.Instance?.Shows( control ) != true )
 				MoveMouse( control.GetGlobalTransformWithCanvas() * (control.Size / 2f) );
 		} ).CallDeferred();
 	}
+
+	// Past any window or veil of the main screen, so the two screens never cover each other.
+	private const float BelowOffset = 2000;
 
 	// Clickable controls that no window or panel drawn later covers.
 	private List<(Control Control, Rect2 Rect)> Targets()
@@ -294,7 +301,17 @@ public sealed partial class GamepadControls : CanvasLayer
 			}
 			if ( node is CanvasItem { Visible: false } ) return;
 			if ( node is Control control && control.MouseFilter == Control.MouseFilterEnum.Stop )
-				drawn.Add( (layer, drawn.Count, control, control.GetGlobalTransformWithCanvas() * new Rect2( Vector2.Zero, control.Size )) );
+			{
+				var area = control.GetGlobalTransformWithCanvas() * new Rect2( Vector2.Zero, control.Size );
+				if ( SecondScreen.Instance?.Shows( control ) == true )
+				{
+					// A screen nobody sees offers nothing.
+					if ( SecondScreen.Instance.Active )
+						drawn.Add( (layer, drawn.Count, control, new Rect2( area.Position + Vector2.Down * BelowOffset, area.Size )) );
+				}
+				else
+					drawn.Add( (layer, drawn.Count, control, area) );
+			}
 			foreach ( var child in node.GetChildren() )
 				Walk( child, layer );
 		}
@@ -304,6 +321,8 @@ public sealed partial class GamepadControls : CanvasLayer
 		drawn.Sort( ( a, b ) => a.Layer != b.Layer ? a.Layer.CompareTo( b.Layer ) : a.Order.CompareTo( b.Order ) );
 
 		var screen = GetViewport().GetVisibleRect();
+		if ( SecondScreen.Instance is { Active: true } lower )
+			screen = screen.Merge( new Rect2( 0, BelowOffset, lower.Viewport.Size.X, lower.Viewport.Size.Y ) );
 		var targets = new List<(Control, Rect2)>();
 		for ( int i = 0; i < drawn.Count; i++ )
 		{
@@ -506,6 +525,12 @@ public sealed partial class GamepadControls : CanvasLayer
 		if ( pressed && !InPark() && !Walking && _focused == null )
 		{
 			JumpToButton( Vector2I.Zero );
+			return;
+		}
+		if ( !(InPark() && !_buttonMode) && _focused != null && IsInstanceValid( _focused ) &&
+			SecondScreen.Instance is { } lower && lower.Shows( _focused ) )
+		{
+			lower.Click( _focused.GetGlobalTransformWithCanvas() * (_focused.Size / 2f), button, pressed );
 			return;
 		}
 		var at = InPark() && !_buttonMode ? Centre

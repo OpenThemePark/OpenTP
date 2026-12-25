@@ -68,6 +68,20 @@ Check: `godot4 --path . --script res://tools/test_game_data.gd -- <out dir> menu
 
 One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, path, demolish, first person) with the happiness gauge, money and date, the six category buttons (`IncBottomBar`), and a separate upper-right game menu (`IncCameraCluster`). Controller hints sit above the strip or its active popup. The postcard tool is no longer offered. Settings (`OptionsMenuDialog`) are a light sheet with picture tabs; with a pad: L1/R1 change tab, square applies, triangle restores defaults.
 
+## Dual screen
+
+`scripts/App/SecondScreen.cs` (autoload) drives the lower screen of a handheld through the
+[AynThor plugin](https://github.com/flametime/Godot-Android-DS-plugin), built from source into
+`addons/AynThor`. Android export then needs the Gradle build (JDK 17) and arm64.
+
+- Setting "Second screen": Automatic, Single screen, Preview (lower screen in a corner).
+- Below: live park map (tap or drag moves the camera), tool dock, category buttons, game menu,
+  pause buttons. Above: park, money, date, windows and the yellow PAUSE.
+- Interface pieces move with `SecondScreen.Dock`; the pad reaches both screens.
+- Tested on an AYN Thor only. A screen plugged in during play is not detected.
+
+Park windows open on the lower screen and take all of it (`SecondScreen.DockDialog`), above the toolbar and shortcuts. Docked pieces go home while their CanvasLayer is hidden, so the title screen keeps a blank lower screen.
+
 ## Shading closed land
 
 `LevelLoader.ParkShade.cs` writes one light value per map tile into the global texture `park_shade`, and the surface, sign and lake shaders read it at each pixel's world position. Ground, water, walls, obstacles, rides and paths on closed or unbought land therefore share one shade, 0.53 of the lit colour as measured on a capture of the original, fading over two tiles. Only cameras that leave render layer 20 out (`LevelLoader.ParkViewLayer`: the park camera and the camcorder) are shaded, so the interface's model views are not. A script camera that must see the shade clears that layer too. `ParkShadeAt(tile)` reads the value.
@@ -204,7 +218,7 @@ DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --
 - Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
 - Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
 - Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
-- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates and tilts, triggers zoom. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates (a quarter turn per push in the default 90° rotation mode, continuously in smooth mode) and tilts, triggers zoom. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
 - Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
 
 ## Build / Test

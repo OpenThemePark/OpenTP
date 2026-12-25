@@ -23,6 +23,9 @@ internal sealed partial class IncMapDialog : IncParkWindow
 	};
 	private readonly HashSet<string> _hidden = new();
 
+	/// <summary>A park map that stays up to date and drags the camera along.</summary>
+	public Control CreateLiveMap() => new MapCanvas( this, overview: false, live: true );
+
 	public void Open( bool overview )
 	{
 		_overview = overview;
@@ -88,8 +91,12 @@ internal sealed partial class IncMapDialog : IncParkWindow
 		private readonly List<(Vector2 Centre, Color Colour)> _tiles = new();
 		private SubViewport? _view;
 
-		public MapCanvas( IncMapDialog map, bool overview )
+		private readonly bool _live;
+		private double _sinceDraw, _sinceMeasure;
+
+		public MapCanvas( IncMapDialog map, bool overview, bool live = false )
 		{
+			_live = live;
 			_map = map;
 			_overview = overview;
 			ClipContents = true;
@@ -109,12 +116,32 @@ internal sealed partial class IncMapDialog : IncParkWindow
 				Callable.From( Photograph ).CallDeferred();
 		}
 
+		public override void _Process( double delta )
+		{
+			if ( !_live || !IsVisibleInTree() )
+				return;
+			_sinceDraw += delta;
+			_sinceMeasure += delta;
+			// Paths and queues are laid while the map is up.
+			if ( _sinceMeasure >= 1 || _tiles.Count == 0 && _sinceMeasure >= 0.2 )
+			{
+				_sinceMeasure = 0;
+				Measure();
+			}
+			if ( _sinceDraw >= 0.1 )
+			{
+				_sinceDraw = 0;
+				QueueRedraw();
+			}
+		}
+
 		private void Measure()
 		{
 			var level = _map.Level;
 			if ( !level.TryGetParkGround( out int minColumn, out int minRow, out int columns, out int rows, out var inPark ) )
 				return;
 			Rect2? area = null;
+			_tiles.Clear();
 			for ( int x = minColumn; x < minColumn + columns; x++ )
 			for ( int y = minRow; y < minRow + rows; y++ )
 			{
@@ -200,10 +227,27 @@ internal sealed partial class IncMapDialog : IncParkWindow
 					DrawCircle( at, 8, Colors.Black, true, -1, true );
 					DrawCircle( at, 6, new Color( "ffe81f" ), true, -1, true );
 				}
+			if ( _live && _map.GetViewport().GetCamera3D() is ParkCamera camera )
+				DrawArc( ToMap( camera.ViewTarget ), 22, 0, Mathf.Tau, 32, Colors.White, 4, true );
 		}
 
 		public override void _GuiInput( InputEvent ev )
 		{
+			if ( _live )
+			{
+				Vector2? at = ev switch
+				{
+					InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } press => press.Position,
+					InputEventMouseMotion motion when (motion.ButtonMask & MouseButtonMask.Left) != 0 => motion.Position,
+					_ => null,
+				};
+				if ( at is not { } point || _area.Size.X <= 0 )
+					return;
+				AcceptEvent();
+				var spot = ToGround( point );
+				_map.LookAt( new Vector3( spot.X, 0, spot.Y ) );
+				return;
+			}
 			if ( ev is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click )
 				return;
 			AcceptEvent();

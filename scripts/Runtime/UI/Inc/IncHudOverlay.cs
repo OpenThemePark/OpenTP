@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -14,6 +15,7 @@ public partial class IncHudOverlay : CanvasLayer
 
 	private GameUiContext _context = null!;
 	private Control _bar = null!;
+	private Control[] _docked = System.Array.Empty<Control>();
 
 	public void Init( GameUiContext context, ParkCursorController cursorController )
 	{
@@ -50,10 +52,43 @@ public partial class IncHudOverlay : CanvasLayer
 		var toolPalette = new IncToolPalette();
 		_bar.AddChild( toolPalette );
 		toolPalette.Init( scale, cursorController );
+
+		// With a lower screen, only the money and the date stay over the park.
+		// Under the buttons docked before it.
+		SecondScreen.Dock( this, strip, docked => { if ( docked ) strip.GetParent().MoveChild( strip, 1 ); } );
+		SecondScreen.Dock( this, cluster );
+		// A row of its own above the category buttons: they share one strip on the park's screen.
+		SecondScreen.Dock( this, toolPalette, docked =>
+		{
+			float raise = docked ? scale.F( BarHeight ) : 0;
+			toolPalette.AnchorRight = docked ? 1 : 0.41f;
+			toolPalette.OffsetTop = -scale.F( BarHeight - 5 ) - raise;
+			toolPalette.OffsetBottom = -scale.F( 5 ) - raise;
+			foreach ( var button in toolPalette.GetChildren().OfType<Button>() )
+				button.Flat = !docked;
+		} );
+		if ( SecondScreen.Instance is { } screen )
+		{
+			void Arrange()
+			{
+				float shift = screen.Active ? scale.F( 170 ) : 0;
+				statusWidget.OffsetLeft = scale.F( 178 ) - shift;
+				statusWidget.OffsetRight = scale.F( 306 ) - shift;
+			}
+			screen.Changed += Arrange;
+			TreeExiting += () => screen.Changed -= Arrange;
+			Arrange();
+		}
+		_docked = new Control[] { strip, cluster };
 	}
 
 	public override void _Process( double delta )
-		=> _bar.Visible = _context.CamcorderCamera?.Current != true;
+	{
+		_bar.Visible = _context.CamcorderCamera?.Current != true;
+		// Docked pieces have left the bar, and its visibility with it.
+		foreach ( var piece in _docked )
+			piece.Visible = _bar.Visible;
+	}
 
 	private void OpenGameMenu() => Find<PauseMenu>( GetTree().Root )?.OpenGameMenu();
 

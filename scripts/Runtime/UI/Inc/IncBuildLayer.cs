@@ -36,31 +36,42 @@ public partial class IncBuildLayer : CanvasLayer
 
 		_attractDialog = new IncAttractDialog();
 		root.AddChild( _attractDialog );
+		SecondScreen.DockDialog( this, _attractDialog );
 		_attractDialog.Init( loader, scale );
 		_attractDialog.PlaceRequested += OnPlaceRequested;
 		_attractDialog.CanPlace = definition => _cursorController?.CanSelectFromCatalogue( definition ) ?? true;
 
 		_parkAwardsDialog = new IncParkAwardsDialog();
 		root.AddChild( _parkAwardsDialog );
+		SecondScreen.DockDialog( this, _parkAwardsDialog );
 		_parkAwardsDialog.Init( loader, scale );
 
 		_attractListDialog = new IncAttractionListDialog();
 		root.AddChild( _attractListDialog );
+		SecondScreen.DockDialog( this, _attractListDialog );
 		_attractListDialog.Init( loader, scale );
 		RideDialog.ShowList = () => _attractListDialog.Open();
 
 		_hireStaffDialog = new IncHireStaffDialog();
 		root.AddChild( _hireStaffDialog );
+		SecondScreen.DockDialog( this, _hireStaffDialog );
 		_hireStaffDialog.Init( loader, scale );
 		_hireStaffDialog.HireRequested = slot => _cursorController?.BeginStaffPlacement( slot );
 
 		_researchLabDialog = new IncResearchLabDialog();
 		root.AddChild( _researchLabDialog );
+		SecondScreen.DockDialog( this, _researchLabDialog );
 		_researchLabDialog.Init( loader, scale );
 
 		_bottomBar = new IncBottomBar();
 		root.AddChild( _bottomBar );
 		_bottomBar.Init( scale, OnBottomBarCommand );
+		// Below, the dock holds the left corner, so the categories move right.
+		SecondScreen.Dock( this, _bottomBar, docked =>
+		{
+			_bottomBar.AnchorLeft = docked ? 0 : 0.42f;
+			_bottomBar.OffsetLeft = docked ? scale.F( 6 ) : 0;
+		} );
 
 		_staffDialog = Window( new IncStaffDialog() );
 		_trainingDialog = Window( new IncTrainingDialog() );
@@ -69,6 +80,7 @@ public partial class IncBuildLayer : CanvasLayer
 		_parkDialog = Window( new IncParkInfoDialog() );
 		_visitorDialog = Window( new IncVisitorDialog() );
 		_mapDialog = Window( new IncMapDialog() );
+		AddLowerScreenMap( root, scale );
 		_staffDialog.Hire = _hireStaffDialog.Open;
 		_staffDialog.Train = _trainingDialog.Show;
 		_trainingDialog.ShowStaff = () => _staffDialog.Open();
@@ -77,6 +89,7 @@ public partial class IncBuildLayer : CanvasLayer
 		{
 			root.AddChild( window );
 			window.Init( loader );
+			SecondScreen.DockDialog( this, window );
 			return window;
 		}
 
@@ -85,6 +98,7 @@ public partial class IncBuildLayer : CanvasLayer
 		missions.Init( loader );
 		_missionDialog = new IncMissionDialog();
 		root.AddChild( _missionDialog );
+		SecondScreen.DockDialog( this, _missionDialog );
 		_missionDialog.Init( missions, loader );
 		missions.Announce += _missionDialog.Open;
 		_researchLabDialog.Obstacle = () => missions.Here && missions.Mission?.BlockingObstacle is { ResearchEffort: > 0 } blocking
@@ -93,6 +107,23 @@ public partial class IncBuildLayer : CanvasLayer
 
 		_cameraStaticOverlay = new IncCameraStaticOverlay();
 		root.AddChild( _cameraStaticOverlay );
+	}
+
+	// The lower screen's own map, under the toolbar. It only exists on screen while docked.
+	private void AddLowerScreenMap( Control root, GameUiScale scale )
+	{
+		var map = _mapDialog.CreateLiveMap();
+		map.Name = "LowerMap";
+		map.Visible = false;
+		map.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
+		map.OffsetBottom = -scale.F( IncHudOverlay.BarHeight * 2 );
+		root.AddChild( map );
+		SecondScreen.Dock( this, map, docked =>
+		{
+			map.Visible = docked;
+			// Just above the background, so every button and popup takes the finger first.
+			if ( docked ) map.GetParent().MoveChild( map, 1 );
+		} );
 	}
 
 	public void BindCursorController( ParkCursorController cursorController )

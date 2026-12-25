@@ -140,8 +140,46 @@ public partial class PauseMenu : CanvasLayer
 
 		var help = BuildPadHelp( french );
 		root.AddChild( help );
+		DockPauseMenu( root, side, column, title, help );
 		root.VisibilityChanged += () => help.Visible = Input.GetConnectedJoypads().Count > 0;
 		return root;
+	}
+
+	// With a lower screen the buttons go there and the park keeps the yellow word.
+	private void DockPauseMenu( Control root, Panel side, VBoxContainer column, Label title, Control help )
+	{
+		var word = new Label { Text = "PAUSE", HorizontalAlignment = HorizontalAlignment.Center, Visible = false,
+			AnchorRight = 1, OffsetTop = 40, OffsetBottom = 180, MouseFilter = Control.MouseFilterEnum.Ignore };
+		if ( LoadBiglaFont() is { } font )
+			word.AddThemeFontOverride( "font", font );
+		word.AddThemeFontSizeOverride( "font_size", 120 );
+		word.AddThemeColorOverride( "font_color", Colors.Yellow );
+		root.AddChild( word );
+
+		bool docked = false;
+		void Show()
+		{
+			side.Visible = !docked || root.Visible;
+			// The last child takes the finger first, and the park's buttons dock after this menu.
+			if ( docked && root.Visible ) side.MoveToFront();
+		}
+		root.VisibilityChanged += Show;
+		SecondScreen.Dock( this, side, below =>
+		{
+			docked = below;
+			word.Visible = below;
+			title.Visible = !below;
+			side.AnchorRight = below ? 1 : 0;
+			side.OffsetRight = below ? 0 : 600;
+			side.ZIndex = below ? 500 : 0;
+			column.AnchorLeft = column.AnchorRight = below ? 0.5f : 0;
+			column.OffsetLeft = below ? -250 : 50;
+			column.OffsetRight = column.OffsetLeft + 500;
+			column.OffsetTop = 56;
+			column.OffsetBottom = 1016;
+			help.Position = new Vector2( below ? 540 : 850, 190 );
+			Show();
+		} );
 	}
 
 	private void AddMenuItem( VBoxContainer parent, Symbol symbol, string label, System.Action action )
