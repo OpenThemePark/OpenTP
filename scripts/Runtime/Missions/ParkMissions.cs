@@ -138,8 +138,15 @@ public sealed partial class ParkMissions : Node
 		if ( !Here )
 			return;
 
-		if ( !Completed && MissionRules.Complete( Requirements() ) )
+		bool met = !Completed && (ForceReady || MissionRules.Complete( Requirements() ));
+		// An obstacle waits for the player to start its clearing; the rest passes on its own.
+		if ( met && !TakesWork )
 			Complete();
+		else if ( met && _progress.GetValue( "campaign", "ready", -1 ).AsInt32() != Number )
+		{
+			Save( "ready", Number );
+			Announce?.Invoke();
+		}
 		else if ( _progress.GetValue( "campaign", "briefed", -1 ).AsInt32() != Number )
 		{
 			Save( "briefed", Number );
@@ -147,6 +154,21 @@ public sealed partial class ParkMissions : Node
 			Announce?.Invoke();
 		}
 	}
+
+	private bool TakesWork => Mission?.BlockingObstacle is { Staff.Length: > 0 };
+
+	/// <summary>Stands in for the conditions in tests of what follows them.</summary>
+	public bool ForceReady { get; set; }
+
+	/// <summary>Whether the obstacle can be cleared now: everything is there and the player has not said so.</summary>
+	public bool AwaitingStart => !Completed && Here && TakesWork &&
+		(ForceReady || MissionRules.Complete( Requirements() ));
+
+	/// <summary>The employees filling an ability an obstacle asks for; they are assigned on their own.</summary>
+	public IEnumerable<string> Assigned( MissionRequirement need )
+		=> _loader.Staff?.Members
+			.Where( member => member.Role == need.Role && _loader.Staff.AbilityOf( member.EntityId ) == need.Ability )
+			.Take( need.Target ).Select( member => member.Name.Replace( '\n', ' ' ) ) ?? [];
 
 	// The window's mail speaks: the advisor is not the sender and does not appear.
 	public void Speak() => _loader.PlaySpeech( Completed ? CompletedVoice : BriefingVoice + Number );

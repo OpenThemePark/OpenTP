@@ -146,12 +146,25 @@ void fragment() {
 			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 24, Ink ) );
 		else
 			foreach ( var requirement in _missions.Requirements() )
+			{
 				_requirements.AddChild( Line( requirement ) );
+				if ( requirement.Kind != MissionRequirementKind.Staff )
+					continue;
+				var names = string.Join( ", ", _missions.Assigned( requirement ) );
+				var assigned = Text( $"      {Caption( 89 )} : {(names.Length > 0 ? names : "—")}", 21, Ink );
+				assigned.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				_requirements.AddChild( assigned );
+			}
 
 		_voice.Visible = true;
 		_accept.Visible = false;
 		_proceed.Name = _missions.Completed && number < ParkMissions.Count - 1 ? "mission_next" : "mission_close";
 		_proceed.Text = _proceed.Name == "mission_next" ? T( "Next mission", "Mission suivante" ) : T( "Proceed", "Continuer" );
+		if ( !_onChallenges && _missions.AwaitingStart )
+		{
+			_proceed.Name = "mission_activate";
+			_proceed.Text = T( "Clear the obstacle", "Dégager l'obstacle" );
+		}
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
 		_test.Visible = _fail.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
@@ -384,9 +397,12 @@ void fragment() {
 		footer.AddChild( _voice );
 		_proceed = Push( "mission_close", "", () =>
 		{
+			bool clear = _proceed.Name == "mission_activate";
 			if ( _proceed.Name == "mission_next" )
 				_missions.Next();
 			Close();
+			if ( clear )
+				_missions.Complete();
 		} );
 		_proceed.CustomMinimumSize = new Vector2( 360, 68 );
 		footer.AddChild( _proceed );

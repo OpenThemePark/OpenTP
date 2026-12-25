@@ -38,7 +38,25 @@ func run():
 	check(loader.OpenExpansions() == 1, "no land opens with the site")
 	await frames(150)
 	await shot("site")
-	root.find_child("ParkMissions", true, false).Complete()
+	var missions := root.find_child("ParkMissions", true, false)
+	var dialog := root.find_child("MissionDialog", true, false)
+	# The briefing is put away; the park then says the work can start.
+	var close: Button = root.find_child("mission_close", true, false)
+	if close != null and close.is_visible_in_tree(): close.pressed.emit()
+	await frames(5)
+	missions.ForceReady = true
+	for i in 300:
+		if dialog.visible: break
+		await process_frame
+	var activate: Button = root.find_child("mission_activate", true, false)
+	check(activate != null and activate.is_visible_in_tree(), "with everything there, the mail offers to clear it")
+	check(loader.ObstacleState(LAKE) == "site", "nothing clears on its own")
+	root.find_child("mission_details", true, false).pressed.emit()
+	await frames(5)
+	await shot("assigned")
+	activate = root.find_child("mission_activate", true, false)
+	activate.pressed.emit()
+	await frames(2)
 	check(loader.ObstacleState(LAKE) == "solved", "passing the mission clears the lake")
 	await frames(120)
 	await shot("solving")
