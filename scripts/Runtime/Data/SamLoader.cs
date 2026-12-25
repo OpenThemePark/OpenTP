@@ -713,6 +713,10 @@ public static class SamLoader
 			LoadNewHoardings     = Bool( sf, "Completion.LoadNewHoardings" ),
 			EndingTheme          = Int( sf, "Completion.EndingTheme" ),
 			EndOfGame            = Bool( sf, "Completion.EndOfGame" ),
+			RequiredPromotion    = Int( sf, "Promotion.Number" ),
+			RequiredChallengeTheme = Int( sf, "RequiredChallenges.Theme" ),
+			RequiredChallengeCount = Int( sf, "RequiredChallenges.Number" ),
+			RequiredGoldenTickets = Int( sf, "Obstacle.GoldenTickets" ),
 		};
 
 		var stats = new List<TpiExitStatistic>();

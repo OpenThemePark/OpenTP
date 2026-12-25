@@ -21,7 +21,13 @@ public sealed record MissionStaffNeed( SimulationStaffRole Role, int Ability, in
 public sealed record MissionObstacle( int ObjectId, int ResearchEffort, int GoldenTickets, IReadOnlyList<MissionStaffNeed> Staff );
 
 public sealed record MissionGoals( int Number, MissionObstacle? Obstacle, int ObjectToOpen,
-	IReadOnlyList<MissionStatistic> Statistics );
+	IReadOnlyList<MissionStatistic> Statistics )
+{
+	public int Promotion { get; init; }
+	public int ChallengesToWin { get; init; }
+	/// <summary>Golden tickets a mission without an obstacle asks for.</summary>
+	public int GoldenTickets { get; init; }
+}
 
 /// <summary>What the park can tell. A null value or function is not simulated yet.</summary>
 public sealed record MissionFacts(
@@ -34,7 +40,11 @@ public sealed record MissionFacts(
 	int? GoldenTickets = null,
 	bool? ObstacleOpened = null,
 	Func<SimulationStaffRole, int>? HiredStaff = null,
-	Func<SimulationStaffRole, int, int>? TrainedStaff = null );
+	Func<SimulationStaffRole, int, int>? TrainedStaff = null )
+{
+	public int? PromotionLevel { get; init; }
+	public int? ChallengesWon { get; init; }
+}
 
 public enum MissionRequirementKind
 {
@@ -44,6 +54,8 @@ public enum MissionRequirementKind
 	GoldenTickets,
 	Staff,
 	Open,
+	Promotion,
+	Challenges,
 }
 
 /// <param name="Current">Progress towards <paramref name="Target"/>, null when the game cannot tell.</param>
@@ -92,7 +104,16 @@ public static class MissionRules
 			}
 		}
 
-		if ( goals.ObjectToOpen > 0 || goals.Obstacle != null )
+		if ( goals.Obstacle == null && goals.GoldenTickets > 0 )
+			list.Add( new( MissionRequirementKind.GoldenTickets, facts.GoldenTickets, goals.GoldenTickets ) );
+		if ( goals.Promotion > 0 )
+			list.Add( new( MissionRequirementKind.Promotion, facts.PromotionLevel, goals.Promotion ) );
+		if ( goals.ChallengesToWin > 0 )
+			list.Add( new( MissionRequirementKind.Challenges, facts.ChallengesWon, goals.ChallengesToWin ) );
+
+		// A gate that only waits for the player's standing opens with the mission.
+		bool earned = goals.Promotion > 0 || goals.ChallengesToWin > 0 || goals.GoldenTickets > 0;
+		if ( goals.Obstacle != null || goals.ObjectToOpen > 0 && !earned )
 			list.Add( new( MissionRequirementKind.Open, Flag( facts.ObstacleOpened ), 1 ) );
 
 		foreach ( var statistic in goals.Statistics.Where( s => s.Type != MissionStatisticType.None ) )

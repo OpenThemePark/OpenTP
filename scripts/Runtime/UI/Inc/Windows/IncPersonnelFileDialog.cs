@@ -362,7 +362,10 @@ public partial class IncPersonnelFileDialog : Control
 	private static IEnumerable<string> EnumerateOwnProfileDirectories()
 	{
 		string root = LevelLoader.SaveRoot;
-		return Directory.Exists( root ) ? Directory.GetDirectories( root ).OrderByDescending( Directory.GetLastWriteTimeUtc ) : [];
+		// Free play saves belong to no player.
+		return Directory.Exists( root ) ? Directory.GetDirectories( root )
+			.Where( d => Path.GetFileName( d ) != LevelLoader.FreeSaveFolder )
+			.OrderByDescending( Directory.GetLastWriteTimeUtc ) : [];
 	}
 
 	private static bool SameName( string profile, string own )
@@ -386,6 +389,8 @@ public partial class IncPersonnelFileDialog : Control
 			_message.Text = French ? "Impossible de lire cette sauvegarde." : "Could not read this save.";
 			return;
 		}
+		if ( path == null )
+			ParkMissions.NewCampaign();
 		Close();
 		GetTree().Paused = false;
 		Callable.From( () => _loader.EnterFromFiles( player, park, path, save ) ).CallDeferred();

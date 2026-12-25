@@ -20,6 +20,14 @@ public class TpiMissionInfo
 	public int  EndingTheme          { get; set; }  // theme for cutscene
 	public bool EndOfGame            { get; set; }
 
+	/// <summary>Promotion.Number: the promotion level the player must have.</summary>
+	public int  RequiredPromotion    { get; set; }
+	/// <summary>RequiredChallenges: challenges to have won in a theme's park.</summary>
+	public int  RequiredChallengeTheme { get; set; }
+	public int  RequiredChallengeCount { get; set; }
+	/// <summary>Obstacle.GoldenTickets, which missions without an obstacle set too.</summary>
+	public int  RequiredGoldenTickets { get; set; }
+
 	// ── Win conditions ────────────────────────────────────────────────────────
 	public TpiExitStatistic[] ExitStatistics { get; set; } = System.Array.Empty<TpiExitStatistic>();
 

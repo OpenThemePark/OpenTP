@@ -13,6 +13,9 @@ public sealed partial class ParkMissions
 	// and customers of one attraction.
 	private const int HotDogs = 2, Drinks = 3, Balloons = 6, DrinkAndIceTakings = 45,
 		Happiness = 36, VisitorCount = 37, RideCustomers = 17;
+	// The two that bring the first promotions: the worst state of repair of any ride
+	// (005b7d30), and the satisfaction of one ride's customers (005e6d80).
+	private const int SafetyReview = 46, RideSatisfaction = 48;
 	// UsageInfo.ShopType and SpecialIngredient.
 	private const int FoodShop = 2, DrinkShop = 4, BalloonShop = 6;
 	private const int Sausage = 1, Ice = 3, Sugar = 4;
@@ -29,6 +32,9 @@ public sealed partial class ParkMissions
 
 	/// <summary>The figure a challenge stands at, zero when the park does not run it.</summary>
 	public int ChallengeValue( int id ) => _runs.TryGetValue( id, out var entry ) ? entry.Run.Value : 0;
+
+	/// <summary>The state as a number for scripts: 1 is offered; -1 when the park does not run it.</summary>
+	public int ChallengeStage( int id ) => ChallengeStateOf( id ) is { } state ? (int)state : -1;
 
 	/// <summary>Takes on an offered challenge.</summary>
 	public bool AcceptChallenge( int id )
@@ -58,6 +64,8 @@ public sealed partial class ParkMissions
 			return;
 		if ( _boardPark != _loader.CurrentLevel )
 			BuildBoard();
+		if ( _loader.Staff is { } staff && staff.Pool.PromotionLevel != PromotionLevel )
+			staff.Pool.PromotionLevel = PromotionLevel;
 
 		foreach ( var (id, (challenge, run)) in _runs )
 		{
@@ -67,6 +75,8 @@ public sealed partial class ParkMissions
 			{
 				Happiness => visitors.All.Count == 0 ? 0 : (int)visitors.All.Average( v => v.Happiness ),
 				VisitorCount => visitors.All.Count,
+				SafetyReview => (int)Rides( info => info.WhichUiType == 0 ).Select( ride => ride.Condition ).DefaultIfEmpty( 100 ).Min(),
+				RideSatisfaction => Rides( info => info.Id == challenge.Object ).Select( ride => ride.Satisfaction ).FirstOrDefault(),
 				_ => Total( challenge ) - _baselines.GetValueOrDefault( id ),
 			};
 			run.CheckTrigger( day, Number, Triggered( challenge, visitors.All.Count ) );
@@ -92,7 +102,7 @@ public sealed partial class ParkMissions
 		var inPark = SamLoader.LoadLevel( $"levels/{_boardPark}" ).ChallengeTypes;
 		foreach ( var c in ParkChallenges.Load() )
 		{
-			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers) ||
+			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction) ||
 				 ChallengeWon( c.Id ) == true )
 				continue;
 			_runs.Add( c.Id, (c, new ChallengeRun( new ChallengeRule( c.Type, c.Days, c.Preparation, c.Target,
@@ -118,7 +128,7 @@ public sealed partial class ParkMissions
 		HotDogs => Rides( IsHotDogShop ).Any(),
 		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ) >= challenge.Trigger,
 		DrinkAndIceTakings => Rides( IsDrinkShop ).Any() && Rides( IsIceShop ).Any() && visitors > 25,
-		RideCustomers => Rides( info => info.Id == challenge.Object ).Any(),
+		RideCustomers or RideSatisfaction => Rides( info => info.Id == challenge.Object ).Any(),
 		_ => visitors >= challenge.Trigger,
 	};
 

@@ -32,11 +32,35 @@ public sealed partial class ParkMissions : Node
 	public int Number { get; private set; }
 	public bool Completed { get; private set; }
 
+	// Counts the campaigns started, so that the running node reads the new progress.
+	private static int _campaigns;
+	private int _campaign;
+
+	/// <summary>A new player starts at the first mission; the previous progress is kept aside.</summary>
+	internal static void NewCampaign()
+	{
+		if ( Godot.FileAccess.FileExists( Store ) )
+		{
+			DirAccess.CopyAbsolute( Store, Store + ".bak" );
+			DirAccess.RemoveAbsolute( Store );
+		}
+		_campaigns++;
+	}
+
 	public void Init( LevelLoader loader )
 	{
 		_loader = loader;
 		Name = "ParkMissions";
+		Read();
+	}
+
+	private void Read()
+	{
+		_campaign = _campaigns;
+		_progress.Clear();
 		_progress.Load( Store );
+		_park = _boardPark = "";
+		_announcePending = false;
 		Number = Math.Clamp( _progress.GetValue( "campaign", "mission", 0 ).AsInt32(), 0, Count - 1 );
 		Completed = _progress.GetValue( "campaign", "completed", false ).AsBool();
 	}
@@ -61,6 +85,16 @@ public sealed partial class ParkMissions : Node
 		return false;
 	}
 
+	/// <summary>The player's promotion level: challenges give it, agencies and missions ask for it.</summary>
+	public int PromotionLevel => _progress.GetValue( "campaign", "promotion", 0 ).AsInt32();
+
+	// How many of a theme's park challenges are won (0 arabian, 1 science, 2 water).
+	private int ChallengesWonIn( int theme )
+	{
+		var park = ParkOf( new TpiMissionInfo { EndingTheme = theme } );
+		return SamLoader.LoadLevel( $"levels/{park}" ).ChallengeTypes.Count( id => ChallengeWon( id ) == true );
+	}
+
 	/// <summary>Whether a challenge was won or lost, or null while it has no result.</summary>
 	public bool? ChallengeWon( int id )
 		=> _progress.HasSectionKey( "challenges", $"{id}" ) ? _progress.GetValue( "challenges", $"{id}" ).AsBool() : null;
@@ -72,6 +106,7 @@ public sealed partial class ParkMissions : Node
 		{
 			_loader.Finance?.AddIncome( challenge.Cash );
 			_progress.SetValue( "campaign", "tickets", GoldenTickets + Math.Max( 1, challenge.GoldenTickets ) );
+			_progress.SetValue( "campaign", "promotion", Math.Max( PromotionLevel, challenge.Promotion ) );
 		}
 		_progress.SetValue( "challenges", $"{challenge.Id}", won );
 		_progress.Save( Store );
@@ -87,6 +122,8 @@ public sealed partial class ParkMissions : Node
 
 	public override void _Process( double delta )
 	{
+		if ( _campaign != _campaigns )
+			Read();
 		// A park just entered is left a moment before anyone speaks.
 		if ( _park != _loader.CurrentLevel )
 		{
@@ -255,7 +292,11 @@ public sealed partial class ParkMissions : Node
 				.Select( s => new MissionStaffNeed( MissionRules.RoleOfStaffType( s.StaffType ), s.Ability, s.Number ) ).ToList() )
 			: null;
 		var goals = new MissionGoals( mission.Number, obstacle, mission.ObstacleOpenedId,
-			mission.ExitStatistics.Select( s => new MissionStatistic( (MissionStatisticType)s.Type, s.TargetValue ) ).ToList() );
+			mission.ExitStatistics.Select( s => new MissionStatistic( (MissionStatisticType)s.Type, s.TargetValue ) ).ToList() )
+		{
+			Promotion = mission.RequiredPromotion, ChallengesToWin = mission.RequiredChallengeCount,
+			GoldenTickets = mission.RequiredGoldenTickets,
+		};
 
 		var finance = _loader.Finance;
 		var visitors = _loader.Visitors;
@@ -276,7 +317,11 @@ public sealed partial class ParkMissions : Node
 			HasResearchLab: visitors == null ? null : _loader.HasResearchRoom(),
 			ObstacleResearched: researched,
 			GoldenTickets: tickets,
-			ObstacleOpened: opened );
+			ObstacleOpened: opened )
+		{
+			PromotionLevel = PromotionLevel,
+			ChallengesWon = mission.RequiredChallengeCount > 0 ? ChallengesWonIn( mission.RequiredChallengeTheme ) : null,
+		};
 		return MissionRules.Evaluate( goals, facts );
 	}
 

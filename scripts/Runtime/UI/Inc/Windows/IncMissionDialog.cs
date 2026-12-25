@@ -502,6 +502,8 @@ void fragment() {
 			MissionRequirementKind.Staff => T( "Trained staff", "Personnel formé" ) +
 				$" : {Role( requirement.Role )} — {UiText.Personnel( "ABILITIES", requirement.Ability )}",
 			MissionRequirementKind.Open => T( "Open the new area", "Ouvrir le nouvel espace" ),
+			MissionRequirementKind.Promotion => T( "Promotion level", "Niveau de promotion" ),
+			MissionRequirementKind.Challenges => T( "Challenges won in the other park", "Défis réussis dans le parc demandé" ),
 			_ => requirement.Statistic switch
 			{
 				MissionStatisticType.BankBalance => T( "Money in the bank, loans excluded", "Argent en banque, emprunts exclus" ),
