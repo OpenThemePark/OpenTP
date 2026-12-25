@@ -4,12 +4,14 @@ summary: Arrival, spawn, gate admission, walking and leaving of visitors in Game
 kind: reference
 status: active
 audience: both
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 source_paths:
   - OGData/Game.exe
   - source/OpenTP.Simulation/World
   - source/OpenTP.Simulation/Visitors
   - scripts/Runtime/Visitors/ParkVisitors.cs
+  - scripts/Runtime/Visitors/ParkVisitors.Presentation.cs
+  - scripts/Runtime/UI/Inc/Windows/IncVisitorDialog.cs
 related:
   - index.md
   - subsystem-peep.md
@@ -259,8 +261,8 @@ path tile, then five random tiles within 5.
   (budget 60000), shortened and completed with diagonal corners. The mover keeps a window of
   five waypoints, 16.16 fixed point, one step per park turn, top speed `0x3333`.
 - The mode is 0 inside the park, 1 outside.
-- `0060b3f0` (table `009cfb20`) only selects the walk or run animation. `0060b460` advances
-  the animation by `distance * 3.829657e-05` frames, doubled when walking.
+- `0060b3f0` (table `009cfb20`) only selects the walk or run animation. `0060b460` gives
+  the sprite a new frame time, not a frame count: see [walk pace](#walk-pace).
 
 ## Runtime
 
@@ -269,6 +271,84 @@ player paths (not queues) into `NativeParkMap`, drives the park's `bus` script i
 the animation test loop, takes the closed flag and gate status from the entrance gate script,
 and collects the fee into the park account. The ticket price is set from the gate's "Edit
 entrance" menu (a stand-in screen, not the original one).
+
+## Walk pace
+
+`0060b460` computes `speed = distance * 3.829657e-05` (distance of the turn, 65536 to a tile),
+doubled when walking. `005d10f0` turns it into `62.0 / speed` milliseconds per frame
+(`0093e11c` = 62.0), truncated and held at 250 at most. `005d1080` hands it to the sprite
+(`004e42b0`, sprite +0x80), which advances on its own clock. At top speed (0x3333 a turn) a
+walker changes frame every 61 ms, a runner every 123 ms. Walk and run have 8 frames.
+
+OpenTPI advanced by `speed` frames once a turn, four times too slowly, which made visitors
+slide. Ported in `Visitors.NativeAnimation`; `ParkVisitors` advances the frame every drawn
+frame.
+
+## Thoughts (`00638960`, `006388f0`, `0060fc60`)
+
+The thoughts object of a person keeps the last thought (+0x80), the bubble sprite (+0x84) and
+the turn it went up (+0x8c). A thought is also its line in `THOUGHTS.str`.
+
+- Nothing happens when the same thought is up; a mischief (21) holds 120 turns against any.
+- The type is stored first. The bubble goes up only if `gap` turns passed since the last one:
+  20 for 1-4, 7 and 14; 60 for 8-11 and 22; 40 for 23; none for the others.
+- No bubble in the first person view (`DAT_00a1465c & 0x16`).
+- The bubble goes after 12 turns (120 for a mischief).
+- Its picture is one animation of sprite set 13: `Spr_tb` (16) then `Spr_tc` (14). The switch
+  maps thoughts 1-30 to 8, 9, 10, 14, 11, 12, 15, 0, 1, 2, 3, 5, 4, 6, 7, 13, 16, 17, 18, 19,
+  20, 24, 25, 21, 23, 27, 26, 22, 29, 28. The sprites' draw offset puts it above the head.
+
+`00619b50` (every fourth turn of a person, not on a ride) calls `0060fc60` one time in ten.
+Thresholds are `PeepInfo.ThoughtBubble*` in the settings (`ThoughtSettings`). In order: hunger
+and thirst both over 90 (3); toilet over `NeedTheLoo` (4); hunger (1); thirst (2); nausea over
+`Sick` (14); littered share around over `Mess` (7); happiness over `Happy` (9) or under
+`Unhappy` (11).
+
+Events ported: fee too dear (6); ride not exciting enough (12), too exciting (15), queue too
+long (16); too long at one place (12); toilet need reaching 95 (4); nowhere to stroll (17);
+thrown out of a shut ride, one in three (13); side show lost (6); after a use, a happiness
+change over 14 gives 5 and under 5 gives 6 (`00612740`, `HappyDiffFor*` 24, 14, 5, 1); shops
+and toilets are left out, their change weighing factors not ported.
+
+The denominator of the litter share (path tiles of the square of four tiles around) is
+**inferred**. Not ported: thoughts of pranks, rumours, weather and staff; the gate on
+`DAT_00c65b80`.
+
+## Voices and crowd (`0060be90`, bank `cat_kids`)
+
+`0060be90` plays a `cat_kids` sound at the person's place.
+
+| Sound | When | Who |
+|-------|------|-----|
+| `0x4d` | a cheer (acts 5-9 of `0060fb30`) | `id % 3 == 0` |
+| `0x7e` | an upset gesture (act 4) | `id % 3 == 0` |
+| `0xd5` | a very poor visit (act 10) | `id % 3 == 0` |
+| `0x85` | the toilet thought of `0060fc60` | `id & 0xf == 0` |
+| `0x80` | giving up a queue (`00619700`) | `id & 7 == 0` |
+| `0xcc` | being sick | all |
+| `0xd0` | paying (`006126d0`) | all |
+
+Not ported: `0x84` (in `00612740`, food portion or quality), `0xcf` (a prank), `0x80` on
+removal by staff. The gestures themselves are not animated: the visitor stands.
+
+`006a4fd0` counts the persons within four tiles of the tile watched (`005b19c0`, capped at
+100) and `00657080` sets control 7 of sound `0x5b`, a looping sequence whose groups are chosen
+by that value: the murmur of the crowd. `ParkVisitors.MurmurCrowd` does the same each turn
+with the middle of the view, or the camcorder's position.
+
+## Visitor card and list
+
+`00599400` builds the card and `00599b80` fills it: number (+0x200); rides (+0x1ec), side shows
+(+0x1f4), prizes (+0x1f8) and purchases (+0x1f0) tried or won; happiness bar (`happygrad.tga`,
++0x1bc); preferred excitement bar (`ridestatbar.tga`, +0x2a8); status as `KIDSTATES` of the
+state (the attraction's name while riding); thought picture and text. The card shows **no**
+cash nor time in the park. `0051e4a0` and `0051ece0` build the list: number, kind,
+satisfaction, thought.
+
+`IncVisitorDialog` shows the same figures with OpenTPI's window skin; layout, plain bars in
+place of the two textures and the follow button are OpenTPI's. A click on a visitor with the
+selection tool opens the card. **Not traced:** which click opens it in the original, and the
+previous and next buttons. Female forms of the status and thought lines are not chosen.
 
 Sprites come from `esprites.wad/Generic/{Kids,Parents,Grandparents}`: animation 0 stands,
 1 walks, 2 runs (kids only); direction 0 is the back view, 2 the profile facing screen
@@ -280,7 +360,8 @@ takes passengers by opcodes the machine carries out: `BOUNCE`, `WALKON` or scrip
 with `ADDHEAD`. Bouncing riders are drawn; the others are out of sight while on the ride.
 Only the bellows has been checked in game.
 
-`tools/test_visitors.gd` checks the loop on screen and `tools/test_ride_visitors.gd` a whole
+`tools/test_visitor_life.gd` checks walk pace, bubbles, voices, the crowd and the card,
+`tools/test_visitors.gd` the loop on screen and `tools/test_ride_visitors.gd` a whole
 ride.
 
 ## Needs, shops and litter
@@ -311,7 +392,7 @@ Inferred or OpenTPI choices: win chance is `100 - InitChanceOfLoosing` and the p
 turns away; cleaning takes 20 turns and a repair 80; a handyman sees litter 16 tiles away; an
 entertainer within 3 tiles gives 1 happiness a need tick. `RideVomitDivisor` is left at 10.
 
-Not ported: the food ingredient, weather on needs, items in hand, pranks, thought bubbles,
+Not ported: the food ingredient, weather on needs, items in hand, pranks,
 staff tiredness, rest rooms, patrol areas, training, strikes, crime, plants and research.
 
 ## Differences from the original, not ported
@@ -323,7 +404,7 @@ staff tiredness, rest rooms, patrol areas, training, strikes, crime, plants and 
 - The steps onto the ride and out of it are straight (`0060b8e0` and `0060b7f0` route them
   across one tile).
 - Riders that walk on (`WALKON`) or sit (`ADDHEAD`) are not drawn.
-- Thoughts, pranks, the advisor price messages.
+- Pranks, the advisor price messages.
 - Weather does not change the load (always 100%).
 - The order of the sprite sheets within a generation (`006902f0`) is unverified.
 - Booth facing (`0061a540`, state 4) is not applied.

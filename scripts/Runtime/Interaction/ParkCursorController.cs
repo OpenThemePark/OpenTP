@@ -392,6 +392,14 @@ public partial class ParkCursorController : Node
 		if ( TryGetHoveredTile( out var tile, out _ ) && TryResumeQueue( tile ) )
 			return true;
 
+		// A person stands in front of whatever is behind them.
+		if ( _context.Loader.Visitors?.PickAt( _context.ParkCamera!, mouse.Position ) is { } visitor &&
+			 _context.Loader.GetParent().FindChild( "IncUi", true, false ) is IncUi ui )
+		{
+			ui.Build.ShowVisitor( visitor.Id );
+			return true;
+		}
+
 		var clicked = ObjectInteractor.Pick( GetTree(), mouse.Position, o => o.HasWindow );
 		clicked?.OpenWindow();
 		return clicked != null;

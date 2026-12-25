@@ -116,6 +116,8 @@ public class NativeVisitorsTests
 		public IReadOnlyList<NativeCell> ResearchRooms => Labs;
 		public List<NativeStaff> Graduates = [];
 		public void Trained( NativeStaff staff ) => Graduates.Add( staff );
+		public List<(int Person, int Sound)> Voices = [];
+		public void Voice( NativeVisitor person, int sound ) => Voices.Add( (person.Id, sound) );
 	}
 
 	// What the bellows script does with its variables: takes the name, keeps the person a
@@ -239,6 +241,7 @@ public class NativeVisitorsTests
 		}
 
 		Assert.Equal( 3, out_.Count );
+		Assert.All( visitors.All, visitor => Assert.True( visitor.RidesTried > 0 ) );
 		Assert.Equal( out_.OrderBy( id => id ), script.Carried.Distinct().OrderBy( id => id ) );
 		Assert.Superset( new HashSet<NativeVisitorState>
 		{
@@ -253,12 +256,76 @@ public class NativeVisitorsTests
 		var (visitors, park, _) = Build();
 		park.AdmissionFee = 25;
 		var visitor = visitors.Spawn();
+		var thoughts = new HashSet<int>();
 		for ( uint turn = 1; turn < 3000 && visitor.State != NativeVisitorState.AtBusStop; turn++ )
+		{
 			visitors.Tick( turn );
+			thoughts.Add( visitor.Thought );
+		}
+
 		Assert.Equal( NativeVisitorState.AtBusStop, visitor.State );
 		Assert.False( visitor.Paid );
 		Assert.Equal( 0, park.Takings );
+		// 00615e90: the price is thought about.
+		Assert.Contains( NativeThought.Disliked, thoughts );
 	}
+
+	[Fact]
+	public void ABubbleStaysTwelveTurnsAndWaitsItsGap()
+	{
+		var (visitors, _, _) = Build();
+		var person = visitors.Spawn();
+
+		// Hunger waits twenty turns between two bubbles, but the thought is held all the same.
+		NativeThought.Think( person, NativeThought.Hungry, 10 );
+		Assert.False( person.ThoughtShown );
+		Assert.Equal( NativeThought.Hungry, person.Thought );
+
+		NativeThought.Think( person, NativeThought.Great, 30 );
+		Assert.True( person.ThoughtShown );
+		NativeThought.Expire( person, 42 );
+		Assert.True( person.ThoughtShown );
+		NativeThought.Expire( person, 43 );
+		Assert.False( person.ThoughtShown );
+		Assert.Equal( NativeThought.Great, person.Thought );
+
+		// A mischief stays 120 turns and nothing interrupts it.
+		NativeThought.Think( person, NativeThought.Mischief, 100 );
+		NativeThought.Think( person, NativeThought.Great, 200 );
+		NativeThought.Expire( person, 220 );
+		Assert.True( person.ThoughtShown );
+		Assert.Equal( NativeThought.Mischief, person.Thought );
+		NativeThought.Expire( person, 221 );
+		Assert.False( person.ThoughtShown );
+	}
+
+	[Fact]
+	public void TheStateOfMindFollowsTheNeedsThenTheHappiness()
+	{
+		var (visitors, _, _) = Build();
+		var person = visitors.Spawn();
+		var settings = new ThoughtSettings();
+		// Just off the bus: happiness 50 and no pressing need.
+		Assert.Equal( 0, NativeThought.Mood( person, 0, settings ) );
+		Assert.Equal( NativeThought.Dirty, NativeThought.Mood( person, 0.5f, settings ) );
+		Assert.Equal( NativeThought.Happy, NativeThought.Mood( person, 0, settings with { Happy = 40 } ) );
+		Assert.Equal( NativeThought.Unhappy, NativeThought.Mood( person, 0, settings with { Unhappy = 60 } ) );
+		Assert.Equal( NativeThought.Hungry, NativeThought.Mood( person, 1, settings with { Hungry = -1 } ) );
+	}
+
+	// Every sheet of thoughts has its picture: 16 of Spr_tb then 14 of Spr_tc.
+	[Fact]
+	public void EveryThoughtHasItsOwnBubble()
+		=> Assert.Equal( Enumerable.Range( 0, 30 ), Enumerable.Range( 1, 30 ).Select( NativeThought.Frame ).Order() );
+
+	[Theory]
+	// Top speed, 0x3333 of a tile a turn: a walk frame every 61 ms, twice as long running.
+	[InlineData( 13107, false, 61 )]
+	[InlineData( 13107, true, 123 )]
+	[InlineData( 100, false, 250 )]
+	[InlineData( 0, false, 250 )]
+	public void TheWalkKeepsPaceWithTheGround( float distance, bool running, int milliseconds )
+		=> Assert.Equal( milliseconds, NativeAnimation.FrameMilliseconds( distance, running ) );
 
 	[Fact]
 	public void AHungryVisitorBuysFoodAtAShop()
@@ -282,6 +349,9 @@ public class NativeVisitorsTests
 		Assert.True( shop.Customers > 0 );
 		Assert.Equal( shop.Customers * 30, shop.Takings );
 		Assert.Equal( shop.Customers * 20, park.Sales );
+		Assert.Equal( shop.Customers, visitors.All.Sum( visitor => visitor.Purchases ) );
+		// The money is heard at each sale.
+		Assert.Equal( shop.Customers, park.Voices.Count( voice => voice.Sound == 0xd0 ) );
 		Assert.Contains( visitors.All, visitor => visitor.Litter > 0 );
 	}
 

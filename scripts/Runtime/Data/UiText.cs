@@ -92,7 +92,7 @@ public static class UiText
 
 		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES", "MISSION_DESC", "OBJECTIVE_COMPLETE", "ABILITIES",
 			"CHALLENGE_TITLES", "CHALLENGE_SPECIFIC", "CHALLENGE_GENERIC", "TAG_SYSTEM",
-			"STAFF_TYPES", "STAFFSTATES", "KIDSTATES", "LOANNAMES" } )
+			"STAFF_TYPES", "STAFFSTATES", "KIDSTATES", "LOANNAMES", "THOUGHTS" } )
 			if ( ReadTable( ui, lang, name ) is { } entries )
 				PersonnelTables[name] = entries;
 		_monthNames = ReadTable( ui, lang, "MONTHS" ) ?? Array.Empty<string?>();

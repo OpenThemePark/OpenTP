@@ -68,10 +68,14 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 	}
 
-	private sealed class Body( Sprite3D node, MeshInstance3D shadow )
+	private sealed class Body( Sprite3D node, MeshInstance3D shadow, Sprite3D bubble )
 	{
 		public readonly Sprite3D Node = node;
 		public readonly MeshInstance3D Shadow = shadow;
+		public readonly Sprite3D Bubble = bubble;
+		public ParkSoundEmitter? Voice;
+		// Milliseconds to a frame while walking.
+		public int FrameTime = 250;
 		public Vector3 Heading = Vector3.Back;
 		public float Phase;
 		public bool Seen;
@@ -131,6 +135,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			return null;
 		}
 
+		park.LoadThoughts();
 		park._visitors = new NativeVisitors( park._map, settings.Visitors, settings.Layout,
 			System.Array.ConvertAll( park._sheets, sheets => sheets.Length ), park,
 			new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)System.DateTime.Now.Ticks) ) );
@@ -206,6 +211,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		_visitors.Tick( (uint)turn );
 		_sinceTurn = 0;
 		SyncLitter();
+		MurmurCrowd();
 
 		foreach ( var body in _bodies.Values )
 			body.Seen = false;
@@ -216,6 +222,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			if ( !body.Seen )
 			{
 				body.Node.QueueFree();
+				body.Voice?.QueueFree();
 				gone.Add( id );
 			}
 
@@ -321,17 +328,20 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	{
 		if ( !_bodies.TryGetValue( visitor.Id, out var body ) )
 		{
-			body = new Body( new Sprite3D
+			Sprite3D Sprite( string name ) => new()
 			{
-				Name = $"visitor_{visitor.Id}",
+				Name = name,
 				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
 				TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
 				AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
 				Shaded = false,
 				Centered = false,
 				PixelSize = PixelSize,
-			}, ParkLighting.CreateBlobShadow() );
+			};
+			body = new Body( Sprite( $"visitor_{visitor.Id}" ), ParkLighting.CreateBlobShadow(), Sprite( "thought" ) );
 			body.Node.AddChild( body.Shadow );
+			body.Bubble.Visible = false;
+			body.Node.AddChild( body.Bubble );
 			AddChild( body.Node );
 			_bodies.Add( visitor.Id, body );
 		}
@@ -342,9 +352,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		var moved = World( visitor.Walker.Position ) - World( visitor.PreviousPosition );
 		if ( moved.LengthSquared() > 1e-6f )
 			body.Heading = moved;
-		// 0060b460: the animation advances with the distance, twice as fast when walking.
 		var distance = moved.Length() / TileGrid.TileWorldSize * 65536f;
-		body.Phase += distance * 3.829657e-05f * (visitor.Running ? 1 : 2);
+		body.FrameTime = NativeAnimation.FrameMilliseconds( distance, visitor.Running );
 	}
 
 	public override void _Process( double delta )
@@ -364,6 +373,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			if ( visitor.State == NativeVisitorState.Riding )
 			{
 				DrawRider( visitor, body, camera, firstPerson );
+				body.Bubble.Visible = false;
 				continue;
 			}
 
@@ -373,7 +383,11 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 				global.Y = height;
 			var walking = visitor.PreviousPosition != visitor.Walker.Position;
 			var animation = walking ? visitor.Running ? 2 : 1 : 0;
+			// The sprite keeps its own time between turns; a park that stands still stops it.
+			if ( walking && _sinceTurn < TurnSeconds * 1.5f )
+				body.Phase += (float)delta * 1000 / System.Math.Max( 1, body.FrameTime );
 			Show( visitor, body, camera, firstPerson, global, animation, walking ? (int)body.Phase : 0 );
+			DrawThought( visitor, body, firstPerson );
 		}
 
 		MoveStaff( alpha );

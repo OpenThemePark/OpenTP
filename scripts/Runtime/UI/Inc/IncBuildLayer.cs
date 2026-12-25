@@ -114,6 +114,8 @@ public partial class IncBuildLayer : CanvasLayer
 
 	internal void ShowFinances( Node3D root ) => _attractFinanceDialog.OpenFor( root );
 
+	internal void ShowVisitor( int id ) => _visitorDialog.OpenFor( id );
+
 	public void OpenParkAwards( string parkName = "" )
 	{
 		_parkAwardsDialog.SetParkName( parkName );

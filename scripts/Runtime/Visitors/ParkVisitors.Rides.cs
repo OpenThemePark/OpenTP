@@ -69,6 +69,15 @@ public sealed partial class ParkVisitors
 	internal NativeRide? RideAt( Node3D root )
 		=> _attractions.GetValueOrDefault( root.GetInstanceId() )?.Ride;
 
+	/// <summary>What the attraction of this number is called, or null.</summary>
+	internal string? AttractionName( int ride )
+	{
+		if ( _attractions.Values.FirstOrDefault( entry => entry.Ride.Id == ride ) is not { } attraction ||
+			 _level.ObjectCatalog.Get( attraction.Root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata is not { } info )
+			return null;
+		return UiText.ObjectSign( info.Id )?.Replace( '\n', ' ' ) ?? info.Name;
+	}
+
 	/// <summary>The speed a ride wears at, or null before any queue reaches it.</summary>
 	internal int? SpeedOf( Node3D root ) => _attractions.GetValueOrDefault( root.GetInstanceId() )?.Speed;
 

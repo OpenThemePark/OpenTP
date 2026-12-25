@@ -158,7 +158,7 @@ not keep reads `n/a`.
 | Attraction Finance Controls | placed attractions with price and running cost | takings, price changes |
 | Park Gates (also "Edit entrance" and "Close Park") | ticket price, open or close the gate | |
 | Park Statistics | visitors in the park, park score, balance | arrival rate, totals |
-| Visitor list and statistics | status, happiness, cash, spending, follow | ride counts, time in park, thoughts, happiness bands |
+| Visitor list, card and statistics (click a visitor for the card) | number, kind, satisfaction, thought, counts, preferred excitement, status, follow, averages | happiness bands, visitors to date |
 | Park Map, Overview Map | tiles with the `2dmap` pictures, staff, visitors, filters; overview renders the park from above; a click moves the camera | the park map does not tell lakes from other ground outside the park, nor water from walls inside it |
 
 "Locate Staff" and "Locate Visitors" open the park map. A visitor's status line is the
@@ -283,6 +283,10 @@ Loading a park plays its terrain idle clips and spawns [scape.omp](../formats/sc
 ## Visitors
 
 `ParkVisitors` runs the ported visitor simulation on the park turn and draws it as billboards. The park starts closed: open the entrance gate from its menu to let visitors in, and set the ticket price from "Edit entrance". Visitors also queue for and ride attractions that have a queue, an exit on a path and a `BOUNCE` script. `tools/test_visitors.gd -- <park>` checks the loop and `tools/test_ride_visitors.gd -- science` a whole ride on a virtual display. See [arrival and walking](../decompile/subsystem-visitor-arrival.md).
+
+The **Visitors** tab of the debug menu skips the wait: it puts people at the bus stop, puts paid
+visitors in the middle of the view (refused off the park), or calls the bus, helicopter or
+monorail with a chosen load (`ParkVisitors.Debug.cs`, `tools/test_debug_visitors.gd`).
 
 ## Object voices
 

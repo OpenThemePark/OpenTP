@@ -7,8 +7,7 @@ namespace OpenTP.Simulation.Visitors;
 
 /// <summary>
 /// The visitors of one park: the states of the person dispatcher at 00619ff0 from the bus
-/// stop to the gate, about the paths, on the rides and back. Shops, side shows, needs,
-/// thoughts and pranks are not ported.
+/// stop to the gate, about the paths, on the rides and back. Pranks are not ported.
 /// </summary>
 public sealed partial class NativeVisitors
 {
@@ -66,6 +65,7 @@ public sealed partial class NativeVisitors
 		visitor.Generation = roll < kids ? 0 : roll < parents ? 1
 			: roll < parents + _settings.PercentageOfGrandparents ? 2 : index;
 		visitor.Type = perGeneration * visitor.Generation + index;
+		visitor.PreferredExcitement = _settings.Types[visitor.Type].Excitement;
 
 		var cashSpread = _settings.StartingCashVarPc;
 		var percent = (int)(_random.Next() % (uint)(cashSpread * 2 + 1)) - cashSpread + 100;
@@ -95,6 +95,16 @@ public sealed partial class NativeVisitors
 		return visitor;
 	}
 
+	/// <summary>Puts a person inside the park as one who has paid, for the debug menu.</summary>
+	public void Admit( NativeVisitor visitor, NativeCell tile )
+	{
+		visitor.Walker.Teleport( Centre( tile ) );
+		visitor.Walker.Mode = 0;
+		visitor.PreviousPosition = visitor.Walker.Position;
+		visitor.Paid = true;
+		visitor.State = NativeVisitorState.Deciding;
+	}
+
 	/// <summary>One park turn of every person.</summary>
 	public void Tick( uint turn )
 	{
@@ -107,6 +117,7 @@ public sealed partial class NativeVisitors
 			// 00619b50 runs before the states, for those on their feet.
 			if ( visitor.State != NativeVisitorState.Riding )
 				NeedTick( visitor );
+			NativeThought.Expire( visitor, _turn );
 			Update( visitor );
 		}
 	}
@@ -207,10 +218,12 @@ public sealed partial class NativeVisitors
 		switch ( verdict )
 		{
 			case AdmissionVerdict.FarTooExpensive:
+				Think( visitor, NativeThought.Disliked );
 				GiveUp( visitor );
 				break;
 			case AdmissionVerdict.Expensive:
 				visitor.Wait = (int)(_random.Next() % 50) + 50;
+				Think( visitor, NativeThought.Disliked );
 				Cheer( visitor, -_settings.MediumHappinessChange );
 				if ( (int)visitor.Happiness == 0 )
 					GiveUp( visitor );
@@ -309,7 +322,7 @@ public sealed partial class NativeVisitors
 
 		if ( _turn - visitor.LastEmote > 100 && (int)visitor.Happiness > 80 )
 		{
-			Emote( visitor );
+			Emote( visitor, CheerAct( visitor ) );
 			return;
 		}
 
@@ -333,7 +346,7 @@ public sealed partial class NativeVisitors
 				}
 
 				// Nothing to ride: the visitor is bored.
-				Emote( visitor );
+				Emote( visitor, UpsetAct );
 				Cheer( visitor, -_settings.SmallHappinessChange );
 				visitor.LastChoice = _turn;
 				break;
@@ -341,14 +354,34 @@ public sealed partial class NativeVisitors
 				if ( RandomDestination( visitor.Walker ) )
 					Enter( visitor, NativeVisitorState.Wandering );
 				else
+				{
+					Think( visitor, NativeThought.Lost );
 					visitor.LastChoice = _turn;
+				}
+
 				break;
 		}
 	}
 
-	// 0060fb30.
-	private void Emote( NativeVisitor visitor )
+	private const int UpsetAct = 4, SadAct = 10, SickAct = 12;
+
+	// 0060cdd0: the cheer of each kind of person (acts 5 to 9).
+	private static int CheerAct( NativeVisitor visitor )
+		=> visitor.Generation == 0 ? 5 : visitor.Generation == 1 ? 6 : 8;
+
+	private void Think( NativeVisitor visitor, int thought ) => NativeThought.Think( visitor, thought, _turn );
+
+	// 0060fb30: one person in three is heard.
+	private void Say( NativeVisitor visitor, int act )
 	{
+		var sound = act switch { UpsetAct => 0x7e, >= 5 and <= 9 => 0x4d, SadAct => 0xd5, _ => 0 };
+		if ( sound != 0 && visitor.Id % 3 == 0 )
+			_park.Voice( visitor, sound );
+	}
+
+	private void Emote( NativeVisitor visitor, int act = 0 )
+	{
+		Say( visitor, act );
 		visitor.BeforeEmote = visitor.State;
 		visitor.LastEmote = _turn;
 		visitor.State = NativeVisitorState.Emote;
