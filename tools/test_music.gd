@@ -45,10 +45,10 @@ func start():
 	var music := players[0]
 	print("  ", music.DescribeMusic())
 	var first := track(music)
-	check(first.begins_with("Level1-"), "its track is a calm one: " + first)
+	check(music.DescribeMusic().begins_with("group 1 "), "its group is the calm one: " + first)
 	check(await until(func(): return track(music) != first and track(music) != "", 70), "the next track follows on its own")
 	print("  ", music.DescribeMusic())
-	check(track(music).begins_with("Level1-"), "an empty park stays calm")
+	check(music.DescribeMusic().begins_with("group 1 "), "an empty park stays calm")
 	var second := track(music)
 	music.NextTrack()
 	check(await until(func(): return track(music) != second and track(music) != "", 20), "a skip draws another track")

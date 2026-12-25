@@ -53,14 +53,18 @@ sets 0 or 21; `00542ed0` (`Screen_ParkRelease`) sets 21 and blocks the game loop
 In the shipped maps every group carries the same transitions, so the value alone names the
 next group. Fade in and fade out are 0 everywhere.
 
-The group count and ranges come from each level's map. Group `N` holds the tracks named
-`LevelN-*`.
+The group count and ranges come from each level's map. In the Inc parks, group `N` holds the
+tracks named `LevelN-*`; World names are irregular.
 
 | Level | Values per group | Visitors on foot where each group starts | Tracks per group |
 |-------|------------------|------------------------------------------|------------------|
 | arabian | 0-10, 11-26, 27-42, 43-58, 59-74, 75-90, 91-100 | 0, 22, 54, 86, 118, 150, never | 23, 13, 18, 33, 31, 23, 3 |
 | science | 0-10, 11-26, 27-42, 43-58, 59-74, 75-90 | 0, 22, 54, 86, 118, 150 | 13, 11, 27, 14, 28, 25 |
 | water | 0-20, 21-39, 40-55, 56-76, 77-90 | 0, 42, 80, 112, 154 | 17, 22, 23, 16, 38 |
+| jungle | 0-14, 15-29, 30-44, 45-59, 60-74, 75-90 | 0, 30, 60, 90, 120, 150 | 17, 8, 24, 16, 40, 24 |
+| fantasy | 0-12, 13-25, 26-38, 39-51, 52-64, 65-78, 79-90 | 0, 26, 52, 78, 104, 130, 158 | 10, 13, 13, 17, 16, 10, 10 |
+| hallow | 0-18, 19-36, 37-54, 55-72, 73-90 | 0, 38, 74, 110, 146 | 13, 12, 34, 15, 12 |
+| space | 0-18, 19-36, 37-54, 55-72, 73-90 | 0, 38, 74, 110, 146 | 25, 21, 20, 31, 28 |
 
 The value stops at 89, so arabian's seventh group is never heard in play.
 
@@ -104,8 +108,9 @@ equivalent screen. Lobby and menu music still plays its tracks in order.
 
 In the installs checked on 2026-12-25, `MusicHD.sdt` holds unreadable data for 40 of
 arabian's 143 tracks (104 on) and for part of water's 116 (15 tracks from 102 on); `OGData/`
-is the same. Science and wIntro are complete. Arabian's group 6 has no readable track, so a
+is the same. Science, wIntro and the four World parks are complete. Arabian's group 6 has no readable track, so a
 crowded arabian park borrows group 5. Whether another copy of the game has them intact is
 not checked.
 
-Tests: `source/OpenTP.Files.Tests/MusicSequenceTests.cs`, `tools/test_music.gd`.
+Tests: `source/OpenTP.Files.Tests/MusicSequenceTests.cs`, `tools/test_music.gd`. On 2026-12-25
+the in-game test passed in all seven parks of the two installs (empty park, first group only).
