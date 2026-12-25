@@ -164,7 +164,7 @@ public sealed partial class MainMenu : Node
 	{
 		var button = new Button { Name = $"icon_{name}", Text = caption, Flat = true, FocusMode = Control.FocusModeEnum.None,
 			MouseDefaultCursorShape = Control.CursorShape.PointingHand, CustomMinimumSize = new Vector2( 0, 64 ),
-			Icon = GD.Load<Texture2D>( $"res://content/input/ps_{prompt}.png" ) };
+			Icon = GD.Load<Texture2D>( GameOptions.PadIcon( prompt ) ) };
 		button.AddThemeConstantOverride( "icon_max_width", 48 );
 		button.AddThemeConstantOverride( "h_separation", 10 );
 		button.AddThemeFontSizeOverride( "font_size", 30 );

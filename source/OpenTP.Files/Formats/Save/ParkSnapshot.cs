@@ -64,6 +64,8 @@ public sealed class SavedObject
 	public SavedTile? Exit { get; set; }
 	/// <summary>Queue tiles from the entrance outwards.</summary>
 	public List<SavedTile> Queue { get; set; } = new();
+	/// <summary>The queue stops short of the paths: a path beside its end is not joined to it.</summary>
+	public bool QueueOpen { get; set; }
 	/// <summary>A track ride's pylons, null for other objects.</summary>
 	public SavedTrack? Track { get; set; }
 }

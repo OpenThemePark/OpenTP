@@ -67,11 +67,7 @@ public partial class IncBuildLayer : CanvasLayer
 		root.AddChild( _bottomBar );
 		_bottomBar.Init( scale, OnBottomBarCommand );
 		// Below, the dock holds the left corner, so the categories move right.
-		SecondScreen.Dock( this, _bottomBar, docked =>
-		{
-			_bottomBar.AnchorLeft = docked ? 0 : 0.42f;
-			_bottomBar.OffsetLeft = docked ? scale.F( 6 ) : 0;
-		} );
+		SecondScreen.Dock( this, _bottomBar, _bottomBar.SetLower );
 
 		_staffDialog = Window( new IncStaffDialog() );
 		_trainingDialog = Window( new IncTrainingDialog() );
@@ -116,7 +112,9 @@ public partial class IncBuildLayer : CanvasLayer
 		map.Name = "LowerMap";
 		map.Visible = false;
 		map.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
-		map.OffsetBottom = -scale.F( IncHudOverlay.BarHeight * 2 );
+		// Between the categories and the tools.
+		map.OffsetTop = IncBottomBar.LowerHeight + 16;
+		map.OffsetBottom = -(IncBottomBar.LowerHeight + 16);
 		root.AddChild( map );
 		SecondScreen.Dock( this, map, docked =>
 		{

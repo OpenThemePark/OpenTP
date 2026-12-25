@@ -29,6 +29,8 @@ public sealed partial class GamepadControls : CanvasLayer
 	private float _triangleTime;
 	private int? _triangleDevice;
 	private Vector2? _rightPress;
+	private float _circleTime;
+	private int? _circleDevice; // Circle held on an object being placed.
 	private IncUi? ParkUi => GetTree().GetFirstNodeInGroup( "park_inc_ui" ) as IncUi;
 	private OptionsMenuDialog? Options => GetTree().GetNodesInGroup( "options_dialog" )
 		.OfType<OptionsMenuDialog>().FirstOrDefault( d => d.IsVisibleInTree() );
@@ -50,6 +52,17 @@ public sealed partial class GamepadControls : CanvasLayer
 		if ( !_wheel.Visible && GetTree().GetFirstNodeInGroup( "park_tool_palette" ) is IncToolPalette tools )
 			_wheel.OpenTools( tools, device );
 	}
+	// A tap of Circle turns the object being placed, holding it cancels.
+	private void UpdateCircle( double delta, bool park )
+	{
+		if ( _circleDevice == null ) return;
+		if ( !park || ParkUi?.Cursor is not { Placing: true } cursor ) { _circleDevice = null; return; }
+		_circleTime += (float)(delta / Mathf.Max( Engine.TimeScale, 0.01 ));
+		if ( _circleTime < HoldTime ) return;
+		_circleDevice = null;
+		cursor.CancelPadTool();
+	}
+
 	private readonly Dictionary<int, int> _stickClicks = new();
 	private Control? _focused;
 	private Vector2I _heldDirection;
@@ -92,6 +105,7 @@ public sealed partial class GamepadControls : CanvasLayer
 		bool walking = Walking;
 		bool park = InPark();
 		UpdateTriangle( delta, park );
+		UpdateCircle( delta, park );
 		if ( _wheel.Visible ) return;
 		// Only Triangle enters the toolbar. Returning from a catalogue, a
 		// staff window or a popup always restores the placement cursor.
@@ -126,13 +140,14 @@ public sealed partial class GamepadControls : CanvasLayer
 		SecondScreen.Instance?.Frame( below ? frame : null );
 		_overlay.Hints = !_padInUse ? null : walking ? Hints.Walk : grid ? Hints.Grid : park ? Hints.ParkButtons : Hints.Menu;
 		_overlay.Reticle = grid;
+		_overlay.Plate = park;
 		if ( grid && ParkUi?.Cursor is {} cursor )
 			_overlay.Hints = cursor.DrawingPath ? (cursor.ExtendingPath ? Hints.Extend : Hints.Path) :
 				cursor.Placing ? (cursor.Repeating ? Hints.Series : Hints.Place) : cursor.Selecting ? Hints.Grid : Hints.Tool;
 		if ( _padInUse && catalogue != null ) _overlay.Hints = catalogue.Mystery ? Hints.Mystery : Hints.Catalogue;
 		if ( _padInUse && park && ParkUi is {} ui )
 			_overlay.BarPixels = ui.BarPixels;
-		if ( _overlay.Hints == Hints.Menu && Options != null ) _overlay.Hints = null;
+		if ( _overlay.Hints == Hints.Menu && (Options != null || Loader?.CurrentLevel == "lobby") ) _overlay.Hints = null;
 		_overlay.InHud = ParkUi != null && !GetTree().Paused && !walking;
 		_overlay.QueueRedraw();
 
@@ -339,7 +354,12 @@ public sealed partial class GamepadControls : CanvasLayer
 				continue;
 			targets.Add( (control, rect) );
 		}
-		return targets;
+		// An open category menu or window keeps the pad until it is cancelled.
+		var menu = GetTree().GetFirstNodeInGroup( "park_toolbar_popup" ) as Control;
+		var held = menu?.IsVisibleInTree() == true
+			? targets.Where( t => menu.IsAncestorOf( t.Item1 ) ).ToList()
+			: targets.Where( t => SecondScreen.Instance?.InWindow( t.Item1 ) == true ).ToList();
+		return held.Count > 0 ? held : targets;
 	}
 
 	private void ChangeTab( int step )
@@ -373,6 +393,9 @@ public sealed partial class GamepadControls : CanvasLayer
 
 	public override void _Input( InputEvent ev )
 	{
+		// Rewritten in place, so that every later reader sees the same button.
+		if ( ev is InputEventJoypadButton raw )
+			raw.ButtonIndex = GameOptions.PadRemap( raw.ButtonIndex );
 		if ( ev is InputEventJoypadButton { ButtonIndex: JoyButton.LeftStick or JoyButton.RightStick } click )
 		{
 			int bit = click.ButtonIndex == JoyButton.LeftStick ? 1 : 2;
@@ -440,6 +463,23 @@ public sealed partial class GamepadControls : CanvasLayer
 			}
 		}
 
+		// The island screen: shoulders change island, confirm enters, back asks to leave.
+		if ( !GetTree().Paused && !UiWindowStack.HasAny &&
+			Loader?.GetNodeOrNull<LobbyController>( "LobbyController" ) is { } lobby &&
+			button.ButtonIndex is JoyButton.LeftShoulder or JoyButton.RightShoulder or JoyButton.A or JoyButton.B )
+		{
+			if ( button.Pressed )
+				switch ( button.ButtonIndex )
+				{
+					case JoyButton.LeftShoulder: lobby.Step( -1 ); break;
+					case JoyButton.RightShoulder: lobby.Step( 1 ); break;
+					case JoyButton.A: lobby.Enter(); break;
+					default: lobby.Cancel(); break;
+				}
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
 		switch ( button.ButtonIndex )
 		{
 			case JoyButton.A when !_buttonMode && InPark() && ParkUi?.Cursor is { DrawingPath: true } path:
@@ -458,6 +498,14 @@ public sealed partial class GamepadControls : CanvasLayer
 			case JoyButton.A: Click( MouseButton.Left, button.Pressed ); break;
 			case JoyButton.X when button.Pressed && InPark() && !_buttonMode:
 				ParkUi?.Cursor.CopyOrRepeat( Centre );
+				break;
+			case JoyButton.B when button.Pressed && InPark() && !_buttonMode && ParkUi?.Cursor is { Placing: true }:
+				_circleTime = 0;
+				_circleDevice = button.Device;
+				break;
+			case JoyButton.B when !button.Pressed && _circleDevice == button.Device:
+				_circleDevice = null;
+				if ( InPark() ) ParkUi?.Cursor.TurnPendingObject();
 				break;
 			case JoyButton.B when button.Pressed && InPark() && !_buttonMode && ParkUi?.Cursor.CancelPadTool() == true:
 				break;
@@ -501,9 +549,14 @@ public sealed partial class GamepadControls : CanvasLayer
 			case JoyButton.LeftShoulder or JoyButton.RightShoulder:
 				int step = button.ButtonIndex == JoyButton.LeftShoulder ? -1 : 1;
 				if ( Walking ) break;
-				if ( InPark() && !_buttonMode && ParkUi?.Cursor is { Placing: true } placing )
+				// Over the park they turn the view; the camera itself reads them in smooth mode.
+				if ( InPark() && !_buttonMode )
 				{
-					if ( button.Pressed ) placing.TurnPendingObject( step );
+					if ( button.Pressed && GameOptions.RotationMode == CameraRotationMode.Step90Degrees )
+					{
+						if ( step < 0 ) Camera?.RotateLeft90();
+						else Camera?.RotateRight90();
+					}
 				}
 				else if ( InPark() ) Press( step < 0 ? Key.Left : Key.Right, button.Pressed );
 				else if ( button.Pressed ) ChangeTab( step );
@@ -567,6 +620,7 @@ public sealed partial class GamepadControls : CanvasLayer
 		public float BarPixels;
 		public bool InHud;
 		public bool Reticle;
+		public bool Plate;
 		public Rect2? Frame;
 		public Hints? Hints;
 
@@ -622,8 +676,8 @@ public sealed partial class GamepadControls : CanvasLayer
 				},
 				GamepadControls.Hints.Place or GamepadControls.Hints.Series => new[]
 				{
-					(One( "cross" ), T( "Place", "Poser" )), (One( "circle" ), T( "Cancel", "Annuler" )),
-					(new[] { "l1", "r1" }, T( "Rotate", "Pivoter" )),
+					(One( "cross" ), T( "Place", "Poser" )), (One( "circle" ), T( "Rotate (hold: cancel)", "Pivoter (maintenir : annuler)" )),
+					(new[] { "l1", "r1" }, T( "Turn view", "Tourner la vue" )),
 					(One( "square" ), hints == GamepadControls.Hints.Series ? T( "End series", "Arrêter la série" ) : T( "Repeat", "Poser en série" )),
 				},
 				GamepadControls.Hints.Catalogue or GamepadControls.Hints.Mystery => new[]
@@ -671,7 +725,9 @@ public sealed partial class GamepadControls : CanvasLayer
 			int split = (items.Length + 1) / 2;
 			float rowWidth = rows == 1 ? items.Sum( Width ) : Mathf.Max( items.Take( split ).Sum( Width ), items.Skip( split ).Sum( Width ) );
 			float scale = Mathf.Min( 1, Mathf.Min( (area - 22) / rowWidth, (height - 6) / (rows * icon) ) );
-			if ( !docked ) DrawRect( new Rect2( 0, Size.Y - height, rowWidth * scale + 20, height ), new Color( "0c2846ed" ) );
+			// A plate only over the park; the other screens show the prompts bare.
+			if ( Plate )
+				DrawRect( new Rect2( 0, Size.Y - height, rowWidth * scale + 20, height ), new Color( 0, 0, 0, 0.6f ) );
 			DrawSetTransform( new Vector2( 12, Size.Y - height / 2 ), 0, Vector2.One * scale );
 			float x = 0, y = rows == 1 ? 0 : -icon / 2;
 			for ( int i = 0; i < items.Length; i++ )
@@ -696,7 +752,9 @@ public sealed partial class GamepadControls : CanvasLayer
 		private readonly Dictionary<string, Texture2D> _pictures = new();
 
 		private Texture2D Picture( string name )
-			=> _pictures.TryGetValue( name, out var picture ) ? picture
-				: _pictures[name] = GD.Load<Texture2D>( $"res://content/input/ps_{name}.png" );
+		{
+			var path = GameOptions.PadIcon( name );
+			return _pictures.TryGetValue( path, out var picture ) ? picture : _pictures[path] = GD.Load<Texture2D>( path );
+		}
 	}
 }

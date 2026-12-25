@@ -130,6 +130,37 @@ public sealed partial class IncBottomBar : Control
 		CloseMenu();
 	}
 
+	/// <summary>Height of the categories and of the tool row on the lower screen.</summary>
+	internal const float LowerHeight = 160;
+	private bool _lower;
+
+	/// <summary>On the lower screen the categories are large, along the top, left of the menu button.</summary>
+	internal void SetLower( bool lower )
+	{
+		_lower = lower;
+		CloseMenu();
+		AnchorLeft = lower ? 0 : 0.42f;
+		AnchorTop = AnchorBottom = lower ? 0 : 1;
+		OffsetLeft = lower ? 8 : 0;
+		OffsetRight = lower ? -8 : -_scale.F( 6 );
+		OffsetTop = lower ? 0 : -_scale.F( IncHudOverlay.BarHeight );
+		OffsetBottom = lower ? 8 + LowerHeight : 0;
+		foreach ( var button in _gizmoButtons.Values )
+		{
+			button.IconAlignment = lower ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+			button.VerticalIconAlignment = lower ? VerticalAlignment.Top : VerticalAlignment.Center;
+			int font = lower ? 28 : _scale.I( 13 );
+			button.AddThemeFontSizeOverride( "font_size", font );
+			button.AddThemeConstantOverride( "icon_max_width", lower ? 90 : _scale.I( 24 ) );
+			float width = button.GetThemeFont( "font" ).GetStringSize( button.Text, fontSize: font ).X;
+			// Flush with the top edge of the screen: no rounding up there.
+			foreach ( string state in new[] { "normal", "hover", "pressed", "hover_pressed" } )
+				if ( button.GetThemeStylebox( state ) is StyleBoxFlat box )
+					box.CornerRadiusTopLeft = box.CornerRadiusTopRight = lower ? 0 : _scale.I( 7 );
+			button.CustomMinimumSize = lower ? new Vector2( width + 16, LowerHeight + 8 ) : new Vector2( width + _scale.F( 39 ), _scale.F( 34 ) );
+		}
+	}
+
 	private void Build()
 	{
 		AnchorLeft = 0.42f;
@@ -275,6 +306,7 @@ public sealed partial class IncBottomBar : Control
 		ClearMenuItems();
 
 		_menuTitle.Text = button.Text;
+		_menuTitle.AddThemeFontSizeOverride( "font_size", _lower ? 38 : _scale.I( 16 ) );
 		foreach ( var item in menu.Items )
 			_menuItems.AddChild( CreateMenuItemButton( item ) );
 
@@ -307,7 +339,8 @@ public sealed partial class IncBottomBar : Control
 			FocusMode = FocusModeEnum.None,
 			MouseDefaultCursorShape = CursorShape.PointingHand,
 		};
-		button.AddThemeFontSizeOverride( "font_size", _scale.I( 15 ) );
+		button.AddThemeFontSizeOverride( "font_size", _lower ? 40 : _scale.I( 15 ) );
+		if ( _lower ) button.CustomMinimumSize = new Vector2( 560, 90 );
 		button.AddThemeColorOverride( "font_color", new Color( "e6eef5" ) );
 		button.AddThemeColorOverride( "font_hover_color", Colors.White );
 		button.AddThemeColorOverride( "font_disabled_color", new Color( 1f, 1f, 1f, 0.45f ) );
@@ -344,7 +377,8 @@ public sealed partial class IncBottomBar : Control
 		var buttonCenter = buttonRect.GetCenter() - localOrigin;
 		float x = Mathf.Clamp( buttonCenter.X - popupSize.X * 0.5f, -localOrigin.X + 8, Size.X - popupSize.X );
 		_menuAnchor.Position = new Vector2( buttonCenter.X - x - _menuAnchor.Size.X / 2, _menuAnchor.Position.Y );
-		float y = buttonRect.Position.Y - localOrigin.Y - popupSize.Y - _scale.F( 6 );
+		float y = _lower ? Size.Y + 8 : buttonRect.Position.Y - localOrigin.Y - popupSize.Y - _scale.F( 6 );
+		_menuAnchor.Visible = !_lower; // The tail points down.
 
 		_menuPopup.Position = new Vector2( x, y );
 	}

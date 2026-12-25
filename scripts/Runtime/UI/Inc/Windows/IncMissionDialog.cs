@@ -17,13 +17,6 @@ public sealed partial class IncMissionDialog : Control
 	// ui.wad/objectim.MD2 picture of each mission, matched on what the pictures show.
 	private static readonly int[] MissionPictures = { 9, 11, 2, 14, 3, 7, 5, 4, 10, 12, 4, 16, 13, 15, 4, 6, 8, 3 };
 
-	private const string Round = @"
-shader_type canvas_item;
-void fragment() {
-	COLOR.a *= 1.0 - smoothstep(0.485, 0.5, distance(UV, vec2(0.5)));
-}
-";
-
 	private enum Page { Mail, Details, Help }
 
 	private ParkMissions _missions = null!;
@@ -118,6 +111,23 @@ void fragment() {
 		_details.Text = _page == Page.Mail ? Caption( 859 ) : T( "Back to the mail", "Revenir au message" );
 		_backward.Text = "▲";
 		_forward.Text = "▼";
+		SizeTexts( this, SecondScreen.Instance?.Shows( this ) == true );
+	}
+
+	// The lower screen is a few inches wide: its texts are written larger.
+	private static void SizeTexts( Node node, bool small )
+	{
+		if ( node is Label or Button or Tree )
+		{
+			var control = (Control)node;
+			if ( !control.HasMeta( "font_size" ) )
+				control.SetMeta( "font_size", control.GetThemeFontSize( "font_size" ) );
+			// Buttons grow less: the footer has to stay on one row.
+			float factor = !small ? 1 : node is Button ? 1.15f : 1.45f;
+			control.AddThemeFontSizeOverride( "font_size", Mathf.RoundToInt( control.GetMeta( "font_size" ).AsInt32() * factor ) );
+		}
+		foreach ( var child in node.GetChildren() )
+			SizeTexts( child, small );
 	}
 
 	private void ShowMission()
@@ -314,9 +324,6 @@ void fragment() {
 		// The head of the mail, as a mail client lays it out: portrait, sender, recipient, subject.
 		var envelope = Row( 20 );
 		mail.AddChild( envelope );
-		_portrait = Picture( new Vector2( 112, 112 ) );
-		_portrait.Material = new ShaderMaterial { Shader = new Shader { Code = Round } };
-		envelope.AddChild( _portrait );
 		var fields = Column( 4 );
 		fields.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		envelope.AddChild( fields );
@@ -337,6 +344,9 @@ void fragment() {
 		}
 		_to = Field( 855 );
 		_subject = Field( 857 );
+		// A square picture on the right, as in the original.
+		_portrait = Picture( new Vector2( 128, 128 ) );
+		envelope.AddChild( _portrait );
 		mail.AddChild( new HSeparator() );
 
 		_scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };

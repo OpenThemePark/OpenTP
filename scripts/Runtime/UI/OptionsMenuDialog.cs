@@ -166,7 +166,11 @@ public partial class OptionsMenuDialog : Control
 		Page( categories, holder, "camera", T( "Camera", "Caméra" ), CameraRows );
 		Page( categories, holder, "game", T( "Game", "Jeu" ), Game );
 		Page( categories, holder, "language", T( "Language", "Langue" ), LanguageRows );
-		Page( categories, holder, "keyboard", T( "Keyboard", "Clavier" ), Keyboard );
+		// A handheld has its buttons, not a keyboard.
+		if ( OS.HasFeature( "android" ) )
+			Page( categories, holder, "controller", T( "Controller", "Manette" ), Controller );
+		else
+			Page( categories, holder, "keyboard", T( "Keyboard", "Clavier" ), Keyboard );
 		Select( _page );
 		Refresh();
 	}
@@ -225,7 +229,7 @@ public partial class OptionsMenuDialog : Control
 	private static Button Action( string name, string text, string prompt, Action pressed )
 	{
 		var button = Push( name, text, pressed, Pill );
-		button.Icon = GD.Load<Texture2D>( $"res://content/input/ps_{prompt}.png" );
+		button.Icon = GD.Load<Texture2D>( GameOptions.PadIcon( prompt ) );
 		button.AddThemeConstantOverride( "icon_max_width", 44 );
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
 			button.AddThemeColorOverride( state, Accent );
@@ -294,6 +298,10 @@ public partial class OptionsMenuDialog : Control
 					Line( 0, -19, 0, 19, 3 );
 					DrawArc( c + new Vector2( -14, 0 ), 24, -0.9f, 0.9f, 20, ink, 3, true );
 					DrawArc( c + new Vector2( 14, 0 ), 24, Mathf.Pi - 0.9f, Mathf.Pi + 0.9f, 20, ink, 3, true );
+					break;
+				case "controller": // The four face buttons.
+					foreach ( var (x, y) in new[] { (0, -15), (15, 0), (0, 15), (-15, 0) } )
+						DrawCircle( c + new Vector2( x, y ), 6, ink );
 					break;
 				default: // A keyboard.
 					Frame( -24, -14, 48, 28 );
@@ -484,6 +492,39 @@ public partial class OptionsMenuDialog : Control
 		Section( T( "Current bindings", "Touches actuelles" ) );
 		foreach ( var binding in GameOptions.KeyboardBindings )
 			Row( binding.Key, "" ).AddChild( Value( binding.Value ) );
+		Controller();
+	}
+
+	private void Controller()
+	{
+		Section( T( "Controller", "Manette" ) );
+		Choice( "pad_type", T( "Button type", "Type de boutons" ),
+			T( "Pictures shown for the buttons.", "Images affichées pour les boutons." ),
+			Enum.GetValues<PadType>(), value => value switch
+			{
+				PadType.Xbox => "Type 2 — Xbox (A B X Y)",
+				PadType.Nintendo => "Type 3 — Nintendo (B A Y X)",
+				_ => "Type 1 — PlayStation (✕ ○ □ △)",
+			}, GameOptions.PadType, PadType.PlayStation, value => GameOptions.PadType = value );
+		Toggle( "pad_swap_xy", T( "Swap the left and top buttons", "Inverser les boutons gauche et haut" ),
+			T( "If the toolbar and duplicate buttons are the wrong way round.", "Si la barre et la duplication sont inversées." ),
+			GameOptions.PadSwapXY, false, value => GameOptions.PadSwapXY = value );
+		Toggle( "pad_swap_ab", T( "Swap the bottom and right buttons", "Inverser les boutons bas et droit" ),
+			T( "If confirm and cancel are the wrong way round.", "Si valider et annuler sont inversés." ),
+			GameOptions.PadSwapAB, false, value => GameOptions.PadSwapAB = value );
+		Section( T( "Controls", "Commandes" ) );
+		foreach ( var (action, button) in new[]
+		{
+			(T( "Confirm / place", "Valider / poser" ), GameOptions.PadName( "cross" )),
+			(T( "Cancel / back", "Annuler / retour" ), GameOptions.PadName( "circle" )),
+			(T( "Duplicate / repeat", "Dupliquer / série" ), GameOptions.PadName( "square" )),
+			(T( "Toolbar (hold: radial menu)", "Barre (maintenir : menu radial)" ), GameOptions.PadName( "triangle" )),
+			(T( "Rotate object (hold: cancel)", "Pivoter l'objet (maintenir : annuler)" ), GameOptions.PadName( "circle" )),
+			(T( "Turn view / tabs", "Tourner la vue / onglets" ), "L1 / R1"),
+			(T( "Park map", "Carte du parc" ), "Select"),
+			(T( "Pause menu", "Menu pause" ), "Start"),
+		} )
+			Row( action, "" ).AddChild( Value( button ) );
 	}
 
 	private void Section( string title )

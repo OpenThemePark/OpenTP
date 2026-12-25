@@ -80,6 +80,8 @@ One bar along the bottom (`IncHudOverlay`): a round dock bottom left (select, pa
 - Interface pieces move with `SecondScreen.Dock`; the pad reaches both screens.
 - Tested on an AYN Thor only. A screen plugged in during play is not detected.
 
+Lower layout: large categories along the top beside the menu button, map in the middle, large tools along the bottom; category menus open downwards. A held object is centred on the cursor (`CentredAnchor`).
+
 Park windows open on the lower screen and take all of it (`SecondScreen.DockDialog`), above the toolbar and shortcuts. Docked pieces go home while their CanvasLayer is hidden, so the title screen keeps a blank lower screen.
 
 ## Shading closed land
@@ -218,7 +220,7 @@ DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --
 - Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
 - Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
 - Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
-- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates (a quarter turn per push in the default 90° rotation mode, continuously in smooth mode) and tilts, triggers zoom. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates (a quarter turn per push in the default 90° rotation mode, continuously in smooth mode) and tilts, triggers zoom. L1/R1 turn the view in the park; while placing, a tap of Circle turns the object and holding it cancels. A queue joins a path only when its stroke ends on that path. Settings `[pad]`: button pictures (Type 1 PlayStation, 2 Xbox, 3 Nintendo) and swaps of the X/Y or A/B pairs, on a Controller page that replaces the Keyboard page on Android. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
 - Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
 
 ## Build / Test

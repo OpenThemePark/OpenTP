@@ -148,8 +148,10 @@ public partial class LevelLoader
 
 		var savedPaths = paths.ToHashSet();
 		var exitLinks = new List<TerrainPathPlacement>();
+		var unjoined = new HashSet<Vector2I>();
 		foreach ( var (anchor, saved, footprint) in queued )
 		{
+			if ( saved.QueueOpen ) unjoined.Add( anchor );
 			Vector2I? exit = null;
 			if ( saved.Exit is { } door )
 				foreach ( var direction in PathDirections )
@@ -176,7 +178,7 @@ public partial class LevelLoader
 
 		_terrainModule.PlacePathTiles( paths );
 		_terrainModule.PlacePathTiles( exitLinks );
-		_terrainModule.TryConnectQueues( paths );
+		_terrainModule.TryConnectQueues( paths, unjoined );
 
 		int staff = save.Staff.Count( RestoreStaff );
 		GD.Print( $"[Save] '{Path.GetFileName( _selectedPath )}': {paths.Count} path tiles, {placed} objects " +

@@ -43,6 +43,9 @@ public partial class PauseMenu : CanvasLayer
 		_saveDialog.Cancelled += ShowPauseMenu;
 		_saveDialog.Done += () => SetPaused( false );
 		AddChild( _saveDialog );
+		// Inc's main menu, the saves and the settings are touched on the lower screen.
+		foreach ( var window in new Control[] { _personnelFileDialog, _saveDialog, _optionsDialog } )
+			SecondScreen.DockDialog( this, window );
 	}
 
 	// Loaded once; null if the font file is not yet extracted.
@@ -279,14 +282,14 @@ public partial class PauseMenu : CanvasLayer
 			(new[] { "square" }, "Duplicate / repeat", "Dupliquer / poser en série"),
 			(new[] { "triangle" }, "Toolbar / hold for actions", "Barre / maintenir pour les actions"),
 			(new[] { "r" }, "Orbit and tilt · L2/R2 zoom", "Rotation et inclinaison · L2/R2 zoom"),
-			(new[] { "l1", "r1" }, "Rotate / category", "Pivoter / catégorie"),
+			(new[] { "l1", "r1" }, "Turn view / category", "Tourner la vue / catégorie"),
 			(new[] { "share" }, "Park map", "Carte du parc"),
 		} )
 		{
 			var row = new HBoxContainer();
 			row.AddThemeConstantOverride( "separation", 8 );
 			foreach ( var name in pictures )
-				row.AddChild( new TextureRect { Texture = GD.Load<Texture2D>( $"res://content/input/ps_{name}.png" ),
+				row.AddChild( new TextureRect { Texture = GD.Load<Texture2D>( GameOptions.PadIcon( name ) ),
 					CustomMinimumSize = new Vector2( 58, 58 ), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize } );
 			row.AddChild( Text( "  " + (french ? translated : english), 30 ) );
 			rows.AddChild( row );

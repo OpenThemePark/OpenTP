@@ -94,7 +94,7 @@ public interface IParkTerrainRuntime
 	IEnumerable<(Vector2I Ride, Vector2I Tile)> UnconnectedExits();
 	QueueLayResult PlanQueue( Vector2I ride, IReadOnlyList<Vector2I> stroke );
 	QueueLayResult LayQueue( Vector2I ride, IReadOnlyList<Vector2I> stroke );
-	bool TryConnectQueues( IReadOnlyCollection<Vector2I> newPaths );
+	bool TryConnectQueues( IReadOnlyCollection<Vector2I> newPaths, ICollection<Vector2I>? unjoined = null );
 	bool JoinsOtherPath( IReadOnlyCollection<Vector2I> tiles );
 	bool IsNormalPath( Vector2I coord );
 

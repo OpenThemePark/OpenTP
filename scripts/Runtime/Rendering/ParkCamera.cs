@@ -273,6 +273,12 @@ public partial class ParkCamera : Camera3D
 				if ( turn > 0 ) RotateRight90();
 				else RotateLeft90();
 			}
+			if ( GameOptions.RotationMode == CameraRotationMode.Smooth )
+			{
+				float shoulders = (Input.IsJoyButtonPressed( pad, JoyButton.LeftShoulder ) ? 1 : 0) -
+					(Input.IsJoyButtonPressed( pad, JoyButton.RightShoulder ) ? 1 : 0);
+				_orbitYaw += shoulders * Mathf.DegToRad( RotateSpeedDeg ) * delta;
+			}
 			float zoom = Input.GetJoyAxis( pad, JoyAxis.TriggerLeft ) - Input.GetJoyAxis( pad, JoyAxis.TriggerRight );
 			float tilt = Input.GetJoyAxis( pad, JoyAxis.RightY );
 			if ( Mathf.Abs( tilt ) > 0.2f )

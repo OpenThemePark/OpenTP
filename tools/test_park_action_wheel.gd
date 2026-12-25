@@ -25,6 +25,16 @@ func hold_triangle():
     root.push_input(event,true)
     for i in 28: await process_frame
 
+func hold_circle():
+    var event := InputEventJoypadButton.new()
+    event.button_index=JOY_BUTTON_B
+    event.pressed=true
+    root.push_input(event,true)
+    for i in 28: await process_frame
+    event.pressed=false
+    root.push_input(event,true)
+    await process_frame
+
 func release_triangle():
     var event := InputEventJoypadButton.new()
     event.button_index=JOY_BUTTON_Y
@@ -110,8 +120,7 @@ func start():
     for i in 3: await process_frame
     var controls = scene.get_node("GamepadControls")
     check(controls.get("_buttonMode")==true,"Triangle enters the toolbar")
-    var hud_menu = scene.find_child("hud_Menu",true,false)
-    check(hud_menu!=null and hud_menu.global_position.y<100 and hud_menu.global_position.x>centre.x,"game menu at top right")
+    check(scene.find_child("hud_Menu",true,false)==null,"no menu button, Start and Escape open the menu")
     check(scene.find_child("hud_Compass",true,false)==null,"no compass in the bar")
     var previous := 0.0
     for name in ["giz_attract","giz_staff","giz_visitors","giz_finance","giz_park","giz_maps"]:
@@ -152,7 +161,7 @@ func start():
         await shot("pad_catalogue")
         await press(JOY_BUTTON_A)
         check(not tab.is_visible_in_tree(),"Cross picks up selected object")
-        await press(JOY_BUTTON_B)
+        await hold_circle()
     for i in 4: await process_frame
     await hold_triangle()
     check(wheel.visible,"holding Triangle opens actions on the centred ride")
@@ -191,7 +200,7 @@ func start():
         await press(JOY_BUTTON_B)
     for i in 4: await process_frame
     check(root.find_child("Ride",true,false)==null,"Circle dismisses settings")
-    hud_menu.pressed.emit()
+    await press(JOY_BUTTON_START)
     for i in 4: await process_frame
     await shot("newpause")
     var resume = controls.get("_focused")
@@ -270,10 +279,12 @@ func start():
         await press(JOY_BUTTON_X)
         check(cursor.get("_repeatPlacement")==true,"Square duplicates then enables repeat")
         var orientation = cursor.get("PendingTurns")
+        await press(JOY_BUTTON_B)
+        check(cursor.get("PendingTurns")==posmod(orientation+1,4),"Circle turns object")
+        var view_yaw: float = camera.get("_orbitYaw")
         await press(JOY_BUTTON_RIGHT_SHOULDER)
-        check(cursor.get("PendingTurns")==posmod(orientation+1,4),"R1 turns object")
+        check(abs(camera.get("_orbitYaw")-view_yaw)>0.5 and cursor.get("PendingTurns")==posmod(orientation+1,4),"R1 turns the view, not the object")
         await press(JOY_BUTTON_LEFT_SHOULDER)
-        check(cursor.get("PendingTurns")==orientation,"L1 undoes turn")
         await shot("pad_series")
         camera.HoldView(target+Vector3(0,100,1),target)
         await press(JOY_BUTTON_Y)
@@ -298,8 +309,8 @@ func start():
             for i in 3: await process_frame
         var beds_after: int = count_beds.call()
         check(cursor.get("_repeatPlacement") and beds_after==beds_before+2,"two successive placements")
-        await press(JOY_BUTTON_B)
-        check(not cursor.get("_repeatPlacement"),"Circle cancels repeat placement")
+        await hold_circle()
+        check(not cursor.get("_repeatPlacement"),"held Circle cancels repeat placement")
         camera.ReleaseView()
         var path_tile := Vector3(445,0,-225)
         camera.HoldView(path_tile+Vector3(0,100,1),path_tile)

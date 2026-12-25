@@ -148,27 +148,27 @@ public sealed partial class ParkTerrainRuntime
 
 		for ( int i = 1; i < stroke.Count; i++ )
 		{
-			if ( IsNormalPath( stroke[i] ) ) { path = stroke[i]; break; }
+			// Only a stroke that ends on a path joins it: running beside or into one does not.
+			if ( IsNormalPath( stroke[i] ) )
+			{
+				if ( i != stroke.Count - 1 ) return QueueLayResult.Blocked;
+				path = stroke[i];
+				break;
+			}
 			if ( !CanLayQueue( stroke[i] ) ) return QueueLayResult.Blocked;
 			cells.Add( stroke[i] );
 		}
 
-		// Running straight into a path joins it.
-		if ( path == null && cells.Count > 0 )
-		{
-			var ahead = cells[^1] + (stroke[cells.Count] - stroke[cells.Count - 1]);
-			if ( IsNormalPath( ahead ) ) path = ahead;
-		}
 		return path.HasValue ? QueueLayResult.Connected : cells.Count > 0 ? QueueLayResult.Laid : QueueLayResult.Blocked;
 	}
 
-	/// <summary>Joins unfinished queues to path tiles just laid against their end.</summary>
-	public bool TryConnectQueues( IReadOnlyCollection<Vector2I> newPaths )
+	/// <summary>Joins a restored save's queues to the path against their end.</summary>
+	public bool TryConnectQueues( IReadOnlyCollection<Vector2I> newPaths, ICollection<Vector2I>? unjoined = null )
 	{
 		bool connected = false;
 		foreach ( var chain in _queuesByRide.Values )
 		{
-			if ( chain.Path.HasValue ) continue;
+			if ( chain.Path.HasValue || unjoined?.Contains( chain.Ride ) == true ) continue;
 			var end = chain.Cells[^1];
 			var previous = chain.Cells.Count > 1 ? chain.Cells[^2] : chain.Entrance;
 			// Straight on first, then either side.

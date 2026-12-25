@@ -45,27 +45,38 @@ public partial class IncHudOverlay : CanvasLayer
 		_bar.AddChild( statusWidget );
 		statusWidget.Init( scale, context );
 
-		var cluster = new IncCameraCluster();
-		_bar.AddChild( cluster );
-		cluster.Init( scale, OpenGameMenu );
-
 		var toolPalette = new IncToolPalette();
 		_bar.AddChild( toolPalette );
 		toolPalette.Init( scale, cursorController );
 
 		// With a lower screen, only the money and the date stay over the park.
 		// Under the buttons docked before it.
-		SecondScreen.Dock( this, strip, docked => { if ( docked ) strip.GetParent().MoveChild( strip, 1 ); } );
-		SecondScreen.Dock( this, cluster );
-		// A row of its own above the category buttons: they share one strip on the park's screen.
+		SecondScreen.Dock( this, strip, docked =>
+		{
+			strip.Modulate = new Color( 1, 1, 1, docked ? 0 : 1 ); // Its buttons went elsewhere.
+			if ( docked ) strip.GetParent().MoveChild( strip, 1 );
+		} );
+		// Large, along the bottom: the categories are at the top of the lower screen.
 		SecondScreen.Dock( this, toolPalette, docked =>
 		{
-			float raise = docked ? scale.F( BarHeight ) : 0;
 			toolPalette.AnchorRight = docked ? 1 : 0.41f;
-			toolPalette.OffsetTop = -scale.F( BarHeight - 5 ) - raise;
-			toolPalette.OffsetBottom = -scale.F( 5 ) - raise;
+			toolPalette.OffsetRight = docked ? -scale.F( 6 ) : 0;
+			toolPalette.OffsetTop = docked ? -(IncBottomBar.LowerHeight + 8) : -scale.F( BarHeight - 5 );
+			toolPalette.OffsetBottom = docked ? -8 : -scale.F( 5 );
+			string[] pictures = { "tb_pointer", "tb_path", "tb_bombdelete", "tb_camera" };
+			int index = 0;
 			foreach ( var button in toolPalette.GetChildren().OfType<Button>() )
+			{
+				// Pictures over the names, as the categories have.
+				button.Icon = docked && index < pictures.Length ? GameUiTextures.Load( pictures[index] ) : null;
+				index++;
+				button.IconAlignment = HorizontalAlignment.Center;
+				button.VerticalIconAlignment = VerticalAlignment.Top;
+				button.ExpandIcon = docked;
+				button.AddThemeConstantOverride( "icon_max_width", 90 );
 				button.Flat = !docked;
+				button.AddThemeFontSizeOverride( "font_size", docked ? 40 : scale.I( 12 ) );
+			}
 		} );
 		if ( SecondScreen.Instance is { } screen )
 		{
@@ -79,7 +90,7 @@ public partial class IncHudOverlay : CanvasLayer
 			TreeExiting += () => screen.Changed -= Arrange;
 			Arrange();
 		}
-		_docked = new Control[] { strip, cluster };
+		_docked = new Control[] { strip };
 	}
 
 	public override void _Process( double delta )
@@ -89,8 +100,6 @@ public partial class IncHudOverlay : CanvasLayer
 		foreach ( var piece in _docked )
 			piece.Visible = _bar.Visible;
 	}
-
-	private void OpenGameMenu() => Find<PauseMenu>( GetTree().Root )?.OpenGameMenu();
 
 	private static T? Find<T>( Node node ) where T : Node
 	{

@@ -96,7 +96,7 @@ public partial class CameraIntro : Node
     internal event System.Action<AudioStreamWav?>? Completed;
     private AudioStreamWav? _fileSpeech;
     private CanvasLayer? _portrait;
-    private IncMd2Button? _skip, _play;
+    private IntroPrompt? _skip, _play;
 
     // Game.exe 0052d5a0 binds slot 1b19b. Its UI record at 009ba278
     // overlays !frame on mugshot at (1636,49)-(1999,411) on a 2048x1536 canvas.
@@ -109,30 +109,20 @@ public partial class CameraIntro : Node
         holder.Size = new Vector2(414, 414);
         var models = new PersonnelModels(_loader, holder);
         models.Portrait(0, 0, 0, 414, 25, 26, 363, 362);
-        // Game.exe 009ba2a8, control 1b19c: b_skip, (1826,1315)-(2031,1519).
-        // Keep it independent of the speaking portrait during pauses.
+        // Game.exe has b_skip and b_play buttons here. A held prompt replaces the first, so
+        // that a stray press does not skip; continuing sends the same event as Skip did.
         var controls = new CanvasLayer { Name = "IntroControls", Layer = 81 };
         AddChild(controls);
-        _skip = IncMd2Button.Create(_loader, "skip", new Vector2(205, 204));
-        _skip.Name = "SkipIntro";
+        _skip = new IntroPrompt { Name = "SkipIntro", Hold = true };
         _skip.Pressed += Skip;
         controls.AddChild(_skip);
-        // Game.exe 009ba228, control 1b199: b_play, on the same rectangle. 0052d5a0
-        // creates it hidden; message 0x401 shows it. Its click (0052d418) sends the
-        // same event as Skip and Escape, which opens the personnel files.
-        _play = IncMd2Button.Create(_loader, "play", new Vector2(205, 204));
-        _play.Name = "ContinueIntro";
-        _play.Visible = false;
+        _play = new IntroPrompt { Name = "ContinueIntro", Visible = false };
         _play.Pressed += Complete;
         controls.AddChild(_play);
         void Layout()
         {
             var size = GetViewport().GetVisibleRect().Size;
             float scale = Mathf.Min(size.X / 2048f, size.Y / 1536f);
-            _skip.Scale = Vector2.One * scale;
-            _skip.Position = size - new Vector2(222, 221) * scale;
-            _play.Scale = _skip.Scale;
-            _play.Position = _skip.Position;
             holder.Scale = Vector2.One * scale;
             holder.Position = new Vector2(size.X - 437 * scale, 23 * scale);
         }
@@ -220,7 +210,6 @@ public partial class CameraIntro : Node
     {
         if (!_running) return;
         if (!IsInstanceValid(_vm) || _loader.CurrentLevel != "wIntro") { QueueFree(); return; }
-        if (!HasMeta("intro_finished") && Input.IsActionJustPressed("ui_accept")) { Skip(); return; }
         _elapsed += delta;
         // Presentation timing uses the loader tick. Speech is queued, never cut short.
         int last = _keys.Length - 1;

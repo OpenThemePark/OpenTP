@@ -215,7 +215,6 @@ public partial class ParkCursorController
 		// Drawing onto an existing path connects, as does ending up beside one.
 		bool joined = stroke.Any( tile => !_exitTiles.Contains( tile ) && _context.Terrain.IsNormalPath( tile ) );
 		LayPaidPath( stroke );
-		_context.Terrain.TryConnectQueues( stroke );
 		_exitTiles.AddRange( stroke.Skip( 1 ) );
 		HidePreview();
 

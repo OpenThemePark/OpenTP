@@ -24,11 +24,8 @@ public sealed partial class IncStatusWidget : Control
 	{
 		Position = _scale.V( 17, 10 );
 		Size = _scale.V( 126, 46 );
-		var plate = new Panel { MouseFilter = MouseFilterEnum.Ignore, Position = _scale.V( -8, -3 ), Size = _scale.V( 142, 52 ) };
-		var style = new StyleBoxFlat { BgColor = IncHudOverlay.BarColour };
-		style.SetCornerRadiusAll( _scale.I( 9 ) );
-		plate.AddThemeStyleboxOverride( "panel", style );
-		AddChild( plate );
+		// No plate behind the figures: they are large enough to read over the park.
+		Scale = Vector2.One * 1.7f;
 
 		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
 		column.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );

@@ -157,19 +157,23 @@ public sealed partial class SecondScreen : Node
 		if ( Instance is not { } screen )
 			return;
 		void Refill() => Callable.From( () => screen.Fill( dialog ) ).CallDeferred();
-		Dock( owner, dialog, docked =>
+		void Resize( bool docked )
 		{
-			Refill();
 			dialog.Scale = Vector2.One * (docked ? DialogScale : 1);
 			dialog.SetAnchorsAndOffsetsPreset( docked ? Control.LayoutPreset.TopLeft : Control.LayoutPreset.FullRect );
 			if ( !docked )
 				return;
 			dialog.Position = Vector2.Zero;
 			dialog.Size = (Vector2)screen.Viewport.Size / DialogScale;
-		}, screen._dialogs );
+		}
+		Dock( owner, dialog, docked => { Refill(); Resize( docked ); }, screen._dialogs );
 		// Some windows build their panel again at every opening.
 		dialog.ChildEnteredTree += _ => Refill();
-		dialog.VisibilityChanged += () => { if ( dialog.Visible && screen.Shows( dialog ) ) dialog.MoveToFront(); Refill(); };
+		dialog.VisibilityChanged += () => { 
+			// Some windows stretch themselves again on opening.
+			if ( dialog.Visible && screen.Shows( dialog ) ) { Resize( true ); dialog.MoveToFront(); }
+			Refill();
+		};
 	}
 
 	private readonly Dictionary<Control, (float[] Anchors, float[] Offsets)> _filled = new();
@@ -205,6 +209,9 @@ public sealed partial class SecondScreen : Node
 	}
 
 	private static readonly Side[] Sides = { Side.Left, Side.Top, Side.Right, Side.Bottom };
+
+	/// <summary>Whether this control belongs to a window opened down here.</summary>
+	public bool InWindow( Control control ) => _dialogs.IsAncestorOf( control );
 
 	public bool Shows( Control control ) => control.GetViewport() == Viewport;
 

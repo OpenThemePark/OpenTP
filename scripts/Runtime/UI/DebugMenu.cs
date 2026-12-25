@@ -216,6 +216,7 @@ public partial class DebugMenu : CanvasLayer
 		particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
 		_tabs.AddChild( particles );
 		BuildUiBuilderTab();
+		BuildSearch( _tabs );
 	}
 
 	private static Theme BuildDebugMenuTheme()

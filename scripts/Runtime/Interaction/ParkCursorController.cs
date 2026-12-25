@@ -282,6 +282,7 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingPlacementObject?.Metadata != null )
 		{
+			hoveredTile = CentredAnchor( _pendingPlacementObject.Metadata, hoveredTile );
 			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
 			var track = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata.Id, hoveredTile,
 				previewTiles.Select( tile => tile.Coord ) );
@@ -393,7 +394,7 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingPlacementObject != null )
 		{
-			HandleObjectPlacementClick( hoveredTile );
+			HandleObjectPlacementClick( _pendingPlacementObject.Metadata is { } info ? CentredAnchor( info, hoveredTile ) : hoveredTile );
 			GetViewport()?.SetInputAsHandled();
 			return;
 		}
@@ -540,8 +541,7 @@ public partial class ParkCursorController : Node
 			return;
 		}
 		LayPaidPath( stroke );
-		UiSoundPlayer.Play( _context.Terrain.TryConnectQueues( stroke )
-			? UiSoundPlayer.UiSound.ConnectPath : UiSoundPlayer.UiSound.LayPath );
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
 		_pathAnchor = pad ? stroke[^1] : null;
 		HidePreview();
 	}
@@ -953,6 +953,17 @@ public partial class ParkCursorController : Node
 		cached = BuildPreviewMaterial( texture, rotate180: rotate180, flipHorizontal: false, rotateQuarterTurns: normalizedTurns );
 		_objectPreviewVariantMaterials[key] = cached;
 		return cached;
+	}
+
+	// Objects are anchored on a corner tile: put their middle under the cursor instead,
+	// so that they turn in place.
+	private static Vector2I CentredAnchor( TpiObjectInfo obj, Vector2I cursor )
+	{
+		var cells = PlacementValidator.GetPlacedShapeCells( obj, 0, 0 );
+		if ( cells.Count == 0 )
+			return cursor;
+		return cursor - new Vector2I( (cells.Min( c => c.TileX ) + cells.Max( c => c.TileX )) / 2,
+			(cells.Min( c => c.TileY ) + cells.Max( c => c.TileY )) / 2 );
 	}
 
 	private static List<ObjectPreviewTile> BuildObjectFootprint( TpiObjectInfo obj, Vector2I anchor )

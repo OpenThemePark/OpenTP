@@ -210,7 +210,7 @@ internal sealed partial class ParkActionWheel : Control
 		var aim = _selected < 0 ? center : center + Vector2.FromAngle( _selected*arc - Mathf.Pi/2 )*radius*0.17f;
 		DrawCircle( aim, radius*0.082f, new Color( "082a47" ), true, -1, true );
 		DrawCircle( aim, radius*0.062f, Colors.White, true, -1, true );
-		string hint = French ? "Visez, puis relâchez  △  pour valider     ○  Annuler" : "Aim, then release  △  to confirm     ○  Cancel";
+		string hint = French ? $"Visez, puis relâchez  {GameOptions.PadName( "triangle" )}  pour valider     {GameOptions.PadName( "circle" )}  Annuler" : $"Aim, then release  {GameOptions.PadName( "triangle" )}  to confirm     {GameOptions.PadName( "circle" )}  Cancel";
 		if ( _pointer.HasValue ) hint = French ? "Clic gauche   Valider     Clic droit   Annuler" : "Left click   Confirm     Right click   Cancel";
 		if ( _selected >= 0 ) hint = _items[_selected].Label;
 		var bar = new Rect2( center + new Vector2( -radius*1.35f, radius*1.09f ), new Vector2( radius*2.7f, radius*0.2f ) );

@@ -52,14 +52,19 @@ public sealed partial class RideDialog : Control
 		host.AddChild( layer );
 		dialog.Build();
 		dialog._close = dialog.Hide;
-		UiWindowStack.Push( dialog._close );
-		dialog.VisibilityChanged += () =>
+		SecondScreen.DockDialog( layer, dialog );
+		// Stacked once it has moved: leaving its parent takes a window off the stack.
+		Callable.From( () =>
 		{
-			if ( dialog.Visible ) return;
-			UiWindowStack.Remove( dialog._close );
-			layer.QueueFree();
-		};
-		dialog.Refresh();
+			UiWindowStack.Push( dialog._close );
+			dialog.VisibilityChanged += () =>
+			{
+				if ( dialog.Visible ) return;
+				UiWindowStack.Remove( dialog._close );
+				layer.QueueFree();
+			};
+			dialog.Refresh();
+		} ).CallDeferred();
 	}
 
 	public override void _ExitTree() => UiWindowStack.Remove( _close );
