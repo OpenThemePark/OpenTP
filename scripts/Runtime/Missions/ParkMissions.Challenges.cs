@@ -2,6 +2,7 @@ using OpenTP.Simulation.Missions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenTP.Simulation.Visitors;
 
 // The challenges of the park on screen, run by ChallengeBoard. Only the types the park can
 // measure are offered. A challenge under way is not saved and ends with the park.
@@ -16,6 +17,9 @@ public sealed partial class ParkMissions
 	// The two that bring the first promotions: the worst state of repair of any ride
 	// (005b7d30), and the satisfaction of one ride's customers (005e6d80).
 	private const int SafetyReview = 46, RideSatisfaction = 48;
+	// The later two (005c4dd0): one ride's excitement, with the "dirty" thought kept out of the
+	// park's three commonest, or with that ride's satisfaction.
+	private const int CleanExcitement = 55, ExcitingAndLiked = 56;
 	// UsageInfo.ShopType and SpecialIngredient.
 	private const int FoodShop = 2, DrinkShop = 4, BalloonShop = 6;
 	private const int Sausage = 1, Ice = 3, Sugar = 4;
@@ -77,8 +81,15 @@ public sealed partial class ParkMissions
 				VisitorCount => visitors.All.Count,
 				SafetyReview => (int)Rides( info => info.WhichUiType == 0 ).Select( ride => ride.Condition ).DefaultIfEmpty( 100 ).Min(),
 				RideSatisfaction => Rides( info => info.Id == challenge.Object ).Select( ride => ride.Satisfaction ).FirstOrDefault(),
+				CleanExcitement or ExcitingAndLiked =>
+					Rides( info => info.Id == challenge.Object ).Select( ride => ride.Excitement ).FirstOrDefault(),
 				_ => Total( challenge ) - _baselines.GetValueOrDefault( id ),
 			};
+			if ( challenge.Type is CleanExcitement or ExcitingAndLiked )
+				run.Value2 = challenge.Type == CleanExcitement
+					? visitors.All.Where( v => v.Thought != 0 ).GroupBy( v => v.Thought )
+						.OrderByDescending( g => g.Count() ).Take( 3 ).Any( g => g.Key == NativeThought.Dirty ) ? 1 : 0
+					: Rides( info => info.Id == challenge.Object ).Select( ride => ride.Satisfaction ).FirstOrDefault();
 			run.CheckTrigger( day, Number, Triggered( challenge, visitors.All.Count ) );
 
 			var before = run.State;
@@ -102,7 +113,7 @@ public sealed partial class ParkMissions
 		var inPark = SamLoader.LoadLevel( $"levels/{_boardPark}" ).ChallengeTypes;
 		foreach ( var c in ParkChallenges.Load() )
 		{
-			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction) ||
+			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked) ||
 				 ChallengeWon( c.Id ) == true )
 				continue;
 			_runs.Add( c.Id, (c, new ChallengeRun( new ChallengeRule( c.Type, c.Days, c.Preparation, c.Target,
@@ -128,7 +139,7 @@ public sealed partial class ParkMissions
 		HotDogs => Rides( IsHotDogShop ).Any(),
 		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ) >= challenge.Trigger,
 		DrinkAndIceTakings => Rides( IsDrinkShop ).Any() && Rides( IsIceShop ).Any() && visitors > 25,
-		RideCustomers or RideSatisfaction => Rides( info => info.Id == challenge.Object ).Any(),
+		RideCustomers or RideSatisfaction or CleanExcitement or ExcitingAndLiked => Rides( info => info.Id == challenge.Object ).Any(),
 		_ => visitors >= challenge.Trigger,
 	};
 
