@@ -12,7 +12,7 @@ public partial class LevelLoader
 	// Model units; a tile is 10. Deeper than any ground plate's own thickness.
 	private const float PitDepth = 2f;
 
-	private Vector2I[] OpenFloorUnder( Node3D root, IReadOnlyList<PlacementValidator.PlacedShapeCell> footprint )
+	private Vector2I[] OpenFloorUnder( Node3D root, IReadOnlyList<PlacementValidator.PlacedShapeCell> footprint, Node3D? lifetime = null )
 	{
 		float below = root.Position.Y - PitDepth;
 		bool digs = root.GetChildren().OfType<MeshInstance3D>()
@@ -40,7 +40,7 @@ public partial class LevelLoader
 				}
 			} );
 		// A cancelled placement frees the object: put its ground back.
-		root.TreeExiting += () =>
+		(lifetime ?? root).TreeExiting += () =>
 		{
 			foreach ( var group in closed.GroupBy( tile => tile.Quad.Instance ) )
 				EditFloor( group.Key, vertices =>

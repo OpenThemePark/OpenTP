@@ -24,6 +24,8 @@
     <ProjectReference Include="../OpenTP.Files/OpenTP.Files.csproj" />
     <ProjectReference Include="../OpenTP.Simulation/OpenTP.Simulation.csproj" />
     <Compile Include="../../scripts/Runtime/VM/FlyingRideRseTourAdapter.cs" Link="Runtime/FlyingRideRseTourAdapter.cs" />
+    <Compile Include="../../scripts/Runtime/VM/ScienceTourTerrain.cs" Link="Runtime/ScienceTourTerrain.cs" />
+    <Compile Include="../../scripts/Runtime/VM/ScienceTourEnvironment.cs" Link="Runtime/ScienceTourEnvironment.cs" />
     <Compile Include="../../scripts/Runtime/VM/FlyingRideNativeSchedulerAdapter.cs" Link="Runtime/FlyingRideNativeSchedulerAdapter.cs" />
   </ItemGroup>
 

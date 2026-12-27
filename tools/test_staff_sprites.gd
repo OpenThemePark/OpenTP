@@ -8,7 +8,7 @@ func texture_of(node: Node) -> Texture2D:
 
 # A real click: the staff screen's buttons have no Godot "pressed" signal.
 func click_control(control: Control) -> void:
-	var at := control.get_global_rect().get_center()
+	var at := control.get_global_transform_with_canvas() * (control.size / 2.0)
 	root.warp_mouse(at)
 	var motion := InputEventMouseMotion.new()
 	motion.position = at
@@ -31,24 +31,46 @@ func run() -> void:
 	loader.LevelName = args[0]
 	root.add_child(scene)
 	root.warp_mouse(root.get_visible_rect().size / 2)
-	await frames(90)
+	await frames(30)
+	var settled := 0
+	for i in 1800:
+		var dismiss = root.find_child("mission_dismiss", true, false)
+		if dismiss and dismiss.is_visible_in_tree():
+			await click_control(dismiss)
+		settled = settled + 1 if root.get_camera_3d()==scene.get_node("Camera") and not paused else 0
+		if settled >= 150:break
+		await frames(1)
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png(out.path_join("guard_start.png"))
 	var controller: Node = root.find_child("ParkCursorController", true, false)
 	var park: Camera3D = root.get_camera_3d()
 
 	# Hire the first guard of the pool through the screen.
-	for button in root.find_children("*", "TextureButton", true, false):
-		if button.tooltip_text == "Staff": button.pressed.emit()
+	await click_control(root.find_child("giz_staff", true, false))
 	await frames(5)
-	for button in root.find_children("*", "Button", true, false):
-		if button.text == "Hire Staff" and button.is_visible_in_tree(): button.pressed.emit()
+	var items = root.find_child("ToolbarPopup", true, false).find_children("*", "Button", true, false)
+	if items.is_empty():
+		check(false, "staff menu opened")
+		quit(1)
+		return
+	await click_control(items[0])
 	await frames(20)
 	var dialog: Node = root.find_child("HireStaff", true, false)
 	await click_control(dialog.find_child("Guard", true, false))
 	await frames(8)
 	var list: Tree = dialog.find_child("Candidates", true, false)
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png(out.path_join("guard_hire.png"))
+	for i in 1500:
+		if list.get_root() and list.get_root().get_first_child():break
+		await frames(2)
+	if not list.get_root() or not list.get_root().get_first_child():
+		check(false, "guard candidate available")
+		quit(1)
+		return
 	list.get_root().get_first_child().select(0)
 	await frames(8)
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png("%s/%s_staff_portrait.png" % [out, args[0]])
 	await click_control(dialog.find_child("Hire", true, false))
 	await frames(5)
@@ -60,33 +82,37 @@ func run() -> void:
 			if holder != null and holder.get_child_count() > 0: break
 		if holder != null and holder.get_child_count() > 0: break
 	check(holder != null and holder.get_child_count() > 0, "a guard is hired and put down")
+	if not holder or holder.get_child_count()==0:
+		quit(1)
+		return
 	var guard: Node3D = holder.get_child(0)
 
 	controller.SetTool(0)
 	park.set("_target", guard.global_position)
 	park.set("_zoom", 0.5)
 	await frames(60)
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	var above := texture_of(guard)
 	root.get_texture().get_image().get_region(Rect2i(440, 210, 400, 300)).save_png("%s/%s_staff_park.png" % [out, args[0]])
 
 	var camcorder: Camera3D = root.find_child("CamcorderCamera", true, false)
-	var palette: Node = root.find_children("*", "VBoxContainer", true, false).filter(
+	var palette: Node = root.find_children("*", "HBoxContainer", true, false).filter(
 		func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("IncToolPalette.cs"))[0]
-	palette.get_children()[3].emit_signal("pressed")
+	await click_control(palette.get_children()[3])
 	await frames(3)
 	await click_centre()
 	check(root.get_camera_3d() == camcorder, "the camcorder is on")
 	camcorder.GroundPosition = guard.global_position + Vector3(12, 0, 0)
 	camcorder.LookToward(guard.global_position)
 	await frames(30)
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png("%s/%s_staff_camcorder.png" % [out, args[0]])
 	var eye := texture_of(guard)
-	check(eye != above and eye.get_height() > above.get_height(),
+	check(guard.EyeLevel and eye != above and eye.get_height() > above.get_height(),
 		"the camcorder shows the taller eye level frame: %s then %s" % [above.get_size(), eye.get_size()])
 	await press(KEY_ESCAPE)
 	await frames(5)
-	check(texture_of(guard) == above, "leaving the camcorder brings the park view back")
+	# The guard can have taken another step while the camcorder was open.
+	check(not guard.EyeLevel and texture_of(guard) != eye, "leaving the camcorder brings the park view back")
 	print("SPRITE_TEST failures=", failures)
 	quit(1 if failures else 0)

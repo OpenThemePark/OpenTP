@@ -154,7 +154,6 @@ public sealed partial class IncAttractionListDialog : Control
 
 		_titleLabel = IncWindowSkin.Title( "", _scale.F( 1 ) );
 		row.AddChild( _titleLabel );
-		row.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
 		row.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 	}
 
@@ -201,7 +200,7 @@ public sealed partial class IncAttractionListDialog : Control
 		};
 		outer.AddChild( _contentFrame );
 
-		UiViewportHelper.AddFlatBackdrop( _contentFrame, UiViewportHelper.FrameColour );
+		UiViewportHelper.AddFlatBackdrop( _contentFrame, UiViewportHelper.FrameColour, rim: true );
 
 		var contentMargin = new MarginContainer();
 		contentMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -271,7 +270,7 @@ public sealed partial class IncAttractionListDialog : Control
 		};
 		listDark.AddThemeStyleboxOverride( "panel", new StyleBoxFlat
 		{
-			BgColor = new Color( 0.02f, 0.02f, 0.04f ),
+			BgColor = UiTheme.Color( "attraction_list/bg_color" ),
 		} );
 		listVBox.AddChild( listDark );
 
@@ -319,7 +318,7 @@ public sealed partial class IncAttractionListDialog : Control
 		};
 		row.AddChild( _summaryFrame );
 
-		UiViewportHelper.AddFlatBackdrop( _summaryFrame, UiViewportHelper.FrameColour );
+		UiViewportHelper.AddFlatBackdrop( _summaryFrame, UiViewportHelper.FrameColour, rim: true );
 
 		var summaryContent = new MarginContainer();
 		summaryContent.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -398,7 +397,7 @@ public sealed partial class IncAttractionListDialog : Control
 			VerticalAlignment   = VerticalAlignment.Center,
 		};
 		lbl.AddThemeFontSizeOverride( "font_size", _scale.I( 11 ) );
-		lbl.AddThemeColorOverride( "font_color", new Color( 0.82f, 0.88f, 0.95f ) );
+		lbl.AddThemeColorOverride( "font_color", UiTheme.Color( "attraction_list/lbl_font_color" ) );
 		hbox.AddChild( lbl );
 
 		var val = new Label { Text = value, VerticalAlignment = VerticalAlignment.Center };
@@ -448,7 +447,7 @@ public sealed partial class IncAttractionListDialog : Control
 			: _loader.ObjectCatalog.GetBySubDir( subDir );
 
 		var sorted = objects
-			.Where( o => LobbyProgress.InCatalogue( o ) && LobbyProgress.TicketPrice( o ) == 0 )
+			.Where( o => LobbyProgress.InCatalogue( o, _loader ) && LobbyProgress.TicketPrice( o ) == 0 )
 			.OrderBy(
 				o => string.IsNullOrWhiteSpace( o.Metadata!.Name ) ? o.WadName : o.Metadata.Name,
 				StringComparer.OrdinalIgnoreCase );

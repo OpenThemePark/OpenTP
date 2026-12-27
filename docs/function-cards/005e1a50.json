@@ -1,0 +1,15 @@
+{
+  "address": "005e1a50",
+  "evidence_id": "ev_d92a679fa1bbf458687c8b86f962a89cc5583a52b6368c292c2c71597337a11c",
+  "name": "Object_CanOpenDuringChallenge",
+  "role": "Contrôler la disponibilité de l’ouverture manuelle.",
+  "callers": "Panneau d’attraction à 0057d3f3.",
+  "inputs": "Objet relié et tableau actif dans le cas testé.",
+  "outputs": "Refus pour un kiosque à saucisses pendant le défi 42 en cours.",
+  "effects": "Consulte 005c8b70 avant d’accepter la commande. Témoin dans tools/native_challenge_10.py.",
+  "unknowns": [
+    "Les autres refus du panneau restent à isoler."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

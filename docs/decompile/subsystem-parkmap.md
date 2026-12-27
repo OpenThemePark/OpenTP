@@ -4,7 +4,7 @@ summary: Layout and accessor functions for the 1.9 MB park map block (DAT_00aa14
 kind: reference
 status: active
 audience: both
-last_verified: 2026-12-23
+last_verified: 2026-12-25
 source_paths:
   - OGData/Game.exe
 related:
@@ -278,7 +278,7 @@ OpenTPI runtime:
 - Drawn seams (OpenTPI choice, not read from `Game.exe`): floor tiles, `base.MD2`, ground plates and floor underlays are separate meshes, and steps of 0.01 to 0.12 world units or a 0.027 horizontal inset showed the sky between them. Floor corners take the `base.MD2` height within 0.15; placed plate rims go to the drawn floor height and snap onto grid lines within 0.1; map obstacle plates (science bridge: 0.12 under its east bank) are lifted onto the floor on grid lines. Animation poses and brightness rebuilds keep these offsets.
 - Obstacle tiles (SAM `Shape`, then `AfterShape` once the script has cleared the obstacle) refuse objects, paths and queues (`ParkTerrainRuntime.SetObstacleTiles`). The owner reports that the original refuses them; the native check has not been read.
 - Terrain flag `0x1` (water, cliffs, walls) and the cells outside the park's own range refuse construction.
-- Mission preview outlines are anchored two rows beyond entrance B `+(3,0)`. That is a fit, not a native reading: it makes them meet the `hoardings.map` edges and the scenery borders of science, water and arabian.
+- Mission land outlines are anchored two rows beyond entrance B `+(3,0)`; see [Theme Park Inc mission land](#theme-park-inc-mission-land).
 - The hoarding brightness mask now reaches `base.MD2` (boundary walls, river): its idle clip moves no vertex, so the pose upload skipped the recolour.
 
 ## Ride queues
@@ -809,6 +809,13 @@ store instruction `ev_a5388a3e9fe85046a9405602cdabe3cbcc96b3cf21ccbfe2ba51c3f00f
 | `004d6f20` | `MD2_Load` | confirmed | Reads `base.md2` (magic `0x1cd15d46`), malloc-copies raw blob, patches all self-relative pointers; returns model struct with terrain sub-object at `+0x6c` |
 | `004a52c0` | `Base_MapLoad` | confirmed | Opens `<level>\Terrain\Base.map` — chunk file (magic "MAP ") containing per-tile byte flags; NOT the heightmap |
 
+## Theme Park Inc mission land
+
+- `005f0940` runs when a mission completes. With the flag at `+0x10dc` (read as `Completion.LoadNewHoardings`, from the order of the fields; the parser was not traced) it loads `extent.%03d` for the mission number (`+0x105c`) through `00678b00`.
+- `00678b00` reads 128×128 bytes, x in the outer loop and y in the inner one. A zero byte opens the tile; the map's border tiles are skipped.
+- The retail install checked does not ship `Data/extents`. An early build of the game has `extent.000, 001, 003, 005, 006, 008, 009, 011, 012, 013, 015, 016`: exactly the twelve missions with `LoadNewHoardings`.
+- Those masks follow the missions' `BoundaryClicks` anchored at entrance B `+(3,2)` tiles (best fit per mission: column 50-52, row 18-19). Each mask reaches 4-8 % further than its outline; `LevelLoader.MissionPreview.cs` extends each region to the fence for that. The runtime regions have not been compared tile by tile with the masks.
+
 ## Theme Park World park fence (`tp.exe`)
 
 Jungle, hallow, fantasy and space keep World's fence, which marks the land owned. Inc's `Game.exe` has no `HoardingClicks` string; the rules below are from World's `tp.exe` (ported in `LevelLoader.Hoardings.cs`).
@@ -825,37 +832,32 @@ Jungle, hallow, fantasy and space keep World's fence, which marks the land owned
 
 ## Theme Park World land buying (`tp.exe`)
 
-Read:
+Buy Land uses features/ground.wad (101) and mode 0x39. In the French
+tp.exe, 00525c4e clamps the pointer and snaps both offsets down to even
+values relative to the first gate post. The cursor covers two cells on each
+axis. The first click prepares a block map (00532960). The second calls
+00531a50 and requires both coordinate differences to exceed two. Gate ends,
+adjacent pairs of types 7 or 30, invalid corners and enclosed pockets can
+reject the selection. The border checks use the existing hoardings.
 
-- "Buy Land" is `features/ground.wad` (`Info.Id 101`, `Info.Shape` 2x2,
-  `WhichUIType 4`); "Clear Land" is `groundc.wad` (`Info.Id 102`).
-- `005286a0` handles the four cells of a 2x2 block together. It sends command
-  `0x20b` (test) or `0x10b` (execute) per cell; `0x210`/`0x110` for the second
-  mode (`0052faf0`).
-- `00532fc0` routes bit `0x200` to the test `00535670` and bit `0x100` to
-  execution.
-- `Costs.MapCell 100` (`Standard.sam`).
+00532303 scans from min + 2 inclusive to max exclusive on both axes.
+Only ground cells with bit 0x40 at +0x0e add Costs.MapCell from 0078560c
+(100 in Standard.sam). Exact balance passes. 005327e0 closes the perimeter,
+0052ba50 retraces it and 005311c0 unlocks the interior before the charge
+at 00525d6d. The separate commands in 005286a0 do not establish this path.
 
-Not read:
+tools/native_world_land.py exercises validation with the Jungle posts and
+a synthetic locked layer and account. The second contour is supplied to
+the probe. The game test tools/test_world_land_ui.gd buys from (63,39)
+to (71,47) in park coordinates and checks the actual 107 to 115 post
+transition. The port still reconstructs the outline from the ownership mask
+and does not project all low terrain types into that mask.
 
-- the condition `00535670` applies to a block (cell types, owner);
-- where `Costs.MapCell` is consumed;
-- how the execution rebuilds the fence;
-- what "Clear Land" does.
-
-OpenTPI's behaviour:
-
-- the cursor is a 2x2 square sliding one tile at a time; two clicks frame a
-  rectangle from one square to the other, at least 8x8
-  (the minimum comes from play of the original, not from `tp.exe`);
-- every cell it adds costs `Costs.MapCell`;
-- own rules, to be replaced once read: the rectangle must touch owned land, the
-  forecourt is not for sale, and the fence is retraced as the outline of the
-  owned cells, open at the gate, one 2x2 piece every two tiles (an odd side
-  overlaps its last two). Unowned holes get no fence of their own.
-
-The 2x2 block of `005286a0` is how the original tool treats cells around the
-pointer; its link with the rectangle is not read.
+Clear Land uses groundc.wad (102) and mode 0x3a. 0052bdd0 scans an inclusive
+rectangle in row order. For types 4, 9 and 10 it checks cardinal continuations
+and protection through the first different neighbour before calling
+00527ee0. Simple paths go through 005367a0 in a second pass. Dispatch
+alone does not establish a successful removal or a refund.
 
 The cursor's selection is lifted tile by tile onto the highest scenery there
 (cliffs, banks, rocks, fence), as onto an attraction. The steps and gaps this

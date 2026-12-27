@@ -33,7 +33,14 @@ public sealed record RideSettings(
 	float ExitY = 0.5f,
 	RideWear? Wear = null,
 	StallSettings? Stall = null,
-	int Price = 0 );
+	int Price = 0 )
+{
+	/// <summary>Info.IsPhotoBooth, tested at 0061a8a3 even when no parent is available.</summary>
+	public bool IsPhotoBooth { get; init; }
+
+	/// <summary>Inc object definition +0x21c, UsageInfo.AppearanceEffect.</summary>
+	public int IncAppearanceEffect { get; init; }
+}
 
 /// <summary>Info.WhichUIType of what is not a ride, and the UsageInfo settings it has.</summary>
 public enum StallKind
@@ -67,11 +74,23 @@ public sealed record RideWear(
 	int MaxCapacity,
 	int RedLineCapacity,
 	int BreakBelow,
-	bool Special );
+	bool Special )
+{
+	public float? Imminent { get; init; }
+
+	// Game.exe:005e276e..005e27a0. Reload the stored condition, truncate it
+	// to a byte and add the wear back in x87 precision for the second test.
+	public bool WarnAdvisor( float condition, float worn ) => Imminent is float threshold &&
+		(byte)condition < threshold && (byte)condition + (double)worn >= threshold;
+}
 
 /// <summary>The variables of an attraction's script.</summary>
 public interface INativeRideScript
 {
+	/// <summary>Game.exe 005e5716 and 005e5737. Bumper.WhichTrackType for an RSE.
+	/// Counter and single-train stand-ins still load at most one vehicle.</summary>
+	int WhichTrackType => 0;
+
 	int Get( string name );
 
 	void Set( string name, int value );
@@ -88,9 +107,82 @@ public sealed class NativeRide
 		Script = script;
 	}
 
-	public int Id { get; }
+	// Restore the queue in its linked-list order (005dff50), without running
+	// admission, charging the rider or requesting a second seat (005e4cb0).
+	public sealed record Snapshot( int Id, int? Price, float Cleanliness, int Customers, int ThisMonth, int LastMonth,
+		int Takings, float Happiness, float Condition, float Life, int Called, int[] Queue,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		bool MechanicRequested = false,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull )]
+		NativeRideSatisfaction.Snapshot? Ratings = null,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int PhotoBoothId = 0,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int PhotoParentId = 0,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		NativeRideUpgrade Upgrade = default,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int PrankedBy = 0 );
 
-	public RideSettings Settings { get; }
+	public Snapshot Capture() => new( Id, _price, Cleanliness, Customers, CustomersThisMonth, CustomersLastMonth,
+		Takings, _happiness, Condition, Life, Called, [.. Queue.People], MechanicRequested,
+		Ratings.IsEmpty ? null : Ratings.Capture(), PhotoBoothId, PhotoParentId, Upgrade, PrankedBy );
+
+	public void Restore( Snapshot s )
+	{
+		if ( Queue.People.Count != 0 ) throw new InvalidOperationException( "Expected a new queue." );
+		(Id, _price, Cleanliness, Customers) = (s.Id, s.Price, s.Cleanliness, s.Customers);
+		(CustomersThisMonth, CustomersLastMonth, Takings) = (s.ThisMonth, s.LastMonth, s.Takings);
+		(_happiness, Condition, Life, Called) = (s.Happiness, s.Condition, s.Life, s.Called);
+		if ( s.Upgrade.Level > 2 || s.Upgrade.Requested && s.Upgrade.Level == 2 ||
+			s.Upgrade != default && s.Upgrade.Level + (s.Upgrade.Requested ? 1 : 0) >= UpgradeTiers.Count )
+			throw new InvalidDataException( "Unavailable ride upgrade." );
+		Upgrade = s.Upgrade;
+		MechanicRequested = s.MechanicRequested;
+		(PhotoBoothId, PhotoParentId) = (s.PhotoBoothId, s.PhotoParentId);
+		PrankedBy = s.PrankedBy;
+		Ratings.Restore( s.Ratings );
+		foreach ( int person in s.Queue ) Queue.Add( person );
+	}
+
+	public int Id { get; private set; }
+
+	public RideSettings Settings { get; private set; }
+
+	public NativeRideUpgrade Upgrade { get; private set; }
+	public IReadOnlyList<NativeRideUpgrade.Tier> UpgradeTiers { get; init; } = [];
+	public NativeRideUpgrade.Limits UpgradeLimits { get; init; }
+
+	public bool RequestUpgrade( int command, int researchedLevel, bool choosable, int balance )
+	{
+		if ( Upgrade.Requested || Upgrade.Level + 1 >= UpgradeTiers.Count || (byte)Life == 0 ||
+			MechanicRequested || Script.Get( "VAR_BREAKSTAT" ) != 0 || Script.Get( "VAR_WORN" ) != 0 )
+			return false;
+		Upgrade = Upgrade.Request( command, researchedLevel, choosable, balance, UpgradeTiers );
+		if ( Upgrade.Requested ) Open = false;
+		return Upgrade.Requested;
+	}
+
+	internal void CancelUpgrade() => Upgrade = Upgrade.Cancel();
+
+	internal NativeRideUpgrade.Completion? FinishUpgrade()
+	{
+		if ( Upgrade.Finish( UpgradeTiers, UpgradeLimits ) is not { } done ) return null;
+		Upgrade = done.State;
+		if ( done.Capacity is int seats ) Script.Set( "VAR_CAPACITY", seats );
+		if ( done.Duration is int duration ) Script.Set( "VAR_DURATION", duration );
+		return done;
+	}
+
+	public void ApplyLevelSettings( RideSettings settings ) => Settings = settings;
+
+	/// <summary>005e8ee0, +0x3a: the attached booth's instance id, or zero.</summary>
+	public int PhotoBoothId { get; set; }
+
+	/// <summary>005e4c90, +0x38: the attraction this booth photographs, or zero.</summary>
+	public int PhotoParentId { get; set; }
+
+	internal bool IsPhotoBooth => Settings.IsPhotoBooth || PhotoParentId != 0;
 
 	/// <summary>+0x88: what one use costs; the player sets it.</summary>
 	public int Price
@@ -104,6 +196,9 @@ public sealed class NativeRide
 	/// <summary>+0x54 of a toilet: below 25 it is dirty.</summary>
 	public float Cleanliness { get; internal set; } = 100;
 
+	/// <summary>Inc +3c: the child whose prank awaits the next user of this toilet, or zero.</summary>
+	public int PrankedBy { get; internal set; }
+
 	public bool Dirty => Settings.Stall?.Kind == StallKind.Toilet && Cleanliness < 25;
 
 	public int Customers { get; internal set; }
@@ -115,8 +210,10 @@ public sealed class NativeRide
 
 	public int Takings { get; internal set; }
 
-	/// <summary>Sum of the happiness of those who came out, over Customers.</summary>
-	public int Satisfaction => Customers == 0 ? 0 : (int)(_happiness / Customers);
+	// Preserve the historical sum for old files and shops. A ride's public
+	// score uses the change at disembarkation over completed days (005e6d80).
+	public NativeRideSatisfaction Ratings { get; } = new();
+	public int Satisfaction => Settings.Stall == null ? Ratings.Score : Customers == 0 ? 0 : (int)(_happiness / Customers);
 
 	private float _happiness;
 
@@ -179,8 +276,11 @@ public sealed class NativeRide
 	public float Life { get; private set; } = 100;
 
 	/// <summary>005e4790: the wear and breakdown part of an open ride's turn.</summary>
-	public void Age( uint turn, int speed )
+	public void Age( uint turn, int speed ) => Age( turn, speed, out _ );
+
+	public void Age( uint turn, int speed, out bool imminent )
 	{
+		imminent = false;
 		if ( Settings.Wear is not { } wear || !Open || (turn & 7) != 0 )
 			return;
 
@@ -194,6 +294,7 @@ public sealed class NativeRide
 				Life = Math.Clamp( Life - (float)(worn * (double)0.02f), 0, 100 );
 			if ( (byte)Condition < wear.BreakBelow )
 				Script.Set( "VAR_WORN", 1 );
+			imminent = wear.WarnAdvisor( Condition, worn );
 		}
 
 		if ( (byte)Life != 0 && (byte)Condition != 0 || Script.Get( "VAR_BREAKSTAT" ) != 0 )
@@ -234,9 +335,12 @@ public sealed class NativeRide
 	/// 005e3df0 for a ride without a track, at the speed it is built with: the excitement level,
 	/// scaled by how long a ride lasts against the duration it is built with.
 	/// </summary>
+	// 005e41d0 reads the current setting for the kart circuit. Only supplied
+	// when the ride has an actual traced route. Rebound on loading the ride.
+	public int? KartSpeed { get; set; }
 	public int Excitement => Settings.InitDuration <= 0
 		? Settings.Excitement
-		: Rate( Settings.Excitement, Settings.InitSpeed, Settings.InitSpeed,
+		: Rate( Settings.Excitement, KartSpeed ?? Settings.InitSpeed, Settings.InitSpeed,
 			Script.Get( "VAR_DURATION" ), Settings.InitDuration );
 
 	/// <summary>Speed and duration each count from three quarters to five quarters of the excitement.</summary>

@@ -384,14 +384,14 @@ public partial class IncPersonnelFileDialog : Control
 		// miss00.sam starts in Land of Invention.
 		var (park, path) = IsNew ? ("science", (string?)null) : _files[index];
 		var save = path == null ? null : LevelLoader.ReadSave( path );
-		if ( path != null && save == null )
+		if ( path != null && (save == null || !park.Equals( save.Level, StringComparison.OrdinalIgnoreCase )) )
 		{
 			_message.Text = French ? "Impossible de lire cette sauvegarde." : "Could not read this save.";
 			return;
 		}
 		Close();
 		GetTree().Paused = false;
-		Callable.From( () => _loader.EnterFromFiles( player, park, path, save ) ).CallDeferred();
+		_loader.TravelFromTable( park, () => _loader.EnterFromFiles( player, park, path, save ) );
 	}
 
 	private static string Ui( int stringId )

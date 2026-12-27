@@ -6,6 +6,9 @@ using System.Linq;
 
 public partial class AdvisorDialogue : CanvasLayer
 {
+	// Over the park and its bar, behind every window: the close button is bottom right.
+	internal const int UnderWindows = 22;
+
 	// Global advisor.MD2 marker keys (mask 0x400). Eyes and lids follow
 	// the MD2 visibility tracks independently of costume selection.
 	internal static int PartId( string name ) => name switch
@@ -161,6 +164,12 @@ public partial class AdvisorDialogue : CanvasLayer
 
 	/// <summary>True while the advisor is on screen.</summary>
 	internal bool Speaking => Visible;
+	internal bool Busy => Visible || _voice.Playing;
+
+	// Generated sequences only. 00715985 zeros M14 for budgeting. 00715b44
+	// includes M15, then 007167cf adds M15 again and one second.
+	internal int GeneratedDurationMs => 1000 + (int)Math.Round( 1000 *
+		(_sequence.Skip( 1 ).Sum( id => _motions[id].Seconds ) + _motions[15].Seconds) );
 
 	internal void Play( AudioStreamWav voice, int[] limits, int speech, bool presentation = false )
 	{
@@ -183,6 +192,7 @@ public partial class AdvisorDialogue : CanvasLayer
 		_loader.SeekAnimation( _motions[14].Node, 0 );
 		ApplyCostume();
 		_voice.Stream = voice;
+		_voice.SetMeta( "speech", speech );
 		_pendingVoice = true;
 		Show();
 		SetProcess( true );

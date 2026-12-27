@@ -17,6 +17,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	private readonly Dictionary<Vector2I, PlacedObjectInstance> _placedObjectsByAnchor = new();
 	private readonly Dictionary<Vector2I, Vector2I> _placedObjectAnchorByMapCoord = new();
 	private readonly Dictionary<Vector2I, PathTileState> _pathTileStatesByMapCoord = new();
+	private readonly HashSet<Vector2I> _obstaclePaths = new();
 	private readonly HashSet<Vector2I> _lockedHoardingTiles = new();
 	private readonly Dictionary<string, HashSet<Vector2I>> _obstacleTiles = new();
 
@@ -24,6 +25,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	private Node3D? _pathTilesNode;
 	private PathTextureTable? _pathTextureTable;
 	private string _currentLevel = "";
+	private float _floorMinY, _floorMaxY;
 	private int _bbMinTx;
 	private int _bbMaxTx;
 	private int _bbMinTy;
@@ -33,7 +35,9 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		Node3D Root,
 		TpiObjectInfo Object,
 		Vector2I Anchor,
-		List<Vector2I> Footprint );
+		List<Vector2I> Footprint,
+		TerrainPathPlacement[] BuildingLinks,
+		Vector2I? PhotoParent = null );
 
 	internal Node3D? PlacedAt( Vector2I tile )
 		=> _placedObjectAnchorByMapCoord.TryGetValue( tile, out var anchor ) &&
@@ -41,6 +45,29 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 	internal Vector2I? PlacedAnchor( Node3D root )
 		=> _placedObjectsByAnchor.Values.FirstOrDefault( placed => placed.Root == root )?.Anchor;
+
+	internal Node3D? PhotoParentOf( Node3D booth )
+		=> _placedObjectsByAnchor.Values.FirstOrDefault( p => p.Root == booth )?.PhotoParent is { } anchor &&
+			_placedObjectsByAnchor.TryGetValue( anchor, out var ride ) ? ride.Root : null;
+
+	internal Node3D? RideForBooth( Vector2I anchor, TpiObjectInfo booth )
+	{
+		if ( !_placedObjectsByAnchor.TryGetValue( anchor, out var ride ) ||
+			!ride.Object.Category.Equals( "rides", StringComparison.OrdinalIgnoreCase ) ||
+			!GodotObject.IsInstanceValid( ride.Root ) || ride.Root.IsQueuedForDeletion() ||
+			booth is not { IsPhotoBooth: true, Addon: { UpgradeType: 2 } addon } ||
+			!addon.UpgradesAnyRide && addon.UpgradesId != ride.Object.Id ||
+			_placedObjectsByAnchor.Values.Any( p => p.PhotoParent == anchor ) ) return null;
+		return ride.Root;
+	}
+
+	internal bool CanAddBooth( Node3D ride, TpiObjectInfo booth )
+		=> PlacedAnchor( ride ) is { } anchor && RideForBooth( anchor, booth ) == ride;
+
+	// Inc 00669cc2..00669cff writes +3a on the ride and +38 on the booth.
+	// Keep a single link, so demolishing the booth also releases its parent.
+	internal void LinkPhotoBooth( Vector2I booth, Node3D ride )
+		=> _placedObjectsByAnchor[booth] = _placedObjectsByAnchor[booth] with { PhotoParent = PlacedAnchor( ride ) };
 
 	internal Vector2I? DemolitionTile( Node3D root )
 		=> _placedObjectsByAnchor.Values.FirstOrDefault( placed => placed.Root == root && placed.Footprint.Count > 0 )?.Footprint[0];
@@ -73,13 +100,38 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 	/// <summary>A path the player or the map laid, not a queue: what visitors stroll on.</summary>
 	public bool IsVisitorPath( int tx, int ty )
-		=> _tileGrid != null && _tileGrid.IsPath( tx, ty ) && !_queuesByCell.ContainsKey( new Vector2I( tx, ty ) );
+		=> _tileGrid != null && (_tileGrid.IsPath( tx, ty ) || _obstaclePaths.Contains( new Vector2I( tx, ty ) )) &&
+			!_queuesByCell.ContainsKey( new Vector2I( tx, ty ) );
+
+	// 0041aeb6..0041aef8. The tunnel supplies its own surface. These links
+	// are neither billable nor removable and are not saved as user paths.
+	internal void OpenObstaclePaths( IEnumerable<Vector2I> tiles )
+	{
+		var dirty = new HashSet<Vector2I>();
+		foreach ( var tile in tiles )
+			if ( _obstaclePaths.Add( tile ) )
+				AddDirtyPathTileSet( dirty, tile );
+		RefreshPathTiles( dirty.Where( _pathTilesByMapCoord.ContainsKey ) );
+	}
+
+	// Only the wall underneath an explicit AfterShape dot is removed.
+	// Keep other obstacles, land ownership, existing paths and queues intact.
+	private readonly HashSet<Vector2I> _clearedWalls = new();
+
+	internal void ClearObstacleGround( Vector2I cell )
+	{
+		if ( _tileGrid == null || _tileGrid.GetRaw( cell.X, cell.Y ) != 0x01 ) return;
+		_tileGrid.SetRaw( cell.X, cell.Y, 0 );
+		_clearedWalls.Add( cell );
+		if ( _obstacleTiles.TryGetValue( "terrain", out var terrain ) ) terrain.Remove( cell );
+	}
 
 	public void ClearLoadedTerrain( string currentLevel = "" )
 	{
 		_currentLevel = currentLevel;
 		_tileGrid = null;
 		_floorTilesByMapCoord.Clear();
+		_floorMinY = _floorMaxY = 0;
 		_pathTilesByMapCoord.Clear();
 		_placedObjectsByAnchor.Clear();
 		_placedObjectAnchorByMapCoord.Clear();
@@ -89,7 +141,9 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		_queueNodesByMapCoord.Clear();
 		_lockedHoardingTiles.Clear();
 		_obstacleTiles.Clear();
+		_obstaclePaths.Clear();
 		_restoredTiles.Clear();
+		_clearedWalls.Clear();
 		_pathTextureTable = null;
 
 		if ( _pathTilesNode != null && GodotObject.IsInstanceValid( _pathTilesNode ) )
@@ -116,6 +170,8 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	{
 		var coord = new Vector2I( tx, ty );
 		_floorTilesByMapCoord[coord] = tile;
+		_floorMinY = Math.Min( _floorMinY, Math.Min( Math.Min( tile.Y00, tile.Y10 ), Math.Min( tile.Y01, tile.Y11 ) ) );
+		_floorMaxY = Math.Max( _floorMaxY, Math.Max( Math.Max( tile.Y00, tile.Y10 ), Math.Max( tile.Y01, tile.Y11 ) ) );
 		ApplyHoardingTileVisual( coord );
 	}
 
@@ -232,7 +288,8 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 	{
 		var anchor = new Vector2I( tileX, tileY );
 		var footprint = BuildObjectFootprint( obj, tileX, tileY );
-		var instance = new PlacedObjectInstance( root, obj, anchor, footprint );
+		var instance = new PlacedObjectInstance( root, obj, anchor, footprint,
+			ParkCursorController.BuildingPathLinks( obj, anchor ) );
 		if ( _sceneRoot is LevelLoader level )
 			root.SetMeta( BuiltAtMeta, level.ParkTimeTicks );
 		var cells = new Godot.Collections.Array<Vector2I>();
@@ -241,6 +298,9 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		_placedObjectsByAnchor[anchor] = instance;
 		foreach ( var coord in footprint )
 			_placedObjectAnchorByMapCoord[coord] = anchor;
+		foreach ( var link in instance.BuildingLinks )
+			if ( _pathTilesByMapCoord.ContainsKey( link.Coord ) )
+				RefreshPathTileVisual( link.Coord.X, link.Coord.Y );
 	}
 
 	public int PlacePathTiles( IReadOnlyList<Vector2I> coords )
@@ -321,6 +381,8 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 				{
 					_pathTileStatesByMapCoord[coord] = new PathTileState( placement.Kind, placement.ExtraConnections );
 				}
+				else if ( _sceneRoot is LevelLoader { IsWorldPark: true } )
+					ReconnectWorldRideExit( coord );
 
 				AddDirtyPathTileSet( dirty, coord );
 			}
@@ -328,6 +390,32 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 		RefreshPathTiles( dirty );
 		return placed;
+	}
+
+	// Older World saves could lose the exit when its path was absent.
+	// Only a real path placed against the oriented SAM door can restore it
+	// (tp.exe 00529239..0052928c, 00501570..005015ef).
+	private void ReconnectWorldRideExit( Vector2I path )
+	{
+		foreach ( var direction in new[] { TerrainPathConnectionFlags.North, TerrainPathConnectionFlags.West,
+			TerrainPathConnectionFlags.South, TerrainPathConnectionFlags.East } )
+		{
+			var door = NeighbourTile( path, direction );
+			if ( !_placedObjectAnchorByMapCoord.TryGetValue( door, out var anchor ) ||
+				!_queuesByRide.TryGetValue( anchor, out var chain ) ||
+				chain.Exit.HasValue && chain.Exit != path ||
+				!_placedObjectsByAnchor.TryGetValue( anchor, out var ride ) ) continue;
+			foreach ( var cell in PlacementValidator.GetPlacedShapeCells( ride.Object, anchor.X, anchor.Y ) )
+			{
+				if ( !cell.IsExit || cell.TileX != door.X || cell.TileY != door.Y ) continue;
+				var (dx, dy) = cell.DoorStep( ride.Object.PlacementTurns );
+				if ( door + new Vector2I( dx, dy ) != path ) continue;
+				chain.Exit = path;
+				var state = GetPathTileState( path );
+				_pathTileStatesByMapCoord[path] = state with { ExtraConnections = state.ExtraConnections | direction };
+				break;
+			}
+		}
 	}
 
 	public DestroyPlacedContentResult DestroyPlacedContentInRect( Vector2I a, Vector2I b )
@@ -353,7 +441,8 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 			var coord = new Vector2I( x, y );
 			if ( _placedObjectAnchorByMapCoord.TryGetValue( coord, out var anchor ) )
 			{
-				objectsToRemove.Add( anchor );
+				if ( !_placedObjectsByAnchor.TryGetValue( anchor, out var item ) || !item.Object.IsSpecial )
+					objectsToRemove.Add( anchor );
 				continue;
 			}
 
@@ -376,6 +465,10 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 			ForgetQueuePath( coord );
 		}
 
+		// Inc 005dea89..005deb40 also takes down a demolished ride's booth.
+		foreach ( var booth in _placedObjectsByAnchor.Values )
+			if ( booth.PhotoParent is { } parent && objectsToRemove.Contains( parent ) )
+				objectsToRemove.Add( booth.Anchor );
 		foreach ( var anchor in objectsToRemove )
 		{
 			// The queue goes with the ride: count it before removal.
@@ -445,6 +538,10 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 			}
 		}
 
+		foreach ( var booth in _placedObjectsByAnchor.Values )
+			if ( booth.PhotoParent is { } parent && rides.Contains( parent ) &&
+				_placedObjectsByAnchor.TryGetValue( parent, out var ride ) && !ride.Object.IsSpecial )
+				extras.AddRange( booth.Footprint );
 		return extras;
 	}
 
@@ -580,7 +677,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 			return;
 		}
 
-		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var floorTile ) )
+		if ( !_floorTilesByMapCoord.TryGetValue( coord, out var floorTile ) && !TryGetRestoredFloor( coord, out floorTile ) )
 			return;
 
 		int relativeTx = tx - _bbMinTx;
@@ -724,7 +821,7 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 
 	private bool IsPathConnectionTile( int tx, int ty )
 	{
-		return IsNormalPath( new Vector2I( tx, ty ) );
+		return IsNormalPath( new Vector2I( tx, ty ) ) || _obstaclePaths.Contains( new Vector2I( tx, ty ) );
 	}
 
 	private bool HasPathConnection( int tx, int ty, TerrainPathConnectionFlags direction, TerrainPathConnectionFlags extraConnections )
@@ -736,6 +833,14 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		// A queue only opens onto the path at its far end.
 		if ( _queuesByCell.TryGetValue( neighbor, out var queue ) )
 			return queue.Path == new Vector2I( tx, ty ) && queue.Cells[^1] == neighbor;
+		// 0067ee90 selects the path graphic from the cell's connection mask.
+		// A save stores the path positions, not their transient texture links.
+		// Only the side facing an actual door joins, never the whole footprint.
+		if ( _placedObjectAnchorByMapCoord.TryGetValue( neighbor, out var anchor ) &&
+			_placedObjectsByAnchor.TryGetValue( anchor, out var placed ) )
+			foreach ( var link in placed.BuildingLinks )
+				if ( link.Coord.X == tx && link.Coord.Y == ty && link.ExtraConnections == direction )
+					return true;
 		return IsPathConnectionTile( neighbor.X, neighbor.Y );
 	}
 
@@ -759,6 +864,55 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		};
 	}
 
+	// Raycast the same four triangles as BuildFloorTileMesh. On hills the
+	// intersection with y=0 can be several tiles behind the visible cursor.
+	// Only inspect tiles between the highest and lowest registered corners.
+	private bool PickFloor( Vector3 origin, Vector3 direction, out Vector2I tile, out Vector3 centre )
+	{
+		tile = default;
+		centre = default;
+		const float size = TileGrid.TileWorldSize;
+		float t0 = (_floorMinY - origin.Y) / direction.Y;
+		float t1 = (_floorMaxY - origin.Y) / direction.Y;
+		if ( Math.Max( t0, t1 ) < 0 ) return false;
+		var a = origin + direction * Math.Max( 0, Math.Min( t0, t1 ) );
+		var b = origin + direction * Math.Max( t0, t1 );
+		int firstX = Math.Max( 0, _bbMinTx + Mathf.FloorToInt( -Math.Max( a.Z, b.Z ) / size ) );
+		int lastX = Math.Min( TileGrid.Width - 1, _bbMinTx + Mathf.FloorToInt( -Math.Min( a.Z, b.Z ) / size ) );
+		int firstY = Math.Max( 0, _bbMinTy + Mathf.FloorToInt( Math.Min( a.X, b.X ) / size ) );
+		int lastY = Math.Min( TileGrid.Height - 1, _bbMinTy + Mathf.FloorToInt( Math.Max( a.X, b.X ) / size ) );
+		float closest = float.PositiveInfinity;
+		for ( int tx = firstX; tx <= lastX; ++tx )
+		for ( int ty = firstY; ty <= lastY; ++ty )
+		{
+			var cell = new Vector2I( tx, ty );
+			if ( !_floorTilesByMapCoord.TryGetValue( cell, out var f ) && !TryGetRestoredFloor( cell, out f ) )
+				continue;
+			float x = (ty - _bbMinTy) * size, z = -(tx - _bbMinTx) * size;
+			var nw = new Vector3( x, f.Y00, z );
+			var ne = new Vector3( x + size, f.Y10, z );
+			var sw = new Vector3( x, f.Y01, z - size );
+			var se = new Vector3( x + size, f.Y11, z - size );
+			var mid = (nw + ne + sw + se) * 0.25f;
+			float previous = closest;
+			Test( nw, ne, mid );
+			Test( ne, se, mid );
+			Test( se, sw, mid );
+			Test( sw, nw, mid );
+			if ( closest >= previous ) continue;
+			tile = cell;
+			centre = mid;
+		}
+		return float.IsFinite( closest );
+
+		void Test( Vector3 p, Vector3 q, Vector3 r )
+		{
+			var hit = Geometry3D.RayIntersectsTriangle( origin, direction, p, q, r );
+			if ( hit.VariantType == Variant.Type.Vector3 )
+				closest = Math.Min( closest, origin.DistanceSquaredTo( hit.AsVector3() ) );
+		}
+	}
+
 	private bool TryMouseToTerrainTileLocal( Camera3D camera, Vector2 mousePosition, out Vector2I mapCoord, out Vector3 localCenter )
 	{
 		mapCoord = default;
@@ -776,6 +930,9 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		if ( Mathf.Abs( localDirection.Y ) < 0.0001f )
 			return false;
 
+		if ( PickFloor( localOrigin, localDirection, out mapCoord, out localCenter ) ) return true;
+
+		// Retain the plane for gaps where the map supplies no floor mesh.
 		float t = -localOrigin.Y / localDirection.Y;
 		if ( t < 0f )
 			return false;

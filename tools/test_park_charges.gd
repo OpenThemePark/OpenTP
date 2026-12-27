@@ -56,6 +56,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
+	if park: await wait_for_park()
 	var templates := loader.get_node("_placement_templates").get_children()
 	var rides := templates.filter(func(t): return str(t.get_meta("dbg_catalog_subdir", "")).to_lower() == "rides")
 	var shops := templates.filter(func(t): return str(t.get_meta("dbg_catalog_subdir", "")).to_lower() == "shops")
@@ -75,7 +76,7 @@ func start():
 
 	await open_hire()
 	await tab("Guard")
-	var wage := int(rows()[0].get_text(2).replace("$ ", ""))
+	var wage := int(rows()[0].get_text(1).trim_suffix("$"))
 	var name := await hire_first()
 	for row in range(40, 100, 3):
 		for column in range(48, 100, 3):

@@ -41,17 +41,21 @@ public sealed class ParkFinance : IParkMessageReceiver, IBankAccountStatistics
 	/// </summary>
 	public int CurrentTurn { get; set; }
 
-	// Money in and out since the last month close, and in the month before it. OpenTPI's own
-	// count for the hiring window; the ParkMap statistics behind it are not ported.
-	private int _monthIn, _monthOut;
-	private (int In, int Out)? _lastMonth;
+	public IncMonthlyFigures Figures { get; } = new();
 
 	/// <summary>Last month's money in and out, or this month's so far before the first close.</summary>
-	public (int In, int Out) MonthFigures => _lastMonth ?? (_monthIn, _monthOut);
+	public (int In, int Out) MonthFigures
+	{
+		get
+		{
+			var month = Figures.Closed ?? Figures.Current;
+			return (month.Income, month.Spending);
+		}
+	}
 
-	void IBankAccountStatistics.AddIncome( int amount ) => _monthIn = unchecked(_monthIn + amount);
-	void IBankAccountStatistics.AddExpenditure( int amount ) => _monthOut = unchecked(_monthOut + amount);
-	void IBankAccountStatistics.AddAdmissionTakings( int amount ) { }
+	void IBankAccountStatistics.AddIncome( int amount ) => Figures.Income( amount );
+	void IBankAccountStatistics.AddExpenditure( int amount ) => Figures.Spend( amount );
+	void IBankAccountStatistics.AddAdmissionTakings( int amount ) => Figures.Take( amount );
 	void IBankAccountStatistics.RecordAdmissionPayment( int amount ) { }
 
 	/// <summary>ParkMap statistic +0x20f28: running costs debited since the park opened.</summary>
@@ -73,8 +77,7 @@ public sealed class ParkFinance : IParkMessageReceiver, IBankAccountStatistics
 		if ( messageCode == 0x0c )
 		{
 			Account.CloseAccountingPeriod( CurrentTurn );
-			_lastMonth = (_monthIn, _monthOut);
-			_monthIn = _monthOut = 0;
+			Figures.Close();
 			// A lost park (mode 4) ignores the message from then on.
 			if ( !_bankrupt && BankruptcyCore.IsBankrupt( Balance, Account.LastBalance, Account.TurnEnteredRed,
 					 (uint)CurrentTurn, (int)GameTimeFunnyClockCore.DefaultFunnySecondsPerRealSecond ) )

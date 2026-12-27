@@ -6,10 +6,9 @@ using System.Collections.Generic;
 /// Shape grid format (from SAM files, between "---" delimiters):
 ///   *  = solid footprint tile  — must be Empty (0x00) to place
 ///   2  = entrance tile         — must be Empty; ideally path-adjacent
-///   S  = staff entrance
-///   &lt;  = queue left connector
-///   &gt;  = queue right connector
-///   N  = north exit
+///   N, E, S, W = exit direction markers
+///   &lt;  = coaster track marker on the left
+///   &gt;  = coaster track marker on the right
 ///   .  = explicitly empty (same as space)
 ///      = space — skip this column
 ///
@@ -34,8 +33,27 @@ public static class PlacementValidator
 			Type = type;
 		}
 
-		public bool IsEntrance => Type == '2';
-		public bool IsExit => Type == 'N' || Type == 'S';
+		public bool IsEntrance => Type is '2' or '4' or '6' or '8';
+		public bool IsExit => Type is 'N' or 'E' or 'S' or 'W';
+
+		// Inc 0041af73..0041afe8 and World 00402938..004029ad reverse SAM rows.
+		// Inc 0066861c/00668744, World 00529239/00529323 choose the outside
+		// neighbour. At turn 0 N exits on row - 1, S on row + 1. Entrance
+		// direction points into the building, so 2 and N share the same step.
+		public (int X, int Y) DoorStep( int turns )
+		{
+			var (row, column) = Type switch
+			{
+				'N' or '2' => (-1, 0),
+				'E' or '4' => (0, 1),
+				'S' or '8' => (1, 0),
+				'W' or '6' => (0, -1),
+				_ => (0, 0),
+			};
+			for ( int i = 0; i < (turns & 3); i++ )
+				(row, column) = (column, -row);
+			return (row, column);
+		}
 	}
 
 	// ── Placement check ────────────────────────────────────────────────────────
@@ -82,7 +100,7 @@ public static class PlacementValidator
 
 		public ShapeCell( int dx, int dy, char type ) { Dx = dx; Dy = dy; Type = type; }
 
-		public bool IsEntrance => Type == '2';
+		public bool IsEntrance => Type is '2' or '4' or '6' or '8';
 		public bool IsStaff    => Type == 'S';
 	}
 
@@ -137,7 +155,7 @@ public static class PlacementValidator
 	}
 
 	/// <summary>
-	/// Find the entrance tile ('2') offset within a shape, or (-1,-1) if none.
+	/// Find the entrance tile offset within a shape, or (-1,-1) if none.
 	/// </summary>
 	public static (int dx, int dy) GetEntranceOffset( string shape )
 	{
@@ -199,6 +217,25 @@ public static class PlacementValidator
 		}
 
 		return result;
+	}
+
+	/// <summary>Visual only. Inc 00668545 dispatches type 23, corresponding to
+	/// the two station ends in Info.Shape and the .cos footprint. 00668a3a..97
+	/// draws m_direct on the adjacent tile. Both heads point along the track.</summary>
+	public static IEnumerable<(int TileX, int TileY, int QuarterTurns)> CoasterArrows(
+		TpiObjectInfo obj, int tileX, int tileY )
+	{
+		if ( obj.Bumper?.WhichTrackType != 3 ) yield break;
+		var (_, height) = GetShapeSize( obj.Shape );
+		foreach ( var cell in ParseShape( obj.Shape ) )
+		{
+			if ( cell.Type is not ('<' or '>') ) continue;
+			int column = obj.MapOffsetX + cell.Dx + (cell.Type == '<' ? -1 : 1);
+			int row = obj.MapOffsetY + height - 1 - cell.Dy;
+			var (x, y) = Place( obj, column, row );
+			// 005d81b0(rotation,0x10), 00689965. The original texture points left.
+			yield return (tileX + x, tileY + y, (obj.PlacementTurns + 2) % 4);
+		}
 	}
 
 	/// <summary>

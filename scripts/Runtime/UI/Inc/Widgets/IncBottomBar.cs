@@ -8,7 +8,7 @@ using System.Collections.Generic;
 /// </summary>
 public sealed partial class IncBottomBar : Control
 {
-	private sealed record MenuItemDef( string Label, string? CommandId = null );
+	private sealed record MenuItemDef( string Label, string? CommandId = null, bool IncOnly = false );
 	private sealed record GizmoMenuDef( string Title, string TextureStem, MenuItemDef[] Items );
 
 	private sealed partial class BubbleTail : Control
@@ -50,7 +50,7 @@ public sealed partial class IncBottomBar : Control
 		{
 			new MenuItemDef( "Hire Staff", "staff_hire" ),
 			new MenuItemDef( "List All Staff", "staff_list" ),
-			new MenuItemDef( "Train Staff", "staff_train" ),
+			new MenuItemDef( "Train Staff", "staff_train", IncOnly: true ),
 			new MenuItemDef( "Locate Staff", "staff_locate" ),
 			new MenuItemDef( "Staff Finance Controls", "staff_wages" ),
 		}),
@@ -71,8 +71,8 @@ public sealed partial class IncBottomBar : Control
 			new MenuItemDef( "Park Gates", "park_gates" ),
 			new MenuItemDef( "Park Awards", "park_awards" ),
 			new MenuItemDef( "Park Statistics", "park_stats" ),
-			new MenuItemDef( "Objectives", "objectives" ),
-			new MenuItemDef( "Challenges", "challenges" ),
+			new MenuItemDef( "Objectives", "objectives", IncOnly: true ),
+			new MenuItemDef( "Challenges", "challenges", IncOnly: true ),
 			new MenuItemDef( "Close Park", "park_gates" ),
 		}),
 		new( "Maps", "giz_maps", new[]
@@ -82,6 +82,7 @@ public sealed partial class IncBottomBar : Control
 		}),
 	};
 
+	private LevelLoader _level = null!;
 	private GameUiScale _scale;
 	private Action<string> _onMenuCommand = null!;
 	private readonly Dictionary<string, Button> _gizmoButtons = new();
@@ -94,8 +95,9 @@ public sealed partial class IncBottomBar : Control
 	private Label _menuTitle = null!;
 	private string? _activeStem;
 
-	public void Init( GameUiScale scale, Action<string> onMenuCommand )
+	public void Init( LevelLoader level, GameUiScale scale, Action<string> onMenuCommand )
 	{
+		_level = level;
 		_scale = scale;
 		_onMenuCommand = onMenuCommand;
 		foreach ( var menu in GizmoMenus )
@@ -196,7 +198,7 @@ public sealed partial class IncBottomBar : Control
 	{
 		var button = new Button
 		{
-			Name = baseName, Text = label, Icon = GameUiTextures.Load( $"{baseName}.fsh" ),
+			Name = baseName, Text = label, Icon = GameData.Has( OpenTP.GameTitle.Inc ) ? GameUiTextures.Load( $"{baseName}.fsh" ) : null,
 			ExpandIcon = true, IconAlignment = HorizontalAlignment.Left, ToggleMode = true,
 			FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill, TextureFilter = TextureFilterEnum.LinearWithMipmaps,
@@ -210,7 +212,7 @@ public sealed partial class IncBottomBar : Control
 		StyleBoxFlat Tab( string colour, bool active )
 		{
 			var box = new StyleBoxFlat { BgColor = new Color( colour ), ContentMarginLeft = _scale.F( 5 ),
-				ContentMarginRight = _scale.F( 5 ), BorderColor = new Color( "95f4ff" ), BorderWidthBottom = active ? _scale.I( 2 ) : 0 };
+				ContentMarginRight = _scale.F( 5 ), BorderColor = UiTheme.Color( "bottom_bar/content_margin_right_border_color" ), BorderWidthBottom = active ? _scale.I( 2 ) : 0 };
 			box.SetCornerRadiusAll( _scale.I( 7 ) );
 			return box;
 		}
@@ -266,7 +268,7 @@ public sealed partial class IncBottomBar : Control
 		_menuItems.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
 		_menuContent.AddChild( _menuItems );
 
-		_menuAnchor = new BubbleTail( new Color( "578dbb" ) )
+		_menuAnchor = new BubbleTail( UiTheme.Color( "bottom_bar/menu_anchor" ) )
 		{
 			SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
 		};
@@ -277,12 +279,12 @@ public sealed partial class IncBottomBar : Control
 	{
 		return new StyleBoxFlat
 		{
-			BgColor = new Color( "578dbb" ),
+			BgColor = UiTheme.Color( "bottom_bar/bg_color" ),
 			CornerRadiusTopLeft = _scale.I( 12 ),
 			CornerRadiusTopRight = _scale.I( 12 ),
 			CornerRadiusBottomLeft = _scale.I( 12 ),
 			CornerRadiusBottomRight = _scale.I( 12 ),
-			ShadowColor = new Color( 0f, 0f, 0f, 0.18f ),
+			ShadowColor = UiTheme.Color( "bottom_bar/shadow_color" ),
 			ShadowSize = _scale.I( 2 ),
 		};
 	}
@@ -308,7 +310,8 @@ public sealed partial class IncBottomBar : Control
 		_menuTitle.Text = button.Text;
 		_menuTitle.AddThemeFontSizeOverride( "font_size", _lower ? 38 : _scale.I( 16 ) );
 		foreach ( var item in menu.Items )
-			_menuItems.AddChild( CreateMenuItemButton( item ) );
+			if ( !item.IncOnly || !_level.IsWorldPark )
+				_menuItems.AddChild( CreateMenuItemButton( item ) );
 
 		_activeStem = stem;
 		SyncGizmoPressedState();
@@ -332,7 +335,7 @@ public sealed partial class IncBottomBar : Control
 	{
 		var button = new Button
 		{
-			Text = item.Label,
+			Text = item.CommandId == "map_park" && GameOptions.Language == GameLanguage.French ? UiText.Line( 853 ) : item.Label,
 			Alignment = HorizontalAlignment.Left,
 			Flat = true,
 			Disabled = string.IsNullOrEmpty( item.CommandId ),
@@ -341,9 +344,9 @@ public sealed partial class IncBottomBar : Control
 		};
 		button.AddThemeFontSizeOverride( "font_size", _lower ? 40 : _scale.I( 15 ) );
 		if ( _lower ) button.CustomMinimumSize = new Vector2( 560, 90 );
-		button.AddThemeColorOverride( "font_color", new Color( "e6eef5" ) );
+		button.AddThemeColorOverride( "font_color", UiTheme.Color( "bottom_bar/button_font_color" ) );
 		button.AddThemeColorOverride( "font_hover_color", Colors.White );
-		button.AddThemeColorOverride( "font_disabled_color", new Color( 1f, 1f, 1f, 0.45f ) );
+		button.AddThemeColorOverride( "font_disabled_color", UiTheme.Color( "bottom_bar/button_font_disabled_color" ) );
 		button.AddThemeStyleboxOverride( "focus", new StyleBoxEmpty() );
 		button.Pressed += () =>
 		{

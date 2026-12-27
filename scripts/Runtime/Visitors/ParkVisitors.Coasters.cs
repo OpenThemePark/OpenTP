@@ -13,6 +13,18 @@ public sealed partial class ParkVisitors
 		private int _waited;
 		private bool _away;
 
+		public sealed record State( Dictionary<string, int> Variables, int[] Riders, int Waited, bool Away, CoasterTrain.Motion Train );
+		public State Capture() => new( new( _variables ), [.. _riders], _waited, _away, train.CaptureMotion() );
+		public void Restore( State s, LevelLoader loader )
+		{
+			(_waited, _away) = (s.Waited, s.Away);
+			_variables.Clear();
+			foreach ( var pair in s.Variables ) _variables.Add( pair.Key, pair.Value );
+			_riders.Clear();
+			foreach ( var id in s.Riders ) _riders.Enqueue( id );
+			train.RestoreMotion( s.Train, loader );
+		}
+
 		public int Get( string name ) => _variables.GetValueOrDefault( name );
 
 		public void Set( string name, int value ) => _variables[name] = value;

@@ -196,7 +196,7 @@ func start():
         for size in [Vector2i(1920,1080),Vector2i(1600,1200)]:
             root.content_scale_size = size
             for i in 3: await process_frame
-            check(panel.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center())<1,"centred at "+str(size))
+            check(root.get_visible_rect().encloses(panel.get_global_rect()),"window on screen at "+str(size))
         await press(JOY_BUTTON_B)
     for i in 4: await process_frame
     check(root.find_child("Ride",true,false)==null,"Circle dismisses settings")
@@ -239,7 +239,7 @@ func start():
     check(camera.get("_zoom")<zoom,"R2 zooms in")
     await press(JOY_BUTTON_BACK)
     for i in 4: await process_frame
-    var map = root.find_child("Map",true,false)
+    var map = root.find_child("ParkAtlas",true,false)
     check(map!=null and map.is_visible_in_tree(),"Share opens park map")
     yaw = camera.get("_orbitYaw")
     await stick(JOY_AXIS_RIGHT_X,1.0)

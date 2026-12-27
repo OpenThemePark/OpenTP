@@ -63,7 +63,7 @@ func run() -> void:
 	var controller: Node = root.find_child("ParkCursorController", true, false)
 	var camcorder: Camera3D = root.find_child("CamcorderCamera", true, false)
 	var park: Camera3D = root.get_camera_3d()
-	var palette: Node = root.find_children("*", "VBoxContainer", true, false).filter(
+	var palette: Node = root.find_children("*", "HBoxContainer", true, false).filter(
 		func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("IncToolPalette.cs"))[0]
 	var buttons: Array = palette.get_children()
 

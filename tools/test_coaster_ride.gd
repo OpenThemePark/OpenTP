@@ -81,18 +81,22 @@ func start():
 		quit()
 		return
 	# The queue tool follows: lead it down to the path.
-	for column in [54, 52, 56, 50, 53, 55, 51, 57]:
-		if controller.get("_tool") != 6: break
-		await click_tile(column, 28)
-		await click_tile(column, 27)
-	print("  tool after queue ", controller.get("_tool"))
-	var exit: Vector2i = controller.ExitPathEnd()
-	print("  exit tile ", exit)
-	for corner in [Vector2i(exit.y, 27), Vector2i(58, exit.x - 4), Vector2i(58, 27), Vector2i(56, 27), Vector2i(48, 27)]:
-		if controller.get("_tool") != 0:
-			await click_tile(corner.x, corner.y)
-	print("  tool after exit ", controller.get("_tool"))
-	controller.SetTool(0)
+	# TerrainCursorTool.Queue is 5, ExitPath is 6. Do not silently leave
+	# construction mode with an isolated exit and a train full of riders.
+	var placed=JSON.parse_string(loader.CapturePark()).Objects
+	var station=placed.filter(func(item):return item.Track!=null)[0]
+	var column:=int(station.Queue[0].Y)
+	for row in [28,27]:
+		if controller.get("_tool")==5:await click_tile(column,row)
+	check(controller.get("_tool")!=5,"the queue joins the path")
+	var exit:Vector2i=controller.ExitPathEnd()
+	print("  exit tile ",exit)
+	for corner in [Vector2i(exit.y,27),Vector2i(58,exit.x-4),Vector2i(58,27),Vector2i(56,27),Vector2i(48,27)]:
+		if controller.get("_tool")==6:await click_tile(corner.x,corner.y)
+	check(controller.get("_tool")==0,"the exit joins the path")
+	if failures:
+		quit(1)
+		return
 	await frames(10)
 	print("  ", describe())
 

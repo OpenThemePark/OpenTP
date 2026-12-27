@@ -10,7 +10,7 @@ public enum GameTitle
 public static class GameFolders
 {
 	private static readonly string[] WorldLevels = { "lobby", "jungle", "hallow", "fantasy", "space" };
-	private static readonly Dictionary<string, string[]> Listings = new();
+	private static readonly Dictionary<string, (DateTime Modified, string[] Entries)> Listings = new();
 
 	/// <summary>For directory scans: the installs hold names such as bus.WAD.</summary>
 	public static readonly EnumerationOptions AnyCase = new() { MatchCasing = MatchCasing.CaseInsensitive };
@@ -20,20 +20,33 @@ public static class GameFolders
 
 	/// <summary>Accepts an install folder or its Data folder. Null when it is not that game.</summary>
 	public static string? FindDataDirectory( string? folder, GameTitle title )
-	{
-		if ( string.IsNullOrWhiteSpace( folder ) || !Directory.Exists( folder ) )
-			return null;
+		=> Inspect( folder, title ).DirectoryPath;
 
-		var full = Path.TrimEndingDirectorySeparator( Path.GetFullPath( folder ) );
+	/// <summary>Show only known relative markers. Never merge partial installations
+	/// or expose the player's absolute directory in a shareable diagnostic.</summary>
+	public static (string? DirectoryPath, string[] Missing) Inspect( string? folder, GameTitle title )
+	{
 		string[] markers = title == GameTitle.Inc
 			? new[] { "ui.wad", "levels/science", "Language", "global/sound" }
-			: new[] { "lobby.wad", "levels/jungle", "Language", "global/sound" };
+			: new[] { "ui.wad", "lobby.wad", "levels/jungle", "Language", "global/sound" };
+		if ( string.IsNullOrWhiteSpace( folder ) || !Directory.Exists( folder ) )
+			return (null, markers);
 
-		return new[] { Resolve( full, "Data" ), full }.FirstOrDefault( data => markers.All( marker =>
+		var full = Path.TrimEndingDirectorySeparator( Path.GetFullPath( folder ) );
+		var closest = markers;
+		foreach ( var data in new[] { Resolve( full, "Data" ), full } )
 		{
-			var path = Resolve( data, marker );
-			return File.Exists( path ) || Directory.Exists( path );
-		} ) );
+			if ( !Directory.Exists( data ) ) continue;
+			var missing = markers.Where( marker =>
+			{
+				string path = Resolve( data, marker );
+				return marker.EndsWith( ".wad", StringComparison.Ordinal )
+					? !File.Exists( path ) : !Directory.Exists( path );
+			} ).ToArray();
+			if ( missing.Length == 0 ) return (data, missing);
+			if ( missing.Length < closest.Length ) closest = missing;
+		}
+		return (null, closest);
 	}
 
 	/// <summary>
@@ -58,13 +71,15 @@ public static class GameFolders
 
 		lock ( Listings )
 		{
-			if ( !Listings.TryGetValue( folder, out var entries ) )
+			// A player can finish copying an installation while the wizard is open.
+			var modified = Directory.GetLastWriteTimeUtc( folder );
+			if ( !Listings.TryGetValue( folder, out var listing ) || listing.Modified != modified )
 			{
 				// Android forbids listing the folders above shared storage.
-				try { Listings[folder] = entries = Directory.GetFileSystemEntries( folder ); }
+				try { Listings[folder] = listing = (modified, Directory.GetFileSystemEntries( folder )); }
 				catch ( Exception ex ) when ( ex is UnauthorizedAccessException or IOException ) { return exact; }
 			}
-			return entries.FirstOrDefault( entry => Path.GetFileName( entry ).Equals( name, StringComparison.OrdinalIgnoreCase ) )
+			return listing.Entries.FirstOrDefault( entry => Path.GetFileName( entry ).Equals( name, StringComparison.OrdinalIgnoreCase ) )
 				?? exact;
 		}
 	}

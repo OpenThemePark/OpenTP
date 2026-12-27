@@ -6,7 +6,7 @@ public partial class LevelLoader
 {
 	/// <summary>
 	/// The month branch of Ride_ReceiveMessage (005defff) for every placed attraction: one that
-	/// has been open (+0x12d) pays Upgrades[0].RunningCost (+0x84, set from config +0x2b4 in
+	/// has been open (+0x12d) pays its current running cost (+0x84, set from config +0x2b4 in
 	/// 005db1b0), unless it is shut (+0xa0 = 1) or condemned (4).
 	/// </summary>
 	private sealed class AttractionRunningCosts( LevelLoader loader, ParkFinance finance )
@@ -16,20 +16,19 @@ public partial class LevelLoader
 
 		public void ReceiveParkMessage( int messageCode, GameTimeCalendarFields date )
 		{
-			if ( messageCode != 0x0c || loader.GetNodeOrNull<Node3D>( "placed_objects" ) is not { } placed )
-				return;
-			foreach ( var node in placed.FindChildren( "*", "Node3D", true, false ) )
+			if ( messageCode != 0x0c ) return;
+			// Fixed sites live under rides/, not placed_objects/. The registry
+			// contains both after construction, with each anchor exactly once.
+			foreach ( var (attraction, info, _, _) in loader.Placed() )
 			{
-				if ( node is not Node3D attraction || !attraction.HasMeta( "footprint" ) || attraction.IsQueuedForDeletion() ||
-					 loader.ObjectCatalog.Get( attraction.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata is not { } info ||
-					 info.Upgrades.Length == 0 )
+				if ( info.Upgrades.Length == 0 )
 					continue;
 				// Rides open once their queue is connected; everything else opens as it is built.
 				if ( info.HasQueue && !attraction.GetMeta( "has_opened", false ).AsBool() )
 					continue;
 				var state = new RideMonthlyAccountingState
 				{
-					RunningCostAt0084 = info.Upgrades[0].RunningCost,
+					RunningCostAt0084 = info.Upgrades[loader.Visitors?.RideAt( attraction )?.Upgrade.Level ?? 0].RunningCost,
 					OperationalStateAt00a0 = loader.GetRideStatus( attraction ) switch
 					{
 						RideStatus.Closed => 1,
@@ -39,6 +38,9 @@ public partial class LevelLoader
 					},
 				};
 				RideMonthlyAccountingCore.ProcessMonthChanged( state, finance.RunningCosts, this );
+				// 005def22 gates on the first opening. 005df04c sets the flag even if now shut.
+				if ( !loader.IsWorldPark && info.Bumper?.WhichTrackType == 3 && state.BeenAroundAtLeastAMonthAt0040 != 0 )
+					attraction.SetMeta( TrackMonthMeta, true );
 			}
 		}
 

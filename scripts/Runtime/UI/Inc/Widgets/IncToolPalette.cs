@@ -31,7 +31,7 @@ public sealed partial class IncToolPalette : HBoxContainer
 				FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill,
 				MouseDefaultCursorShape = CursorShape.PointingHand };
 			button.AddThemeFontSizeOverride( "font_size", scale.I( 12 ) );
-			button.AddThemeColorOverride( "font_pressed_color", new Color( "94edff" ) );
+			button.AddThemeColorOverride( "font_pressed_color", UiTheme.Color( "bottom_bar/button_font_pressed_color" ) );
 			button.Pressed += () => SelectTool( tool, true );
 			_buttons[tool] = button;
 			AddChild( button );

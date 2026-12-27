@@ -3,6 +3,17 @@
 # Needs a window (use a virtual display).
 extends "res://tools/test_park_charges.gd"
 
+func pave_and_remove(first: Vector2i, count: int):
+	var last := first + Vector2i(0, count - 1)
+	controller.SetTool(1)
+	controller.HandlePathClick(first, false)
+	controller.HandlePathClick(last, false)
+	await frames(2)
+	controller.SetTool(2)
+	controller.HandleDeleteClick(first)
+	controller.HandleDeleteClick(last)
+	await frames(2)
+
 func start():
 	var args = OS.get_cmdline_user_args()
 	var park_name: String = args[0]
@@ -17,6 +28,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
+	if park: await wait_for_park()
 
 	await open_hire()
 	await tab("Guard")
@@ -26,30 +38,28 @@ func start():
 			if staff_nodes().is_empty(): controller.HandleStaffPlacementClick(Vector2i(row, column))
 	check(staff_nodes().size() == 1, "one guard is hired")
 
-	# Spend the rest: attractions first, then paths, both refused once unaffordable.
-	var templates := loader.get_node("_placement_templates").get_children()
-	for kind in ["rides", "sideshow", "sideshows", "shops", "features"]:
-		for template in templates:
-			if str(template.get_meta("dbg_catalog_subdir", "")).to_lower() != kind: continue
-			# Refused once unaffordable or out of room.
-			for copy in 6:
-				if place(template.get_meta("dbg_catalog_id")) == null: break
-				await frames(2)
-	print("after building ", balance())
-	for row in range(8, 120):
-		if balance() < 10: break
-		for column in range(8, 112, 8):
-			for tiles in [8, 1]:
-				controller.SetTool(1)
-				controller.HandlePathClick(Vector2i(row, column))
-				controller.HandlePathClick(Vector2i(row, column + tiles - 1))
-		await frames(2)
+	# Rebuild a paid path until the next payroll will put the park into
+	# debt. An empty 30-tile strip costs 300 in Science. Verify the debit
+	# instead of assuming all candidate strokes are accepted.
+	var start_tile := Vector2i(-1, -1)
+	for row in range(35, 91):
+		for column in range(34, 86, 4):
+			var first := Vector2i(row, column)
+			var before: int = loader.ParkBalance
+			await pave_and_remove(first, 30)
+			if before - loader.ParkBalance == 300:
+				start_tile = first
+				break
+		if start_tile.x >= 0: break
+	check(start_tile.x >= 0, "a paid path fits")
+	for i in 200:
+		if loader.ParkBalance < 10 or start_tile.x < 0: break
+		await pave_and_remove(start_tile, mini(30, int(loader.ParkBalance / 10.0)))
 	controller.SetTool(0)
 	await frames(3)
-	print("cash left ", balance())
-	check(balance() >= 0, "spending never goes below zero")
+	check(loader.ParkBalance >= 0 and loader.ParkBalance < 10, "spent the opening cash using paths (%d)" % loader.ParkBalance)
 
-	# The shops' running costs and the wage push the account into the red.
+	# The guard's monthly wage puts the account into the red.
 	Engine.time_scale = 16.0
 	var months := 0
 	var red_after := -1
@@ -61,7 +71,7 @@ func start():
 		if month_name() != month:
 			month = month_name()
 			months += 1
-			if red_after < 0 and balance() < 0: red_after = months
+			if red_after < 0 and loader.ParkBalance < 0: red_after = months
 	Engine.time_scale = 1.0
 	await frames(30)
 	check(red_after >= 1, "the account goes negative at month %d (%d)" % [red_after, balance()])

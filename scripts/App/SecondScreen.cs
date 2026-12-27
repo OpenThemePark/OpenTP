@@ -45,7 +45,7 @@ public sealed partial class SecondScreen : Node
 			GuiEmbedSubwindows = true };
 		AddChild( Viewport );
 
-		var background = new ColorRect { Name = "Background", Color = new Color( 0.07f, 0.2f, 0.34f ), MouseFilter = Control.MouseFilterEnum.Ignore };
+		var background = new ColorRect { Name = "Background", Color = UiTheme.Color( "lower_screen/background_background" ), MouseFilter = Control.MouseFilterEnum.Ignore };
 		background.SetAnchorsPreset( Control.LayoutPreset.FullRect );
 		Viewport.AddChild( background );
 		// The pad's focus frame, when the focused button is down here.
@@ -149,6 +149,8 @@ public sealed partial class SecondScreen : Node
 	}
 
 	// The game's windows are laid out for 1920 by 1080: the widest must still fit down here.
+	private const float AloneScale = 0.85f;
+	private static readonly Vector2 AlonePivot = new( 0.2f, 0.35f );
 	private const float DialogScale = 0.83f;
 
 	/// <summary>Shows one of the park's windows on the lower screen, where it can be touched.</summary>
@@ -157,9 +159,12 @@ public sealed partial class SecondScreen : Node
 		if ( Instance is not { } screen )
 			return;
 		void Refill() => Callable.From( () => screen.Fill( dialog ) ).CallDeferred();
+		// On one screen the park's windows leave the lower right corner to the advisor.
+		float alone = owner is PauseMenu ? 1 : AloneScale;
 		void Resize( bool docked )
 		{
-			dialog.Scale = Vector2.One * (docked ? DialogScale : 1);
+			dialog.PivotOffsetRatio = docked ? Vector2.Zero : AlonePivot;
+			dialog.Scale = Vector2.One * (docked ? DialogScale : alone);
 			dialog.SetAnchorsAndOffsetsPreset( docked ? Control.LayoutPreset.TopLeft : Control.LayoutPreset.FullRect );
 			if ( !docked )
 				return;
@@ -191,6 +196,13 @@ public sealed partial class SecondScreen : Node
 				? p.GetChildren().OfType<MarginContainer>().Cast<Control>().Prepend( p ) : new[] { p } )
 			.Distinct().ToList();
 		bool docked = Shows( dialog );
+		// A shrunk window still dims the whole screen behind it.
+		float spill = !docked && dialog.Scale.X < 1 ? 1000 : 0;
+		foreach ( var shade in dialog.GetChildren().OfType<ColorRect>() )
+		{
+			shade.OffsetLeft = shade.OffsetTop = -spill;
+			shade.OffsetRight = shade.OffsetBottom = spill;
+		}
 		foreach ( var panel in panels )
 		{
 			if ( docked )

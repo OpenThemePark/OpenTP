@@ -4,7 +4,7 @@ summary: Overview of the primary implementation path built on Godot 4 and C# at 
 kind: project
 status: active
 audience: both
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 source_paths:
   - OpenTP.csproj
   - scripts/App
@@ -120,6 +120,21 @@ In-park music is read from `levels/<park>/Music/MusicHD.sdt` and `cat_musicSFX.m
 
 - `ParkMissions` walks `missions/miss00..17.sam` in order, each in the park of its `Completion.EndingTheme`; progress in `user://missions.cfg`. Rules: `source/OpenTP.Simulation/Missions/MissionRules.cs`.
 - `IncMissionDialog` (Park menu > Objectives, and on arrival): `OPERATION`, `MISSION_DESC` / `OBJECTIVE_COMPLETE` with the mission's numbers inserted, and every condition.
+- A completed mission opens its land (`LevelLoader.MissionPreview.cs`, rebuilt from `BoundaryClicks`: [mission land](../decompile/subsystem-parkmap.md#theme-park-inc-mission-land)); `tools/test_land_expansion.gd`.
+- A mission whose obstacle takes staff plays its script in two parts (`LevelLoader.MissionObstacle.cs`): the works site (`VAR_ATV` 1) once researched, the clearing (`VAR_ATV` 2) when the mission is met. A reload restores either state unseen. The site goes up once the obstacle is researched (`005f0f50` case 0x24), at once when there is nothing to research. `tools/test_obstacle_work.gd`.
+- Native requirement check (`0055a620`): the park is the mission's, the obstacle is researched, 20 staff slots are each empty (type 7) or filled, and the golden tickets suffice. Staff are not sent: qualified employees fill the requirement on their own and are named under Details (UITEXT 89, 985), and the mail then offers to clear the obstacle instead of passing the mission by itself. `00628180` has a "walking to obstacle" state (6) whose trigger was not traced; it is not ported.
+- Missions without an obstacle ask for `Promotion.Number`, `RequiredChallenges` and golden tickets (`005f0600`). Winning a challenge with `PromoGiven` raises the level (14: manager, 20: senior manager, 28: 4, 21: 5), which also unlocks hiring agencies. Challenges 14 (worst state of repair of any ride) and 20 (satisfaction of ride 1110) run, as do 28 (ride 3109's excitement, with the dirty thought out of the three commonest) and 21 (ride 1180's excitement and satisfaction). 28 and 21 have not been played in a park. `tools/test_promotion.gd`.
+- A new player of the personnel file starts the campaign at mission 0; the previous `missions.cfg` is kept as `.bak`. Progress is not kept per player yet. `tools/test_new_campaign.gd`.
+- Shares: 1000 held at the start (`ShareInfo.InitialSharesOwned`) plus the `SharePrize` of won challenges, out of 30000. All the prizes add up to exactly 15300, the 51 % of mission 17. Passing the `EndOfGame` mission ends the game. `tools/test_last_mission.gd`.
+- Share challenges 24 (happy thought among the three commonest), 23 and 27 (repair with riders or excitement) and 25 (riders as a share of visitors) run. `tools/test_challenge_rides.gd` shows that several challenge rides still take no visitors (1110, 1170, 1180, 3180; their scripts use opcodes not ported), so those challenges cannot be won yet.
+- Park awards (`00606be0`, each type once): 0 coaster height (`005b7210`), 1 coaster speed (`005b7380`), 2 hygiene (unlittered path cells >= `ParkAward.Hygiene`, with `HygieneMinParkSize` object cells), 3 decoration (feature cells / object cells), 4 security (camera coverage + guard patrol coverage), 5 training (>= 50 % of at least 10 employees trained, `005b3460`/`005b2f40`), 6 go-kart and 7 water length. Only training is ported. Mission 17 needs six, and 6 and 7 cannot be built here yet.
+- A met objective waits for the player: the advisor says so (`SP_0907`; the native check is `0054d660`), sparkles mark the Park button and the window's Proceed button, and Proceed completes the mission. The objective and its conditions also show top right (`IncObjectiveTracker`), an OpenTPI addition that folds and can be turned off in the game options.
+- On Proceed the obstacle or park fence the mission opens is filmed first; its land lights up when the shot ends. `tools/test_first_mission.gd`.
+- A park first visited opens straight on its arrival flight. `tools/test_arrival_cut.gd`.
+- Entering a park from the intro room turns the miniature to it (science 0, water 120, arabian 240 degrees), then fades (`LevelLoader.TableTravel.cs`). The room is lit softly without cast shadows, with screen space bounce light and a filmic curve (`ParkLighting`). Both are OpenTPI choices.
+- A passed mission leads to the next once its shot has played; only the first mission opens its mail on its own. The window's Start button stays greyed until the objective is met, L1/R1 switch its tabs and the right stick scrolls the mail.
+- Once researched, the lab and research conditions leave the list; the tracker shows the research percentage while a team is on the obstacle. A works site leaves the floor and tiles under the obstacle as they were.
+- A works site keeps the last picture of its raising: the script's waiting loop is not applied while it goes up, because the clip playback drops the barriers in it. Training needs 10 % experience (`00639b20`); `MinExperienceForTraining` only serves the drop on the training room (`00629b20`, not ported). Pad bindings: [pad controls](../concepts/pad-controls.md).
 - Voices: `SP_1000 + mission` for the briefing and `SP_0907` on completion. The first is inferred (eighteen consecutive "mission" clips for eighteen missions), not traced in `Game.exe`; clip lengths do not follow the written briefings, so it is a short announcement at most.
 - Measured: visitors, bank balance less loans, hired staff. Not simulated yet, so shown as such and never met: research, staff training, golden tickets, opening obstacles, awards, shares. Debug builds have a button that passes the mission.
 - `ParkLand` boundaries (`BoundaryClicks`) and ending cutscenes are not applied.
@@ -175,9 +190,10 @@ not keep reads `n/a`.
 | Park Gates (also "Edit entrance" and "Close Park") | ticket price, open or close the gate | |
 | Park Statistics | visitors in the park, park score, balance | arrival rate, totals |
 | Visitor list, card and statistics (click a visitor for the card) | number, kind, satisfaction, thought, counts, preferred excitement, status, follow, averages | happiness bands, visitors to date |
-| Park Map, Overview Map | tiles with the `2dmap` pictures, staff, visitors, filters; overview renders the park from above; a click moves the camera | the park map does not tell lakes from other ground outside the park, nor water from walls inside it |
+| Park Map (Inc) | ATM miniature and fifteen campaign destinations. Available zones can be selected to move the camera or travel to another park, with a checkpoint written on departure. | the exact native arrival camera coordinates |
+| Park Map (World), Overview Map | local map with staff, visitors and filters; the overview renders the park from above and a click moves the camera | complete terrain classification |
 
-"Locate Staff" and "Locate Visitors" open the park map. A visitor's status line is the
+"Locate Staff" and "Locate Visitors" open the local map. A visitor's status line is the
 `KIDSTATES` entry of the native state number: every ported state matches its wording.
 Check: `tools/test_park_windows.gd -- <park> <shots>`.
 
@@ -205,7 +221,7 @@ An obstacle with `Obstacle.ReplaceWithID` (science `lake`, replaced by `dlake`) 
 the two models: the replacement only once a completed mission has opened it.
 
 The Research Lab window puts a team on the mission obstacle or a locked object; the build
-catalogue hides what is not researched. The Training Room sends an employee with 30 %
+catalogue hides what is not researched. The Training Room sends an employee with 10 %
 experience to a built `train_rm`. Neither is saved. A mission obstacle that costs no golden
 tickets opens once its research and trained staff are there (stand-in).
 
@@ -220,6 +236,7 @@ DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH godot4 --headless --path . --
 - Needs the Android SDK (`~/Android/Sdk`, platform 35), the Godot mono export templates and the .NET 9 SDK.
 - Copy the game folders to the device (`/storage/emulated/0/Theme Park Inc`, `.../Theme Park World`) and allow "all files access"; the wizard suggests these paths.
 - Mods: `/storage/emulated/0/OpenTPI/mods/<mod folder>`.
+- Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates (a quarter turn per push in the default 90° rotation mode, continuously in smooth mode) and tilts, triggers zoom. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
 - Touch: tap clicks; two fingers pan, pinch zooms, twist turns. Pad (`GamepadControls`): D-pad steps a tile, left stick pans and snaps to a tile on release, right stick rotates (a quarter turn per push in the default 90° rotation mode, continuously in smooth mode) and tilts, triggers zoom. L1/R1 turn the view in the park; while placing, a tap of Circle turns the object and holding it cancels. A queue joins a path only when its stroke ends on that path. Settings `[pad]`: button pictures (Type 1 PlayStation, 2 Xbox, 3 Nintendo) and swaps of the X/Y or A/B pairs, on a Controller page that replaces the Keyboard page on Android. Tap Triangle for the toolbar or hold it for 350 ms over an object for the radial menu. Square duplicates or toggles repeat placement. Shoulders rotate a pending object. Cross confirms, Circle cancels, Share toggles the park map, Start toggles the pause menu and L3+R3 toggles debug. In menus the D-pad and left stick select controls, shoulders change tabs. Right-click uses the classic menu by default or the same wheel via Options → Game.
 - Sound: the clips are MPEG audio (mostly layer I), decoded by NLayer (`Mp2Audio`) on every platform; no `ffmpeg` needed.
 

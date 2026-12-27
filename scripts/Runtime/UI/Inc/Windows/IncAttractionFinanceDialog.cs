@@ -3,7 +3,7 @@ using System.Linq;
 
 /// <summary>
 /// Attraction Financial Controls (UITEXT 179-189): the placed attractions with their price and
-/// running cost. Per attraction takings are not recorded and prices cannot be changed yet.
+/// running cost, cumulative takings and unit cost of goods where applicable.
 /// </summary>
 internal sealed partial class IncAttractionFinanceDialog : IncParkWindow
 {
@@ -18,8 +18,8 @@ internal sealed partial class IncAttractionFinanceDialog : IncParkWindow
 	protected override string Caption => S( 179 );
 
 	protected override string Explanation => T(
-		"The price and running cost of every attraction. Takings are not recorded and prices cannot be changed yet.",
-		"Le prix et le coût mensuel de chaque attraction. Les recettes ne sont pas comptabilisées et les prix ne peuvent pas encore être changés." );
+		"Set the price in the attraction window. Select a row to see cumulative takings.",
+		"Réglez le prix dans la fenêtre de l’attraction. Sélectionnez une ligne pour voir les recettes cumulées." );
 
 	private (Node3D Root, IGameObject Definition)[] Placed => Level.PlacedAttractions()
 		.Select( root => (root, Level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )!) )
@@ -39,11 +39,12 @@ internal sealed partial class IncAttractionFinanceDialog : IncParkWindow
 			() => Placed.Select( entry =>
 			{
 				var info = entry.Definition.Metadata!;
+				var ride = Level.Visitors?.RideAt( entry.Root );
 				return ((int)(entry.Root.GetInstanceId() & 0x7fffffff), new[]
 				{
 					Name( info ), Kind( entry.Definition.SubDir ),
-					info.Usage.InitPricePerUse > 0 ? $"$ {info.Usage.InitPricePerUse}" : "—",
-					$"$ {info.Upgrades.FirstOrDefault()?.RunningCost ?? 0}",
+					ride != null ? Money( ride.Price ) : info.Usage.InitPricePerUse > 0 ? Money( info.Usage.InitPricePerUse ) : "—",
+					Money( info.Upgrades.ElementAtOrDefault( ride?.Upgrade.Level ?? 0 )?.RunningCost ?? 0 ),
 				});
 			} ).ToList(),
 			key => _selected = Placed.FirstOrDefault( entry => (int)(entry.Root.GetInstanceId() & 0x7fffffff) == key ).Root );
@@ -52,6 +53,11 @@ internal sealed partial class IncAttractionFinanceDialog : IncParkWindow
 		var name = Wrapped( "", 28, Colors.White );
 		card.AddChild( name );
 		var grid = Figures( card );
+		OpenTP.Simulation.Visitors.NativeRide? Selected() => _selected is { } root && IsInstanceValid( root )
+			? Level.Visitors?.RideAt( root ) : null;
+		Figure( grid, T( "Total takings", "Recettes cumulées" ), () => Selected() is { } ride ? Money( ride.Takings ) : NotAvailable, 23 );
+		Figure( grid, T( "Unit cost of goods", "Coût unitaire" ), () => Selected()?.Settings.Stall is { Kind: OpenTP.Simulation.Visitors.StallKind.Shop } shop
+			? Money( shop.CostOfGoods ) : NotAvailable, 23 );
 		foreach ( int caption in new[] { 170, 171, 172, 178 } )
 			Figure( grid, S( caption ), () => NotAvailable, 23 );
 		card.AddChild( new Control { SizeFlagsVertical = SizeFlags.ExpandFill } );

@@ -4,9 +4,9 @@
 - Total inventorié : 16049
 - Dossiers r12 : 1307
 - Sans dossier : 14742
-- Sans fiche : 15991
+- Sans fiche : 15985
 - En attente : 0
-- Partiel revu : 36
+- Partiel revu : 42
 - Compris revu : 22
 - Émulation/C#/Godot : non mesurés
 
@@ -232,6 +232,26 @@
 - État : partial ; revue : Astra
 - Preuve : `ev_50aad76234b18cb038bebe47430e1b340fa7a3fe001827759ea292b01fc5fc47`
 
+### 005c47d0 — Challenge_RecordLoss
+- Rôle : Traiter la perte et remettre le défi à disposition.
+- Appelants : 005c7930 après la rupture anticipée détectée par 005c3db0.
+- Entrées : Case du défi, campagne et compteur +5c.
+- Sorties : État 1, pertes incrémentées et notification de défaite.
+- Effets : Première défaite de type 42 avec effet sur la valeur des actions. La seconde ne le répète pas. Le kiosque reste fermé. Témoin dans tools/native_challenge_10.py.
+- Inconnues : Le traitement différé des notifications est hors sonde.
+- État : partial ; revue : Astra
+- Preuve : `ev_dd26f575b7aefeb18904ca5d757b5c3fb41a63a7ffd96fd0de47313716f0c874`
+
+### 005c8b70 — Challenge_BlocksIngredientOpening
+- Rôle : Tester le verrou des commerces pour le défi 42.
+- Appelants : 005e1a50, 005e1ff0 et le chemin de réouverture de 005e1dc0.
+- Entrées : Tableau des dix défis et objet du parc, champ +218 du descripteur.
+- Sorties : Vrai pour l’ingrédient 1 quand un défi de type 42 est en état 3.
+- Effets : Lecture des cases actives sans transaction. Témoin dans tools/native_challenge_10.py.
+- Inconnues : Vérifier séparément les autres motifs d’interdiction du panneau.
+- État : partial ; revue : Astra
+- Preuve : `ev_e4a4bf766f8e5d9ae87564229c52fd0cb99c736091dbe19e34a20b5aec8e0195`
+
 ### 005d28c0 — Gardener_FindWork
 - Rôle : Demander une plante puis décider entre tâche et déplacement de repli.
 - Appelants : 0062d810 via 0040b992 ; également 005d21d0 et 005d2309.
@@ -292,6 +312,36 @@
 - État : partial ; revue : Astra
 - Preuve : `ev_b18e56324c8dde168a1ead410aed04a0826b22f5acae333e744d1d0cc9f52005`
 
+### 005e1a50 — Object_CanOpenDuringChallenge
+- Rôle : Contrôler la disponibilité de l’ouverture manuelle.
+- Appelants : Panneau d’attraction à 0057d3f3.
+- Entrées : Objet relié et tableau actif dans le cas testé.
+- Sorties : Refus pour un kiosque à saucisses pendant le défi 42 en cours.
+- Effets : Consulte 005c8b70 avant d’accepter la commande. Témoin dans tools/native_challenge_10.py.
+- Inconnues : Les autres refus du panneau restent à isoler.
+- État : partial ; revue : Astra
+- Preuve : `ev_d92a679fa1bbf458687c8b86f962a89cc5583a52b6368c292c2c71597337a11c`
+
+### 005e1dc0 — Object_ReopenOnChallengeExpiry
+- Rôle : Rouvrir un commerce à la fin du défi.
+- Appelants : 00650800 à la demande de 005c73d0.
+- Entrées : Objet de la chaîne du parc filtré par ingrédient.
+- Sorties : État ouvert écrit en +7c.
+- Effets : Le diagnostic de 005e1ec0 laisse atteindre l’écriture d’ouverture. Témoin dans tools/native_challenge_10.py.
+- Inconnues : Les modifications graphiques consécutives à cette écriture restent hors sonde.
+- État : partial ; revue : Astra
+- Preuve : `ev_3a6edd409a31afdaea17281074453307faaaf2d22a50a45350a6fc31b1d43e19`
+
+### 005e1ff0 — Object_CheckOpeningCommand
+- Rôle : Vérifier la commande d’ouverture d’un commerce.
+- Appelants : Panneau à 0057d42c.
+- Entrées : Objet connecté, descripteur +218 et tableau des défis.
+- Sorties : Refus du kiosque correspondant en phase active du défi 42.
+- Effets : Contrôle le verrou au point 005e2057. Témoin dans tools/native_challenge_10.py.
+- Inconnues : Les cas de déconnexion et d’objection finale restent à comparer.
+- État : partial ; revue : Astra
+- Preuve : `ev_011b32b280a2377ffe513ee846ec06ef791cc4f18be38d6e341ee8cca197e2a7`
+
 ### 005e31b0 — Object_CompleteService
 - Rôle : Finaliser le traitement de l’objet ; utilisé notamment pour une plante.
 - Appelants : 005d2b0c et 005d2d7f ; autres sites 005d57ce et 005d5837.
@@ -341,6 +391,16 @@
 - Inconnues : Branches de contournement, chemin complet des visiteurs et calcul final de trajet.
 - État : partial ; revue : Astra
 - Preuve : `ev_a39b33d30681b30730682532c75a84108757419b72b1301987f5e686f5cc24b1`
+
+### 0060be00 — Visitor_IsOnSurveyTile
+- Rôle : Filtrer les personnes admissibles au relevé des pensées.
+- Appelants : 005b088a via 0040c126.
+- Entrées : Coordonnées +5 et +7 du visiteur et grille du parc.
+- Sorties : Valeur vraie pour les types de case 0, 1, 3, 9 et 10.
+- Effets : Lecture des propriétés de la case de la personne. Témoin dans tools/native_challenge_10.py.
+- Inconnues : Le rangement des passagers à bord dans toutes les attractions reste à comparer.
+- État : partial ; revue : Astra
+- Preuve : `ev_b8ec04f44dc3f3a7b0661065a774b439814248e6f56d5553bc7a4bb7a0d8a48a`
 
 ### 006256a0 — Patrol_CheckObjectAccess
 - Rôle : Vérifier si une case d’accès de l’objet appartient au rectangle.

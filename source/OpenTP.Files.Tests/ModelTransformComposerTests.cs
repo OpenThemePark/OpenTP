@@ -49,45 +49,48 @@ public sealed class ModelTransformComposerTests
 		}
 	}
 
-	[Fact]
-	public void Helper_dummy_translation_does_not_push_arabian_instal2_snake_out_of_scene()
+	[Theory]
+	[InlineData( false )]
+	[InlineData( true )]
+	public void Arabian_instal2_snake_inherits_the_authored_helper_above_the_jar( bool renameMeshes )
 	{
 		string root = Path.GetFullPath( Path.Combine( AppContext.BaseDirectory, "..", "..", "..", "..", ".." ) );
-		string modelPath = Path.Combine( root, "extracted", "Data", "levels", "arabian", "features", "instal2", "instal2.MD2" );
+		using var wad = new OpenTP.WadArchive( Path.Combine( root, "OGData/Data/levels/arabian/features/instal2.wad" ) );
+		var model = new OpenTP.ModelFile( new MemoryStream( wad.GetFile( "instal2.MD2" ).GetData() ) );
+		int jar = model.Meshes.FindIndex( mesh => mesh.Name.Contains( "jar", StringComparison.OrdinalIgnoreCase ) );
+		int snake = model.Meshes.FindIndex( mesh => mesh.Name.Contains( "snake", StringComparison.OrdinalIgnoreCase ) );
+		Assert.True( jar >= 0 && snake >= 0 );
+		Assert.Equal( jar, model.Meshes[snake].ParentIndex );
+		if ( renameMeshes )
+			for ( int i = 0; i < model.Meshes.Count; i++ )
+				model.Meshes[i].Name = $"part{i}";
 
-		Assert.True( File.Exists( modelPath ), $"Missing test asset: {modelPath}" );
+		var local = ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
+		var parents = model.Meshes.Select( m => m.ParentIndex ).ToArray();
+		var world = ModelTransformComposer.ComposeMeshTransforms( local, parents, meshes: model.Meshes );
 
-		var model = new OpenTP.ModelFile( modelPath );
-		int jarIndex = model.Meshes.FindIndex( mesh => NormalizeMeshName( mesh.Name ).Contains( "jar", StringComparison.OrdinalIgnoreCase ) );
-		int snakeIndex = model.Meshes.FindIndex( mesh => NormalizeMeshName( mesh.Name ).Contains( "snake", StringComparison.OrdinalIgnoreCase ) );
+		// Native row-vector product of MD2 nodes 0x32cc, 0x341c and 0x322c.
+		// The jar's vertices are already offset from its pivot. Comparing the
+		// two pivots alone would incorrectly reject the authored placement.
+		var origin = world[snake].Translation;
+		Assert.InRange( origin.X, 688.72f, 688.73f );
+		Assert.InRange( origin.Y, 32.85f, 32.86f );
+		Assert.InRange( origin.Z, 108.17f, 108.18f );
+	}
 
-		Assert.True( jarIndex >= 0, "Expected a visible 'jar' mesh." );
-		Assert.True( snakeIndex >= 0, "Expected a visible 'snake' mesh." );
-		var snakeLocalTranslation = new System.Numerics.Vector3(
-			model.Meshes[snakeIndex].TransformMatrix.M41,
-			model.Meshes[snakeIndex].TransformMatrix.M42,
-			model.Meshes[snakeIndex].TransformMatrix.M43 );
-		Assert.InRange( snakeLocalTranslation.Length(), 0f, 128f );
-
-		var localTransforms = OpenTP.ModelTransformComposer.NormalizeLocalTransforms( model.Meshes );
-		var parentIndices = model.Meshes.Select( mesh => mesh.ParentIndex ).ToArray();
-		var inheritParentBasis = OpenTP.ModelTransformComposer.ComputeParentBasisInheritance( model.Meshes );
-		var worldTransforms = OpenTP.ModelTransformComposer.ComposeMeshTransforms(
-			localTransforms,
-			parentIndices,
-			inheritParentBasis,
-			meshes: model.Meshes );
-
-		var jarTranslation = new System.Numerics.Vector3(
-			worldTransforms[jarIndex].M41,
-			worldTransforms[jarIndex].M42,
-			worldTransforms[jarIndex].M43 );
-		var snakeTranslation = new System.Numerics.Vector3(
-			worldTransforms[snakeIndex].M41,
-			worldTransforms[snakeIndex].M42,
-			worldTransforms[snakeIndex].M43 );
-
-		Assert.InRange( ( snakeTranslation - jarTranslation ).Length(), 0f, 128f );
+	[Fact]
+	public void Arabian_instal2_uses_the_scale_keys_of_its_animated_helper()
+	{
+		string root = Path.GetFullPath( Path.Combine( AppContext.BaseDirectory, "..", "..", "..", "..", ".." ) );
+		using var wad = new OpenTP.WadArchive( Path.Combine( root, "OGData/Data/levels/arabian/features/instal2.wad" ) );
+		var clip = new OpenTP.ModelFile( new MemoryStream( wad.GetFile( "instal2m.MD2" ).GetData() ) ).CompactAnimation!;
+		var helper = clip.TransformPlayback!.Tracks.Single( t => t.SourceTargetMeshIndex == 4 );
+		Assert.Equal( 325, clip.DurationTicks );
+		Assert.Equal( new[] { 0, 8, 22, 109, 312, 325 }, helper.ScaleKeyframes.Select( key => key.Tick ) );
+		Assert.InRange( helper.SampleScale( 0 ).X, 0.37878f, 0.37880f );
+		Assert.InRange( helper.SampleScale( 15 ).Y, 0.49242f, 0.49243f );
+		Assert.InRange( helper.SampleScale( 230 ).Z, 0.60605f, 0.60607f );
+		Assert.InRange( helper.SampleScale( 325 ).X, 0.26807f, 0.26808f );
 	}
 
 	[Fact]

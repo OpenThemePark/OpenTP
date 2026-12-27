@@ -11,8 +11,13 @@ public partial class OptionsMenuDialog : Control
 {
 	private const ulong ConfirmMilliseconds = 15000;
 	// A light sheet under a blue header carrying the tabs, as on a console.
-	private static readonly Color Header = new( "4a9bd4" ), Sheet = new( "e6e7e9" ), Footer = new( "c9cbce" ),
-		Accent = new( "2f7fbd" ), Ink = new( "333a40" ), Pill = new( "ffffff" ), Side = new( "0a3961" );
+	private static Color Header => UiTheme.Color( "settings/header" );
+	private static Color Sheet => UiTheme.Color( "settings/sheet" );
+	private static Color Footer => UiTheme.Color( "settings/footer" );
+	private static Color Accent => UiTheme.Color( "settings/accent" );
+	private static Color Ink => UiTheme.Color( "settings/ink" );
+	private static Color Pill => UiTheme.Color( "settings/pill" );
+	private static Color Side => UiTheme.Color( "settings/side" );
 
 	private Node? _applyRoot;
 	private Action _closeAction = null!, _revertAction = null!;
@@ -108,7 +113,7 @@ public partial class OptionsMenuDialog : Control
 		_screen = new Control();
 		_screen.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( _screen );
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.55f ) };
+		var shade = new ColorRect { Color = UiTheme.Color( "settings/shade_color" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_screen.AddChild( shade );
 
@@ -252,7 +257,7 @@ public partial class OptionsMenuDialog : Control
 		public void Chosen( bool chosen )
 		{
 			_chosen = chosen;
-			var box = OptionsMenuDialog.Box( chosen ? Sheet : new Color( 0, 0, 0, 0.18f ), 0, 0 );
+			var box = OptionsMenuDialog.Box( chosen ? Sheet : UiTheme.Color( "settings/box" ), 0, 0 );
 			box.CornerRadiusTopLeft = box.CornerRadiusTopRight = 14;
 			foreach ( var state in new[] { "normal", "hover", "pressed", "focus" } )
 				AddThemeStyleboxOverride( state, box );
@@ -464,6 +469,7 @@ public partial class OptionsMenuDialog : Control
 			GameOptions.RadialMouseMenu, false, value => GameOptions.RadialMouseMenu = value );
 		Toggle( "animate_menus", T( "Animated menus", "Menus animés" ), "", GameOptions.AnimateMenus, true, value => GameOptions.AnimateMenus = value );
 		Toggle( "tips", T( "Tip of the day", "Astuce du jour" ), "", GameOptions.ShowTipOfTheDay, true, value => GameOptions.ShowTipOfTheDay = value );
+		Toggle( "objective_tracker", T( "Objective on screen", "Objectif à l'écran" ), "", GameOptions.ShowObjectiveTracker, true, value => GameOptions.ShowObjectiveTracker = value );
 		Slide( "speed", T( "Game speed", "Vitesse du jeu" ), "", 20, 200, 5, "%", GameOptions.GameSpeedPercent, 100,
 			value => GameOptions.GameSpeedPercent = value );
 		Section( T( "Game files", "Fichiers des jeux" ) );
@@ -548,7 +554,7 @@ public partial class OptionsMenuDialog : Control
 
 		var pill = new PanelContainer { CustomMinimumSize = new Vector2( 620, 0 ) };
 		var box = Box( Pill, 14, 4 );
-		box.ShadowColor = new Color( "9fb8cc" );
+		box.ShadowColor = UiTheme.Color( "settings/shadow_color" );
 		box.ShadowSize = 2;
 		box.ShadowOffset = new Vector2( 0, 2 );
 		pill.AddThemeStyleboxOverride( "panel", box );
@@ -687,7 +693,7 @@ public partial class OptionsMenuDialog : Control
 		_confirm = new Control();
 		_confirm.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_screen!.AddChild( _confirm );
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.6f ) };
+		var shade = new ColorRect { Color = UiTheme.Color( "settings/shade_color_2" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_confirm.AddChild( shade );
 		var panel = new PanelContainer { Size = new Vector2( 800, 300 ) };
@@ -700,14 +706,14 @@ public partial class OptionsMenuDialog : Control
 		var question = Text( T( "Keep these display settings?", "Garder ces réglages d'affichage ?" ), 36, Colors.White );
 		question.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild( question );
-		_countdown = Text( "", 24, new Color( 1, 1, 1, 0.75f ) );
+		_countdown = Text( "", 24, UiTheme.Color( "settings/countdown" ) );
 		_countdown.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild( _countdown );
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
 		buttons.AddThemeConstantOverride( "separation", 24 );
 		column.AddChild( buttons );
 		buttons.AddChild( Push( "revert", T( "Revert", "Annuler" ), Revert ) );
-		buttons.AddChild( Push( "keep", T( "Keep", "Garder" ), Keep, new Color( "1c7c4a" ) ) );
+		buttons.AddChild( Push( "keep", T( "Keep", "Garder" ), Keep, UiTheme.Color( "settings/garder" ) ) );
 		_deadline = Time.GetTicksMsec() + ConfirmMilliseconds;
 		UiWindowStack.Push( _revertAction );
 	}

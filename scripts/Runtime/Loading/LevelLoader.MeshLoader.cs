@@ -208,7 +208,7 @@ public partial class LevelLoader
 			out anchorMeshName,
 			out attachmentMeshName );
 
-	private static Transform3D ConvertGamePlacementToGodotTransform( System.Numerics.Matrix4x4 placementTransform )
+	internal static Transform3D ConvertGamePlacementToGodotTransform( System.Numerics.Matrix4x4 placementTransform )
 	{
 		var flipZ = new System.Numerics.Matrix4x4(
 			1f, 0f, 0f, 0f,

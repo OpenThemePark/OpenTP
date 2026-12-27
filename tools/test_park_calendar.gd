@@ -22,11 +22,12 @@ func frames(n: int):
 	for i in n: await process_frame
 
 func press(code: int):
-	var key := InputEventKey.new()
-	key.keycode = code
-	key.pressed = true
-	root.push_input(key)
-	await frames(2)
+	for down in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.pressed = down
+		root.push_input(key, true)
+		await frames(2)
 
 func shot(name: String):
 	if out == "" or DisplayServer.get_name() == "headless": return
@@ -62,6 +63,15 @@ func start():
 	var normal := day_number() - before
 	check(normal >= 1 and normal <= 3, "about two days pass in 342 frames (%d)" % normal)
 
+	# Escape first dismisses the mission briefing if it still owns the
+	# keyboard. Wait for the playable camera and close the mail first.
+	for i in 1500:
+		var dismiss = root.find_child("mission_dismiss", true, false)
+		if dismiss and dismiss.is_visible_in_tree():
+			dismiss.pressed.emit()
+			await frames(8)
+			break
+		await frames(1)
 	await press(KEY_ESCAPE)
 	check(paused, "escape pauses the game")
 	var frozen := date()

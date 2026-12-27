@@ -11,8 +11,11 @@ using System.Linq;
 /// </summary>
 public sealed partial class IncMissionDialog : Control
 {
-	private static readonly Color Ink = Colors.White, Label_ = new( "d9e46a" ), Accent = new( "7fc4ff" ),
-		Title = new( "ffffff" ), Arrow = new( "d8f000" );
+	private static Color Ink => Colors.White;
+	private static Color Label_ => UiTheme.Color( "objectives/label" );
+	private static Color Accent => UiTheme.Color( "objectives/accent" );
+	private static Color Title => UiTheme.Color( "objectives/title" );
+	private static Color Arrow => UiTheme.Color( "objectives/arrow" );
 
 	// ui.wad/objectim.MD2 picture of each mission, matched on what the pictures show.
 	private static readonly int[] MissionPictures = { 9, 11, 2, 14, 3, 7, 5, 4, 10, 12, 4, 16, 13, 15, 4, 6, 8, 3 };
@@ -31,8 +34,9 @@ public sealed partial class IncMissionDialog : Control
 	private Tree _list = null!;
 	private VBoxContainer _requirements = null!;
 	private ScrollContainer _scroll = null!;
-	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!, _backward = null!, _forward = null!,
-		_voice = null!, _proceed = null!, _test = null!, _fail = null!, _accept = null!;
+	private Button _objectivesTab = null!, _challengesTab = null!, _details = null!,
+		_voice = null!, _proceed = null!, _test = null!, _accept = null!;
+	private TextureRect _previousTab = null!, _nextTab = null!;
 
 	private bool _onChallenges;
 	private int _spoken;
@@ -48,6 +52,7 @@ public sealed partial class IncMissionDialog : Control
 		_loader = loader;
 		_close = Close;
 		Name = "MissionDialog";
+		AddToGroup( "mission_dialog" );
 		MouseFilter = MouseFilterEnum.Stop;
 		ProcessMode = ProcessModeEnum.Always;
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -109,10 +114,64 @@ public sealed partial class IncMissionDialog : Control
 		_requirements.Visible = _page == Page.Details;
 		_words.Visible = _page != Page.Details;
 		_details.Text = _page == Page.Mail ? Caption( 859 ) : T( "Back to the mail", "Revenir au message" );
-		_backward.Text = "▲";
-		_forward.Text = "▼";
+		// The shoulder buttons switch tabs: said only with a pad at hand.
+		_previousTab.Modulate = _nextTab.Modulate = new Color( 1, 1, 1, Input.GetConnectedJoypads().Count > 0 ? 1 : 0 );
 		SizeTexts( this, SecondScreen.Instance?.Shows( this ) == true );
+		ShowPadButtons();
 	}
+
+	// ── Pad: every action has its button, there is no cursor to move here ─────
+
+	private Button _help = null!, _dismiss = null!;
+
+	/// <summary>A button of the pad, already remapped.</summary>
+	public void Pad( JoyButton button )
+	{
+		void Press( Button target )
+		{
+			if ( target.Visible && !target.Disabled )
+				target.EmitSignal( BaseButton.SignalName.Pressed );
+		}
+		switch ( button )
+		{
+			case JoyButton.A: Press( _accept.Visible ? _accept : _proceed ); break;
+			case JoyButton.B: Press( _dismiss ); break;
+			case JoyButton.X: Press( _help ); break;
+			case JoyButton.Y: Press( _voice ); break;
+			case JoyButton.RightStick: Press( _details ); break;
+			case JoyButton.LeftShoulder or JoyButton.RightShoulder:
+				Press( button == JoyButton.LeftShoulder ? _objectivesTab : _challengesTab );
+				break;
+			case JoyButton.DpadUp or JoyButton.DpadDown:
+				int by = button == JoyButton.DpadUp ? -1 : 1;
+				if ( !_onChallenges )
+				{
+					_scroll.ScrollVertical += by * 120;
+					break;
+				}
+				int count = Offered().Count;
+				if ( count < 2 )
+					break;
+				_challenge = Math.Clamp( _challenge + by, 0, count - 1 );
+				_page = Page.Mail;
+				Build();
+				break;
+		}
+	}
+
+	private void ShowPadButtons()
+	{
+		bool pad = Input.GetConnectedJoypads().Count > 0;
+		foreach ( var (button, prompt) in new[] { (_accept, "cross"), (_proceed, _accept.Visible ? "" : "cross"),
+			(_voice, "triangle"), (_help, "square"), (_dismiss, "circle") } )
+		{
+			button.Icon = pad && prompt.Length > 0 ? GD.Load<Texture2D>( GameOptions.PadIcon( prompt ) ) : null;
+			button.AddThemeConstantOverride( "icon_max_width", 40 );
+		}
+		if ( pad )
+			_details.Text += "   (R3)";
+	}
+
 
 	// The lower screen is a few inches wide: its texts are written larger.
 	private static void SizeTexts( Node node, bool small )
@@ -134,9 +193,7 @@ public sealed partial class IncMissionDialog : Control
 	{
 		int number = _missions.Number;
 		var mission = _missions.Mission;
-		var operation = UiText.Personnel( "OPERATION", number );
-		if ( operation.Length == 0 )
-			operation = $"Mission {number + 1}";
+		var operation = ParkMissions.OperationName( number );
 		_heading.Text = operation;
 		_subject.Text = operation;
 		_from.Text = UiText.Personnel( "TAG_SYSTEM", 173 );
@@ -151,20 +208,38 @@ public sealed partial class IncMissionDialog : Control
 		_words.Text = $"{words}\n\n{_from.Text}\n{T( "President", "Président" )}, Theme Park Inc.";
 
 		var park = mission == null ? "" : ParkName( ParkMissions.ParkOf( mission ) );
-		_requirements.AddChild( Text( $"Mission {number + 1} / {ParkMissions.Count}   ·   {park}", 24, Accent ) );
+		if ( _challenges.Count == 0 && (mission?.RequiredPromotion > _missions.PromotionLevel || mission?.RequiredChallengeCount > 0) )
+			_words.Text = MissingChallenges + "\n\n" + _words.Text;
+
+		_requirements.AddChild( Text( T( "Objective status", "Statut de l'objectif" ), 22, Accent ) );
 		if ( !_missions.Here )
 			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 24, Ink ) );
 		else
-			foreach ( var requirement in _missions.Requirements() )
+			foreach ( var requirement in _missions.Listed() )
+			{
 				_requirements.AddChild( Line( requirement ) );
+				if ( requirement.Kind != MissionRequirementKind.Staff )
+					continue;
+				var names = string.Join( ", ", _missions.Assigned( requirement ) );
+				var assigned = Text( $"      {Caption( 89 )} : {(names.Length > 0 ? names : "—")}", 21, Ink );
+				assigned.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				_requirements.AddChild( assigned );
+			}
 
 		_voice.Visible = true;
 		_accept.Visible = false;
-		_proceed.Name = _missions.Completed && number < ParkMissions.Count - 1 ? "mission_next" : "mission_close";
-		_proceed.Text = _proceed.Name == "mission_next" ? T( "Next mission", "Mission suivante" ) : T( "Proceed", "Continuer" );
+		_proceed.Visible = true;
+		_proceed.Name = _missions.AwaitingStart ? "mission_activate" : "mission_close";
+		_proceed.Text = T( "Start", "Commencer" );
+		_proceed.Disabled = !_missions.AwaitingStart;
+		SparkleHint.Set( _proceed, _proceed.Name == "mission_activate" );
 		// Most conditions are not simulated yet: debug builds can pass a mission to try the rest.
-		_test.Visible = _fail.Visible = OS.IsDebugBuild() && !_missions.Completed;
+		_test.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
+
+	private static string MissingChallenges => T(
+		"Challenges.sam is missing or unreadable. Promotions require this file. Put your original Challenges.sam in mods/Challenges/ and restart the game.",
+		"Challenges.sam est absent ou illisible. Les promotions nécessitent ce fichier. Placez votre fichier original Challenges.sam dans mods/Challenges/ puis relancez le jeu." );
 
 	private void ShowChallenge()
 	{
@@ -176,44 +251,53 @@ public sealed partial class IncMissionDialog : Control
 		{
 			var line = _list.CreateItem( tree );
 			line.SetText( 0, UiText.Personnel( "CHALLENGE_TITLES", offered[i].Id ) );
-			line.SetText( 1, _missions.ChallengeStateOf( offered[i].Id ) switch
+			// A loss is a past result. A review available again must agree with the Accept button.
+			var state = _missions.ChallengeStateOf( offered[i].Id );
+			var result = _missions.ChallengeWon( offered[i].Id );
+			line.SetText( 1, state switch
 			{
-				OpenTP.Simulation.Missions.ChallengeState.Offered when _missions.ChallengeWon( offered[i].Id ) == null
-					=> T( "Offered", "Proposé" ),
-				OpenTP.Simulation.Missions.ChallengeState.Preparing => T( "Preparing", "Préparation" ),
-				OpenTP.Simulation.Missions.ChallengeState.Running => T( "Running", "En cours" ),
-				_ => _missions.ChallengeWon( offered[i].Id ) switch
+				ChallengeState.Offered => T( "Offered", "Proposé" ),
+				ChallengeState.Preparing => T( "Preparing", "Préparation" ),
+				ChallengeState.Running => T( "Running", "En cours" ),
+				_ => result switch
 				{
 					true => T( "Won", "Réussi" ),
 					false => T( "Lost", "Échoué" ),
 					null => Caption( 65 ),
 				},
 			} );
+			if ( state == ChallengeState.Offered && result == false )
+				line.SetTooltipText( 1, T( "Last attempt failed. You can try again.", "Dernière tentative échouée. Vous pouvez réessayer." ) );
 			line.SetTextAlignment( 1, HorizontalAlignment.Center );
 			line.SetMetadata( 0, i );
 			if ( i == _challenge )
 				line.Select( 0 );
 		}
-		_voice.Visible = _test.Visible = _fail.Visible = _accept.Visible = false;
+		_voice.Visible = _test.Visible = _accept.Visible = false;
+		// A challenge is accepted with its own button; the cross closes the window.
 		_proceed.Name = "mission_close";
-		_proceed.Text = T( "Proceed", "Continuer" );
+		_proceed.Visible = false;
+		SparkleHint.Set( _proceed, false );
 		if ( offered.Count == 0 )
 		{
 			_subject.Text = _from.Text = "—";
 			_portrait.Texture = null;
-			_words.Text = Caption( 465 );
+			_words.Text = _challenges.Count == 0 ? MissingChallenges : Caption( 465 );
 			return;
 		}
 
 		var challenge = offered[_challenge];
-		// Each offer is read out when it comes on screen.
+		// 0052bcd0..0052bdb2 reads a selected active offer once, with its ScriptIndex.
 		if ( _spoken != challenge.Id )
 		{
 			_spoken = challenge.Id;
-			_loader.PlaySpeech( challenge.Speech );
+			if ( _missions.ChallengeStateOf( challenge.Id ) is ChallengeState.Offered or ChallengeState.Preparing or ChallengeState.Running )
+				_loader.PlayChallengeSpeech( challenge );
+			else
+				_loader.StopSpeech();
 		}
 		_voice.Visible = true;
-		_test.Visible = _fail.Visible = OS.IsDebugBuild();
+		_test.Visible = OS.IsDebugBuild();
 		_accept.Visible = _missions.ChallengeStateOf( challenge.Id ) == OpenTP.Simulation.Missions.ChallengeState.Offered;
 		var title = UiText.Personnel( "CHALLENGE_TITLES", challenge.Id );
 		_subject.Text = title;
@@ -221,6 +305,7 @@ public sealed partial class IncMissionDialog : Control
 		int sender = Math.Clamp( challenge.Sender, 1, 6 );
 		_from.Text = UiText.Personnel( "TAG_SYSTEM", sender == 1 ? 173 : 178 + 2 * (sender - 2) );
 		_portrait.Texture = Image( "mugshot.MD2", sender - 1 );
+		_portrait.SetMeta( "sender", sender );
 
 		var numbers = new Dictionary<string, int>
 		{
@@ -255,28 +340,37 @@ public sealed partial class IncMissionDialog : Control
 	{
 		_challenges = ParkChallenges.Load();
 
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.35f ) };
+		var shade = new ColorRect { Color = UiTheme.Color( "objectives/shade_color" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( shade );
 
 		var panel = IncWindowSkin.CenteredPanel( new Vector2( 1280, 880 ) );
 		AddChild( panel );
 		IncWindowSkin.Backdrop( panel );
-		var margin = new MarginContainer { Size = panel.Size };
-		foreach ( var (side, space) in new[] { ("margin_left", 40), ("margin_right", 40), ("margin_top", 24), ("margin_bottom", 30) } )
+		var frameRows = Column( 0 );
+		frameRows.Size = panel.Size;
+		panel.AddChild( frameRows );
+		var titleBar = new PanelContainer();
+		var plain = IncWindowSkin.Box( new Color( GameData.Active == OpenTP.GameTitle.World ? "1f5a2c" : "1f4e80" ), 32, 12 );
+		plain.CornerRadiusBottomLeft = plain.CornerRadiusBottomRight = 0;
+		plain.ContentMarginLeft = plain.ContentMarginRight = 40;
+		titleBar.AddThemeStyleboxOverride( "panel", plain );
+		frameRows.AddChild( titleBar );
+		var margin = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		foreach ( var (side, space) in new[] { ("margin_left", 40), ("margin_right", 40), ("margin_top", 18), ("margin_bottom", 30) } )
 			margin.AddThemeConstantOverride( side, space );
-		panel.AddChild( margin );
+		frameRows.AddChild( margin );
 		var rows = Column( 14 );
 		margin.AddChild( rows );
 
 		var header = Row( 12 );
-		rows.AddChild( header );
+		titleBar.AddChild( header );
 		_window = IncWindowSkin.Title( "", 1, 40 );
 		header.AddChild( _window );
-		var help = IncWindowSkin.Help( 60, () => { _page = _page == Page.Help ? Page.Mail : Page.Help; Build(); } );
+		var help = _help = IncWindowSkin.Help( 60, () => { _page = _page == Page.Help ? Page.Mail : Page.Help; Build(); } );
 		help.Name = "mission_help";
 		header.AddChild( help );
-		var dismiss = IncWindowSkin.Close( 60, Close );
+		var dismiss = _dismiss = IncWindowSkin.Close( 60, Close );
 		dismiss.Name = "mission_dismiss";
 		header.AddChild( dismiss );
 
@@ -288,8 +382,16 @@ public sealed partial class IncMissionDialog : Control
 		folder.AddChild( tabs );
 		_objectivesTab = Push( "mission_objectives", Caption( 463 ), () => Tab( false ) );
 		_challengesTab = Push( "mission_challenges", Caption( 464 ), () => Tab( true ) );
+		// The pad pictures the other windows use.
+		TextureRect Shoulder( string name ) => new()
+		{
+			Texture = GD.Load<Texture2D>( $"res://content/input/ps_{name}.png" ), CustomMinimumSize = new Vector2( 52, 52 ),
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+		};
+		tabs.AddChild( _previousTab = Shoulder( "l1" ) );
 		tabs.AddChild( _objectivesTab );
 		tabs.AddChild( _challengesTab );
+		tabs.AddChild( _nextTab = Shoulder( "r1" ) );
 
 		var sheet = IncWindowSkin.Sheet();
 		folder.AddChild( sheet );
@@ -297,7 +399,7 @@ public sealed partial class IncMissionDialog : Control
 		sheet.AddChild( columns );
 
 		var sides = Column( 0 );
-		sides.CustomMinimumSize = new Vector2( 460, 0 );
+		sides.CustomMinimumSize = new Vector2( 390, 0 );
 		columns.AddChild( sides );
 		var left = _objective = Column( 24 );
 		sides.AddChild( left );
@@ -307,12 +409,11 @@ public sealed partial class IncMissionDialog : Control
 		_heading.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_heading.CustomMinimumSize = new Vector2( 0, 100 );
 		_heading.VerticalAlignment = VerticalAlignment.Center;
-		Shadow( _heading );
 		left.AddChild( _heading );
 		var frame = new PanelContainer();
 		frame.AddThemeStyleboxOverride( "panel", Screen() );
 		left.AddChild( frame );
-		_picture = Picture( new Vector2( 440, 440 ) );
+		_picture = Picture( new Vector2( 370, 370 ) );
 		frame.AddChild( _picture );
 
 		var screen = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -321,13 +422,13 @@ public sealed partial class IncMissionDialog : Control
 		var mail = Column( 14 );
 		screen.AddChild( mail );
 
-		// The head of the mail, as a mail client lays it out: portrait, sender, recipient, subject.
+		// The head of the mail, as the original: sender, recipient, subject, the portrait to the right.
 		var envelope = Row( 20 );
 		mail.AddChild( envelope );
 		var fields = Column( 4 );
 		fields.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		envelope.AddChild( fields );
-		_from = Text( "", 32, Ink );
+		_from = Text( "", 28, Ink );
 		_from.AddThemeFontOverride( "font", new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.8f } );
 		_from.ClipText = true;
 		fields.AddChild( _from );
@@ -335,8 +436,8 @@ public sealed partial class IncMissionDialog : Control
 		{
 			var line = Row( 10 );
 			fields.AddChild( line );
-			line.AddChild( Text( Caption( caption ), 23, Label_ ) );
-			var value = Text( "", 23, Ink );
+			line.AddChild( Text( Caption( caption ), 21, Label_ ) );
+			var value = Text( "", 21, Ink );
 			value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 			value.ClipText = true;
 			line.AddChild( value );
@@ -346,15 +447,15 @@ public sealed partial class IncMissionDialog : Control
 		_subject = Field( 857 );
 		// A square picture on the right, as in the original.
 		_portrait = Picture( new Vector2( 128, 128 ) );
+		_portrait.Name = "mission_portrait";
 		envelope.AddChild( _portrait );
-		mail.AddChild( new HSeparator() );
 
 		_scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
 		mail.AddChild( _scroll );
 		var body = Column( 10 );
 		body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		_scroll.AddChild( body );
-		_words = Text( "", 25, Ink );
+		_words = Text( "", 22, Ink );
 		_words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		body.AddChild( _words );
 		_requirements = Column( 10 );
@@ -362,13 +463,9 @@ public sealed partial class IncMissionDialog : Control
 
 		var bar = Row( 12 );
 		mail.AddChild( bar );
-		_backward = Triangle( "mission_backward", () => Step( -1 ) );
-		bar.AddChild( _backward );
 		_details = Push( "mission_details", "", () => { _page = _page == Page.Mail ? Page.Details : Page.Mail; Build(); } );
 		_details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		bar.AddChild( _details );
-		_forward = Triangle( "mission_forward", () => Step( 1 ) );
-		bar.AddChild( _forward );
 
 		var footer = Row( 16 );
 		footer.Alignment = BoxContainer.AlignmentMode.End;
@@ -376,8 +473,6 @@ public sealed partial class IncMissionDialog : Control
 		// Debug builds only: the result of the mission, or of the challenge on screen.
 		_test = Push( "mission_test", T( "Test: pass", "Test : réussir" ), () => Decide( true ) );
 		footer.AddChild( _test );
-		_fail = Push( "mission_fail", T( "Test: fail", "Test : échouer" ), () => Decide( false ) );
-		footer.AddChild( _fail );
 		_accept = Push( "mission_accept", T( "Accept", "Accepter" ), () =>
 		{
 			if ( Offered() is var offered && _challenge < offered.Count && _missions.AcceptChallenge( offered[_challenge].Id ) )
@@ -389,19 +484,49 @@ public sealed partial class IncMissionDialog : Control
 			if ( !_onChallenges )
 				_missions.Speak();
 			else if ( Offered() is var offered && _challenge < offered.Count )
-				_loader.PlaySpeech( offered[_challenge].Speech );
+				_loader.PlayChallengeSpeech( offered[_challenge] );
 		} );
 		footer.AddChild( _voice );
 		_proceed = Push( "mission_close", "", () =>
 		{
-			if ( _proceed.Name == "mission_next" )
-				_missions.Next();
+			bool clear = _proceed.Name == "mission_activate";
 			Close();
+			if ( clear )
+				_missions.Complete();
 		} );
 		_proceed.CustomMinimumSize = new Vector2( 360, 68 );
+		_proceed.AddThemeStyleboxOverride( "disabled", IncWindowSkin.Box( UiTheme.Color( "objectives/proceed_disabled" ), 14, 12 ) );
+		_proceed.AddThemeColorOverride( "font_disabled_color", UiTheme.Color( "objectives/proceed_font_disabled_color" ) );
 		footer.AddChild( _proceed );
 
 		_missions.Announce += () => { if ( Visible ) Build(); };
+	}
+
+	private const float ScrollSpeed = 900;
+
+	// The right stick scrolls the mail.
+	public override void _Process( double delta )
+	{
+		if ( !IsVisibleInTree() )
+			return;
+		foreach ( int pad in Input.GetConnectedJoypads() )
+		{
+			float push = Input.GetJoyAxis( pad, JoyAxis.RightY );
+			if ( Mathf.Abs( push ) > 0.2f )
+				_scroll.ScrollVertical += (int)Math.Round( push * ScrollSpeed * delta );
+		}
+	}
+
+	// Shoulder buttons switch tabs.
+	public override void _Input( InputEvent input )
+	{
+		if ( !IsVisibleInTree() ||
+			 input is not InputEventJoypadButton { ButtonIndex: JoyButton.LeftShoulder or JoyButton.RightShoulder } shoulder )
+			return;
+		bool challenges = shoulder.ButtonIndex == JoyButton.RightShoulder;
+		if ( shoulder.Pressed && challenges != _onChallenges )
+			Tab( challenges );
+		GetViewport().SetInputAsHandled();
 	}
 
 	/// <summary>The challenges side: every offer with its status, and a note under them.</summary>
@@ -417,7 +542,7 @@ public sealed partial class IncMissionDialog : Control
 		{
 			var header = new PanelContainer { CustomMinimumSize = new Vector2( width, 56 ),
 				SizeFlagsHorizontal = width == 0 ? SizeFlags.ExpandFill : SizeFlags.Fill };
-			header.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( "1d4f86" ), 10, 8 ) );
+			header.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( UiTheme.Color( "objectives/header_panel" ), 10, 8 ) );
 			var label = Text( caption, 25, Colors.White );
 			label.HorizontalAlignment = HorizontalAlignment.Center;
 			header.AddChild( label );
@@ -445,8 +570,8 @@ public sealed partial class IncMissionDialog : Control
 
 		var note = new PanelContainer { CustomMinimumSize = new Vector2( 0, 130 ) };
 		note.AddThemeStyleboxOverride( "panel", Screen() );
-		var words = Text( T( "Some challenges are not simulated yet and are never offered.",
-			"Certains défis ne sont pas encore simulés et ne sont jamais proposés." ), 23, Label_ );
+		var words = Text( T( "Each park offers its own challenges, once its mission and conditions are met.",
+			"Chaque parc propose ses propres défis, une fois la mission et les conditions atteintes." ), 23, Label_ );
 		words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		words.VerticalAlignment = VerticalAlignment.Center;
 		note.AddChild( words );
@@ -461,11 +586,14 @@ public sealed partial class IncMissionDialog : Control
 			{
 				_missions.Resolve( offered[_challenge], won );
 				Build();
-				_loader.PlaySpeech( offered[_challenge].ResultSpeech( won, (int)(GD.Randi() % 6) ) );
+				_loader.PlayChallengeNotice( offered[_challenge], won );
 			}
 		}
 		else if ( won )
+		{
+			Close();
 			_missions.Complete();
+		}
 		else
 		{
 			// A failed mission gets its manager dismissed.
@@ -483,10 +611,8 @@ public sealed partial class IncMissionDialog : Control
 		Build();
 	}
 
-	/// <summary>The yellow arrows go up and down a long mail.</summary>
-	private void Step( int direction ) => _scroll.ScrollVertical += direction * 120;
-
-	private static Control Line( MissionRequirement requirement )
+	/// <summary>A condition and where it stands, in words.</summary>
+	internal static (string Label, string State) Describe( MissionRequirement requirement )
 	{
 		string label = requirement.Kind switch
 		{
@@ -496,6 +622,8 @@ public sealed partial class IncMissionDialog : Control
 			MissionRequirementKind.Staff => T( "Trained staff", "Personnel formé" ) +
 				$" : {Role( requirement.Role )} — {UiText.Personnel( "ABILITIES", requirement.Ability )}",
 			MissionRequirementKind.Open => T( "Open the new area", "Ouvrir le nouvel espace" ),
+			MissionRequirementKind.Promotion => T( "Promotion level", "Niveau de promotion" ),
+			MissionRequirementKind.Challenges => T( "Challenges won in the other park", "Défis réussis dans le parc demandé" ),
 			_ => requirement.Statistic switch
 			{
 				MissionStatisticType.BankBalance => T( "Money in the bank, loans excluded", "Argent en banque, emprunts exclus" ),
@@ -509,18 +637,26 @@ public sealed partial class IncMissionDialog : Control
 		string state = requirement.Current is { } current
 			? counted ? $"{Math.Min( current, requirement.Target )} / {requirement.Target}" : requirement.Met ? T( "Done", "Fait" ) : T( "To do", "À faire" )
 			: (counted ? $"{requirement.Target} — " : "") + T( "not simulated yet", "pas encore simulé" );
+		return (label, state);
+	}
+
+	private static Control Line( MissionRequirement requirement )
+	{
+		var (label, state) = Describe( requirement );
+		bool counted = requirement.Target > 1;
 
 		var row = Row( 12 );
-		var mark = Text( requirement.Met ? "✔" : "•", 26, requirement.Met ? Arrow : Accent );
+		var mark = Text( requirement.Met ? "✔" : "", 24, UiTheme.Color( "objectives/mark" ) );
 		mark.CustomMinimumSize = new Vector2( 24, 0 );
 		row.AddChild( mark );
 		var lines = Column( 0 );
 		lines.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		row.AddChild( lines );
-		var name = Text( label, 25, Ink );
+		var name = Text( label, 22, Ink );
 		name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		lines.AddChild( name );
-		lines.AddChild( Text( state, 21, requirement.Current == null ? Ink with { A = 0.5f } : Accent ) );
+		if ( counted || requirement.Current == null )
+			lines.AddChild( Text( state, 19, requirement.Current == null ? Ink with { A = 0.5f } : Accent ) );
 		return row;
 	}
 
@@ -566,13 +702,6 @@ public sealed partial class IncMissionDialog : Control
 		return label;
 	}
 
-	private static void Shadow( Label label )
-	{
-		label.AddThemeColorOverride( "font_shadow_color", new Color( 0, 0, 0, 0.45f ) );
-		label.AddThemeConstantOverride( "shadow_offset_x", 3 );
-		label.AddThemeConstantOverride( "shadow_offset_y", 3 );
-	}
-
 	private static TextureRect Picture( Vector2 size ) => new()
 	{
 		CustomMinimumSize = size,
@@ -586,8 +715,8 @@ public sealed partial class IncMissionDialog : Control
 	private static StyleBoxFlat Screen()
 	{
 		var box = Box( Colors.Black, 16, 14 );
-		box.BorderColor = new Color( "3d7fc2" );
-		box.SetBorderWidthAll( 6 );
+		box.BorderColor = UiTheme.Color( "objectives/border_color" );
+		box.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
 		return box;
 	}
 
@@ -615,7 +744,7 @@ public sealed partial class IncMissionDialog : Control
 	{
 		foreach ( var state in new[] { "normal", "hover", "pressed" } )
 		{
-			var box = Box( open ? IncWindowSkin.SheetColour : new Color( 0.08f, 0.2f, 0.33f, state == "normal" ? 0.55f : 0.75f ), 14, 12 );
+			var box = Box( open ? IncWindowSkin.SheetColour : state == "normal" ? UiTheme.Color( "objectives/box_normal" ) : UiTheme.Color( "objectives/box_normal_2" ), 14, 12 );
 			box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
 			tab.AddThemeStyleboxOverride( state, box );
 		}
@@ -629,20 +758,11 @@ public sealed partial class IncMissionDialog : Control
 		foreach ( var (state, colour) in new[] { ("normal", "1d4f86"), ("hover", "3f9bea"), ("pressed", "256bb0") } )
 		{
 			var box = Box( new Color( colour ), 10, 10 );
-			box.BorderColor = new Color( "9fd0ff" );
-			box.SetBorderWidthAll( 3 );
+			box.BorderColor = UiTheme.Color( "objectives/border_color_2" );
+			box.SetBorderWidthAll( UiTheme.Size( "button_border" ) );
 			button.AddThemeStyleboxOverride( state, box );
 		}
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
 			button.AddThemeColorOverride( state, Colors.White );
-	}
-
-	private static Button Triangle( string name, Action pressed )
-	{
-		var button = Push( name, "", pressed );
-		button.CustomMinimumSize = new Vector2( 80, 58 );
-		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
-			button.AddThemeColorOverride( state, Arrow );
-		return button;
 	}
 }

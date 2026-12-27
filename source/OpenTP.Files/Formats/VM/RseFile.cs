@@ -73,15 +73,26 @@ public sealed class RseFile : BaseFormat
         for ( int i = 0; i < wordCount; i++ )
             Words[i] = r.ReadUInt32();
 
-        Strings = ParseStringTable( r );
+        // The first entry is a NUL-separated byte pool. SPAWNCHILD
+        // addresses a byte offset into it, even beyond the first name.
+        Strings = ParseStringTable( r, out _pool );
 
         // Variable names are the last VariableCount entries in the string table.
         int nameOffset = Math.Max( 0, Strings.Length - VariableCount );
         VariableNames = Strings[nameOffset..];
     }
 
-    private static string[] ParseStringTable( BinaryReader r )
+    private byte[] _pool = [];
+    public string? PoolName( int offset )
     {
+        if ( (uint)offset >= _pool.Length || offset > 0 && _pool[offset - 1] != 0 ) return null;
+        int end = Array.IndexOf( _pool, (byte)0, offset );
+        return end > offset ? Encoding.ASCII.GetString( _pool, offset, end - offset ) : null;
+    }
+
+    private static string[] ParseStringTable( BinaryReader r, out byte[] pool )
+    {
+        pool = [];
         var list = new List<string>();
         while ( r.BaseStream.Position + 4 <= r.BaseStream.Length )
         {
@@ -89,6 +100,7 @@ public sealed class RseFile : BaseFormat
             if ( len <= 0 || r.BaseStream.Position + len > r.BaseStream.Length )
                 break;
             var bytes = r.ReadBytes( len );
+            if ( list.Count == 0 ) pool = bytes;
             int nullIdx = Array.IndexOf( bytes, (byte)0 );
             int textLen = nullIdx >= 0 ? nullIdx : len;
             list.Add( Encoding.ASCII.GetString( bytes, 0, textLen ) );

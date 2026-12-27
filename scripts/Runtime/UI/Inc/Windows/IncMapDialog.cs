@@ -51,8 +51,8 @@ internal sealed partial class IncMapDialog : IncParkWindow
 		var legend = Screen( columns, expand: false, width: 300 );
 		foreach ( var (subDir, picture, caption, colour) in Kinds )
 			Entry( legend, subDir, S( caption ), new Color( colour ), Picture( picture ) );
-		Entry( legend, "staff", S( 826 ), new Color( "ffe81f" ) );
-		Entry( legend, "visitors", S( 837 ), new Color( "3dff6e" ) );
+		Entry( legend, "staff", S( 826 ), UiTheme.Color( "map/staff" ) );
+		Entry( legend, "visitors", S( 837 ), UiTheme.Color( "map/visitors" ) );
 		// The other views of the same menu.
 		legend.AddChild( new Control { SizeFlagsVertical = SizeFlags.ExpandFill } );
 		legend.AddChild( Push( "OtherMap", S( _overview ? 852 : 853 ), () => Callable.From( () => Open( !_overview ) ).CallDeferred() ) );
@@ -151,11 +151,11 @@ internal sealed partial class IncMapDialog : IncParkWindow
 				var world = level.MapTileCentre( tile );
 				var centre = new Vector2( world.X, world.Z );
 				area = area?.Expand( centre ) ?? new Rect2( centre, Vector2.Zero );
-				_tiles.Add( (centre, level.IsVisitorPath( x, y ) ? new Color( "d8c08a" )
-					: level.IsQueueTile( tile ) ? new Color( "ff8c3a" )
+				_tiles.Add( (centre, level.IsVisitorPath( x, y ) ? UiTheme.Color( "map/is_visitor_path" )
+					: level.IsQueueTile( tile ) ? UiTheme.Color( "map/is_queue_tile" )
 					: !blocked ? new Color( inside ? "3d8c3a" : "24384a" )
 					// base.map does not tell water from walls here.
-					: inside ? new Color( "8a94a0" ) : new Color( "2a6fb8" )) );
+					: inside ? UiTheme.Color( "map/color" ) : UiTheme.Color( "map/color_2" )) );
 			}
 
 			_area = (area ?? new Rect2()).Grow( TileGrid.TileWorldSize );
@@ -219,13 +219,13 @@ internal sealed partial class IncMapDialog : IncParkWindow
 
 			if ( !_map._hidden.Contains( "visitors" ) && level.Visitors is { } visitors )
 				foreach ( var body in visitors.GetChildren().OfType<Sprite3D>() )
-					DrawCircle( ToMap( body.GlobalPosition ), 4, new Color( "3dff6e" ), true, -1, true );
+					DrawCircle( ToMap( body.GlobalPosition ), 4, UiTheme.Color( "map/to_map" ), true, -1, true );
 			if ( !_map._hidden.Contains( "staff" ) && level.Staff is { } staff )
 				foreach ( var member in staff.Members )
 				{
 					var at = ToMap( member.Node.GlobalPosition );
 					DrawCircle( at, 8, Colors.Black, true, -1, true );
-					DrawCircle( at, 6, new Color( "ffe81f" ), true, -1, true );
+					DrawCircle( at, 6, UiTheme.Color( "map/draw_circle" ), true, -1, true );
 				}
 			if ( _live && _map.GetViewport().GetCamera3D() is ParkCamera camera )
 				DrawArc( ToMap( camera.ViewTarget ), 22, 0, Mathf.Tau, 32, Colors.White, 4, true );

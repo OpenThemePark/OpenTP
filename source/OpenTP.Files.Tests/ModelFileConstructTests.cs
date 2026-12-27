@@ -3,7 +3,7 @@ namespace OpenTP.Files.Tests;
 public sealed class ModelFileConstructTests
 {
 	[Fact]
-	public void UnknownConstruct_tracks_capture_authored_positions_and_step_ticks()
+	public void Compact_construction_tracks_capture_authored_positions_and_per_block_ticks()
 	{
 		string root = Path.GetFullPath( Path.Combine( AppContext.BaseDirectory, "..", "..", "..", "..", ".." ) );
 		string rockMcPath = Path.Combine( root, "extracted", "Data", "levels", "science", "features", "rock_m", "rock_mc.MD2" );
@@ -15,32 +15,31 @@ public sealed class ModelFileConstructTests
 		var rockMc = new OpenTP.ModelFile( rockMcPath );
 		var rockSmc = new OpenTP.ModelFile( rockSmcPath );
 
-		Assert.NotNull( rockMc.UnknownConstructAnimation );
-		Assert.Equal( 2, rockMc.UnknownConstructAnimation!.Tracks.Length );
+		// The fallback guessed a single tick list for the whole mesh. These clips
+		// have cubic position keys and separate time tables per deforming block.
+		var large = Assert.IsType<OpenTP.ModelFile.CompactAnimationData>( rockMc.CompactAnimation );
+		var position = Assert.Single( large.PositionTracks );
+		Assert.Equal( 1, position.NodeIndex );
+		Assert.True( position.Cubic );
+		Assert.Equal( new[] { 0, 3, 6, 35 }, position.Times );
+		Assert.Equal( 10, position.Points.Length );
+		Assert.Equal( 9.987766f, position.Points[0].X, 5 );
+		Assert.Equal( -6.041827f, position.Points[0].Y, 5 );
+		Assert.Equal( 9.995897f, position.Points[0].Z, 5 );
 
-		var rockMcTrack0 = rockMc.UnknownConstructAnimation.Tracks[0];
-		Assert.Equal( 1, rockMcTrack0.TargetMeshIndex );
-		Assert.NotNull( rockMcTrack0.RawPositionKeyframes );
-		Assert.Equal( 10, rockMcTrack0.RawPositionKeyframes!.Length );
-		Assert.Equal( 9.987766f, rockMcTrack0.RawPositionKeyframes[0].X, 5 );
-		Assert.Equal( -6.041827f, rockMcTrack0.RawPositionKeyframes[0].Y, 5 );
-		Assert.Equal( 9.995897f, rockMcTrack0.RawPositionKeyframes[0].Z, 5 );
+		var mesh = Assert.Single( large.VertexAnimationTracks );
+		Assert.Equal( 2, mesh.SourceTargetMeshIndex );
+		Assert.Equal( 7, mesh.DeformingBlocks.Length );
+		Assert.Equal( new ushort[] { 0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 13, 18, 35 }, mesh.DeformingBlocks[0].FrameTimes );
+		Assert.All( mesh.DeformingBlocks, block => Assert.Equal( 35, block.FrameTimes[^1] ) );
 
-		var rockMcTrack1 = rockMc.UnknownConstructAnimation.Tracks[1];
-		Assert.Equal( 2, rockMcTrack1.TargetMeshIndex );
-		Assert.Null( rockMcTrack1.RawPositionKeyframes );
-		Assert.NotNull( rockMcTrack1.BuildStepTicks );
-		Assert.Equal( Enumerable.Range( 0, 36 ).ToArray(), rockMcTrack1.BuildStepTicks );
-
-		Assert.NotNull( rockSmc.UnknownConstructAnimation );
-		Assert.Single( rockSmc.UnknownConstructAnimation!.Tracks );
-
-		var rockSmcTrack = rockSmc.UnknownConstructAnimation.Tracks[0];
-		Assert.Equal( 1, rockSmcTrack.TargetMeshIndex );
-		Assert.Null( rockSmcTrack.RawPositionKeyframes );
-		Assert.NotNull( rockSmcTrack.BuildStepTicks );
-		Assert.Equal( new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, rockSmcTrack.BuildStepTicks!.Take( 10 ).ToArray() );
-		Assert.Equal( new[] { 31, 34, 36, 37, 39, 41, 45, 50 }, rockSmcTrack.BuildStepTicks.TakeLast( 8 ).ToArray() );
+		var small = Assert.IsType<OpenTP.ModelFile.CompactAnimationData>( rockSmc.CompactAnimation );
+		Assert.Empty( small.PositionTracks );
+		var other = Assert.Single( small.VertexAnimationTracks );
+		Assert.Equal( 1, other.SourceTargetMeshIndex );
+		Assert.Equal( 11, other.DeformingBlocks.Length );
+		Assert.Equal( new ushort[] { 0, 3, 6, 8, 10, 11, 13, 14, 15, 17, 19, 25, 31, 39, 50 }, other.DeformingBlocks[^1].FrameTimes );
+		Assert.All( other.DeformingBlocks, block => Assert.Equal( 50, block.FrameTimes[^1] ) );
 	}
 
 	[Fact]

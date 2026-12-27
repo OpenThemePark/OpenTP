@@ -9,7 +9,6 @@ using System.Text;
 ///
 /// Tabs:
 ///   Level    — switch levels without restarting; shows texture-cache priority and level SAM data.
-///   SAM      — browse all object SAM files for the current level by category, in load order.
 ///   Advisor  — click a speech entry to call the advisor.
 ///
 /// Attach to any Node.  Call Init() from Main after TpiLoader and LevelLoader are ready.
@@ -29,15 +28,9 @@ public partial class DebugMenu : CanvasLayer
 	private OptionButton _missionPicker = null!;
 	private Label _perimeter = null!;
 	private RichTextLabel? _levelSamLabel;
+	private TpiLevelInfo? _levelSam;
 	private CheckBox?      _parkOpenCheck;
 	private CheckBox?      _tileGridDebugCheck;
-
-	// SAM tab state
-	private readonly List<TpiObjectInfo> _allSamObjects = new();
-	private TpiLevelInfo? _levelSam;
-	private OptionButton? _samCategoryOption;
-	private ItemList?     _samList;
-	private RichTextLabel? _samDetail;
 
 	private RichTextLabel? _audioStatusLabel;
 	private ItemList? _audioTrackList;
@@ -57,17 +50,6 @@ public partial class DebugMenu : CanvasLayer
 	private static readonly string[] LevelNames =
 		{ "science", "water", "arabian", "jungle", "hallow", "fantasy", "space", "wIntro", "lobby" };
 
-	private static readonly (string dir, string cat)[] SamCategories =
-	{
-		("rides",      "ride"),
-		("shops",      "shop"),
-		("features",   "feature"),
-		("obstacles",  "obstacle"),
-		("sideshows",  "sideshow"),
-		("Facilities", "facility"),
-		("upgrades",   "upgrade"),
-	};
-
 	// ── Public API ────────────────────────────────────────────────────────────
 
 	public void Init(
@@ -80,7 +62,6 @@ public partial class DebugMenu : CanvasLayer
 		_debugSfxPlayer = new DebugSoundEffectPlayer();
 		AddChild( _debugSfxPlayer );
 		BuildUI();
-		PopulateUiBuilderPalette();
 		_panel.Visible = false;
 	}
 
@@ -103,20 +84,6 @@ public partial class DebugMenu : CanvasLayer
 			{
 				HideDebugTileGrid();
 			}
-			GetViewport().SetInputAsHandled();
-			return;
-		}
-
-		if ( key.Keycode == Key.F2 && _panel.Visible )
-		{
-			ToggleUiBuilderFullscreen();
-			GetViewport().SetInputAsHandled();
-			return;
-		}
-
-		if ( key.Keycode == Key.Delete && _panel.Visible && IsUiBuilderTabActive() )
-		{
-			DeleteSelectedUiBuilderItem();
 			GetViewport().SetInputAsHandled();
 		}
 	}
@@ -206,16 +173,18 @@ public partial class DebugMenu : CanvasLayer
 		vbox.AddChild( _tabs );
 
 		BuildLevelTab();
-		BuildSamTab();
 		BuildAdvisorTab();
 		BuildAudioTab();
 		BuildWeatherTab();
 		BuildAttractionsTab();
 		BuildVisitorsTab();
-		var particles = new VBoxContainer { Name = "Particules" };
-		particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
-		_tabs.AddChild( particles );
-		BuildUiBuilderTab();
+		// The portable game has no editor particle browser or its helper scripts.
+		if ( ResourceLoader.Exists( "res://scripts/Runtime/UI/ParticleBrowser.gd" ) )
+		{
+			var particles = new VBoxContainer { Name = "Particules" };
+			particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
+			_tabs.AddChild( particles );
+		}
 		BuildSearch( _tabs );
 	}
 
@@ -495,114 +464,6 @@ public partial class DebugMenu : CanvasLayer
 		_levelSamLabel.Text = sb.ToString();
 	}
 
-	// ── SAM tab ───────────────────────────────────────────────────────────────
-
-	private void BuildSamTab()
-	{
-		var tab = new VBoxContainer { Name = "SAM" };
-		_tabs.AddChild( tab );
-
-		// Category filter row
-		var filterRow = new HBoxContainer();
-		filterRow.AddChild( new Label { Text = "Category: " } );
-
-		_samCategoryOption = new OptionButton { CustomMinimumSize = new Vector2( 130, 0 ) };
-		_samCategoryOption.ItemSelected += _ => RefreshSamList();
-		filterRow.AddChild( _samCategoryOption );
-
-		filterRow.AddChild( new Label { Text = "  (load order = SAM priority; select a loaded item to focus)" } );
-		tab.AddChild( filterRow );
-
-		// Horizontal split: list | detail
-		var split = new HSplitContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-		split.SplitOffsets = new int[] { 145 };
-		tab.AddChild( split );
-
-		// Left: item list
-		_samList = new ItemList { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-		_samList.CustomMinimumSize = new Vector2( 140, 0 );
-		_samList.AddThemeFontSizeOverride( "font_size", 11 );
-		_samList.ItemSelected += idx =>
-		{
-			int selectedIndex = (int)idx;
-			ShowSamDetail( selectedIndex );
-			var filtered = GetFilteredSamObjects();
-			if ( selectedIndex >= 0 && selectedIndex < filtered.Count && !FocusSamObject( filtered[selectedIndex].Id ) && _samDetail != null )
-				_samDetail.Text += "\n[color=#ccaa55]No visible instance of this SAM object is loaded in the current level.[/color]";
-		};
-		split.AddChild( _samList );
-
-		// Right: detail scroll
-		var detailScroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-		detailScroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		detailScroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
-		_samDetail = new RichTextLabel { BbcodeEnabled = true, FitContent = true };
-		_samDetail.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		_samDetail.AddThemeFontSizeOverride( "normal_font_size", 11 );
-		detailScroll.AddChild( _samDetail );
-		split.AddChild( detailScroll );
-	}
-
-	private void RefreshSamList()
-	{
-		if ( _samCategoryOption == null || _samList == null ) return;
-
-		// Populate the OptionButton with "All" + discovered categories
-		string prevSelection = _samCategoryOption.ItemCount > 0
-			? _samCategoryOption.GetItemText( _samCategoryOption.Selected )
-			: "All";
-
-		_samCategoryOption.Clear();
-		_samCategoryOption.AddItem( $"All  ({_allSamObjects.Count})" );
-		var cats = _allSamObjects.Select( o => o.Category )
-			.Where( c => !string.IsNullOrEmpty( c ) )
-			.Distinct().OrderBy( c => c ).ToList();
-		foreach ( var cat in cats )
-		{
-			int count = _allSamObjects.Count( o => o.Category == cat );
-			_samCategoryOption.AddItem( $"{cat}  ({count})" );
-		}
-
-		// Try to restore previous selection
-		for ( int i = 0; i < _samCategoryOption.ItemCount; i++ )
-		{
-			if ( _samCategoryOption.GetItemText( i ).StartsWith( prevSelection.Split( ' ' )[0] ) )
-			{
-				_samCategoryOption.Select( i );
-				break;
-			}
-		}
-
-		// Filter objects
-		string selectedText = _samCategoryOption.GetItemText( _samCategoryOption.Selected );
-		string catFilter = selectedText.StartsWith( "All" )
-			? ""
-			: selectedText.Split( ' ' )[0];
-
-		var filtered = string.IsNullOrEmpty( catFilter )
-			? _allSamObjects
-			: _allSamObjects.Where( o => o.Category == catFilter ).ToList();
-
-		_samList.Clear();
-		foreach ( var obj in filtered )
-			_samList.AddItem( $"[{obj.Id:D3}] {obj.Name}" );
-
-		if ( _samDetail != null )
-			_samDetail.Text = "";
-	}
-
-	private List<TpiObjectInfo> GetFilteredSamObjects()
-	{
-		if ( _samCategoryOption == null || _samCategoryOption.ItemCount == 0 )
-			return _allSamObjects;
-
-		string selectedText = _samCategoryOption.GetItemText( _samCategoryOption.Selected );
-		string catFilter = selectedText.StartsWith( "All" ) ? "" : selectedText.Split( ' ' )[0];
-		return string.IsNullOrEmpty( catFilter )
-			? _allSamObjects
-			: _allSamObjects.Where( o => o.Category == catFilter ).ToList();
-	}
-
 	/// <summary>Focus the park camera on the first visible loaded instance with this SAM id.</summary>
 	public bool FocusSamObject( int samId )
 	{
@@ -633,23 +494,6 @@ public partial class DebugMenu : CanvasLayer
 		}
 
 		return null;
-	}
-
-	private void ShowSamDetail( int listIndex )
-	{
-		if ( _samDetail == null || _samCategoryOption == null ) return;
-
-		string selectedText = _samCategoryOption.GetItemText( _samCategoryOption.Selected );
-		string catFilter = selectedText.StartsWith( "All" )
-			? ""
-			: selectedText.Split( ' ' )[0];
-
-		var filtered = string.IsNullOrEmpty( catFilter )
-			? _allSamObjects
-			: _allSamObjects.Where( o => o.Category == catFilter ).ToList();
-
-		if ( listIndex < 0 || listIndex >= filtered.Count ) return;
-		_samDetail.Text = FormatSamObject( filtered[listIndex] );
 	}
 
 	private void BuildAudioTab()
@@ -779,183 +623,6 @@ public partial class DebugMenu : CanvasLayer
 		sfxTab.AddChild( _audioSfxList );
 	}
 
-	// ── Shared SAM formatter ──────────────────────────────────────────────────
-
-	private static string FormatSamObject( TpiObjectInfo obj )
-	{
-		var sb = new StringBuilder();
-
-		sb.Append( $"[color=#ffdd88][b]{obj.Name}[/b][/color]  [color=#666666]id={obj.Id}  category={obj.Category}[/color]\n" );
-
-		TblHdr( sb, "Placement" );
-		TblR( sb, "MapOffset",         $"({obj.MapOffsetX}, {obj.MapOffsetY})" );
-		TblR( sb, "EngineMapOffset",   $"({obj.EngineMapOffsetX}, {obj.EngineMapOffsetY})" );
-		TblR( sb, "Footprint",         $"{obj.FootprintWidth} × {obj.FootprintHeight}" );
-		TblR( sb, "OverwritePriority", $"{obj.OverwritePriority}" );
-		TblR( sb, "WhichUIType",       $"{obj.WhichUiType} ({obj.WhichUiTypeLabel})" );
-		TblR( sb, "RideTypeStringIdx", $"{obj.RideTypeStringIndex}" );
-		TblR( sb, "PreviewAnimType",   obj.PreviewAnimTypeDisplay );
-		TblR( sb, "PreviewAnimNum",    $"{obj.PreviewAnimNum}" );
-		TblR( sb, "DurationUnit",      $"{obj.DurationUnit}" );
-		TblEnd( sb );
-
-		if ( !string.IsNullOrWhiteSpace( obj.Shape ) )
-			sb.Append( $"[color=#7799bb]Shape:[/color] [color=#444444]{obj.Shape.Replace( "\n", "↵" ).Trim()}[/color]\n" );
-
-		TblHdr( sb, "Flags" );
-		TblR( sb, "IsChoosable",      B( obj.IsChoosable ) );
-		TblR( sb, "HasQueue",         B( obj.HasQueue ) );
-		TblR( sb, "IsObstacle",       B( obj.IsObstacle ) );
-		TblR( sb, "IsOutsideFeature", B( obj.IsOutsideFeature ) );
-		TblR( sb, "IsSpecial",        B( obj.IsSpecial ) );
-		TblR( sb, "IsPhotoBooth",     B( obj.IsPhotoBooth ) );
-		TblR( sb, "IsUsable",         B( obj.IsUsable ) );
-		TblR( sb, "IsFoodAndDrink",   B( obj.IsFoodAndDrinkShop ) );
-		TblR( sb, "DontApplyOffset",  B( obj.DontApplyOffset ) );
-		TblR( sb, "GotoExitMode",     B( obj.GotoExitMode ) );
-		TblR( sb, "RunsContinuously", B( obj.RunsContinuously ) );
-		TblEnd( sb );
-
-		TblHdr( sb, "Economy" );
-		TblR( sb, "ExpectedPrice",   $"{obj.ExpectedPrice}" );
-		TblR( sb, "AttractionValue", $"{obj.AttractionValue}" );
-		TblR( sb, "WorkingLife",     $"{obj.WorkingLife}" );
-		TblEnd( sb );
-
-		TblHdr( sb, "Research" );
-		TblR( sb, "Group",    $"{obj.ResearchGroup}" );
-		TblR( sb, "Type",     $"{obj.ResearchType}" );
-		TblR( sb, "Category", $"{obj.ResearchCategory}" );
-		TblEnd( sb );
-
-		var u = obj.Usage;
-		TblHdr( sb, "Usage" );
-		TblR( sb, "PricePerUse",     $"{u.InitPricePerUse}" );
-		TblR( sb, "CostOfGoods",     $"{u.InitCostOfGoods}" );
-		TblR( sb, "Capacity",        $"{u.MinCapacity} – {u.MaxCapacity}" );
-		TblR( sb, "Duration",        $"{u.MinDuration} – {u.MaxDuration}" );
-		TblR( sb, "ExcitementLevel", $"{u.ExcitementLevel}" );
-		TblR( sb, "NumSimultAnims",  $"{u.NumSimultAnims}" );
-		TblR( sb, "GoldenTicketCost",$"{u.GoldenTicketCost}" );
-		TblR( sb, "Entry cell",      $"({u.EntryCellX:F2}, {u.EntryCellY:F2})" );
-		TblR( sb, "Exit cell",       $"({u.ExitCellX:F2}, {u.ExitCellY:F2})" );
-		TblR( sb, "RideHandlesSprite",B( u.RideHandlesSprite ) );
-		TblR( sb, "RequiresTeleport", B( u.RequiresTeleport ) );
-		TblR( sb, "IsIndoors",        B( u.IsIndoors ) );
-		TblR( sb, "ConstrainCamera",  B( u.ConstrainCamera ) );
-		TblR( sb, "SingleInstance",   B( u.SingleInstance ) );
-		TblR( sb, "ProvidesRelief",   B( u.ProvidesRelief ) );
-		TblR( sb, "HoldsLitter",      B( u.HoldsLitter ) );
-		TblR( sb, "ProvidesSecurity", B( u.ProvidesSecurity ) );
-		TblR( sb, "IsInfoDesk",       B( u.IsInfoDesk ) );
-		if ( u.ShopType != 0 )          TblR( sb, "ShopType",        $"{u.ShopType}" );
-		if ( u.ThirstEffect != 0 )      TblR( sb, "ThirstEffect",    $"{u.ThirstEffect}" );
-		if ( u.HungerEffect != 0 )      TblR( sb, "HungerEffect",    $"{u.HungerEffect}" );
-		if ( u.VomitEffect != 0 )       TblR( sb, "VomitEffect",     $"{u.VomitEffect}" );
-		if ( u.HappinessEffect != 0 )   TblR( sb, "HappinessEffect", $"{u.HappinessEffect}" );
-		if ( u.LitterEffect != 0 )      TblR( sb, "LitterEffect",    $"{u.LitterEffect}" );
-		if ( u.ToiletEffect != 0 )      TblR( sb, "ToiletEffect",    $"{u.ToiletEffect}" );
-		if ( u.AppearanceEffect != 0 )  TblR( sb, "AppearanceEffect",$"{u.AppearanceEffect}" );
-		if ( u.InitChanceOfLosing != 0 )TblR( sb, "ChanceOfLosing",  $"{u.InitChanceOfLosing}" );
-		if ( u.RipOffOK != 0 )          TblR( sb, "RipOffOK",        $"{u.RipOffOK}" );
-		TblEnd( sb );
-
-		var w = obj.Weather;
-		TblHdr( sb, "Weather" );
-		TblR( sb, "Rain",            $"{w.RainPercentage}%" );
-		TblR( sb, "Snow",            $"{w.SnowPercentage}%" );
-		TblR( sb, "Storm",           $"{w.StormPercentage}%" );
-		TblR( sb, "HeatWave",        $"{w.HeatWavePercentage}%" );
-		TblR( sb, "ClosedDuringRain",B( w.ClosedDuringRain ) );
-		TblR( sb, "ClosedDuringSnow",B( w.ClosedDuringSnow ) );
-		TblEnd( sb );
-
-		TblHdr( sb, "Visitor Generation" );
-		TblR( sb, "KidScore",         $"{obj.KidScorePct}%" );
-		TblR( sb, "ParentScore",      $"{obj.ParentScorePct}%" );
-		TblR( sb, "GrandparentScore", $"{obj.GrandparentScorePct}%" );
-		TblR( sb, "GenderSpecific",   $"{obj.GenderSpecific}" );
-		TblEnd( sb );
-
-		if ( obj.Upgrades.Length > 0 )
-		{
-			for ( int i = 0; i < obj.Upgrades.Length; i++ )
-			{
-				var up = obj.Upgrades[i];
-				TblHdr( sb, $"Upgrade level {i}" );
-				TblR( sb, "Cost",       $"{up.CostOfUpgrade}" );
-				TblR( sb, "Research",   $"{up.CostOfResearch}" );
-				TblR( sb, "Capacity",   $"{up.InitCapacity} – {up.RedLineCapacity}" );
-				TblR( sb, "Duration",   $"{up.InitDuration} – {up.RedLineDuration}" );
-				TblR( sb, "WearRate",   $"{up.WearRate}" );
-				TblR( sb, "RunningCost",$"{up.RunningCost}" );
-				TblEnd( sb );
-			}
-		}
-
-		if ( obj.AttractionBonus.Length > 0 )
-		{
-			TblHdr( sb, "Attraction Bonus" );
-			for ( int i = 0; i < obj.AttractionBonus.Length; i++ )
-				TblR( sb, $"Level {i}", $"{obj.AttractionBonus[i]}" );
-			TblEnd( sb );
-		}
-
-		if ( obj.SupplementalMeshes.Length > 0 )
-		{
-			TblHdr( sb, "Supplemental Meshes" );
-			for ( int i = 0; i < obj.SupplementalMeshes.Length; i++ )
-				TblR( sb, $"[{i}]", obj.SupplementalMeshes[i] );
-			TblEnd( sb );
-		}
-
-		if ( obj.RequiredStaff.Length > 0 )
-		{
-			TblHdr( sb, "Required Staff" );
-			foreach ( var s in obj.RequiredStaff )
-			{
-				TblR( sb, "Type",    $"{s.StaffType}" );
-				TblR( sb, "Ability", $"{s.Ability}" );
-			}
-			TblEnd( sb );
-		}
-
-		if ( obj.IsObstacle && obj.Obstacle != null )
-		{
-			var ob = obj.Obstacle;
-			TblHdr( sb, "Obstacle" );
-			TblR( sb, "ShapeOffset",   $"({ob.ShapeOffsetX}, {ob.ShapeOffsetY})" );
-			TblR( sb, "Entrance",      $"({ob.EntranceX}, {ob.EntranceY})" );
-			TblR( sb, "DeleteAfterUse",B( ob.DeleteAfterUse ) );
-			TblEnd( sb );
-		}
-
-		if ( obj.Bumper != null )
-		{
-			var bmp = obj.Bumper;
-			TblHdr( sb, "Bumper" );
-			TblR( sb, "TrackType",  $"{bmp.WhichTrackType}" );
-			TblR( sb, "BumperType", $"{bmp.BumperType}" );
-			TblR( sb, "North",      $"({bmp.NorthXAdjust}, {bmp.NorthYAdjust})" );
-			TblR( sb, "East",       $"({bmp.EastXAdjust}, {bmp.EastYAdjust})" );
-			TblR( sb, "South",      $"({bmp.SouthXAdjust}, {bmp.SouthYAdjust})" );
-			TblR( sb, "West",       $"({bmp.WestXAdjust}, {bmp.WestYAdjust})" );
-			TblEnd( sb );
-		}
-
-		if ( obj.Addon != null )
-		{
-			TblHdr( sb, "Addon" );
-			TblR( sb, "UpgradesId",      $"{obj.Addon.UpgradesId}" );
-			TblR( sb, "UpgradesAnyRide", B( obj.Addon.UpgradesAnyRide ) );
-			TblR( sb, "UpgradeType",     $"{obj.Addon.UpgradeType}" );
-			TblR( sb, "UpgradeDistance", $"{obj.Addon.UpgradeDistance}" );
-			TblEnd( sb );
-		}
-
-		return sb.ToString();
-	}
-
 	// ── BBCode table helpers ──────────────────────────────────────────────────
 
 	// Emits a section header then opens a 2-column table.
@@ -1004,20 +671,8 @@ public partial class DebugMenu : CanvasLayer
 		if ( _currentLevelLabel != null )
 			_currentLevelLabel.Text = $"Current: {levelName}";
 
-		// Reload all SAM objects for the new level.
-		_allSamObjects.Clear();
-		if ( levelName != "lobby" )
-		{
-			foreach ( var (dir, cat) in SamCategories )
-			{
-				var objs = SamLoader.LoadObjectDirectory( $"levels/{levelName}", dir, cat );
-				_allSamObjects.AddRange( objs );
-			}
-		}
-
 		_levelSam = levelName == "lobby" ? null : SamLoader.LoadLevel( $"levels/{levelName}" );
 
-		RefreshSamList();
 		RefreshLevelSam();
 		RefreshAudioTab();
 	}

@@ -27,8 +27,11 @@ func run():
 	await create_timer(9.0).timeout
 	var missions = root.find_child("ParkMissions", true, false)
 	check(not missions.AcceptChallenge(13), "nothing to accept at the start")
-	missions.StepChallenges(4501)
-	missions.StepChallenges(4506)
+	# One new offer every twenty days: walk on until this one's turn comes.
+	var day := 4501
+	while missions.ChallengeStage(13) != 1 and day < 4560:
+		missions.StepChallenges(day)
+		day += 5
 	check(missions.AcceptChallenge(13), "offered by its latest day, then accepted")
 	missions.StepChallenges(4600)
 	missions.StepChallenges(4601)

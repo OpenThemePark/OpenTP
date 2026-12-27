@@ -7,9 +7,8 @@ using System;
 /// </summary>
 internal static partial class IncWindowSkin
 {
-	private static bool World => GameData.Active == OpenTP.GameTitle.World;
-	public static Color SheetColour => new( World ? "2c6e33" : "2b649c" );
-	private static Color IdleColour => new( World ? "1f5a2c" : "1f4e80", 0.55f );
+	public static Color SheetColour => UiTheme.Color( "window/sheet" );
+	private static Color IdleColour => UiTheme.Color( "window/tab_idle" );
 
 	/// <summary>The texture of one state of an interface model, such as a button of ui.wad.</summary>
 	public static Texture2D? Picture( LevelLoader loader, string model, int state = 0 )
@@ -25,9 +24,9 @@ internal static partial class IncWindowSkin
 	/// <summary>The black, rimmed screen that lists, pictures and figures are shown on.</summary>
 	public static StyleBoxFlat Screen( float scale = 1 )
 	{
-		var box = Box( new Color( 0.02f, 0.02f, 0.04f ), Round( 12, scale ), Round( 10, scale ) );
-		box.BorderColor = new Color( World ? "7ad06a" : "8cc4ee" );
-		box.SetBorderWidthAll( Round( 4, scale ) );
+		var box = Box( UiTheme.Color( "window/box_2" ), Round( 12, scale ), Round( 10, scale ) );
+		box.BorderColor = UiTheme.Color( "window/screen_rim" );
+		box.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
 		return box;
 	}
 
@@ -55,7 +54,14 @@ internal static partial class IncWindowSkin
 		var sheet = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		var box = Box( SheetColour, Round( 14, scale ), Round( 14, scale ) );
 		box.CornerRadiusTopLeft = 0;
+		// Every sheet and screen of the windows wears the same rim, as wide as the files say.
+		box.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
 		sheet.AddThemeStyleboxOverride( "panel", box );
+		UiTheme.Follow( sheet, () =>
+		{
+			box.BgColor = SheetColour;
+			box.BorderColor = UiTheme.Color( "window/screen_rim" );
+		} );
 		return sheet;
 	}
 
@@ -64,12 +70,14 @@ internal static partial class IncWindowSkin
 	{
 		var tab = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
 		tab.AddChild( icon );
+		icon.AddToGroup( "window_tab" ); // the shoulder buttons of the pad
 		Paint( tab, false, scale );
 		return tab;
 	}
 
 	public static void Select( Control icon, bool open, float scale )
 	{
+		icon.SetMeta( "tab_open", open );
 		if ( icon.GetParent() is PanelContainer tab )
 			Paint( tab, open, scale );
 	}
@@ -86,7 +94,7 @@ internal static partial class IncWindowSkin
 	/// </summary>
 	public static void DrawGauge( CanvasItem on, Rect2 bar, float value )
 	{
-		on.DrawRect( bar, new Color( 0.2f, 0.2f, 0.22f ) );
+		on.DrawRect( bar, UiTheme.Color( "window/draw_rect" ) );
 		float filled = bar.Size.X * Mathf.Clamp( value, 0, 1 );
 		const int Segments = 32;
 		float step = bar.Size.X / Segments;
@@ -103,23 +111,32 @@ internal static partial class IncWindowSkin
 		var label = new Label { Text = text, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
 		label.AddThemeFontSizeOverride( "font_size", Round( size, scale ) );
 		label.AddThemeColorOverride( "font_color", Colors.White );
-		label.AddThemeColorOverride( "font_outline_color", new Color( "14365a" ) );
-		label.AddThemeConstantOverride( "outline_size", Round( 5, scale ) );
 		return label;
+	}
+
+	/// <summary>The rim of the game's screens, as wide as the theme says.</summary>
+	public static StyleBoxFlat Rim( StyleBoxFlat box )
+	{
+		box.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
+		box.BorderColor = UiTheme.Color( "window/screen_rim" );
+		return box;
 	}
 
 	public static Button Help( float size, Action? pressed = null )
 	{
-		var button = new RoundButton( "?", new Color( "1f4e80" ), size ) { Name = "Help", TooltipText = "Help", Disabled = pressed == null };
+		var button = new RoundButton( "?", UiTheme.Color( "window/button" ), size ) { Name = "Help", TooltipText = "Help", Disabled = pressed == null };
 		if ( pressed != null )
 			button.Pressed += pressed;
+		button.AddToGroup( "window_help" );
 		return button;
 	}
 
 	public static Button Close( float size, Action pressed )
 	{
-		var button = new RoundButton( "", new Color( "c0392b" ), size ) { Name = "Close", TooltipText = "Close" };
+		var button = new RoundButton( "", UiTheme.Color( "window/button_2" ), size ) { Name = "Close", TooltipText = "Close" };
 		button.Pressed += pressed;
+		button.AddToGroup( "window_close" );
+		button.AddChild( new CloseHint() );
 		return button;
 	}
 

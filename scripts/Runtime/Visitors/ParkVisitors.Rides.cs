@@ -8,8 +8,10 @@ using OpenTP.Simulation.World;
 // of each script. Only rides whose passengers the script machine handles are offered.
 public sealed partial class ParkVisitors
 {
-	private sealed class Script( GodotRideVM vm ) : INativeRideScript
+	private sealed class Script( GodotRideVM vm, TpiObjectInfo info ) : INativeRideScript
 	{
+		public int WhichTrackType { get; } = info.Bumper?.WhichTrackType ?? 0;
+
 		public int Get( string name ) => vm.GetVarByName( name );
 
 		public void Set( string name, int value ) => vm.SetVar( name, value );
@@ -21,6 +23,15 @@ public sealed partial class ParkVisitors
 		private const int ServingTurns = 12;
 		private readonly Dictionary<string, int> _variables = new() { ["VAR_CAPACITY"] = 1 };
 		private int _left;
+
+		public sealed record State( Dictionary<string, int> Variables, int Left );
+		public State Capture() => new( new( _variables ), _left );
+		public void Restore( State s )
+		{
+			_left = s.Left;
+			_variables.Clear();
+			foreach ( var pair in s.Variables ) _variables.Add( pair.Key, pair.Value );
+		}
 
 		public int Get( string name ) => _variables.GetValueOrDefault( name );
 
@@ -45,9 +56,10 @@ public sealed partial class ParkVisitors
 		}
 	}
 
-	private sealed class Attraction( NativeRide ride, Node3D root )
+	private sealed class Attraction( NativeRide ride, Node3D root, int typeId )
 	{
 		public readonly NativeRide Ride = ride;
+		public readonly int TypeId = typeId;
 		public readonly Node3D Root = root;
 		public NativeCell[] Tiles = [];
 		public NativeCell Path;
@@ -84,7 +96,21 @@ public sealed partial class ParkVisitors
 	internal void SetSpeed( Node3D root, int speed )
 	{
 		if ( _attractions.GetValueOrDefault( root.GetInstanceId() ) is { } attraction )
+		{
 			attraction.Speed = speed;
+			if ( _level.KartTrackOf( root ) != null )
+			{
+				attraction.Ride.KartSpeed = speed;
+				_level.SetCircuitSpeed( root, speed );
+			}
+			if ( _parkName == "water" && attraction.TypeId == 2103 ) attraction.Script?.SetRideSpeed( speed );
+		}
+	}
+
+	public void Boarded( NativeRide ride, bool photo )
+	{
+		if ( _attractions.Values.FirstOrDefault( a => a.Ride == ride ) is { } entry )
+			_level.NotifyBoarding( entry.TypeId, photo );
 	}
 
 	// The script answers VAR_BREAKSTAT with VAR_BROKEN; 005e5960 then shuts the ride for good.
@@ -93,11 +119,17 @@ public sealed partial class ParkVisitors
 		foreach ( var attraction in _attractions.Values )
 		{
 			var ride = attraction.Ride;
-			ride.Age( turn, attraction.Speed );
+			ride.Age( turn, attraction.Speed, out bool imminent );
+			if ( imminent ) _level.WarnOfWear( ride.Id, attraction.TypeId );
 			if ( ride.Script.Get( "VAR_BROKEN" ) != 0 &&
 				 _level.GetRideStatus( attraction.Root ) is RideStatus.Open or RideStatus.Closed )
-				_level.SetRideStatus( attraction.Root,
-					(byte)ride.Life == 0 ? RideStatus.Condemned : RideStatus.BrokenDown );
+			{
+				bool condemned = (byte)ride.Life == 0;
+				_level.SetRideStatus( attraction.Root, condemned ? RideStatus.Condemned : RideStatus.BrokenDown );
+				// 005e59db -> 005e549d: message 7 on the transition, not every
+				// turn with VAR_BREAKSTAT set. A condemned ride sends 8 instead.
+				if ( !condemned ) _level.ReportBreakdown( ride.Id, attraction.TypeId, Employees );
+			}
 		}
 	}
 
@@ -118,6 +150,8 @@ public sealed partial class ParkVisitors
 		{
 			// A ride with a built track is ridden on its train, whatever its script can do.
 			var train = _level.TrainOf( root );
+			if ( info.Id == 1170 && path != null && _level.IsWorldPark )
+				_level.BindWorldTour( root, info, _nextRide );
 			var script = root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( vm => vm.TakesPassengers );
 			if ( !IsRide( info ) && !IsSideshow( info ) || script == null && train == null )
 				continue;
@@ -130,11 +164,22 @@ public sealed partial class ParkVisitors
 					continue;
 				var coaster = train == null ? null
 					: new Coaster( train, System.Math.Max( 1, info.Upgrades.FirstOrDefault()?.InitCapacity ?? 1 ) );
-				var ride = new NativeRide( _nextRide++, Settings( info ),
+				var settings = CircuitSettings( root, info );
+				if ( info.Id == 1180 && _level.CurrentLevel == "science" )
+				{
+					if ( train == null ) continue;
+					settings = settings with { Excitement = train.GetMeta( "track_excitement", 0 ).AsInt32(), InitDuration = 0 };
+				}
+				var ride = new NativeRide( _nextRide++, settings,
 					new NativeRideQueue( tiles, Native( entrance ), Native( path.Value ) ),
-					coaster != null ? coaster : new Script( script! ) );
-				attraction = new Attraction( ride, root ) { Tiles = tiles, Path = ride.Queue.Path,
+					coaster != null ? coaster : new Script( script!, info ) )
+				{
+					UpgradeTiers = Tiers( info ), UpgradeLimits = Limits( info ),
+				};
+				attraction = new Attraction( ride, root, info.Id ) { Tiles = tiles, Path = ride.Queue.Path,
 					Script = script, Coaster = coaster, Queued = true, Speed = info.Upgrades.FirstOrDefault()?.InitSpeed ?? 50 };
+				if ( _level.KartTrackOf( root ) != null ) ride.KartSpeed = attraction.Speed;
+				if ( _parkName == "water" && info.Id == 2103 ) script?.SetRideSpeed( attraction.Speed );
 				_map.SetQueue( tiles, attraction.Path );
 				_attractions.Add( root.GetInstanceId(), attraction );
 				_rides.Add( ride );
@@ -160,10 +205,23 @@ public sealed partial class ParkVisitors
 		foreach ( var (id, attraction) in _attractions.Where( pair => !pair.Value.Seen ).ToList() )
 		{
 			_visitors.RemoveRide( attraction.Ride );
+			if ( attraction.TypeId == 1170 && _level.IsWorldPark ) _level.EndWorldTour( attraction.Root );
 			if ( attraction.Queued )
 				_map.ClearQueue( attraction.Tiles, attraction.Path );
 			_rides.Remove( attraction.Ride );
 			_attractions.Remove( id );
+		}
+
+		// 00669cc2..00669cff. Resolve both runtime IDs after registering
+		// the queues and stalls, including a booth that just gained access.
+		foreach ( var a in _attractions.Values )
+			a.Ride.PhotoParentId = a.Ride.PhotoBoothId = 0;
+		foreach ( var a in _attractions.Values )
+		{
+			if ( !a.Ride.Settings.IsPhotoBooth || _level.PhotoParentOf( a.Root ) is not {} parent ||
+				RideAt( parent ) is not {} ride ) continue;
+			a.Ride.PhotoParentId = ride.Id;
+			ride.PhotoBoothId = a.Ride.Id;
 		}
 	}
 
@@ -174,7 +232,7 @@ public sealed partial class ParkVisitors
 		=> info.Category.Equals( "sideshow", System.StringComparison.OrdinalIgnoreCase );
 
 	private static bool IsShop( TpiObjectInfo info )
-		=> info.Category.Equals( "shops", System.StringComparison.OrdinalIgnoreCase );
+		=> info.IsPhotoBooth || info.Category.Equals( "shops", System.StringComparison.OrdinalIgnoreCase );
 
 	// Shops, side shows and toilets without a queue of their own: 005e03c0 makes the tile in
 	// front of the entrance the whole queue.
@@ -183,13 +241,25 @@ public sealed partial class ParkVisitors
 		_bins.Clear();
 		_schools.Clear();
 		_labs.Clear();
+		_restRooms.Clear();
 		foreach ( var (root, info, anchor, _) in _level.Placed() )
 		{
+			// Inc 005db6e2 sets +42 bit 1. 005db505 sets +46 from the rotated entry.
+			if ( !_level.IsWorldPark && info.Usage.ChillsYouOut )
+			{
+				foreach ( var cell in PlacementValidator.GetPlacedShapeCells( info, anchor.X, anchor.Y ) )
+				{
+					if ( !cell.IsEntrance ) continue;
+					var (dx, dy) = cell.DoorStep( info.PlacementTurns );
+					var roomDoor = new Vector2I( cell.TileX, cell.TileY );
+					_restRooms.Add( new( Native( anchor ), Native( roomDoor ), Native( roomDoor + new Vector2I( dx, dy ) ) ) );
+					break;
+				}
+			}
 			// Any path against the building will do; the walk takes the first it can reach.
 			if ( info.Usage.ThinkingSpace )
 				_labs.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
-			if ( _level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName
-					.StartsWith( "train_rm", System.StringComparison.OrdinalIgnoreCase ) == true )
+			if ( LevelLoader.IsTrainingRoom( _level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.WadName ) )
 				_schools.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
 			if ( info.Usage.HoldsLitter )
 				_bins.AddRange( PathsAround( root ).Select( tile => Native( tile.Path ) ) );
@@ -203,13 +273,14 @@ public sealed partial class ParkVisitors
 			if ( !_attractions.TryGetValue( root.GetInstanceId(), out var attraction ) )
 			{
 				var vm = root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( child => child.TakesPassengers );
+				if ( info.IsPhotoBooth && vm == null ) continue;
 				var counter = vm == null ? new Counter() : null;
 				if ( vm != null && vm.GetVarByName( "VAR_CAPACITY" ) == 0 )
 					vm.SetVar( "VAR_CAPACITY", System.Math.Max( 1, info.Upgrades.FirstOrDefault()?.InitCapacity ?? 1 ) );
 				var ride = new NativeRide( _nextRide++, Settings( info ),
 					new NativeRideQueue( [path], Native( door.Entrance ), path ),
-					counter != null ? counter : new Script( vm! ) );
-				attraction = new Attraction( ride, root ) { Tiles = [path], Path = path, Script = vm, Counter = counter };
+					counter != null ? counter : new Script( vm!, info ) );
+				attraction = new Attraction( ride, root, info.Id ) { Tiles = [path], Path = path, Script = vm, Counter = counter };
 				_attractions.Add( root.GetInstanceId(), attraction );
 				_rides.Add( ride );
 			}
@@ -252,13 +323,39 @@ public sealed partial class ParkVisitors
 	}
 
 	/// <summary>
-	/// Draws a rider the script has on a bounce node. Other rides keep theirs out of sight.
+	/// RSE bounce nodes use bodies. Vehicle markers use the separate Inc head sheets.
 	/// </summary>
 	private void DrawRider( NativeVisitor visitor, Body body, Camera3D camera, bool firstPerson )
 	{
 		var attraction = _attractions.Values.FirstOrDefault( entry => entry.Ride.Id == visitor.RideId );
-		if ( attraction != null && _level.TryGetArenaRider( attraction.Root, visitor.Id, out var seat ) )
+		if ( attraction != null && _level.TryGetArenaRider( attraction.Root, visitor.Id, out var seat, out var frame ) )
 		{
+			var heads = _heads[visitor.Generation];
+			// 0060ffcf returns the high-bit selector for group 7 at 0049a765.
+			var selected = visitor.WearingCostume ? _costumeHead : heads[visitor.SpriteVariant % heads.Length];
+			if ( frame is { } mounted && selected is { } sheet )
+			{
+				// 0069a250 attaches 0049a700's head to marker 0x80, number seat + 1.
+				// This is an absolute .TPC view with its own pivot, never a mirrored walker.
+				var localEye = mounted.Axes.Transposed() * (camera.GlobalPosition - seat);
+				int index = RiderView.Frame( localEye, mounted.Flags );
+				body.Node.Visible = index >= 0;
+				if ( index < 0 ) return;
+				var image = sheet.Frame( false, sheet.Animation( 0 ).FirstFrame + index );
+				// 0049b673 sets scale 0.685. 00690620 disables pedestrian mirroring
+				// and 006fbb38 consumes sprite roll relative to the camera.
+				var roll = RiderView.Roll( index, mounted.Axes.Transposed() * camera.GlobalBasis.Y );
+				body.Node.Billboard = BaseMaterial3D.BillboardModeEnum.Disabled;
+				body.Node.PixelSize = PixelSize * .685f;
+				body.Node.GlobalTransform = new Transform3D( camera.GlobalBasis * new Basis( Vector3.Back, roll ), seat );
+				body.Node.Texture = image.Texture;
+				body.Node.FlipH = false;
+				body.Node.Offset = RiderView.Offset( image.X, image.Y, image.Width, image.Height, roll );
+#if DEBUG
+				body.Node.SetMeta( "dbg_head_frame", index );
+#endif
+				return;
+			}
 			body.Node.Visible = Show( visitor, body, camera, firstPerson, seat, 0, 0 );
 			return;
 		}
@@ -282,17 +379,32 @@ public sealed partial class ParkVisitors
 			: null;
 	}
 
-	private static RideSettings Settings( TpiObjectInfo info ) => new(
+	private RideSettings CircuitSettings( Node3D root, TpiObjectInfo info, int tier = 0 )
+	{
+		var settings = Settings( info, tier );
+		if ( _level.KartTrackOf( root ) is not { } track ||
+			info.Bumper == null || _level.BumperController( info ) != track.Type ) return settings;
+		// World 00545310 and 004e06f9..004e0756 use the same bend, straight
+		// and crossing counts and 60% base as Inc.
+		var stats = OpenTP.Simulation.Rides.KartTrackStats.Measure( track.Sections.Select( s => s.Type ).ToArray() );
+		return settings with { Excitement = stats.BaseExcitement( settings.Excitement ) };
+	}
+
+	private RideSettings Settings( TpiObjectInfo info, int tier = 0 ) => new(
 		System.HashCode.Combine( info.Category, info.Id ), info.Usage.ExcitementLevel,
-		info.Upgrades.FirstOrDefault()?.QueueWaitTimeConstant ?? 0, info.RunsContinuously,
+		info.Upgrades.ElementAtOrDefault( tier )?.QueueWaitTimeConstant ?? 0, info.RunsContinuously,
 		info.KidScorePct, info.ParentScorePct, info.GrandparentScorePct, info.Usage.HappinessEffect,
-		info.Upgrades.FirstOrDefault()?.InitDuration ?? 0, info.Upgrades.FirstOrDefault()?.InitSpeed ?? 0,
+		info.Upgrades.ElementAtOrDefault( tier )?.InitDuration ?? 0, info.Upgrades.ElementAtOrDefault( tier )?.InitSpeed ?? 0,
 		info.Usage.EntryCellX, info.Usage.EntryCellY, info.Usage.ExitCellX, info.Usage.ExitCellY,
-		info.Upgrades.FirstOrDefault() is { } level
+		info.Upgrades.ElementAtOrDefault( tier ) is { } level
 			? new RideWear( level.WearRate, info.Usage.MaxSpeed, level.RedLineSpeed, info.Usage.MaxCapacity,
-				level.RedLineCapacity, info.BreakBelow, info.IsSpecial )
+				level.RedLineCapacity, info.BreakBelow, info.IsSpecial ) { Imminent = info.BreakdownImminent }
 			: null,
-		Stall( info ), info.Usage.InitPricePerUse );
+		Stall( info ), info.Usage.InitPricePerUse )
+		{
+			IsPhotoBooth = info.IsPhotoBooth,
+			IncAppearanceEffect = _level.IsWorldPark ? 0 : info.Usage.AppearanceEffect,
+		};
 
 	// The footprint tile the exit path leads out of.
 	private static NativeCell? Door( Node3D root, Vector2I stub )

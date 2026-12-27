@@ -8,6 +8,8 @@ public partial class LevelLoader
 	public ParkStaff? Staff { get; private set; }
 	/// <summary>The visitors of the loaded park, or null.</summary>
 	public ParkVisitors? Visitors { get; private set; }
+	internal event System.Action<int, bool>? RideBoarded;
+	internal void NotifyBoarding( int typeId, bool photo ) => RideBoarded?.Invoke( typeId, photo );
 
 	/// <summary>
 	/// Whether a placed object has UsageInfo.ThinkingSpace (entity flag 0x200, set in 005db1b0),
@@ -30,15 +32,19 @@ public partial class LevelLoader
 	/// <summary>A fresh account from the Standard.sam files and a calendar back to the opening day.</summary>
 	private void ResetFinance( string? parkName )
 	{
+		EndWorldTours();
+		ReleaseScienceFlight();
 		_clockModule.ResetGameTime();
 		var messages = _clockModule.Calendar.Messages;
 		messages.Clear();
+		_incWeather = null;
 		Finance = parkName != null && SamLoader.LoadEconomyTuning( parkName ) is { } tuning
 			? new ParkFinance( tuning )
 			: null;
 		if ( Finance != null )
 		{
 			messages.Register( Finance );
+			SetupIncWeather( parkName! );
 			messages.Register( new AttractionRunningCosts( this, Finance ) );
 			var account = Finance;
 			// After the calendar messages of this turn, and only if the park is still loaded.
@@ -55,6 +61,7 @@ public partial class LevelLoader
 		if ( Visitors != null && Godot.GodotObject.IsInstanceValid( Visitors ) )
 			Visitors.QueueFree();
 		Visitors = Finance != null ? ParkVisitors.Create( this, parkName!, Finance ) : null;
+		if ( parkName == "science" ) BindScienceFlight();
 		if ( Finance != null )
 			Godot.GD.Print( $"[Finance] '{parkName}': cash {Finance.Balance}, admission {Finance.Account.AdmissionFee}" );
 	}
@@ -98,7 +105,11 @@ public partial class LevelLoader
 
 			// Shops and features never count; only rides and sideshows take a queue.
 			var kind = info.Category.ToLowerInvariant() switch { "rides" => 0, "sideshow" => 2, _ => 1 };
-			var usable = _terrainModule.IsQueueConnected( anchor ) &&
+			// 005dfc90 follows the queue from the door (005e0550). For a
+			// sideshow without a built queue SyncStalls supplies its front tile.
+			var ride = Visitors?.RideAt( root );
+			bool queue = info.HasQueue ? _terrainModule.IsQueueConnected( anchor ) : ride != null;
+			bool usable = queue && (ride == null || ride.Queue.HasRoom) &&
 				GetRideStatus( root ) is not (RideStatus.Closed or RideStatus.Condemned);
 			scored.Add( new( kind, info.Bumper?.WhichTrackType ?? 0,
 				info.HasAttractionValue ? info.AttractionValue : category.Value,

@@ -25,7 +25,7 @@ public sealed partial class IncStatusWidget : Control
 		Position = _scale.V( 17, 10 );
 		Size = _scale.V( 126, 46 );
 		// No plate behind the figures: they are large enough to read over the park.
-		Scale = Vector2.One * 1.7f;
+		Scale = Vector2.One * 1.25f;
 
 		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
 		column.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -87,5 +87,5 @@ public sealed partial class IncStatusWidget : Control
 		_money.SetText( MoneyDisplayCore.Format( value ), new Color( colour << 8 | 0xff ) );
 	}
 
-	private void RefreshDate() => _date.SetText( _context.Clock.CurrentDateString, new Color( "e6e6ff" ) );
+	private void RefreshDate() => _date.SetText( _context.Clock.CurrentDateString, UiTheme.Color( "money/set_text" ) );
 }

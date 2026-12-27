@@ -5,12 +5,17 @@ using System.IO;
 using System.Linq;
 using OpenTP;
 using OpenTP.Simulation.Staff;
+using OpenTP.Simulation.Visitors;
 
 public partial class LevelLoader
 {
 	// An explicit selection must never fall back to another profile's autosave.
 	private bool _explicitSession;
 	private ParkSnapshot? _selectedSave;
+	// Shared by the parks of this session. A travel checkpoint only restores
+	// the destination park, never an older copy of the player's progress.
+	internal ConfigFile? SessionProgress { get; private set; }
+	public uint ParkTurn => Calendar.Turn;
 	private string? _selectedPath;
 	internal string? PlayerName { get; private set; }
 	// What a save holds is already standing: no construction is played for it.
@@ -26,6 +31,7 @@ public partial class LevelLoader
 		{
 			Campaign = false;
 			PlayerName = null;
+			SessionProgress = null;
 		}
 		else if ( level.Equals( "lobby", StringComparison.OrdinalIgnoreCase ) || level.Equals( "wIntro", StringComparison.OrdinalIgnoreCase ) )
 			Campaign = true;
@@ -48,9 +54,24 @@ public partial class LevelLoader
 	{
 		try
 		{
-			return path.EndsWith( ParkSnapshot.Extension, StringComparison.OrdinalIgnoreCase )
+			var save = path.EndsWith( ParkSnapshot.Extension, StringComparison.OrdinalIgnoreCase )
 				? ParkSnapshot.FromJson( File.ReadAllText( path ) )
 				: TpwsParkReader.Read( new TpwsSaveFile( path ) );
+			if ( save.Level.Equals( "science", StringComparison.OrdinalIgnoreCase ) &&
+				save.Objects.Any( obj => obj.TypeId == 1170 ) && ScienceAngleLibrary() == null )
+				throw new InvalidDataException( "This Science save requires High Flyer support." );
+			if ( save.VisitorState is { } visitors )
+			{
+				ParkVisitors.ValidateCheckpoint( visitors );
+				if ( visitors.TryGetProperty( "Rides", out var rides ) && rides.EnumerateArray().Any( ride =>
+					ride.TryGetProperty( "Script", out var script ) && script.ValueKind == System.Text.Json.JsonValueKind.Object &&
+					script.TryGetProperty( "WorldTour", out _ ) ) &&
+					(!save.Level.Equals( "jungle", StringComparison.OrdinalIgnoreCase ) || ScienceAngleLibrary() == null) )
+					throw new InvalidDataException( "This Jungle save requires Jurassic Tours support." );
+			}
+			foreach ( var member in save.Staff )
+				if ( member.Duty is { } duty ) ParkVisitors.ReadEmployee( duty );
+			return save;
 		}
 		catch ( Exception ex )
 		{
@@ -59,8 +80,25 @@ public partial class LevelLoader
 		}
 	}
 
-	internal void EnterFromFiles( string? player, string level, string? path, ParkSnapshot? save, bool campaign = true )
+	internal void EnterFromFiles( string? player, string level, string? path, ParkSnapshot? save, bool campaign = true, bool travel = false )
 	{
+		if ( !travel )
+		{
+			SessionProgress = null;
+			if ( campaign && GameFolders.TitleOfLevel( level ) == GameTitle.Inc )
+			{
+				SessionProgress = new ConfigFile();
+				if ( save?.Campaign is { } entries )
+					foreach ( var entry in entries )
+						SessionProgress.SetValue( entry.Section, entry.Key,
+							entry.IsBoolean ? Variant.From( entry.Value != 0 ) : Variant.From( entry.Value ) );
+				else if ( save?.Version == 1 )
+					// Legacy named saves used one local sidecar. Never write back into it.
+					SessionProgress.Load( ParkMissions.Store );
+			}
+		}
+		if ( GameFolders.TitleOfLevel( level ) == GameTitle.Inc )
+			_advisorClock.Enter( travel, save == null ? 0u : save.FirstHourTime, save == null ? 0L : save.LastStaffHireTicks );
 		_explicitSession = true;
 		Campaign = campaign;
 		PlayerName = player;
@@ -106,9 +144,24 @@ public partial class LevelLoader
 			return;
 		}
 
+		// Restore World land before any path, queue or object gets placed.
+		// The saved account already includes these purchases.
+		if ( !RestoreLandPurchases( save.LandPurchases ) )
+		{
+			GD.PrintErr( $"[Save] Invalid land purchase for '{CurrentLevel}'" );
+			return;
+		}
+
 		// First, so that construction dates are those of the saved day.
 		Calendar.Restore( save.Turn );
+		RestoreIncWeather( save.IncWeather );
+		if ( save.VisitorState != null ) _clockModule.RestoreCheckpoint();
 		RestoreAccount( save.Account );
+		// Gates.RSE consumes VAR_COMMAND (0/1). Let the original script acknowledge
+		// it after the clip. Never manufacture VAR_STATUS or replay terminal 2
+		// (Game.exe 0064f640, docs/decompile/park-end.md).
+		if ( save.GateOpenRequested is bool open )
+			EntranceGate?.SetGateOpen( open );
 
 		var paths = save.Paths.Select( Grid ).ToList();
 		_terrainModule.UnlockRestoredTiles( paths.Concat( save.Objects.SelectMany( o => o.Queue ).Select( Grid ) ) );
@@ -117,10 +170,18 @@ public partial class LevelLoader
 		foreach ( var definition in _objectCatalog.GetAll() )
 			if ( definition.Metadata is { } info )
 				byType.TryAdd( info.Id, definition );
+		// 0052a015..0052a023. A World type-2 extra has its own footprint
+		// and survives independently of the selected ride. Restore without charging.
+		if ( IsWorldPark )
+			foreach ( var extra in _worldStandaloneAddons )
+				byType.TryAdd( extra.Metadata!.Id, extra );
 
 		int placed = 0, skipped = 0;
 		var queued = new List<(Vector2I Anchor, SavedObject Saved, HashSet<Vector2I> Footprint)>();
-		foreach ( var saved in save.Objects )
+		// Restore parents first, including the fixed sites. Original Game.exe
+		// saves the instance reference (005dd15f..005dd174, 005ddd1a).
+		// OpenTP uses the ride's placement anchor, never its template ID.
+		foreach ( var saved in save.Objects.OrderBy( o => o.PhotoParent.HasValue ) )
 		{
 			// 1700-1799 are the level's obstacles, installed with it rather than catalogued.
 			if ( saved.TypeId is >= 1700 and < 1800 )
@@ -131,16 +192,46 @@ public partial class LevelLoader
 				GD.Print( $"[Save] no catalogue object with Info.Id {saved.TypeId}" );
 				continue;
 			}
+			if ( FixedRideId( definition.WadName ) == saved.TypeId && save.VisitorState != null && saved.Queue.Count > 0 &&
+				GetNodeOrNull<Node3D>( $"rides/{definition.WadName}" ) is { } site && IsFixedQueueRide( site ) &&
+				site.GetNodeOrNull<GodotRideVM>( $"{site.Name}_rse" ) is { IsUnbuiltSpecial: true } vm &&
+				FixedQueueInfo( site ) is { } fixedInfo && fixedInfo.Id == saved.TypeId )
+			{
+				var layout = FixedQueueLayout( site, fixedInfo );
+				if ( saved.Entrance is { } door && layout.Footprint.Contains( Grid( door ) ) )
+				{
+					if ( IsCircuitSite( site ) && !RestoreCircuit( site, fixedInfo, layout.Anchor, saved.Circuit, vm ) )
+						throw new System.IO.InvalidDataException( "Incomplete or incompatible circuit in the park save." );
+					if ( !IsCircuitSite( site ) ) RegisterFixedQueueRide( site, fixedInfo, layout.Anchor, vm );
+					if ( saved.TypeId is 1180 or 3180 ) RestoreTrack( site, fixedInfo.Id, layout.Anchor, saved.Track );
+					queued.Add( (layout.Anchor, saved, layout.Footprint) );
+					placed++;
+				}
+				continue;
+			}
 			// Fixed structures are part of the level and already installed.
 			if ( definition.Metadata!.IsSpecial || definition.Metadata.WhichUiType == 4 )
 				continue;
 
+			Node3D? parent = null;
+			if ( definition.Metadata.IsPhotoBooth )
+			{
+				if ( saved.PhotoParent is { } tile )
+					parent = _terrainModule.RideForBooth( Grid( tile ), definition.Metadata );
+				if ( parent == null )
+				{
+					skipped++;
+					GD.Print( $"[Save] '{definition.Id}' has no matching parent ride" );
+					continue;
+				}
+			}
 			if ( RestoreObject( definition, saved ) is not { } restored )
 			{
 				skipped++;
 				GD.Print( $"[Save] '{definition.Id}' could not be put back at {saved.TopLeft.X},{saved.TopLeft.Y}" );
 				continue;
 			}
+			if ( parent != null ) LinkPhotoBooth( restored.Anchor, parent );
 			placed++;
 			if ( saved.Queue.Count > 0 )
 				queued.Add( (restored.Anchor, saved, restored.Footprint) );
@@ -166,6 +257,24 @@ public partial class LevelLoader
 					break;
 				}
 
+			// A demolished World exit path leaves the door in the ride. Keep
+			// its target for the pending handoff (tp.exe 00501570..00501648),
+			// without placing a free path. Older saves can have no door at all.
+			if ( IsWorldPark && exit == null && saved.Exit is { } lost && footprint.Contains( Grid( lost ) ) &&
+				byType[saved.TypeId].Metadata is { HasQueue: true } template )
+			{
+				var doorInfo = template.Turned( TurnsOfAngle( saved.Angle ) );
+				foreach ( var cell in PlacementValidator.GetPlacedShapeCells( doorInfo, anchor.X, anchor.Y ) )
+				{
+					if ( !cell.IsExit || cell.TileX != lost.X || cell.TileY != lost.Y ) continue;
+					var (dx, dy) = cell.DoorStep( doorInfo.PlacementTurns );
+					var stub = new Vector2I( cell.TileX + dx, cell.TileY + dy );
+					if ( (uint)stub.X < TileGrid.Width && (uint)stub.Y < TileGrid.Height && !footprint.Contains( stub ) )
+						exit = stub;
+					break;
+				}
+			}
+
 			if ( saved.Entrance is not { } entrance ||
 				!_terrainModule.StartQueue( anchor, Grid( saved.Queue[0] ), Grid( entrance ), exit ) )
 			{
@@ -180,7 +289,11 @@ public partial class LevelLoader
 		_terrainModule.PlacePathTiles( exitLinks );
 		_terrainModule.TryConnectQueues( paths, unjoined );
 
-		int staff = save.Staff.Count( RestoreStaff );
+		var work = new Dictionary<ushort, NativeVisitors.StaffSnapshot>();
+		int staff = save.Staff.Count( member => RestoreStaff( member, work ) );
+		if ( save.VisitorState is { } visitors )
+			Visitors?.RestoreCheckpoint( visitors );
+		Visitors?.ResumeEmployees( work );
 		GD.Print( $"[Save] '{Path.GetFileName( _selectedPath )}': {paths.Count} path tiles, {placed} objects " +
 			$"({skipped} skipped), {queued.Count} queues, {staff}/{save.Staff.Count} staff, turn {save.Turn}, cash {Finance?.Balance}" );
 	}
@@ -192,10 +305,28 @@ public partial class LevelLoader
 	private static Vector2I Grid( SavedTile tile ) => new( tile.X, tile.Y );
 	private static SavedTile Saved( Vector2I tile ) => new( tile.X, tile.Y );
 
+	private static SavedFinanceHistory CaptureHistory( ParkFinance finance )
+	{
+		static SavedFinanceMonth Month( OpenTP.Simulation.Finance.IncMonthlyFigures.Month m )
+			=> new( m.Income, m.Spending, m.Takings );
+		var f = finance.Figures;
+		return new( Month( f.Current ), f.Closed is { } past ? Month( past ) : null, f.Partial );
+	}
+
 	private void RestoreAccount( SavedAccount saved )
 	{
 		if ( Finance is not { } finance )
 			return;
+		if ( !IsWorldPark )
+		{
+			static OpenTP.Simulation.Finance.IncMonthlyFigures.Month Month( SavedFinanceMonth m )
+				=> new( m.Income, m.Spending, m.Takings );
+			if ( saved.IncHistory is { Current: { } active } history )
+				finance.Figures.Restore( Month( active ), history.Closed is { } past ? Month( past ) : null, history.Partial );
+			else
+				// Old saves do not contain the month's opening balance or the earlier sales.
+				finance.Figures.Restore( default, null, true );
+		}
 		finance.Account.Restore( saved.Balance, saved.AdmissionFee, saved.LastBalance, saved.TurnEnteredRed, saved.ProfitThisYear );
 		for ( int i = 0; i < Math.Min( saved.Loans.Count, finance.Account.Loans.Count ); i++ )
 		{
@@ -239,19 +370,35 @@ public partial class LevelLoader
 			return null;
 		}
 		_terrainModule.RegisterPlacedObject( root, metadata, tile.X, tile.Y );
-		RestoreTrack( root, metadata.Id, tile, saved.Track );
+		if ( IsWorldPark )
+			ParkTerrainRuntime.RestoreWorldDecorationDate( root, metadata, saved.WorldBuiltAtTicks, ParkTimeTicks );
+		if ( saved.Circuit != null && IsWorldKart( metadata ) &&
+			(saved.Angle != AngleOfTurns( metadata.PlacementTurns ) || !RestoreCircuit( root, metadata, tile, saved.Circuit, null )) )
+			throw new InvalidDataException( "Incomplete or incompatible World kart circuit in the park save." );
+		if ( saved.TrackAddons != null )
+			foreach ( var extra in saved.TrackAddons )
+				if ( !RestoreTrackAddon( root, extra ) )
+					throw new InvalidDataException( "Invalid World circuit attachment." );
+		RestoreTrack( root, metadata.Id, tile, saved.Track, metadata.PlacementTurns );
 		return (tile, tiles);
 	}
 
-	private bool RestoreStaff( SavedStaff saved )
+	private bool RestoreStaff( SavedStaff saved, Dictionary<ushort, NativeVisitors.StaffSnapshot> work )
 	{
 		if ( Staff is not { } staff || !Enum.TryParse<SimulationStaffRole>( saved.Role, out var role ) ||
+			(saved.WorldGrade is { } grade && (!IsWorldPark || role is not (SimulationStaffRole.Researcher or SimulationStaffRole.Mechanic) || (uint)grade > 4)) ||
 			!_terrainModule.TryGetTerrainTileWorldCenter( saved.Tile.X, saved.Tile.Y, out var centre ) ||
 			staff.SpritePath( role, saved.SpriteVariant ) is not { } sprite )
 			return false;
 		var node = CreateStaffSprite( sprite, centre );
-		staff.Restore( role, saved.Name, saved.MonthlyWage, saved.Experience, saved.AgencyTier, saved.SpriteVariant,
-			Grid( saved.Tile ), node );
+		var member = staff.Restore( role, saved.Name, saved.MonthlyWage, saved.Experience, saved.AgencyTier, saved.SpriteVariant,
+			Grid( saved.Tile ), node, saved.WorldGrade, saved.Happiness, saved.Energy );
+		if ( !IsWorldPark && (member.Condition != null || role == SimulationStaffRole.Mechanic) && saved.Motivation is { } motivation )
+			member.Morale.Restore( motivation );
+		if ( saved.Ability != 0 ) staff.Trained( member.EntityId, saved.Ability, saved.Experience );
+		if ( saved.PatrolPosition is { } start && saved.PatrolSize is { } size )
+			staff.SetPatrol( member.EntityId, new Rect2I( Grid( start ), Grid( size ) ) );
+		if ( saved.Duty is { } duty ) work.Add( member.EntityId, ParkVisitors.ReadEmployee( duty ) );
 		return true;
 	}
 
@@ -264,7 +411,6 @@ public partial class LevelLoader
 			root = new Node3D { Name = "park_staff" };
 			AddChild( root );
 		}
-		// Standing frame only: the animation table of the .esp files is not read yet.
 		var node = new TpiSpriteNode { Name = $"staff_{root.GetChildCount()}" };
 		root.AddChild( node );
 		node.LoadFromVfs( sprite );
@@ -282,7 +428,13 @@ public partial class LevelLoader
 		var save = new ParkSnapshot
 		{
 			Level = CurrentLevel,
+			LandPurchases = IsWorldPark && _landPurchases.Count > 0 ? new( _landPurchases ) : null,
 			Turn = Calendar.Turn,
+			IncWeather = CaptureIncWeather(),
+			FirstHourTime = _parkAdvisor == null ? null : _advisorClock.FirstHourTime,
+			LastStaffHireTicks = _parkAdvisor == null ? null : _advisorClock.LastStaffHireTicks,
+			VisitorState = Visitors?.CaptureCheckpoint(),
+			GateOpenRequested = EntranceGate?.GetVar( "VAR_COMMAND" ) switch { 0 => false, 1 => true, _ => null },
 			Account = new SavedAccount
 			{
 				Balance = account.Balance,
@@ -290,22 +442,51 @@ public partial class LevelLoader
 				LastBalance = account.LastBalance,
 				TurnEnteredRed = account.TurnEnteredRed,
 				ProfitThisYear = account.ProfitThisYear,
+				// A legacy save without a complete month or any new transaction
+				// needs no extra record. Its initial account round trips unchanged.
+				IncHistory = IsWorldPark || finance.Figures.Partial && finance.Figures.Current == default
+					? null : CaptureHistory( finance ),
 				Loans = account.Loans.Select( l => new SavedLoan( l.Available, l.Amount, l.AprPercent, l.RepaymentPeriod,
 					l.MonthlyRepayment, l.Bought, l.MonthsRepaid, l.LenderNameIndex ) ).ToList(),
 			},
 		};
+		if ( Campaign && SessionProgress is { } progress )
+		{
+			save.Campaign = new();
+			foreach ( string section in progress.GetSections() )
+				foreach ( string key in progress.GetSectionKeys( section ) )
+				{
+					var value = progress.GetValue( section, key );
+					bool flag = value.VariantType == Variant.Type.Bool;
+					save.Campaign.Add( new( section, key, flag ? (value.AsBool() ? 1 : 0) : value.AsInt32(), flag ) );
+				}
+		}
 		_terrainModule.CaptureSave( save );
 		foreach ( var member in Staff?.Members ?? [] )
+		{
+			var patrol = Staff!.PatrolOf( member.EntityId );
 			save.Staff.Add( new SavedStaff
 			{
 				Role = member.Role.ToString(),
 				Name = member.Name,
 				MonthlyWage = member.MonthlyWage,
+				// Keep absent legacy readings absent, even after another save.
+				Happiness = member.Condition?.HappinessPercent,
+				Energy = member.Condition?.EnergyPercent,
+				Motivation = !IsWorldPark && (member.Condition != null ||
+					member.Role == SimulationStaffRole.Mechanic && member.Morale.Value != 100f)
+					? member.Morale.Capture() : null,
 				Experience = member.Experience,
 				AgencyTier = member.AgencyTier,
+				WorldGrade = member.WorldGrade,
 				SpriteVariant = member.SpriteVariant,
 				Tile = Saved( member.Tile ),
+				Ability = Staff.AbilityOf( member.EntityId ),
+				PatrolPosition = patrol is { } area ? Saved( area.Position ) : null,
+				PatrolSize = patrol is { } rect ? Saved( rect.Size ) : null,
+				Duty = Visitors?.CaptureEmployee( member.EntityId ),
 			} );
+		}
 		return save;
 	}
 
@@ -329,8 +510,7 @@ public partial class LevelLoader
 			return false;
 		try
 		{
-			Directory.CreateDirectory( Path.GetDirectoryName( path )! );
-			File.WriteAllText( path, save.ToJson() );
+			save.WriteTo( path );
 			GD.Print( $"[Save] written '{path}'" );
 			return true;
 		}

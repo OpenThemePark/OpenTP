@@ -10,7 +10,7 @@ using OpenTP.Simulation.World;
 /// the simulation, and each visitor is drawn from its esprites.wad sheet. Native tile (x, y)
 /// is grid tile (y + 4, x); positions between two park turns are interpolated.
 /// </summary>
-public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMessageReceiver
+public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMessageReceiver, OpenTP.Simulation.Advisor.IIncAdvisorPark
 {
 	private const float TurnSeconds = 0.248f, PixelSize = 0.1f;
 	// Native y is four columns below the grid's: the grid reads base.map from 0x44, not 0x48.
@@ -29,6 +29,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	private ParkFinance _finance = null!;
 	private NativeParkMap _map = null!;
 	private NativeVisitors _visitors = null!;
+	internal OpenTP.Simulation.FlyingRides.FlyingRideMapRandomState MapRandom { get; private set; } = null!;
 	private NativeArrival _arrival = null!;
 	private ArrivalSettings _arrivalSettings = null!;
 	// The three places of each game: Game.exe names bus, heli and mono; tp.exe lists bus,
@@ -43,6 +44,12 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	private readonly HashSet<(int X, int Y)> _paths = [];
 	private readonly Dictionary<int, Body> _bodies = [];
 	private readonly Sheet?[][] _sheets = new Sheet?[3][];
+	internal int PranksEver => _visitors.PranksEver;
+	private int _binFireRisk;
+	internal int CostumesIssued => _visitors.CostumesIssued;
+	internal int CostumePercent => _visitors.CostumePercent();
+	private Sheet? _costume, _costumeHead;
+	private readonly Sheet?[][] _heads = new Sheet?[3][];
 
 	// .TPC draws the visitor as the park camera sees it, from above; .FPC at eye level, for
 	// the camcorder. Both have the same frames.
@@ -73,6 +80,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		public readonly Sprite3D Node = node;
 		public readonly MeshInstance3D Shadow = shadow;
 		public readonly Sprite3D Bubble = bubble;
+		public Sprite3D? Balloon;
+		public Vector3? BalloonTrail;
 		public ParkSoundEmitter? Voice;
 		// Milliseconds to a frame while walking.
 		public int FrameTime = 250;
@@ -88,9 +97,26 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	/// queue (3, 9) or tile type 10. Riders are left out too; where the original keeps them
 	/// is not traced.
 	/// </summary>
-	public int OnFootCount => System.Linq.Enumerable.Count( _visitors.All, visitor =>
-		visitor.State != NativeVisitorState.Riding &&
-		_map.TileAt( visitor.Walker.Position.X >> 16, visitor.Walker.Position.Y >> 16 ).Type is 0 or 1 or 3 or 9 or 10 );
+	public int OnFootCount => _visitors.All.Count( IsOnFoot );
+
+	private bool IsOnFoot( NativeVisitor visitor ) =>
+		visitor.State != NativeVisitorState.Riding && IsSurveyTile( visitor );
+
+	// tp.exe 004fa990: passengers retain their queue position at 005008ed.
+	// World counts them on eligible tiles even while their vehicle is moving.
+	internal bool IsSurveyTile( NativeVisitor visitor ) =>
+		_map.TileAt( visitor.Walker.Position.X >> 16, visitor.Walker.Position.Y >> 16 ).Type is 0 or 1 or 3 or 9 or 10;
+
+	// 005b5590(0,0)/(2,0): existence, independent of price, queue and ride status.
+	// The port has no separate 006242f0 exclusion list for pending removal.
+	bool OpenTP.Simulation.Advisor.IIncAdvisorPark.HasRideOrSideshow => _level.Placed().Any( item =>
+		item.Object.Category.ToLowerInvariant() is "rides" or "sideshow" && !item.Root.IsQueuedForDeletion() );
+
+	int OpenTP.Simulation.Advisor.IIncAdvisorPark.WaitingAtGate =>
+		_visitors.All.Count( visitor => visitor.State == NativeVisitorState.Admitted );
+
+	int OpenTP.Simulation.Advisor.IIncAdvisorPark.CountOnFootAbove( bool thirst, byte threshold ) =>
+		_visitors.All.Count( visitor => IsOnFoot( visitor ) && (byte)(thirst ? visitor.Thirst : visitor.Hunger) > threshold );
 
 	/// <summary>One line on who is where, for the log and the tools.</summary>
 	public string Describe()
@@ -105,7 +131,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 
 		var listed = string.Join( " ", System.Linq.Enumerable.Select( states, pair => $"{pair.Key}={pair.Value}" ) );
-		return $"visitors {_visitors.All.Count} score {Score} [{listed}] at {string.Join( " ", tiles )} bus {TransportPhase} " +
+		return $"visitors {_visitors.All.Count} score {Score} [{listed}] at {string.Join( " ", tiles )} bus {(_vehicle == 0 ? -1 : _vehicles[_vehicle - 1]?.GetVar( 1 ) ?? -1)} " +
 			$"gates closed={Closed} cash {_finance.Balance}{DescribeRides()}";
 	}
 
@@ -123,9 +149,14 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 
 		var park = new ParkVisitors
 		{
+			// ParkBumpers creates and interpolates each vehicle at the default priority.
+			// Read those transforms afterwards, even when the arena was restored last.
+			// Simulation turns still run through Calendar.Messages in their original order.
+			ProcessPriority = 1,
 			Name = "visitors", _level = level, _parkName = parkName, _finance = finance, _arrivalSettings = settings.Arrival,
 			_minColumn = minColumn, _minRow = minRow, _columns = columns, _rows = rows,
 		};
+		if ( level.Staff?.WorldResearch is { } world ) park.Research.WorkRate = world.StartingWorkLoad;
 		park._map = new NativeParkMap( fs.ReadAllBytes( mapPath ),
 			( x, y ) => inPark( y + ColumnShift, x ) );
 		if ( !park.LoadSheets() )
@@ -136,10 +167,18 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 
 		park.LoadThoughts();
+		// 00648159..00648166 stores the C runtime time() result in the new map.
+		var seed = level.IsWorldPark ? System.DateTime.Now.Ticks : System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+		var random = new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)seed) );
+		park.MapRandom = random.Cell;
 		park._visitors = new NativeVisitors( park._map, settings.Visitors, settings.Layout,
 			System.Array.ConvertAll( park._sheets, sheets => sheets.Length ), park,
-			new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)System.DateTime.Now.Ticks) ) );
+			random ) { CollectIncSideshowRatings = !level.IsWorldPark };
+		if ( !level.IsWorldPark )
+			park._visitors.PrankReported += ( generation, caught ) =>
+				level.ActiveChallenges?.ReportPrank( park, generation, caught );
 		park._busStops = settings.Layout.BusStops.Count;
+		park._binFireRisk = settings.Visitors.Pranks?.BinFireRisk ?? 0;
 		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
 		level.AddChild( park );
 		level.Calendar.Messages.Register( park );
@@ -181,7 +220,27 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	// 00650530.
 	public bool OtherTransportRunning => _vehicle > 1;
 
-	public void CollectAdmission() => _finance.Account.CollectAdmission();
+	internal int WorldAdmissions { get; private set; }
+
+	public void CollectAdmission()
+	{
+		_finance.Account.CollectAdmission();
+		// World 004ffae5 -> 004d0600 -> 004c7520 includes free admissions.
+		if ( _level.IsWorldPark ) ++WorldAdmissions;
+	}
+
+	// 004c9130 and 004c7bb0 share the eligible tile set.
+	internal (int Count, int Happiness) WorldSurvey()
+	{
+		int count = 0, sum = 0;
+		foreach ( var visitor in _visitors.All )
+			if ( IsSurveyTile( visitor ) )
+			{
+				++count;
+				sum += (byte)visitor.Happiness;
+			}
+		return (count, sum);
+	}
 
 	public IReadOnlyList<NativeCell> Bins => _bins;
 
@@ -191,6 +250,9 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		if ( costOfGoods > 0 )
 			_finance.Withdraw( costOfGoods );
 		Sales += price;
+		// 005e5e45..005e6005. All four point-of-sale families and the gate
+		// are summed for 005b9880, independently of goods and prize costs.
+		if ( !_level.IsWorldPark ) _finance.Figures.Take( price );
 	}
 
 	public void PayPrize( int amount ) => _finance.Withdraw( amount );
@@ -200,11 +262,16 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	{
 		SyncPaths();
 		if ( _vehicles.Any( vehicle => vehicle != null ) )
-			_arrival.Tick( (uint)turn, TransportPhase, _visitors.SomeoneWaitsForTransport,
-				() => NativeArrival.Count( _arrivalSettings, Score, 100, _visitors.All.Count ),
+			_arrival.Tick( (uint)turn, () => TransportPhase, () => _visitors.SomeoneWaitsForTransport,
+				() => _level.IsWorldPark
+					? NativeArrival.CountWorld( _arrivalSettings, Score, _level.Raining, _visitors.All.Count( IsSurveyTile ) )
+					: NativeArrival.Count( _arrivalSettings, Score, 100, _visitors.All.Count ),
 				// A vehicle drops its load at its own stop: A, B or C.
 				() => _visitors.Spawn( System.Math.Min( _vehicle, _busStops ) - 1 ), CallVehicle );
 		SyncRides();
+		_turn = (uint)turn;
+		SyncFlammables();
+		if ( _legacyBumpers.Count != 0 ) RecoverMissingVehicles();
 		SyncStaff();
 		AgeRides( (uint)turn );
 		RunResearch( (uint)turn );
@@ -269,8 +336,7 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			return;
 		}
 
-		if ( kind == 0 )
-			kind = 1 + (int)(GD.Randi() % 3);
+		kind = _visitors.ChooseTransport( kind );
 		foreach ( var next in new[] { kind, 3, 2, 1 } )
 		{
 			if ( _vehicles[next - 1] is not { } vehicle )
@@ -281,8 +347,42 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 	}
 
-	private void SyncPaths()
+	// Obstacles open once per park. Rebuild the deck from the map on
+	// reload, before restoring route stamps. No extra saved path tiles.
+	private readonly HashSet<ulong> _openedDecks = [];
+
+	private void SyncDecks( bool restoring )
 	{
+		if ( _level.IsWorldPark || _level.GetNodeOrNull( "obstacles" ) is not { } obstacles ) return;
+		foreach ( var node in obstacles.GetChildren() )
+		{
+			if ( _openedDecks.Contains( node.GetInstanceId() ) ||
+				 !(node.HasMeta( "bridge_deck" ) || node.HasMeta( "obstacle_paths" ) || node.HasMeta( "obstacle_ground" )) ) continue;
+			// The presentation script restores its flags several turns after the park.
+			// Recover a completed crossing before the checkpoint's block stamps are
+			// reapplied. Touching those blocks later reroutes every nearby walker.
+			if ( !node.HasMeta( "obstacle_open" ) &&
+				 !(restoring && node.HasMeta( "dbg_sam_id" ) &&
+				   ParkMissions.ObstacleCleared( node.GetMeta( "dbg_sam_id" ).AsInt32(), _level.SessionProgress )) )
+				continue;
+			_openedDecks.Add( node.GetInstanceId() );
+			if ( node.HasMeta( "obstacle_ground" ) )
+				foreach ( var cell in node.GetMeta( "obstacle_ground" ).AsGodotArray<Vector2I>() )
+				{
+					_level.ClearObstacleGround( cell );
+					_map.ClearObstacleWall( cell.Y, cell.X - ColumnShift );
+				}
+			if ( node.HasMeta( "obstacle_paths" ) )
+				_level.OpenObstaclePaths( node.GetMeta( "obstacle_paths" ).AsGodotArray<Vector2I>() );
+			if ( node.HasMeta( "bridge_deck" ) )
+				foreach ( var tile in node.GetMeta( "bridge_deck" ).AsGodotArray<Vector2I>() )
+					_map.OpenDeck( tile.Y, tile.X - ColumnShift );
+		}
+	}
+
+	private void SyncPaths( bool restoring = false )
+	{
+		SyncDecks( restoring );
 		for ( int x = _minRow; x < _minRow + _rows; x++ )
 		for ( int column = _minColumn; column < _minColumn + _columns; column++ )
 		{
@@ -298,13 +398,64 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 	}
 
+	private static readonly string[] WorldKids =
+	[
+		"Kids/SPR_BE", "Kids/SPR_BI", "Kids/SPR_CH", "Kids/SPR_FR",
+		"Kids/SPR_KI", "Kids/SPR_SA", "Kids/SPR_SU", "Kids/SPR_TA",
+	];
+
+	// Game.exe 00612f58 / 0060ffc4. Costume bodies and heads occupy
+	// separate single-sheet groups and must not enter the normal spawn pool.
+	private void LoadCostumeSheets()
+	{
+		var name = _parkName.ToLowerInvariant() switch
+		{
+			"water" => "SPR_ES",
+			"arabian" => "SPR_AK",
+			"science" or "wintro" => "SPR_GK",
+			_ => null
+		};
+		if ( name == null ) return;
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		Sheet? Load( string folder )
+		{
+			var path = $"esprites.wad/{_parkName}/{folder}/{name}";
+			if ( !fs.FileExists( $"{path}.tpc" ) || !fs.FileExists( $"{path}.esp" ) ) return null;
+			var above = new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.tpc" ) ) );
+			var eye = fs.FileExists( $"{path}.fpc" )
+				? new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.fpc" ) ) ) : above;
+			var clips = new OpenTP.ESPFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.esp" ) ) );
+			if ( clips.Animations.Count == 0 || clips.Animations[0].FramesPerDirection == 0 ) return null;
+			if ( folder == "CostumeHeads" && clips.Animations[0] is not { Directions: 7, FramesPerDirection: 8 } ) return null;
+			foreach ( var clip in clips.Animations )
+				if ( clip.FirstFrame + clip.Length > above.Frames.Count || clip.FirstFrame + clip.Length > eye.Frames.Count )
+					return null;
+			return new Sheet( above, eye, clips );
+		}
+		_costume = Load( "Costumes" );
+		_costumeHead = Load( "CostumeHeads" );
+	}
+
 	private bool LoadSheets()
 	{
 		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		bool world = OpenTP.GameFolders.TitleOfLevel( _parkName ) == OpenTP.GameTitle.World;
+		if ( !world )
+		{
+			LoadBalloonSheet();
+			LoadCostumeSheets();
+		}
 		for ( int generation = 0; generation < SheetNames.Length; generation++ )
 		{
 			var sheets = new List<Sheet>();
-			foreach ( var name in SheetNames[generation] )
+			var heads = new List<Sheet?>();
+			if ( world && generation > 0 )
+			{
+				_sheets[generation] = _sheets[0];
+				_heads[generation] = _heads[0];
+				continue;
+			}
+			foreach ( var name in world ? WorldKids : SheetNames[generation] )
 			{
 				var path = $"esprites.wad/Generic/{name}";
 				if ( !fs.FileExists( $"{path}.tpc" ) || !fs.FileExists( $"{path}.esp" ) )
@@ -314,11 +465,23 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 					? new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.fpc" ) ) ) : above;
 				sheets.Add( new Sheet( above, eyeLevel,
 					new OpenTP.ESPFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.esp" ) ) ) ) );
+				// Game.exe 0049a77a. Keep indices aligned with the loaded body variants.
+				var headPath = $"esprites.wad/Generic/{name.Replace( "/", "heads/" )}";
+				Sheet? head = null;
+				if ( !world && fs.FileExists( $"{headPath}.tpc" ) && fs.FileExists( $"{headPath}.esp" ) )
+				{
+					var pixels = new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{headPath}.tpc" ) ) );
+					var clips = new OpenTP.ESPFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{headPath}.esp" ) ) );
+					if ( clips.Animations.Count > 0 && clips.Animations[0] is { Directions: 7, FramesPerDirection: 8 } clip &&
+						clip.FirstFrame + clip.Length <= pixels.Frames.Count ) head = new Sheet( pixels, pixels, clips );
+				}
+				heads.Add( head );
 			}
 
 			if ( sheets.Count == 0 )
 				return false;
 			_sheets[generation] = sheets.ToArray();
+			_heads[generation] = heads.ToArray();
 		}
 
 		return true;
@@ -347,6 +510,12 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 
 		body.Seen = true;
+		// 00614560 hides the detained visitor until 00614650 releases them.
+		if ( visitor.State == NativeVisitorState.Escorted )
+		{
+			body.Node.Visible = false;
+			return;
+		}
 		if ( visitor.State != NativeVisitorState.Riding )
 			body.Node.Visible = true;
 		var moved = World( visitor.Walker.Position ) - World( visitor.PreviousPosition );
@@ -372,6 +541,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			body.Shadow.Visible = visitor.State != NativeVisitorState.Riding;
 			if ( visitor.State == NativeVisitorState.Riding )
 			{
+				if ( body.Balloon != null ) body.Balloon.Visible = false;
+				body.BalloonTrail = null;
 				DrawRider( visitor, body, camera, firstPerson );
 				body.Bubble.Visible = false;
 				continue;
@@ -387,25 +558,41 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 			if ( walking && _sinceTurn < TurnSeconds * 1.5f )
 				body.Phase += (float)delta * 1000 / System.Math.Max( 1, body.FrameTime );
 			Show( visitor, body, camera, firstPerson, global, animation, walking ? (int)body.Phase : 0 );
+			DrawBalloon( visitor, body, _sinceTurn < TurnSeconds * 1.5f );
 			DrawThought( visitor, body, firstPerson );
 		}
 
-		MoveStaff( alpha );
+		MoveStaff( alpha, camera, _sinceTurn < TurnSeconds * 1.5f ? (float)delta : 0f );
+	}
+
+	private static int SpriteSector( Camera3D camera, Vector3 heading )
+	{
+		// Directions run from the back view (0) over the right profile (2) to the front (4).
+		var forward = -camera.GlobalBasis.Z;
+		forward.Y = 0;
+		forward = forward.LengthSquared() > 1e-6f ? forward.Normalized() : -camera.GlobalBasis.Y.Normalized();
+		var angle = Mathf.Atan2( heading.Dot( camera.GlobalBasis.X ), heading.Dot( forward ) );
+		return Mathf.RoundToInt( angle / (Mathf.Pi / 4) );
 	}
 
 	private bool Show( NativeVisitor visitor, Body body, Camera3D camera, bool firstPerson, Vector3 global,
 		int animationId, int step )
 	{
+#if DEBUG
+		if ( body.Node.HasMeta( "dbg_head_frame" ) ) body.Node.RemoveMeta( "dbg_head_frame" );
+#endif
+		if ( body.Node.Billboard == BaseMaterial3D.BillboardModeEnum.Disabled )
+		{
+			body.Node.Billboard = BaseMaterial3D.BillboardModeEnum.Enabled;
+			body.Node.PixelSize = PixelSize;
+			body.Node.Basis = Basis.Identity;
+		}
 		body.Node.GlobalPosition = global;
 
-		// Directions run from the back view (0) over the right profile (2) to the front (4).
-		var forward = -camera.GlobalBasis.Z;
-		forward.Y = 0;
-		forward = forward.LengthSquared() > 1e-6f ? forward.Normalized() : -camera.GlobalBasis.Y.Normalized();
-		var angle = Mathf.Atan2( body.Heading.Dot( camera.GlobalBasis.X ), body.Heading.Dot( forward ) );
-		var sector = Mathf.RoundToInt( angle / (Mathf.Pi / 4) );
+		var sector = SpriteSector( camera, body.Heading );
 		var sheets = _sheets[visitor.Generation];
-		var sheet = sheets[visitor.SpriteVariant % sheets.Length]!;
+		var sheet = visitor.WearingCostume && _costume != null
+			? _costume : sheets[visitor.SpriteVariant % sheets.Length]!;
 		var animation = sheet.Animation( animationId );
 		// Only kids have a run.
 		if ( animation.FramesPerDirection == 0 )

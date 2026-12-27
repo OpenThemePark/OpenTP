@@ -24,9 +24,10 @@ public sealed partial class MusicPlayer : Node
 	private Tween? _crossfadeTween;
 	private SceneTreeTimer? _crossfadeTimer;
 	private float _volumeScale = 0.6f;
+	private bool _paused;
 
 	private bool _startWhenReady;
-	private Task<AudioStreamWav?>? _preparedNext;
+	private Task<(byte[] Pcm, int Rate, int Channels)?>? _preparedNext;
 	private int _preparedNextIndex = -1;
 
 	private const float CrossfadeDurationSeconds = 2.5f;
@@ -39,8 +40,9 @@ public sealed partial class MusicPlayer : Node
 	public string CurrentTrackName => _currentTrackIndex >= 0 && _currentTrackIndex < _trackNames.Count
 		? _trackNames[_currentTrackIndex]
 		: "";
-	public bool IsPaused => _activePlayer != null && _activePlayer.StreamPaused;
-	public bool IsPlaying => (_playerA != null && _playerA.Playing) || (_playerB != null && _playerB.Playing);
+	public bool IsPaused => _paused;
+	public bool IsPlaying => (_playerA != null && _playerA.Playing) || (_playerB != null && _playerB.Playing)
+		|| _previewMusic?.IsPlaying == true;
 	public float PlaybackPositionSeconds => _clip is { } clip
 		? (float)_clipFrame / clip.Rate
 		: _activePlayer?.GetPlaybackPosition() ?? 0f;
@@ -49,6 +51,7 @@ public sealed partial class MusicPlayer : Node
 	{
 		_volumeScale = Mathf.Clamp( scale, 0f, 1f );
 		ApplyVolumeScale();
+		_previewMusic?.SetVolumeScale( scale );
 	}
 
 	public override void _Ready()
@@ -128,7 +131,7 @@ public sealed partial class MusicPlayer : Node
 			if ( inBackground )
 			{
 				var first = ReadTrack( 0 );
-				_preparedNext = Task.Run( () => Mp2Audio.Stream( first ) );
+				_preparedNext = Task.Run( () => first == null ? null : Mp2Audio.Decode( first ) );
 				_preparedNextIndex = 0;
 				_startWhenReady = true;
 			}
@@ -154,7 +157,7 @@ public sealed partial class MusicPlayer : Node
 		if ( _preparedNext != null && _preparedNextIndex == index )
 		{
 			// Decoded since the previous track started; this waits only on an early skip.
-			streamToPlay = _preparedNext.GetAwaiter().GetResult();
+			streamToPlay = Mp2Audio.FromDecoded( _preparedNext.GetAwaiter().GetResult() );
 			_preparedNext = null;
 			_preparedNextIndex = -1;
 		}
@@ -279,7 +282,7 @@ public sealed partial class MusicPlayer : Node
 			return;
 
 		var data = ReadTrack( nextIndex );
-		_preparedNext = Task.Run( () => Mp2Audio.Stream( data ) );
+		_preparedNext = Task.Run( () => data == null ? null : Mp2Audio.Decode( data ) );
 		_preparedNextIndex = nextIndex;
 	}
 
@@ -317,6 +320,8 @@ public sealed partial class MusicPlayer : Node
 
 	public void Stop()
 	{
+		PreviewParkMusic( null );
+		_paused = false;
 		StopPark();
 		CancelScheduledCrossfade();
 		_crossfadeTween?.Kill();
@@ -345,16 +350,20 @@ public sealed partial class MusicPlayer : Node
 		_preparedNextIndex = -1;
 	}
 
-	public void Pause()
+	public void Pause() => SetPaused( true );
+
+	public void Resume() => SetPaused( false );
+
+	private void SetPaused( bool paused )
 	{
-		_playerA.StreamPaused = true;
-		_playerB.StreamPaused = true;
+		_paused = paused;
+		_previewMusic?.SetPaused( paused );
+		UpdateStreamPause();
 	}
 
-	public void Resume()
+	private void UpdateStreamPause()
 	{
-		_playerA.StreamPaused = false;
-		_playerB.StreamPaused = false;
+		_playerA.StreamPaused = _playerB.StreamPaused = _paused || _previewMusic != null;
 	}
 
 	public void NextTrack()

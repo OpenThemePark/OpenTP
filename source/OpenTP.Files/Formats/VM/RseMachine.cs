@@ -11,12 +11,42 @@ public sealed partial class RseMachine
 	private int _conditionResult;
 	private readonly RseNativeClockRandomCore? _nativeServices;
 	private readonly RseNativeClockRandomContext? _nativeContext;
+	private RseNativeClockRandomCore? _parkTimer;
+	private RseNativeClockRandomContext? _parkTimerContext;
+
+	private Func<int>? _nextMapDraw;
+
+	/// <summary>Bind the one-operand ride timers to the park clock. Neither
+	/// this nor BindParkRandom changes the decoder or scheduler.</summary>
+	public void BindParkClock( Func<int> absoluteMilliseconds )
+	{
+		if ( _nativeServices != null || _parkTimer != null )
+			throw new InvalidOperationException( "The script already has a clock." );
+		_parkTimer = new RseNativeClockRandomCore( absoluteMilliseconds,
+			() => _nextMapDraw!() );
+		_parkTimerContext = new RseNativeClockRandomContext( SetFlags );
+	}
+
+	/// <summary>Bind live ride RAND to the same map cell as visitors. Its owner
+	/// saves that cell once, independently of the number of scripts.</summary>
+	public void BindParkRandom( Func<int> nextRandom )
+	{
+		ArgumentNullException.ThrowIfNull( nextRandom );
+		if ( _parkTimer == null || _nextMapDraw != null )
+			throw new InvalidOperationException( "Bind a single map generator after the park clock." );
+		_nextMapDraw = nextRandom;
+	}
+
 	private readonly int[] _variables;
 	private readonly Dictionary<string, int> _variableIndexByName = new( StringComparer.OrdinalIgnoreCase );
 	private readonly Stack<int> _valueStack = new();
 	private readonly Stack<int> _callStack = new();
 	private readonly Dictionary<int, int> _timers = new();
 	private readonly Stack<int> _hopBuffer = new();
+	// 006a9e7d: +24 points to pairs of signed dwords. +58 is capacity, +60 a separate counter.
+	private readonly LimboSlot[] _limbo;
+	private int _limboCount;
+	private RseNativeClockRandomContext? _limboClock;
 	// Game.exe:006aa555 and after: one slot a person, as many as the script header asks.
 	private (int Person, long Start, long End)[] _bouncing = [];
 	// +0x70: the model node of the first slot. 006af013 sets 1.
@@ -51,9 +81,37 @@ public sealed partial class RseMachine
 		_tourHost = tourHost ?? host as IRseTourRuntimeHost;
 		_variables = new int[Math.Max( 1, program.Source.VariableCount )];
 		BuildVariableIndex();
+		_limbo = new LimboSlot[Math.Max( 0, program.Source.LimboSize )];
 		_bouncing = new (int, long, long)[Math.Max( 0, program.Source.BounceSize )];
 		_walkers = new Walker[Math.Max( 0, program.Source.WalkSize )];
 		IsRunning = program.Instructions.Count > 0;
+	}
+
+	// A single optional companion sharing the same ride. No script is resolved
+	// by the VM itself. The owner admits the archive entry and ticks both VMs.
+	private RseMachine? _parent;
+	private RseMachine? _companion;
+	private int _spawnOffset;
+	public RseMachine? ActiveCompanion { get; private set; }
+
+	public void BindCompanion( int offset, RseMachine companion )
+	{
+		ArgumentNullException.ThrowIfNull( companion );
+		if ( ReferenceEquals( this, companion ) || _companion != null || _parent != null ||
+			companion._parent != null || companion._companion != null || Program.Source.PoolName( offset ) == null )
+			throw new InvalidOperationException( "Invalid RSE companion binding." );
+		_spawnOffset = offset;
+		_companion = companion;
+		companion._parent = this;
+	}
+
+	public void RestoreCompanion( Snapshot? saved )
+	{
+		ActiveCompanion = null;
+		if ( saved == null ) return;
+		if ( _companion == null ) throw new InvalidDataException( "Missing RSE companion." );
+		_companion.Restore( saved );
+		ActiveCompanion = _companion;
 	}
 
 	public RseProgram Program { get; }
@@ -181,12 +239,12 @@ public sealed partial class RseMachine
 	private void ExecuteInstruction( RseInstruction instruction )
 	{
 		RseOperand[] ops = instruction.Operands;
-		if ( _nativeServices is not null && instruction.Opcode == RseOpcode.RAND && ops.Length >= 2 )
+		if ( instruction.Opcode == RseOpcode.RAND && ops.Length >= 2 && (_nativeServices != null || _nextMapDraw != null) )
 		{
 			// Snapshot raw words before services can mutate the bytecode or variables.
 			uint destination = Program.Source.Words[instruction.WordOffset + 1];
 			uint bound = Program.Source.Words[instruction.WordOffset + 2];
-			_nativeServices.Rand( _nativeContext!, destination, bound, SetVar );
+			(_nativeServices ?? _parkTimer!).Rand( _nativeContext ?? _parkTimerContext!, destination, bound, SetVar );
 			return;
 		}
 		if ( _nativeServices is not null && instruction.Opcode == RseOpcode.SETTIMER && ops.Length >= 1 )
@@ -294,7 +352,9 @@ public sealed partial class RseMachine
 				break;
 
 			case RseOpcode.BRANCH_PV:
-				if ( !_flagSign && ops.Length >= 1 )
+				// 006a8e34..006a8e37: JLE skips the branch at zero as well.
+				// dbdrop.RSE word 153 must exit after its last countdown.
+				if ( _conditionResult > 0 && ops.Length >= 1 )
 					InstructionPointer = GetInstructionIndexForBranch( ops[0] );
 				break;
 
@@ -337,13 +397,20 @@ public sealed partial class RseMachine
 					SetValue( ops[0], (int)ElapsedMilliseconds );
 				break;
 
+			// 006ab2c8 and 006ab2f7: one deadline per script. Robot.RSE
+			// polls GETTIMER 0 at word 297 and branches on +48, even though
+			// the literal destination does not name a variable (006a75f8).
 			case RseOpcode.SETTIMER:
-				if ( ops.Length >= 2 )
+				if ( ops.Length == 1 && _parkTimer != null )
+					_parkTimer.SetTimer( _parkTimerContext!, Program.Source.Words[instruction.WordOffset + 1], GetVar );
+				else if ( ops.Length >= 2 )
 					_timers[GetValue( ops[0] )] = GetValue( ops[1] );
 				break;
 
 			case RseOpcode.GETTIMER:
-				if ( ops.Length >= 2 )
+				if ( ops.Length == 1 && _parkTimer != null )
+					_parkTimer.GetTimer( _parkTimerContext!, Program.Source.Words[instruction.WordOffset + 1], SetVar );
+				else if ( ops.Length >= 2 )
 				{
 					int timerIndex = GetValue( ops[1] );
 					_timers.TryGetValue( timerIndex, out int timerValue );
@@ -414,6 +481,22 @@ public sealed partial class RseMachine
 				ObjectCue?.Invoke( instruction.Opcode, 0, 0, 0, GetValue( ops[0] ) );
 				break;
 
+			case RseOpcode.SPAWNCHILD when ops.Length == 1 && ops[0].Kind == RseOperandKind.String:
+				if ( ops[0].Value == _spawnOffset ) ActiveCompanion = _companion;
+				break;
+			case RseOpcode.SETVARINCHILD when ops.Length == 2 && ActiveCompanion != null:
+				ActiveCompanion.SetVar( GetValue( ops[0] ), GetValue( ops[1] ) );
+				break;
+			case RseOpcode.GETVARINPARENT when ops.Length == 2 && _parent != null:
+				SetValue( ops[0], _parent.GetVar( GetValue( ops[1] ) ) );
+				break;
+			case RseOpcode.GETVARINCHILD when ops.Length == 2 && _companion != null:
+				// Old saves can already be waiting here with no child checkpoint.
+				// Start its own script and let the next poll observe its response.
+				if ( ActiveCompanion == null ) ActiveCompanion = _companion;
+				else SetValue( ops[0], ActiveCompanion.GetVar( GetValue( ops[1] ) ) );
+				break;
+
 			case RseOpcode.EVENT:
 			case RseOpcode.EVENT_EXT:
 				_host?.EmitEvent(
@@ -451,29 +534,12 @@ public sealed partial class RseMachine
 				_host?.SetTurboMode( ops.Length == 0 || GetValue( ops[0] ) != 0 );
 				break;
 
-			// LIMBO family: timed peep-group queuing.
 			case RseOpcode.LIMBO:
-				_host?.LimboGroup(
-					ops.Length >= 1 ? GetValue( ops[0] ) : 0,
-					ops.Length >= 2 ? GetValue( ops[1] ) : 0 );
-				break;
-
 			case RseOpcode.UNLIMBO:
-				_host?.UnlimboGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
-				break;
-
 			case RseOpcode.FORCEUNLIMBO:
-				_host?.ForceUnlimboGroup( ops.Length >= 1 ? GetValue( ops[0] ) : 0 );
-				break;
-
 			case RseOpcode.INLIMBO:
-				if ( ops.Length >= 2 )
-					SetValue( ops[0], (_host?.IsInLimbo( GetValue( ops[1] ) ) ?? false) ? 1 : 0 );
-				break;
-
 			case RseOpcode.LIMBOSPACE:
-				if ( ops.Length >= 1 )
-					SetValue( ops[0], _host?.GetLimboSpace() ?? 0 );
+				ExecuteLimbo( instruction );
 				break;
 
 			// BUMP (006a9804): the first operand picks the call, the second is its argument.
@@ -699,6 +765,77 @@ public sealed partial class RseMachine
 	// 100 ms for each whole model unit between the two nodes, never less than 100.
 	private long WalkMilliseconds( int from, int fromKind, int to, int toKind )
 		=> Math.Max( 1, (int)(_host?.WalkNodeDistance( from, fromKind, to, toKind ) ?? 0f) ) * 100L;
+
+	// The park supplies the same absolute clock as SETTIMER. Keep its deadline
+	// and the condition register untouched while reading the clock (0040519b).
+	private int LimboMilliseconds()
+	{
+		var clock = _parkTimer ?? _nativeServices;
+		if ( clock == null ) // Standalone Advance, including catalog previews.
+			return unchecked((int)(long)ElapsedMilliseconds);
+		_limboClock ??= new();
+		clock.GetTime( _limboClock, 0, static ( _, _ ) => { } );
+		return _limboClock.Result;
+	}
+
+	private void ExecuteLimbo( RseInstruction instruction )
+	{
+		var opcode = instruction.Opcode;
+		if ( instruction.Operands.Length < ( opcode == RseOpcode.LIMBO ? 2 : 1 ) )
+			return;
+		// 006a9e21 and 006a9e60 test the entire high byte, otherwise MOVSX the low word.
+		static bool Variable( uint word ) => ( word & 0xff000000u ) == 0x40000000u;
+		int Scalar( uint word ) => Variable( word ) ? GetVar( RseFile.WordValue( word ) ) : unchecked((short)word);
+		uint operand = Program.Source.Words[instruction.WordOffset + 1];
+		if ( opcode == RseOpcode.LIMBO )
+		{
+			int person = Scalar( operand );
+			int duration = unchecked(Scalar( Program.Source.Words[instruction.WordOffset + 2] ) * 1000);
+			int index = Array.FindIndex( _limbo, static slot => slot.Person == 0 );
+			if ( index < 0 )
+			{
+				SetFlags( 0 );
+				return;
+			}
+			// 006a9eac..d8 writes the person before reading the clock. A full table never reads it.
+			_limbo[index] = _limbo[index] with { Person = person };
+			int now = LimboMilliseconds();
+			_limbo[index] = _limbo[index] with { Deadline = unchecked(now + duration) };
+			_limboCount++;
+			SetFlags( 1 );
+			_host?.LimboGroup( person, duration );
+			return;
+		}
+
+		// 006a9fe1/006aa006 share 006a8f68. LIMBOSPACE 0 in fotobth.RSE
+		// explicitly uses the result register without a destination variable.
+		int result;
+		if ( opcode == RseOpcode.INLIMBO || opcode == RseOpcode.LIMBOSPACE )
+			result = opcode == RseOpcode.INLIMBO ? _limboCount : unchecked(_limbo.Length - _limboCount);
+		else
+		{
+			bool force = opcode == RseOpcode.FORCEUNLIMBO;
+			if ( force && !Variable( operand ) ) return; // 006a9f8f preserves +48 and all slots.
+			int now = force ? 0 : LimboMilliseconds();
+			result = 0;
+			for ( int i = 0; i < _limbo.Length; i++ )
+			{
+				var slot = _limbo[i];
+				// Signed JL at 006a9f21, first expired index, not necessarily the oldest arrival.
+				if ( slot.Person == 0 || ( !force && slot.Deadline >= now ) ) continue;
+				_limboCount--;
+				result = slot.Person;
+				_limbo[i] = slot with { Person = 0 };
+				break;
+			}
+		}
+
+		SetFlags( result );
+		if ( Variable( operand ) ) SetVar( RseFile.WordValue( operand ), result );
+		if ( result == 0 ) return;
+		if ( opcode == RseOpcode.UNLIMBO ) _host?.UnlimboGroup( result );
+		if ( opcode == RseOpcode.FORCEUNLIMBO ) _host?.ForceUnlimboGroup( result );
+	}
 
 	private bool Bounce( int person, int seconds )
 	{

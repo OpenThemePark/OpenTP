@@ -24,13 +24,21 @@ public sealed partial class GamepadControls : CanvasLayer
 
 	private readonly PadOverlay _overlay = new();
 	private readonly ParkActionWheel _wheel = new();
-	private bool _padInUse, _buttonMode;
+	private PadWindow _marks = new();
+	// Null for the windows that bind their own buttons.
+	private Control? Window => Mission == null && Catalogue == null && Options == null ? PadWindow.Open( GetTree() ) : null;
+	private static bool _padInUse;
+	/// <summary>Whether the pad was used last, rather than the mouse, the keyboard or a finger.</summary>
+	public static bool PadInUse => _padInUse;
+	private bool _buttonMode;
 	private const float HoldTime = 0.35f;
 	private float _triangleTime;
 	private int? _triangleDevice;
 	private Vector2? _rightPress;
 	private float _circleTime;
 	private int? _circleDevice; // Circle held on an object being placed.
+	private IncMissionDialog? Mission => GetTree().GetNodesInGroup( "mission_dialog" )
+		.OfType<IncMissionDialog>().FirstOrDefault( d => d.IsVisibleInTree() );
 	private IncUi? ParkUi => GetTree().GetFirstNodeInGroup( "park_inc_ui" ) as IncUi;
 	private OptionsMenuDialog? Options => GetTree().GetNodesInGroup( "options_dialog" )
 		.OfType<OptionsMenuDialog>().FirstOrDefault( d => d.IsVisibleInTree() );
@@ -81,6 +89,7 @@ public sealed partial class GamepadControls : CanvasLayer
 	{
 		AddChild( _overlay );
 		AddChild( _wheel );
+		PadWindow.Watch( GetTree() );
 	}
 
 	private LevelLoader? Loader => GetParent().GetNodeOrNull<LevelLoader>( "LevelLoader" );
@@ -130,7 +139,13 @@ public sealed partial class GamepadControls : CanvasLayer
 		if ( _focused != null && (!IsInstanceValid( _focused ) || !_focused.IsVisibleInTree() || grid || _focused is BaseButton { Disabled: true }) )
 			_focused = null;
 		var catalogue = Catalogue;
-		if ( _padInUse && !grid && !walking && _focused == null && catalogue == null &&
+		var window = Window;
+		// A window that was freed took the marks with it.
+		if ( !IsInstanceValid( _marks ) ) _marks = new PadWindow();
+		if ( window != null || _marks.GetParent() != null ) _marks.Follow( window, _padInUse, delta );
+		bool bindings = Mission != null || window != null;
+		if ( bindings ) _focused = null;
+		if ( _padInUse && !bindings && !grid && !walking && _focused == null && catalogue == null &&
 			(park || UiWindowStack.BlocksCamera || GetTree().Paused || Loader?.CurrentLevel == "menu") )
 			JumpToButton( Vector2I.Zero );
 		Rect2? frame = catalogue == null && _padInUse && !grid && _focused != null
@@ -173,11 +188,16 @@ public sealed partial class GamepadControls : CanvasLayer
 
 	private void Navigate( Vector2I direction )
 	{
-		if ( InPark() && !_buttonMode ) StepSquare( direction );
+		if ( Window is { } open )
+		{
+			if ( !IsInstanceValid( _marks ) ) _marks = new PadWindow();
+			_marks.Move( open, direction );
+		}
+		else if ( InPark() && !_buttonMode ) StepSquare( direction );
 		else if ( Catalogue is {} catalog )
 		{
+			// Up and down pick a line; only the shoulder buttons change tab.
 			if ( direction.Y != 0 ) catalog.PadMove( direction.Y );
-			else ChangeTab( direction.X );
 		}
 		else JumpToButton( direction );
 	}
@@ -396,6 +416,16 @@ public sealed partial class GamepadControls : CanvasLayer
 		// Rewritten in place, so that every later reader sees the same button.
 		if ( ev is InputEventJoypadButton raw )
 			raw.ButtonIndex = GameOptions.PadRemap( raw.ButtonIndex );
+		// The objectives window binds its own buttons: nothing is pointed at there.
+		if ( ev is InputEventJoypadButton bound && bound.ButtonIndex is not (JoyButton.LeftStick or JoyButton.Start) &&
+			Mission is { } mission && !GetTree().Paused )
+		{
+			_padInUse = true;
+			if ( bound.Pressed )
+				mission.Pad( bound.ButtonIndex );
+			GetViewport().SetInputAsHandled();
+			return;
+		}
 		if ( ev is InputEventJoypadButton { ButtonIndex: JoyButton.LeftStick or JoyButton.RightStick } click )
 		{
 			int bit = click.ButtonIndex == JoyButton.LeftStick ? 1 : 2;
@@ -417,7 +447,7 @@ public sealed partial class GamepadControls : CanvasLayer
 			return;
 		}
 		// A finger takes over: no frame nor hints.
-		if ( ev is InputEventScreenTouch || ev is InputEventMouseMotion { Device: >= 0, Relative: var offset } && offset != Vector2.Zero )
+		if ( ev is InputEventScreenTouch or InputEventKey or InputEventMouseButton { Device: >= 0 } || ev is InputEventMouseMotion { Device: >= 0, Relative: var offset } && offset != Vector2.Zero )
 			_padInUse = false;
 		if ( ev is InputEventJoypadMotion axis && Mathf.Abs( axis.AxisValue ) > 0.25f )
 			_padInUse = true;
@@ -478,6 +508,16 @@ public sealed partial class GamepadControls : CanvasLayer
 				}
 			GetViewport().SetInputAsHandled();
 			return;
+		}
+
+		if ( Window is { } open && button.ButtonIndex is not (JoyButton.B or JoyButton.Start or JoyButton.Back) )
+		{
+			if ( !IsInstanceValid( _marks ) ) _marks = new PadWindow();
+			if ( !button.Pressed || _marks.Button( open, button.ButtonIndex ) )
+			{
+				GetViewport().SetInputAsHandled();
+				return;
+			}
 		}
 
 		switch ( button.ButtonIndex )
@@ -647,8 +687,8 @@ public sealed partial class GamepadControls : CanvasLayer
 				var tip = new Vector2( x, y );
 				var tail = tip + Vector2.Right * side * r * 0.8f;
 				var points = new[] { tail + Vector2.Up * r, tip, tail + Vector2.Down * r };
-				DrawPolyline( points, new Color( "063758da" ), 8, true );
-				DrawPolyline( points, new Color( "a5f5ff" ), 4, true );
+				DrawPolyline( points, UiTheme.Color( "pad/draw_polyline" ), 8, true );
+				DrawPolyline( points, UiTheme.Color( "pad/draw_polyline_2" ), 4, true );
 			}
 		}
 
@@ -658,7 +698,7 @@ public sealed partial class GamepadControls : CanvasLayer
 			if ( Reticle )
 			{
 				var centre = Size / 2;
-				DrawCircle( centre, 10, new Color( "082a47cc" ), false, 5, true );
+				DrawCircle( centre, 10, UiTheme.Color( "pad/draw_circle" ), false, 5, true );
 				DrawCircle( centre, 10, Colors.White, false, 2, true );
 				DrawCircle( centre, 2.5f, Colors.White, antialiased: true );
 			}
@@ -727,7 +767,7 @@ public sealed partial class GamepadControls : CanvasLayer
 			float scale = Mathf.Min( 1, Mathf.Min( (area - 22) / rowWidth, (height - 6) / (rows * icon) ) );
 			// A plate only over the park; the other screens show the prompts bare.
 			if ( Plate )
-				DrawRect( new Rect2( 0, Size.Y - height, rowWidth * scale + 20, height ), new Color( 0, 0, 0, 0.6f ) );
+				DrawRect( new Rect2( 0, Size.Y - height, rowWidth * scale + 20, height ), UiTheme.Color( "pad/rect2" ) );
 			DrawSetTransform( new Vector2( 12, Size.Y - height / 2 ), 0, Vector2.One * scale );
 			float x = 0, y = rows == 1 ? 0 : -icon / 2;
 			for ( int i = 0; i < items.Length; i++ )

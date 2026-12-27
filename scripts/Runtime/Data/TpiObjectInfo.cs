@@ -43,6 +43,7 @@ public class TpiObjectInfo
 	public bool IsOutsideFeature   { get; set; }
 	public bool IsSpecial          { get; set; }
 	public int  BreakBelow         { get; set; }  // RideBreakDown.WarnPlayer
+	public float? BreakdownImminent { get; set; }  // RideBreakDown.Imminent (+0x3c8)
 	public bool IsPhotoBooth       { get; set; }
 	public bool IsUsable           { get; set; }
 	public bool IsFoodAndDrinkShop { get; set; }
@@ -125,6 +126,7 @@ public class TpiObjectInfo
 	public int ResearchGroup    { get; set; }
 	public int ResearchType     { get; set; }
 	public int ResearchCategory { get; set; }
+	public int ResearchLinkedWith { get; set; }
 
 	// ── Visitor generation weights ─────────────────────────────────────────────
 	public int KidScorePct         { get; set; } = 100;
@@ -150,6 +152,7 @@ public class TpiObjectInfo
 	public string[] SupplementalMeshes { get; set; } = System.Array.Empty<string>();
 
 	// ── Required staff ────────────────────────────────────────────────────────
+	public int[] SpecialSkills { get; set; } = System.Array.Empty<int>();
 	public TpiStaffRequirement[] RequiredStaff { get; set; } = System.Array.Empty<TpiStaffRequirement>();
 
 	// ── Obstacle data (IsObstacle=true only) ─────────────────────────────────
@@ -226,6 +229,7 @@ public class TpiUsageInfo
 public class TpiUpgradeLevel
 {
 	public int CostOfUpgrade           { get; set; }
+	public int DurationOfUpgrade       { get; set; }
 	public int CostOfResearch          { get; set; }
 	public int InitCapacity            { get; set; }
 	public int RedLineCapacity         { get; set; }

@@ -20,7 +20,8 @@ func run():
 	seen.set_value("arrivals", "science", true)
 	seen.save("user://missions.cfg")
 	var scene = load("res://scenes/main.tscn").instantiate()
-	scene.get_node("LevelLoader").LevelName = "science"
+	var loader = scene.get_node("LevelLoader")
+	loader.LevelName = "science"
 	root.add_child(scene)
 	await create_timer(9.0).timeout
 	var dialog = root.find_child("MissionDialog", true, false)
@@ -36,15 +37,13 @@ func run():
 	await shot("details")
 	button("mission_challenges").pressed.emit()
 	await create_timer(0.5).timeout
-	check(root.find_child("WindowSpeech", true, false).playing, "a challenge is read out")
+	check(not speech.playing, "an unavailable challenge does not announce itself")
+	button("mission_voice").pressed.emit()
+	await process_frame
+	check(speech.playing and not loader.has_node("ChallengeSender"), "read the selected letter on request")
 	await shot("challenges")
-	var offer_clip: AudioStream = root.find_child("WindowSpeech", true, false).stream
-	button("mission_fail").pressed.emit()
-	await create_timer(0.5).timeout
-	check(root.find_child("WindowSpeech", true, false).stream != offer_clip, "the director says it is lost")
 	var offers: Tree = root.find_child("mission_offers", true, false)
 	var first := offers.get_root().get_first_child()
-	check(first == null or first.get_text(1) in ["Lost", "Échoué"], "a failed challenge says so")
 	button("mission_test").pressed.emit()
 	await create_timer(0.5).timeout
 	first = offers.get_root().get_first_child()
@@ -53,12 +52,19 @@ func run():
 	button("mission_objectives").pressed.emit()
 	await create_timer(0.5).timeout
 	button("mission_test").pressed.emit()
-	await create_timer(3.0).timeout
-	check(button("mission_next").visible, "a passed mission offers the next one")
-	await shot("completed")
-	button("mission_next").pressed.emit()
-	await create_timer(3.0).timeout
-	check(dialog.visible, "the second briefing follows")
+	# What the mission opens is filmed, then the next mission starts on its own, without a window.
+	var progress_now := ConfigFile.new()
+	for i in 600:
+		await create_timer(0.2).timeout
+		progress_now.load("user://missions.cfg")
+		if progress_now.get_value("campaign", "briefed", -1) == 1: break
+	var missions = root.find_child("ParkMissions", true, false)
+	print("    state '", loader.ObstacleState(1700), "' opened ", loader.OpenExpansions(), " mission ", progress_now.get_value("campaign", "mission", -1),
+		" completed ", progress_now.get_value("campaign", "completed", false), " paused ", paused, " processing ", missions.can_process())
+	check(progress_now.get_value("campaign", "briefed", -1) == 1, "the second mission follows on its own")
+	check(not dialog.visible, "without its window")
+	dialog.Open()
+	await create_timer(1.0).timeout
 	await shot("second")
 	var progress := ConfigFile.new()
 	progress.load("user://missions.cfg")

@@ -89,7 +89,7 @@ public sealed partial class IntroPrompt : Control
 				new Rect2( centre - Vector2.One * Icon / 2, Vector2.One * Icon ), false );
 		else
 		{
-			var cap = new StyleBoxFlat { BgColor = new Color( 1, 1, 1, 0.16f ), BorderColor = Colors.White };
+			var cap = new StyleBoxFlat { BgColor = UiTheme.Color( "intro/cap_bg_color" ), BorderColor = Colors.White };
 			cap.SetBorderWidthAll( 2 );
 			cap.SetCornerRadiusAll( 10 );
 			var key = new Rect2( centre - new Vector2( 62, 24 ), new Vector2( 124, 48 ) );
@@ -101,7 +101,7 @@ public sealed partial class IntroPrompt : Control
 		if ( Hold )
 		{
 			float radius = Pad ? Icon / 2 + 8 : 72;
-			DrawArc( centre, radius, 0, Mathf.Tau, 64, new Color( 1, 1, 1, 0.25f ), 6, true );
+			DrawArc( centre, radius, 0, Mathf.Tau, 64, UiTheme.Color( "intro/draw_arc" ), 6, true );
 			if ( _held > 0 )
 				DrawArc( centre, radius, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * _held / HoldSeconds, 64,
 					Colors.White, 6, true );

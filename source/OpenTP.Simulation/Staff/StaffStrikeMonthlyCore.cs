@@ -7,10 +7,10 @@ namespace OpenTP.Simulation.Staff;
 /// </summary>
 public enum StaffStrikeCategory
 {
-	Mechanic = 0,
-	Handyman = 1,
-	Guard = 2,
-	Entertainer = 3,
+	Handyman = 0,
+	Mechanic = 1,
+	Entertainer = 2,
+	Guard = 3,
 	Researcher = 4,
 	Gardener = 5,
 }
@@ -38,27 +38,29 @@ public sealed class StaffStrikeMonthlyState
 	}
 
 	public IReadOnlyList<StaffStrikeCategoryState> Categories { get; }
+	// 00634240. Only the six +04 fields are read, independently of staff count.
+	public bool AnyActive => Categories.Any( c => c.StrikeActiveAt04 != 0 );
 }
 
 /// <summary>
-/// The six ParkMap staff-count shorts read in executable order by 00632c35.
+/// The six ParkMap staff-list heads read in executable order by 00632c35.
 /// The non-monotonic offsets are +0x1eab7c, +0x1eab80, +0x1eab82,
 /// +0x1eab86, +0x1eab84, and +0x1eab7e.
 /// </summary>
 public readonly record struct StaffStrikePopulation(
-	short Mechanics,
 	short Handymen,
-	short Guards,
+	short Mechanics,
 	short Entertainers,
+	short Guards,
 	short Researchers,
 	short Gardeners )
 {
 	public short GetByCategoryIndex( int index ) => index switch
 	{
-		0 => Mechanics,
-		1 => Handymen,
-		2 => Guards,
-		3 => Entertainers,
+		0 => Handymen,
+		1 => Mechanics,
+		2 => Entertainers,
+		3 => Guards,
 		4 => Researchers,
 		5 => Gardeners,
 		_ => throw new ArgumentOutOfRangeException( nameof(index) ),
@@ -67,7 +69,7 @@ public readonly record struct StaffStrikePopulation(
 
 public interface IStaffStrikeMonthlyEnvironment
 {
-	/// <summary>The still-unported full body at 006330b0.</summary>
+	/// <summary>The monthly decision at 006330b0.</summary>
 	void ConsiderOrAdvanceStrike006330b0( int categoryIndex );
 
 	/// <summary>
@@ -80,8 +82,7 @@ public interface IStaffStrikeMonthlyEnvironment
 /// <summary>
 /// Exact six-category loop from StaffStrike_ProcessMonthly
 /// (Game.exe:00632c20-00632ccf), plus the proven monthly false-argument branch
-/// of StaffStrike_End (006342b0-0063435d). The complex strike decision and
-/// transition body at 006330b0 remains an explicit external boundary.
+/// of StaffStrike_End (006342b0-0063435d). StaffStrikeRules covers the six decision records.
 /// </summary>
 public static class StaffStrikeMonthlyCore
 {

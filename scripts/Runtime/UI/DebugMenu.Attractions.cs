@@ -11,6 +11,37 @@ public partial class DebugMenu
 	{
 		var tab = new VBoxContainer { Name = "Attractions" };
 		_tabs.AddChild( tab );
+
+		var all = new Button { Name = "DebugResearchAll", Text = "Tout rechercher dans ce parc" };
+		var note = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+		void ShowResearch()
+		{
+			all.Disabled = _loader.Visitors == null || _loader.CurrentLevel is not
+				("science" or "water" or "arabian" or "jungle" or "hallow" or "fantasy" or "space");
+			note.Text = all.Disabled ? "Entre dans un parc pour effectuer les recherches." :
+				"Les recherches seront sauvegardées. Les attractions mystères sont révélées pour cette session.";
+		}
+		all.Pressed += () =>
+		{
+			if ( all.Disabled || _loader.Visitors is not { } park ) return;
+			var items = _loader.ObjectCatalog.GetAll().Where( item =>
+				item.Metadata is { IsObstacle: false, IsSpecial: false } info &&
+				(info.WhichUiType != 4 || info.IsPhotoBooth) ).ToArray();
+			var result = park.Research.DebugResearchAll( items.Select( item =>
+			{
+				var info = item.Metadata!;
+				return info.RideResearchPath() ?? new OpenTP.Simulation.Research.ResearchLab.UpgradePath(
+					info.Id, info.Upgrades.FirstOrDefault()?.CostOfResearch ?? 0, null, null );
+			} ) );
+			foreach ( var item in items ) LobbyProgress.DebugRevealForTesting( item );
+			foreach ( var dialog in GetTree().Root.FindChildren( "*", "Control", true, false ).OfType<IncAttractDialog>() )
+				dialog.InvalidateDebugCatalogue();
+			note.Text = $"Catalogue disponible · {result.Bases} nouveaux éléments · {result.Upgrades} améliorations";
+		};
+		tab.AddChild( all );
+		tab.AddChild( note );
+		tab.VisibilityChanged += () => { if ( tab.IsVisibleInTree() ) ShowResearch(); };
+		ShowResearch();
 		tab.AddChild( new Label
 		{
 			Text = "Status of placed attractions. Select one or more, then a status; with none selected it applies to all.",
@@ -82,5 +113,14 @@ public partial class DebugMenu
 		foreach ( var attraction in targets.Where( GodotObject.IsInstanceValid ) )
 			_loader.SetRideStatus( attraction, status );
 		RefreshAttractions();
+	}
+}
+
+public sealed partial class IncAttractDialog
+{
+	internal void InvalidateDebugCatalogue()
+	{
+		_catalogBuilt = false;
+		RefreshOpenDialog();
 	}
 }

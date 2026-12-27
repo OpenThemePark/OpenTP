@@ -184,7 +184,7 @@ internal sealed partial class WorldLobbyHud : Control
 			AddChild( label );
 			return label;
 		}
-		_name = Caption( "ParkName", new Rect2( 327, 1180, 1394, 180 ), 140, new Color( "fce807" ) );
+		_name = Caption( "ParkName", new Rect2( 327, 1180, 1394, 180 ), 140, UiTheme.Color( "lobby/name_park_name" ) );
 		_balance = Caption( "KeysOwned", new Rect2( 1688, 82, 141, 90 ), 62, Colors.White );
 	}
 

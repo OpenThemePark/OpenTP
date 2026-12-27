@@ -132,10 +132,13 @@ public partial class Main : Node3D
 			},
 			GameUiStyle );
 
-		// Debug overlay — F1 to show/hide.
-		var debugMenu = new DebugMenu();
-		AddChild( debugMenu );
-		debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ) );
+		if ( ProjectSettings.GetSetting( "application/run/debug_menu", true ).AsBool() ||
+			System.Environment.GetEnvironmentVariable( "OPENTPI_DEBUG_MENU" ) == "1" )
+		{
+			var debugMenu = new DebugMenu();
+			AddChild( debugMenu );
+			debugMenu.Init( loader, GetNode<Camera3D>( "Camera" ) );
+		}
 
 		GameOptions.Apply( GetTree().Root );
 		loading.Draw( 100 );

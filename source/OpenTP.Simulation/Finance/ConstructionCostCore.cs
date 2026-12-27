@@ -19,6 +19,21 @@ public static class ConstructionCostCore
 		=> isSpecial || isObstacle ? 0 : baseCost;
 
 	/// <summary>
+	/// Inc 00682ee0 / 00684099. Charge for one admissible change on the track layer.
+	/// Inputs are native tile types, not Bumper.WhichTrackType. A repeated root only
+	/// gains occupancy. Linked tiles and station tiles have no material charge.
+	/// The caller checks placement, balance and withdrawal eligibility separately.
+	/// </summary>
+	public static int TrackCellCharge( ConstructionCosts costs, int previousType, int requestedType,
+		bool suppressCharge = false )
+		=> suppressCharge || previousType == requestedType ? 0 : requestedType switch
+		{
+			0x0b => costs.KartTrackCell,
+			0x10 => costs.WaterTrackCell,
+			_ => 0
+		};
+
+	/// <summary>
 	/// Placement preview (0065e170) and tiles (0067cb70): refused only when the balance is below
 	/// the accumulated cost. The catalogue (0057fb10) uses the same test on the object price.
 	/// </summary>

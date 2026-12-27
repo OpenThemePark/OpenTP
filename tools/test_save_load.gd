@@ -57,7 +57,7 @@ func load_save(profile: int, text: String) -> bool:
 	await frames(10)
 	var list := saves()
 	for i in list.item_count:
-		if list.get_item_text(i).to_lower().begins_with(text.to_lower()) and "Invention" in list.get_item_text(i) + "Invention":
+		if list.get_item_text(i).to_lower().begins_with(text.to_lower()):
 			list.index_pressed.emit(i)
 			list.hide()  # a real click closes the popup, which otherwise holds the camera
 			return true
@@ -106,6 +106,27 @@ func start():
 	await frames(30)
 	check(dialog().visible, "personnel file opens in wIntro")
 
+	# Optional separate run against a copied pre-v2 park. Never write into that profile.
+	if args.size() > 1 and args[0] == "legacy":
+		out = args[1]
+		var files := own_saves(OS.get_user_data_dir() + "/saves")
+		if files.size() != 1:
+			quit(1)
+			return
+		var bytes := FileAccess.get_file_as_string(files[0])
+		var old = JSON.parse_string(bytes)
+		check(old.Version == 1, "version 1 witness")
+		check(await load_save(1, files[0].get_file().get_basename()), "legacy park listed")
+		await wait_level("science")
+		await shot("legacy")
+		var now = JSON.parse_string(loader.CapturePark())
+		check(now.Level == old.Level and now.Turn >= old.Turn, "same park and calendar")
+		check(now.Objects.size() == old.Objects.size() and now.Paths.size() == old.Paths.size(), "legacy objects and paths")
+		check(now.Staff.size() == old.Staff.size(), "legacy staff")
+		check(FileAccess.get_file_as_string(files[0]) == bytes, "legacy file unchanged")
+		print("FAILURES %d" % failures)
+		quit(1 if failures else 0)
+		return
 	# Profile tab 1 is 2OpenTP (slot = folder prefix).
 	check(await load_save(1, "autosave"), "original autosave listed")
 	await wait_level("science")
@@ -158,8 +179,15 @@ func start():
 	check(written.size() == 2, "second save written")
 	if written.size() == 2:
 		var second: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(written[1]))
-		for key in ["Level", "Account", "Staff"]:
-			check(JSON.stringify(first[key]) == JSON.stringify(second[key]) or key == "Account", "%s unchanged" % key)
+		check(first.Account.AdmissionFee == second.Account.AdmissionFee, "admission fee unchanged")
+		check(first.Level == second.Level, "Level unchanged")
+		# Time ran between these writes. Check the roster here and the complete
+		# in-flight duties at the exact reload turn in test_campaign_replay.
+		var roster := func(park):
+			var workers = park.Staff.duplicate(true)
+			for worker in workers: worker.erase("Duty")
+			return workers
+		check(roster.call(first) == roster.call(second), "staff roster unchanged")
 		check(first["Paths"].size() == second["Paths"].size(), "paths unchanged (%d / %d)" % [first["Paths"].size(), second["Paths"].size()])
 		check(first["Objects"].size() == second["Objects"].size(), "objects unchanged (%d / %d)" % [first["Objects"].size(), second["Objects"].size()])
 		var queued := func(d): return d["Objects"].filter(func(o): return not o["Queue"].is_empty()).size()

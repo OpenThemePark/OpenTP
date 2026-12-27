@@ -1,4 +1,5 @@
 using Godot;
+using OpenTP.Simulation.Visitors;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -22,20 +23,47 @@ public partial class LevelLoader
 	public RideStatus GetRideStatus( Node3D attraction )
 		=> (RideStatus)attraction.GetMeta( "ride_status", (int)RideStatus.Open ).AsInt32();
 
+	internal ParkMissions? ActiveChallenges { get; set; }
+
+	internal bool CanToggleRide( Node3D root, RideStatus status )
+	{
+		// 0057d3f3, 0057d42c. Do not block the automatic end-of-challenge transition.
+		var info = RideDialog.Settings( this, root );
+		if ( !IsWorldPark && ActiveChallenges?.CounterLocked( info ) == true ) return false;
+		return status == RideStatus.Open || status == RideStatus.Closed &&
+			(info is not { HasQueue: true } || _terrainModule.CanReopenQueue( root ));
+	}
+
 	public void SetRideStatus( Node3D attraction, RideStatus status )
 	{
 		if ( !attraction.HasMeta( "footprint" ) )
 			return;
+		bool initial = !attraction.HasMeta( "ride_status" );
 		attraction.SetMeta( "ride_status", (int)status );
 
 		// The script reads VAR_RIDECLOSED and VAR_BREAKSTAT and answers in VAR_BROKEN. It tests
 		// "closed" first, so a ride has to stay open to the script while it breaks down.
 		// The game fills capacity and duration from the ride's upgrade level. With no capacity
 		// some scripts never reach their breakdown test.
-		var level = _objectCatalog.Get( attraction.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata?.Upgrades.FirstOrDefault();
+		var info = _objectCatalog.Get( attraction.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata;
+		var level = info?.Upgrades.FirstOrDefault();
 		foreach ( var vm in attraction.GetChildren().OfType<GodotRideVM>() )
 		{
-			if ( level != null && vm.GetVar( "VAR_CAPACITY", -1 ) == 0 )
+			if ( !IsWorldPark && info != null && info.Category.Equals( "rides", System.StringComparison.OrdinalIgnoreCase ) )
+			{
+				// The purchase writes these variables once. Closing or repairing
+				// the attraction must retain the player's settings.
+				if ( initial && level != null )
+				{
+					var usage = info.Usage;
+					var defaults = NativeRideUpgrade.InitialSettings(
+						new( level.CostOfUpgrade, level.DurationOfUpgrade, level.InitSpeed, level.InitCapacity, level.InitDuration ),
+						new( usage.MinCapacity, usage.MaxCapacity, usage.MinDuration, usage.MaxDuration ) );
+					if ( defaults.Capacity is int seats ) vm.SetVar( "VAR_CAPACITY", seats );
+					if ( defaults.Duration is int duration ) vm.SetVar( "VAR_DURATION", duration );
+				}
+			}
+			else if ( level != null && vm.GetVar( "VAR_CAPACITY", -1 ) == 0 )
 			{
 				vm.SetVar( "VAR_CAPACITY", level.InitCapacity );
 				vm.SetVar( "VAR_DURATION", level.InitDuration );

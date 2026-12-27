@@ -11,7 +11,8 @@ internal abstract partial class IncParkWindow : Control
 {
 	protected sealed record TabDef( string Name, string Title, string? Model = null );
 
-	protected static readonly Color Yellow = new( "d9e46a" ), Blue = new( "7fc4ff" );
+	protected static Color Yellow => UiTheme.Color( "window/yellow" );
+	protected static Color Blue => UiTheme.Color( "window/blue" );
 
 	protected LevelLoader Level = null!;
 	protected int Tab;
@@ -31,6 +32,7 @@ internal abstract partial class IncParkWindow : Control
 	protected static string NotAvailable => UiText.Line( 65 );
 	protected static string Money( int amount ) => OpenTP.Simulation.Finance.MoneyDisplayCore.Format( amount );
 
+	protected virtual bool FullScreenView => false;
 	protected virtual Vector2 WindowSize => new( 1500, 900 );
 	protected virtual IReadOnlyList<TabDef> Tabs => Array.Empty<TabDef>();
 	/// <summary>The title of the window on the current tab.</summary>
@@ -116,7 +118,16 @@ internal abstract partial class IncParkWindow : Control
 	{
 		Clear();
 
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.35f ) };
+		if ( FullScreenView )
+		{
+			var view = Column( 0 );
+			view.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+			AddChild( view );
+			Fill( view );
+			return;
+		}
+
+		var shade = new ColorRect { Color = UiTheme.Color( "window/shade_color" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( shade );
 
@@ -173,11 +184,13 @@ internal abstract partial class IncParkWindow : Control
 				text.CustomMinimumSize = new Vector2( 260, 56 );
 				foreach ( var state in new[] { "normal", "hover", "pressed" } )
 				{
-					var box = IncWindowSkin.Box( index == Tab ? IncWindowSkin.SheetColour : new Color( 0.08f, 0.2f, 0.33f, 0.65f ), 14, 10 );
+					var box = IncWindowSkin.Box( index == Tab ? IncWindowSkin.SheetColour : UiTheme.Color( "window/box" ), 14, 10 );
 					box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
 					text.AddThemeStyleboxOverride( state, box );
 				}
 				button = text;
+				text.AddToGroup( "window_tab" );
+				text.SetMeta( "tab_open", index == Tab );
 				strip.AddChild( text );
 			}
 
@@ -244,7 +257,7 @@ internal abstract partial class IncParkWindow : Control
 
 	private (Control, VBoxContainer) Overlay()
 	{
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.6f ), Size = _panel.Size };
+		var shade = new ColorRect { Color = UiTheme.Color( "window/shade_color_2" ), Size = _panel.Size };
 		_panel.AddChild( shade );
 		var centre = new CenterContainer { Size = _panel.Size };
 		shade.AddChild( centre );
@@ -348,7 +361,7 @@ internal abstract partial class IncParkWindow : Control
 		tree.AddThemeColorOverride( "title_button_color", Colors.White );
 		tree.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen() );
 		foreach ( var state in new[] { "title_button_normal", "title_button_hover", "title_button_pressed" } )
-			tree.AddThemeStyleboxOverride( state, IncWindowSkin.Box( new Color( "1d4f86" ), 6, 6 ) );
+			tree.AddThemeStyleboxOverride( state, IncWindowSkin.Box( UiTheme.Color( "window/tree" ), 6, 6 ) );
 		into.AddChild( tree );
 
 		int? chosen = null;
@@ -407,7 +420,7 @@ internal abstract partial class IncParkWindow : Control
 		{
 			var box = IncWindowSkin.Box( new Color( colour ), 10, 8 );
 			box.BorderColor = new Color( state == "disabled" ? "6c7890" : "9fd0ff" );
-			box.SetBorderWidthAll( 3 );
+			box.SetBorderWidthAll( UiTheme.Size( "button_border" ) );
 			button.AddThemeStyleboxOverride( state, box );
 		}
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )

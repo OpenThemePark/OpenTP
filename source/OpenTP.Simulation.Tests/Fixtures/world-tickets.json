@@ -1,0 +1,2237 @@
+{
+  "sha256": "d0399acfc1bcbdcbe5836814b19e386486bfa06f057646ae7821bc25e9927ac9",
+  "prices": {
+    "jungle": 1,
+    "hallow": 1,
+    "fantasy": 3,
+    "space": 5
+  },
+  "thresholds": {
+    "jungle": {
+      "Visitors": 100,
+      "PeopleInPark": 200,
+      "Happiness": 75,
+      "AtLeastThisManyHappyPeople": 150,
+      "ProfitYear": 15000,
+      "RecentVisitors": 350,
+      "RecentVisitorMonths": 6
+    },
+    "hallow": {
+      "Visitors": 100,
+      "PeopleInPark": 200,
+      "Happiness": 75,
+      "AtLeastThisManyHappyPeople": 150,
+      "ProfitYear": 15000,
+      "RecentVisitors": 350,
+      "RecentVisitorMonths": 6
+    },
+    "fantasy": {
+      "Visitors": 2500,
+      "PeopleInPark": 300,
+      "Happiness": 80,
+      "AtLeastThisManyHappyPeople": 150,
+      "ProfitYear": 20000,
+      "RecentVisitors": 400,
+      "RecentVisitorMonths": 6
+    },
+    "space": {
+      "Visitors": 3000,
+      "PeopleInPark": 350,
+      "Happiness": 85,
+      "AtLeastThisManyHappyPeople": 150,
+      "ProfitYear": 30000,
+      "RecentVisitors": 500,
+      "RecentVisitorMonths": 6
+    }
+  },
+  "cases": [
+    {
+      "island": "jungle",
+      "case": "empty",
+      "inputs": {},
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "below",
+      "inputs": {
+        "admissions": 99,
+        "people": 199,
+        "happinessSum": 14924,
+        "profit": 14999
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "equal",
+      "inputs": {
+        "admissions": 100,
+        "people": 200,
+        "happinessSum": 15000,
+        "profit": 15000
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "admission",
+      "inputs": {
+        "admissions": 101
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ]
+        ],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "park",
+      "inputs": {
+        "people": 201
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ]
+        ],
+        "mask": 2,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "minimum_occupancy",
+      "inputs": {
+        "people": 150,
+        "happinessSum": 11400
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "exact_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 11325
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "fractional_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 11326
+      },
+      "result": {
+        "events": [
+          [
+            2,
+            1
+          ]
+        ],
+        "mask": 4,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "profit",
+      "inputs": {
+        "profit": 15001
+      },
+      "result": {
+        "events": [
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 16,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "loss",
+      "inputs": {
+        "profit": -1
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "research_incomplete",
+      "inputs": {
+        "researchDone": false
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "missing_construction",
+      "inputs": {
+        "researchDone": true,
+        "builtCount": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "category_required",
+      "inputs": {
+        "researchDone": true,
+        "category": 3
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "non_mystery_required",
+      "inputs": {
+        "researchDone": true,
+        "mysteryCost": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "research_and_construction",
+      "inputs": {
+        "researchDone": true
+      },
+      "result": {
+        "events": [
+          [
+            3,
+            1
+          ]
+        ],
+        "mask": 8,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "no_history",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "equal_recent",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 132
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "before_seventh_month",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4838,
+        "olderAdmissions": 131
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "seventh_month",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 131
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "ring_wrap",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 131,
+        "wrapped": true
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "four_simultaneous",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 23,
+        "earned": 4,
+        "tickets": 4,
+        "keys": 2
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "spent_prior_ticket",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "otherLocal": 3,
+        "spent": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "secret_and_global",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "globalMask": 2,
+        "secretMask": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "all_six",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 131
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "only_missing",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 131,
+        "initialMask": 21
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "jungle",
+      "case": "repeat",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 131,
+        "initialMask": 63,
+        "spent": 1
+      },
+      "result": {
+        "events": [],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "empty",
+      "inputs": {},
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "below",
+      "inputs": {
+        "admissions": 99,
+        "people": 199,
+        "happinessSum": 14924,
+        "profit": 14999
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "equal",
+      "inputs": {
+        "admissions": 100,
+        "people": 200,
+        "happinessSum": 15000,
+        "profit": 15000
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "admission",
+      "inputs": {
+        "admissions": 101
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ]
+        ],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "park",
+      "inputs": {
+        "people": 201
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ]
+        ],
+        "mask": 2,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "minimum_occupancy",
+      "inputs": {
+        "people": 150,
+        "happinessSum": 11400
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "exact_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 11325
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "fractional_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 11326
+      },
+      "result": {
+        "events": [
+          [
+            2,
+            1
+          ]
+        ],
+        "mask": 4,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "profit",
+      "inputs": {
+        "profit": 15001
+      },
+      "result": {
+        "events": [
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 16,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "loss",
+      "inputs": {
+        "profit": -1
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "research_incomplete",
+      "inputs": {
+        "researchDone": false
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "missing_construction",
+      "inputs": {
+        "researchDone": true,
+        "builtCount": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "category_required",
+      "inputs": {
+        "researchDone": true,
+        "category": 3
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "non_mystery_required",
+      "inputs": {
+        "researchDone": true,
+        "mysteryCost": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "research_and_construction",
+      "inputs": {
+        "researchDone": true
+      },
+      "result": {
+        "events": [
+          [
+            3,
+            1
+          ]
+        ],
+        "mask": 8,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "no_history",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "equal_recent",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 132
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "before_seventh_month",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4838,
+        "olderAdmissions": 131
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "seventh_month",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 131
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "ring_wrap",
+      "inputs": {
+        "admissions": 482,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 131,
+        "wrapped": true
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "four_simultaneous",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 23,
+        "earned": 4,
+        "tickets": 4,
+        "keys": 2
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "spent_prior_ticket",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "otherLocal": 3,
+        "spent": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "secret_and_global",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "globalMask": 2,
+        "secretMask": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "all_six",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 131
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "only_missing",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 131,
+        "initialMask": 21
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "hallow",
+      "case": "repeat",
+      "inputs": {
+        "admissions": 482,
+        "people": 201,
+        "happinessSum": 15076,
+        "profit": 15001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 131,
+        "initialMask": 63,
+        "spent": 1
+      },
+      "result": {
+        "events": [],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "empty",
+      "inputs": {},
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "below",
+      "inputs": {
+        "admissions": 2499,
+        "people": 299,
+        "happinessSum": 23919,
+        "profit": 19999
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "equal",
+      "inputs": {
+        "admissions": 2500,
+        "people": 300,
+        "happinessSum": 24000,
+        "profit": 20000
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "admission",
+      "inputs": {
+        "admissions": 2501
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ]
+        ],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "park",
+      "inputs": {
+        "people": 301
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ]
+        ],
+        "mask": 2,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "minimum_occupancy",
+      "inputs": {
+        "people": 150,
+        "happinessSum": 12150
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "exact_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 12080
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "fractional_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 12081
+      },
+      "result": {
+        "events": [
+          [
+            2,
+            1
+          ]
+        ],
+        "mask": 4,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "profit",
+      "inputs": {
+        "profit": 20001
+      },
+      "result": {
+        "events": [
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 16,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "loss",
+      "inputs": {
+        "profit": -1
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "research_incomplete",
+      "inputs": {
+        "researchDone": false
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "missing_construction",
+      "inputs": {
+        "researchDone": true,
+        "builtCount": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "category_required",
+      "inputs": {
+        "researchDone": true,
+        "category": 3
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "non_mystery_required",
+      "inputs": {
+        "researchDone": true,
+        "mysteryCost": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "research_and_construction",
+      "inputs": {
+        "researchDone": true
+      },
+      "result": {
+        "events": [
+          [
+            3,
+            1
+          ]
+        ],
+        "mask": 8,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "no_history",
+      "inputs": {
+        "admissions": 2932,
+        "initialMask": 1,
+        "turn": 4839
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "equal_recent",
+      "inputs": {
+        "admissions": 2932,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 2532
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "before_seventh_month",
+      "inputs": {
+        "admissions": 2932,
+        "initialMask": 1,
+        "turn": 4838,
+        "olderAdmissions": 2531
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "seventh_month",
+      "inputs": {
+        "admissions": 2932,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 2531
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "ring_wrap",
+      "inputs": {
+        "admissions": 2932,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 2531,
+        "wrapped": true
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "four_simultaneous",
+      "inputs": {
+        "admissions": 2932,
+        "people": 301,
+        "happinessSum": 24081,
+        "profit": 20001
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 23,
+        "earned": 4,
+        "tickets": 4,
+        "keys": 2
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "spent_prior_ticket",
+      "inputs": {
+        "admissions": 2932,
+        "people": 301,
+        "happinessSum": 24081,
+        "profit": 20001,
+        "otherLocal": 3,
+        "spent": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "secret_and_global",
+      "inputs": {
+        "admissions": 2932,
+        "people": 301,
+        "happinessSum": 24081,
+        "profit": 20001,
+        "globalMask": 2,
+        "secretMask": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "all_six",
+      "inputs": {
+        "admissions": 2932,
+        "people": 301,
+        "happinessSum": 24081,
+        "profit": 20001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 2531
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "only_missing",
+      "inputs": {
+        "admissions": 2932,
+        "people": 301,
+        "happinessSum": 24081,
+        "profit": 20001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 2531,
+        "initialMask": 21
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "fantasy",
+      "case": "repeat",
+      "inputs": {
+        "admissions": 2932,
+        "people": 301,
+        "happinessSum": 24081,
+        "profit": 20001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 2531,
+        "initialMask": 63,
+        "spent": 1
+      },
+      "result": {
+        "events": [],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "space",
+      "case": "empty",
+      "inputs": {},
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "below",
+      "inputs": {
+        "admissions": 2999,
+        "people": 349,
+        "happinessSum": 29664,
+        "profit": 29999
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "equal",
+      "inputs": {
+        "admissions": 3000,
+        "people": 350,
+        "happinessSum": 29750,
+        "profit": 30000
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "admission",
+      "inputs": {
+        "admissions": 3001
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ]
+        ],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "park",
+      "inputs": {
+        "people": 351
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ]
+        ],
+        "mask": 2,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "minimum_occupancy",
+      "inputs": {
+        "people": 150,
+        "happinessSum": 12900
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "exact_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 12835
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "fractional_happiness",
+      "inputs": {
+        "people": 151,
+        "happinessSum": 12836
+      },
+      "result": {
+        "events": [
+          [
+            2,
+            1
+          ]
+        ],
+        "mask": 4,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "profit",
+      "inputs": {
+        "profit": 30001
+      },
+      "result": {
+        "events": [
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 16,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "loss",
+      "inputs": {
+        "profit": -1
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "research_incomplete",
+      "inputs": {
+        "researchDone": false
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "missing_construction",
+      "inputs": {
+        "researchDone": true,
+        "builtCount": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "category_required",
+      "inputs": {
+        "researchDone": true,
+        "category": 3
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "non_mystery_required",
+      "inputs": {
+        "researchDone": true,
+        "mysteryCost": 0
+      },
+      "result": {
+        "events": [],
+        "mask": 0,
+        "earned": 0,
+        "tickets": 0,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "research_and_construction",
+      "inputs": {
+        "researchDone": true
+      },
+      "result": {
+        "events": [
+          [
+            3,
+            1
+          ]
+        ],
+        "mask": 8,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "no_history",
+      "inputs": {
+        "admissions": 3532,
+        "initialMask": 1,
+        "turn": 4839
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "equal_recent",
+      "inputs": {
+        "admissions": 3532,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 3032
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "before_seventh_month",
+      "inputs": {
+        "admissions": 3532,
+        "initialMask": 1,
+        "turn": 4838,
+        "olderAdmissions": 3031
+      },
+      "result": {
+        "events": [],
+        "mask": 1,
+        "earned": 1,
+        "tickets": 1,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "seventh_month",
+      "inputs": {
+        "admissions": 3532,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 3031
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "ring_wrap",
+      "inputs": {
+        "admissions": 3532,
+        "initialMask": 1,
+        "turn": 4839,
+        "olderAdmissions": 3031,
+        "wrapped": true
+      },
+      "result": {
+        "events": [
+          [
+            5,
+            1
+          ]
+        ],
+        "mask": 33,
+        "earned": 2,
+        "tickets": 2,
+        "keys": 1
+      }
+    },
+    {
+      "island": "space",
+      "case": "four_simultaneous",
+      "inputs": {
+        "admissions": 3532,
+        "people": 351,
+        "happinessSum": 29836,
+        "profit": 30001
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "mask": 23,
+        "earned": 4,
+        "tickets": 4,
+        "keys": 2
+      }
+    },
+    {
+      "island": "space",
+      "case": "spent_prior_ticket",
+      "inputs": {
+        "admissions": 3532,
+        "people": 351,
+        "happinessSum": 29836,
+        "profit": 30001,
+        "otherLocal": 3,
+        "spent": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    },
+    {
+      "island": "space",
+      "case": "secret_and_global",
+      "inputs": {
+        "admissions": 3532,
+        "people": 351,
+        "happinessSum": 29836,
+        "profit": 30001,
+        "globalMask": 2,
+        "secretMask": 1
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "mask": 23,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "space",
+      "case": "all_six",
+      "inputs": {
+        "admissions": 3532,
+        "people": 351,
+        "happinessSum": 29836,
+        "profit": 30001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 3031
+      },
+      "result": {
+        "events": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "space",
+      "case": "only_missing",
+      "inputs": {
+        "admissions": 3532,
+        "people": 351,
+        "happinessSum": 29836,
+        "profit": 30001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 3031,
+        "initialMask": 21
+      },
+      "result": {
+        "events": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 6,
+        "keys": 3
+      }
+    },
+    {
+      "island": "space",
+      "case": "repeat",
+      "inputs": {
+        "admissions": 3532,
+        "people": 351,
+        "happinessSum": 29836,
+        "profit": 30001,
+        "researchDone": true,
+        "turn": 4839,
+        "olderAdmissions": 3031,
+        "initialMask": 63,
+        "spent": 1
+      },
+      "result": {
+        "events": [],
+        "mask": 63,
+        "earned": 6,
+        "tickets": 5,
+        "keys": 3
+      }
+    }
+  ]
+}

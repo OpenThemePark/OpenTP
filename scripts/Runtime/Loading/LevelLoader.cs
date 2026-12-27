@@ -102,6 +102,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	/// <summary>Level that was last successfully loaded.</summary>
 	internal ParkSoundBank? ParkAudio { get; private set; }
 	public string CurrentLevel { get; private set; } = "";
+	internal bool IsWorldPark => OpenTP.GameFolders.TitleOfLevel( CurrentLevel ) == OpenTP.GameTitle.World;
 
 	public IGameClock Clock => _clockModule;
 	public ILevelAnimationService AnimationService => _animationModule;
@@ -131,6 +132,8 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 				Finance.CurrentTurn = (int)_clockModule.Calendar.Turn;
 			Staff?.Update( _clockModule.Calendar.Turn );
 			Visitors?.Turn( _clockModule.Calendar.Turn );
+			AdvanceParkAdvisor();
+			CheckWorldTickets();
 		};
 		_animationModule = new AnimationRuntimeModule( this );
 		_terrainModule = new ParkTerrainRuntime( this );
@@ -235,6 +238,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		
 		// The advisor was a child of the level being left; its voice bank belongs to a game.
 		_advisorDialogue = null;
+		_parkAdvisor = null;
 		if ( GameData.Activate( levelName ) )
 			_advisorSpeech = null;
 		_fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
@@ -245,6 +249,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		_reportedMissingTextures.Clear();
 		CurrentLevel = levelName;
 		TrackSaveMode( levelName );
+		EnterTicketProfile();
 		ParkAudio = levelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase )
 			? null : new ParkSoundBank( _fs, levelName );
 		GD.Print( $"[LevelLoader] Loading '{levelName}'" );
@@ -351,6 +356,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		loading.Draw( 50 );
 		PopulateCatalog( levelName );
 		ApplySelectedSave();
+		SetupParkAdvisor();
 		loading.Draw( 55 );
 		// Normal runs build each template on first use. Inspection tools need all of them.
 		if (PreloadCatalog)

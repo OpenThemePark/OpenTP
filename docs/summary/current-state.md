@@ -4,7 +4,7 @@ summary: Cross-project snapshot of what is implemented, what is partial, and whi
 kind: summary
 status: active
 audience: both
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 source_paths:
   - scripts/App/Main.cs
   - scripts/Runtime/Loading/LevelLoader.cs
@@ -30,6 +30,11 @@ OpenTP currently has one primary runtime path and one primary desktop inspection
 
 - Track rides are built pylon by pylon (`CoasterBuilder.cs`) or from a design. `.cos` coaster designs are parsed (`CosFile`) and can be chosen when buying their ride (`tools/test_coaster_buy.gd`); the debug menu previews a design with the game's pylon, track and car models on a stand-in curve, no coaster runs yet ([coaster](../decompile/subsystem-coaster.md#cos-design-file)).
 - Theme Park Inc challenges run in the park for the types it can measure (shop sales and drink and ice takings, visitors present, average happiness, customers of a ride): offer, accept in the mission window, preparation, result, cash and golden tickets, which an obstacle then costs. Rules: [challenges](../decompile/subsystem-challenges.md); wiring: `ParkMissions.Challenges.cs`. A challenge under way is not saved.
+- A completed Theme Park Inc mission opens its land, rebuilt from the mission's `BoundaryClicks` ([mission land](../decompile/subsystem-parkmap.md#theme-park-inc-mission-land)).
+- A mission obstacle gets its works site when the mission starts and clears on screen when it is met (`tools/test_obstacle_work.gd`); qualified staff are named and the player starts the clearing; employees are not seen walking there.
+- Challenges 14 and 20 give the manager and senior manager promotions that missions 2 and 4 ask for; a new player restarts the campaign.
+- Challenge share prizes count towards mission 17's 51 %, and passing that mission ends the game; of the park awards it needs, only the training one is measured.
+- A met objective is announced by the advisor, marked with sparkles and completed by Proceed; a foldable objective tracker sits top right.
 - Dual screen handhelds get map, tools and pause menu on the lower screen ([godot-runtime.md](../projects/godot-runtime.md#dual-screen)).
 - Research and staff training run in the park; progress by topic is in [progress.md](progress.md).
 - Visitors walk at the original's frame pace, show thought bubbles, are heard (cheers, grumbles, payments, crowd murmur) and have their card, opened by clicking them ([rules](../decompile/subsystem-visitor-arrival.md#walk-pace), `tools/test_visitor_life.gd`). Gestures are not animated; checked in the science park only; sound not listened to by a person.

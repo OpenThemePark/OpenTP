@@ -27,9 +27,12 @@ func start():
 	for template in loader.get_node("_placement_templates").get_children():
 		if template.get_meta("dbg_catalog_wad", "") == "atm": id = template.get_meta("dbg_catalog_id")
 	# Tiles as (row, column).
+	check(id != "", "ATM present in the catalogue")
+	var initial_balance = loader.ParkBalance
 	check(loader.PlaceCatalogObjectAtTileById(id, 44, 55) == null, "nothing on the fallen tree")
 	check(loader.PlaceCatalogObjectAtTileById(id, 26, 34) == null, "nothing on the lake, in the open zone")
 	check(loader.PlaceCatalogObjectAtTileById(id, 20, 70) == null, "nothing on locked land")
+	check(initial_balance > 0 and loader.ParkBalance == initial_balance, "no debit for refused positions")
 	check(loader.PlaceCatalogObjectAtTileById(id, 33, 43) != null, "open grass still takes it")
 
 	# The boundary walls are part of base.MD2, whose idle clip moves no vertex.

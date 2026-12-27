@@ -11,10 +11,10 @@ public sealed class StaffStrikeMonthlyCoreTests
 		var state = new StaffStrikeMonthlyState();
 		var environment = new CapturedEnvironment( state );
 		var population = new StaffStrikePopulation(
-			Mechanics: 1,
-			Handymen: 0,
-			Guards: -1,
-			Entertainers: 2,
+			Handymen: 1,
+			Mechanics: 0,
+			Entertainers: -1,
+			Guards: 2,
 			Researchers: 0,
 			Gardeners: 3 );
 
@@ -29,7 +29,7 @@ public sealed class StaffStrikeMonthlyCoreTests
 	public void CategoryAlreadyProcessedOnCurrentTurnIsSkipped()
 	{
 		var state = new StaffStrikeMonthlyState();
-		state.Categories[(int)StaffStrikeCategory.Mechanic].LastProcessedTurnAt08 = 77;
+		state.Categories[(int)StaffStrikeCategory.Handyman].LastProcessedTurnAt08 = 77;
 		var environment = new CapturedEnvironment( state );
 
 		StaffStrikeMonthlyCore.ProcessMonthChanged(
@@ -45,8 +45,8 @@ public sealed class StaffStrikeMonthlyCoreTests
 	public void ActiveStrikeIsClearedBeforeItsSubtypeFiveMessageIsBroadcast()
 	{
 		var state = new StaffStrikeMonthlyState();
-		StaffStrikeCategoryState guard = state.Categories[(int)StaffStrikeCategory.Guard];
-		guard.StrikeActiveAt04 = 1;
+		StaffStrikeCategoryState entertainer = state.Categories[(int)StaffStrikeCategory.Entertainer];
+		entertainer.StrikeActiveAt04 = 1;
 		var environment = new CapturedEnvironment( state );
 
 		StaffStrikeMonthlyCore.ProcessMonthChanged(
@@ -55,8 +55,8 @@ public sealed class StaffStrikeMonthlyCoreTests
 			120,
 			environment );
 
-		Assert.Equal( 0, guard.StrikeActiveAt04 );
-		Assert.Equal( 120, guard.LastProcessedTurnAt08 );
+		Assert.Equal( 0, entertainer.StrikeActiveAt04 );
+		Assert.Equal( 120, entertainer.LastProcessedTurnAt08 );
 		Assert.Equal( new[] { "ended:2:5:0:120:0" }, environment.Calls );
 	}
 

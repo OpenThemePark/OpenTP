@@ -24,6 +24,20 @@ public sealed class TpwsParkReaderTests
 	}
 
 	[Fact]
+	public void MechanicMotivationFollowsHappinessInTheOriginalStaffRecord()
+	{
+		var park = Read( "1Antonin", "science", "autosave.TPWS" );
+		var restored = ParkSnapshot.FromJson( park.ToJson() );
+		// 0062691d at payload byte 404. The preceding happiness values are 71, 84, 68 and 24.
+		var mechanics = restored.Staff.Where( s => s.Role == "Mechanic" ).ToList();
+		Assert.Equal( new float?[] { 71, 84, 68, 24 }, mechanics.Select( s => s.Happiness ) );
+		Assert.Equal( new float?[] { 78, 78, 80, 49 }, mechanics.Select( s => s.Motivation ) );
+		Assert.Equal( new float?[] { 64, 91, 57, 1 }, mechanics.Select( s => s.Energy ) );
+		Assert.Equal( 24f, restored.Staff.Min( s => s.Happiness ) );
+		Assert.Equal( 33418, restored.Staff.Where( s => s.Role == "Entertainer" ).Max( s => s.Experience ) );
+	}
+
+	[Fact]
 	public void ReadsObjectsQueuesAndStaff()
 	{
 		var park = Read( "2OpenTP", "science", "autosave.TPWS" );
@@ -37,6 +51,8 @@ public sealed class TpwsParkReaderTests
 		var mechanic = Assert.Single( park.Staff, s => s.Role == "Mechanic" );
 		Assert.Equal( "Henri Dassier", mechanic.Name );
 		Assert.Equal( 44, mechanic.MonthlyWage );
+		Assert.Equal( 32f, park.Staff.Min( s => s.Happiness ) );
+		Assert.Equal( 9410, park.Staff.Where( s => s.Role == "Entertainer" ).Max( s => s.Experience ) );
 		Assert.Equal( 5, park.Staff.Count );
 	}
 

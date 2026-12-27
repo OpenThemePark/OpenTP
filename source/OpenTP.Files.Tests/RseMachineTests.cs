@@ -3,6 +3,63 @@ namespace OpenTP.Files.Tests;
 public sealed class RseMachineTests
 {
 	[Fact]
+	public void Door_companion_round_trips_the_parent_request_across_a_checkpoint()
+	{
+		var ride = RseTestData.BuildFile(
+			[ RseTestData.Opcode( RseOpcode.SPAWNCHILD ), RseTestData.String( 5 ),
+			  RseTestData.Opcode( RseOpcode.ENDSLICE ),
+			  RseTestData.Opcode( RseOpcode.GETVARINCHILD ), RseTestData.Variable( 1 ), 1,
+			  RseTestData.Opcode( RseOpcode.ENDSLICE ) ],
+			variableCount: 2, strings: [ "Ride\0Doors.rse", "REQUEST", "RESULT" ] );
+		var doors = RseTestData.BuildFile(
+			[ RseTestData.Opcode( RseOpcode.GETVARINPARENT ), RseTestData.Variable( 0 ), 0,
+			  RseTestData.Opcode( RseOpcode.ENDSLICE ),
+			  RseTestData.Opcode( RseOpcode.COPY ), RseTestData.Variable( 1 ), RseTestData.Variable( 0 ),
+			  RseTestData.Opcode( RseOpcode.ENDSLICE ) ],
+			variableCount: 2, strings: [ "Door", "REQUEST", "ANSWER" ] );
+		Assert.Equal( "Doors.rse", ride.PoolName( 5 ) );
+		Assert.Null( ride.PoolName( 6 ) );
+		Assert.Null( ride.PoolName( -1 ) );
+		var parent = new RseMachine( ride );
+		parent.BindCompanion( 5, new RseMachine( doors ) );
+		parent.SetVar( 0, 2 );
+		Assert.Null( parent.ActiveCompanion );
+		parent.Advance( 0 );
+		parent.ActiveCompanion!.Advance( 0 );
+		Assert.Equal( 0, parent.ActiveCompanion.GetVar( 1 ) );
+		var restored = new RseMachine( ride );
+		restored.Restore( parent.Capture() );
+		Assert.Throws<InvalidDataException>( () => restored.RestoreCompanion( parent.ActiveCompanion.Capture() ) );
+		restored.BindCompanion( 5, new RseMachine( doors ) );
+		restored.RestoreCompanion( parent.ActiveCompanion.Capture() );
+		restored.ActiveCompanion!.Advance( 0 );
+		restored.Advance( 0 );
+		Assert.Equal( 2, restored.GetVar( 1 ) );
+		Assert.Equal( 0, parent.GetVar( 1 ) );
+	}
+
+	// Game.exe 006a8e34..006a8e37, dbdrop.RSE words 135 and 150..154.
+	[Theory]
+	[InlineData( 1, 1 )]
+	[InlineData( 2, 2 )]
+	[InlineData( 0, 1 )]
+	public void Positive_branch_repeats_only_while_the_remaining_count_is_strictly_positive( int cycles, int expected )
+	{
+		var machine = new RseMachine( RseTestData.BuildFile(
+			[
+				RseTestData.Opcode( RseOpcode.ADD ), RseTestData.Variable( 1 ), RseTestData.Literal( 1 ),
+				RseTestData.Opcode( RseOpcode.ADD ), RseTestData.Variable( 0 ), 0xffffu,
+				RseTestData.Opcode( RseOpcode.BRANCH_PV ), RseTestData.Address( 0 ),
+				RseTestData.Opcode( RseOpcode.END ),
+			], variableCount: 2, strings: [ "Ride", "VAR_COUNT", "VAR_TRIPS" ] ) );
+		machine.SetVar( 0, cycles );
+		machine.Advance( 0, 64 );
+		Assert.False( machine.IsRunning );
+		Assert.Equal( expected, machine.GetVar( 1 ) );
+		Assert.Equal( cycles - expected, machine.GetVar( 0 ) );
+	}
+
+	[Fact]
 	public void Machine_honors_endslice_across_ticks()
 	{
 		var machine = new RseMachine(

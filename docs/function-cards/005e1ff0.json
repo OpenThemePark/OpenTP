@@ -1,0 +1,15 @@
+{
+  "address": "005e1ff0",
+  "evidence_id": "ev_011b32b280a2377ffe513ee846ec06ef791cc4f18be38d6e341ee8cca197e2a7",
+  "name": "Object_CheckOpeningCommand",
+  "role": "Vérifier la commande d’ouverture d’un commerce.",
+  "callers": "Panneau à 0057d42c.",
+  "inputs": "Objet connecté, descripteur +218 et tableau des défis.",
+  "outputs": "Refus du kiosque correspondant en phase active du défi 42.",
+  "effects": "Contrôle le verrou au point 005e2057. Témoin dans tools/native_challenge_10.py.",
+  "unknowns": [
+    "Les cas de déconnexion et d’objection finale restent à comparer."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

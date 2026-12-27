@@ -29,13 +29,7 @@ public static class WeatherApplyCore
 		ArgumentNullException.ThrowIfNull( descriptor );
 		ArgumentNullException.ThrowIfNull( environment );
 
-		state.CurrentMonthIndexAt0028 = descriptor.MonthIndexAt0014;
-		state.CurrentValueAt0030 = descriptor.ValueAt001c;
-		state.CurrentDurationAt0034 = descriptor.DurationAt0020;
-		state.CurrentIsActiveAt0038 = 1;
-		state.CurrentWeatherTypeAt002c = descriptor.WeatherTypeAt0018;
-		state.CurrentValueCopyAt003c = descriptor.ValueAt001c;
-		state.WeatherTypeAt0070 = state.CurrentWeatherTypeAt002c;
+		ApplyDescriptor( state, descriptor );
 
 		switch ( descriptor.WeatherTypeAt0018 )
 		{
@@ -98,6 +92,18 @@ public static class WeatherApplyCore
 		state.AngleAt0074 = angle;
 		environment.Call006ea9a0( angle, state.FactorAt0078 );
 		environment.RenderWeatherType( state.WeatherTypeAt0070 );
+	}
+
+	// The presentation-only calendar shares the descriptor prefix of 00642a80.
+	internal static void ApplyDescriptor( WeatherMonthlyState state, WeatherMonthlyDescriptorState descriptor )
+	{
+		state.CurrentMonthIndexAt0028 = descriptor.MonthIndexAt0014;
+		state.CurrentValueAt0030 = descriptor.ValueAt001c;
+		state.CurrentDurationAt0034 = descriptor.DurationAt0020;
+		state.CurrentIsActiveAt0038 = 1;
+		state.CurrentWeatherTypeAt002c = descriptor.WeatherTypeAt0018;
+		state.CurrentValueCopyAt003c = descriptor.ValueAt001c;
+		state.WeatherTypeAt0070 = state.CurrentWeatherTypeAt002c;
 	}
 
 	private static void ApplyNormal( WeatherMonthlyState state, IWeatherApplyEnvironment environment )

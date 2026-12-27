@@ -11,6 +11,23 @@ public class NativeRideQueueTests
 	private static NativeRideQueue South() => new(
 		[new( 10, 11 ), new( 10, 12 )], new NativeCell( 10, 10 ), new NativeCell( 10, 13 ) );
 
+	// 005e05c5 counts the entrance path itself. 005dfc90 rejects a full line.
+	[Fact]
+	public void SideshowFrontIsAQueueOfOneTile()
+	{
+		var front = new NativeCell( 46, 26 );
+		var queue = new NativeRideQueue( [front], new NativeCell( 46, 27 ), front );
+		Assert.Equal( 1, queue.Length );
+		for ( int i = 1; i <= 4; ++i )
+		{
+			Assert.True( queue.HasRoom );
+			queue.Add( i );
+		}
+		Assert.False( queue.HasRoom );
+		queue.Remove( 1 );
+		Assert.True( queue.HasRoom );
+	}
+
 	[Fact]
 	public void FourPeopleStandOnATile()
 	{

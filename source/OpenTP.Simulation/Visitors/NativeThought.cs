@@ -20,7 +20,7 @@ public static class NativeThought
 {
 	public const int Hungry = 1, Thirsty = 2, HungryAndThirsty = 3, NeedTheLoo = 4, Great = 5, Disliked = 6,
 		Dirty = 7, Happy = 9, Unhappy = 11, Bored = 12, Angry = 13, Unwell = 14, Scared = 15, QueueTooLong = 16,
-		Lost = 17, Mischief = 21;
+		Lost = 17, Complaint = 18, Mischief = 21;
 
 	// The animation of the thoughts sheets (Spr_tb, then Spr_tc) each case of the switch plays.
 	private static readonly int[] Frames =

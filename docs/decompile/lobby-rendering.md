@@ -123,12 +123,17 @@ thunder in `global/sound/cat_globallobbysfx*`.
 `lobby.txt`: ISLANDFOV 100, SPINSPEED 0.02, SPINRADIUS 70, VERTICALOFFSET 20.
 
 `Keys.CostToEnter` in `levels/*/global.sam` is 1 (jungle), 1 (hallow), 3 (fantasy)
-and 5 (space). TPI's `Game.exe` does not read it. Public guides for Theme Park
-World say three golden tickets earn one golden key and five keys open every park,
-so the costs are thresholds that are not spent (probable):
-[Giant Bomb](https://giantbomb.com/wiki/Games/Sim_Theme_Park),
-[TV Tropes](https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/SimThemePark),
-[speedrun.com](https://www.speedrun.com/sim_theme_park/guides/wj1v5).
+and 5 (space). TPI's `Game.exe` does not read it. The French World `tp.exe`
+(SHA-256 `d0399acfc1bcbdcbe5836814b19e386486bfa06f057646ae7821bc25e9927ac9`)
+reads the cost at `005b11a0`. The entry branch at `005e1de0..005e1df7`
+allows the action when the cost is at most the owned count. Entering
+leaves the count unchanged. The HUD uses the same comparison at `004b9587`.
+
+`005af680` counts four global flags, six flags per valid theme and two
+secret flags. It divides their sum by three and adds the profile bonus
+at +20h. The unspent ticket count at `005af5d0` subtracts the purchases
+at +1ch instead. A successful new unlock increments that expense at
+`005af740`. Spending a ticket preserves progress toward the next key.
 
 ## OpenTPI lobby
 
@@ -171,8 +176,13 @@ Choices that are not proven:
 - the music is the selected park's `Sound/LobbyMusicHD.sdt`;
 - the fallback HUD draws a procedural key only when World UI assets are unavailable;
 - back and Escape while orbiting return to OpenTPI's title screen;
-- keys are a session value, 1 at start, settable in the debug menu (Attractions
-  tab). Golden tickets are not earned.
+- the existing starting key remains the initial profile bonus. The debug
+  override stays local. The World profile stores earned flags and purchases.
+  Five checks cover gate admissions, population, happiness, annual profit
+  and recent admissions. The last compares against a saved month-end sample
+  and tests elapsed 30-day periods separately (004d4dc6 to 004d4e18).
+  Research and construction completion still needs a complete inventory
+  including upgrades before its award can be enabled.
 
 Butterflies, bats, lightning with thunder, rain and the island sounds follow the
 table above. Rain and bolts are OpenTPI's own effects (`PrecipitationEffect`,

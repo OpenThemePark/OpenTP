@@ -32,6 +32,7 @@ public partial class ParkCursorController : Node
 		Enter,
 		Exit,
 		InOut,
+		TrackDirection,
 	}
 
 	private enum PlacementEdge
@@ -69,12 +70,14 @@ public partial class ParkCursorController : Node
 	private Texture2D? _objectPreviewEnterTexture;
 	private Texture2D? _objectPreviewExitTexture;
 	private Texture2D? _objectPreviewInOutTexture;
+	private Texture2D? _trackDirectionTexture;
 	private readonly Dictionary<(ObjectPreviewVisual Visual, int RotationTurns), ShaderMaterial> _objectPreviewVariantMaterials = new();
 	private readonly Dictionary<Vector2I, MeshInstance3D> _previewTiles = new();
 	private readonly Dictionary<Vector2I, Mesh> _previewMeshes = new();
 	private Vector2I? _pathAnchor;
 	private Vector2I? _deleteAnchor;
 	private IGameObject? _pendingPlacementObject;
+	private Node3D? _photoParent;
 	private IGameObject? _pendingLandPurchaseObject;
 	private Vector2I? _landPurchaseAnchor;
 	private CursorAnimation? _cursorNormal;
@@ -157,7 +160,7 @@ public partial class ParkCursorController : Node
 	{
 		if ( Placing )
 		{
-			if ( _pendingPlacementObject!.Metadata!.IsSpecial ) return;
+			if ( _pendingPlacementObject!.Metadata!.IsSpecial || _photoParent != null ) return;
 			_repeatPlacement = !_repeatPlacement;
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Toggle );
 		}
@@ -186,6 +189,7 @@ public partial class ParkCursorController : Node
 		EndRideConnection();
 		_tool = tool;
 		_pendingPlacementObject = null;
+		_photoParent = null;
 		_pendingLandPurchaseObject = null;
 		CancelStaffPlacement();
 		ClearAnchors();
@@ -215,13 +219,29 @@ public partial class ParkCursorController : Node
 	{
 		if ( !Placing ) return;
 		var pending = _pendingPlacementObject!;
+		if ( IsTrackAddon ) return;
 		_pendingPlacementObject = new TpiGameObject( pending.SubDir, pending.WadName, pending.WadPath,
 			pending.Metadata!.Turned( pending.Metadata.PlacementTurns + step ) );
 		HidePreview();
 	}
 
 	public void BeginObjectPlacement( IGameObject definition )
+		=> BeginPlacement( definition, null );
+
+	private bool IsTrackAddon => _context.Loader.IsWorldPark && _pendingPlacementObject?.Metadata?.Addon?.UpgradeType == 1;
+	internal void BeginTrackAddon( Node3D ride, IGameObject definition ) => BeginPlacement( definition, ride );
+
+	internal bool BeginPhotoBooth( Node3D ride )
 	{
+		if ( _context.Loader.PhotoBoothUpgrade( ride ) is not { } definition ||
+			!CanSelectFromCatalogue( definition ) ) return false;
+		BeginPlacement( definition, ride );
+		return true;
+	}
+
+	private void BeginPlacement( IGameObject definition, Node3D? photoParent )
+	{
+		if ( definition.Metadata?.IsPhotoBooth == true && photoParent == null ) return;
 		_repeatPlacement = false;
 		_afterConnection = null;
 		if ( definition.Metadata == null && !IsLandPurchaseDefinition( definition ) )
@@ -229,7 +249,8 @@ public partial class ParkCursorController : Node
 
 		EndRideConnection();
 		CancelStaffPlacement();
-		if ( IsLandPurchaseDefinition( definition ) )
+		_photoParent = photoParent;
+		if ( IsLandPurchaseDefinition( definition ) || _context.Loader.IsWorldPark && IsLandClearingDefinition( definition ) )
 		{
 			_tool = TerrainCursorTool.Pointer;
 			_pendingPlacementObject = null;
@@ -282,14 +303,33 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingPlacementObject?.Metadata != null )
 		{
+			if ( IsTrackAddon )
+			{
+				var offer = _context.Loader.PlanTrackAddon( _photoParent, _pendingPlacementObject, hoveredTile );
+				if ( offer != null )
+					SyncObjectPreview( BuildObjectFootprint( offer.Definition.Metadata!, offer.Anchor ), true );
+				else
+					SyncPreview( new[] { hoveredTile }, PreviewKind.Path, false );
+				UpdateCursor( offer != null );
+				return;
+			}
+			bool inRange = !_pendingPlacementObject.Metadata.IsPhotoBooth || _context.Loader.CanPlacePhotoBooth( _photoParent, hoveredTile );
 			hoveredTile = CentredAnchor( _pendingPlacementObject.Metadata, hoveredTile );
 			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
-			var track = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata.Id, hoveredTile,
-				previewTiles.Select( tile => tile.Coord ) );
-			bool canPlace = _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) &&
+			var track = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata, hoveredTile );
+			bool canPlace = inRange && _context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) &&
+				WorldRideDoorsFit( _pendingPlacementObject.Metadata, hoveredTile ) &&
 				_context.Terrain.CanReserve( track.Cells ) &&
 				CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) + track.Cost );
-			SyncObjectPreview( previewTiles.Concat( track.Cells.Select( cell => new ObjectPreviewTile( cell, ObjectPreviewVisual.Footprint, 0 ) ) ).ToList(), canPlace );
+			if ( canPlace && _context.Loader.IsWorldKart( _pendingPlacementObject.Metadata ) )
+				canPlace = CanStartStationQueue( _pendingPlacementObject.Metadata, hoveredTile ) &&
+					_context.Loader.CanDraftWorldKart( _pendingPlacementObject.Metadata, hoveredTile );
+			previewTiles.AddRange( track.Cells.Select( cell => new ObjectPreviewTile( cell, ObjectPreviewVisual.Footprint, 0 ) ) );
+			// The arrows can cover support cells. Add them last, after all reservation checks.
+			if ( canPlace && !_context.Loader.IsWorldPark && _pendingPlacementObject.Metadata.Bumper?.WhichTrackType == 3 )
+				foreach ( var arrow in PlacementValidator.CoasterArrows( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) )
+					previewTiles.Add( new( new Vector2I( arrow.TileX, arrow.TileY ), ObjectPreviewVisual.TrackDirection, arrow.QuarterTurns ) );
+			SyncObjectPreview( previewTiles, canPlace );
 			UpdateCursor( canPlace );
 			return;
 		}
@@ -297,6 +337,12 @@ public partial class ParkCursorController : Node
 		if ( _pendingLandPurchaseObject != null )
 		{
 			var corner = _landPurchaseAnchor ?? hoveredTile;
+			if ( IsLandClearingDefinition( _pendingLandPurchaseObject ) )
+			{
+				SyncPreview( BuildRectangleEdge( corner, hoveredTile ), PreviewKind.Delete );
+				UpdateCursor( true );
+				return;
+			}
 			// The first corner is free; the rectangle shows whether it can be bought.
 			bool canPurchase = _landPurchaseAnchor == null || _context.Loader.CanBuyLand( corner, hoveredTile );
 			SyncPreview( _context.Loader.LandRectangle( corner, hoveredTile ), PreviewKind.Path, canPurchase );
@@ -354,6 +400,7 @@ public partial class ParkCursorController : Node
 			if ( _pendingStaffSlot != null || _pendingPlacementObject != null || _pendingLandPurchaseObject != null )
 				GetViewport()?.SetInputAsHandled();
 			_pendingPlacementObject = null;
+			_photoParent = null;
 			_pendingLandPurchaseObject = null;
 			CancelStaffPlacement();
 			ClearAnchors();
@@ -394,7 +441,7 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingPlacementObject != null )
 		{
-			HandleObjectPlacementClick( _pendingPlacementObject.Metadata is { } info ? CentredAnchor( info, hoveredTile ) : hoveredTile );
+			HandleObjectPlacementClick( hoveredTile );
 			GetViewport()?.SetInputAsHandled();
 			return;
 		}
@@ -463,7 +510,7 @@ public partial class ParkCursorController : Node
 	private IGameObject? CopyOf( Node3D? root )
 	{
 		if ( root == null || _context.Loader.CatalogObject( root.GetMeta( "dbg_catalog_id", "" ).AsString() )
-				is not { Metadata: { } info } definition || !LobbyProgress.InCatalogue( definition ) )
+				is not { Metadata: { } info } definition || !LobbyProgress.InCatalogue( definition, _context.Loader ) )
 			return null;
 		int turns = _context.Terrain.PlacedTurns( root ) ?? info.PlacementTurns;
 		return new TpiGameObject( definition.SubDir, definition.WadName, definition.WadPath, info.Turned( turns ) );
@@ -573,19 +620,45 @@ public partial class ParkCursorController : Node
 		HidePreview();
 	}
 
-	private void HandleObjectPlacementClick( Vector2I hoveredTile )
+	private void HandleObjectPlacementClick( Vector2I cursor )
 	{
 		if ( _pendingPlacementObject?.Metadata == null )
 			return;
 
+		if ( IsTrackAddon )
+		{
+			if ( !_context.Loader.BuyTrackAddon( _photoParent, _pendingPlacementObject, cursor ) )
+			{
+				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+				return;
+			}
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayRide );
+			SetTool( TerrainCursorTool.Pointer );
+			SelectionRestored?.Invoke();
+			return;
+		}
+		var hoveredTile = CentredAnchor( _pendingPlacementObject.Metadata, cursor );
 		// A chosen track needs its pylon cells free and is paid with the ride.
-		var plan = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata.Id, hoveredTile,
-			BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile ).Select( tile => tile.Coord ) );
-		if ( !_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) ||
+		var plan = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata, hoveredTile );
+		if ( (_pendingPlacementObject.Metadata.IsPhotoBooth && !_context.Loader.CanPlacePhotoBooth( _photoParent, cursor )) ||
+			!_context.Terrain.CanPlaceObject( _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y ) ||
+			!WorldRideDoorsFit( _pendingPlacementObject.Metadata, hoveredTile ) ||
 			!_context.Terrain.CanReserve( plan.Cells ) ||
 			!CanAfford( ParkFinance.CataloguePrice( _pendingPlacementObject.Metadata ) + plan.Cost ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+			return;
+		}
+		if ( _context.Loader.IsWorldKart( _pendingPlacementObject.Metadata ) )
+		{
+			if ( !CanStartStationQueue( _pendingPlacementObject.Metadata, hoveredTile ) ||
+				!_context.Loader.CanDraftWorldKart( _pendingPlacementObject.Metadata, hoveredTile ) ||
+				!_context.Loader.DraftWorldKart( this, _pendingPlacementObject, hoveredTile ) )
+			{
+				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+				return;
+			}
+			SetTool( TerrainCursorTool.Pointer );
 			return;
 		}
 		var placedNode = _context.Loader.SpawnPlacedCatalogObject( _pendingPlacementObject, hoveredTile );
@@ -603,9 +676,10 @@ public partial class ParkCursorController : Node
 		}
 
 		_context.Terrain.RegisterPlacedObject( placedNode, _pendingPlacementObject.Metadata, hoveredTile.X, hoveredTile.Y );
+		if ( _photoParent != null ) _context.Loader.LinkPhotoBooth( hoveredTile, _photoParent );
 		var placedInfo = _pendingPlacementObject.Metadata;
 		_context.Loader.Finance?.PayObject( _pendingPlacementObject.Metadata );
-		if ( _context.Loader.BuildChosenCoaster( placedNode, _pendingPlacementObject.Metadata.Id, hoveredTile ) )
+		if ( _context.Loader.BuildChosenCoaster( placedNode, placedInfo.Id, hoveredTile, placedInfo.PlacementTurns ) )
 		{
 			_context.Terrain.Reserve( hoveredTile, plan.Cells );
 			_context.Loader.Finance?.Withdraw( plan.Cost );
@@ -624,6 +698,7 @@ public partial class ParkCursorController : Node
 
 		var next = _repeatPlacement && CanSelectFromCatalogue( _pendingPlacementObject ) ? _pendingPlacementObject : null;
 		_pendingPlacementObject = null;
+		_photoParent = null;
 		HidePreview();
 		void Connect()
 		{
@@ -680,6 +755,19 @@ public partial class ParkCursorController : Node
 		if ( _landPurchaseAnchor is not { } corner )
 		{
 			_landPurchaseAnchor = hoveredTile;
+			return;
+		}
+
+		if ( _pendingLandPurchaseObject != null && IsLandClearingDefinition( _pendingLandPurchaseObject ) )
+		{
+			if ( _context.Terrain is ParkTerrainRuntime terrain )
+			{
+				var cleared = terrain.ClearWorldLand( corner, hoveredTile );
+				if ( cleared.Objects > 0 ) UiSoundPlayer.Play( UiSoundPlayer.UiSound.Bomb );
+				else if ( cleared.Paths > 0 ) UiSoundPlayer.Play( UiSoundPlayer.UiSound.TearUp );
+			}
+			_landPurchaseAnchor = null;
+			HidePreview();
 			return;
 		}
 
@@ -943,6 +1031,7 @@ public partial class ParkCursorController : Node
 			ObjectPreviewVisual.Enter => _objectPreviewEnterTexture,
 			ObjectPreviewVisual.Exit => _objectPreviewExitTexture,
 			ObjectPreviewVisual.InOut => _objectPreviewInOutTexture,
+			ObjectPreviewVisual.TrackDirection => _trackDirectionTexture ??= TpiLoader.LoadTexture( "generic/dynamic/textures/m_direct.fsh" ),
 			_ => null,
 		};
 
@@ -951,6 +1040,8 @@ public partial class ParkCursorController : Node
 			visual == ObjectPreviewVisual.Enter ||
 			visual == ObjectPreviewVisual.InOut;
 		cached = BuildPreviewMaterial( texture, rotate180: rotate180, flipHorizontal: false, rotateQuarterTurns: normalizedTurns );
+		if ( visual == ObjectPreviewVisual.TrackDirection && texture != null )
+			cached.ResourceName = "m_direct";
 		_objectPreviewVariantMaterials[key] = cached;
 		return cached;
 	}
@@ -988,14 +1079,10 @@ public partial class ParkCursorController : Node
 			maxY = Mathf.Max( maxY, coord.Y );
 		}
 
-		var (_, shapeHeight) = PlacementValidator.GetShapeSize( obj.Shape );
-		if ( shapeHeight <= 0 )
-			shapeHeight = 1;
-
 		var edgeStates = new Dictionary<PlacementEdge, EdgePreviewEdgeState>();
 		foreach ( var cell in cells )
 		{
-			if ( !TryResolveMarkerEdge( cell, shapeHeight, obj.PlacementTurns, out var edge, out bool isEntrance, out bool isExit ) )
+			if ( !TryResolveMarkerEdge( cell, obj.PlacementTurns, out var edge, out bool isEntrance, out bool isExit ) )
 				continue;
 
 			if ( !edgeStates.TryGetValue( edge, out var state ) )
@@ -1116,6 +1203,11 @@ public partial class ParkCursorController : Node
 		return result;
 	}
 
+	internal static bool IsLandClearingDefinition( IGameObject definition )
+		=> definition.Metadata?.Id == 102 &&
+			definition.SubDir.Equals( "features", StringComparison.OrdinalIgnoreCase ) &&
+			definition.WadName.Equals( "groundc", StringComparison.OrdinalIgnoreCase );
+
 	internal static bool IsLandPurchaseDefinition( IGameObject definition )
 	{
 		return definition.SubDir.Equals( "features", System.StringComparison.OrdinalIgnoreCase ) &&
@@ -1184,7 +1276,6 @@ public partial class ParkCursorController : Node
 
 	private static bool TryResolveMarkerEdge(
 		PlacementValidator.PlacedShapeCell cell,
-		int shapeHeight,
 		int turns,
 		out PlacementEdge edge,
 		out bool isEntrance,
@@ -1198,17 +1289,14 @@ public partial class ParkCursorController : Node
 			return false;
 		}
 
-		int northDistance = cell.SourceRow;
-		int southDistance = shapeHeight - 1 - cell.SourceRow;
-		edge = northDistance < southDistance ? PlacementEdge.North : PlacementEdge.South;
-		for ( int turn = 0; turn < turns; turn++ )
-			edge = edge switch
-			{
-				PlacementEdge.North => PlacementEdge.West,
-				PlacementEdge.West => PlacementEdge.South,
-				PlacementEdge.South => PlacementEdge.East,
-				_ => PlacementEdge.North,
-			};
+		edge = cell.DoorStep( turns ) switch
+		{
+			(1, 0) => PlacementEdge.North,
+			(-1, 0) => PlacementEdge.South,
+			(0, 1) => PlacementEdge.East,
+			(0, -1) => PlacementEdge.West,
+			_ => throw new InvalidOperationException( "Door without an outside neighbour." ),
+		};
 		return true;
 	}
 
@@ -1300,6 +1388,31 @@ public partial class ParkCursorController : Node
 	}
 
 	// Lays the path stubs of a new object. A ride's separate entrance starts a queue instead.
+	internal static IEnumerable<Vector2I> CircuitDoorTiles( TpiObjectInfo info, Vector2I anchor )
+		=> BuildObjectAttachmentMarkers( info, anchor ).Select( marker => marker.Coord );
+
+	internal bool StartSpecialQueue( TpiObjectInfo info, Vector2I anchor )
+		=> CanStartStationQueue( info, anchor ) && PlaceObjectAttachmentPaths( info, anchor );
+
+	// World tp.exe 0052973a..005298c7 and 005299cb..00529a48 validate the
+	// tiles immediately outside a queued ride. 005358b5 rejects a fence
+	// even when all footprint cells are free. The player draws the rest later.
+	private bool WorldRideDoorsFit( TpiObjectInfo info, Vector2I anchor )
+	{
+		if ( !_context.Loader.IsWorldPark || !info.HasQueue ) return true;
+		return BuildObjectAttachmentMarkers( info, anchor ).TrueForAll(
+			m => _context.Terrain.CanPlacePathTiles( new[] { m.Coord } ) );
+	}
+
+	internal bool CanStartStationQueue( TpiObjectInfo info, Vector2I anchor )
+	{
+		if ( _context.Terrain is not ParkTerrainRuntime terrain ) return false;
+		var markers = BuildObjectAttachmentMarkers( info, anchor );
+		return markers.Exists( m => m.HasEntrance && !m.HasExit ) &&
+			markers.TrueForAll( m => m.HasEntrance ? terrain.CanLayQueue( m.Coord ) :
+				terrain.IsNormalPath( m.Coord ) || terrain.CanPlacePathTiles( new[] { m.Coord } ) );
+	}
+
 	private bool PlaceObjectAttachmentPaths( TpiObjectInfo obj, Vector2I anchor )
 	{
 		var placements = new Dictionary<Vector2I, TerrainPathPlacement>();
@@ -1318,7 +1431,7 @@ public partial class ParkCursorController : Node
 			placements[attachment.Coord] = new TerrainPathPlacement(
 				attachment.Coord,
 				TerrainPathTileKind.Normal,
-				direction );
+				obj.HasQueue ? direction : TerrainPathConnectionFlags.None );
 		}
 
 		if ( placements.Count > 0 )
@@ -1326,6 +1439,14 @@ public partial class ParkCursorController : Node
 
 		return entrance is { } cell && _context.Terrain.StartQueue( anchor, cell, entranceDoor!.Value, exit );
 	}
+
+	// A plain path's texture can face a building even when the path is
+	// restored from a save or relaid later. Use the same rotated markers
+	// as placement, independently of whether that path exists yet.
+	internal static TerrainPathPlacement[] BuildingPathLinks( TpiObjectInfo obj, Vector2I anchor )
+		=> obj.HasQueue ? [] : BuildObjectAttachmentMarkers( obj, anchor )
+			.Select( marker => new TerrainPathPlacement( marker.Coord, TerrainPathTileKind.Normal,
+				GetAttachmentConnectionDirection( marker.Edge ) ) ).ToArray();
 
 	private static List<ObjectAttachmentMarker> BuildObjectAttachmentMarkers( TpiObjectInfo obj, Vector2I anchor )
 	{
@@ -1346,14 +1467,10 @@ public partial class ParkCursorController : Node
 			maxY = Mathf.Max( maxY, cell.TileY );
 		}
 
-		var (_, shapeHeight) = PlacementValidator.GetShapeSize( obj.Shape );
-		if ( shapeHeight <= 0 )
-			shapeHeight = 1;
-
 		var edgeStates = new Dictionary<PlacementEdge, EdgePreviewEdgeState>();
 		foreach ( var cell in cells )
 		{
-			if ( !TryResolveMarkerEdge( cell, shapeHeight, obj.PlacementTurns, out var edge, out bool isEntrance, out bool isExit ) )
+			if ( !TryResolveMarkerEdge( cell, obj.PlacementTurns, out var edge, out bool isEntrance, out bool isExit ) )
 				continue;
 
 			if ( !edgeStates.TryGetValue( edge, out var state ) )

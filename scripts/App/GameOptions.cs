@@ -119,6 +119,9 @@ public static class GameOptions
 		"cross" => "✕", "circle" => "○", "square" => "□", "triangle" => "△", _ => prompt,
 	};
 	public static bool ShowTipOfTheDay { get; set; } = true;
+	/// <summary>The current objective in the top right corner, and whether it is folded.</summary>
+	public static bool ShowObjectiveTracker { get; set; } = true;
+	public static bool ObjectiveTrackerFolded { get; set; }
 	public static int GameSpeedPercent { get; set; } = 100;
 	public static CameraRotationMode RotationMode { get; set; } = CameraRotationMode.Step90Degrees;
 	/// <summary>View turn once a ride's queue is connected, to link its exit. 0 keeps the view.</summary>
@@ -193,6 +196,8 @@ public static class GameOptions
 		PadSwapXY = GetBool( config, "pad", "swap_xy", false );
 		PadSwapAB = GetBool( config, "pad", "swap_ab", false );
 		ShowTipOfTheDay = GetBool( config, "game", "show_tip_of_the_day", ShowTipOfTheDay );
+		ShowObjectiveTracker = GetBool( config, "game", "show_objective_tracker", ShowObjectiveTracker );
+		ObjectiveTrackerFolded = GetBool( config, "game", "objective_tracker_folded", ObjectiveTrackerFolded );
 		GameSpeedPercent = GetInt( config, "game", "game_speed_percent", GameSpeedPercent, 20, 200 );
 		RotationMode = GetEnum( config, "game", "rotation_mode", RotationMode );
 		ExitViewTurnDegrees = GetInt( config, "game", "exit_view_turn_degrees", ExitViewTurnDegrees, 0, 180 );
@@ -234,6 +239,8 @@ public static class GameOptions
 		config.SetValue( "game", "animate_menus", AnimateMenus );
 		config.SetValue( "game", "radial_mouse_menu", RadialMouseMenu );
 		config.SetValue( "game", "show_tip_of_the_day", ShowTipOfTheDay );
+		config.SetValue( "game", "show_objective_tracker", ShowObjectiveTracker );
+		config.SetValue( "game", "objective_tracker_folded", ObjectiveTrackerFolded );
 		config.SetValue( "pad", "type", PadType.ToString() );
 		config.SetValue( "pad", "swap_xy", PadSwapXY );
 		config.SetValue( "pad", "swap_ab", PadSwapAB );

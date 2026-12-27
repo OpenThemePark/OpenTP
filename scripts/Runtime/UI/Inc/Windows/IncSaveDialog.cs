@@ -11,8 +11,8 @@ using System.Linq;
 public sealed partial class IncSaveDialog : Control
 {
 	private const float VirtualWidth = 2048, VirtualHeight = 1536;
-	private static readonly Color Ink = new( "1d3f6e" );
-	private static readonly Color ListText = new( "8ecbff" );
+	private static Color Ink => UiTheme.Color( "saves/ink" );
+	private static Color ListText => UiTheme.Color( "saves/list_text" );
 
 	private LevelLoader _loader = null!;
 	private Control _canvas = null!;
@@ -124,7 +124,7 @@ public sealed partial class IncSaveDialog : Control
 		_list.AddThemeStyleboxOverride( "panel", Box( Colors.Black, 8 ) );
 		_list.AddThemeStyleboxOverride( "focus", new StyleBoxEmpty() );
 		foreach ( var state in new[] { "selected", "selected_focus" } )
-			_list.AddThemeStyleboxOverride( state, Box( new Color( "2a68ad" ), 0 ) );
+			_list.AddThemeStyleboxOverride( state, Box( UiTheme.Color( "saves/list" ), 0 ) );
 		Style( _list, 34, ListText );
 		_list.ItemSelected += Picked;
 		_list.ItemActivated += Accept;
@@ -149,7 +149,7 @@ public sealed partial class IncSaveDialog : Control
 		_ok = Picture( "b_okay.MD2", 1500, 1150, 104, 104, Accept );
 		_ok.Name = "Okay";
 		_okVeil = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-		_okVeil.AddThemeStyleboxOverride( "panel", Box( new Color( 0.65f, 0.8f, 0.9f, 0.6f ), 52 ) );
+		_okVeil.AddThemeStyleboxOverride( "panel", Box( UiTheme.Color( "saves/ok_veil_panel" ), 52 ) );
 		Place( _okVeil, 1500, 1150, 104, 104 );
 		_canvas.AddChild( _okVeil );
 		Picture( "b_cancel.MD2", 1620, 1150, 104, 104, Cancel ).Name = "Cancel";
@@ -279,7 +279,7 @@ public sealed partial class IncSaveDialog : Control
 	{
 		if ( Selected < 0 ) return;
 		var file = _files[Selected];
-		if ( LevelLoader.ReadSave( file.Path ) is not { } save )
+		if ( LevelLoader.ReadSave( file.Path ) is not { } save || !file.Park.Equals( save.Level, StringComparison.OrdinalIgnoreCase ) )
 		{
 			_title.Text = T( "Unreadable save", "Sauvegarde illisible" );
 			return;
@@ -368,7 +368,7 @@ public sealed partial class IncSaveDialog : Control
 	private void TabStyle( Button tab, bool selected )
 	{
 		foreach ( var state in new[] { "normal", "hover", "pressed" } )
-			tab.AddThemeStyleboxOverride( state, Box( selected ? new Color( "e8f4ff" ) : new Color( "2367b0" ), 18 ) );
+			tab.AddThemeStyleboxOverride( state, Box( selected ? UiTheme.Color( "saves/tab" ) : UiTheme.Color( "saves/tab_2" ), 18 ) );
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
 			tab.AddThemeColorOverride( state, selected ? Ink : Colors.White );
 	}

@@ -25,9 +25,17 @@ public partial class LevelLoader
 			state.Channels = states.Where( other => other.Instance == state.Instance ).ToList();
 	}
 
+	// A restored RSE, its animation and its calendar all resume on the same
+	// frame. GameClockModule discards the frame used to load a park.
+	private ulong? _heldPresentationFrame;
+	internal bool HoldingRestoredFrame => _heldPresentationFrame == Engine.GetProcessFrames();
+
 	public override void _Process( double delta )
 	{
-		_animationModule.Process( delta );
+		if ( Finance != null && _clockModule.LoadingCheckpoint )
+			_heldPresentationFrame = Engine.GetProcessFrames();
+		else
+			_animationModule.Process( delta );
 		LowerBuiltSpecials();
 		// Time only passes in a playable park.
 		if ( Finance != null )
@@ -145,6 +153,9 @@ public partial class LevelLoader
 		public double Seconds;
 		public HashSet<int> Meshes = new();
 		public N.Vector3? Centre;
+		// A turn to a given heading, asked for on the way to a park.
+		public double Angle, From, Since, Duration;
+		public double? Heading;
 
 		public N.Matrix4x4[] Turn( N.Matrix4x4[] transforms, OpenTP.ModelFile.Mesh[] meshes )
 		{
@@ -161,7 +172,15 @@ public partial class LevelLoader
 				Centre = (low + high) / 2;
 			}
 			double eased = Seconds < 1 ? Seconds * Seconds / 2 : Seconds - 0.5;
-			var turn = N.Matrix4x4.CreateRotationY( (float)(eased * System.Math.Tau / 20), Centre.Value );
+			if ( Heading is {} heading )
+			{
+				double done = System.Math.Clamp( (Seconds - Since) / Duration, 0, 1 );
+				double way = System.Math.IEEERemainder( heading - From, System.Math.Tau );
+				Angle = From + way * done * done * (3 - 2 * done);
+			}
+			else
+				Angle = eased * System.Math.Tau / 20;
+			var turn = N.Matrix4x4.CreateRotationY( (float)Angle, Centre.Value );
 			var turned = (N.Matrix4x4[])transforms.Clone();
 			foreach ( int i in Meshes )
 				turned[i] *= turn;
@@ -427,9 +446,12 @@ public partial class LevelLoader
 		anim.RseEffects?.UpdateAnchors( animatedMeshTransforms );
 
 		UploadPose( anim.Instance, anim.Mesh, anim.Surfaces, animatedMeshTransforms,
-			surface => anim.Deformations?.Affects( surface ) == true,
+			surface => anim.Deformations?.Affects( surface ) == true || HeldPose( anim )?.Deformations?.Affects( surface ) == true,
 			(surface, vertices) =>
 			{
+				// What an earlier movement raised stays up where this one says nothing.
+				if ( HeldPose( anim ) is {} held )
+					held.Deformations?.Apply( surface, held.TransformDurationTicks, animatedMeshTransforms, vertices );
 				anim.Deformations?.Apply( surface, timeMs, animatedMeshTransforms, vertices );
 				return anim.Deformations?.ApplyUvs( surface, timeMs, anim.Surfaces[surface].Uvs ) ?? anim.Surfaces[surface].Uvs;
 			} );

@@ -12,49 +12,44 @@ public partial class LevelLoader
 {
 	/// <summary>
 	/// Cache of loaded TTF fonts by font name.
-	/// Key: font filename (e.g., "Arial"), Value: path to temp file containing font
+	/// Key: font filename (e.g., "Arial"), Value: resource path
 	/// </summary>
 	private readonly Dictionary<string, string> _fontCache = new();
 
-	/// <summary>
-	/// Load all TTF fonts from the extracted/fonts/ directory.
-	/// Fonts are pre-extracted from fonts.wad and available as TTF files.
-	/// Called once at project startup.
-	/// </summary>
+	// The portable build contains no fonts from a game installation. Keep
+	// mounted fonts alive so existing ResourceLoader callers work without
+	// extracting anything to the install folder or the player's profile.
+	private readonly List<FontFile> _mountedFonts = new();
+
 	public void LoadGlobalFonts()
 	{
-		try
+		const string dir = "res://extracted/fonts";
+		if ( DirAccess.DirExistsAbsolute( dir ) )
+			foreach ( string name in ResourceLoader.ListDirectory( dir ) )
+				if ( name.EndsWith( ".ttf", System.StringComparison.OrdinalIgnoreCase ) )
+					_fontCache[Path.GetFileNameWithoutExtension( name )] = $"{dir}/{name}";
+
+		if ( _fontCache.Count == 0 )
 		{
-			// Fonts are pre-extracted to extracted/fonts/ directory
-			var fontsDir = "res://extracted/fonts";
-			int fontCount = 0;
-			// ResourceLoader also lists the originals in an exported build, where DirAccess sees .import files.
-			foreach (string filename in ResourceLoader.ListDirectory(fontsDir))
+			try
 			{
-				// Only load TTF files (skip .import files)
-				if (filename.EndsWith(".ttf", System.StringComparison.OrdinalIgnoreCase))
+				foreach ( string file in _fs.GetFiles( "fonts.wad" ) )
 				{
-					try
-					{
-						var fontName = Path.GetFileNameWithoutExtension(filename);
-						var fontPath = fontsDir + "/" + filename;
-						
-						_fontCache[fontName] = fontPath;
-						fontCount++;
-					}
-					catch (System.Exception ex)
-					{
-						GD.PrintErr($"[LevelLoader] Failed to load font {filename}: {ex.Message}");
-					}
+					if ( !file.EndsWith( ".ttf", System.StringComparison.OrdinalIgnoreCase ) ) continue;
+					string name = Path.GetFileNameWithoutExtension( file );
+					string path = $"{dir}/{Path.GetFileName( file )}";
+					var font = new FontFile { Data = _fs.ReadAllBytes( file ) };
+					font.TakeOverPath( path );
+					_mountedFonts.Add( font );
+					_fontCache[name] = path;
 				}
 			}
-
-			GD.Print($"[LevelLoader] Loaded {fontCount} TTF fonts");
+			catch ( System.Exception ex ) when ( ex is IOException or InvalidDataException )
+			{
+				GD.PushWarning( $"[LevelLoader] Font archive unavailable ({ex.GetType().Name})" );
+			}
 		}
-		catch (System.Exception ex)
-		{
-			GD.PrintErr($"[LevelLoader] Error loading fonts: {ex.Message}");
-		}
+		GD.Print( $"[LevelLoader] Loaded {_fontCache.Count} TTF fonts" );
 	}
 
 	/// <summary>
@@ -79,7 +74,7 @@ public partial class LevelLoader
 	}
 
 	/// <summary>
-	/// Returns the names of all TTF fonts loaded from extracted/fonts.
+	/// Returns the names of all TTF fonts available to the park.
 	/// </summary>
 	public string[] GetLoadedFontNames()
 		=> _fontCache.Keys

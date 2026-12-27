@@ -17,6 +17,11 @@ public sealed class NativeArrival
 		_lastDeparture = turn;
 	}
 
+	public sealed record Snapshot( uint LastDeparture, int Aboard, bool Offloading );
+
+	public Snapshot Capture() => new( _lastDeparture, Aboard, Offloading );
+	public void Restore( Snapshot s ) => (_lastDeparture, Aboard, Offloading) = (s.LastDeparture, s.Aboard, s.Offloading);
+
 	/// <summary>+0x0c.</summary>
 	public int Aboard { get; private set; }
 
@@ -42,13 +47,28 @@ public sealed class NativeArrival
 		return count + inPark > 1500 ? 1500 - inPark : count;
 	}
 
+	/// <summary>tp.exe 004cf5b0. World truncates the weather-adjusted score before division.</summary>
+	public static int CountWorld( ArrivalSettings settings, int score, bool raining, int inPark,
+		bool winningSequence = false, bool online = false )
+	{
+		if ( winningSequence ) return 0;
+		int weighted = unchecked((int)((score + settings.NewParkBonus) * (double)(raining ? 0.8f : 1.2f)));
+		int count = Math.Max( settings.MinPeople, weighted / Math.Max( 1, settings.PointsPerVisitor ) );
+		int capacity = online ? 500 : 1500;
+		return unchecked((uint)(count + inPark)) > capacity ? capacity - inPark : count;
+	}
+
+	/// <summary>One park turn with externally supplied readings.</summary>
+	public void Tick( uint turn, int phase, bool someoneWaits, Func<int> count, Action spawn, Action<int> command )
+		=> Tick( turn, () => phase, () => someoneWaits, count, spawn, command );
+
 	/// <summary>One park turn.</summary>
 	/// <param name="count">The size of a load leaving now.</param>
 	/// <param name="command">
 	/// 0064fb90: tells the running vehicle to go on, or with none running calls one:
 	/// 1 the bus, 2 the helicopter, 3 the monorail, 0 any of them.
 	/// </param>
-	public void Tick( uint turn, int phase, bool someoneWaits, Func<int> count, Action spawn, Action<int> command )
+	public void Tick( uint turn, Func<int> readPhase, Func<bool> readWaiting, Func<int> count, Action spawn, Action<int> command )
 	{
 		if ( !Offloading && (turn >> 2) - (_lastDeparture >> 2) > (uint)_settings.TimeBetweenArrivals )
 		{
@@ -58,6 +78,7 @@ public sealed class NativeArrival
 
 		if ( Offloading )
 		{
+			int phase = readPhase();
 			if ( phase is -1 or 6 )
 				command( Aboard < 36 ? 1 : Aboard <= 60 ? 2 : 3 );
 			else if ( phase == 2 )
@@ -76,12 +97,17 @@ public sealed class NativeArrival
 			}
 		}
 
+		// tp.exe 004cf4b6..004cf538 and Game.exe 005bcc30..005bccaf
+		// sample the queue and phase after dispatch. A newly called vehicle is
+		// already in phase 1 and must not also receive the departure trigger.
+		bool someoneWaits = readWaiting();
+		int returnPhase = readPhase();
 		if ( !someoneWaits )
 		{
-			if ( phase == 4 )
+			if ( returnPhase == 4 )
 				command( 0 );
 		}
-		else if ( phase is -1 or 0 || phase == 2 && Aboard == 0 )
+		else if ( returnPhase is -1 or 0 || returnPhase == 2 && Aboard == 0 )
 			command( 0 );
 	}
 }

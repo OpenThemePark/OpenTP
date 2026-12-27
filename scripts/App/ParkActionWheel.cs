@@ -12,8 +12,9 @@ internal sealed partial class ParkActionWheel : Control
 	private bool _stickAimed;
 	private int _device;
 	private Vector2? _pointer;
+	private string? _operationTitle;
 	private float Radius => Mathf.Min( Size.X, Size.Y ) * 0.305f;
-	private Vector2 Centre => _pointer?.Clamp( new Vector2( 1.36f, 1.08f ) * Radius,
+	private Vector2 Centre => _pointer?.Clamp( new Vector2( 1.36f, _operationTitle == null ? 1.08f : 1.32f ) * Radius,
 		Size - new Vector2( 1.36f, 1.30f ) * Radius ) ?? Size / 2;
 	private static bool French => GameOptions.Language == GameLanguage.French;
 
@@ -39,6 +40,7 @@ internal sealed partial class ParkActionWheel : Control
 			_items.Insert( (_items.Count + 1) / 2, action );
 		}
 		_target = target;
+		_operationTitle = target.ObstacleOperation;
 		Present( device, pointer );
 	}
 
@@ -83,6 +85,7 @@ internal sealed partial class ParkActionWheel : Control
 		Hide();
 		_target = null;
 		_tools = null;
+		_operationTitle = null;
 	}
 
 	public override void _ExitTree() => Close();
@@ -182,6 +185,12 @@ internal sealed partial class ParkActionWheel : Control
 			DrawString( font, at + new Vector2( -width/2, size*0.34f ), text, HorizontalAlignment.Center, width, size, colour );
 		}
 		int fontSize = Mathf.Max( 12, Mathf.RoundToInt( radius * 0.078f ) );
+		if ( _operationTitle is { } title )
+		{
+			var header = new Rect2( center + new Vector2( -1.35f, -1.27f ) * radius, new Vector2( 2.7f, 0.2f ) * radius );
+			DrawRect( header, UiTheme.Color( "radial_menu/draw_rect" ) );
+			Caption( header.GetCenter(), title, header.Size.X * 0.95f, fontSize, Colors.White );
+		}
 		for ( int i = 0; i < _items.Count; i++ )
 		{
 			var item = _items[i];
@@ -200,21 +209,21 @@ internal sealed partial class ParkActionWheel : Control
 			points[66] = points[0];
 			var color = new Color( item.Disabled ? "526573" : item.Destructive ? "be3945" : selected ? "168dda" : "095d9a" );
 			DrawColoredPolygon( points[..66], color );
-			DrawPolyline( points, selected ? Colors.White : new Color( 1,1,1,0.35f ), selected ? 4 : 1.5f, true );
+			DrawPolyline( points, selected ? Colors.White : UiTheme.Color( "radial_menu/draw_polyline" ), selected ? 4 : 1.5f, true );
 			Vector2 pos = origin + direction * radius * 0.65f;
-			var ink = item.Disabled ? new Color( "bac6cd" ) : Colors.White;
+			var ink = item.Disabled ? UiTheme.Color( "radial_menu/ink" ) : Colors.White;
 			Caption( pos + Vector2.Down*radius*0.062f, item.ShortLabel ?? item.Label, radius*0.48f, fontSize, ink );
 			DrawSymbol( pos - Vector2.Down*radius*0.077f, radius*0.057f, item.Id, ink );
 		}
 		// Only the indicator sits in the middle: the park stays visible around it.
 		var aim = _selected < 0 ? center : center + Vector2.FromAngle( _selected*arc - Mathf.Pi/2 )*radius*0.17f;
-		DrawCircle( aim, radius*0.082f, new Color( "082a47" ), true, -1, true );
+		DrawCircle( aim, radius*0.082f, UiTheme.Color( "radial_menu/draw_circle" ), true, -1, true );
 		DrawCircle( aim, radius*0.062f, Colors.White, true, -1, true );
 		string hint = French ? $"Visez, puis relâchez  {GameOptions.PadName( "triangle" )}  pour valider     {GameOptions.PadName( "circle" )}  Annuler" : $"Aim, then release  {GameOptions.PadName( "triangle" )}  to confirm     {GameOptions.PadName( "circle" )}  Cancel";
 		if ( _pointer.HasValue ) hint = French ? "Clic gauche   Valider     Clic droit   Annuler" : "Left click   Confirm     Right click   Cancel";
 		if ( _selected >= 0 ) hint = _items[_selected].Label;
 		var bar = new Rect2( center + new Vector2( -radius*1.35f, radius*1.09f ), new Vector2( radius*2.7f, radius*0.2f ) );
-		DrawRect( bar, new Color( "082a47" ) );
+		DrawRect( bar, UiTheme.Color( "radial_menu/draw_rect" ) );
 		Caption( bar.GetCenter(), hint, bar.Size.X*0.95f, fontSize, Colors.White );
 	}
 

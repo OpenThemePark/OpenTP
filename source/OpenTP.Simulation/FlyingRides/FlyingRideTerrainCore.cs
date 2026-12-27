@@ -18,6 +18,40 @@ public interface IFlyingRideTerrainServices
 
 public static class FlyingRideTerrainCore
 {
+    /// <summary>
+    /// 00666d20 → 00666be0 → 005d9560. Returns the object slot only. The native
+    /// helper also rewrites its private coordinate copies after walking the chain.
+    /// Use as IFlyingRideTerrainServices.ReadCellObjectId with a bound map image.
+    /// </summary>
+    public static ushort ReadCellObjectId(int cellX, int cellZ, IFlyingRideTerrainMemory memory)
+    {
+        unchecked
+        {
+            int row = (int)U32(memory, 0xa025d4);
+            if (row != 0)
+            {
+                int start = (int)U32(memory, 0xa025d0);
+                if (start != 0 && cellX >= start - 1 && cellX <= (int)U32(memory, 0xa025d8) + 1 && cellZ == row)
+                    return U16(memory, U32(memory, 0xaa1484) + 0x1eab66);
+            }
+            if ((uint)cellX >= 128 || (uint)cellZ >= 128) return 0;
+            uint first = U32(memory, 0xaa1484) + 0x418;
+            uint cell = first + (uint)(cellZ * 128 + cellX + 1) * 0x48;
+            if (U32(memory, cell + 8) is not (4 or 9 or 10) && U32(memory, cell + 0x24) == 0) return 0;
+            uint root = first + U16(memory, cell + 0x10) * 0x48u;
+            ushort slot = U16(memory, root + 0x28);
+            for (int count = 0; slot != 0; count++)
+            {
+                if (count == ushort.MaxValue) throw new InvalidDataException("Cyclic object list in flying ride map");
+                uint obj = U32(memory, 0xaa18b0 + slot * 20u);
+                if (obj == 0) throw new InvalidDataException("Unbound object in flying ride map");
+                if (memory.ReadByte(obj + 2) == 3) return slot;
+                slot = U16(memory, obj + 0xa);
+            }
+            return 0;
+        }
+    }
+
     /// <summary>006b4df0..006b4f80; signed DWORD wrapping, 99 presence-only entries.</summary>
     public static int GetDistanceCost(int x, int z, IFlyingRideTerrainMemory memory,
         IFlyingRideTerrainServices services, FlyingRideNumericAdmission admission)

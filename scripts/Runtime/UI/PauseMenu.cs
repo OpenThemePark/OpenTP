@@ -121,7 +121,7 @@ public partial class PauseMenu : CanvasLayer
 		var french = GameOptions.Language == GameLanguage.French;
 
 		var side = new Panel { AnchorBottom = 1f, OffsetRight = 600 };
-		side.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = new Color( 0.29f, 0.61f, 0.83f, 0.95f ) } );
+		side.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = UiTheme.Color( "pause/side_panel" ) } );
 		root.AddChild( side );
 
 		var column = new VBoxContainer { Position = new Vector2( 50, 56 ), Size = new Vector2( 500, 960 ) };
@@ -195,19 +195,19 @@ public partial class PauseMenu : CanvasLayer
 
 		StyleBoxFlat Box( Color colour, bool outlined )
 		{
-			var box = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 92, ShadowColor = new Color( 0, 0, 0, 0.2f ),
+			var box = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 92, ShadowColor = UiTheme.Color( "pause/box_shadow_color" ),
 				ShadowSize = 2, ShadowOffset = new Vector2( 0, 3 ) };
 			box.SetCornerRadiusAll( 14 );
 			if ( outlined )
 			{
-				box.SetBorderWidthAll( 4 );
+				box.SetBorderWidthAll( UiTheme.Size( "button_border" ) );
 				box.BorderColor = Colors.White;
 			}
 			return box;
 		}
-		button.AddThemeStyleboxOverride( "normal", Box( new Color( "2f6d99" ), false ) );
-		button.AddThemeStyleboxOverride( "hover", Box( new Color( "3a82b5" ), true ) );
-		button.AddThemeStyleboxOverride( "pressed", Box( new Color( "24587d" ), true ) );
+		button.AddThemeStyleboxOverride( "normal", Box( UiTheme.Color( "pause/button_normal" ), false ) );
+		button.AddThemeStyleboxOverride( "hover", Box( UiTheme.Color( "pause/button_hover" ), true ) );
+		button.AddThemeStyleboxOverride( "pressed", Box( UiTheme.Color( "pause/button_pressed" ), true ) );
 
 		var picture = new Control { Size = new Vector2( 92, 84 ), MouseFilter = Control.MouseFilterEnum.Ignore };
 		picture.Draw += () => DrawSymbol( picture, symbol, new Vector2( 46, 42 ) );
@@ -258,7 +258,7 @@ public partial class PauseMenu : CanvasLayer
 	{
 		var panel = new PanelContainer { Position = new Vector2( 850, 190 ), Size = new Vector2( 840, 700 ),
 			MouseFilter = Control.MouseFilterEnum.Ignore };
-		var box = new StyleBoxFlat { BgColor = new Color( 0.05f, 0.17f, 0.30f, 0.72f ) };
+		var box = new StyleBoxFlat { BgColor = UiTheme.Color( "pause/box_bg_color" ) };
 		box.SetCornerRadiusAll( 28 );
 		box.SetContentMarginAll( 40 );
 		panel.AddThemeStyleboxOverride( "panel", box );

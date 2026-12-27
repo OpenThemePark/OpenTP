@@ -11,6 +11,8 @@ public sealed partial class Bf4Label : Control
 
 	private readonly Dictionary<char, Glyph> _glyphs = new();
 	private string _text = "";
+	private int _fallbackSize;
+	private int FallbackSize => Mathf.RoundToInt( _fallbackSize * PixelScale );
 	private Color _colour = Colors.White;
 
 	/// <summary>Screen pixels per font pixel.</summary>
@@ -26,17 +28,24 @@ public sealed partial class Bf4Label : Control
 	public void SetFont( string fontName, GameLanguage language )
 	{
 		_glyphs.Clear();
+		_fallbackSize = fontName == "CASHBIG" ? 56 : 30;
 		string path = $"Language/{UiText.LangFolder( language )}/{fontName}.bf4";
 		try
 		{
-			var bytes = OpenTP.Common.GlobalNamespace.FileSystem.ReadAllBytes( path );
+			var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+			if ( !fs.FileExists( path ) )
+				path = fs.FileExists( $"Language/English/{fontName}.bf4" )
+					? $"Language/English/{fontName}.bf4" : $"Language/French/{fontName}.bf4";
+			var bytes = fs.ReadAllBytes( path );
 			foreach ( var glyph in new OpenTP.BF4File( new System.IO.MemoryStream( bytes ) ).Glyphs )
 				_glyphs[(char)glyph.CharacterCode] = new Glyph( Texture( glyph ),
 					new Vector2( (sbyte)glyph.OffsetX, (sbyte)glyph.OffsetY ), glyph.Advance );
 		}
 		catch ( System.Exception ex )
 		{
-			GD.PushWarning( $"[Bf4Label] {path}: {ex.Message}" );
+			// Never mix a partially decoded alphabet with a fallback font.
+			_glyphs.Clear();
+			GD.Print( $"[Bf4Label] Using fallback for {path}: {ex.Message}" );
 		}
 		Refresh();
 	}
@@ -52,6 +61,12 @@ public sealed partial class Bf4Label : Control
 
 	private void Refresh()
 	{
+		if ( !HasFont )
+		{
+			CustomMinimumSize = ThemeDB.FallbackFont.GetStringSize( _text, fontSize: FallbackSize );
+			QueueRedraw();
+			return;
+		}
 		float width = 0, height = 0;
 		foreach ( char c in _text )
 		{
@@ -75,6 +90,13 @@ public sealed partial class Bf4Label : Control
 	{
 		if ( colour.A <= 0 )
 			return;
+		if ( !HasFont )
+		{
+			var font = ThemeDB.FallbackFont;
+			DrawString( font, origin + new Vector2( 0, font.GetAscent( FallbackSize ) ), _text,
+				fontSize: FallbackSize, modulate: colour );
+			return;
+		}
 		float pen = 0;
 		foreach ( char c in _text )
 		{

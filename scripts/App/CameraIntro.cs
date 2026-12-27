@@ -216,7 +216,7 @@ public partial class CameraIntro : Node
         // After the sequence the view stays on the tabletop until the level changes.
         if (HasMeta("intro_finished"))
         {
-            _camera.GlobalTransform = _keys[last];
+            if (!_camera.HasMeta("diving")) _camera.GlobalTransform = _keys[last];
             return;
         }
         float tick = Mathf.Min(last, (float)(_elapsed * 1000 / _loader.AnimationTickMs));

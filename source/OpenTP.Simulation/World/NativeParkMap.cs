@@ -17,6 +17,15 @@ public sealed class NativeParkMap : INativeWalkMap
 	private readonly NativeTile[] _ground = new NativeTile[Size * Size];
 	private readonly NativeTile[] _tiles = new NativeTile[Size * Size];
 	private readonly uint[] _blocks = new uint[64];
+	// Ground changes invalidate an existing route using these block timestamps.
+	internal uint[] BlockStamps => [.. _blocks];
+	internal uint CurrentStamp => _stamp;
+	internal void RestoreStamps( uint stamp, uint[] blocks )
+	{
+		_stamp = stamp;
+		blocks.CopyTo( _blocks, 0 );
+	}
+
 	private uint _stamp;
 
 	/// <param name="baseMap">The whole base.map file.</param>
@@ -69,6 +78,35 @@ public sealed class NativeParkMap : INativeWalkMap
 	}
 
 	public NativeTile TileAt( int x, int y ) => _tiles[y * Size + x];
+
+	// Game.exe 0041aeb6..0041aef8. Water Building 2702 changes the
+	// central H cells to dots (0098df88), not X (0098dfdc) or paths.
+	public void ClearObstacleWall( int x, int y )
+	{
+		if ( x is < 0 or >= Size || y is < 0 or >= Size ) return;
+		int index = y * Size + x;
+		if ( _ground[index].Type != 5 ) return;
+		var ground = _ground[index] with { Type = 0, ExitDirection = 0 };
+		if ( _tiles[index].Type == 5 ) _tiles[index] = ground;
+		_ground[index] = ground;
+		Touch( x, y );
+	}
+
+	// Obstacle.AfterShape (009a3e90), ',' in table 0098dfe8:
+	// 0041aeb6..0041aef8 selects tile 0x1e, direction zero. Preserve
+	// the word read by 0067f6f0. A bridge does not add a player path.
+	public void OpenDeck( int x, int y )
+	{
+		if ( x is < 0 or >= Size || y is < 0 or >= Size )
+			throw new ArgumentOutOfRangeException();
+		int index = y * Size + x;
+		if ( _ground[index].Type == 0x1e ) return;
+		var deck = _ground[index] with { Type = 0x1e, ExitDirection = 0 };
+		if ( _tiles[index].Type == _ground[index].Type )
+			_tiles[index] = deck;
+		_ground[index] = deck;
+		Touch( x, y );
+	}
 
 	/// <summary>Lays or removes a path tile; routes across its 16 tile block are searched again.</summary>
 	public void SetPath( int x, int y, bool path )

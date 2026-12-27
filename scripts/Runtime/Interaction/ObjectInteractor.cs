@@ -19,6 +19,8 @@ public partial class ObjectInteractor : Node3D
 	private const int MenuTriggerObstacleAnimationId = 104;
 	internal const int MenuDestroyId = 105;
 	internal const int MenuRideSettingsId = 106;
+	private const int MenuResolveObstacleId = 111;
+	private const int MenuObjectivesId = 112;
 
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex, string ParamName), Variant> _originalShaderParams = new();
 	private readonly Dictionary<(MeshInstance3D Mesh, int SurfaceIndex), Color> _originalStandardAlbedoColors = new();
@@ -77,9 +79,28 @@ public partial class ObjectInteractor : Node3D
 
 	internal Node3D? Target => ParentObject;
 
-	internal bool HasWindow => EntranceGate != null || AttractionStatus != null;
+	private enum FacilityWindow { None, Research, Training }
 
-	/// <summary>The window a click opens: the park's gates, or the attraction's own.</summary>
+	private FacilityWindow Facility
+	{
+		get
+		{
+			if ( ParentObject is not { } root || OwningLevel is not { } level ||
+				 level.CatalogObject( root.GetMeta( "dbg_catalog_id", "" ).AsString() ) is not { } definition )
+				return FacilityWindow.None;
+
+			if ( definition.Metadata?.Usage.ThinkingSpace == true )
+				return FacilityWindow.Research;
+
+			return !level.IsWorldPark && LevelLoader.IsTrainingRoom( definition.WadName )
+				? FacilityWindow.Training : FacilityWindow.None;
+		}
+	}
+
+	internal bool HasWindow => EntranceGate != null ||
+		(Facility != FacilityWindow.None && ParkUi != null) || AttractionStatus != null;
+
+	/// <summary>Opens the park gate, facility or attraction window for the selected object.</summary>
 	internal void OpenWindow()
 	{
 		if ( EntranceGate != null )
@@ -87,8 +108,22 @@ public partial class ObjectInteractor : Node3D
 			if ( OwningLevel?.Finance is { } finance )
 				EntranceDialog.Open( GetTree().Root, finance );
 		}
-		else if ( OwningLevel is { } level && ParentObject != null )
-			RideDialog.Open( GetTree().Root, level, ParentObject );
+		else
+		{
+			switch ( Facility )
+			{
+				case FacilityWindow.Research when ParkUi is { } researchUi:
+					researchUi.Build.OpenResearchLab();
+					break;
+				case FacilityWindow.Training when ParkUi is { } trainingUi:
+					trainingUi.Build.OpenTraining();
+					break;
+				default:
+					if ( OwningLevel is { } level && ParentObject != null )
+						RideDialog.Open( GetTree().Root, level, ParentObject );
+					break;
+			}
+		}
 	}
 
 	public override void _Process( double delta )
@@ -199,7 +234,7 @@ public partial class ObjectInteractor : Node3D
 			bool isObstacle = parent.HasMeta( "dbg_is_obstacle" ) && (bool)parent.GetMeta( "dbg_is_obstacle" );
 			bool isOutsideFeature = parent.HasMeta( "dbg_is_outside_feature" ) && (bool)parent.GetMeta( "dbg_is_outside_feature" );
 			bool isGateLike = IsGateLikeObject();
-			_isMouseInteractionEnabled = _whichUiType != 4 || isObstacle || isGateLike;
+			_isMouseInteractionEnabled = _whichUiType != 4 || isObstacle || isGateLike || Facility != FacilityWindow.None;
 			_hoverHighlightEnabled = !isObstacle && !isOutsideFeature;
 		}
 
@@ -470,6 +505,12 @@ public partial class ObjectInteractor : Node3D
 	private IncUi? ParkUi => OwningLevel?.GetParent().FindChild( "IncUi", true, false ) as IncUi;
 	private static bool French => GameOptions.Language == GameLanguage.French;
 
+	private int MissionObstacleId => IsObstacleObject() && ParentObject is { } root
+		? root.GetMeta( "dbg_sam_id", 0 ).AsInt32() : 0;
+
+	internal string? ObstacleOperation => MissionObstacleId is > 0 and var id
+		? ParkUi?.Build.Missions.ObstacleOperation( id )?.Replace( '\n', ' ' ) : null;
+
 	internal readonly record struct WheelItem( int Id, string Label, bool Disabled = false,
 		bool Destructive = false, string? ShortLabel = null );
 
@@ -479,6 +520,15 @@ public partial class ObjectInteractor : Node3D
 		if ( ParentObject is not {} root || OwningLevel is not {} level ) return items;
 		var terrain = level.TerrainRuntime as ParkTerrainRuntime;
 		var ui = ParkUi;
+		int obstacleId = MissionObstacleId;
+		if ( obstacleId > 0 && ui?.Build.Missions is { } missions && missions.ObstacleOperation( obstacleId ) != null )
+		{
+			if ( missions.CanResolveObstacle( obstacleId ) )
+				items.Add( new( MenuResolveObstacleId, French ? "Résoudre" : "Resolve" ) );
+			items.Add( new( MenuObjectivesId, French ? "Ouvrir les objectifs" : "Open objectives",
+				ShortLabel: French ? "Objectifs" : "Objectives" ) );
+			return items;
+		}
 		var info = RideDialog.Settings( level, root );
 		var status = AttractionStatus;
 		var gate = EntranceGate;
@@ -498,13 +548,29 @@ public partial class ObjectInteractor : Node3D
 		if ( gate != null || status != null || special )
 		{
 			bool open = gate?.GateOpen ?? (!special && status == RideStatus.Open);
-			bool disabled = gate?.GateBusy ?? (special ? level.OnClosedLand( root ) : status is not (RideStatus.Open or RideStatus.Closed));
-			items.Add( new( MenuOpenCloseId, UiText.Line( open ? UiString.CtxClose : UiString.CtxOpen ), disabled ) );
+			bool disabled = gate?.GateBusy ?? (special ? level.OnClosedLand( root ) : status is not { } current || !level.CanToggleRide( root, current ));
+			string label = UiText.Line( open ? UiString.CtxClose : UiString.CtxOpen );
+			if ( special && level.IsFixedQueueRide( root ) )
+			{
+				disabled = !level.CanOpenFixedQueueRide( root, ui?.Build.Missions );
+				if ( !level.OnClosedLand( root ) && level.Campaign && level.FixedQueueInfo( root ) is { } fixedRide )
+				{
+					var requirements = new List<string>();
+					if ( fixedRide.Usage.GoldenTicketCost > 0 )
+						requirements.Add( $"{fixedRide.Usage.GoldenTicketCost} ticket(s)" );
+					if ( disabled )
+						for ( int i = 0; i < fixedRide.SpecialSkills.Length; ++i )
+							if ( fixedRide.SpecialSkills[i] > 0 )
+								requirements.Add( $"{fixedRide.SpecialSkills[i]} × {UiText.Personnel( "ABILITIES", i + 1 )}" );
+					if ( requirements.Count != 0 ) label += $" ({string.Join( ", ", requirements )})";
+				}
+			}
+			items.Add( new( MenuOpenCloseId, label, disabled ) );
 		}
 		if ( gate != null )
 			items.Add( new( MenuEditEntranceId, French ? "Modifier l’entrée" : "Edit entrance", level.Finance == null,
 				ShortLabel: French ? "Entrée" : "Entrance" ) );
-		if ( gate == null && !special && terrain?.DemolitionTile( root ) != null )
+		if ( gate == null && !special && !level.IsFixedQueueRide( root ) && terrain?.DemolitionTile( root ) != null )
 		{
 			string remove = French ? "Supprimer" : "Delete";
 			string label = remove;
@@ -551,7 +617,8 @@ public partial class ObjectInteractor : Node3D
 		var level = OwningLevel!;
 		var root = ParentObject!;
 		var info = level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata;
-		string title = info == null ? root.Name.ToString() : UiText.ObjectSign( info.Id )?.Replace( '\n', ' ' ) ?? info.Name;
+		string title = ObstacleOperation ??
+			(info == null ? root.Name.ToString() : UiText.ObjectSign( info.Id )?.Replace( '\n', ' ' ) ?? info.Name);
 		var heading = new Label { Text = title, Position = new Vector2( 14, 12 ), MouseFilter = Control.MouseFilterEnum.Ignore };
 		heading.AddThemeColorOverride( "font_color", Colors.White );
 		heading.AddThemeFontSizeOverride( "font_size", 27 );
@@ -605,7 +672,12 @@ public partial class ObjectInteractor : Node3D
 					if ( !gate.GateBusy ) gate.SetGateOpen( !gate.GateOpen );
 				}
 				else if ( RideVm is { IsUnbuiltSpecial: true } ride )
-					ride.BuildSpecial();
+				{
+					if ( owner.IsFixedQueueRide( root ) )
+						owner.OpenFixedQueueRide( root, ParkUi?.Build.Missions, ParkUi?.Cursor );
+					else
+						ride.BuildSpecial();
+				}
 				else if ( AttractionStatus is {} status )
 					RideDialog.Toggle( OwningLevel!, ParentObject!, status );
 				else if ( IsObstacleObject() || IsGateLikeObject() )
@@ -628,6 +700,13 @@ public partial class ObjectInteractor : Node3D
 					AnimationWindow.OpenForTarget( ParentObject );
 				else
 					GD.PrintErr( $"[{parentName}] Animation debug window is not available" );
+				break;
+			case MenuResolveObstacleId:
+				ParkUi?.Build.Missions.ResolveObstacle( MissionObstacleId );
+				break;
+			case MenuObjectivesId:
+				if ( ObstacleOperation != null )
+					ParkUi?.Build.OpenObjectives();
 				break;
 			case MenuTriggerObstacleAnimationId:
 				TriggerInteractiveDebugAnimation();

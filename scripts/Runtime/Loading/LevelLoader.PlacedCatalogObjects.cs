@@ -39,8 +39,11 @@ public partial class LevelLoader
 		placementPosition = AlignModelOrigin( root, placementPosition, footprint, turns );
 		root.GlobalPosition = placementPosition;
 		// Read the finished pose, before the construction clips move it.
-		var opened = OpenFloorUnder( root, footprint );
-		ConformBaseToTerrain( root, footprint, opened );
+		if ( !IsWorldPark || definition.Metadata.Addon?.UpgradeType != 1 )
+		{
+			var opened = OpenFloorUnder( root, footprint );
+			ConformBaseToTerrain( root, footprint, opened );
+		}
 		BindObjectInteractionRecursive( root );
 		AttachPlacedObjectAnimationControllers( definition, root, animationsBefore, animationsAfter );
 		TriggerConstructAnimationsUnder( root );
@@ -53,20 +56,27 @@ public partial class LevelLoader
 	public Node3D? PlaceCatalogObjectAtTileById( string objectId, int tileX, int tileY )
 	{
 		var definition = _objectCatalog.Get( objectId );
-		if ( definition?.Metadata == null || !_terrainModule.CanPlaceObject( definition.Metadata, tileX, tileY ) )
+		if ( definition?.Metadata is not { IsPhotoBooth: false } || !_terrainModule.CanPlaceObject( definition.Metadata, tileX, tileY ) )
 			return null;
 
-		var root = SpawnPlacedCatalogObject( definition, new Vector2I( tileX, tileY ) );
+		return PlaceCatalogueBuilding( definition, new Vector2I( tileX, tileY ) );
+	}
+
+	// Keep the selected rotation, including on a second instance of the same ride.
+	private Node3D? PlaceCatalogueBuilding( IGameObject definition, Vector2I anchor )
+	{
+		var (tileX, tileY) = (anchor.X, anchor.Y);
+		var root = SpawnPlacedCatalogObject( definition, anchor );
 		if ( root == null )
 			return null;
 
-		if ( !_terrainModule.PlaceObjectFootprint( definition.Metadata, tileX, tileY ) )
+		if ( !_terrainModule.PlaceObjectFootprint( definition.Metadata!, tileX, tileY ) )
 		{
 			root.QueueFree();
 			return null;
 		}
 
-		_terrainModule.RegisterPlacedObject( root, definition.Metadata, tileX, tileY );
+		_terrainModule.RegisterPlacedObject( root, definition.Metadata!, tileX, tileY );
 		return root;
 	}
 
@@ -281,11 +291,13 @@ public partial class LevelLoader
 			texAnimEnabled: true,
 			wadTexNames: wadTexNames,
 			supplementalMeshNames: definition.Metadata.SupplementalMeshes,
+			skipRideTemplateMeshes: IsWorldKart( definition.Metadata ),
 			runtimeWadStem: definition.WadName );
 		ApplyCatalogObjectSceneRotation( root, definition.Metadata, definition.WadPath, "placed_template", definition.WadName );
 		RememberModelOrigin( root, definition );
 
-		root.AddChild( new ObjectInteractor() );
+		if ( !IsWorldPark || definition.Metadata.Addon?.UpgradeType != 1 )
+			root.AddChild( new ObjectInteractor() );
 
 		return root;
 	}

@@ -10,11 +10,13 @@ namespace OpenTP.Simulation.Visitors;
 /// at 006118d0 with 00612740 and 00611da0, and the bin states of 00614a40 and 00616f10.
 /// </summary>
 /// <remarks>
-/// Not ported: the weather tick, pranks, balloons and other items in hand, and the special
+/// Not ported: the weather tick, umbrellas, and the special
 /// ingredient of food.
 /// </remarks>
 public sealed partial class NativeVisitors
 {
+	public bool CollectIncSideshowRatings { get; init; }
+
 	/// <summary>PeepInfo.RideVomitDivisor in Standard.sam.</summary>
 	public int RideVomitDivisor { get; set; } = 10;
 
@@ -34,8 +36,10 @@ public sealed partial class NativeVisitors
 			return;
 
 		var cell = Cell( person );
-		if ( _litter.ContainsKey( cell ) )
+		// 005d8c80: a stink bomb is region 5, not a common piece of litter.
+		if ( _litter.TryGetValue( cell, out int mark ) && mark != Stinkbomb )
 			Cheer( person, -1 );
+		if ( _settings.Pranks != null ) SmellStinkbombs( person, cell );
 		Cheer( person, EntertainmentAt( cell ) );
 
 		if ( (_turn & 15) == 0 )
@@ -70,6 +74,20 @@ public sealed partial class NativeVisitors
 				_park.Voice( person, 0x85 );
 			Think( person, mood );
 		}
+
+		// 00619e63..00619eb6 follows the mood draw. Tick() skips riders.
+		if ( person.Balloon is { } held && _map.TileAt( cell.X, cell.Y ).Type is 0 or 1 or 3 or 9 or 10 )
+		{
+			if ( held.Life == 1 ) ReleaseBalloon( person );
+			else person.Balloon = held with { Life = held.Life - 1 };
+		}
+	}
+
+	// 00613d00: a normal expiry does not drop litter.
+	private void ReleaseBalloon( NativeVisitor person )
+	{
+		person.Balloon = null;
+		Cheer( person, -_settings.MediumHappinessChange );
 	}
 
 	// 005b1690 counts over a square of four tiles around: the litter against the path tiles.
@@ -159,6 +177,7 @@ public sealed partial class NativeVisitors
 
 		if ( stall is { Kind: StallKind.Sideshow } && !person.Won )
 		{
+			if ( CollectIncSideshowRatings ) ride.Ratings.RecordUnrated();
 			Think( person, NativeThought.Disliked );
 			Cheer( person, -_settings.SmallHappinessChange );
 			ride.Served( person.Happiness );
@@ -168,7 +187,9 @@ public sealed partial class NativeVisitors
 		var before = person.Happiness;
 		if ( stall is { Kind: StallKind.Sideshow } )
 			person.PrizesWon++;
-		ApplyExcitement( person, ride );
+		int satisfaction = ApplyExcitement( person, ride ) + ride.Settings.HappinessEffect;
+		if ( stall == null || CollectIncSideshowRatings && stall.Kind == StallKind.Sideshow )
+			ride.Ratings.Record( satisfaction );
 		Cheer( person, ride.Settings.HappinessEffect );
 		if ( stall != null )
 		{
@@ -180,6 +201,15 @@ public sealed partial class NativeVisitors
 					person.Hunger = Bound( person.Hunger - stall.Hunger );
 					person.Litter = Bound( person.Litter + stall.Litter );
 					person.Toilet = Bound( person.Toilet + stall.ToiletNeed );
+					if ( ride.Settings.IncAppearanceEffect == 1 )
+					{
+						// 006130b2..0061315a. The second draw belongs to the
+						// goods quality check, even for the default quality 50.
+						person.Balloon = NativeBalloon.Issue( _random.Next() );
+						_random.Next();
+					}
+					else if ( ride.Settings.IncAppearanceEffect == 2 )
+						SettleCostume( person );
 					break;
 				case StallKind.Sideshow when stall.Prize > 0 && ride.Price > 0:
 					Cheer( person, (int)(Math.Log2( (double)stall.Prize / ride.Price ) * 15) );
@@ -190,6 +220,14 @@ public sealed partial class NativeVisitors
 					break;
 			}
 		}
+
+		// 00612889 and 00613448..0061356e. The walker is at the door, before
+		// the exit step. Only a missing link resets +0x208 on a failed offer.
+		if ( ride.PhotoBoothId == 0 )
+			person.PhotoTargetId = 0;
+		else if ( Ride( ride.PhotoBoothId ) is { Queue.Length: > 0 } booth &&
+			_settings.PhotoScore( Cell( person ), booth.Queue.Back, satisfaction ) > _settings.PhotoThreshold )
+			person.PhotoTargetId = booth.Id;
 
 		// A shop's change also weighs the quality and portion, which are not ported.
 		if ( stall is not { Kind: StallKind.Shop or StallKind.Toilet } )
@@ -218,7 +256,16 @@ public sealed partial class NativeVisitors
 	// 00612740, the toilet branch, and 005e78e0.
 	private void UseToilet( NativeVisitor person, NativeRide toilet )
 	{
+		if ( _settings.Pranks is { } rules ) SufferToiletPrank( person, toilet, rules );
 		var need = (int)person.Toilet;
+		if ( person.ToiletPrank )
+		{
+			// 0061326f..006132da. The trap waits for whoever comes next.
+			toilet.PrankedBy = person.Id;
+			person.ToiletPrank = false;
+			Cheer( person, 1 );
+			Think( person, NativeThought.Mischief );
+		}
 		if ( (int)person.Nausea > 90 )
 		{
 			person.Nausea = 0;
@@ -231,18 +278,20 @@ public sealed partial class NativeVisitors
 	}
 
 	// 00611da0.
-	private void ApplyExcitement( NativeVisitor person, NativeRide ride )
+	private int ApplyExcitement( NativeVisitor person, NativeRide ride )
 	{
 		var excitement = ride.Excitement;
 		if ( excitement == 0 )
-			return;
+			return 0;
 		var choice = _settings.Choice;
 		var off = Math.Abs( _settings.Types[person.Type].Excitement - excitement );
-		Cheer( person, off < choice.PerfectMatch ? choice.PerfectRide
+		int bonus = off < choice.PerfectMatch ? choice.PerfectRide
 			: off < choice.GoodMatch ? choice.GoodRide
-			: off < choice.OkMatch ? choice.OkRide : 0 );
+			: off < choice.OkMatch ? choice.OkRide : 0;
+		Cheer( person, bonus );
 		// A full stomach turns more easily.
 		person.Nausea = Bound( person.Nausea +
 			(100 - (int)person.Hunger) / 20 * (excitement / Math.Max( 1, RideVomitDivisor )) );
+		return bonus;
 	}
 }

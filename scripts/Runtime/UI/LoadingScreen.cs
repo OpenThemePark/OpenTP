@@ -38,11 +38,11 @@ internal sealed class LoadingScreen : System.IDisposable
 		float width = Mathf.Min( 480, size.X * 0.6f );
 		var origin = (size * 0.5f + new Vector2( -width / 2, 20 )).Round();
 		RenderingServer.CanvasItemClear( _item );
-		RenderingServer.CanvasItemAddRect( _item, new Rect2( Vector2.Zero, size ), new Color( "08182b" ) );
+		RenderingServer.CanvasItemAddRect( _item, new Rect2( Vector2.Zero, size ), UiTheme.Color( "loading/rect2" ) );
 		ThemeDB.FallbackFont.DrawString( _item, origin - new Vector2( 0, 25 ), "Loading",
 			HorizontalAlignment.Center, width, 36, Colors.White );
-		RenderingServer.CanvasItemAddRect( _item, new Rect2( origin, new Vector2( width, 12 ) ), new Color( "29415c" ) );
-		RenderingServer.CanvasItemAddRect( _item, new Rect2( origin, new Vector2( width * percent / 100f, 12 ) ), new Color( "55d6ff" ) );
+		RenderingServer.CanvasItemAddRect( _item, new Rect2( origin, new Vector2( width, 12 ) ), UiTheme.Color( "loading/vector2" ) );
+		RenderingServer.CanvasItemAddRect( _item, new Rect2( origin, new Vector2( width * percent / 100f, 12 ) ), UiTheme.Color( "loading/vector2_2" ) );
 		RenderingServer.ForceDraw();
 	}
 

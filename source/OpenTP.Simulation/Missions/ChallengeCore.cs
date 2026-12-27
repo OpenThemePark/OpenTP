@@ -23,9 +23,29 @@ public sealed class ChallengeRun( ChallengeRule rule )
 	/// <summary>The day the preparation or the run ends.</summary>
 	public int EndDay { get; private set; }
 
+	// Type 42 keeps the sub-day portion of the deadline in the same
+	// campaign section as EndDay. The park clock advances in whole seconds.
+	public int DeadlineSecond { get; private set; }
+
 	/// <summary>The counted figures; what they count depends on the type.</summary>
 	public int Value { get; set; }
 	public int Value2 { get; set; }
+
+	// OpenTP's continuation format. Restore deadlines as calendar days,
+	// without re-triggering an offer (005c36d0) or accepting it again (005c55a0).
+	public readonly record struct Snapshot( ChallengeState State, int OfferDay, int EndDay, int Losses, int Value, int Value2 );
+
+	public Snapshot Capture() => new( State, _offerDay ?? -1, EndDay, Losses, Value, Value2 );
+
+	public void Restore( Snapshot s, int deadlineSecond = 0 )
+	{
+		if ( deadlineSecond is < 0 or >= 86400 || !Enum.IsDefined( s.State ) || s.OfferDay < -1 || s.EndDay < 0 || s.Losses < 0 ||
+			(s.State != ChallengeState.Waiting && s.OfferDay < 0) )
+			throw new ArgumentException( "Invalid challenge checkpoint." );
+		DeadlineSecond = deadlineSecond;
+		_offerDay = s.OfferDay == -1 ? null : s.OfferDay;
+		(State, EndDay, Losses, Value, Value2) = (s.State, s.EndDay, s.Losses, s.Value, s.Value2);
+	}
 
 	/// <summary>005c36d0: the type's own condition past MinDaysTilTrigger, or MaxDaysTilTrigger past.</summary>
 	public void CheckTrigger( int day, int mission, bool condition )
@@ -46,27 +66,65 @@ public sealed class ChallengeRun( ChallengeRule rule )
 	}
 
 	/// <summary>005c55a0: GracePeriodLimit days of preparation come before the run.</summary>
-	public void Accept( int day )
+	public void Accept( int day, int second = 0 )
 	{
 		if ( State != ChallengeState.Offered )
 			throw new InvalidOperationException( $"A challenge {State} cannot be accepted." );
+		if ( second is < 0 or >= 86400 ) throw new ArgumentOutOfRangeException( nameof( second ) );
+		DeadlineSecond = second;
 		State = ChallengeState.Preparing;
 		EndDay = day + Rule.GracePeriodLimit;
 		Value = Value2 = 0;
 	}
 
-	/// <summary>005c7930: starts the run, fails it early or decides it at its end. Set the values first.</summary>
-	public void Update( int day )
+	// 0061a834..0061a867 -> 005c8940. Type 17 counts acceptance of a
+	// passenger, even before payment. Booth events name the parent ride
+	// for type 57 only, so they cannot count as another ride admission.
+	public bool RecordBoarding( bool photo )
 	{
-		if ( State == ChallengeState.Preparing && day >= EndDay )
+		if ( Rule.Type == 57 ) return RecordPhotoBoarding( photo );
+		if ( Rule.Type != 17 || photo || State is not (ChallengeState.Preparing or ChallengeState.Running) )
+			return false;
+		Value++;
+		return true;
+	}
+
+	// 0061a89c..0061a906 -> 005c8940. The numerator is admissions
+	// to the linked booth. Both counters also run during preparation.
+	public bool RecordPhotoBoarding( bool photo )
+	{
+		if ( Rule.Type != 57 || State is not (ChallengeState.Preparing or ChallengeState.Running) )
+			return false;
+		if ( photo ) Value2++;
+		else Value++;
+		return true;
+	}
+
+	/// <summary>005c7930: starts the run, fails it early or decides it at its end. Set the values first.</summary>
+	public void Update( int day ) => Update( day, 0, day >= EndDay );
+
+	// 005c54e0, 005c79f4 and 005c7a8a..005c7aad. The game tests the
+	// signed quotient of the remaining FILETIME ticks by one day for zero.
+	// At exactly one day remaining an early loss can still occur.
+	public void UpdateTimed( long ticks )
+	{
+		long remaining = EndDay * TimeSpan.TicksPerDay + DeadlineSecond * TimeSpan.TicksPerSecond - ticks;
+		Update( (int)(ticks / TimeSpan.TicksPerDay), (int)(ticks % TimeSpan.TicksPerDay / TimeSpan.TicksPerSecond),
+			remaining / TimeSpan.TicksPerDay == 0 );
+	}
+
+	private void Update( int day, int second, bool due )
+	{
+		if ( State == ChallengeState.Preparing && due )
 		{
 			State = ChallengeState.Running;
 			EndDay = day + Rule.TargetTime;
+			DeadlineSecond = second;
 			return;
 		}
 		if ( State != ChallengeState.Running )
 			return;
-		if ( day >= EndDay )
+		if ( due )
 			Finish( Met() );
 		else if ( Broken() )
 			Finish( false );
@@ -119,6 +177,12 @@ public sealed class ChallengeRun( ChallengeRule rule )
 public sealed class ChallengeBoard( IReadOnlyList<ChallengeRun> slots, int daysBetweenOffers )
 {
 	private int _nextOfferDay;
+	public int NextOfferDay => _nextOfferDay;
+	public void RestoreNextOfferDay( int day )
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative( day );
+		_nextOfferDay = day;
+	}
 
 	public IReadOnlyList<ChallengeRun> Slots { get; } = slots;
 

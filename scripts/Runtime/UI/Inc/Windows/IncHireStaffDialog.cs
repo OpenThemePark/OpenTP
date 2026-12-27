@@ -66,7 +66,11 @@ public sealed partial class IncHireStaffDialog : Control
 		Follow( staff );
 		MoveToFront();
 		_panel.Visible = true;
-		SelectTab( _activeTab );
+		bool world = GameData.Active == OpenTP.GameTitle.World;
+		foreach ( var (index, button) in _tabButtons )
+			if ( Tabs[index].Role == SimulationStaffRole.Gardener )
+				button.GetParent<Control>().Visible = !world;
+		SelectTab( world && Tabs[_activeTab].Role == SimulationStaffRole.Gardener ? 0 : _activeTab );
 	}
 
 	public void CloseDialog()
@@ -214,7 +218,7 @@ public sealed partial class IncHireStaffDialog : Control
 
 		var money = new GridContainer { Columns = 2 };
 		Panel( side ).AddChild( money );
-		var red = new Color( "e8261c" );
+		var red = UiTheme.Color( "hire_staff/red" );
 		Label Line( string name, Color colour )
 		{
 			var left = Text( 12 );
@@ -237,9 +241,9 @@ public sealed partial class IncHireStaffDialog : Control
 	private PanelContainer Panel( Control parent )
 	{
 		var panel = new PanelContainer();
-		var style = IncWindowSkin.Box( new Color( 0.02f, 0.02f, 0.04f ), _scale.I( 8 ), _scale.I( 8 ) );
-		style.BorderColor = new Color( "14285a" );
-		style.SetBorderWidthAll( _scale.I( 3 ) );
+		var style = IncWindowSkin.Box( UiTheme.Color( "hire_staff/style" ), _scale.I( 8 ), _scale.I( 8 ) );
+		style.BorderColor = UiTheme.Color( "hire_staff/border_color" );
+		style.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
 		panel.AddThemeStyleboxOverride( "panel", style );
 		parent.AddChild( panel );
 		return panel;
@@ -249,7 +253,7 @@ public sealed partial class IncHireStaffDialog : Control
 	{
 		var frame = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
 		parent.AddChild( frame );
-		UiViewportHelper.AddFlatBackdrop( frame, UiViewportHelper.FrameColour );
+		UiViewportHelper.AddFlatBackdrop( frame, UiViewportHelper.FrameColour, rim: true );
 
 		var margin = new MarginContainer();
 		margin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -282,7 +286,7 @@ public sealed partial class IncHireStaffDialog : Control
 		}
 
 		var dark = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-		dark.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = new Color( 0.02f, 0.02f, 0.04f ) } );
+		dark.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = UiTheme.Color( "hire_staff/dark_panel" ) } );
 		column.AddChild( dark );
 
 		_tree = new Tree
@@ -333,7 +337,8 @@ public sealed partial class IncHireStaffDialog : Control
 		_tree.Clear();
 		var root = _tree.CreateItem();
 		var role = Tabs[_activeTab].Role;
-		bool needsLab = role == SimulationStaffRole.Researcher && !_loader.HasResearchRoom();
+		bool needsLab = role == SimulationStaffRole.Researcher &&
+			(_loader.IsWorldPark ? _staff.WorldResearch == null : !_loader.HasResearchRoom());
 		TreeItem? keep = null;
 		int rows = 0;
 		for ( int i = 0; !needsLab && i < _staff.Pool.Slots.Count; i++ )
@@ -376,9 +381,10 @@ public sealed partial class IncHireStaffDialog : Control
 			return;
 		int index = (int)item.GetMetadata( 0 );
 		_staff.HighlightedSlot = index;
-		// The original passes the percentage of MaxExperience to its gauge.
-		ShowSkill( _staff.ExperiencePercent( _staff.Pool.Slots[index].Candidate.Experience ) );
-		var path = _staff.SpritePath( _staff.Pool.Slots[index].Candidate );
+		var candidate = _staff.Pool.Slots[index].Candidate;
+		// World 00506550 starts the skill display at grade * 20.
+		ShowSkill( candidate.WorldGrade * 20 ?? _staff.ExperiencePercent( candidate.Experience ) );
+		var path = _staff.SpritePath( candidate );
 		_portrait.Texture = path != null ? TpiLoader.LoadTpcFrame( path ) : null;
 	}
 

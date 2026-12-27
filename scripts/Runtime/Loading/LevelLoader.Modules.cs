@@ -10,6 +10,8 @@ public partial class LevelLoader
 	private sealed class GameClockModule : IGameClock
 	{
 		private bool _skipFrame = true;
+		public bool LoadingCheckpoint { get; private set; }
+		public void RestoreCheckpoint() => LoadingCheckpoint = _skipFrame;
 
 		public ParkCalendarClock Calendar { get; } = new();
 		public int? RawSaveClockValue { get; private set; }
@@ -33,6 +35,7 @@ public partial class LevelLoader
 			if ( _skipFrame )
 			{
 				_skipFrame = false;
+				LoadingCheckpoint = false;
 				return;
 			}
 			Calendar.Advance( realDeltaSeconds * 1000.0 * GameSpeedMultiplier );
@@ -46,6 +49,7 @@ public partial class LevelLoader
 		public void ResetGameTime()
 		{
 			Calendar.Reset();
+			LoadingCheckpoint = false;
 			_skipFrame = true;
 		}
 	}
@@ -85,7 +89,7 @@ public partial class LevelLoader
 				var levelName = _deferredMusicLevel;
 				_deferredMusicLevel = "";
 
-				var musicPlayer = new MusicPlayer();
+				var musicPlayer = new MusicPlayer { Name = "ParkMusic" };
 				_owner.AddChild( musicPlayer );
 				musicPlayer.LoadParkMusic( levelName,
 					() => OpenTP.MusicSequencer.LevelFromVisitors( _owner.Visitors?.OnFootCount ?? 0 ) );
@@ -542,7 +546,7 @@ public partial class LevelLoader
 					loop.Seconds += delta;
 					_owner.RebuildTransformAnimatedMesh( anim, loop.Start + (float)loop.Phase, loop );
 				}
-				if ( anim.HasCompleted || !anim.IsPlaying )
+				if ( anim.RideClock || anim.HasCompleted || !anim.IsPlaying )
 					continue;
 
 				anim.ElapsedMs += compactDeltaMs;

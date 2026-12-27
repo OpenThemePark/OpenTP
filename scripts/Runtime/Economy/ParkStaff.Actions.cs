@@ -9,7 +9,7 @@ public sealed partial class ParkStaff
 
 	private readonly Dictionary<ushort, int> _abilities = new();
 
-	/// <summary>The ABILITIES entry an employee has learnt, or zero. Kept for the session only.</summary>
+	/// <summary>The ABILITIES entry an employee has learnt, or zero.</summary>
 	public int AbilityOf( ushort entityId ) => _abilities.GetValueOrDefault( entityId );
 
 	public void Trained( ushort entityId, int ability, int experience )
@@ -17,7 +17,7 @@ public sealed partial class ParkStaff
 		_abilities[entityId] = ability;
 		var index = _members.FindIndex( member => member.EntityId == entityId );
 		if ( index >= 0 )
-			_members[index] = _members[index] with { Experience = experience };
+			_members[index].Experience = experience;
 	}
 
 	/// <summary>Takes an employee out of the park; their wage stops with them.</summary>
@@ -35,7 +35,7 @@ public sealed partial class ParkStaff
 
 	/// <summary>
 	/// The patrol rectangle of an employee in map tiles, both corners included (native
-	/// +0x24c..+0x258), or null for the whole park. Kept for the session only.
+	/// +0x24c..+0x258), or null for the whole park.
 	/// </summary>
 	public Rect2I? PatrolOf( ushort entityId ) => _patrols.TryGetValue( entityId, out var area ) ? area : null;
 

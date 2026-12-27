@@ -52,9 +52,27 @@ public sealed partial class IncAttractDialog
 		_split.AddChild(folder);
 		_catalogTabStrip = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
 		_catalogTabStrip.AddThemeConstantOverride("separation", _scale.I(3));
-		folder.AddChild(_catalogTabStrip);
+		// The shoulder buttons change tab: their pictures stand on each side.
+		var tabRow = new HBoxContainer();
+		tabRow.AddThemeConstantOverride("separation", _scale.I(8));
+		folder.AddChild(tabRow);
+		TextureRect Shoulder(string name) => new()
+		{
+			Texture = GD.Load<Texture2D>($"res://content/input/ps_{name}.png"), CustomMinimumSize = _scale.V(24, 24),
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+		};
+		tabRow.AddChild(Shoulder("l1"));
+		tabRow.AddChild(_catalogTabStrip);
+		tabRow.AddChild(Shoulder("r1"));
 		var sheet = IncWindowSkin.Sheet(_scale.F(1));
 		folder.AddChild(sheet);
+		// The same rim as the picture and the figures have.
+		if (sheet.GetThemeStylebox("panel") is StyleBoxFlat frame)
+		{
+			frame.SetContentMarginAll(UiTheme.Size("screen_rim"));
+			// The shoulder picture stands before the first tab: this corner shows, so it is rounded.
+			frame.CornerRadiusTopLeft = frame.CornerRadiusTopRight;
+		}
 
 		BuildCatalogSide(sheet);
 		BuildDetailSide(_split);
@@ -87,15 +105,33 @@ public sealed partial class IncAttractDialog
 
 	private void BuildTopRow(VBoxContainer outer)
 	{
+		// The title stands on the window itself: no plate under it.
 		var topRow = new HBoxContainer();
 		topRow.AddThemeConstantOverride("separation", _scale.I(8));
 		outer.AddChild(topRow);
 
 		_titleLabel = IncWindowSkin.Title("", _scale.F(1), 26);
 		topRow.AddChild(_titleLabel);
-		topRow.AddChild(IncWindowSkin.Help(_scale.F(32)));
 		topRow.AddChild(IncWindowSkin.Close(_scale.F(32), CloseDialog));
+
 	}
+
+	// A dark screen with the rim of the game's windows.
+	private StyleBoxFlat Framed(Color fill, int padding)
+	{
+		var box = IncWindowSkin.Box(fill, _scale.I(6), _scale.I(padding));
+		box.SetBorderWidthAll(UiTheme.Size("screen_rim"));
+		UiTheme.Follow(this, () => box.BorderColor = UiTheme.Color("window/screen_rim"));
+		return box;
+	}
+
+	// The pad button that does what the control beside it does.
+	private TextureRect PadPicture(string prompt) => new()
+	{
+		Texture = GD.Load<Texture2D>(GameOptions.PadIcon(prompt)), CustomMinimumSize = _scale.V(20, 20),
+		ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+		SizeFlagsVertical = SizeFlags.ShrinkCenter,
+	};
 
 	// ── Catalog side (left) ───────────────────────────────────────────────────
 
@@ -115,14 +151,14 @@ public sealed partial class IncAttractDialog
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical   = SizeFlags.ExpandFill,
 		};
-		listPanel.AddThemeStyleboxOverride("panel", CreateFlatStylebox(new Color(0.10f, 0.12f, 0.18f)));
+		listPanel.AddThemeStyleboxOverride("panel", CreateFlatStylebox(Colors.Black));
 		outer.AddChild(listPanel);
 
 		var listMargin = new MarginContainer();
-		listMargin.AddThemeConstantOverride("margin_left",   _scale.I(6));
-		listMargin.AddThemeConstantOverride("margin_top",    _scale.I(6));
-		listMargin.AddThemeConstantOverride("margin_right",  _scale.I(6));
-		listMargin.AddThemeConstantOverride("margin_bottom", _scale.I(6));
+		listMargin.AddThemeConstantOverride("margin_left",   0);
+		listMargin.AddThemeConstantOverride("margin_top",    0);
+		listMargin.AddThemeConstantOverride("margin_right",  0);
+		listMargin.AddThemeConstantOverride("margin_bottom", 0);
 		listPanel.AddChild(listMargin);
 
 		_tabContainer = new TabContainer
@@ -156,9 +192,8 @@ public sealed partial class IncAttractDialog
 
 		// Name over the picture.
 		_selectedNameLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
-		_selectedNameLabel.AddThemeFontSizeOverride("font_size", _scale.I(15));
+		_selectedNameLabel.AddThemeFontSizeOverride("font_size", _scale.I(12));
 		_selectedNameLabel.AddThemeColorOverride("font_color", Colors.White);
-		side.AddChild(_selectedNameLabel);
 
 		// 3D preview (square)
 		var aspect = new AspectRatioContainer
@@ -168,15 +203,20 @@ public sealed partial class IncAttractDialog
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical   = SizeFlags.ExpandFill,
 		};
-		side.AddChild(aspect);
+		var inset = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		foreach (var edge in new[] { "margin_left", "margin_right" })
+			inset.AddThemeConstantOverride(edge, _scale.I(30));
+		side.AddChild(inset);
+		inset.AddChild(aspect);
 
-		aspect.CustomMinimumSize = new Vector2(0, _scale.F(150));
+		aspect.CustomMinimumSize = new Vector2(0, _scale.F(120));
 		var previewPanel = new PanelContainer
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical   = SizeFlags.ExpandFill,
 		};
 		aspect.AddChild(previewPanel);
+		previewPanel.AddThemeStyleboxOverride("panel", Framed(Colors.Black, 3));
 
 		var previewLayer = new Control
 		{
@@ -254,12 +294,15 @@ public sealed partial class IncAttractDialog
 			MouseFilter         = MouseFilterEnum.Ignore,
 		};
 		_emptyPreviewLabel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		_emptyPreviewLabel.AddThemeColorOverride("font_color", new Color(0.55f, 0.62f, 0.72f));
+		_emptyPreviewLabel.AddThemeColorOverride("font_color", UiTheme.Color( "catalogue/empty_preview_label_font_color" ));
 		previewLayer.AddChild(_emptyPreviewLabel);
+		previewLayer.AddChild(_selectedNameLabel);
+		_selectedNameLabel.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+		_selectedNameLabel.OffsetTop = _scale.F(4);
 
 		// Stats grid
 		var statsFrame = new PanelContainer();
-		statsFrame.AddThemeStyleboxOverride("panel", IncWindowSkin.Box(new Color(0.06f, 0.08f, 0.12f), _scale.I(6), _scale.I(4)));
+		statsFrame.AddThemeStyleboxOverride("panel", Framed(UiTheme.Color("catalogue/stats_frame_panel"), 6));
 		var figures = new VBoxContainer();
 		statsFrame.AddChild(figures);
 		figures.AddChild(BuildStatsPanel());
@@ -294,6 +337,7 @@ public sealed partial class IncAttractDialog
 		buttonRow.AddChild(_revealButton);
 		_placeButton = IncButton.Create(_loader, "okay", _scale.V(32, 32), "Place selected object");
 		_placeButton.Pressed += OnPlacePressed;
+		buttonRow.AddChild(PadPicture("cross"));
 		buttonRow.AddChild(_placeButton);
 
 	}
@@ -309,11 +353,11 @@ public sealed partial class IncAttractDialog
 
 		_capacityValueLabel = new Label { Text = "—" };
 		_capacityValueLabel.AddThemeFontSizeOverride("font_size", _scale.I(11));
-		_capacityValueLabel.AddThemeColorOverride("font_color", new Color(0.85f, 0.92f, 1f));
+		_capacityValueLabel.AddThemeColorOverride("font_color", UiTheme.Color( "catalogue/capacity_value_label_font_color" ));
 
 		_ownedValueLabel = new Label { Text = "0" };
 		_ownedValueLabel.AddThemeFontSizeOverride("font_size", _scale.I(11));
-		_ownedValueLabel.AddThemeColorOverride("font_color", new Color(0.85f, 0.92f, 1f));
+		_ownedValueLabel.AddThemeColorOverride("font_color", UiTheme.Color( "catalogue/owned_value_label_font_color" ));
 
 		stats.AddChild(BuildStatRow(UiText.Line(279),       _ownedValueLabel));
 		stats.AddChild(BuildStatRow(UiText.Line(280),  _excitementBar));

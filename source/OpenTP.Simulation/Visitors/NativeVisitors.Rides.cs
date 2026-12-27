@@ -9,7 +9,7 @@ namespace OpenTP.Simulation.Visitors;
 /// dispatcher and the ride tick at 005e4cb0.
 /// </summary>
 /// <remarks>
-/// Not ported: the price of a ride, weather, items in hand, sickness, the detour to a side
+/// Not ported: the price of a ride, weather, umbrellas, sickness, the detour to a side
 /// show while walking. The way from the queue onto the ride is a
 /// straight step, and riders reappear on the path at the exit.
 /// </remarks>
@@ -49,7 +49,10 @@ public sealed partial class NativeVisitors
 			return;
 		}
 
-		if ( ride.Script.Get( "VAR_LETMEON" ) == 0 && ride.Script.Get( "VAR_ONRIDE" ) < capacity &&
+		// 005e56e3..005e5744. Water and coaster RSEs can have multiple
+		// vehicles out at once. CAPACITY is still required to be positive.
+		if ( ride.Script.Get( "VAR_LETMEON" ) == 0 &&
+			 (ride.Script.Get( "VAR_ONRIDE" ) < capacity || ride.Script.WhichTrackType is 2 or 3) &&
 			 (ride.Script.Get( "VAR_RUNNING" ) == 0 || ride.Settings.RunsContinuously) && ride.Called == 0 )
 		{
 			// 00619640 and 00619670.
@@ -93,7 +96,17 @@ public sealed partial class NativeVisitors
 		if ( Person( id ) is not { RideId: var on } person || on != ride.Id || person.State != NativeVisitorState.Riding )
 			return true;
 		if ( ride.Exit is not { } exit )
+		{
+			// 00619ae2 -> 005e1620. Keep VAR_LETMEOFF pending. Even a
+			// closed ride can finish this handoff when its path is repaired.
+			if ( ride.Open )
+			{
+				ride.Open = false;
+				ride.Script.Set( "VAR_RIDECLOSED", 1 );
+				_park.ExitBlocked( ride );
+			}
 			return false;
+		}
 
 		person.Walker.Teleport( ride.Appear ?? NativeVector.TileCentre( exit.X, exit.Y ) );
 		person.PreviousPosition = person.Walker.Position;
@@ -111,18 +124,42 @@ public sealed partial class NativeVisitors
 		Settle( person, ride );
 	}
 
-	/// <summary>The attraction is gone: everyone gives it up, riders where they boarded.</summary>
-	public void RemoveRide( NativeRide ride )
+	// 005de7dd..005de829 sends message 0x0a. The visitor handles it in
+	// 0060d120, even if the attraction and its queue no longer exist.
+	public void RemoveRide( NativeRide ride ) => RemoveRide( ride.Id );
+
+	public void RemoveRide( int rideId )
 	{
-		foreach ( var person in _visitors.Where( person => person.RideId == ride.Id ) )
+		if ( rideId == 0 ) return;
+		foreach ( var person in _visitors )
 		{
-			if ( person.State == NativeVisitorState.Riding )
+			if ( person.RideId == rideId )
 			{
-				person.Walker.Teleport( NativeVector.TileCentre( ride.Queue.Path.X, ride.Queue.Path.Y ) );
-				person.PreviousPosition = person.Walker.Position;
+				if ( person.State == NativeVisitorState.Riding )
+				{
+					// 0060d14b..0060d18a: reappear where the walker was
+					// hidden, with zero velocity. No exit sale is made.
+					person.Walker.Teleport( person.Walker.Position );
+					person.PreviousPosition = person.Walker.Position;
+					_park.Voice( person, 0x80 );
+				}
+				else if ( person.ShownState is >= NativeVisitorState.InQueue and <= NativeVisitorState.Admitting )
+				{
+					// 0061ac40, 00619700(0): abandon the queue locally.
+					if ( (person.Id & 7) == 0 ) _park.Voice( person, 0x80 );
+					Cheer( person, -_settings.MediumHappinessChange );
+					Dismiss( person );
+				}
+				Cheer( person, -_settings.SmallHappinessChange );
+				person.RideId = 0;
+				Enter( person, NativeVisitorState.Deciding );
 			}
 
-			Dismiss( person );
+			// 0060d1f4: the ridden ID selects both slots to forget, even
+			// if the person is now thinking of a different attraction.
+			for ( int i = 0; i < person.Ridden.Length; i++ )
+				if ( person.Ridden[i] == rideId )
+					person.Ridden[i] = person.Refused[i] = 0;
 		}
 	}
 
@@ -133,6 +170,9 @@ public sealed partial class NativeVisitors
 		var best = 0;
 		foreach ( var ride in _park.Rides )
 		{
+			// 006100ca..006100e0. Photo booths have no IsChoosable flag.
+			if ( ride.IsPhotoBooth || ride.Queue.Length == 0 )
+				continue;
 			var score = Score( person, ride );
 			if ( score < 10 || score < best || score == best && (_turn & 1) == 0 )
 				continue;
@@ -147,6 +187,10 @@ public sealed partial class NativeVisitors
 	// 006101e0.
 	private int Score( NativeVisitor person, NativeRide ride )
 	{
+		// 006103ec..00610412: a second balloon has zero appeal.
+		if ( person.Balloon.HasValue && ride.Settings.IncAppearanceEffect == 1 )
+			return 0;
+
 		var kinds = person.Ridden[0];
 		if ( kinds != 0 && Ride( kinds )?.Settings.Kind == ride.Settings.Kind )
 			return 0;
@@ -388,6 +432,16 @@ public sealed partial class NativeVisitors
 		Unqueue( ride, person.Id );
 		person.Walker.Leave();
 		person.State = NativeVisitorState.Riding;
+		// 0061a7b5..0061a7e4. An umbrella displaces a balloon. On
+		// other rides the script is hidden, the remaining life survives.
+		if ( person.Balloon.HasValue && ride.Settings.IncAppearanceEffect == 3 )
+			ReleaseBalloon( person );
+		// 0061a89c..0061a906, type 57. Count the transition exactly once,
+		// even for a free ride. The sale itself is settled on release.
+		if ( !ride.IsPhotoBooth )
+			_park.Boarded( ride, false );
+		else if ( Ride( ride.PhotoParentId ) is { } parent )
+			_park.Boarded( parent, true );
 	}
 
 	// 00618380: out of the exit tile onto the path beside it.
@@ -395,6 +449,14 @@ public sealed partial class NativeVisitors
 	{
 		if ( !person.Walker.StepTowards( NativeVector.TileCentre( person.Landing.X, person.Landing.Y ) ) )
 			return;
+		// 00618397..006183f1. Route first. State 0x0d handles the usual
+		// opening, queue and purse checks while approaching the booth.
+		if ( Ride( person.PhotoTargetId ) is { Queue.Length: > 0 } booth && Route( person, booth.Queue.Back ) )
+		{
+			person.RideId = booth.Id;
+			Enter( person, NativeVisitorState.ToRide );
+			return;
+		}
 		person.RideId = 0;
 		Enter( person, NativeVisitorState.Deciding );
 		Emote( person );

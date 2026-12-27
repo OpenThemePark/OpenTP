@@ -8,6 +8,28 @@ public sealed class ConstructionCostCoreTests
 	private static readonly int[] Scrap = [50, 40, 30, 20];
 
 	[Fact]
+	public void Track_billing_matches_native_root_reuse_and_auxiliary_tiles()
+	{
+		// tools/native_kart_construction_x86_oracle.py, 00682ee0 and 00684099.
+		var costs = new ConstructionCosts( 10, 25, 75, 40, 50 );
+		foreach ( var (root, link, station, unit) in new[] { (11, 12, 13, 40), (16, 17, 18, 50) } )
+		{
+			foreach ( int old in new[] { 0, 7, 25 } )
+				Assert.Equal( unit, ConstructionCostCore.TrackCellCharge( costs, old, root ) );
+			Assert.Equal( 0, ConstructionCostCore.TrackCellCharge( costs, root, root ) );
+			Assert.Equal( 0, ConstructionCostCore.TrackCellCharge( costs, 0, root, suppressCharge: true ) );
+			Assert.Equal( 0, ConstructionCostCore.TrackCellCharge( costs, 0, link ) );
+			Assert.Equal( 0, ConstructionCostCore.TrackCellCharge( costs, 0, station ) );
+			Assert.True( ConstructionCostCore.CanAfford( unit, unit ) );
+			Assert.False( ConstructionCostCore.CanAfford( unit - 1, unit ) );
+		}
+		Assert.Equal( 13, ConstructionCostCore.Refund( 33, costs.KartTrackCell ) );
+		Assert.Equal( 16, ConstructionCostCore.Refund( 33, costs.WaterTrackCell ) );
+		Assert.Equal( 100, ConstructionCostCore.TrackCellCharge( costs with { KartTrackCell = 100 }, 0, 11 ) );
+		Assert.Equal( 125, ConstructionCostCore.TrackCellCharge( costs with { WaterTrackCell = 125 }, 0, 16 ) );
+	}
+
+	[Fact]
 	public void Tick_constants_are_thirty_and_365_days()
 	{
 		Assert.Equal( TimeSpan.TicksPerDay * 365, ConstructionCostCore.YearTicks );

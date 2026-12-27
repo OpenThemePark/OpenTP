@@ -1,0 +1,15 @@
+{
+  "address": "0060be00",
+  "evidence_id": "ev_b8ec04f44dc3f3a7b0661065a774b439814248e6f56d5553bc7a4bb7a0d8a48a",
+  "name": "Visitor_IsOnSurveyTile",
+  "role": "Filtrer les personnes admissibles au relevé des pensées.",
+  "callers": "005b088a via 0040c126.",
+  "inputs": "Coordonnées +5 et +7 du visiteur et grille du parc.",
+  "outputs": "Valeur vraie pour les types de case 0, 1, 3, 9 et 10.",
+  "effects": "Lecture des propriétés de la case de la personne. Témoin dans tools/native_challenge_10.py.",
+  "unknowns": [
+    "Le rangement des passagers à bord dans toutes les attractions reste à comparer."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

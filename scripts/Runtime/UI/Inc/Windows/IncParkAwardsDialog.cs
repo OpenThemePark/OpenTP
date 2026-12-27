@@ -12,7 +12,7 @@ using System.Collections.Generic;
 ///   0x36b0 root panel  → "!window" (hash 0xd16beb4f) — rendered as SubViewport backdrop.
 ///   0x36b2 content     → "!frame"  (hash 0x9b7c3c40) — rendered as SubViewport backdrop.
 ///   0x36b3–0x36ba icons → "award"  (hash 0x27201fb1) = award.MD2; per-slot MD2 state
-///     (award01–08.fsh). Each slot gets a 256×256 SubViewport showing only the selected mesh.
+///     (award01–08.fsh). Each slot shows the texture of the selected mesh.
 ///   0x36c4 highlight   → "awardglow" (hash 0xd1546b14) = awardglow.MD2 + 3-frame ping-pong
 ///     (awardglow1–3.fsh) at 60ms/frame, 3000ms timeout. Manual SetSurfaceOverrideMaterial.
 ///
@@ -78,7 +78,6 @@ public sealed partial class IncParkAwardsDialog : Control
     private double _glowNextTick;
     private double _glowAtZeroTime;
 
-    // Stub: query whether award i is earned.
     // Executable: FUN_00562260 reads *(award_obj + 0x20 + i) via thunk_FUN_007508a0.
     private Func<int, bool>? _isAwardEarned;
 
@@ -155,11 +154,12 @@ public sealed partial class IncParkAwardsDialog : Control
     private void Build()
     {
         // Slot 0x36B0 — window bounds (virtual 359,235 → 1979,1121; ÷2 for design pixels)
-        _panel = new Control { Visible = false, ClipContents = true };
+        _panel = new Control { Name = "AwardPanel", Visible = false, ClipContents = true };
         _panel.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
         _panel.OffsetLeft = _scale.F( 107.5f );
         _panel.OffsetRight = -_panel.OffsetLeft;
-        _panel.OffsetTop = _scale.F( 163f );
+        // Both trophy rows must fit when slots in each row are occupied.
+        _panel.OffsetTop = _scale.F( 64 );
         _panel.OffsetBottom = -_panel.OffsetTop;
         AddChild( _panel );
 
@@ -205,10 +205,9 @@ public sealed partial class IncParkAwardsDialog : Control
 
         _titleLabel = IncWindowSkin.Title( BuildTitleText(), _scale.F( 1 ) );
         titleRow.AddChild( _titleLabel );
+        titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 
         // Slots 0x36C5 (help) and 0x36B1 (close).
-        titleRow.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
-        titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
     }
 
     // Slot 0x36B2 — content sheet + 4×2 award grid.
@@ -220,7 +219,7 @@ public sealed partial class IncParkAwardsDialog : Control
             SizeFlagsVertical   = SizeFlags.ExpandFill,
         };
         outer.AddChild( _contentFrame );
-        UiViewportHelper.AddFlatBackdrop( _contentFrame, IncWindowSkin.SheetColour );
+        UiViewportHelper.AddFlatBackdrop( _contentFrame, IncWindowSkin.SheetColour, rim: true );
 
         var contentMargin = new MarginContainer();
         contentMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -244,7 +243,7 @@ public sealed partial class IncParkAwardsDialog : Control
             grid.AddChild( BuildAwardCell( i ) );
     }
 
-    // One cell: award name label on top, award.MD2 icon SubViewport below.
+    // One cell: award name label on top, award.MD2 texture below.
     private Control BuildAwardCell( int index )
     {
         var cell = new VBoxContainer
@@ -268,7 +267,15 @@ public sealed partial class IncParkAwardsDialog : Control
         _awardNameLabels[index] = nameLabel;
 
         // Slot 0x36B3–0x36BA — award.MD2 icon, per-slot MD2 state.
-        var iconSlot = BuildIconSubViewport( index );
+        // This state has a single textured surface. Showing the texture directly
+        // avoids a one-shot 3D viewport rendering while its parent is hidden.
+        var iconSlot = new TextureRect
+        {
+            Texture = _loader == null ? null : IncWindowSkin.Picture( _loader, "award.MD2", index ),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
         iconSlot.CustomMinimumSize   = _scale.V( 77, 115 );
         iconSlot.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         iconSlot.SizeFlagsVertical   = SizeFlags.ExpandFill;
@@ -279,41 +286,6 @@ public sealed partial class IncParkAwardsDialog : Control
     }
 
     // ── SubViewport builders ──────────────────────────────────────────────────
-
-    private SubViewportContainer BuildIconSubViewport( int awardIndex )
-    {
-        var container = new SubViewportContainer
-        {
-            Stretch     = true,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-
-        var viewport = new SubViewport
-        {
-            Size                   = new Vector2I( 256, 256 ),
-            TransparentBg          = true,
-            HandleInputLocally     = false,
-            Disable3D              = false,
-            RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
-            OwnWorld3D             = true,
-        };
-        container.AddChild( viewport );
-
-        var sceneRoot = new Node3D();
-        viewport.AddChild( sceneRoot );
-        sceneRoot.AddChild( BuildAwardEnvironment() );
-        sceneRoot.AddChild( new Camera3D
-        {
-            Current  = true,
-            Position = new Vector3( 0f, 0f, AwardIconCameraZ ),
-            Fov      = AwardIconCameraFov,
-        } );
-
-        if ( _loader != null && _uiTexCache != null )
-            sceneRoot.AddChild( _loader.BuildUiMd2DefaultPreviewNode( "award.MD2", awardIndex ) );
-
-        return container;
-    }
 
     private void BuildGlowSubViewport()
     {

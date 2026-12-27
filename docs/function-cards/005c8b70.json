@@ -1,0 +1,15 @@
+{
+  "address": "005c8b70",
+  "evidence_id": "ev_e4a4bf766f8e5d9ae87564229c52fd0cb99c736091dbe19e34a20b5aec8e0195",
+  "name": "Challenge_BlocksIngredientOpening",
+  "role": "Tester le verrou des commerces pour le défi 42.",
+  "callers": "005e1a50, 005e1ff0 et le chemin de réouverture de 005e1dc0.",
+  "inputs": "Tableau des dix défis et objet du parc, champ +218 du descripteur.",
+  "outputs": "Vrai pour l’ingrédient 1 quand un défi de type 42 est en état 3.",
+  "effects": "Lecture des cases actives sans transaction. Témoin dans tools/native_challenge_10.py.",
+  "unknowns": [
+    "Vérifier séparément les autres motifs d’interdiction du panneau."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

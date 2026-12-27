@@ -100,6 +100,7 @@ public partial class LevelLoader
 		public double ElapsedMs { get; set; }
 		public double CurrentTimeTicks { get; set; }
 		public bool ExternalPoseClock { get; set; }
+		public bool RideClock { get; set; }
 		public TabletopLoop? Tabletop { get; set; }
 		public double RebuildElapsedMs { get; set; }
 		public int CurrentFrame { get; set; }

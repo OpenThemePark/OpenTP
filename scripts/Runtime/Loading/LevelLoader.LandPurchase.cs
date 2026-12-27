@@ -1,30 +1,33 @@
 using Godot;
+using OpenTP;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>
-/// "Buy Land" (features/ground, Info.Id 101) of the World themes: a selection
-/// rectangle, free to the tile and at least 8x8, at Costs.MapCell for every cell
-/// it adds. The minimum comes from play of the original; that the rectangle must
-/// touch owned land is OpenTPI's own rule. Neither is read in tp.exe yet.
-/// </summary>
+using WorldLand = OpenTP.Simulation.World.WorldLand;
+
+/// <summary>Theme Park World land tool 0x39, tp.exe 00525c4e..00525da2.</summary>
 public partial class LevelLoader
 {
-	private const int LandMinimumSide = 8;
+	private readonly List<SavedLandPurchase> _landPurchases = new();
+	private readonly Dictionary<Vector2I, int> _landRail = new();
+	private readonly HashSet<Vector2I> _landRailFootprint = new();
+	private readonly HashSet<Vector2I> _baseLandLocks = new();
 
 	// Cells of the fence's frame: X counts columns, Y rows, from its anchor.
 	private readonly HashSet<Vector2I> _ownedCells = new();
 	private readonly HashSet<Vector2I> _landLocks = new();
 	private readonly HashSet<Vector2I> _landNotForSale = new();
 	private TpiLevelInfo? _landLevel;
+	private OpenTP.Simulation.World.WorldLandSurface? _worldLandSurface;
 	private Vector2I _landOrigin, _landEnd;
 
 	/// <summary>Records what the park owns at load: the blocks inside its fence.</summary>
 	private void InitializeLand( TpiLevelInfo level, IEnumerable<Vector2I> outside, IEnumerable<Vector2I> forecourt,
-		int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy )
+		int bbMinTx, int bbMaxTx, int bbMinTy, int bbMaxTy, IEnumerable<Vector2I> permanentLocks )
 	{
 		_landLevel = level;
+		_baseLandLocks.UnionWith( permanentLocks );
 		_landOrigin = new Vector2I( bbMinTx, bbMinTy );
 		_landEnd = new Vector2I( bbMaxTx, bbMaxTy );
 		_landLocks.UnionWith( outside );
@@ -32,12 +35,18 @@ public partial class LevelLoader
 		var all = EnumerateFloorCandidateCoords( bbMinTx, bbMaxTx, bbMinTy, bbMaxTy ).ToArray();
 		foreach ( var cell in HoardedTiles( level, all, bbMinTx, bbMinTy ) )
 			_ownedCells.Add( CellOf( cell ) );
+		IndexLandRail( HoardingLine(level) );
 	}
 
 	private void ResetLand()
 	{
 		_sceneryTops = null;
 		_landLevel = null;
+		_worldLandSurface = null;
+		_landPurchases.Clear();
+		_landRail.Clear();
+		_landRailFootprint.Clear();
+		_baseLandLocks.Clear();
 		_ownedCells.Clear();
 		_landLocks.Clear();
 		_landNotForSale.Clear();
@@ -50,52 +59,146 @@ public partial class LevelLoader
 		return new Vector2I( from.Y, from.X );
 	}
 
-	/// <summary>
-	/// The selection between two positions of the 2x2 cursor, each named by its
-	/// lowest tile; the cursor slides over the grid one tile at a time.
-	/// </summary>
+	// The click frame uses column,row. Godot floor coordinates use row,column.
+	private WorldLand.Point RelativeLandPoint( Vector2I tile ) => new( tile.Y-_landOrigin.Y, tile.X-_landOrigin.X );
+
+	private void IndexLandRail( List<Vector2I> line )
+	{
+		_landRail.Clear();
+		_landRailFootprint.Clear();
+		var anchor = _landOrigin + HoardingAnchor( _landLevel! );
+		for ( int i=0; i<line.Count; i++ )
+		{
+			var at = anchor + new Vector2I( line[i].Y, line[i].X );
+			int mask = i==0 ? 0 : FenceBit( line[i-1]-line[i] );
+			if ( i+1<line.Count ) mask |= FenceBit( line[i+1]-line[i] );
+			_landRail[at] = mask;
+			for ( int dx=0; dx<2; ++dx )
+			for ( int dy=0; dy<2; ++dy )
+				_landRailFootprint.Add( at + new Vector2I(dx,dy) );
+		}
+	}
+
+	private WorldLand.Point SnapLand( Vector2I tile )
+	{
+		if ( _landLevel==null ) return RelativeLandPoint(tile);
+		var anchor = HoardingAnchor( _landLevel );
+		return WorldLand.Snap( RelativeLandPoint(tile), new(anchor.Y,anchor.X),
+			_landEnd.Y-_landOrigin.Y+1, _landEnd.X-_landOrigin.X+1 );
+	}
+
 	public Godot.Collections.Array<Vector2I> LandRectangle( Vector2I a, Vector2I b )
 	{
+		var selection = new WorldLand.Selection( SnapLand(a), SnapLand(b) );
 		var tiles = new Godot.Collections.Array<Vector2I>();
-		for ( int x = Math.Min( a.X, b.X ); x <= Math.Max( a.X, b.X ) + 1; x++ )
-			for ( int y = Math.Min( a.Y, b.Y ); y <= Math.Max( a.Y, b.Y ) + 1; y++ )
-				tiles.Add( new Vector2I( x, y ) );
+		for ( int y=selection.Top; y<=selection.Bottom+1; ++y )
+		for ( int x=selection.Left; x<=selection.Right+1; ++x )
+			tiles.Add( _landOrigin + new Vector2I(y,x) );
 		return tiles;
 	}
 
-	// What the selection would add: nothing owned, off the park or on the forecourt.
-	private List<Vector2I> LandAdded( Vector2I a, Vector2I b )
-		=> _landLevel == null ? new() : LandRectangle( a, b )
-			.Where( cell => _landLocks.Contains( cell ) && !_landNotForSale.Contains( cell ) ).ToList();
-
 	public int LandCellPrice => Finance?.Tuning.Costs.MapCell ?? 0;
 
-	public bool CanBuyLand( Vector2I a, Vector2I b )
+	private WorldLand.Cell ReadLand( int x, int y )
 	{
-		var size = (b - a).Abs() + new Vector2I( 2, 2 );
-		if ( size.X < LandMinimumSide || size.Y < LandMinimumSide )
-			return false;
-		var added = LandAdded( a, b );
-		return added.Count > 0
-			&& added.Any( tile => new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down }
-				.Any( step => _ownedCells.Contains( CellOf( tile ) + step ) ) )
-			&& (Finance?.CanAfford( added.Count * LandCellPrice ) ?? true);
+		var tile = _landOrigin + new Vector2I(y,x);
+		// 005311c0 leaves the two rows under a fence locked. The two consecutive
+		// 7/30 tests read the ground layer separately (00531c4b, 00531d3c, 00531e90, 00531f6a).
+		bool locked = _landRailFootprint.Contains(tile) || !_ownedCells.Contains(CellOf(tile));
+		return new( locked, _landRail.GetValueOrDefault(tile), _worldLandSurface?.GroundType(x,y) ?? 0 );
 	}
+
+	private WorldLand.Quote QuoteLand( WorldLand.Selection selection, int? restoredBudget = null )
+	{
+		if ( _landLevel==null ) return default;
+		var gate = HoardingLine( _landLevel );
+		var anchor = HoardingAnchor( _landLevel );
+		WorldLand.Point Post( Vector2I p ) => new( anchor.Y+p.X, anchor.X+p.Y );
+		return WorldLand.Evaluate( selection, Post(gate[0]), Post(gate[^1]), ReadLand,
+			restoredBudget ?? Finance?.Balance ?? int.MaxValue, LandCellPrice );
+	}
+
+	public bool CanBuyLand( Vector2I a, Vector2I b ) =>
+		QuoteLand( new(SnapLand(a), SnapLand(b)) ).Accepted;
 
 	public bool BuyLand( Vector2I a, Vector2I b )
 	{
-		if ( !CanBuyLand( a, b ) )
-			return false;
-		var cells = LandAdded( a, b );
-		foreach ( var cell in cells )
-			_ownedCells.Add( CellOf( cell ) );
-		_landLocks.ExceptWith( cells );
-		if ( Finance is { } finance )
-			finance.PayTiles( cells.Count, finance.Tuning.Costs.MapCell );
-		_terrainModule.SetLockedHoardingTiles( _landLocks );
-		ApplyParkLockBrightnessMask( _landLocks, Array.Empty<Vector2I>(), Array.Empty<Vector2I>() );
+		var selection = new WorldLand.Selection( SnapLand(a), SnapLand(b) );
+		var quote = QuoteLand( selection );
+		if ( !quote.Accepted ) return false;
+		int before = _ownedCells.Count;
+		var rail = ExtendLand( selection );
+		if ( _ownedCells.Count != before )
+			_landPurchases.Add( new( selection.First.X, selection.First.Y, selection.Last.X, selection.Last.Y ) );
+		ApplyLandPerimeter( rail );
+		// 00525d5a reads the total then 004d01f0 subtracts it from cash.
+		if ( quote.Cells>0 ) Finance?.PayTiles( quote.Cells, LandCellPrice );
+		return true;
+	}
+
+	private List<Vector2I> ExtendLand( WorldLand.Selection selection )
+	{
+		// 005327e0 walks the four sides and closes the rail. The existing
+		// edge tracer represents cells by the coordinates between rail centres.
+		for ( int y=selection.Top+1; y<=selection.Bottom; y++ )
+		for ( int x=selection.Left+1; x<=selection.Right; x++ )
+		{
+			var tile = _landOrigin + new Vector2I(y,x);
+			_ownedCells.Add( CellOf(tile) );
+			_landLocks.Remove(tile);
+		}
+		var rail = TraceFence();
+		IndexLandRail( rail );
+		return rail;
+	}
+
+	private void ApplyLandPerimeter( List<Vector2I> rail )
+	{
+		var locks = new HashSet<Vector2I>( _landLocks );
+		locks.UnionWith( _baseLandLocks );
+		locks.UnionWith( _landRailFootprint );
+		_terrainModule.SetLockedHoardingTiles( locks );
+		ApplyParkLockBrightnessMask( locks, Array.Empty<Vector2I>(), Array.Empty<Vector2I>() );
 		ApplyTerrainBrightnessMask( preservePose: true );
-		SpawnFence( TraceFence() );
+		SpawnFence( rail );
+		UpdateTourGround();
+	}
+
+	private bool RestoreLandPurchases( List<SavedLandPurchase>? purchases )
+	{
+		if ( purchases == null || purchases.Count == 0 ) return true;
+		if ( !IsWorldPark || _landLevel == null || purchases.Count > 64 * 64 ) return false;
+
+		// Changes remain in the private geometry until the whole sequence passes.
+		// Do not replay clicks, sound, construction payments or accounting.
+		var originalCells = _ownedCells.ToArray();
+		var originalLocks = _landLocks.ToArray();
+		List<Vector2I> rail = HoardingLine( _landLevel );
+		bool Reject()
+		{
+			_ownedCells.Clear();
+			_ownedCells.UnionWith( originalCells );
+			_landLocks.Clear();
+			_landLocks.UnionWith( originalLocks );
+			IndexLandRail( HoardingLine(_landLevel!) );
+			return false;
+		}
+		foreach ( var purchase in purchases )
+		{
+			if ( !purchase.ValidBounds() ) return Reject();
+			var first = new WorldLand.Point( purchase.FirstColumn, purchase.FirstRow );
+			var last = new WorldLand.Point( purchase.LastColumn, purchase.LastRow );
+			if ( SnapLand( _landOrigin + new Vector2I(first.Y,first.X) ) != first ||
+				SnapLand( _landOrigin + new Vector2I(last.Y,last.X) ) != last ) return Reject();
+			var selection = new WorldLand.Selection( first, last );
+			if ( !QuoteLand( selection, int.MaxValue ).Accepted ) return Reject();
+			int before = _ownedCells.Count;
+			rail = ExtendLand( selection );
+			if ( _ownedCells.Count == before ) return Reject();
+		}
+		_landPurchases.Clear();
+		_landPurchases.AddRange( purchases );
+		ApplyLandPerimeter( rail );
 		return true;
 	}
 

@@ -19,6 +19,7 @@ public sealed partial class MusicPlayer
 		public int Frames => Pcm.Length / 2 / Channels;
 	}
 
+	private MusicPlayer? _previewMusic;
 	private MusicTracks? _parkTracks;
 	private MusicSequencer? _sequencer;
 	private Func<int>? _parkLevel;
@@ -71,9 +72,39 @@ public sealed partial class MusicPlayer
 		}
 	}
 
+	/// <summary>Temporarily plays another park's opening music while the atlas is on it.</summary>
+	internal void PreviewParkMusic( string? levelName )
+	{
+		if ( _previewMusic is { } previous )
+		{
+			_previewMusic = null;
+			previous.Stop();
+			previous.QueueFree();
+		}
+		else if ( levelName == null )
+			return;
+
+		if ( levelName != null )
+		{
+			var preview = new MusicPlayer { Name = "AtlasMusic" };
+			AddChild( preview );
+			preview.LoadParkMusic( levelName, () => 0 );
+			if ( preview.TrackCount > 0 )
+			{
+				_previewMusic = preview;
+				preview.SetVolumeScale( _volumeScale );
+				preview.SetPaused( _paused );
+			}
+			else
+				preview.QueueFree();
+		}
+
+		UpdateStreamPause();
+	}
+
 	private void ProcessPark()
 	{
-		if ( _sequencer == null || IsPaused )
+		if ( _sequencer == null || IsPaused || _previewMusic != null )
 			return;
 
 		if ( _clip == null )

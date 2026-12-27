@@ -13,7 +13,21 @@ public enum SimulationStaffRole
 public sealed record StaffAgencyTier(
 	int RequiredPromotionLevel,
 	int InitialWageModifier,
-	int InitialExperienceModifier );
+	int InitialExperienceModifier,
+	int MotivationGainModifier = 0,
+	int MotivationLossModifier = 0,
+	int HappinessRecuperationModifier = 0,
+	int RecuperationModifier = 0 );
+
+/// <summary>World 00507657, 0050770b and 005068f0. The unsigned byte is capped after subtraction.</summary>
+public abstract record WorldStaffPay( int AverageGrade, int PayMultiplier, int[] BaseWages )
+{
+	public int Grade( uint roll ) => Math.Min( 4, (int)unchecked((byte)(AverageGrade + (int)(roll % 3) - 1)) );
+	public int Wage( int grade ) => BaseWages[grade] * PayMultiplier;
+}
+
+public sealed record WorldMechanicSettings( int AverageGrade, int PayMultiplier, int[] BaseWages,
+	int[] WorkDuration ) : WorldStaffPay( AverageGrade, PayMultiplier, BaseWages );
 
 public sealed record StaffCandidateTuning(
 	IReadOnlyDictionary<SimulationStaffRole, int> AverageExperience,
@@ -21,8 +35,19 @@ public sealed record StaffCandidateTuning(
 	int ExperienceVariation,
 	int MaximumExperience,
 	int StaffTimeoutTime,
-	IReadOnlyList<StaffAgencyTier> Agencies )
+	IReadOnlyList<StaffAgencyTier> Agencies,
+	StaffMotivationTuning? Motivation = null )
 {
+	public OpenTP.Simulation.Research.WorldResearchSettings? WorldResearch { get; init; }
+	public WorldMechanicSettings? WorldMechanics { get; init; }
+
+	internal WorldStaffPay? PayScale( SimulationStaffRole role ) => role switch
+	{
+		SimulationStaffRole.Researcher => WorldResearch,
+		SimulationStaffRole.Mechanic => WorldMechanics,
+		_ => null,
+	};
+
 	/// <summary>Values authored in Data/levels/Standard.sam.</summary>
 	public static StaffCandidateTuning OriginalStandard { get; } = new(
 		new Dictionary<SimulationStaffRole, int>
@@ -48,11 +73,12 @@ public sealed record StaffCandidateTuning(
 		StaffTimeoutTime: 120,
 		Agencies: new StaffAgencyTier[]
 		{
-			new( 0, 10, 10 ),
-			new( 1, 20, 60 ),
-			new( 2, 30, 30 ),
-			new( 3, 50, 50 ),
-		} );
+			new( 0, 10, 10, 6, 6, 10, 10 ),
+			new( 1, 20, 60, 7, 7, 20, 20 ),
+			new( 2, 30, 30, 8, 8, 30, 30 ),
+			new( 3, 50, 50, 9, 9, 50, 50 ),
+		},
+		Motivation: new( 5, 2, 1f, 3f, .2f, .75f ) { Rest = new( 1, 2, 2, 50, 10, 10 ) } );
 }
 
 public interface ICrtRandom
@@ -90,18 +116,13 @@ public interface IParkMapRandom
 /// </summary>
 public sealed class ParkMapRandom : IParkMapRandom
 {
-	private uint _state;
+	// 006493e0. Visitors and TOUR consume the same ParkMap+1eab3c cell.
+	// Keep the cell alive while restoring a park with a registered flight.
+	public OpenTP.Simulation.FlyingRides.FlyingRideMapRandomState Cell { get; }
+	public ParkMapRandom( uint seed ) => Cell = new( seed );
+	public uint State => Cell.State;
+	public uint Next() => unchecked((uint)Cell.Next());
 
-	public ParkMapRandom( uint seed ) => _state = seed;
-
-	public uint State => _state;
-
-	public uint Next()
-	{
-		_state = unchecked(_state * 0x19660du + 0x3c6ef35fu);
-		_state = (_state >> 13) | unchecked(_state << 19);
-		return (int)_state < 0 ? unchecked(0u - _state) : _state;
-	}
 }
 
 /// <summary>
@@ -122,7 +143,10 @@ public sealed record StaffCandidate(
 	int SpriteVariant,
 	int Experience,
 	int MonthlyWage,
-	int Timeout );
+	int Timeout )
+{
+	public int? WorldGrade { get; init; }
+}
 
 /// <summary>
 /// Pure arithmetic port of Staff_InitSlot (Game.exe:006302c0),
@@ -142,6 +166,14 @@ public sealed class StaffCandidateGenerator
 		uint spriteVariantCount,
 		StaffInitRandomValues random )
 	{
+		if ( _tuning.PayScale( role ) is { } world )
+		{
+			int grade = world.Grade( random.ExperienceRoll );
+			return new StaffCandidate( role, 0, role == SimulationStaffRole.Mechanic ? 6 : 8, (int)((random.SpriteRoll >> 2) % spriteVariantCount),
+				0, world.Wage( grade ), (int)(random.TimeoutRoll % ((uint)_tuning.StaffTimeoutTime >> 1)) +
+				_tuning.StaffTimeoutTime ) { WorldGrade = grade };
+		}
+
 		int agencyCount = CountUnlockedAgencies( promotionLevel );
 		int tier = random.AgencyRoll % agencyCount;
 		var agency = _tuning.Agencies[tier];

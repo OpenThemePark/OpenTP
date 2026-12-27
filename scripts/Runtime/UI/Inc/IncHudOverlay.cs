@@ -10,8 +10,8 @@ public partial class IncHudOverlay : CanvasLayer
 {
 	/// <summary>Height of the bottom bar in interface units.</summary>
 	public const float BarHeight = 45f;
-	internal static readonly Color BarColour = new( 0.05f, 0.17f, 0.30f, 0.94f );
-	internal static readonly Color EdgeColour = new( "5fb4e8" );
+	internal static Color BarColour => UiTheme.Color( "hud/bar_colour" );
+	internal static Color EdgeColour => UiTheme.Color( "hud/edge_colour" );
 
 	private GameUiContext _context = null!;
 	private Control _bar = null!;
@@ -78,18 +78,6 @@ public partial class IncHudOverlay : CanvasLayer
 				button.AddThemeFontSizeOverride( "font_size", docked ? 40 : scale.I( 12 ) );
 			}
 		} );
-		if ( SecondScreen.Instance is { } screen )
-		{
-			void Arrange()
-			{
-				float shift = screen.Active ? scale.F( 170 ) : 0;
-				statusWidget.OffsetLeft = scale.F( 178 ) - shift;
-				statusWidget.OffsetRight = scale.F( 306 ) - shift;
-			}
-			screen.Changed += Arrange;
-			TreeExiting += () => screen.Changed -= Arrange;
-			Arrange();
-		}
 		_docked = new Control[] { strip };
 	}
 
