@@ -23,13 +23,34 @@ public sealed class FlyingRideTerrainCoreTests
     {
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("OPENTPI_ORACLE_PYTHON") ?? "/home/bazzite/tools/opentpi-oracle-venv/bin/python")
         { WorkingDirectory = Root, RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add("tools/flyingride_terrain_x86_oracle.py"); start.ArgumentList.Add("--json"); start.ArgumentList.Add("--native-x87");
+        // The default still corroborates every probe on a live i386 process. On
+        // hosts without i386 execution, require the exact retained 659-probe
+        // native capture AND a fresh matching run of the original PE helpers.
+        string? capture = Environment.GetEnvironmentVariable("OPENTPI_FLYINGRIDE_TERRAIN_CAPTURE");
+        start.ArgumentList.Add("tools/flyingride_terrain_x86_oracle.py");
+        start.ArgumentList.Add("--json");
+        if (string.IsNullOrEmpty(capture)) start.ArgumentList.Add("--native-x87");
         using var p = Process.Start(start)!;
         string json = p.StandardOutput.ReadToEnd(); string error = p.StandardError.ReadToEnd(); p.WaitForExit();
         Assert.True(p.ExitCode == 0, error);
         var result = JsonDocument.Parse(json).RootElement.Clone();
         Assert.Equal("6cfe1937feda98d97446ced1de190d81a18c351c61ce06b89a0eb928cb7d46b7", result.GetProperty("exe_sha256").GetString());
-        return result;
+        if (string.IsNullOrEmpty(capture)) return result;
+        byte[] bytes = File.ReadAllBytes(capture);
+        Assert.Equal("7AE184BFAA00D46A3CD04D3FB2EBDCDC5FA9E39B8A09EAE6BD418B8A63850138",
+            Convert.ToHexString(SHA256.HashData(bytes)));
+        using var retained = JsonDocument.Parse(bytes);
+        var native = retained.RootElement;
+        Assert.Equal(result.GetProperty("exe_sha256").GetString(), native.GetProperty("exe_sha256").GetString());
+        Assert.Equal(659, native.GetProperty("native_x87_count").GetInt32());
+        var current = result.GetProperty("cases");
+        var reference = native.GetProperty("cases");
+        Assert.Equal(reference.GetArrayLength(), current.GetArrayLength());
+        for (int i = 0; i < reference.GetArrayLength(); ++i)
+            Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(
+                System.Text.Json.Nodes.JsonNode.Parse(reference[i].GetRawText()),
+                System.Text.Json.Nodes.JsonNode.Parse(current[i].GetRawText())), $"Native terrain capture differs at probe {i}");
+        return native.Clone();
     }
     private sealed class Memory : IFlyingRideTerrainMemory
     {

@@ -53,9 +53,9 @@ func start():
 			func(t): return t.get_meta("dbg_catalog_wad", "")))
 	check(id != "", "catalogue has a small item")
 	# Map tiles; level files count rows from the park's first one, 4. At column 66
-	# the land owned spans map rows 18 to 43.
+	# the south rail starts on map row 43.
 	check(loader.PlaceCatalogObjectAtTileById(id, 26, 45) != null, "inside the fence")
-	check(loader.PlaceCatalogObjectAtTileById(id, 43, 66) != null, "inside, just under the top run")
+	check(loader.PlaceCatalogObjectAtTileById(id, 42, 66) != null, "inside, just under the top run")
 	check(loader.PlaceCatalogObjectAtTileById(id, 45, 66) == null, "not beyond the top run")
 	check(loader.PlaceCatalogObjectAtTileById(id, 16, 66) == null, "not below the bottom run")
 	check(loader.PlaceCatalogObjectAtTileById(id, 26, 10) == null, "not outside to the side")
@@ -89,16 +89,21 @@ func start():
 
 	# "Buy Land": a 2x2 cursor, free to the tile; two of its places frame the land.
 	var from := Vector2i(43, 63)
-	var to := from + Vector2i(7, 7)
+	var to := from + Vector2i(8, 8)
 	check(loader.LandRectangle(from, from).size() == 4, "the cursor is 2x2")
-	check(not loader.CanBuyLand(from, from + Vector2i(5, 6)), "not under 8x8")
-	check(not loader.CanBuyLand(Vector2i(60, 63), Vector2i(66, 69)), "not away from the park")
-	check(loader.CanBuyLand(from, to), "a 9x9 against the fence is for sale")
-	check(loader.CanBuyLand(from, from + Vector2i(6, 6)), "so is an 8x8")
+	check(loader.LandRectangle(from, from + Vector2i(1,1)).size() == 4, "snap to same corner")
+	check(not loader.CanBuyLand(from, from + Vector2i(2, 6)), "gap of two rejected")
+	check(not loader.CanBuyLand(Vector2i(45, 63), Vector2i(51, 71)), "not away from the park")
+	check(loader.CanBuyLand(from, from + Vector2i(4,4)), "two by two paid interior")
+	check(loader.CanBuyLand(to, from), "reverse drag")
+	var cash: int = loader.ParkBalance
 	check(loader.BuyLand(from, to), "bought")
-	check(not loader.CanBuyLand(from, to), "nothing left to buy in it")
-	check(loader.PlaceCatalogObjectAtTileById(id, to.x + 1, to.y + 1) != null, "can build on its far corner")
-	check(loader.PlaceCatalogObjectAtTileById(id, to.x + 2, to.y + 1) == null, "not a tile further")
+	check(loader.ParkBalance == cash-3600, "six by six at one hundred per cell")
+	check(loader.CanBuyLand(from, to), "reconfirming this outline is valid at zero cost")
+	check(loader.BuyLand(from, to) and loader.ParkBalance==cash-3600, "no double debit")
+	check(loader.PlaceCatalogObjectAtTileById(id, 49, 68) != null, "inside the new rail")
+	check(loader.PlaceCatalogObjectAtTileById(id, 51, 68) == null, "not on the new rail")
+	check(loader.PlaceCatalogObjectAtTileById(id, 53, 68) == null, "not beyond it")
 	ends.clear()
 	var after := 0
 	var seen := {}

@@ -30,8 +30,8 @@ func draw(a: Vector2i, b: Vector2i):
 
 func stroke(row: int, column: int, tiles: int):
 	controller.SetTool(1)
-	controller.HandlePathClick(Vector2i(row, column))
-	controller.HandlePathClick(Vector2i(row, column + tiles - 1))
+	controller.HandlePathClick(Vector2i(row, column), false)
+	controller.HandlePathClick(Vector2i(row, column + tiles - 1), false)
 	await frames(2) # The HUD follows the account.
 
 func tear(row: int, column: int, tiles: int):
@@ -56,6 +56,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
+	if park: await wait_for_park()
 	check(id != "" and controller != null and park != null, "ride, cursor and camera found")
 	check(balance() == 50000, "the park opens with InitialCash: %d" % balance())
 

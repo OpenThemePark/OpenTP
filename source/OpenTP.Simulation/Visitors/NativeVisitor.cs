@@ -49,6 +49,20 @@ public sealed record VisitorSettings(
 	RideChoiceSettings Choice )
 {
 	public ThoughtSettings Thoughts { get; init; } = new();
+
+	// PeepInfo, levels/Standard.sam.
+	public int DistanceWeightForPhoto { get; init; } = 1;
+	public int SatisfactionWeightForPhoto { get; init; } = 2;
+	public int PhotoThreshold { get; init; } = 115;
+
+	/// <summary>00613448..0061354d: distance from the exit door and the unclamped reward.</summary>
+	public int PhotoScore( NativeCell at, NativeCell access, float satisfaction )
+	{
+		int dx = at.X - access.X, dy = at.Y - access.Y;
+		int near = 100 - System.Math.Min( 100, 100 * (dx * dx + dy * dy) / 450 );
+		// 0061351d..00613542 zero-extends the distance product before FILD.
+		return (int)(unchecked((uint)(near * DistanceWeightForPhoto)) + (double)SatisfactionWeightForPhoto * satisfaction);
+	}
 }
 
 /// <summary>The fixed tiles of a park from FixedItemInfo and TicketBooth.</summary>
@@ -89,10 +103,21 @@ public interface INativeVisitorPark
 	/// <summary>A use was paid: the price comes in, the goods go out.</summary>
 	void CollectSale( int price, int costOfGoods );
 
+	/// <summary>0061a89c: type 57 counts the ride, or its photo booth against that same ride.</summary>
+	void Boarded( NativeRide ride, bool photo ) { }
+
 	void PayPrize( int amount );
+
+	/// <summary>00619ae2: a blocked disembarkation shuts an open ride.</summary>
+	void ExitBlocked( NativeRide ride ) { }
 
 	/// <summary>A mechanic has put the attraction right.</summary>
 	void Repaired( NativeRide ride );
+	void Upgraded( NativeRide ride, NativeRideUpgrade.Completion work ) { }
+
+	/// <summary>Only Inc exposes agency rates and staff rooms.</summary>
+	OpenTP.Simulation.Staff.StaffCandidateTuning? EmployeeTuning => null;
+	IReadOnlyList<NativeStaffRoom> RestRooms => [];
 
 	/// <summary>The tiles beside which a training room stands.</summary>
 	IReadOnlyList<NativeCell> TrainingRooms { get; }
@@ -153,6 +178,9 @@ public sealed class NativeVisitor
 
 	public int Purchases { get; internal set; }
 
+	/// <summary>Inc +0x298 and +0x2a0. Riding hides the sprite without losing its colour or life.</summary>
+	public NativeBalloon? Balloon { get; internal set; }
+
 	/// <summary>+0x2a8: the excitement this person likes.</summary>
 	public int PreferredExcitement { get; internal set; }
 
@@ -203,11 +231,14 @@ public sealed class NativeVisitor
 	/// <summary>+0xd6 above zero: the person runs.</summary>
 	public bool Running { get; internal set; }
 
-	/// <summary>+0x204: the attraction on their mind, or zero.</summary>
 	/// <summary>The path tile a person leaving a ride walks to.</summary>
 	public World.NativeCell Landing { get; internal set; }
 
+	/// <summary>+0x204: the attraction on their mind, or zero.</summary>
 	public int RideId { get; internal set; }
+
+	/// <summary>+0x208: the booth to seek once the exit walk finishes.</summary>
+	public int PhotoTargetId { get; internal set; }
 
 	/// <summary>+0x21b: people in front in the queue.</summary>
 	public int QueueIndex { get; internal set; }

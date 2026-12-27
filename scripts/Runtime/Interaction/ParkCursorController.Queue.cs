@@ -33,7 +33,10 @@ public partial class ParkCursorController
 			var status = _context.Loader.GetRideStatus( ride );
 			if ( !connected && status == RideStatus.Open )
 				_context.Loader.SetRideStatus( ride, RideStatus.Closed );
-			else if ( connected && status == RideStatus.Closed )
+			// StartQueue can join a path immediately. An implicit Open status
+			// then misses the initial World capacity and duration assignment.
+			else if ( connected && (status == RideStatus.Closed ||
+				status == RideStatus.Open && _context.Loader.IsWorldPark && !ride.HasMeta( "ride_status" )) )
 				_context.Loader.SetRideStatus( ride, RideStatus.Open );
 		}
 	}
@@ -73,7 +76,8 @@ public partial class ParkCursorController
 	/// <summary>Picks up a catalogue object for placement, as the build menu does.</summary>
 	public bool BeginPlacementById( string objectId )
 	{
-		if ( _context.Loader.CatalogObject( objectId ) is not { } definition || !CanSelectFromCatalogue( definition ) )
+		if ( _context.Loader.CatalogObject( objectId ) is not { } definition ||
+			definition.Metadata?.IsPhotoBooth == true || !CanSelectFromCatalogue( definition ) )
 			return false;
 		BeginObjectPlacement( definition );
 		return true;

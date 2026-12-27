@@ -25,9 +25,17 @@ public partial class LevelLoader
 			state.Channels = states.Where( other => other.Instance == state.Instance ).ToList();
 	}
 
+	// A restored RSE, its animation and its calendar all resume on the same
+	// frame. GameClockModule discards the frame used to load a park.
+	private ulong? _heldPresentationFrame;
+	internal bool HoldingRestoredFrame => _heldPresentationFrame == Engine.GetProcessFrames();
+
 	public override void _Process( double delta )
 	{
-		_animationModule.Process( delta );
+		if ( Finance != null && _clockModule.LoadingCheckpoint )
+			_heldPresentationFrame = Engine.GetProcessFrames();
+		else
+			_animationModule.Process( delta );
 		LowerBuiltSpecials();
 		// Time only passes in a playable park.
 		if ( Finance != null )

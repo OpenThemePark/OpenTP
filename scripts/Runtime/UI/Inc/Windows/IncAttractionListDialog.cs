@@ -447,7 +447,7 @@ public sealed partial class IncAttractionListDialog : Control
 			: _loader.ObjectCatalog.GetBySubDir( subDir );
 
 		var sorted = objects
-			.Where( o => LobbyProgress.InCatalogue( o ) && LobbyProgress.TicketPrice( o ) == 0 )
+			.Where( o => LobbyProgress.InCatalogue( o, _loader ) && LobbyProgress.TicketPrice( o ) == 0 )
 			.OrderBy(
 				o => string.IsNullOrWhiteSpace( o.Metadata!.Name ) ? o.WadName : o.Metadata.Name,
 				StringComparer.OrdinalIgnoreCase );

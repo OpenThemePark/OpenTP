@@ -2,30 +2,57 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-/// <summary>Golden keys owned this session. Ticket earning is not implemented.</summary>
-public static class LobbyProgress
+/// <summary>World ticket purchases and island access. See tp.exe 005af680 and 005e1dee.</summary>
+public static partial class LobbyProgress
 {
-	public static int GoldenKeys { get; set; } = 1;
+	public static int GoldenKeys { get => _debugKeys ?? _book.Keys(); set => _debugKeys = value; }
 
-	// Session-only catalog state. No award thresholds or save data are simulated.
-	public static int GoldenTickets { get; private set; }
+	public static int GoldenTickets => _book.Balance() + _debugTickets;
+	private static readonly HashSet<string> DebugRevealed = new( StringComparer.OrdinalIgnoreCase );
 	private static readonly HashSet<string> Revealed = new( StringComparer.OrdinalIgnoreCase );
 
-	internal static void AddDebugTicket() => GoldenTickets++;
+	internal static void AddDebugTicket() => _debugTickets++;
+
+	// Like a debug ticket, these reveals are session-local and never written to the book.
+	internal static void DebugRevealForTesting( IGameObject item )
+	{
+		if ( item.Category == ObjectCategory.Ride && TicketPrice( item ) > 0 )
+			DebugRevealed.Add( item.WadPath );
+	}
 
 	internal static bool InCatalogue( IGameObject item ) =>
 		item.Metadata is { IsSpecial: false, WhichUiType: not 4, ResearchGroup: 0 };
 
+	// Inc 0057cb7b tests the unlock flag initialised by 005cfeb0 and set
+	// at 00620042. Research.Group alone cannot hide a completed project.
+	// Keep World's lobby and mystery rules separate.
+	internal static bool InCatalogue( IGameObject item, LevelLoader loader )
+	{
+		if ( loader.IsWorldPark )
+			return ParkCursorController.IsLandClearingDefinition( item ) || InCatalogue( item ) ||
+				item.Metadata is { IsSpecial: false, WhichUiType: not 4 } world &&
+				loader.Visitors?.ResearchDone( world.Id ) == true;
+		if ( OpenTP.GameFolders.TitleOfLevel( loader.CurrentLevel ) != OpenTP.GameTitle.Inc )
+			return InCatalogue( item );
+		return item.Metadata is { IsSpecial: false, IsPhotoBooth: false, WhichUiType: not 4 } info &&
+			( info.ResearchGroup == 0 || loader.Visitors?.ResearchDone( info.Id ) == true ) &&
+			loader.Visitors?.IsAvailable( info ) != false;
+	}
+
 	internal static int TicketPrice( IGameObject item ) =>
-		Revealed.Contains( item.WadPath ) ? 0 : item.Metadata!.Usage.GoldenTicketCost;
+		Revealed.Contains( item.WadPath ) || DebugRevealed.Contains( item.WadPath ) ? 0 : item.Metadata!.Usage.GoldenTicketCost;
 
 	internal static bool TryReveal( IGameObject item )
 	{
 		if ( !InCatalogue( item ) || item.Category != ObjectCategory.Ride ) return false;
 		int cost = TicketPrice( item );
-		if ( cost <= 0 || GoldenTickets < cost || !Revealed.Add( item.WadPath ) ) return false;
-		GoldenTickets -= cost;
-		return true;
+		if ( cost <= 0 || GoldenTickets < cost ) return false;
+		if ( _debugTickets >= cost )
+		{
+			_debugTickets -= cost;
+			return DebugRevealed.Add( item.WadPath );
+		}
+		return CanSpend && Commit( _book.Spend( cost ), item.WadPath );
 	}
 }
 

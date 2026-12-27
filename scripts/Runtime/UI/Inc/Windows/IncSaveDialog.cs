@@ -279,7 +279,7 @@ public sealed partial class IncSaveDialog : Control
 	{
 		if ( Selected < 0 ) return;
 		var file = _files[Selected];
-		if ( LevelLoader.ReadSave( file.Path ) is not { } save )
+		if ( LevelLoader.ReadSave( file.Path ) is not { } save || !file.Park.Equals( save.Level, StringComparison.OrdinalIgnoreCase ) )
 		{
 			_title.Text = T( "Unreadable save", "Sauvegarde illisible" );
 			return;

@@ -29,7 +29,7 @@ func run():
 		var name: LineEdit = file.find_child("PlayerName", true, false)
 		for i in 4:
 			if name.visible: break
-			(file.find_child("Profile%d" % (i + 1), true, false) as Button).pressed.emit()
+			(file.find_child("Profile%d" % i, true, false) as Button).pressed.emit()
 			await create_timer(0.2).timeout
 		name.text = "Tester"
 		name.text_changed.emit("Tester")
@@ -43,14 +43,16 @@ func run():
 		await create_timer(9.0).timeout
 		check(root.find_child("TravelFade", true, false) == null, "and the fade is gone")
 		check(loader.CurrentLevel == "science", "in the science park")
-		var progress := ConfigFile.new()
-		progress.load("user://missions.cfg")
-		check(progress.get_value("campaign", "mission", 0) == 0, "the new player is at the first mission")
-		# The arrival flight comes before the briefing.
+		var missions = root.find_child("ParkMissions", true, false)
+		check(missions.Number == 0 and not missions.Completed, "the new player is at the first mission")
+		# The arrival flight comes before the briefing. An older sidecar belongs to
+		# the previous session and must survive the new player's first briefing.
 		for i in 300:
-			if progress.get_value("campaign", "briefed", -1) == 0: break
+			if root.find_child("MissionDialog", true, false).is_visible_in_tree(): break
 			await create_timer(0.5).timeout
-			progress.load("user://missions.cfg")
-		check(progress.get_value("campaign", "briefed", -1) == 0, "and is briefed on it")
+		var snapshot = JSON.parse_string(loader.CapturePark())
+		check(snapshot.Campaign.any(func(v): return v.Section == "campaign" and v.Key == "briefed" and v.Value == 0), "and is briefed on it")
+		var previous := ConfigFile.new()
+		check(previous.load("user://missions.cfg") == OK and previous.get_value("campaign", "mission", -1) == 5, "old sidecar preserved")
 	print("NEW_CAMPAIGN_TEST failures=", failures)
 	quit(1 if failures else 0)

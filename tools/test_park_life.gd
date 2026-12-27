@@ -8,30 +8,22 @@ func click_tile(x: int, y: int):
 	await frames(2)
 	await super(x, y)
 
-func attractions() -> int:
-	return loader.get_node("placed_objects").get_child_count() if loader.has_node("placed_objects") else 0
-
-# Puts one object of this archive against the path, trying the tiles around it.
+# Place on the north edge of the path. Compare registered services rather
+# than all placed objects, which include bins and buildings without counters.
 func build(wad: String) -> bool:
 	var id := ""
 	for template in loader.get_node("_placement_templates").get_children():
 		if template.get_meta("dbg_catalog_wad", "").to_lower() == wad.to_lower(): id = template.get_meta("dbg_catalog_id")
 	if id == "": return false
-	var before := attractions()
-	# Against the path, on either side of it.
-	for row in [30, 43, 29, 42]:
-		for column in range(47, 70, 2):
-			controller.BeginPlacementById(id)
-			controller.HandleObjectPlacementClick(Vector2i(row, column))
-			await frames(2)
-			if attractions() > before:
-				await frames(10)
-				if describe().count("| ride ") > before:
-					print("  ", wad, " built at ", row, ",", column)
-					controller.SetTool(0)
-					return true
-				before = attractions()
-	controller.SetTool(0)
+	var before := describe().count("| ride ")
+	for column in range(47, 62):
+		if not controller.BeginPlacementById(id): return false
+		controller.HandleObjectPlacementClick(Vector2i(30, column))
+		await frames(12)
+		controller.SetTool(0)
+		if describe().count("| ride ") > before:
+			print("  ", wad, " built at 30,", column)
+			return true
 	return false
 
 func press(control: Control):
@@ -50,11 +42,13 @@ func press(control: Control):
 		await frames(2)
 
 func hire(role: String, tile: Vector2i) -> bool:
-	for button in root.find_children("*", "TextureButton", true, false):
-		if button.tooltip_text == "Staff": button.pressed.emit()
+	var staff = root.find_child("giz_staff", true, false)
+	if not staff or not staff.is_visible_in_tree(): return false
+	await press(staff)
 	await frames(5)
-	for button in root.find_children("*", "Button", true, false):
-		if button.text == "Hire Staff" and button.is_visible_in_tree(): button.pressed.emit()
+	var items = root.find_child("ToolbarPopup", true, false).find_children("*", "Button", true, false)
+	if items.is_empty(): return false
+	await press(items[0])
 	await frames(15)
 	var dialog: Control = root.find_child("HireStaff", true, false)
 	await press(dialog.find_child(role, true, false))
@@ -97,6 +91,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
+	if park: await wait_for_park()
 	var gates = loader.get_node_or_null("features/Gates")
 	if gates == null: gates = loader.get_node("features/gates")
 	check(click(gates, "Open"), "the gates open")
@@ -105,15 +100,15 @@ func start():
 	root.find_child("Entrance", true, false).find_child("Price", true, false).value = 10
 	root.find_child("Entrance", true, false).hide()
 	controller.SetTool(1)
-	for run in [[47, 19, 47, 27], [47, 27, 56, 27]]:
-		await click_tile(run[0], run[1])
-		await click_tile(run[2], run[3])
+	# An orthogonal stroke uses (map column, map row) here.
+	for point in [Vector2i(23,47), Vector2i(31,47), Vector2i(31,47), Vector2i(31,61)]:
+		controller.HandlePathClick(point, false)
 	controller.SetTool(0)
 	await frames(10)
 
 	print("  before building: ", describe())
 	check(await build("drinks"), "a drinks shop against the path")
-	check(await build("coffee") or await build("floss"), "a second shop against the path")
+	check(await build("floss"), "a candyfloss shop against the path")
 	check(await build("fToilet") or await build("mToilet"), "a toilet against the path")
 	for role in ["Handyman", "Mechanic", "Guard"]:
 		check(await hire(role, Vector2i(31, 50)), "a %s is hired" % role)

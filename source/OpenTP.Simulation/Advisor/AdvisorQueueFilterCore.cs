@@ -2,7 +2,7 @@ namespace OpenTP.Simulation.Advisor;
 
 /// <summary>
 /// Per-response state read by Advisor_PassesQueueFilter (Game.exe:00718b40)
-/// from the stride-0x14 table at ParkMap+0x14f0.
+/// from the stride-0x14 table at global save +0x14f0 (0042a3b0, 0071832e).
 /// Names intentionally retain offsets where the wider meaning is not confirmed.
 /// </summary>
 public readonly record struct AdvisorResponseHistory(

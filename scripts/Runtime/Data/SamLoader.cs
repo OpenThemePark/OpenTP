@@ -29,6 +29,7 @@ public static class SamLoader
 		var sf      = ReadObjectSettingsFile( vfsPath, rawText );
 		if ( sf == null ) return null;
 		var obj     = ParseObject( sf, category );
+		if ( obj.IsSpecial ) obj.SpecialSkills = OpenTP.SpecialRideSkills.Read( rawText, sf );
 		// SAMParser tokenizes quoted labels at spaces. Keep the complete display name.
 		var label = System.Text.RegularExpressions.Regex.Match(rawText,
 			@"(?im)^[ \t]*Info\.Name[ \t]+""([^""\r\n]+)""");
@@ -198,6 +199,7 @@ public static class SamLoader
 			return 0;
 		}
 
+		bool world = OpenTP.GameFolders.TitleOfLevel( level ) == OpenTP.GameTitle.World;
 		var roles = System.Enum.GetValues<OpenTP.Simulation.Staff.SimulationStaffRole>();
 		string Plural( OpenTP.Simulation.Staff.SimulationStaffRole role )
 			=> role == OpenTP.Simulation.Staff.SimulationStaffRole.Handyman ? "Handymen" : role + "s";
@@ -206,9 +208,56 @@ public static class SamLoader
 		{
 			var values = new System.Collections.Generic.Dictionary<OpenTP.Simulation.Staff.SimulationStaffRole, int>();
 			foreach ( var role in roles )
-				values[role] = !gardeners && role == OpenTP.Simulation.Staff.SimulationStaffRole.Gardener
+				values[role] = (world || !gardeners) && role == OpenTP.Simulation.Staff.SimulationStaffRole.Gardener
 					? 0 : Value( $"StaffPoolInfo.{prefix}{Plural( role )}{suffix}" );
 			return values;
+		}
+
+		var pool = new OpenTP.Simulation.Staff.StaffPoolTuning(
+			PerRole( "BeginningNumberOf", "", gardeners: false ),
+			PerRole( "Max", "", gardeners: true ),
+			PerRole( "Min", "InPool", gardeners: true ),
+			PerRole( "Max", "InPark", gardeners: true ),
+			Value( "StaffPoolInfo.TimeBetweenStaffUpdates" ),
+			Value( "StaffPoolInfo.MaxNumberOfStaffPerUpdate" ) );
+		if ( world )
+		{
+			// The World researcher has five pay grades. Missing optional settings
+			// must not suppress the rest of the hiring pool in an older custom park.
+			int Number( string key ) => int.TryParse( park[key] ?? shared[key], out int n ) ? n : -1;
+			int[] Five( string kind, string field ) => System.Array.ConvertAll(
+				new[] { 0, 1, 2, 3, 4 }, i => Number( $"{kind}[{i}].{field}" ) );
+			var wages = Five( "PerGradeStaffConsts", "BaseWage" );
+			OpenTP.Simulation.Staff.WorldMechanicSettings? MechanicSettings()
+			{
+				var duration = Five( "MechanicConstsPerGrade", "WorkDuration" );
+				int avg = Number( "StaffPoolInfo.AvgGradeOfMechanics" );
+				int pay = Number( "PerTypeStaffConsts[1].PayMultiplier" );
+				if ( avg is < 0 or > 4 || pay < 0 || Array.Exists( wages, n => n < 0 ) ||
+					Array.Exists( duration, n => n < 0 ) ) return null;
+				return new( avg, pay, wages, duration );
+			}
+			OpenTP.Simulation.Research.WorldResearchSettings? ResearchSettings()
+			{
+				var abilities = Five( "ResearcherConstsPerGrade", "ResearchAbility" );
+				var effort = Five( "ResearchCategories", "Effort" );
+				var tech = Five( "ResearchTech", "PercentageForThisTech" );
+				int avg = Number( "StaffPoolInfo.AvgGradeOfResearchers" );
+				int pay = Number( "PerTypeStaffConsts[4].PayMultiplier" );
+				int load = Number( "Research.StartingWorkLoad" );
+				if ( avg is < 0 or > 4 || pay < 0 || load is < 0 or > 100 || Array.Exists( wages, n => n < 0 ) ||
+					Array.Exists( abilities, n => n < 0 ) || Array.Exists( effort, n => n < 0 ) ||
+					Array.Exists( tech, n => n < 0 ) ) return null;
+				return new( avg, pay, wages, abilities, load, effort, tech );
+			}
+			var compatibility = OpenTP.Simulation.Staff.StaffCandidateTuning.OriginalStandard with
+			{
+				StaffTimeoutTime = Value( "StaffPoolInfo.StaffTimeoutTime" ),
+				Motivation = null,
+				WorldResearch = ResearchSettings(),
+				WorldMechanics = MechanicSettings(),
+			};
+			return complete ? (compatibility, pool) : null;
 		}
 
 		var experience = PerRole( "AvgExperienceOf", "", gardeners: false );
@@ -224,7 +273,20 @@ public static class SamLoader
 			agencies.Add( new OpenTP.Simulation.Staff.StaffAgencyTier(
 				Value( $"StaffAgencies[{i}].RequiredPromotionLevel" ),
 				Value( $"StaffAgencies[{i}].InitialWageModifier" ),
-				Value( $"StaffAgencies[{i}].InitialExperienceModifier" ) ) );
+				Value( $"StaffAgencies[{i}].InitialExperienceModifier" ),
+				Value( $"StaffAgencies[{i}].MotivationGainModifier" ),
+				Value( $"StaffAgencies[{i}].MotivationLossModifier" ),
+				Value( $"StaffAgencies[{i}].HappinessRecuperationModifier" ),
+				Value( $"StaffAgencies[{i}].RecuperationModifier" ) ) );
+
+		float Rate( string key )
+		{
+			if ( float.TryParse( park[key] ?? shared[key], System.Globalization.NumberStyles.Float,
+				System.Globalization.CultureInfo.InvariantCulture, out var value ) ) return value;
+			Godot.GD.PushWarning( $"[SamLoader] {level}: missing staff setting {key}" );
+			complete = false;
+			return 0;
+		}
 
 		var candidates = new OpenTP.Simulation.Staff.StaffCandidateTuning(
 			experience,
@@ -232,14 +294,15 @@ public static class SamLoader
 			ExperienceVariation: Value( "StaffPoolInfo.AvgWageDifference" ),
 			MaximumExperience: Value( "AllStaffConstants.MaxExperience" ),
 			StaffTimeoutTime: Value( "StaffPoolInfo.StaffTimeoutTime" ),
-			Agencies: agencies );
-		var pool = new OpenTP.Simulation.Staff.StaffPoolTuning(
-			PerRole( "BeginningNumberOf", "", gardeners: false ),
-			PerRole( "Max", "", gardeners: true ),
-			PerRole( "Min", "InPool", gardeners: true ),
-			PerRole( "Max", "InPark", gardeners: true ),
-			Value( "StaffPoolInfo.TimeBetweenStaffUpdates" ),
-			Value( "StaffPoolInfo.MaxNumberOfStaffPerUpdate" ) );
+			Agencies: agencies,
+			Motivation: new( Value( "AllStaffConstants.UnHappyWageVal" ), Value( "AllStaffConstants.HappyWageVal" ),
+				Rate( "AllStaffConstants.MinHappinessRecuperationRate" ), Rate( "AllStaffConstants.MaxHappinessRecuperationRate" ),
+				Rate( "AllStaffConstants.MinRecuperationRate" ), Rate( "AllStaffConstants.MaxRecuperationRate" ) )
+			{
+				Rest = new( Value( "AllStaffConstants.RestLevel" ), Value( "AllStaffConstants.HappyHitCosNoRestArea" ),
+					Value( "AllStaffConstants.HappyHitCosRoomInaccessible" ), Value( "AllStaffConstants.StaffSlackingEnergy" ),
+					Value( "AllStaffConstants.MinDistanceForSlacking" ), Value( "AllStaffConstants.StaffRoomCapacity" ) )
+			} );
 		return complete ? (candidates, pool) : null;
 	}
 
@@ -270,28 +333,39 @@ public static class SamLoader
 		OpenTP.Simulation.World.NativeCell Cell( string prefix )
 			=> new( (byte)Value( $"{prefix}PosX" ), (byte)Value( $"{prefix}PosY" ) );
 
+		// World has one set of eight children, no Generation column and two named booths.
+		// Keep the full Inc layout when it is the mounted game.
+		bool world = OpenTP.GameFolders.TitleOfLevel( level ) == OpenTP.GameTitle.World;
+		string row = world ? "].PreferredExcitement.StartingCash.BoredomThreshold"
+			: "].PreferredExcitement.StartingCash.BoredomThreshold.Generation";
 		// PeepTypes rows carry four values on one line, which SettingsFile does not keep.
 		var types = new System.Collections.Generic.SortedDictionary<int, OpenTP.Simulation.Visitors.VisitorType>();
-		foreach ( var text in new[] { ReadIncSharedText(), ReadRawText( "levels/Standard.sam" ), ReadRawText( $"levels/{level}/Standard.sam" ) } )
+		foreach ( var text in new[] { world ? null : ReadIncSharedText(), ReadRawText( "levels/Standard.sam" ), ReadRawText( $"levels/{level}/Standard.sam" ) } )
 		foreach ( var line in (text ?? string.Empty).Split( '\n' ) )
 		{
 			var fields = line.Split( (char[]?)null, System.StringSplitOptions.RemoveEmptyEntries );
 			if ( fields.Length >= 4 && fields[0].StartsWith( "PeepTypes[", System.StringComparison.Ordinal ) &&
-				 fields[0].EndsWith( "].PreferredExcitement.StartingCash.BoredomThreshold.Generation", System.StringComparison.Ordinal ) &&
+				 fields[0].EndsWith( row, System.StringComparison.Ordinal ) &&
 				 int.TryParse( fields[0].AsSpan( 10, fields[0].IndexOf( ']' ) - 10 ), out int index ) &&
 				 int.TryParse( fields[1], out int excitement ) && int.TryParse( fields[2], out int cash ) &&
 				 int.TryParse( fields[3], out int boredom ) )
 				types[index] = new( excitement, cash, boredom );
 		}
 
+		int expected = world ? 8 : 24;
+		if ( types.Count != expected || !types.ContainsKey( 0 ) || !types.ContainsKey( expected - 1 ) )
+			return null;
+
+		// World's Standard.sam describes the three tolerances next to PerfectRide,
+		// GoodRide and OKRide. Inc publishes separate match settings.
 		var visitors = new OpenTP.Simulation.Visitors.VisitorSettings(
 			Value( "PeepInfo.ExitLevel" ), Value( "PeepInfo.ExitLevelVar" ), Value( "PeepInfo.StartingCashVarPc" ),
 			Value( "PeepInfo.PrankeryLikelihood" ), Value( "PeepInfo.ExcitementToCostDivisor" ),
 			Value( "PeepInfo.MinimumEntryFee" ), Real( "PeepInfo.CheapPriceMultiplier" ),
 			Real( "PeepInfo.AveragePriceMultiplier" ), Real( "PeepInfo.ExpensivePriceMultiplier" ),
 			Value( "PeepInfo.SmallHappinessChange" ), Value( "PeepInfo.MediumHappinessChange" ),
-			Value( "PeepInfo.BigHappinessChange" ), Value( "PeepInfo.PercentageOfKids" ),
-			Value( "PeepInfo.PercentageOfParents" ), Value( "PeepInfo.PercentageOfGrandparents" ),
+			Value( "PeepInfo.BigHappinessChange" ), world ? 100 : Value( "PeepInfo.PercentageOfKids" ),
+			world ? 0 : Value( "PeepInfo.PercentageOfParents" ), world ? 0 : Value( "PeepInfo.PercentageOfGrandparents" ),
 			System.Linq.Enumerable.ToArray( types.Values ),
 			new OpenTP.Simulation.Visitors.RideChoiceSettings(
 				new( (ushort)Value( "PeepInfo.DecisionVarDistWeight" ), (ushort)Value( "PeepInfo.DecisionVarQueueWeight" ),
@@ -299,9 +373,16 @@ public static class SamLoader
 					(ushort)Value( "PeepInfo.DecisionVarHungerWeight" ), (ushort)Value( "PeepInfo.DecisionVarToiletWeight" ),
 					(ushort)Value( "PeepInfo.DecisionVarIllnessWeight" ) ),
 				Value( "PeepInfo.DecisionVariable1" ), Value( "PeepInfo.DecisionVariable2" ),
-				Value( "PeepInfo.PerfectExcitementMatch" ), Value( "PeepInfo.GoodExcitementMatch" ),
-				Value( "PeepInfo.OKExcitementMatch" ), Value( "PeepInfo.PerfectRide" ),
+				world ? 5 : Value( "PeepInfo.PerfectExcitementMatch" ), world ? 15 : Value( "PeepInfo.GoodExcitementMatch" ),
+				world ? 40 : Value( "PeepInfo.OKExcitementMatch" ), Value( "PeepInfo.PerfectRide" ),
 				Value( "PeepInfo.GoodRide" ), Value( "PeepInfo.OKRide" ) ) );
+		if ( !world )
+			visitors = visitors with
+			{
+				DistanceWeightForPhoto = Value( "PeepInfo.DistanceWeightForPhoto" ),
+				SatisfactionWeightForPhoto = Value( "PeepInfo.SatisfactionWeightForPhoto" ),
+				PhotoThreshold = Value( "PeepInfo.PhotoThreshold" )
+			};
 		// What brings a thought bubble up; the shipped values stand where a file has none.
 		var thoughts = new OpenTP.Simulation.Visitors.ThoughtSettings();
 		float Threshold( string name, float shipped ) => float.TryParse( park[$"PeepInfo.ThoughtBubble{name}"]
@@ -316,16 +397,16 @@ public static class SamLoader
 			Value( "Arrival.MinPeople" ), Value( "Arrival.TimeBetweenArrivals" ),
 			Value( "Arrival.NewParkBonus" ), Value( "Arrival.PointsPerVisitor" ) );
 
-		var booths = new OpenTP.Simulation.World.NativeCell[Value( "FixedItemInfo.NumTicketBooths" )];
+		var booths = new OpenTP.Simulation.World.NativeCell[world ? 2 : Value( "FixedItemInfo.NumTicketBooths" )];
 		for ( int i = 0; i < booths.Length; i++ )
-			booths[i] = Cell( $"TicketBooth[{i}]." );
+			booths[i] = Cell( world ? $"FixedItemInfo.TicketBooth{(char)('A' + i)}" : $"TicketBooth[{i}]." );
 		var layout = new OpenTP.Simulation.Visitors.VisitorLayout( booths,
 			new[] { Cell( "FixedItemInfo.EntranceA" ), Cell( "FixedItemInfo.EntranceB" ) },
 			// Only the larger vehicles stop at B and C, and not every park has a third stop.
 			park["FixedItemInfo.BusStopCPosX"] == null && shared["FixedItemInfo.BusStopCPosX"] == null
 				? new[] { Cell( "FixedItemInfo.BusStopA" ), Cell( "FixedItemInfo.BusStopB" ) }
 				: new[] { Cell( "FixedItemInfo.BusStopA" ), Cell( "FixedItemInfo.BusStopB" ), Cell( "FixedItemInfo.BusStopC" ) } );
-		return complete && booths.Length > 0 && types.Count == 24 ? (visitors, arrival, layout) : null;
+		return complete && booths.Length > 0 ? (visitors, arrival, layout) : null;
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────
@@ -344,6 +425,9 @@ public static class SamLoader
 		obj.IsOutsideFeature   = Bool( sf, "Info.IsOutsideFeature" );
 		obj.IsSpecial          = Bool( sf, "Info.IsSpecial" );
 		obj.BreakBelow         = (int)Float( sf, "RideBreakDown.WarnPlayer" );
+		if ( float.TryParse( sf["RideBreakDown.Imminent"], System.Globalization.NumberStyles.Float,
+			System.Globalization.CultureInfo.InvariantCulture, out float imminent ) )
+			obj.BreakdownImminent = imminent;
 		obj.IsPhotoBooth       = Bool( sf, "Info.IsPhotoBooth" );
 		obj.IsUsable           = Bool( sf, "Info.IsUsable" );
 		obj.IsFoodAndDrinkShop = Bool( sf, "Info.IsFoodAndDrinkShop" );
@@ -379,6 +463,7 @@ public static class SamLoader
 		obj.ResearchGroup    = Int( sf, "Research.Group" );
 		obj.ResearchType     = Int( sf, "Research.Type" );
 		obj.ResearchCategory = Int( sf, "Research.Category" );
+		obj.ResearchLinkedWith = Int( sf, "Research.LinkedWith" );
 
 		obj.KidScorePct         = IntDef( sf, "GenerationModifier.KidScorePercentage", 100 );
 		obj.ParentScorePct      = IntDef( sf, "GenerationModifier.ParentScorePercentage", 100 );
@@ -421,6 +506,7 @@ public static class SamLoader
 			} );
 		}
 		obj.RequiredStaff = staff.ToArray();
+
 
 		if ( obj.IsObstacle )
 			obj.Obstacle = ParseObstacle( sf );
@@ -494,6 +580,7 @@ public static class SamLoader
 			levels.Add( new TpiUpgradeLevel
 			{
 				CostOfUpgrade         = Int( sf, $"Upgrades[{i}].CostOfUpgrade" ),
+				DurationOfUpgrade     = Int( sf, $"Upgrades[{i}].DurationOfUpgrade" ),
 				CostOfResearch        = Int( sf, $"Upgrades[{i}].CostOfResearch" ),
 				InitCapacity          = Int( sf, $"Upgrades[{i}].InitCapacity" ),
 				RedLineCapacity       = Int( sf, $"Upgrades[{i}].RedLineCapacity" ),
@@ -873,6 +960,56 @@ public static class SamLoader
 		{
 			return null;
 		}
+	}
+
+	// 0041b320 / 00418f60 bind Standard.sam descriptors 583/584 to 00a034d4.
+	internal static uint? FirstHourMinutes( string level )
+	{
+		string? value = ReadSettingsFile( $"levels/{level}/Standard.sam" )?["FirstHour.Minutes"]
+			?? ReadSettingsFile( "levels/Standard.sam" )?["FirstHour.Minutes"];
+		return uint.TryParse( value, out uint minutes ) ? minutes : null;
+	}
+
+	internal static (OpenTP.Simulation.World.WorldGlobalTargets? Targets,
+		OpenTP.Simulation.World.WorldSecurityEffect? Guard, OpenTP.Simulation.World.WorldSecurityEffect? Camera)
+		LoadWorldGlobalTickets()
+	{
+		var sf = ReadSettingsFile( "levels/Standard.sam" );
+		if ( sf == null ) return default;
+		OpenTP.Simulation.World.WorldSecurityEffect? Effect( int index ) =>
+			byte.TryParse( sf[$"RegionFX[{index}].Radius"], out byte radius ) &&
+			short.TryParse( sf[$"RegionFX[{index}].Security"], out short security )
+				? new( radius, security ) : null;
+		OpenTP.Simulation.World.WorldGlobalTargets? targets = null;
+		if ( int.TryParse( sf["GoldenTicketGlobal.CoasterHeight"], out int height ) &&
+			int.TryParse( sf["GoldenTicketGlobal.GokartExcitement"], out int excitement ) &&
+			int.TryParse( sf["GoldenTicketGlobal.WaterLength"], out int length ) &&
+			int.TryParse( sf["GoldenTicketGlobal.MinCellsCovered"], out int cells ) )
+			targets = new( height, excitement, length, cells );
+		return (targets, Effect( 3 ), Effect( 4 ));
+	}
+
+	internal static OpenTP.Simulation.World.WorldTicketTargets? LoadWorldTicketTargets( string level )
+	{
+		var sf = ReadSettingsFile( $"levels/{level}/Standard.sam" );
+		if ( sf == null || !int.TryParse( sf["GoldenTicketLocal.Visitors"], out int visitors ) ||
+			!int.TryParse( sf["GoldenTicketLocal.PeopleInPark"], out int people ) ||
+			!int.TryParse( sf["GoldenTicketLocal.Happiness"], out int happiness ) ||
+			!int.TryParse( sf["GoldenTicketLocal.AtLeastThisManyHappyPeople"], out int needed ) ||
+			!int.TryParse( sf["GoldenTicketLocal.ProfitYear"], out int profit ) ) return null;
+		// An older custom level can lack the historical targets. Keep its other awards.
+		if ( !int.TryParse( sf["GoldenTicketLocal.RecentVisitors"], out int recent ) ||
+			!int.TryParse( sf["GoldenTicketLocal.RecentVisitorMonths"], out int months ) )
+			return new( visitors, people, happiness, needed, profit );
+		return new( visitors, people, happiness, needed, profit, recent, months );
+	}
+
+	internal static OpenTP.Simulation.Weather.IncWeatherSettings? LoadIncWeather( string level )
+	{
+		var shared = ReadSettingsFile( "levels/Standard.sam" );
+		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
+		return shared == null || park == null ? null :
+			OpenTP.Simulation.Weather.IncWeatherSettings.ReadSam( key => park[key] ?? shared[key] );
 	}
 
 	private static OpenTP.SettingsFile? ReadSettingsFile( string vfsPath )

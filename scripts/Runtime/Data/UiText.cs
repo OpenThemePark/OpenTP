@@ -63,7 +63,8 @@ public static class UiText
 			? names[index] ?? $"{table} {index}" : $"{table} {index}";
 	/// <summary>Short month name of MONTHS.str, 0 = January.</summary>
 	public static string Month( int zeroBased )
-		=> (uint)zeroBased < (uint)_monthNames.Length ? _monthNames[zeroBased] ?? $"[{zeroBased}]" : $"[{zeroBased}]";
+		=> (uint)zeroBased < (uint)_monthNames.Length && _monthNames[zeroBased] is { } name
+			? name : $"{zeroBased + 1:00}";
 
 	/// <summary>
 	/// Load the tables for the given language. Must be called after GameData.Activate().
@@ -83,12 +84,13 @@ public static class UiText
 		var active = GameData.Active;
 		const GameTitle ui = GameTitle.Inc;
 
-		_strings = ReadUiText( ui, lang );
-		if ( _strings.Length == 0 )
-			return;
-		_loaded = true;
+		// Inc indices never address a World table directly. Keep the known
+		// translations and the active park's catalogue even without Inc.
+		if ( GameData.Has( ui ) )
+			_strings = ReadUiText( ui, lang );
 		if ( active == GameTitle.World )
 			_worldStrings = ReadUiText( GameTitle.World, lang );
+		_loaded = _strings.Length != 0 || _worldStrings.Length != 0;
 
 		foreach ( string name in new[] { "PROMOTIONLEVELS", "OPERATION", "THEMENAMES", "MISSION_DESC", "OBJECTIVE_COMPLETE", "ABILITIES",
 			"CHALLENGE_TITLES", "CHALLENGE_SPECIFIC", "CHALLENGE_GENERIC", "TAG_SYSTEM",
@@ -122,6 +124,29 @@ public static class UiText
 		// Theme Park World worded some lines differently: it has mechanics, not engineers.
 		if ( WorldIndices.TryGetValue( index, out int own ) && (uint)own < (uint)_worldStrings.Length && _worldStrings[own] is { } text )
 			return text;
+		if ( _strings.Length == 0 && _worldStrings.Length > 0 )
+		{
+			// Captions local to the port when the installed game has no Inc UI table.
+			bool fr = GameOptions.Language == GameLanguage.French;
+			return index switch
+			{
+				37 => fr ? "Niveau initial" : "Base level",
+				105 => fr ? "Embauchez un chercheur." : "Hire a researcher.",
+				123 => fr ? "Coût mensuel" : "Monthly running cost",
+				UiString.ResearchWorkRate => fr ? "Cadence" : "Work rate",
+				UiString.HireCleaners => fr ? "Agents d’entretien" : "Cleaners",
+				UiString.HireEngineers => fr ? "Mécaniciens" : "Mechanics",
+				UiString.HireEntertainers => fr ? "Animateurs" : "Entertainers",
+				UiString.HireGuards => fr ? "Agents de sécurité" : "Guards",
+				UiString.HireScientists => fr ? "Chercheurs" : "Researchers",
+				UiString.Balance => fr ? "Solde" : "Balance",
+				UiString.ColCandidateName => fr ? "Candidat" : "Candidate",
+				UiString.ColMonthlyWage => fr ? "Salaire mensuel" : "Monthly wage",
+				UiString.HireNoneAvailable => fr ? "Aucun candidat disponible" : "No candidates available",
+				UiString.HireNeedResearchLab => fr ? "Construisez un laboratoire" : "Build a research lab",
+				_ => $"[{index}]",
+			};
+		}
 		if ( (uint)index >= (uint)_strings.Length )
 			return $"[{index}]";
 		return _strings[index] ?? $"[{index}]";
@@ -130,6 +155,12 @@ public static class UiText
 	// UITEXT index in Theme Park Inc to the same line in Theme Park World.
 	private static readonly Dictionary<int, int> WorldIndices = new()
 	{
+		// World UITEXT groups the ride statistics at 17–23. The amount
+		// represented by Inc 123 has no matching line in this group.
+		[117] = 17, [118] = 19, [119] = 20, [120] = 21, [121] = 22,
+		[122] = 46, [124] = 23, [UiString.ResearchLab] = 184,
+		[932] = 426, [935] = 52, [936] = 427, [937] = 428, [938] = 429,
+		[939] = 430, [940] = 431,
 		[214] = 140, [240] = 108,
 		[879] = 369, [880] = 370, [881] = 371, [882] = 372,
 		[891] = 381, [892] = 382, [893] = 383, [894] = 384,

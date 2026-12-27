@@ -95,7 +95,8 @@ public sealed class StaffCandidatePool
 	/// <summary>Raised when a candidate appears or leaves.</summary>
 	public event Action? Changed;
 
-	public bool IsBlocked( SimulationStaffRole role ) => _blocked.Contains( role );
+	// World has no gardener. A zero park cap applies before the first refill too.
+	public bool IsBlocked( SimulationStaffRole role ) => _tuning.MaximumInPark[role] == 0 || _blocked.Contains( role );
 
 	public string NameOf( StaffPoolSlot slot ) => _park.Name( slot.Candidate.Role, slot.NameIndex );
 
@@ -251,6 +252,8 @@ public sealed class StaffCandidatePool
 		int agencies = _generator.CountUnlockedAgencies( PromotionLevel );
 		int agencyRoll = _crtRandom.Next() % agencies;
 		uint spriteRoll = _parkRandom.Next();
+		// World 0050766a/00507675 and 0050771e/00507729 draw twice after the sprite.
+		if ( _candidateTuning.PayScale( role ) != null ) _parkRandom.Next();
 		uint experienceRoll = _parkRandom.Next();
 
 		int nameIndex;

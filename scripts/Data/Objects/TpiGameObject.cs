@@ -31,6 +31,8 @@ public sealed class TpiGameObject : IGameObject
 		// Obstacle flag takes precedence over directory name.
 		if ( info?.IsObstacle == true )
 			return ObjectCategory.Obstacle;
+		if ( info?.IsPhotoBooth == true )
+			return ObjectCategory.Shop;
 
 		return subDir switch
 		{

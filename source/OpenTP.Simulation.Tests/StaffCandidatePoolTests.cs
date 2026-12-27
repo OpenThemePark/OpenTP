@@ -41,6 +41,19 @@ public sealed class StaffCandidatePoolTests
 		=> pool.Slots.Count( slot => slot.Active && slot.Candidate.Role == role );
 
 	[Fact]
+	public void WorldNeverBorrowsGardenersFromTheHandymanPool()
+	{
+		var rules = Standard with { MaximumInPark = Counts( 30, 15, 30, 15, 10, 0 ) };
+		var pool = new StaffCandidatePool( StaffCandidateTuning.OriginalStandard, rules,
+			new Park(), new MsvcRandom( 1 ), new ParkMapRandom( 1 ) );
+		pool.GenerateOpeningPool( 0 );
+		Assert.Equal( 5, Count( pool, SimulationStaffRole.Handyman ) );
+		Assert.Equal( 0, Count( pool, SimulationStaffRole.Gardener ) );
+		for ( uint turn = 1; turn <= 2000; turn++ ) pool.Update( turn, -1 );
+		Assert.Equal( 0, Count( pool, SimulationStaffRole.Gardener ) );
+	}
+
+	[Fact]
 	public void OpeningPoolHasTwentyNineCandidatesWithGardenersCountedAsHandymen()
 	{
 		var pool = Pool( new Park() );

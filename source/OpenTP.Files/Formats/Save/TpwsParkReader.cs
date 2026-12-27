@@ -202,7 +202,12 @@ public static class TpwsParkReader
 			Name = end < 0 ? name : name[..end],
 			Tile = new SavedTile( U16( data, 2 ) >> 8, U16( data, 0 ) >> 8 ),
 			MonthlyWage = I32( data, 396 ),
+			// 00626843 / 006268b0 / 0062691d write wage, happiness, motivation in consecutive dwords.
+			Happiness = BinaryPrimitives.ReadSingleLittleEndian( data[400..] ),
+			Motivation = BinaryPrimitives.ReadSingleLittleEndian( data[404..] ),
 			Experience = I32( data, 504 ),
+			// 00626c24 / 00626c91. Energy immediately follows experience.
+			Energy = BinaryPrimitives.ReadSingleLittleEndian( data[508..] ),
 			AgencyTier = I32( data, 575 ),
 		};
 	}

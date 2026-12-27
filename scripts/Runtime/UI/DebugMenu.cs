@@ -178,9 +178,13 @@ public partial class DebugMenu : CanvasLayer
 		BuildWeatherTab();
 		BuildAttractionsTab();
 		BuildVisitorsTab();
-		var particles = new VBoxContainer { Name = "Particules" };
-		particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
-		_tabs.AddChild( particles );
+		// The portable game has no editor particle browser or its helper scripts.
+		if ( ResourceLoader.Exists( "res://scripts/Runtime/UI/ParticleBrowser.gd" ) )
+		{
+			var particles = new VBoxContainer { Name = "Particules" };
+			particles.SetScript( GD.Load<GDScript>("res://scripts/Runtime/UI/ParticleBrowser.gd") );
+			_tabs.AddChild( particles );
+		}
 		BuildSearch( _tabs );
 	}
 

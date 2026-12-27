@@ -22,12 +22,12 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	private int _objectId, _level, _maxLevel;
 	private Vector2I _anchor;
 	private Vector2I[] _station = [];
+	private Vector3[] _stationPoints = [];
 	private Action _done = null!;
+	private Func<bool>? _buyStation;
 	private Action _leave = null!;
 	// A NaN yaw faces the pylon along the rail.
 	private readonly List<(Vector2I Tile, int Level, float Yaw, int Loop)> _pylons = [];
-	// A loop stands on two pylons this far apart, along the way the track was going.
-	private const int LoopLength = 3;
 	private readonly Dictionary<string, IncMd2Button> _tools = [];
 	private string _tool = "cb_track";
 	private int _moving = -1;
@@ -38,16 +38,23 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	private Button _finish = null!;
 
 	public void Start( LevelLoader loader, IParkTerrainRuntime terrain, Node3D ride, TpiObjectInfo info, Vector2I anchor,
-		Action done )
+		Action done, Func<bool>? buyStation = null )
 	{
 		(_loader, _terrain, _ride, _objectId, _anchor, _done) = (loader, terrain, ride, info.Id, anchor, done);
-		_station = LevelLoader.StationPylons( info, anchor );
+		// 0052f57b / 0052f87c set mPrebuiltTrackEdited on entry to the editor.
+		if ( !loader.IsWorldPark ) ride.SetMeta( LevelLoader.TrackEditedMeta, true );
+		_buyStation = buyStation;
+		_station = buyStation == null ? LevelLoader.StationPylons( info, anchor )
+			: loader.FixedCoasterStation( ride ).Select( loader.MapTileAt ).ToArray();
+		_stationPoints = buyStation == null && _station.Length > 0 ? loader.CatalogueStation( ride, info.Id ) : [];
+		if ( _stationPoints.Length == 3 )
+			_station = [_station[0], .. _stationPoints.Select( loader.MapTileAt )];
 		_maxLevel = loader.PylonRulesOf( _objectId ).MaxStacked - 1;
 		Name = "CoasterBuilder";
 		Layer = 5;
 		if ( _station.Length == 0 )
 		{
-			Close();
+			Close( buyStation == null );
 			return;
 		}
 		loader.AddChild( _marks );
@@ -291,6 +298,14 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		return tile;
 	}
 
+	private bool CanPlaceLoop( Vector2I tile )
+	{
+		if ( !CoasterLoopPlacement.InReach( Before, EndTile, tile, _pylons.Count == 0 ) ) return false;
+		var exit = CoasterLoopPlacement.ReturnTile( EndTile, tile );
+		return Free( tile ) && Free( exit ) && exit != EndTile &&
+			!_pylons.Any( p => p.Level == _level && (p.Tile == tile || p.Tile == exit) );
+	}
+
 	/// <summary>
 	/// Within reach, on free ground or over an own pylon, and the angle at the last pylon no
 	/// sharper than fMinXZAngleAtMinDist to AtMaxDist allow: 80 to 50 degrees, and 140 to 110
@@ -298,6 +313,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	/// </summary>
 	private bool Allowed( Vector2I tile )
 	{
+		if ( _tool == "cb_prefabloop" ) return CanPlaceLoop( tile );
 		var step = (Vector2)(tile - EndTile);
 		float reach = step.Length();
 		if ( reach < MinReach || reach > MaxReach )
@@ -311,8 +327,9 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	public Godot.Collections.Array<Vector2I> ValidTiles()
 	{
 		var tiles = new Godot.Collections.Array<Vector2I>();
-		for ( int x = -MaxReach; x <= MaxReach; x++ )
-			for ( int y = -MaxReach; y <= MaxReach; y++ )
+		int max = _tool == "cb_prefabloop" ? CoasterLoopPlacement.MaxReach : MaxReach;
+		for ( int x = -max; x <= max; x++ )
+			for ( int y = -max; y <= max; y++ )
 				if ( Allowed( EndTile + new Vector2I( x, y ) ) )
 					tiles.Add( EndTile + new Vector2I( x, y ) );
 		return tiles;
@@ -334,15 +351,11 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		return true;
 	}
 
-	// The two pylons of a loop: one on the cell clicked, one further on.
+	// 00660ab6..00660b1b. Prefab mode commits both supports on one click.
 	public bool AddLoop( Vector2I tile )
 	{
-		var step = tile - EndTile;
-		var way = Mathf.Abs( step.X ) >= Mathf.Abs( step.Y )
-			? new Vector2I( Math.Sign( step.X ), 0 )
-			: new Vector2I( 0, Math.Sign( step.Y ) );
-		var exit = tile + way * LoopLength;
-		if ( !Allowed( tile ) || !Free( exit ) )
+		var exit = CoasterLoopPlacement.ReturnTile( EndTile, tile );
+		if ( !CanPlaceLoop( tile ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return false;
@@ -390,8 +403,14 @@ public sealed partial class CoasterBuilder : CanvasLayer
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
 			return false;
 		}
-		_loader.ShowTrackDraft( _objectId, _anchor, Track, closed: true );
-		Keep( _pylons.Select( p => p.Tile ).Prepend( StartTile ) );
+		_loader.ShowTrackDraft( _objectId, _anchor, Track, closed: true, stationPoints: _stationPoints );
+		if ( _buyStation != null && (!_loader.DraftHasTrain || !_buyStation()) )
+		{
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
+			Refresh();
+			return false;
+		}
+		Keep( _pylons.Select( p => p.Tile ).Concat( _buyStation == null ? _station : new[] { StartTile, _station[^1] } ) );
 		_loader.Finance?.Withdraw( price );
 		Close();
 		return true;
@@ -400,9 +419,15 @@ public sealed partial class CoasterBuilder : CanvasLayer
 	/// <summary>Leaves the station with the track it came with, unfinished.</summary>
 	public void Cancel()
 	{
+		if ( _buyStation != null )
+		{
+			_loader.ClearTrackDraft();
+			Close( false );
+			return;
+		}
 		_pylons.Clear();
-		_loader.ShowTrackDraft( _objectId, _anchor, Track, closed: false );
-		Keep( [StartTile] );
+		_loader.ShowTrackDraft( _objectId, _anchor, Track, closed: false, stationPoints: _stationPoints );
+		Keep( _station );
 		Close();
 	}
 
@@ -412,7 +437,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		_loader.KeepTrackDraft( _ride, _anchor );
 	}
 
-	private void Close()
+	private void Close( bool connect = true )
 	{
 		if ( _leave != null )
 			UiWindowStack.Remove( _leave );
@@ -422,7 +447,7 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		SetProcess( false );
 		Name = "CoasterBuilderDone";
 		QueueFree();
-		_done();
+		if ( connect ) _done();
 	}
 
 	private static StandardMaterial3D Flat( Color colour ) => new()
@@ -433,32 +458,50 @@ public sealed partial class CoasterBuilder : CanvasLayer
 		CullMode = BaseMaterial3D.CullModeEnum.Disabled,
 	};
 
-	private void Mark( Vector2I tile, Material colour )
+	private void Mark( IEnumerable<Vector2I> tiles, Material colour )
 	{
-		var mark = new MeshInstance3D
+		var (vertices, indices) = CoasterGuideMesh.Build( tiles, _loader.CoasterGuideCorner );
+		if ( indices.Length == 0 ) return;
+		using var arrays = new Godot.Collections.Array();
+		arrays.Resize( (int)Mesh.ArrayType.Max );
+		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+		arrays[(int)Mesh.ArrayType.Index] = indices;
+		var mesh = new ArrayMesh();
+		mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, arrays );
+		_marks.AddChild( new MeshInstance3D
 		{
-			Mesh = new PlaneMesh { Size = new Vector2( 10, 10 ) },
+			Mesh = mesh,
 			MaterialOverride = colour,
 			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-		};
-		_marks.AddChild( mark );
-		mark.GlobalTransform = new Transform3D( Basis.Identity, _loader.MapTileCentre( tile ) + Vector3.Up * 0.35f );
+		} );
 	}
+
+#if DEBUG
+	public Node3D? DebugTrackGhost( Vector2I tile )
+	{
+		if ( !Allowed( tile ) ) return null;
+		_hovered = tile;
+		ShowGhost();
+		return _ghost;
+	}
+#endif
 
 	private void ShowGhost()
 	{
 		foreach ( var child in _ghost.GetChildren() )
 			child.QueueFree();
-		if ( _tool is not ("cb_track" or "cb_prefabloop") || _hovered is not { } tile || !(Allowed( tile ) || tile == StartTile && CanLink()) )
-			return;
-		Vector3 Top( Vector2I at, int level ) => _loader.MapTileCentre( at ) + Vector3.Up * _loader.TrackHeight( _objectId, level );
-		var from = Top( EndTile, _pylons.Count > 0 ? _pylons[^1].Level : 0 );
-		var to = Top( tile, tile == StartTile ? 0 : _level );
-		var onward = (_loader.MapTileCentre( EndTile ) - _loader.MapTileCentre( Before )).Normalized() * from.DistanceTo( to ) / 3;
-		var curve = new Curve3D();
-		curve.AddPoint( from, Vector3.Zero, onward );
-		curve.AddPoint( to );
-		var points = curve.TessellateEvenLength( 6, 3f );
+		if ( _tool is not ("cb_track" or "cb_prefabloop") || _hovered is not { } tile ) return;
+		bool closing = _tool == "cb_track" && tile == StartTile && CanLink();
+		if ( !closing && !Allowed( tile ) ) return;
+		var track = Track;
+		int from = track.Count - 1;
+		if ( _tool == "cb_prefabloop" )
+		{
+			track.Add( (tile, _level, float.NaN, 1) );
+			track.Add( (CoasterLoopPlacement.ReturnTile( EndTile, tile ), _level, float.NaN, 2) );
+		}
+		else if ( !closing ) track.Add( (tile, _level, float.NaN, 0) );
+		var points = _loader.DraftExtension( _objectId, _anchor, track, _stationPoints, from, closing );
 		var blue = Flat( new Color( 0.2f, 0.6f, 1f, 0.55f ) );
 		for ( int i = 1; i < points.Length; i++ )
 		{
@@ -467,28 +510,30 @@ public sealed partial class CoasterBuilder : CanvasLayer
 				continue;
 			var part = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3( 4, 0.6f, piece.Length() ) }, MaterialOverride = blue };
 			_ghost.AddChild( part );
-			part.GlobalTransform = new Transform3D( Basis.LookingAt( piece.Normalized(), Vector3.Up ), (points[i] + points[i - 1]) / 2 );
+			part.GlobalTransform = new Transform3D( Basis.LookingAt( piece.Normalized(), Mathf.Abs( piece.Normalized().Y ) > .999f ? Vector3.Right : Vector3.Up ), (points[i] + points[i - 1]) / 2 );
 		}
 	}
 
 	private void Refresh()
 	{
-		_loader.ShowTrackDraft( _objectId, _anchor, Track, closed: false );
+		_loader.ShowTrackDraft( _objectId, _anchor, Track, closed: false, stationPoints: _stationPoints );
 		foreach ( var child in _marks.GetChildren() )
 			child.QueueFree();
 		var yellow = Flat( new Color( 1f, 0.82f, 0f, 0.55f ) );
 		var blueMark = Flat( new Color( 0.2f, 0.6f, 1f, 0.8f ) );
 		if ( _tool is "cb_track" or "cb_prefabloop" )
 		{
-			foreach ( var tile in ValidTiles() )
-				Mark( tile, yellow );
-			if ( CanLink() )
-				Mark( StartTile, blueMark );
+			Mark( ValidTiles(), yellow );
+			if ( _tool == "cb_track" && CanLink() )
+				Mark( [StartTile], blueMark );
 		}
 		else
-			// The supports the tool in hand can act on; the one being moved stands out.
-			for ( int i = 0; i < _pylons.Count; i++ )
-				Mark( _pylons[i].Tile, i == _moving ? blueMark : yellow );
+		{
+			// A stacked support uses only one highlight. Blue takes precedence.
+			Vector2I? moving = (uint)_moving < _pylons.Count ? _pylons[_moving].Tile : null;
+			Mark( _pylons.Select( p => p.Tile ).Where( tile => tile != moving ), yellow );
+			if ( moving is { } active ) Mark( [active], blueMark );
+		}
 		ShowGhost();
 		bool french = GameOptions.Language == GameLanguage.French;
 		_status.Text = french

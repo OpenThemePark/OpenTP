@@ -85,6 +85,18 @@ public sealed partial class ParkTerrainRuntime
 				yield return (placed.Root, chain.Path.HasValue);
 	}
 
+	// 005e1ff5 -> 005e0940. Manual reopening checks the local exit,
+	// unlike automatic opening by the queue tool (00660d80). Use the same
+	// walkable path representation as QueueLayouts, without a route to the gate.
+	internal bool CanReopenQueue( Node3D root )
+	{
+		foreach ( var chain in _queuesByRide.Values )
+			if ( _placedObjectsByAnchor.TryGetValue( chain.Ride, out var placed ) && placed.Root == root )
+				return chain.Path.HasValue && (chain.Exit is not { } exit ||
+					IsNormalPath( exit ) && JoinsOtherPath( new[] { exit } ));
+		return false;
+	}
+
 	public Vector2I? RideExit( Vector2I ride )
 		=> _queuesByRide.TryGetValue( ride, out var chain ) ? chain.Exit : null;
 
@@ -210,7 +222,7 @@ public sealed partial class ParkTerrainRuntime
 		=> _tileGrid != null && _tileGrid.InBounds( coord.X, coord.Y ) && !_queuesByCell.ContainsKey( coord ) &&
 		   ( _tileGrid.IsPath( coord.X, coord.Y ) || _tileGrid.IsEntrance( coord.X, coord.Y ) );
 
-	private bool CanLayQueue( Vector2I coord )
+	internal bool CanLayQueue( Vector2I coord )
 		=> _tileGrid != null && _tileGrid.InBounds( coord.X, coord.Y ) && IsTileOwnedForConstruction( coord ) &&
 		   !_queuesByCell.ContainsKey( coord ) && _tileGrid.GetRaw( coord.X, coord.Y ) == 0x00;
 

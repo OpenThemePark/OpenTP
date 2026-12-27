@@ -832,37 +832,32 @@ Jungle, hallow, fantasy and space keep World's fence, which marks the land owned
 
 ## Theme Park World land buying (`tp.exe`)
 
-Read:
+Buy Land uses features/ground.wad (101) and mode 0x39. In the French
+tp.exe, 00525c4e clamps the pointer and snaps both offsets down to even
+values relative to the first gate post. The cursor covers two cells on each
+axis. The first click prepares a block map (00532960). The second calls
+00531a50 and requires both coordinate differences to exceed two. Gate ends,
+adjacent pairs of types 7 or 30, invalid corners and enclosed pockets can
+reject the selection. The border checks use the existing hoardings.
 
-- "Buy Land" is `features/ground.wad` (`Info.Id 101`, `Info.Shape` 2x2,
-  `WhichUIType 4`); "Clear Land" is `groundc.wad` (`Info.Id 102`).
-- `005286a0` handles the four cells of a 2x2 block together. It sends command
-  `0x20b` (test) or `0x10b` (execute) per cell; `0x210`/`0x110` for the second
-  mode (`0052faf0`).
-- `00532fc0` routes bit `0x200` to the test `00535670` and bit `0x100` to
-  execution.
-- `Costs.MapCell 100` (`Standard.sam`).
+00532303 scans from min + 2 inclusive to max exclusive on both axes.
+Only ground cells with bit 0x40 at +0x0e add Costs.MapCell from 0078560c
+(100 in Standard.sam). Exact balance passes. 005327e0 closes the perimeter,
+0052ba50 retraces it and 005311c0 unlocks the interior before the charge
+at 00525d6d. The separate commands in 005286a0 do not establish this path.
 
-Not read:
+tools/native_world_land.py exercises validation with the Jungle posts and
+a synthetic locked layer and account. The second contour is supplied to
+the probe. The game test tools/test_world_land_ui.gd buys from (63,39)
+to (71,47) in park coordinates and checks the actual 107 to 115 post
+transition. The port still reconstructs the outline from the ownership mask
+and does not project all low terrain types into that mask.
 
-- the condition `00535670` applies to a block (cell types, owner);
-- where `Costs.MapCell` is consumed;
-- how the execution rebuilds the fence;
-- what "Clear Land" does.
-
-OpenTPI's behaviour:
-
-- the cursor is a 2x2 square sliding one tile at a time; two clicks frame a
-  rectangle from one square to the other, at least 8x8
-  (the minimum comes from play of the original, not from `tp.exe`);
-- every cell it adds costs `Costs.MapCell`;
-- own rules, to be replaced once read: the rectangle must touch owned land, the
-  forecourt is not for sale, and the fence is retraced as the outline of the
-  owned cells, open at the gate, one 2x2 piece every two tiles (an odd side
-  overlaps its last two). Unowned holes get no fence of their own.
-
-The 2x2 block of `005286a0` is how the original tool treats cells around the
-pointer; its link with the rectangle is not read.
+Clear Land uses groundc.wad (102) and mode 0x3a. 0052bdd0 scans an inclusive
+rectangle in row order. For types 4, 9 and 10 it checks cardinal continuations
+and protection through the first different neighbour before calling
+00527ee0. Simple paths go through 005367a0 in a second pass. Dispatch
+alone does not establish a successful removal or a refund.
 
 The cursor's selection is lifted tile by tile onto the highest scenery there
 (cliffs, banks, rocks, fence), as onto an attraction. The steps and gaps this

@@ -76,7 +76,7 @@ public partial class LobbySkyPreview : Node
 	{
 		var fs = (OpenTP.BaseFileSystem)OpenTP.Common.GlobalNamespace.FileSystem;
 		using var image = new Image();
-		if ( image.LoadTgaFromBuffer( fs.ReadAllBytes( "Sky/skytop.tga" ) ) == Error.Ok )
+		if ( fs.FileExists( "Sky/skytop.tga" ) && image.LoadTgaFromBuffer( fs.ReadAllBytes( "Sky/skytop.tga" ) ) == Error.Ok )
 		{
 			image.GenerateMipmaps();
 			_material.SetShaderParameter( "clouds", ImageTexture.CreateFromImage( image ) );

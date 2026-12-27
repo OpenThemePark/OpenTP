@@ -134,7 +134,8 @@ public partial class LevelLoader
 		}
 
 		TileGrid grid;
-		try { grid = TileGrid.FromBytes( _fs.ReadAllBytes( mapPath ) ); }
+		byte[] mapBytes;
+		try { mapBytes = _fs.ReadAllBytes( mapPath ); grid = TileGrid.FromBytes( mapBytes ); }
 		catch ( System.Exception ex ) { GD.PrintErr( $"[LevelLoader] base.map error: {ex.Message}" ); return; }
 
 		const float Y  = 0.02f;
@@ -212,8 +213,21 @@ public partial class LevelLoader
 			outside.ExceptWith( HoardedTiles( fenced, outside.ToArray(), bbMinTx, bbMinTy ) );
 			var forecourt = Forecourt( fenced, heightField, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 			outside.ExceptWith( forecourt );
+			if ( IsWorldPark )
+			{
+				try
+				{
+					_worldLandSurface = new OpenTP.Simulation.World.WorldLandSurface( mapBytes,
+						fenced.HeightfieldXStart, fenced.HeightfieldYStart, heightField.Width, heightField.Depth, heightField.CellFlags );
+				}
+				catch ( System.IO.InvalidDataException ex )
+				{
+					GD.PushWarning( $"[LevelLoader] World ground types unavailable: {ex.Message}" );
+				}
+			}
+			InitializeLand( fenced, outside, forecourt, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy, floorLockedHoardingTiles );
 			floorLockedHoardingTiles.UnionWith( outside );
-			InitializeLand( fenced, outside, forecourt, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
+			floorLockedHoardingTiles.UnionWith( _landRailFootprint );
 		}
 		_terrainModule.SetLockedHoardingTiles( floorLockedHoardingTiles );
 		ApplyParkLockBrightnessMask( floorLockedHoardingTiles, pathLockedHoardingTiles, obstacleLockedTiles );

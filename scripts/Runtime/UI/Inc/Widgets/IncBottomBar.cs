@@ -198,7 +198,7 @@ public sealed partial class IncBottomBar : Control
 	{
 		var button = new Button
 		{
-			Name = baseName, Text = label, Icon = GameUiTextures.Load( $"{baseName}.fsh" ),
+			Name = baseName, Text = label, Icon = GameData.Has( OpenTP.GameTitle.Inc ) ? GameUiTextures.Load( $"{baseName}.fsh" ) : null,
 			ExpandIcon = true, IconAlignment = HorizontalAlignment.Left, ToggleMode = true,
 			FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill, TextureFilter = TextureFilterEnum.LinearWithMipmaps,

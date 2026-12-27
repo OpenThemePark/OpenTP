@@ -1,0 +1,26 @@
+OpenTPI pour Linux x86_64
+
+Décompressez l’archive dans un dossier vide puis lancez OpenTPI.sh. Vous pouvez
+aussi exécuter ./OpenTPI.sh depuis un terminal dans ce dossier. Le moteur Godot
+.NET et le runtime .NET 8 sont inclus. Un écran avec prise en charge d’OpenGL 3
+est nécessaire.
+
+Indiquez le dossier de votre installation de Theme Park Inc ou de Theme Park
+World, ou son sous-dossier Data. Vous pouvez renseigner les deux et laisser vide
+le champ du jeu que vous ne possédez pas. Si l’assistant signale un fichier
+absent, contrôlez la copie de cette installation. Les fichiers d’origine, les
+musiques et les sauvegardes de démonstration sont exclus de ce paquet.
+
+Certaines éditions d’Inc ne fournissent pas Challenges.sam. Si vous avez
+l’original correspondant, placez votre fichier dans mods/Challenges/Challenges.sam
+à l’intérieur du profil. Cette opération concerne en particulier le défi 14.
+
+Le profil se trouve dans $XDG_DATA_HOME/OpenTPI ou, par défaut, dans
+~/.local/share/OpenTPI. Pour un autre profil, définissez OPENTPI_PROFILE_ROOT
+avec un chemin absolu. Pour mettre à jour le jeu, décompressez le nouveau
+paquet dans un autre dossier et lancez-le avec le même profil.
+
+Après avoir fermé le jeu, exécutez Diagnostic.sh. Le fichier texte créé dans
+votre profil contient uniquement l’empreinte de la version et les compteurs
+du dernier journal. Rien n’est envoyé automatiquement. Conservez les fichiers
+de journal bruts sur votre machine.

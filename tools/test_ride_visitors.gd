@@ -30,6 +30,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
+	if park: await wait_for_park()
 	var id := ""
 	for template in loader.get_node("_placement_templates").get_children():
 		if template.get_meta("dbg_catalog_wad", "") == "bellows": id = template.get_meta("dbg_catalog_id")

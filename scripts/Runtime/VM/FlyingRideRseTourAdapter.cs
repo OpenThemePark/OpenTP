@@ -1,6 +1,45 @@
 using OpenTP.Simulation.FlyingRides;
+using OpenTP.Simulation.Timing;
 
 namespace OpenTP.Runtime;
+
+/// <summary>One admitted Science script. The park clock owns both dispatch boundaries.</summary>
+internal sealed class ScienceTourScript
+{
+    // RseMachine.CheckpointProgramId, Science TourRide.RSE (SHA-256 A0413F44…FB60271).
+    internal static ScienceTourFlight.Binding Registry => new( 6, 19, 39 );
+    internal const string ProgramId = "945F2941AD92DA705EBF2AAE196E95D26607E8170DA79F60408A7DF885BB68D6";
+    internal RseMachine Machine { get; }
+    internal ScienceTourFlight Flight { get; }
+
+    private ScienceTourScript(RseMachine machine, ScienceTourFlight flight)
+        => (Machine, Flight) = (machine, flight);
+
+    // The station may already be looping on VAR_SPECIAL. Preserve its script,
+    // clock and animation host instead of replaying the opening instructions.
+    internal static ScienceTourScript? Bind(RseMachine station, ScienceTourFlight flight,
+        IRseRuntimeHost? host, Func<int> parkMilliseconds)
+    {
+        var saved = station.Capture();
+        if (saved.ProgramId != ProgramId || station.GetVar("VAR_SPECIAL") != 0 ||
+            flight.Context.ReadInt32(0x9c) != 0) return null;
+        var tour = new FlyingRideRseTourAdapter(flight.Context, flight.Table, flight.Environment);
+        var machine = new RseMachine(station.Program, host, tour);
+        machine.BindParkClock(parkMilliseconds);
+        machine.Restore(saved);
+        return new ScienceTourScript(machine, flight);
+    }
+
+    internal void Step(int scriptCounter, int speed)
+    {
+        if (!Flight.ScriptDue(scriptCounter)) return;
+        // 006a6d36..006a6d43 skips seven passes. This RSE has no TURBO.
+        // Its saved native instruction budget (+94) is 50. 006b5e60 and
+        // 006b5ee0 consume VAR_DURATION and +c0 after execution.
+        Machine.Advance(8 * GameLoopFixedStepCore.StepMilliseconds / 1000d, 50);
+        Flight.AfterScript(Machine.GetVar("VAR_DURATION"), checked((short)speed));
+    }
+}
 
 /// <summary>
 /// Optional bridge from the shared RSE VM to the reconstructed TOUR domain.

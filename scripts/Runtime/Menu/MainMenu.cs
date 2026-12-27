@@ -209,11 +209,11 @@ public sealed partial class MainMenu : Node
 	{
 		Page = "campaign";
 		Heading( T( "Campaign", "Campagne" ) );
-		// World is optional: without its folder its tile stays greyed out.
+		// Only installed campaigns are selectable.
 		Tile( 0, "Theme Park World", new Rect2( Left, 270, 800, 620 ),
 			GameData.Has( OpenTP.GameTitle.World ) ? () => Load( "lobby" ) : null, "jungle", 0.5f );
 		var inc = new Rect2( 1920 - Left - 800, 270, 800, 620 );
-		Tile( 1, "Theme Park Inc.", inc, () => Load( "wIntro" ),
+		Tile( 1, "Theme Park Inc.", inc, GameData.Has( OpenTP.GameTitle.Inc ) ? () => Load( "wIntro" ) : null,
 			"", 0f, new Color( "6a3fb5" ), picture: IncCover( inc.Size ) );
 	}
 

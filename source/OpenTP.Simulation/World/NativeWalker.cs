@@ -142,6 +142,28 @@ public sealed class NativeWalker
 		crowd.Add( this );
 	}
 
+	// Continuation of 0063dd20 and 0063e3a0. A new search would discard the
+	// five-point window and the progress used by the stuck test.
+	public sealed record Snapshot( NativeVector Position, NativeVector Velocity, int Mode, bool Arrived, bool Failed,
+		uint StuckHistory, NativeVector Destination, NativeVector[] Points, int[] Segments, int Count, int WindowSize,
+		int Index, int Total, int Within, int Beyond, int Progress, uint Stamp );
+
+	internal Snapshot Capture() => new( Position, Velocity, Mode, Arrived, Failed, StuckHistory, _destination,
+		[.. _points], [.. _segments], _count, _window, _index, _total, _withinWindow, _beyondWindow, _progress, _stamp );
+
+	internal void Restore( Snapshot s )
+	{
+		Velocity = s.Velocity;
+		Arrived = s.Arrived;
+		Failed = s.Failed;
+		StuckHistory = s.StuckHistory;
+		_destination = s.Destination;
+		s.Points.CopyTo( _points, 0 );
+		s.Segments.CopyTo( _segments, 0 );
+		(_count, _window, _index) = (s.Count, s.WindowSize, s.Index);
+		(_total, _withinWindow, _beyondWindow, _progress, _stamp) = (s.Total, s.Within, s.Beyond, s.Progress, s.Stamp);
+	}
+
 	public void Leave() => _crowd.Remove( this, Cell );
 
 	/// <summary>Game.exe:0060bd80: put down somewhere else, standing still with no route.</summary>

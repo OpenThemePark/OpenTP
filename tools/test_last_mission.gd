@@ -13,6 +13,8 @@ func run():
 	seen.set_value("campaign", "briefed", 17)
 	seen.set_value("campaign", "shares", 14300)
 	for award in 6: seen.set_value("awards", str(award), true)
+	seen.set_value("awards", "6", false)
+	seen.set_value("awards", "8", true)
 	seen.save("user://missions.cfg")
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.get_node("LevelLoader").LevelName = "arabian"
@@ -21,6 +23,7 @@ func run():
 	var missions: Node = root.find_child("ParkMissions", true, false)
 	check(missions.SharesOwned == 15300, "every share prize and the initial holding: %d" % missions.SharesOwned)
 	check(missions.Awards == 6, "six awards")
+	check(missions.HasAward(5) and not missions.HasAward(6) and not missions.HasAward(8), "only earned in-range trophies")
 	missions.Complete()
 	await create_timer(3.0).timeout
 	var end := root.find_children("*", "Control", true, false).filter(func(n):

@@ -41,7 +41,7 @@ public partial class LevelLoader
 			if ( !IsInstanceValid( standing ) || !IsInstanceValid( cleared ) )
 				continue;
 			// The standing model stays while it plays its own clearing.
-			bool gone = ParkMissions.ObstacleCleared( obstacle ) &&
+			bool gone = ParkMissions.ObstacleCleared( obstacle, SessionProgress ) &&
 				standing.GetNodeOrNull<GodotRideVM>( $"{standing.Name}_rse" )?.HoldingObstacleCamera != true;
 			standing.Visible = !gone;
 			cleared.Visible = gone;
@@ -112,6 +112,9 @@ public partial class LevelLoader
 	{
 		_categoryInstaller.Install( request );
 	}
+
+	internal OpenTP.RseFile? LoadWorldRideDoors( string resource, string script )
+		=> TryLoadRseFile( ResolveCaseInsensitiveCompanionPath( resource + ".wad", script ), resource );
 
 	private OpenTP.RseFile? TryLoadRseFile( string rsePath, string wadName )
 	{

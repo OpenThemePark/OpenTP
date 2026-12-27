@@ -21,11 +21,17 @@ func rows() -> Array:
 
 # The bottom bar, then the entry of its bubble.
 func open_hire():
-	for button in root.find_children("*", "TextureButton", true, false):
-		if button.tooltip_text == "Staff": button.pressed.emit()
+	var staff = root.find_child("giz_staff", true, false)
+	if not staff or not staff.is_visible_in_tree():
+		check(false, "staff button available")
+		return
+	await press(staff)
 	await frames(5)
-	for button in root.find_children("*", "Button", true, false):
-		if button.text == "Hire Staff" and button.is_visible_in_tree(): button.pressed.emit()
+	var items = root.find_child("ToolbarPopup", true, false).find_children("*", "Button", true, false)
+	if items.is_empty():
+		check(false, "staff popup contains Hire Staff")
+		return
+	await press(items[0])
 	await frames(20)
 
 # A real mouse press and release on the middle of a control.
@@ -80,9 +86,13 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
+	if park: await wait_for_park()
 
 	await open_hire()
 	check(dialog() != null and dialog().is_visible_in_tree(), "Hire Staff opens from the bottom bar")
+	if not dialog() or not dialog().is_visible_in_tree():
+		quit(1)
+		return
 	var counts := {}
 	for role in ROLES:
 		await tab(role)

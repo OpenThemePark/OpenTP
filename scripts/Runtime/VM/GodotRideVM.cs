@@ -2,6 +2,8 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenTP.Runtime;
+using OpenTP.Simulation.FlyingRides;
 
 /// <summary>
 /// Godot-facing wrapper around the shared <see cref="OpenTP.RseMachine"/> runtime.
@@ -52,6 +54,39 @@ public partial class GodotRideVM : Node
 	/// <summary>Optional proven TOUR handler; engine services and per-script context must be supplied explicitly.</summary>
 	internal OpenTP.IRseTourRuntimeHost? TourHost { get; init; }
 
+	private ScienceTourScript? _scienceTour;
+	private Func<ScienceTourFlight.Reattachment, ScienceTourFlight.Handles>? _rebindPlane;
+
+	/// <summary>Bind the fixed station after _Ready, before purchase or restore.</summary>
+	internal bool BindScienceTour( ScienceTourFlight flight,
+		Func<ScienceTourFlight.Reattachment, ScienceTourFlight.Handles> rebind )
+	{
+		ArgumentNullException.ThrowIfNull( flight );
+		ArgumentNullException.ThrowIfNull( rebind );
+		if ( _scienceTour != null || TourHost != null || _machine == null || _runtimeHost == null ||
+			IsCatalogPreview || AnimationHost is not LevelLoader { CurrentLevel: "science" } level ||
+			GetParent() is not Node3D root || root.Name != "tourride" ||
+			ScienceTourScript.Bind( _machine, flight, _runtimeHost, () => level.Calendar.CurrentMilliseconds ) is not { } tour )
+			return false;
+		_machine.ObjectCue -= OnObjectCue;
+		_machine.SoundParameter -= OnSoundParameter;
+		_scienceTour = tour;
+		_rebindPlane = rebind;
+		_machine = tour.Machine;
+		_machine.ObjectCue += OnObjectCue;
+		_machine.SoundParameter += OnSoundParameter;
+		return true;
+	}
+
+	// LevelLoader supplies the registered script counter and the current speed
+	// setting. Flight movement is a separate, even-tick park callback.
+	internal void StepScienceTour( int scriptCounter, int speed )
+	{
+		if ( _scienceTour == null || AnimationHost is LevelLoader { HoldingRestoredFrame: true } ) return;
+		_runtimeHost!.StartQueuedLoop();
+		_scienceTour.Step( scriptCounter, speed );
+	}
+
 	/// <summary>Maximum number of instructions to execute per _Process call.</summary>
 	[Export]
 	public int MaxStepsPerTick { get; set; } = 64;
@@ -65,7 +100,10 @@ public partial class GodotRideVM : Node
 			return;
 
 		_runtimeHost = new GodotRseRuntimeHost( this );
-		_machine = new OpenTP.RseMachine( RseData, _runtimeHost, TourHost );
+		_machine = CreateMachine();
+		IsJurassicScript = !IsCatalogPreview && AnimationHost is LevelLoader { IsWorldPark: true, CurrentLevel: "jungle" } &&
+			CompactAnimationResourcePath.Equals( "levels/jungle/rides/tourride", StringComparison.OrdinalIgnoreCase ) &&
+			_machine.Capture().ProgramId == WorldTourFlight.ProgramId;
 		if (GetParent() is Node3D parent)
 			_particles = RseParticles.Attach(parent, CompactAnimationResourcePath, _machine.Program);
 		if (_particles is { PivotIndex: -1 } && AnimationHost is LevelLoader loader)
@@ -101,20 +139,65 @@ public partial class GodotRideVM : Node
 	{
 		if ( RseData == null || _runtimeHost == null )
 			return;
-		NewMachine();
+		NewMachine( transport: true );
 		ProcessMode = ProcessModeEnum.Inherit;
 		if ( GetParent() is Node3D body )
 			body.Visible = true;
-		SetVar( 0, 1 );
 	}
 
-	private void NewMachine()
+	private bool _needsParkRandom;
+
+	private OpenTP.RseMachine CreateMachine()
 	{
-		_machine = new OpenTP.RseMachine( RseData!, _runtimeHost!, TourHost );
+		var machine = new OpenTP.RseMachine( RseData!, _runtimeHost!, TourHost );
+		// Insecticide and Hover Bot Havoc wait for child[1] to acknowledge
+		// parent[17]. Each child plays clips on its own ride's model.
+		if ( AnimationHost is LevelLoader { IsWorldPark: true } park )
+		{
+			var resource = CompactAnimationResourcePath;
+			if ( resource.Equals( "levels/hallow/rides/bug", StringComparison.OrdinalIgnoreCase ) )
+				BindDoors( 12, "BUGFX.RSE" ); // Bug.RSE word 20
+			else if ( resource.Equals( "levels/space/rides/hoverbot", StringComparison.OrdinalIgnoreCase ) )
+				BindDoors( 9, "HOVBOTFX.RSE" ); // hoverbot.RSE word 15, polls at 68, 132, 144, 261.
+
+			void BindDoors( int offset, string script )
+			{
+				if ( string.Equals( RseData!.PoolName( offset ), script, StringComparison.OrdinalIgnoreCase ) &&
+					park.LoadWorldRideDoors( resource, script ) is { } doors )
+					machine.BindCompanion( offset, new OpenTP.RseMachine( doors, _runtimeHost! ) );
+			}
+		}
+		if ( !IsCatalogPreview && AnimationHost is LevelLoader loader )
+		{
+			machine.BindParkClock( () => loader.Calendar.CurrentMilliseconds );
+			// A fixed site can enter the tree before ParkVisitors owns the map cell.
+			_needsParkRandom = !loader.IsWorldPark &&
+				CompactAnimationResourcePath.Contains( "/rides/", StringComparison.OrdinalIgnoreCase ) &&
+				machine.Program.Instructions.Any( op => op.Opcode == OpenTP.RseOpcode.RAND );
+			BindParkRandomIfReady( machine );
+		}
+		return machine;
+	}
+
+	private void BindParkRandomIfReady( OpenTP.RseMachine machine )
+	{
+		if ( !_needsParkRandom || AnimationHost is not LevelLoader { Visitors: not null } loader ) return;
+		// The same loader can replace Visitors while switching parks.
+		machine.BindParkRandom( () => loader.Visitors!.MapRandom.Next() );
+		_needsParkRandom = false;
+	}
+
+	private void NewMachine( bool transport = false )
+	{
+		_machine = CreateMachine();
 		_particles?.Stop();
 		_sounds?.StopAll();
 		_machine.ObjectCue += OnObjectCue;
 		_machine.SoundParameter += OnSoundParameter;
+		// tp.exe 0051a59b and Game.exe 0064ff0a start a fresh transport in phase 1.
+		// The separate var[0] trigger resumes an existing script. Sending it here
+		// would release the seaplane and ferry before their passengers get off.
+		if ( transport ) _machine.SetVar( 1, 1 );
 		// Let init writes run before delivering a command.
 		_machine.Advance( 0, MaxStepsPerTick );
 	}
@@ -152,7 +235,19 @@ public partial class GodotRideVM : Node
 
 	public override void _Process( double delta )
 	{
+		if ( IsJurassicScript )
+		{
+			if ( AnimationHost is LevelLoader world ) _drawBirds?.Invoke( world.HoldingRestoredFrame );
+			return;
+		}
+		if ( _scienceTour != null )
+		{
+			// Only the visual interpolation is frame driven. The RSE is on the park clock.
+			if ( AnimationHost is LevelLoader park ) park.DrawScienceFlight( park.HoldingRestoredFrame );
+			return;
+		}
 		if ( IsCatalogPreview && !GameOptions.AnimateMenus ) return;
+		if ( !IsCatalogPreview && AnimationHost is LevelLoader { HoldingRestoredFrame: true } ) return;
 		AdvancePresentation( delta );
 		// Once the last shot ends, consume off-camera pose changes in this frame.
 		// A new shot (including the second part of a two-stage obstacle) still plays.
@@ -162,8 +257,12 @@ public partial class GodotRideVM : Node
 
 	private void AdvancePresentation( double delta )
 	{
+		if ( _needsParkRandom && _machine != null ) BindParkRandomIfReady( _machine );
+		_runtimeHost?.UpdateRideChannel();
 		_runtimeHost?.StartQueuedLoop();
 		_machine?.Advance( delta, MaxStepsPerTick );
+		_machine?.ActiveCompanion?.Advance( delta, MaxStepsPerTick );
+		_runtimeHost?.PublishRideSpeed();
 		if ( !_opening || _machine == null || _runtimeHost == null || _runtimeHost.IsMoving ) return;
 		if ( _entering && GetVar( "VAR_ACN" ) != 0 && GetVar( "VAR_ATV" ) == 0 )
 		{
@@ -253,8 +352,7 @@ public partial class GodotRideVM : Node
 
 	/// <summary>
 	/// Whether every way the script takes people on is one the machine carries out:
-	/// bouncing, walking on, the arena vehicles and script variables are; LIMBO, COAST, TOUR
-	/// and the track vehicles are not.
+	/// including the photo booth, a bound Science plane and supported arenas.
 	/// </summary>
 	internal bool TakesPassengers
 	{
@@ -266,15 +364,33 @@ public partial class GodotRideVM : Node
 			var arena = AnimationHost is LevelLoader loader && GetParent() is Node3D root && loader.HasArena( root );
 			foreach ( var instruction in _machine.Program.Instructions )
 			{
-				if ( instruction.Opcode is OpenTP.RseOpcode.LIMBO or OpenTP.RseOpcode.COAST
-					 or OpenTP.RseOpcode.TOUR || instruction.Opcode == OpenTP.RseOpcode.BUMP && !arena )
+				if ( instruction.Opcode == OpenTP.RseOpcode.TOUR )
+				{
+					if ( _scienceTour == null && _worldTour == null ) return false;
+					bounces = true;
+				}
+				if ( instruction.Opcode == OpenTP.RseOpcode.LIMBO )
+				{
+					// Only the photo booth's ten-slot LIMBO script has been
+					// verified here. Keep unrelated rides on their own route.
+					if ( !CompactAnimationResourcePath.EndsWith( "/upgrades/fotobth", StringComparison.OrdinalIgnoreCase ) )
+						return false;
+					bounces = true;
+				}
+				if ( instruction.Opcode == OpenTP.RseOpcode.COAST || instruction.Opcode == OpenTP.RseOpcode.BUMP && !arena )
 					return false;
 				// ADDHEAD only draws the rider.
 				bounces |= instruction.Opcode is OpenTP.RseOpcode.BOUNCE or OpenTP.RseOpcode.WALKON
 					or OpenTP.RseOpcode.ADDHEAD or OpenTP.RseOpcode.BUMP;
 			}
 
-			return bounces;
+			// World 3106 has no WALKON or ADDHEAD. slide.RSE 66..78
+			// consumes LETMEON itself and stores the ID while clip 5 plays.
+			// Words 97..107 wait for a free exit slot, then return that ID
+			// to tp.exe 004e1426..004e14cb. The existing VM executes both copies.
+			return bounces || AnimationHost is LevelLoader { IsWorldPark: true } &&
+				CompactAnimationResourcePath.Equals( "levels/space/rides/slide", StringComparison.OrdinalIgnoreCase ) &&
+				_machine.Program.Source.VariableNames is ["VAR_LETMEON", "VAR_LETMEOFF", .., "VAR_PEEPID"];
 		}
 	}
 
@@ -288,6 +404,11 @@ public partial class GodotRideVM : Node
 	{
 		SetMeta( "dbg_rse_request_open", Name.ToString() );
 		if ( _machine == null || RseData == null || _runtimeHost == null ) return false;
+		// NS2WWgate.RSE initialises TRIG, OPN and FLAG to zero before
+		// its first ENDSLICE. On a cold restore ShowOpened may run before
+		// _Process. Deliver the command after those writes, as in NewMachine.
+		if ( _machine.InstructionPointer == 0 && GetParent().HasMeta( "gate_to" ) && HasVar( "VAR_OBSTACLETRIG" ) )
+			_machine.Advance( 0, MaxStepsPerTick );
 		// An opened bridge can be walked across.
 		if ( IsObstacle && !SettingUp ) GetParent()?.SetMeta( "obstacle_open", true );
 		if ( IsActivationScript || HasVar( "VAR_OBSTACLETRIG" ) )
@@ -402,7 +523,7 @@ public partial class GodotRideVM : Node
 	/// <summary>Variable names from the RSE string table.</summary>
 	public string[] VariableNames => RseData?.VariableNames ?? System.Array.Empty<string>();
 
-	private sealed class GodotRseRuntimeHost : OpenTP.IRseRuntimeHost
+	private sealed partial class GodotRseRuntimeHost : OpenTP.IRseRuntimeHost
 	{
 		private readonly GodotRideVM _owner;
 		private static readonly HashSet<string> _reportedUnconnectedAnimationRequests = new();
@@ -412,6 +533,7 @@ public partial class GodotRideVM : Node
 		private bool _requested;
 		private bool _looping;
 		private (int Id, int Section, int Channel)? _queuedLoop;
+		private uint? _carpetIdleDeadline;
 
 		public GodotRseRuntimeHost( GodotRideVM owner )
 		{
@@ -456,6 +578,19 @@ public partial class GodotRideVM : Node
 		{
 			get
 			{
+				// Old saves could be waiting forever at carpet.RSE word 92 with
+				// the loading loop still running. Reissue that missing request once
+				// on the first live poll, preserving the original T0 snapshot.
+				if ( _carpetIdleDeadline == null && _looping && _owner._machine?.IsWaitingForAnimation == true &&
+					IsCarpetIdleWait() ) StartCarpetIdleWait();
+				if ( _carpetIdleDeadline is uint deadline )
+				{
+					if ( RideTime < deadline ) return true;
+					_carpetIdleDeadline = null;
+					return false;
+				}
+				if ( _rideChannel != null )
+					return _rideChannel.Waiting( RideTime );
 				var anim = _owner.HmpAnim;
 				bool hmpBusy = anim != null && (
 					anim.CurrentState == HmpAnimator.HmpState.Opening ||
@@ -550,6 +685,7 @@ public partial class GodotRideVM : Node
 			}
 
 			_requested = true;
+			if ( TryRideRequest( animationId, section, channel, true ) ) return;
 			Node? metadataNode = _owner.FindBoundClip( animationId, section );
 			string companionFile = metadataNode?.GetMeta( "dbg_anim_file" ).AsString() ?? string.Empty;
 			var animationHost = _owner.AnimationHost;
@@ -578,8 +714,50 @@ public partial class GodotRideVM : Node
 				_looping = true;
 		}
 
+		// Inc carpet.wad contains carpetl (loading), but no carpeti or carpeti1.
+		// At an empty departure, waiting for the old loop instead of the native
+		// request deadline leaves VAR_RUNNING set and stops admission at 005e56e3.
+		private bool IsCarpetIdleWait()
+			=> !_owner.IsCatalogPreview && _owner.AnimationHost is LevelLoader &&
+				_owner.CompactAnimationResourcePath.Equals( "levels/arabian/rides/carpet", StringComparison.OrdinalIgnoreCase ) &&
+				_owner._machine is { InstructionPointer: > 0 } vm &&
+				vm.InstructionPointer <= vm.Program.Instructions.Count && vm.Program.Source.Words.Length > 94 &&
+				vm.Program.Instructions[vm.InstructionPointer - 1] is { Opcode: OpenTP.RseOpcode.WAITANIM, WordOffset: 92 } &&
+				vm.Program.Source.Words[93] == 2 && vm.Program.Source.Words[94] == 0 &&
+				_owner.FindBoundClip( 2, 0 ) == null;
+
+		private void StartCarpetIdleWait()
+		{
+			var loader = (LevelLoader)_owner.AnimationHost!;
+			var root = (Node3D)_owner.GetParent();
+			int speed = loader.Visitors?.SpeedOf( root ) ??
+				loader.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata?.Upgrades.FirstOrDefault()?.InitSpeed
+				?? throw new System.IO.InvalidDataException( "Missing Magic Carpet speed." );
+			int ticks = 0;
+			float progress = 0;
+			if ( Clip( 0 ) is {} clip && loader.CaptureClip( clip, 0, 0 ) is { Playing: true } active )
+			{
+				ticks = clip.GetMeta( "section_ticks", 0 ).AsInt32();
+				double tickMs = clip.GetMeta( "dbg_anim_tick_ms" ).AsDouble();
+				progress = (float)Math.Min( ticks, OpenTP.Simulation.Animation.CompactTransformTimebase
+					.ElapsedMillisecondsToTicks( active.Elapsed, tickMs ) );
+				// 004dfcd9 consumes the queued section before the old loop repeats.
+				FinishAnimationLoop();
+			}
+			_requested = true;
+			_queuedLoop = null;
+			_looping = false;
+			_carpetIdleDeadline = OpenTP.Simulation.Animation.NativeRideChannel.MissingSectionDeadline(
+				RideTime, speed, ticks, progress );
+		}
+
 		public void RequestWaitAnimation( int animationId, int section, int channel )
 		{
+			if ( animationId == 2 && section == 0 && channel == -1 && IsCarpetIdleWait() )
+			{
+				StartCarpetIdleWait();
+				return;
+			}
 			// A script that opens by waiting for construction refers to the one its
 			// placement started. Wait for it; a level-load object is already built.
 			// A later request, such as a special ride's, plays the construction.
@@ -591,6 +769,7 @@ public partial class GodotRideVM : Node
 					Occupy( 0, build );
 				return;
 			}
+			if ( TryRideRequest( animationId, section, channel, false ) ) return;
 			TriggerAnimation( animationId, section, 0, channel );
 		}
 

@@ -384,13 +384,11 @@ public partial class IncPersonnelFileDialog : Control
 		// miss00.sam starts in Land of Invention.
 		var (park, path) = IsNew ? ("science", (string?)null) : _files[index];
 		var save = path == null ? null : LevelLoader.ReadSave( path );
-		if ( path != null && save == null )
+		if ( path != null && (save == null || !park.Equals( save.Level, StringComparison.OrdinalIgnoreCase )) )
 		{
 			_message.Text = French ? "Impossible de lire cette sauvegarde." : "Could not read this save.";
 			return;
 		}
-		if ( path == null )
-			ParkMissions.NewCampaign();
 		Close();
 		GetTree().Paused = false;
 		_loader.TravelFromTable( park, () => _loader.EnterFromFiles( player, park, path, save ) );

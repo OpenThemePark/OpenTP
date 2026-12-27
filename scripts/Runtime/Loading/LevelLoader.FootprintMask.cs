@@ -11,7 +11,7 @@ public partial class LevelLoader
 	//
 	// Obstacle shape markers:
 	//   %  — obstacle does not own the tile
-	//   .  — same as %, typically seen in AfterShape blocks after opening/clearing
+	//   .  — empty ground in AfterShape, including breaches through walls
 	//   H  — operation tile; obstacle owns the tile
 	//   X  — non-buildable obstacle-owned tile
 	//   other authored chars (e.g. ',' '@') also mark obstacle-owned tiles
@@ -23,6 +23,10 @@ public partial class LevelLoader
 	{
 		public readonly HashSet<Vector2I> AllOwnedTiles = new();
 		public readonly HashSet<Vector2I> OperationTiles = new();
+		public readonly HashSet<Vector2I> EmptyTiles = new();
+		public readonly Dictionary<string, HashSet<Vector2I>> ClearedGround = new( System.StringComparer.OrdinalIgnoreCase );
+		public readonly Dictionary<string, HashSet<Vector2I>> PassageTiles =
+			new( System.StringComparer.OrdinalIgnoreCase );
 		public readonly Dictionary<string, HashSet<Vector2I>> DeckTilesByWadName =
 			new( System.StringComparer.OrdinalIgnoreCase );
 		public readonly Dictionary<string, HashSet<Vector2I>> OwnedTilesByWadName =
@@ -73,8 +77,14 @@ public partial class LevelLoader
 					obj.Obstacle.ShapeOffsetX, obj.Obstacle.ShapeOffsetY,
 					cleared );
 				footprints.ClearedTilesByWadName[name] = cleared.AllOwnedTiles;
+				// 00419f49, 0041aeb6..0041aef8. A dot (0098df88, type 0)
+				// clears owned ground. A percent (0098e000) leaves the map alone.
+				cleared.EmptyTiles.IntersectWith( footprints.GetOwnedTiles( name ) );
+				if ( cleared.EmptyTiles.Count > 0 ) footprints.ClearedGround[name] = cleared.EmptyTiles;
 				if ( cleared.DeckTilesByWadName.TryGetValue( name, out var deck ) )
 					footprints.DeckTilesByWadName[name] = deck;
+				if ( cleared.PassageTiles.TryGetValue( name, out var passage ) )
+					footprints.PassageTiles[name] = passage;
 			}
 		}
 		GD.Print(
@@ -184,8 +194,10 @@ public partial class LevelLoader
 				char tileType = line[col];
 				switch ( tileType )
 				{
-					case '%':
 					case '.':
+						footprints.EmptyTiles.Add( new Vector2I( tx, ty ) );
+						break;
+					case '%':
 					case ' ':
 						// Obstacle does not consume the terrain tile; keep the floor visible.
 						break;
@@ -199,10 +211,12 @@ public partial class LevelLoader
 					}
 					default:
 					{
-						if ( tileType == ',' )
+						// 0098dfac and 0098dfe8 map '@' to a normal path and ',' to a deck.
+						if ( tileType is ',' or '@' )
 						{
-							if ( !footprints.DeckTilesByWadName.TryGetValue( wadName, out var deck ) )
-								footprints.DeckTilesByWadName[wadName] = deck = new HashSet<Vector2I>();
+							var passages = tileType == '@' ? footprints.PassageTiles : footprints.DeckTilesByWadName;
+							if ( !passages.TryGetValue( wadName, out var deck ) )
+								passages[wadName] = deck = new HashSet<Vector2I>();
 							deck.Add( new Vector2I( tx, ty ) );
 						}
 
@@ -216,6 +230,10 @@ public partial class LevelLoader
 			}
 		}
 	}
+
+	internal void ClearObstacleGround( Vector2I cell ) => _terrainModule.ClearObstacleGround( cell );
+
+	internal void OpenObstaclePaths( IEnumerable<Vector2I> cells ) => _terrainModule.OpenObstaclePaths( cells );
 
 	private void AttachObstacleFootprintMetadata( ObstacleFootprintData footprints )
 	{
@@ -234,6 +252,10 @@ public partial class LevelLoader
 			if ( string.IsNullOrWhiteSpace( wadKey ) )
 				wadKey = obstacleNode.Name;
 
+			if ( footprints.ClearedGround.TryGetValue( wadKey, out var empty ) )
+				obstacleNode.SetMeta( "obstacle_ground", new Godot.Collections.Array<Vector2I>( empty ) );
+			if ( footprints.PassageTiles.TryGetValue( wadKey, out var passage ) )
+				obstacleNode.SetMeta( "obstacle_paths", new Godot.Collections.Array<Vector2I>( passage ) );
 			if ( footprints.DeckTilesByWadName.TryGetValue( wadKey, out var deck ) )
 				obstacleNode.SetMeta( "bridge_deck", new Godot.Collections.Array<Vector2I>( deck ) );
 

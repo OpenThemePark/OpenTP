@@ -1,0 +1,15 @@
+{
+  "address": "005e1dc0",
+  "evidence_id": "ev_3a6edd409a31afdaea17281074453307faaaf2d22a50a45350a6fc31b1d43e19",
+  "name": "Object_ReopenOnChallengeExpiry",
+  "role": "Rouvrir un commerce à la fin du défi.",
+  "callers": "00650800 à la demande de 005c73d0.",
+  "inputs": "Objet de la chaîne du parc filtré par ingrédient.",
+  "outputs": "État ouvert écrit en +7c.",
+  "effects": "Le diagnostic de 005e1ec0 laisse atteindre l’écriture d’ouverture. Témoin dans tools/native_challenge_10.py.",
+  "unknowns": [
+    "Les modifications graphiques consécutives à cette écriture restent hors sonde."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

@@ -5,8 +5,11 @@ using System.Linq;
 
 public sealed partial class IncAttractDialog
 {
+	private int[] _catalogResearch = [];
+
 	private void PopulateTabs(string? initialSubDir = null)
 	{
+		_catalogResearch = _loader.Visitors?.Research.Capture().Done ?? [];
 		foreach (var child in _catalogTabStrip.GetChildren())
 			child.QueueFree();
 
@@ -75,6 +78,10 @@ public sealed partial class IncAttractDialog
 
 				var item = tree.CreateItem(treeRoot);
 				item.SetText(0, name);
+				if (entry.Tickets == 0 && metadata.ResearchGroup != 0 &&
+					OpenTP.GameFolders.TitleOfLevel(_loader.CurrentLevel) == OpenTP.GameTitle.Inc &&
+					UiText.ObjectSign(metadata.Id)?.Replace('\n', ' ') is { Length: > 0 } sign && sign != name)
+					item.SetTooltipText(0, sign);
 				item.SetText(1, entry.Tickets > 0 ? $"{entry.Tickets} ticket{(entry.Tickets == 1 ? "" : "s")}" : price);
 				// Mystery rides stand out: their name and price in tickets.
 				for (int column = 0; entry.Tickets > 0 && column < 2; column++)
@@ -154,6 +161,8 @@ public sealed partial class IncAttractDialog
 	private bool NeedsCatalogRefresh()
 	{
 		if (!_catalogBuilt) return true;
+		// The same dialog can be reopened after completion or loading another save.
+		if (!_catalogResearch.SequenceEqual(_loader.Visitors?.Research.Capture().Done ?? [])) return true;
 		if (!string.Equals(_catalogLevel, _loader.CurrentLevel, StringComparison.OrdinalIgnoreCase)) return true;
 		return false;
 	}
@@ -284,7 +293,7 @@ public sealed partial class IncAttractDialog
 		var box = _loader.ObjectCatalog.Get("rides/mystery");
 		return _loader.ObjectCatalog.GetBySubDir(category.SubDir)
 			// "Buy Land" is marked hidden in its SAM (WhichUIType 4) but is picked here.
-			.Where(o => LobbyProgress.InCatalogue(o) || ParkCursorController.IsLandPurchaseDefinition(o))
+			.Where(o => ParkCursorController.IsLandPurchaseDefinition(o) || LobbyProgress.InCatalogue(o, _loader))
 			.Select(o => (Item: o, Cost: LobbyProgress.TicketPrice(o)))
 			.Where(x => x.Cost == 0 || (box != null && x.Item.Category == ObjectCategory.Ride))
 			// What still needs research is not for sale yet.

@@ -178,7 +178,7 @@ public partial class LevelLoader
 	internal void RefreshMissionPreview()
 	{
 		bool changed = false;
-		int done = Math.Max( PreviewMission, ParkMissions.MissionsDone() );
+		int done = Math.Max( PreviewMission, ParkMissions.MissionsDone( SessionProgress ) );
 		foreach ( var region in _previewRegions )
 		{
 			bool open = region.Number < done || _manualExpansions.Contains( region.Number );

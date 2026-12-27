@@ -6,7 +6,8 @@ using OpenTP.Simulation.Research;
 
 public sealed partial class IncResearchLabDialog
 {
-	private sealed record ProjectChoice( int Id, int Cost, string Name, int Type, string Consultant, string Description );
+	private sealed record ProjectChoice( int Id, int Cost, string Name, int Type, string Consultant, string Description,
+		ResearchLab.UpgradePath? Upgrade = null, int Level = 0 );
 
 	/// <summary>The obstacle of the current mission when it is still to be researched.</summary>
 	public Func<(int Id, int Effort, string Name)?>? Obstacle;
@@ -20,11 +21,15 @@ public sealed partial class IncResearchLabDialog
 	private IncMd2Button _confirmProject = null!;
 	private Action _backFromChooser = null!;
 	private ResearchLab? _choosingFor;
-	private int? _editSlot, _editingObject;
+	private int? _editSlot;
+	private ResearchProject? _editingProject;
 	private int _maxEffort;
 
 	private ResearchLab? Lab => _loader.Visitors?.Research;
-	private int Scientists => _loader.Visitors?.Employees.Count( staff => staff.Researching ) ?? 0;
+	private int Scientists => _loader.Visitors?.Employees.Count( staff => _loader.IsWorldPark
+		? staff.Job == OpenTP.Simulation.Visitors.NativeStaffJob.Researcher &&
+			staff.State is OpenTP.Simulation.Visitors.NativeStaffState.Idle or OpenTP.Simulation.Visitors.NativeStaffState.Walking
+		: staff.Researching ) ?? 0;
 
 	private IEnumerable<TpiObjectInfo> Catalogue()
 		=> Shelves.SelectMany( shelf => _loader.ObjectCatalog.GetBySubDir( shelf ) )
@@ -34,6 +39,10 @@ public sealed partial class IncResearchLabDialog
 		=> (Obstacle?.Invoke() is { } obstacle && obstacle.Id == id ? obstacle.Name : null)
 			?? UiText.ObjectSign( id )?.Replace( '\n', ' ' )
 			?? Catalogue().FirstOrDefault( info => info.Id == id )?.Name ?? $"#{id}";
+
+	// The ride panel (00594f3e..00594f6c) counts the base as level 1.
+	private string ProjectTitle( int id, int level )
+		=> level == 0 ? ProjectName( id ) : $"{Local( "Level", "Niveau" )} {level + 1} · {ProjectName( id )}";
 
 	private IEnumerable<ProjectChoice> Researchable()
 	{
@@ -45,7 +54,7 @@ public sealed partial class IncResearchLabDialog
 				Local( "Research this operation to advance the current park expansion.",
 					"Étudiez cette opération pour faire avancer l’agrandissement en cours." ) );
 
-		foreach ( var info in Catalogue().Where( info => !visitors.IsAvailable( info ) ).DistinctBy( info => info.Id ) )
+		foreach ( var info in Catalogue().DistinctBy( info => info.Id ).Where( info => !visitors.IsAvailable( info ) ) )
 		{
 			int type = info.ResearchCategory switch
 			{
@@ -65,6 +74,21 @@ public sealed partial class IncResearchLabDialog
 			yield return new ProjectChoice( info.Id, info.Upgrades[0].CostOfResearch,
 				UiText.ObjectSign( info.Id )?.Replace( '\n', ' ' ) ?? info.Name, type,
 				info.RequiredStaff.Length == 0 ? Local( "None", "Sans" ) : string.Join( ", ", consultants ), description );
+		}
+
+		if ( _loader.IsWorldPark ) yield break;
+		// Keep the obstacle and ordinary projects in their existing order. Upgrade projects
+		// have their own category, group zero and no consultant (0061feec..0061ff35).
+		foreach ( var info in _loader.ObjectCatalog.GetBySubDir( "rides" )
+			.Select( item => item.Metadata ).OfType<TpiObjectInfo>().DistinctBy( info => info.Id ) )
+		{
+			if ( info.RideResearchPath() is not { } path || visitors.Research.NextUpgrade( path ) is not { } upgrade )
+				continue;
+			string title = ProjectTitle( info.Id, upgrade.Level );
+			yield return new ProjectChoice( info.Id, (int)upgrade.Goal, title, UiString.ResearchTypeRideUpgrade,
+				Local( "None", "Sans" ), title + "\n" + Local(
+					"Once researched, order the upgrade separately at each ride.",
+					"Après la recherche, commandez l’amélioration sur chaque attraction." ), path, upgrade.Level );
 		}
 	}
 
@@ -168,11 +192,11 @@ public sealed partial class IncResearchLabDialog
 
 	private void Choose( int? team )
 	{
-		if ( Lab is not { } lab || _chooser.Visible )
+		if ( _loader.IsWorldPark || Lab is not { } lab || _chooser.Visible )
 			return;
 		_choosingFor = lab;
 		_editSlot = team;
-		_editingObject = team is { } slot ? lab.Project( slot )?.ObjectId : null;
+		_editingProject = team is { } slot ? lab.Project( slot ) : null;
 		_offered = Researchable().Where( project => lab.Project( 0 )?.ObjectId != project.Id
 			&& lab.Project( 1 )?.ObjectId != project.Id ).ToList();
 		_maxEffort = Math.Max( 1, _offered.Select( choice => choice.Cost ).DefaultIfEmpty().Max() );
@@ -198,11 +222,15 @@ public sealed partial class IncResearchLabDialog
 		for ( int i = 0; i < _offered.Count; i++ )
 		{
 			var choice = _offered[i];
-			if ( type != null && choice.Type != type )
+			if ( type != null && choice.Type != type &&
+				!(type == UiString.ResearchTypeRide && choice.Upgrade != null) )
 				continue;
 			var row = _projectList.CreateItem( root );
 			row.SetMetadata( 0, i );
+			row.SetMetadata( 1, choice.Id );
+			row.SetMetadata( 2, choice.Level );
 			row.SetText( 0, choice.Name );
+			row.SetTooltipText( 0, choice.Name );
 			row.SetText( 1, UiText.Line( choice.Type ) );
 			row.SetText( 2, choice.Consultant );
 			row.SetCellMode( 3, TreeItem.TreeCellMode.Custom );
@@ -245,8 +273,9 @@ public sealed partial class IncResearchLabDialog
 	{
 		if ( !_chooser.Visible || _choosingFor is not { } lab || lab != Lab || Selection is not { } choice )
 			return;
-		bool applied = _editSlot is not { } team ? lab.Start( choice.Id, choice.Cost )
-			: lab.Project( team )?.ObjectId == _editingObject && lab.Assign( team, choice.Id, choice.Cost );
+		bool applied = (_editSlot is not { } slot || lab.Project( slot ) == _editingProject) &&
+			(choice.Upgrade is { } path ? lab.AssignUpgrade( _editSlot, path, choice.Level )
+				: _editSlot is { } team ? lab.Assign( team, choice.Id, choice.Cost ) : lab.Start( choice.Id, choice.Cost ));
 		if ( applied )
 			CloseChooser();
 		else
@@ -262,6 +291,7 @@ public sealed partial class IncResearchLabDialog
 		_chooser.Visible = false;
 		_overview.Visible = true;
 		_choosingFor = null;
+		_editingProject = null;
 		_helping = false;
 	}
 }

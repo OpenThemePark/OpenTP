@@ -19,6 +19,23 @@ public sealed class ParkCalendarClockTests
 	}
 
 	[Fact]
+	public void ReloadPartWayThroughATurnPreservesTheNextThousandTurns()
+	{
+		var live = new ParkCalendarClock();
+		for ( int i = 0; i < 53; i++ ) live.Advance( 1000d / 30 );
+		var copy = new ParkCalendarClock();
+		copy.Restore( live.Turn );
+		copy.RestorePhase( live.CapturePhase() );
+		for ( int i = 0; i < 7500; i++ )
+		{
+			live.Advance( 1000d / 30 );
+			copy.Advance( 1000d / 30 );
+			Assert.Equal( live.Turn, copy.Turn );
+		}
+		Assert.Equal( live.CapturePhase(), copy.CapturePhase() );
+	}
+
+	[Fact]
 	public void ParkOpensOnJanuaryFirst2000AndOneTurnIsEightSteps()
 	{
 		var clock = new ParkCalendarClock();

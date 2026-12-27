@@ -18,7 +18,7 @@ public sealed partial class NativeVisitors
 	private readonly VisitorLayout _layout;
 	private readonly IReadOnlyList<int> _spriteVariants;
 	private readonly INativeVisitorPark _park;
-	private readonly IParkMapRandom _random;
+	private IParkMapRandom _random;
 	private readonly NativeCrowd _crowd = new();
 	private readonly List<NativeVisitor> _visitors = [];
 	private readonly Dictionary<NativeWalker, NativeVisitor> _byWalker = [];
@@ -39,6 +39,11 @@ public sealed partial class NativeVisitors
 
 	public IReadOnlyList<NativeVisitor> All => _visitors;
 
+	// 0064fcb1..0064fcf6: only an unspecified transport consumes a draw
+	// from ParkMap+0x1eab3c. The caller has already ruled out a running vehicle.
+	public int ChooseTransport( int requested )
+		=> requested == 0 ? 1 + (int)(_random.Next() % 3) : requested;
+
 	/// <summary>006503f0: the first person on the drop off tile is waiting to be taken home.</summary>
 	public bool SomeoneWaitsForTransport
 		=> Head( _layout.BusStops[0] ) is { State: NativeVisitorState.AtBusStop };
@@ -57,7 +62,8 @@ public sealed partial class NativeVisitors
 		var spread = _settings.ExitLevelVar;
 		visitor.ExitLevel = _settings.ExitLevel + (spread == 0 ? 0 : (int)(_random.Next() % (uint)(spread * 2)) - spread);
 
-		var perGeneration = _settings.Types.Count / 3;
+		// World defines eight child profiles. Inc defines eight per generation.
+		var perGeneration = _settings.Types.Count == 8 ? 8 : _settings.Types.Count / 3;
 		var index = (int)(_random.Next() % (uint)perGeneration);
 		var roll = (int)(_random.Next() % 100);
 		var kids = _settings.PercentageOfKids;

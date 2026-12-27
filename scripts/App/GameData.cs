@@ -27,8 +27,8 @@ public static class GameData
 
 	public static bool Has( GameTitle title ) => DataDirectory( title ) != null;
 	public static bool HasLevel( string level ) => Has( GameFolders.TitleOfLevel( level ) );
-	/// <summary>Theme Park Inc is required, its interface serves every park. World is optional.</summary>
-	public static bool IsConfigured => Has( GameTitle.Inc );
+	/// <summary>Either game can provide the first playable park.</summary>
+	public static bool IsConfigured => Has( GameTitle.Inc ) || Has( GameTitle.World );
 
 	/// <summary>Mods live beside the game, never inside an original install.</summary>
 	public static string ModsDirectory

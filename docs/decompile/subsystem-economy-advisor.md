@@ -354,7 +354,9 @@ withdrawals enabled, and fills the eight loans. A slot starts available only whe
 Other callers of `005c07b0` are research (`0061ff80`), coaster cars and track nodes
 (`00474b60`, `0048b780`), object removal (`00666da0`), `Tile_SetTypeAndMarkSector`
 (`00682ee0`, kart and water track cells) and `00629040` (not read). No withdrawal for
-hiring was found among them. Land purchase (`Costs.MapCell`) has not been traced.
+hiring was found among them. The Inc land charge remains untraced. World uses
+`Costs.MapCell` in tp.exe at 00532303 and charges at 00525d6d. See
+[subsystem-parkmap](subsystem-parkmap.md#theme-park-world-land-buying-tpexe).
 
 The catalogue (`0057fb10`, `00595130`) hands an object out only when its price (cache
 record `+4`, built by `005cfeb0` from `+0x2ac`) is not above the balance; otherwise it
@@ -548,7 +550,40 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 4. Count active queue entries with the same response ID and reject when that count is greater than or equal to descriptor byte `+0x20`. A missing descriptor returns maximum zero and is therefore rejected.
 5. While presentation is inactive, reject when variant-selection mode `+0x2c` is zero and history variant index `+0x04` equals variant count `+0x28 - 1`. This branch is unreachable with the extracted table because every descriptor has selection mode 2, but its executable control flow remains preserved.
 
-`AdvisorQueueCore` ports the confirmed insertion/replacement behavior, including the exact success result, type-8 protection, and special-message copy. `AdvisorQueueFilterCore` ports the exact filter branch/comparison order and the 0x14-byte response-history fields it reads. `AdvisorResponseModeFilterCore` preserves the branch and external-call order of `0071bdc0`. External timing/history producers, 664 score callbacks, scheduler state, and presentation remain disconnected. OpenTPI does not synthesize replacement prose.
+`IncParkAdvisor` connects `AdvisorQueueCore`, `AdvisorQueueFilterCore` and `AdvisorCueVariantCore` to ordinary Inc parks. The supported descriptors have mode 2 in `0071bdc0`. The tutorial, special modes and World use other paths.
+
+### Autonomous park advice
+
+The type-11 turn (`00637704` → `00718170` → `00718190`) asks `0071c0b0(1)` for one automatic descriptor. State 1 skips the budget increment at `0071c242`, state 2 wraps the cursor. All 290 automatic entries therefore consume their original slots even though only four score callbacks are connected. None of these IDs belongs to the six exclusion lists initialized by `0073d290` and resolved by `0073d480`.
+
+| Response | Producer | Global SP samples |
+|---|---|---|
+| 1 | `0071c410` requires a closed park and a ride or sideshow (`005b5590`). `005b2120` counts waiting visitors in state 3, worth 20 each. | 1–3 |
+| 2 | `0071c4d0` scores 99 for an open park with neither category. | 4–6 |
+| 3, 4 | `0071c590` and `0071c600` call `005b2390` and `005b22d0`. Each visitor passing `0060be00` with truncated thirst or hunger strictly above 80 adds 1. | 7–9, 10–12 |
+| 119, 120 | `0064f759` and `0064f8ad` send message 19 (`00435af0`, `00435b20`), argument 3 or 4. `007197a4` dispatches to `00719155` or `00719180`, score 20. | 342–343, 344–345 |
+| 64, 65, 66 | [Wear crossing and breakdown](subsystem-visitor-arrival.md#wear-and-breakdown-005e4790-005e25b0-005e21a0), scores 100, 105, 107. | 191–193, 196–198, 199–201 |
+
+The initial score must exceed 10 (`007182e2`, `007183a5`). `00718f80` keeps the first highest general priority. `0071aa18` deactivates the slot and the second score check at `0071aa92` accepts equality. The variant starts at −1 (`007177b0`) and cycles. The global SP number comes from cue record +4 (`00708bf0`, `0070b69f–0070b7b7`, `0070c5e3–0070c655`). The enable check reads `00a10218` at `007162b7`. In Godot, briefings, directors, open windows and unfinished voices take precedence over a new automatic presentation.
+
+`00448da0` stamps the park turn on success. `00448e50` enables the repeat test when `stamp >> 2` is nonzero. `00448ea0` returns the unsigned difference `(turn >> 2) - (stamp >> 2)`. The first repeat checks the second time field because the presentation count already advanced. For generated gestures, M14 has zero budget (`00715985`), M15 is included at `00715b44`, and `007167cf` adds M15 and 1000 ms again. The scheduler adds a further 1000 ms at `00718584`.
+
+Scope limits include selection and tutorial modes, unconnected descriptors, the exclusion table in `006242f0` and the existing on-foot tile projection. The gate baseline is read after restoring a save. Direct challenges retain their own sender and do not enter this queue. Tests are `IncParkAdvisorTests`, `IncBreakdownAdvisorTests` and `tools/test_park_advisor.gd` on a fresh Science campaign.
+
+### Inc advisor history across saves
+
+The original executable serializes two distinct objects.
+
+| Native owner | Evidence |
+|---|---|
+| Global save returned by `0042a3b0` (`00bfc484`) | `0071832e–0071833b` addresses the table at `+0x14f0`. The two stream paths at `0074e155–0074e1b9` and `0074eba0–0074ebff` transfer `mHistory[i]` (`009e94ec`) 644 times, checking a full 20 bytes each time. The table ends at `+0x4740`. Each record holds the turn stamp, variant, presented byte, slap count and presentation count. |
+| Advisor instance, serializer `007177f0` | `007178b4–007178eb` and `00717cb5–00717ce6` visit all eight queue records at `+0x1c`, stride `0x18`, through `0071af30`. Both paths also transfer `mNextAvailableQueuePos` at `+0xe0`, `mLastActionStarted` at `+0xe4` and `mLastActionDuration` at `+0xe8` (`007178eb–007179ba`, `00717ce8–00717dba`). The scheduler tests the unsigned sum of start and duration at `0071830e–00718328`. |
+
+The automatic scan cursor is a separate word at `00c65220`, initialized at `0071b6ef` and passed to `0071c0b0` by `00718271–00718278`. Its serialization remains unconfirmed. The reset at `0064ba77` calls `007177b0` on a path that also resets park time. This loop resets the variant, presented byte and both counters, leaving the stamp word untouched. The serializer alone does not establish how history migrates between parks.
+
+OpenTP v2 stores an optional `VisitorState.Advisor` per Inc park after its first successful automatic presentation. It preserves those response records, the automatic scan position and the remaining scheduler delay in milliseconds. Loading starts with an empty queue, observes the restored gate and lets future turns re-evaluate conditions. No interrupted voice, pending event or director is started by the checkpoint. Earlier saves without this field retain their original initial state. Native TPWS history import and global inter-park propagation remain outside this implementation.
+
+`IncAdvisorHistoryTests` covers the shifted turn thresholds, variant changes, interrupted playback, scan phase and malformed state. For the UI regression, run `tools/test_advisor_history.gd` with `queue Astra` and an empty capture directory, then `tools/test_advisor_history_resume.gd` with a second capture directory and the same profile. The closed Science entrance produces SP_0001. Four scans of 290 turns each fall below the 300-unit shifted threshold. The fifth eligible scan should produce SP_0002 at the first stamp plus 1,450 turns.
 
 ## Advisor SAM Thresholds Identified (Not Yet Dispatched)
 
@@ -575,5 +610,5 @@ Before insertion, `Advisor_PassesQueueFilter` (`00718b40`) applies these branche
 - Port `Staff_ApplyMonthlySalaryEffects`, `StaffStrike_ConsiderAdvance`, and the remaining monthly receiver families before connecting the monthly bus.
 - Type and port the score callbacks referenced by descriptor `+0x10`; do not call their extracted x86 addresses from managed code.
 - Map the six lookup lists consumed by post-load resolver `0073d480` before assigning semantics to descriptor `+0x34`.
-- Identify the exact producers and units behind the two timing helpers used by `Advisor_PassesQueueFilter`; the authored four-way threshold selection itself is ported.
+- Trace the automatic scan cursor, queued speech after loading and the history reset paths during inter-park travel.
 - Type the seven `Person_COS_Score` weight globals and finish its x87 price modifiers. Its two lookup tables are now exported and ported.

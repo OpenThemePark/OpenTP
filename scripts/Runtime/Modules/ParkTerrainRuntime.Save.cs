@@ -25,7 +25,7 @@ public partial class ParkTerrainRuntime
 	private bool TryGetRestoredFloor( Vector2I tile, out TerrainFloorTileInfo floor )
 	{
 		floor = default!;
-		if ( !_restoredTiles.Contains( tile ) )
+		if ( !_restoredTiles.Contains( tile ) && !_clearedWalls.Contains( tile ) )
 			return false;
 		for ( int reach = 1; reach <= 4; reach++ )
 			foreach ( var step in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down } )
@@ -49,8 +49,12 @@ public partial class ParkTerrainRuntime
 			var saved = new SavedObject
 			{
 				TypeId = placed.Object.Id,
+				WorldBuiltAtTicks = _sceneRoot is LevelLoader { IsWorldPark: true } &&
+					IsWorldDecoration( placed.Object ) && placed.Root.HasMeta( BuiltAtMeta )
+					? placed.Root.GetMeta( BuiltAtMeta ).AsInt64() : null,
 				Angle = LevelLoader.AngleOfTurns( placed.Object.PlacementTurns ),
 				TopLeft = new SavedTile( placed.Anchor.X + origin.X, placed.Anchor.Y + origin.Y ),
+				PhotoParent = placed.PhotoParent is { } parent ? new SavedTile( parent.X, parent.Y ) : null,
 			};
 			foreach ( var cell in cells )
 				if ( cell.IsEntrance )
@@ -72,6 +76,10 @@ public partial class ParkTerrainRuntime
 						}
 			}
 			saved.Track = LevelLoader.TrackOf( placed.Root );
+			if ( LevelLoader.CapturedCircuit( placed.Root ) is { } circuit )
+				saved.Circuit = circuit.Sections.Select( s => new SavedTile( s.Tile.X, s.Tile.Y ) ).ToList();
+			if ( placed.Root.GetNodeOrNull<CircuitLayout>( "Circuit" ) is { Addons.Count: > 0 } route )
+				saved.TrackAddons = [.. route.Addons];
 			save.Objects.Add( saved );
 		}
 

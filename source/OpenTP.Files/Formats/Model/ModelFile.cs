@@ -810,10 +810,10 @@ public partial class ModelFile : BaseFormat
 				}
 
 				hasCollapsedHelperParent = true;
-				// Interior transform nodes carry the local frame of their subtree.
-				// Only boundary helpers can represent an external placement or attachment.
-				bool internalFrame = parsedNodes.TryGetValue( parentNode.ParentOffset, out var ancestor )
-					&& ancestor.VisibleMeshIndex < 0;
+				// 00499efe..00499f6b passes the whole accumulated transform to
+				// children, including a helper between two visible meshes. Only
+				// a root helper can supply an external placement or attachment.
+				bool internalFrame = parsedNodes.ContainsKey( parentNode.ParentOffset );
 				var helperMatrix = internalFrame
 					? parentNode.TransformMatrix
 					: ResolveHiddenHelperMatrix( collapsedTransform, parentNode.TransformMatrix, parentNode.Name );

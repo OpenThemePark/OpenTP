@@ -32,11 +32,16 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
+	# The arrival camera and the mission briefing intercept the first path clicks.
+	if park: await wait_for_park()
 	var id := ""
 	for template in loader.get_node("_placement_templates").get_children():
 		if template.get_meta("dbg_catalog_wad", "") == "hvbumps": id = template.get_meta("dbg_catalog_id")
-	check(visitors() != null and park != null and id != "", "visitors, camera and the bumper boats are there")
+	check(visitors() != null and park != null and controller != null and id != "", "visitors, camera and the bumper boats are there")
 
+	if failures:
+		quit(1)
+		return
 	var gates = loader.get_node_or_null("features/Gates")
 	if gates == null: gates = loader.get_node("features/gates")
 	check(click(gates, "Open"), "the gates open from their menu")
@@ -54,6 +59,9 @@ func start():
 	var paved := loader.find_children("*", "MeshInstance3D", true, false).filter(func(n): return n.has_meta("dbg_path_map_x") and n.get_meta("dbg_path_map_x") == 31).size()
 	check(paved > 8, "a path runs below the ride: %d tiles" % paved)
 
+	if failures:
+		quit(1)
+		return
 	# Map (36, 52) is native (52, 32): its queue leaves toward the path at y = 27.
 	controller.BeginPlacementById(id)
 	controller.HandleObjectPlacementClick(Vector2i(36, 52))
@@ -61,6 +69,9 @@ func start():
 	await click_tile(54, 28)
 	await click_tile(54, 27)
 	check(controller.get("_tool") == 6, "the queue reaches the path and the exit is next: tool %d" % controller.get("_tool"))
+	if failures:
+		quit(1)
+		return
 	var exit: Vector2i = controller.ExitPathEnd()
 	print("exit map tile ", exit)
 	# The exit is behind the ride: go round its side to the path.
@@ -68,6 +79,9 @@ func start():
 		if controller.get("_tool") == 6:
 			await click_tile(corner.x, corner.y)
 	check(controller.get("_tool") == 0, "the exit reaches the path: tool %d end %s" % [controller.get("_tool"), controller.ExitPathEnd()])
+	if failures:
+		quit(1)
+		return
 	controller.SetTool(0)
 	await look(52, 29, "%s_ride_0_built" % args[0])
 

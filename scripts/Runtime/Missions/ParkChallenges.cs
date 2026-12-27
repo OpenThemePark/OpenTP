@@ -33,22 +33,6 @@ public sealed record ParkChallenge( int Id, int Sender, int Days, int Preparatio
 	/// <summary>The clip the sender reads the offer with, or zero.</summary>
 	public int Speech => Script >= 1 && Script <= OfferCue.Length ? OfferCue[Script - 1] + DirectorClips : 0;
 
-	// The director's lines for a result, by sender 2 to 6: first clip when won, first when lost,
-	// and how many variants (Game.exe:00635d80 reads them from the table at 009cd000).
-	private static readonly (int Won, int Lost, int Variants)[] Results =
-	{
-		(1028, 1031, 3), (1087, 1090, 3), (1048, 1051, 3), (1102, 1104, 2), (1072, 1075, 3),
-	};
-
-	/// <summary>A clip of the sender saying the challenge is won or lost, or zero.</summary>
-	public int ResultSpeech( bool won, int draw )
-	{
-		if ( Sender < 2 || Sender - 2 >= Results.Length )
-			return 0;
-		var (first, other, variants) = Results[Sender - 2];
-		return (won ? first : other) + Math.Abs( draw % variants );
-	}
-
 	/// <summary>The park of the object the challenge names, or null when any park will do.</summary>
 	public string? Park => (Object / 1000) switch { 1 => "science", 2 => "water", 3 => "arabian", _ => null };
 }

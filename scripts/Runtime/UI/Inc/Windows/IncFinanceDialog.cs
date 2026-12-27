@@ -1,12 +1,13 @@
 using Godot;
 using OpenTP.Simulation.Finance;
 using OpenTP.Simulation.Staff;
+using OpenTP.Simulation.Visitors;
 using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
 /// The finance screens. Financial Statistics shows the figures the account and the park keep;
-/// takings per kind are not recorded yet. Loans uses the ported finance object (005c0fc0,
+/// takings by category cover the attractions still in the park. Loans uses the ported finance object (005c0fc0,
 /// 005c10f0). Share Portfolio and Staff Finance Controls show what exists and change nothing.
 /// </summary>
 internal sealed partial class IncFinanceDialog : IncParkWindow
@@ -39,7 +40,7 @@ internal sealed partial class IncFinanceDialog : IncParkWindow
 	{
 		Page.Loans => T( "Take a loan to get its amount at once. It is repaid every month; you can also repay all that remains.",
 			"Contractez un prêt pour toucher son montant. Il est remboursé chaque mois ; vous pouvez aussi solder le reste." ),
-		Page.Shares => T( "Shares are not simulated yet.", "Les actions ne sont pas encore simulées." ),
+		Page.Shares => T( "Share prices and portfolio values are unavailable.", "Le cours et la valeur du portefeuille sont indisponibles." ),
 		Page.Wages => T( "The wages of your staff, by type. Changing them needs the strike and negotiation rules, which are not simulated yet.",
 			"Les salaires du personnel, par métier. Les modifier demande les règles de grève et de négociation, pas encore simulées." ),
 		_ => T( "Figures marked n/a are not recorded yet.", "Les chiffres marqués n/a ne sont pas encore comptabilisés." ),
@@ -72,10 +73,19 @@ internal sealed partial class IncFinanceDialog : IncParkWindow
 		Figure( totals, S( 404 ), () => Money( Account.GetTotalRemainingPayoff() ), 28 );
 
 		var takings = Screen( columns );
-		takings.AddChild( Text( S( 400 ), 26, Blue ) );
+		// Sales survives demolition. Individual tills only cover the remaining attractions.
+		string Receipts( StallKind? kind ) => Level.Visitors is { } park
+			? Money( park.Rides.Where( ride => ride.Settings.Stall?.Kind == kind ).Sum( ride => ride.Takings ) )
+			: NotAvailable;
+		takings.AddChild( Text( $"{S( 400 )} ({T( "current attractions", "attractions présentes" )})", 26, Blue ) );
 		var income = Figures( takings );
-		foreach ( int caption in new[] { 390, 391, 392, 393, 394 } )
-			Figure( income, S( caption ), () => NotAvailable );
+		Figure( income, S( 390 ), () => NotAvailable );
+		Figure( income, S( 391 ), () => Receipts( null ) );
+		Figure( income, S( 392 ), () => Receipts( StallKind.Shop ) );
+		Figure( income, S( 393 ), () => Receipts( StallKind.Sideshow ) );
+		Figure( income, S( 394 ), () => Receipts( StallKind.Toilet ) );
+		Figure( income, T( "All sales since opening", "Ventes depuis l'ouverture" ),
+			() => Level.Visitors is { } park ? Money( park.Sales ) : NotAvailable );
 		takings.AddChild( new HSeparator() );
 		takings.AddChild( Text( $"{S( 395 )} ({T( "since opening", "depuis l'ouverture" )})", 26, Blue ) );
 		var spent = Figures( takings );
@@ -146,8 +156,12 @@ internal sealed partial class IncFinanceDialog : IncParkWindow
 	private void Shares( VBoxContainer content )
 	{
 		var grid = Figures( Screen( content ) );
-		foreach ( int caption in new[] { 466, 467, 468, 471 } )
-			Figure( grid, S( caption ), () => NotAvailable, 30 );
+		Figure( grid, S( 466 ), () => NotAvailable, 30 );
+		Figure( grid, S( 467 ), () => Level.Campaign && !Level.IsWorldPark && Level.ActiveChallenges is { } missions
+			? missions.SharesOwned.ToString() : NotAvailable, 30 );
+		Figure( grid, S( 468 ), () => NotAvailable, 30 );
+		Figure( grid, S( 471 ), () => Level.IsWorldPark ? Level.WorldTickets.ToString()
+			: Level.Campaign && Level.ActiveChallenges is { } missions ? missions.GoldenTickets.ToString() : NotAvailable, 30 );
 	}
 
 	private void Wages( VBoxContainer content )

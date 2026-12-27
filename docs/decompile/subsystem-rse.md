@@ -230,6 +230,20 @@ in `RseMachine.cs`.
 | `SETVARINPARENT` | 68 | `006aa38b` | Set a variable in the parent context's variable array. |
 | `GETVARINPARENT` | 69 | `006aa435` | Get a variable from the parent context. |
 
+The legacy Advance path supports one explicitly bound companion for
+Insecticide in World. In hallow/rides/bug.wad, Bug.RSE word 20 spawns
+BUGFX.RSE by byte offset 12 in the NUL-separated string pool. The door
+script reads parent variable 17 at word 6. The parent polls child variable
+1 at words 70, 129 and 246, and sets it at word 272. The two machines share
+the model's animation host. Both instruction cursors and variable arrays
+are checkpointed. On an old checkpoint waiting on a missing child, the
+first read starts the original child script. No acknowledgement is forced.
+
+The engine still schedules the child once after the parent per presentation
+slice. Generic discovery, multiple children, removal and native scheduling
+are outside this binding. tools/test_world_bug.gd exercises both the legacy
+queue and a second load with partially completed disembarkation.
+
 ### Animation Query
 
 | Opcode | ID | Handler | Semantics |

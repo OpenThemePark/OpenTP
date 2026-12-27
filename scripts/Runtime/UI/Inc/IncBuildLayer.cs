@@ -48,7 +48,7 @@ public partial class IncBuildLayer : CanvasLayer
 		_parkAwardsDialog = new IncParkAwardsDialog();
 		root.AddChild( _parkAwardsDialog );
 		SecondScreen.DockDialog( this, _parkAwardsDialog );
-		_parkAwardsDialog.Init( loader, scale );
+		_parkAwardsDialog.Init( loader, scale, index => Missions?.HasAward( index ) == true );
 
 		_attractListDialog = new IncAttractionListDialog();
 		root.AddChild( _attractListDialog );

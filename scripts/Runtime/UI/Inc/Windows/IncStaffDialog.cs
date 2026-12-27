@@ -8,7 +8,7 @@ using System.Linq;
 /// <summary>
 /// List All Staff: a tab for everyone and one per role (b_allstaff, tab_s*), the roster, and the
 /// card of the chosen employee with the actions of the original's employee menu (UITEXT 603-611).
-/// Energy, happiness, motivation and duties are not simulated and show as n/a.
+/// Older saves do not report the employee's condition.
 /// </summary>
 internal sealed partial class IncStaffDialog : IncParkWindow
 {
@@ -26,6 +26,7 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 
 	private ushort? _selected;
 	private VBoxContainer _card = null!;
+	private Action? _refreshCard;
 
 	/// <summary>Opens the hiring screen.</summary>
 	public Action? Hire;
@@ -43,8 +44,8 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 	protected override string Caption => Tab == 0 ? S( 829 ) : S( Roles[Tab - 1].All );
 
 	protected override string Explanation => T(
-		"Choose an employee to see their file. Set patrol area: click two opposite corners in the park. Staff do not work yet, so their energy, happiness and duties are not simulated.",
-		"Choisissez un employé pour voir sa fiche. Zone de patrouille : cliquez deux coins opposés dans le parc. Le personnel ne travaille pas encore : énergie, bonheur et tâches ne sont pas simulés." );
+		"Choose an employee to see their file. To set a patrol area, click two opposite corners in the park. Older saves may lack some readings.",
+		"Choisissez un employé pour voir sa fiche. Pour définir sa zone de patrouille, cliquez sur deux coins opposés dans le parc. Certaines valeurs peuvent manquer dans les anciennes sauvegardes." );
 
 	private IEnumerable<StaffMember> Shown => Level.Staff is not { } staff ? Enumerable.Empty<StaffMember>()
 		: staff.Members.Where( member => Tab == 0 || member.Role == Roles[Tab - 1].Role );
@@ -74,7 +75,7 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 				member.Name.Replace( '\n', ' ' ),
 				UiText.Personnel( "STAFF_TYPES", Role( member.Role ).Type ),
 				$"$ {member.MonthlyWage}",
-				$"{Level.Staff!.ExperiencePercent( member.Experience )} %",
+				$"{member.WorldGrade * 20 ?? Level.Staff!.ExperiencePercent( member.Experience )} %",
 				Status( member ),
 			}) ).ToList(),
 			key =>
@@ -91,6 +92,7 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 		_card = Screen( columns, expand: false, width: 500 );
 		_card.AddThemeConstantOverride( "separation", 6 );
 		ShowCard();
+		Live( () => _refreshCard?.Invoke() );
 		foreach ( var item in list.GetRoot().GetChildren() )
 			if ( item.GetMetadata( 0 ).AsInt32() == _selected )
 				item.Select( 0 );
@@ -112,14 +114,24 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 	// Which STAFFSTATES entry matches each state is not traced: only idle uses the original.
 	private string Status( StaffMember member ) => Level.Visitors?.StateOf( member.EntityId ) switch
 	{
+		NativeStaffState.ToRest => T( "Going to the staff room", "Vers la salle du personnel" ),
+		NativeStaffState.Resting => T( "Resting", "En pause" ),
+		NativeStaffState.WaitingToRest => T( "Waiting for a place", "En attente d’une place" ),
 		NativeStaffState.Working => T( "Working", "Au travail" ),
 		NativeStaffState.Going => T( "On the way to a job", "Part travailler" ),
 		NativeStaffState.Walking => T( "Patrolling", "En ronde" ),
 		_ => UiText.Personnel( "STAFFSTATES", 0 ),
 	};
 
+	public override void Close()
+	{
+		_refreshCard = null;
+		base.Close();
+	}
+
 	private void ShowCard()
 	{
+		_refreshCard = null;
 		foreach ( var child in _card.GetChildren() )
 		{
 			_card.RemoveChild( child );
@@ -154,26 +166,40 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 		name.VerticalAlignment = VerticalAlignment.Center;
 		head.AddChild( name );
 
-		// The card is rebuilt on every selection, so these are written once.
+		// Only the active card participates in the window's regular refresh.
 		var grid = Figures( _card );
 		grid.AddThemeConstantOverride( "v_separation", 2 );
-		void Line( string caption, string value )
+		Label Line( string caption, string value )
 		{
 			grid.AddChild( Text( caption, 21, Yellow ) );
 			var label = Text( value, 21, Colors.White );
 			label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 			label.HorizontalAlignment = HorizontalAlignment.Right;
 			grid.AddChild( label );
+			return label;
 		}
 
 		Line( S( 191 ), $"$ {member.MonthlyWage}" );
 		Line( S( 190 ), NotAvailable );
-		Line( S( 192 ), Status( member ) );
-		Line( S( 193 ), $"{staff.ExperiencePercent( member.Experience )} %" );
-		Line( S( 194 ), NotAvailable );
-		Line( S( 195 ), NotAvailable );
-		Line( S( 196 ), NotAvailable );
-		Line( S( 197 ), S( FirstAgencyName + member.AgencyTier ) );
+		var status = Line( S( 192 ), Status( member ) );
+		Line( S( 193 ), $"{member.WorldGrade * 20 ?? staff.ExperiencePercent( member.Experience )} %" );
+		var energy = Line( S( 194 ), NotAvailable );
+		var happiness = Line( S( 195 ), NotAvailable );
+		var motivation = Line( S( 196 ), NotAvailable );
+		energy.Name = "StaffEnergy";
+		happiness.Name = "StaffHappiness";
+		motivation.Name = "StaffMotivation";
+		_refreshCard = () =>
+		{
+			status.Text = Status( member );
+			if ( member.Condition is not { } condition ) return;
+			energy.Text = $"{condition.EnergyPercent} %";
+			happiness.Text = $"{condition.HappinessPercent} %";
+			motivation.Text = $"{(byte)member.Morale.Value} %";
+		};
+		_refreshCard();
+		if ( member.WorldGrade is { } grade ) Line( T( "Grade", "Grade" ), grade.ToString() );
+		else Line( S( 197 ), S( FirstAgencyName + member.AgencyTier ) );
 		Line( S( 198 ), NotAvailable );
 		Line( T( "Patrol area", "Zone de patrouille" ),
 			staff.PatrolOf( member.EntityId ) is { } area ? $"{area.Size.X} × {area.Size.Y}" : S( 284 ) );

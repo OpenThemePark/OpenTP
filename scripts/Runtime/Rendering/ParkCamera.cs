@@ -29,6 +29,7 @@ public partial class ParkCamera : Camera3D
 
 	// ── Park cam constants ────────────────────────────────────────────────────
 
+	private const int SouthPanMarginTiles = 4;
 	private const float ZoomMin    = 1f;
 	// Stop short of the full scale, so height and pan speed keep their existing steps.
 	private const float ZoomScaleMax = 10f;
@@ -170,7 +171,8 @@ public partial class ParkCamera : Camera3D
 	{
 		if ( !_hasBounds ) return;
 		_target.X = Mathf.Clamp( _target.X, _boundsMin.X, _boundsMax.X );
-		_target.Z = Mathf.Clamp( _target.Z, _boundsMin.Y, _boundsMax.Y );
+		float southLimit = _boundsMax.Y + SouthPanMarginTiles * TileGrid.TileWorldSize;
+		_target.Z = Mathf.Clamp( _target.Z, _boundsMin.Y, southLimit );
 	}
 
 	public override void _Ready()
@@ -483,10 +485,13 @@ public partial class ParkCamera : Camera3D
 		ClampTarget();
 		UpdateTargetHeightFromTerrain();
 
-		// Smooth all values
-		_smoothZoom   = Mathf.Lerp( _smoothZoom,  _zoom,      (float)delta * 8f );
-		_smoothTarget = _smoothTarget.Lerp( _target,           (float)delta * 10f );
-		_smoothYaw    = Mathf.LerpAngle( _smoothYaw, _orbitYaw, (float)delta * 8f );
+		// At a long frame (or high game speed), interpolating with a weight
+		// above one overshoots. Above two, even a stationary target diverges.
+		float viewWeight = Mathf.Min( 1f, (float)delta * 8f );
+		float targetWeight = Mathf.Min( 1f, (float)delta * 10f );
+		_smoothZoom   = Mathf.Lerp( _smoothZoom, _zoom, viewWeight );
+		_smoothTarget = _smoothTarget.Lerp( _target, targetWeight );
+		_smoothYaw    = Mathf.LerpAngle( _smoothYaw, _orbitYaw, viewWeight );
 
 		ApplyParkTransform();
 	}

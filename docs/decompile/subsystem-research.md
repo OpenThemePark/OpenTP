@@ -362,3 +362,16 @@ The loaded handle is stored at that slot. `UIText_GetString` reads the live hand
 
 Font tables are loaded separately via `TextRes_LoadFontTable` (`00893cd0`) — they are not
 string tables but glyph-mapping tables (different call path, different table ID range 0x40d+).
+
+### Purchase after research in Inc
+
+The catalogue at `0057cb7b..0057cb87` reads the availability byte of the
+type entry. `005cfeb0` initialises it from the initial research cost
+(config +0x270). `0061ff80` finds the entry via `005cfcf0` and sets +0x10
+at `00620042`. Research.Group alone must never exclude an already
+researched item from that catalogue. World keeps its own lobby filter.
+
+Which projects may begin is a separate question. See `0061f2ea`,
+`0061f43c` and the category progression at `0061d750`. The current list
+of researchable projects can be wider than the original. This fix does
+not implement linked unlocks (`006200ef..00620114`).

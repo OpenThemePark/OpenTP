@@ -11,6 +11,58 @@ namespace OpenTP.Simulation.Tests;
 public class NativeParkMapTests
 {
 	[Fact]
+	public void WaterDemolitionLeavesBuildableGroundOnlyAtTheFourDotsThroughTheWall()
+	{
+		var mapBytes = new byte[NativeParkMap.MapDataOffset + 128 * 128];
+		for ( int x = 64; x <= 65; x++ )
+			for ( int y = 21; y <= 26; y++ )
+				mapBytes[NativeParkMap.MapDataOffset + x * 128 + y] = 1;
+		var map = new NativeParkMap( mapBytes, ( _, _ ) => true );
+		for ( int x = 64; x <= 65; x++ )
+		{
+			for ( int y = 23; y <= 24; y++ )
+			{
+				Assert.Equal( 5, map.TileAt( x, y ).Type );
+				map.ClearObstacleWall( x, y );
+				Assert.Equal( 0, map.TileAt( x, y ).Type );
+				map.SetPath( x, y, true );
+				map.ClearObstacleWall( x, y );
+				Assert.Equal( 1, map.TileAt( x, y ).Type );
+				map.SetPath( x, y, false );
+				Assert.Equal( 0, map.TileAt( x, y ).Type );
+			}
+			foreach ( int y in new[] { 21, 22, 25, 26 } ) Assert.Equal( 5, map.TileAt( x, y ).Type );
+		}
+	}
+
+	[Fact]
+	public void ArabianBridgeJoinsBanksOnlyAfterOpeningWithoutLayingAPath()
+	{
+		var data = new byte[NativeParkMap.MapDataOffset + 128 * 128];
+		for ( int x = 31; x <= 34; ++x )
+			data[NativeParkMap.MapDataOffset + x * 128 + 22] = 1;
+		var map = new NativeParkMap( data, ( _, _ ) => true );
+		map.SetPath( 30, 22, true );
+		map.SetPath( 35, 22, true );
+		Assert.True( map.Closed( 30, 22, 1, 0 ) );
+		var before = map.GroundStamp( 2, 1 );
+		for ( int x = 31; x <= 34; ++x )
+		{
+			map.OpenDeck( x, 22 );
+			Assert.Equal( 0x1e, map.TileAt( x, 22 ).Type );
+			Assert.False( map.Closed( x - 1, 22, 1, 0 ) );
+			Assert.False( map.Closed( x, 22, 3, 0 ) );
+		}
+		Assert.False( map.Closed( 34, 22, 1, 0 ) );
+		Assert.True( map.Closed( 30, 22, 1, 2 ) );
+		Assert.True( map.Closed( 31, 22, 0, 0 ) );
+		var after = map.GroundStamp( 2, 1 );
+		Assert.True( after > before );
+		map.OpenDeck( 32, 22 );
+		Assert.Equal( after, map.GroundStamp( 2, 1 ) );
+	}
+
+	[Fact]
 	public void TilesStartAsTheOriginalMakesThem()
 	{
 		using var document = JsonDocument.Parse( File.ReadAllText(

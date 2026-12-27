@@ -30,14 +30,14 @@ public sealed partial class RideDialog : Control
 	/// <summary>The settings of a placed ride, shop or side show, or null for any other object.</summary>
 	internal static TpiObjectInfo? Settings( LevelLoader level, Node3D root )
 		=> level.ObjectCatalog.Get( root.GetMeta( "dbg_catalog_id", "" ).AsString() )?.Metadata is { } info &&
-		   info.Category.ToLowerInvariant() is "rides" or "shops" or "sideshow" &&
+		   (info.IsPhotoBooth || info.Category.ToLowerInvariant() is "rides" or "shops" or "sideshow") &&
 		   root.GetChildren().OfType<GodotRideVM>().Any()
 			? info : null;
 
 	/// <summary>Closes an open ride and opens a closed one; a broken or condemned ride keeps its state.</summary>
 	internal static void Toggle( LevelLoader level, Node3D root, RideStatus status )
 	{
-		if ( status is RideStatus.Open or RideStatus.Closed )
+		if ( level.CanToggleRide( root, status ) )
 			level.SetRideStatus( root, status == RideStatus.Open ? RideStatus.Closed : RideStatus.Open );
 	}
 
@@ -107,6 +107,9 @@ public sealed partial class RideDialog : Control
 		body.AddChild( Footer() );
 	}
 
+	private TpiUpgradeLevel? CurrentLevel()
+		=> _info.Upgrades.ElementAtOrDefault( _level.Visitors?.RideAt( _ride )?.Upgrade.Level ?? 0 );
+
 	private Control PreviewScreen()
 	{
 		var screen = new PanelContainer { CustomMinimumSize = new Vector2( 380, 0 ), SizeFlagsVertical = SizeFlags.ShrinkBegin };
@@ -121,6 +124,54 @@ public sealed partial class RideDialog : Control
 		var upgraded = Text( UiText.Line( 37 ), 24, Colors.White );
 		upgraded.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild( upgraded );
+		if ( (!_level.IsWorldPark || _level.Staff?.WorldMechanics != null) && _info.RideResearchPath() != null )
+		{
+			var order = Push( "Upgrade", "", () => _level.Visitors?.ToggleUpgrade( _ride, _info ) );
+			column.AddChild( order );
+			_refresh.Add( () =>
+			{
+				var park = _level.Visitors;
+				var state = park?.RideAt( _ride )?.Upgrade ?? default;
+				int? cost = park?.UpgradeCost( _ride, _info );
+				upgraded.Text = $"{T( "Level", "Niveau" )} {state.Level + 1}";
+				order.Visible = state.Requested || cost.HasValue;
+				order.Disabled = !state.Requested && (cost == null || (_level.Finance?.Balance ?? 0) <= cost);
+				order.Text = state.Requested ? T( "Cancel upgrade", "Annuler les travaux" )
+					: $"{T( "Upgrade", "Améliorer" )}  $ {cost}";
+			} );
+		}
+		// World 004ae1c0..004ae23a uses the completed research entry for
+		// this parent. 004af513 rejects only a balance below the price.
+		if ( _level.WorldStandaloneAddon( _info.Id ) is { Metadata: { } extra } definitionExtra &&
+			_level.GetParent().FindChild( "IncUi", true, false ) is IncUi ui )
+		{
+			var name = UiText.ObjectSign( extra.Id )?.Replace( '\n', ' ' ) ?? definitionExtra.DisplayName;
+			var buy = Push( $"RideAddon{extra.Id}", $"{name}  $ {ParkFinance.CataloguePrice( extra )}", () =>
+			{
+				if ( !GodotObject.IsInstanceValid( _ride ) || _ride.IsQueuedForDeletion() ||
+					_level.WorldStandaloneAddon( _info.Id ) != definitionExtra || !ui.Cursor.CanSelectFromCatalogue( definitionExtra ) )
+					return;
+				ui.Cursor.BeginObjectPlacement( definitionExtra );
+				Hide();
+			} );
+			column.AddChild( buy );
+			_refresh.Add( () => buy.Disabled = !ui.Cursor.CanSelectFromCatalogue( definitionExtra ) );
+		}
+		foreach ( var trackExtra in _level.WorldTrackAddons( _ride ) )
+		{
+			if ( _level.GetParent().FindChild( "IncUi", true, false ) is not IncUi panel ) break;
+			var item = trackExtra.Metadata!;
+			var label = UiText.ObjectSign( item.Id )?.Replace( '\n', ' ' ) ?? trackExtra.DisplayName;
+			var button = Push( $"RideAddon{item.Id}", $"{label}  $ {ParkFinance.CataloguePrice( item )}", () =>
+			{
+				if ( !_level.WorldTrackAddons( _ride ).Contains( trackExtra ) ||
+					!panel.Cursor.CanSelectFromCatalogue( trackExtra ) ) return;
+				panel.Cursor.BeginTrackAddon( _ride, trackExtra );
+				Hide();
+			} );
+			column.AddChild( button );
+			_refresh.Add( () => button.Disabled = !panel.Cursor.CanSelectFromCatalogue( trackExtra ) );
+		}
 		return screen;
 	}
 
@@ -134,14 +185,13 @@ public sealed partial class RideDialog : Control
 		screen.AddChild( grid );
 
 		var ride = () => _level.Visitors?.RideAt( _ride );
-		var level = _info.Upgrades.FirstOrDefault();
 		Figure( grid, 117, () => ride() is { } used ? $"{used.CustomersLastMonth} (+{used.CustomersThisMonth})" : "—" );
 		Bar( grid, 118, () => (ride()?.Excitement ?? _info.Usage.ExcitementLevel) / 100f );
 		Bar( grid, 122, () => (ride()?.Satisfaction ?? 0) / 100f );
-		Bar( grid, 119, () => Mathf.Clamp( 1 - (level?.WearRate ?? 0) / 8f, 0, 1 ) );
+		Bar( grid, 119, () => Mathf.Clamp( 1 - (CurrentLevel()?.WearRate ?? 0) / 8f, 0, 1 ) );
 		Bar( grid, 120, () => (ride()?.Condition ?? 100) / 100f );
 		Bar( grid, 121, () => (ride()?.Life ?? 100) / 100f );
-		Figure( grid, 123, () => $"$ {level?.RunningCost ?? 0}" );
+		Figure( grid, 123, () => $"$ {CurrentLevel()?.RunningCost ?? 0}" );
 		Figure( grid, 124, () =>
 		{
 			long built = _ride.GetMeta( "built_at_ticks", 0L ).AsInt64();
@@ -172,16 +222,22 @@ public sealed partial class RideDialog : Control
 	{
 		var column = Column( 16 );
 		column.CustomMinimumSize = new Vector2( 360, 0 );
-		var level = _info.Upgrades.FirstOrDefault();
+		var level = CurrentLevel();
 		var usage = _info.Usage;
+		int Read( string key ) => _level.Visitors?.RideAt( _ride )?.Script.Get( key ) ?? _vm.GetVarByName( key );
+		void Write( string key, int value )
+		{
+			if ( _level.Visitors?.RideAt( _ride ) is { } placed ) placed.Script.Set( key, value );
+			else _vm.SetVar( key, value );
+		}
 		if ( usage.MaxSpeed > 0 && _level.Visitors != null )
 			column.AddChild( Setting( "Speed", 932, 1, usage.MaxSpeed, level?.RedLineSpeed ?? 0,
 				() => _level.Visitors?.SpeedOf( _ride ) ?? level?.InitSpeed ?? 0,
 				value => _level.Visitors?.SetSpeed( _ride, value ) ) );
 		column.AddChild( Setting( "Capacity", 936, usage.MinCapacity, usage.MaxCapacity, level?.RedLineCapacity ?? 0,
-			() => _vm.GetVarByName( "VAR_CAPACITY" ), value => _vm.SetVar( "VAR_CAPACITY", value ) ) );
+			() => Read( "VAR_CAPACITY" ), value => Write( "VAR_CAPACITY", value ) ) );
 		column.AddChild( Setting( "Duration", 940, usage.MinDuration, usage.MaxDuration, level?.RedLineDuration ?? 0,
-			() => _vm.GetVarByName( "VAR_DURATION" ), value => _vm.SetVar( "VAR_DURATION", value ) ) );
+			() => Read( "VAR_DURATION" ), value => Write( "VAR_DURATION", value ) ) );
 		return column;
 	}
 
@@ -256,6 +312,17 @@ public sealed partial class RideDialog : Control
 		footer.AddChild( Picture( "list", "b_goto.MD2", "≡", () => { Hide(); ShowList?.Invoke(); } ) );
 		footer.AddChild( Picture( "previous", "b_arleft.MD2", "◀", () => Turn( -1 ) ) );
 		footer.AddChild( Picture( "next", "b_arright.MD2", "▶", () => Turn( 1 ) ) );
+		if ( _level.PhotoBoothUpgrade( _ride ) is { Metadata: { } info } booth &&
+			_level.GetParent().FindChild( "IncUi", true, false ) is IncUi ui )
+		{
+			var name = UiText.ObjectSign( info.Id )?.Replace( '\n', ' ' ) ?? booth.DisplayName;
+			var buy = Push( "PhotoBooth", $"{name}  $ {ParkFinance.CataloguePrice( info )}", () =>
+			{
+				if ( ui.Cursor.BeginPhotoBooth( _ride ) ) Hide();
+			} );
+			footer.AddChild( buy );
+			_refresh.Add( () => buy.Disabled = !ui.Cursor.CanSelectFromCatalogue( booth ) );
+		}
 		_state = new Label { Name = "State", SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center,
 			HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart,
 			Modulate = new Color( 1, 1, 1, OS.IsDebugBuild() ? 0.7f : 0 ) };
@@ -295,7 +362,7 @@ public sealed partial class RideDialog : Control
 			refresh();
 		var status = _level.GetRideStatus( _ride );
 		_open.Text = status == RideStatus.Open ? T( "Close the ride", "Fermer l'attraction" ) : T( "Open the ride", "Ouvrir l'attraction" );
-		_open.Disabled = status is not (RideStatus.Open or RideStatus.Closed);
+		_open.Disabled = !_level.CanToggleRide( _ride, status );
 		_state.Text = _level.Visitors?.RideAt( _ride ) is { } ride
 			? $"{status}. Queue {ride.Queue.People.Count}/{ride.Queue.Length}, excitement {ride.Excitement}, " +
 			  $"condition {(int)ride.Condition}"

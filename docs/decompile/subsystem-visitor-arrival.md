@@ -41,7 +41,32 @@ Decompiled with Ghidra 12.1.4 headless on a read-only copy of the project
 
 The oracles are `tools/native_path_search_x86_oracle.py`, `native_walker_x86_oracle.py`,
 `native_tile_init_x86_oracle.py` and `native_admission_x86_oracle.py`. The state machine and
-the arrival have **no** instruction oracle.
+the full arrival sequence have no instruction oracle. The selection branch alone is
+reproducible with `python3 -B tools/native_transport_choice_x86_oracle.py OGData/Game.exe`
+using Unicorn. See `TransportUsesTheSavedMapSeedOnlyForAnUnspecifiedVehicle`.
+
+## Removal during a ride
+
+On Game.exe `6cfe1937…`, cleanup at `005de780` constructs a removal event at
+`005de7dd` and sends it at `005de829`. The event type is 0x0a and the removed ID
+is the word at +8. The consumer `0060d120` compares that ID with the visitor's
+current target at +0x204.
+
+- State 0x14 reappears at the stored position with zero velocity and voice 0x80.
+  There is no ride sale. The visitor does not move to the exit path.
+- For a waiting visitor, `0061ac40` unwraps state 8 and tests states 0x0e through
+  0x11. `00619700(0)` dismisses locally, applying the medium happiness penalty and
+  voice 0x80 for IDs divisible by eight.
+- Every targeted visitor loses the small happiness increment (byte at
+  `00a01a78`), clears +0x204 and enters state 6. The four history slots at
+  +0x20a are checked even on other visitors. A match clears the same slot in
+  both the ridden and refused arrays, as seen at `0060d1f4..0060d215`.
+- The separate word at +0x206 is also cleared on a match. Its use is unknown
+  and it is not represented in the port.
+
+See `NativeVisitors.RemoveRide`, the five demolition cases in `NativeVisitorsTests`,
+and `tools/test_remove_occupied.gd`. These are scoped observations. Neither
+`0060d120` nor `0064fb90` has a retained r12 witness for a reviewed function card.
 
 ## Coordinates and map
 
@@ -99,7 +124,13 @@ three places and the same load sizes, which is inferred and not traced.
 
 The runtime keeps the three scripts loaded, hidden and stopped until called, and restarts the
 called one (`ParkVisitors`, `tools/test_transport_calls.gd`). Hiding at phase 6 is OpenTPI's:
-the original keeps the object until the next call. The random draw uses Godot's generator.
+the original keeps the object until the next call. When called with zero and no active
+vehicle, `0064fcb1..0064fcf6` advances the park seed at `+0x1eab3c` once (multiply,
+add, rotate right by 13), stores the rotated bits, then uses the unsigned magnitude
+modulo 3 as the zero-based vehicle. A specified vehicle bypasses the draw. From seed 1,
+the first eight unspecified vehicle IDs are 2, 1, 3, 1, 1, 3, 1, 2 and the stored seed
+ends at `82428a80` (Game.exe SHA-256 `6cfe1937…`, x86 capture). The runtime now uses
+the saved park stream in `NativeVisitors.ChooseTransport` for this call.
 
 ```
 n = trunc((score + Arrival.NewParkBonus) * (weather% * 0.01f) / max(1, Arrival.PointsPerVisitor))
@@ -127,7 +158,10 @@ object file sets the decay time. That `+0x600` is `Info.WhichUIType` (0 ride, 2 
 `+0x80`/`+0x84` are `AttractionValue`/`NewAttractionDecayTime` is **inferred** from the
 values and the setting schema at `009a3390`, not traced to the parser write.
 
-The runtime counts a ride whose queue reaches a path. It does not check the queue length.
+The runtime checks room in the queue, including the single path tile for a sideshow
+without a built queue. In `005e0550`, `005e05c5` counts the first tile even with no
+further link. At four waiting customers a one-tile queue fails `005dfc90`. This does not establish
+parity for track readiness or an attraction between placement and its first sync.
 
 ## Spawn (`005bcf90`, `0060c3f0`)
 
@@ -243,9 +277,24 @@ Condition (`+0x54`) and life (`+0x58`) start at 100. An open ride is looked at e
 - A repair (`005e2910`) puts condition back to 100 and clears `VAR_WORN` and
   `VAR_BREAKSTAT`; life stays.
 
-Ported in `NativeRide.Age` and `NativeRide.Repair`. Not ported: the advisor warning under
-`RideBreakDown.Imminent`, sideshow and feature wear (`+0x42` flags), and the engineer who
-calls the repair.
+Ported in `NativeRide.Age` and `NativeRide.Repair`. `005e276e–005e27e7` reloads the
+stored condition, truncates to a byte and sends response 64 only when this value is
+below `RideBreakDown.Imminent` (config +0x3c8, 10.0) and the same byte plus this
+turn's wear reaches the threshold. The x87 addition can miss a crossing that a
+comparison against the previous condition would catch.
+
+With `VAR_BROKEN` and nonzero life, `005e59db` calls `005e5160(1)`. The sole
+call to `00435690` at `005e549d` creates message 7 with the ride ID at +8.
+Condemnation sends 8 instead. `005daeb0` walks mechanics from park +0x1eab80,
+link +0x5d0, target +0x5d8. No mechanic queues 65. All busy queues 66. A targetless
+mechanic is available unless `0062b010` returns 3 or 4 (native rest and strike
+states 2–5, currently absent from the park simulation). A mechanic already
+heading there can produce 67 at `005db06f`, as can assignment at `005da4d4`.
+Its actual callback at `009df808` points through `00408ec7` to `0071c3d0`
+which returns zero. The SAM score 110 read by `0071eab0` is unused here.
+
+Sideshow and feature wear, automatic dispatch from the imminent threshold and
+the follow-up UI for the ride subject remain outside this advisor connection.
 
 ## Random destination (`00609f70`)
 
@@ -408,3 +457,17 @@ staff tiredness, rest rooms, patrol areas, training, strikes, crime, plants and 
 - Weather does not change the load (always 100%).
 - The order of the sprite sheets within a generation (`006902f0`) is unverified.
 - Booth facing (`0061a540`, state 4) is not applied.
+
+### Open obstacle decks in Inc
+
+The comma in an opened bridge is walkable ground. The descriptor at
+`009a3e90` selects shape variant 1. `00419f49..00419f86` and
+`0041aeb6..0041aef8` use the table at `0098df88`. Its record at
+`0098dfe8` is comma, type `0x1e`, direction 0. At `005d7c55..005d7c6f`,
+`0067f6f0` checks the type and the zero word at +0x24 for the mode 0
+visitor step. The deck preserves existing flags and Word24. Writes to that
+word during opening remain unverified. In Arabian the two rows cross columns
+31 through 34. Godot already reads the cleared shape to mark the first-person
+deck. The visitor map now receives those cells once per opening and rebuilds
+them after loading, independently of the charged path list. See
+`NativeParkMapTests.ArabianBridgeJoinsBanksOnlyAfterOpeningWithoutLayingAPath`.

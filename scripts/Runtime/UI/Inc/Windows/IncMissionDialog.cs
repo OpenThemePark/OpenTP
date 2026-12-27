@@ -208,6 +208,9 @@ public sealed partial class IncMissionDialog : Control
 		_words.Text = $"{words}\n\n{_from.Text}\n{T( "President", "Président" )}, Theme Park Inc.";
 
 		var park = mission == null ? "" : ParkName( ParkMissions.ParkOf( mission ) );
+		if ( _challenges.Count == 0 && (mission?.RequiredPromotion > _missions.PromotionLevel || mission?.RequiredChallengeCount > 0) )
+			_words.Text = MissingChallenges + "\n\n" + _words.Text;
+
 		_requirements.AddChild( Text( T( "Objective status", "Statut de l'objectif" ), 22, Accent ) );
 		if ( !_missions.Here )
 			_requirements.AddChild( Text( T( $"Played in: {park}.", $"Se joue dans : {park}." ), 24, Ink ) );
@@ -234,6 +237,10 @@ public sealed partial class IncMissionDialog : Control
 		_test.Visible = OS.IsDebugBuild() && !_missions.Completed;
 	}
 
+	private static string MissingChallenges => T(
+		"Challenges.sam is missing or unreadable. Promotions require this file. Put your original Challenges.sam in mods/Challenges/ and restart the game.",
+		"Challenges.sam est absent ou illisible. Les promotions nécessitent ce fichier. Placez votre fichier original Challenges.sam dans mods/Challenges/ puis relancez le jeu." );
+
 	private void ShowChallenge()
 	{
 		var offered = Offered();
@@ -244,19 +251,23 @@ public sealed partial class IncMissionDialog : Control
 		{
 			var line = _list.CreateItem( tree );
 			line.SetText( 0, UiText.Personnel( "CHALLENGE_TITLES", offered[i].Id ) );
-			line.SetText( 1, _missions.ChallengeStateOf( offered[i].Id ) switch
+			// A loss is a past result. A review available again must agree with the Accept button.
+			var state = _missions.ChallengeStateOf( offered[i].Id );
+			var result = _missions.ChallengeWon( offered[i].Id );
+			line.SetText( 1, state switch
 			{
-				OpenTP.Simulation.Missions.ChallengeState.Offered when _missions.ChallengeWon( offered[i].Id ) == null
-					=> T( "Offered", "Proposé" ),
-				OpenTP.Simulation.Missions.ChallengeState.Preparing => T( "Preparing", "Préparation" ),
-				OpenTP.Simulation.Missions.ChallengeState.Running => T( "Running", "En cours" ),
-				_ => _missions.ChallengeWon( offered[i].Id ) switch
+				ChallengeState.Offered => T( "Offered", "Proposé" ),
+				ChallengeState.Preparing => T( "Preparing", "Préparation" ),
+				ChallengeState.Running => T( "Running", "En cours" ),
+				_ => result switch
 				{
 					true => T( "Won", "Réussi" ),
 					false => T( "Lost", "Échoué" ),
 					null => Caption( 65 ),
 				},
 			} );
+			if ( state == ChallengeState.Offered && result == false )
+				line.SetTooltipText( 1, T( "Last attempt failed. You can try again.", "Dernière tentative échouée. Vous pouvez réessayer." ) );
 			line.SetTextAlignment( 1, HorizontalAlignment.Center );
 			line.SetMetadata( 0, i );
 			if ( i == _challenge )
@@ -271,16 +282,19 @@ public sealed partial class IncMissionDialog : Control
 		{
 			_subject.Text = _from.Text = "—";
 			_portrait.Texture = null;
-			_words.Text = Caption( 465 );
+			_words.Text = _challenges.Count == 0 ? MissingChallenges : Caption( 465 );
 			return;
 		}
 
 		var challenge = offered[_challenge];
-		// Each offer is read out when it comes on screen.
+		// 0052bcd0..0052bdb2 reads a selected active offer once, with its ScriptIndex.
 		if ( _spoken != challenge.Id )
 		{
 			_spoken = challenge.Id;
-			_loader.PlaySpeech( challenge.Speech );
+			if ( _missions.ChallengeStateOf( challenge.Id ) is ChallengeState.Offered or ChallengeState.Preparing or ChallengeState.Running )
+				_loader.PlayChallengeSpeech( challenge );
+			else
+				_loader.StopSpeech();
 		}
 		_voice.Visible = true;
 		_test.Visible = OS.IsDebugBuild();
@@ -291,6 +305,7 @@ public sealed partial class IncMissionDialog : Control
 		int sender = Math.Clamp( challenge.Sender, 1, 6 );
 		_from.Text = UiText.Personnel( "TAG_SYSTEM", sender == 1 ? 173 : 178 + 2 * (sender - 2) );
 		_portrait.Texture = Image( "mugshot.MD2", sender - 1 );
+		_portrait.SetMeta( "sender", sender );
 
 		var numbers = new Dictionary<string, int>
 		{
@@ -432,6 +447,7 @@ public sealed partial class IncMissionDialog : Control
 		_subject = Field( 857 );
 		// A square picture on the right, as in the original.
 		_portrait = Picture( new Vector2( 128, 128 ) );
+		_portrait.Name = "mission_portrait";
 		envelope.AddChild( _portrait );
 
 		_scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -468,7 +484,7 @@ public sealed partial class IncMissionDialog : Control
 			if ( !_onChallenges )
 				_missions.Speak();
 			else if ( Offered() is var offered && _challenge < offered.Count )
-				_loader.PlaySpeech( offered[_challenge].Speech );
+				_loader.PlayChallengeSpeech( offered[_challenge] );
 		} );
 		footer.AddChild( _voice );
 		_proceed = Push( "mission_close", "", () =>
@@ -570,7 +586,7 @@ public sealed partial class IncMissionDialog : Control
 			{
 				_missions.Resolve( offered[_challenge], won );
 				Build();
-				_loader.PlaySpeech( offered[_challenge].ResultSpeech( won, (int)(GD.Randi() % 6) ) );
+				_loader.PlayChallengeNotice( offered[_challenge], won );
 			}
 		}
 		else if ( won )

@@ -66,7 +66,11 @@ public sealed partial class IncHireStaffDialog : Control
 		Follow( staff );
 		MoveToFront();
 		_panel.Visible = true;
-		SelectTab( _activeTab );
+		bool world = GameData.Active == OpenTP.GameTitle.World;
+		foreach ( var (index, button) in _tabButtons )
+			if ( Tabs[index].Role == SimulationStaffRole.Gardener )
+				button.GetParent<Control>().Visible = !world;
+		SelectTab( world && Tabs[_activeTab].Role == SimulationStaffRole.Gardener ? 0 : _activeTab );
 	}
 
 	public void CloseDialog()
@@ -333,7 +337,8 @@ public sealed partial class IncHireStaffDialog : Control
 		_tree.Clear();
 		var root = _tree.CreateItem();
 		var role = Tabs[_activeTab].Role;
-		bool needsLab = role == SimulationStaffRole.Researcher && !_loader.HasResearchRoom();
+		bool needsLab = role == SimulationStaffRole.Researcher &&
+			(_loader.IsWorldPark ? _staff.WorldResearch == null : !_loader.HasResearchRoom());
 		TreeItem? keep = null;
 		int rows = 0;
 		for ( int i = 0; !needsLab && i < _staff.Pool.Slots.Count; i++ )
@@ -376,9 +381,10 @@ public sealed partial class IncHireStaffDialog : Control
 			return;
 		int index = (int)item.GetMetadata( 0 );
 		_staff.HighlightedSlot = index;
-		// The original passes the percentage of MaxExperience to its gauge.
-		ShowSkill( _staff.ExperiencePercent( _staff.Pool.Slots[index].Candidate.Experience ) );
-		var path = _staff.SpritePath( _staff.Pool.Slots[index].Candidate );
+		var candidate = _staff.Pool.Slots[index].Candidate;
+		// World 00506550 starts the skill display at grade * 20.
+		ShowSkill( candidate.WorldGrade * 20 ?? _staff.ExperiencePercent( candidate.Experience ) );
+		var path = _staff.SpritePath( candidate );
 		_portrait.Texture = path != null ? TpiLoader.LoadTpcFrame( path ) : null;
 	}
 

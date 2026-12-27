@@ -6,7 +6,7 @@ using System.Linq;
 
 /// <summary>
 /// The Theme Park Inc campaign: the eighteen missions of missions/miss00..17.sam, one at a
-/// time, each played in the park its ending theme names. Progress is kept in user://missions.cfg.
+/// time, each played in the park its ending theme names. Named saves own their campaign progress.
 ///
 /// Voices: SP_1000 + mission number is the briefing (eighteen consecutive clips for eighteen
 /// missions; the executable's call was not traced), SP_0907 "objective conditions met".
@@ -15,11 +15,12 @@ public sealed partial class ParkMissions : Node
 {
 	public const int Count = 18;
 	private const int BriefingVoice = 1000, CompletedVoice = 907;
-	private const string Store = "user://missions.cfg";
+	internal const string Store = "user://missions.cfg";
 
 	private LevelLoader _loader = null!;
-	private readonly ConfigFile _progress = new();
-	private double _wait, _challengeWait = 2;
+	private ConfigFile _progress = null!;
+	private ConfigFile? _session;
+	private double _wait;
 	private string _park = "";
 	private bool _arriving;
 	private int _openedGate;
@@ -33,33 +34,34 @@ public sealed partial class ParkMissions : Node
 	public int Number { get; private set; }
 	public bool Completed { get; private set; }
 
-	// Counts the campaigns started, so that the running node reads the new progress.
-	private static int _campaigns;
-	private int _campaign;
-
-	/// <summary>A new player starts at the first mission; the previous progress is kept aside.</summary>
-	internal static void NewCampaign()
-	{
-		if ( Godot.FileAccess.FileExists( Store ) )
-		{
-			DirAccess.CopyAbsolute( Store, Store + ".bak" );
-			DirAccess.RemoveAbsolute( Store );
-		}
-		_campaigns++;
-	}
-
 	public void Init( LevelLoader loader )
 	{
 		_loader = loader;
 		Name = "ParkMissions";
+		_loader.ActiveChallenges = this;
+		_loader.Calendar.TurnAdvanced += AdvanceChallenges;
+		_loader.Calendar.TurnAdvanced += GiveAwards;
+		_loader.RideBoarded += CountBoarding;
 		Read();
+	}
+
+	public override void _ExitTree()
+	{
+		if ( _loader == null ) return;
+		if ( _loader.ActiveChallenges == this ) _loader.ActiveChallenges = null;
+		_loader.Calendar.TurnAdvanced -= AdvanceChallenges;
+		_loader.Calendar.TurnAdvanced -= GiveAwards;
+		_loader.RideBoarded -= CountBoarding;
 	}
 
 	private void Read()
 	{
-		_campaign = _campaigns;
-		_progress.Clear();
-		_progress.Load( Store );
+		_session = _loader.SessionProgress;
+		_progress = _session ?? new ConfigFile();
+		if ( _session == null ) _progress.Load( Store );
+		_runs.Clear();
+		_baselines.Clear();
+		_board = null;
 		_park = _boardPark = "";
 		_announcePending = false;
 		Number = Math.Clamp( _progress.GetValue( "campaign", "mission", 0 ).AsInt32(), 0, Count - 1 );
@@ -67,19 +69,19 @@ public sealed partial class ParkMissions : Node
 	}
 
 	/// <summary>How many missions of the campaign are completed.</summary>
-	internal static int MissionsDone()
+	internal static int MissionsDone( ConfigFile? session )
 	{
-		var progress = new ConfigFile();
-		if ( progress.Load( Store ) != Error.Ok )
+		var progress = session ?? new ConfigFile();
+		if ( session == null && progress.Load( Store ) != Error.Ok )
 			return 0;
 		int number = progress.GetValue( "campaign", "mission", 0 ).AsInt32();
 		return Math.Clamp( progress.GetValue( "campaign", "completed", false ).AsBool() ? number + 1 : number, 0, Count );
 	}
 
 	/// <summary>Whether a completed mission of the campaign has opened this obstacle.</summary>
-	internal static bool ObstacleCleared( int objectId )
+	internal static bool ObstacleCleared( int objectId, ConfigFile? session )
 	{
-		for ( int i = 0; i < MissionsDone(); i++ )
+		for ( int i = 0; i < MissionsDone( session ); i++ )
 			if ( SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } mission &&
 				 (mission.BlockingObstacle?.Type == objectId || mission.ObstacleOpenedId == objectId) )
 				return true;
@@ -89,28 +91,91 @@ public sealed partial class ParkMissions : Node
 	/// <summary>The player's promotion level: challenges give it, agencies and missions ask for it.</summary>
 	public int PromotionLevel => _progress.GetValue( "campaign", "promotion", 0 ).AsInt32();
 
+	// 00623dc0 creates one slot per SkillSet[i].Num with ability i+1.
+	// 0062b640, 00623fb0 match job and ability. 00587219 checks 006243c0
+	// before enabling the action. Applies to vict_hs and g-spnr.
+	internal bool CanOpenFixedRide( TpiObjectInfo info )
+	{
+		if ( !_loader.Campaign ) return true;
+		if ( GoldenTickets < info.Usage.GoldenTicketCost ) return false;
+		for ( int i = 0; i < info.SpecialSkills.Length; ++i )
+		{
+			if ( info.SpecialSkills[i] <= 0 ) continue;
+			int job = (i + 1) switch { <= 6 => 1, <= 8 => 0, 9 => 3, _ => 5 };
+			if ( Trained( MissionRules.RoleOfStaffType( job ), i + 1 ) < info.SpecialSkills[i] )
+				return false;
+		}
+		return true;
+	}
+
+	// 005e826c..005e8313 debits config+0x174 via 0074c8c0 then
+	// sets VAR_SPECIAL. The entrance must be valid before either change.
+	internal void PayFixedRide( TpiObjectInfo info )
+	{
+		if ( _loader.Campaign ) Save( "tickets", GoldenTickets - info.Usage.GoldenTicketCost );
+	}
+
 	// levels/Standard.sam, ShareInfo. The initial holding and every SharePrize add up to
 	// 15300 of the 30000 shares: the 51 % the last mission asks for.
 	private const int SharesIssued = 30000, InitialShares = 1000;
 
 	public int SharesOwned => InitialShares + _progress.GetValue( "campaign", "shares", 0 ).AsInt32();
 
-	// ParkAward types of 00606be0, each won once. Only training is measured yet.
+	// ParkAward types of 00606be0, each won once across the three parks.
 	private const int TrainingAward = 5;
 	// levels/Standard.sam, ParkAward.Training and TrainingMinStaff.
 	private const int TrainedShare = 50, TrainedMinStaff = 10;
 
-	public int Awards => _progress.HasSection( "awards" ) ? _progress.GetSectionKeys( "awards" ).Length : 0;
+	// 0074c860 counts the eight award slots, 00562260 reads their earned
+	// state for the trophy case. Unknown keys must not count towards mission 17.
+	public bool HasAward( int index ) => (uint)index < 8 &&
+		_progress.GetValue( "awards", index.ToString(), false ).AsBool();
 
-	// 005b3460 and 005b2f40: every kind of employee counts.
+	public int Awards => Enumerable.Range( 0, 8 ).Count( HasAward );
+
+	private IEnumerable<CoasterRecords.Track> TrackRecords( ParkVisitors visitors )
+	{
+		foreach ( var (root, info, _, _) in _loader.Placed() )
+		{
+			if ( info.Bumper?.WhichTrackType != 3 || _loader.TrainOf( root ) is not { } train ||
+				visitors.RideAt( root ) is not { } ride || visitors.SpeedOf( root ) is not int setting ) continue;
+			// 005b7210 / 005b7380. NativeRide.Open is the runtime's projection of mCanLoad.
+			yield return new( 3, 3, ride.Open, root.GetMeta( LevelLoader.TrackEditedMeta, false ).AsBool(),
+				root.GetMeta( LevelLoader.TrackMonthMeta, false ).AsBool(), train.GetMeta( "track_height", 0f ).AsSingle(),
+				train.RecordSpeed( setting ) );
+		}
+	}
+
+	// 005d6600 and 00606b60: one award at most, in slot order, every 100 turns.
 	private void GiveAwards()
 	{
-		if ( _progress.HasSectionKey( "awards", $"{TrainingAward}" ) || _loader.Staff is not { } staff ||
-			 staff.Members.Count < TrainedMinStaff ||
-			 staff.Members.Count( member => staff.AbilityOf( member.EntityId ) != 0 ) * 100 / staff.Members.Count < TrainedShare )
-			return;
-		_progress.SetValue( "awards", $"{TrainingAward}", true );
-		_progress.Save( Store );
+		if ( _loader.ParkTurn % 100 != 0 || _loader.IsWorldPark || ParkNumber( _loader.CurrentLevel ) == 0 ||
+			 _session != _loader.SessionProgress || _loader.Visitors is not { } visitors ) return;
+		if ( !HasAward( 0 ) || !HasAward( 1 ) )
+		{
+			var records = CoasterRecords.Evaluate( TrackRecords( visitors ) );
+			if ( !HasAward( 0 ) && records.EarnsHeight ) { Earn( 0 ); return; }
+			if ( !HasAward( 1 ) && records.EarnsSpeed ) { Earn( 1 ); return; }
+		}
+		if ( !HasAward( 2 ) || !HasAward( 3 ) || !HasAward( 4 ) )
+		{
+			var survey = visitors.SurveyAwards();
+			if ( !HasAward( 2 ) && survey.EarnsHygiene ) { Earn( 2 ); return; }
+			if ( !HasAward( 3 ) && survey.EarnsDecoration ) { Earn( 3 ); return; }
+			if ( !HasAward( 4 ) && survey.Security.EarnsSecurity ) { Earn( 4 ); return; }
+		}
+
+		// 005b3460 and 005b2f40: every kind of employee counts.
+		if ( !HasAward( TrainingAward ) && _loader.Staff is { } staff &&
+			 staff.Members.Count >= TrainedMinStaff &&
+			 staff.Members.Count( member => staff.AbilityOf( member.EntityId ) != 0 ) * 100 / staff.Members.Count >= TrainedShare )
+			Earn( TrainingAward );
+	}
+
+	private void Earn( int index )
+	{
+		_progress.SetValue( "awards", index.ToString(), true );
+		if ( _session == null ) _progress.Save( Store );
 	}
 
 	// How many of a theme's park challenges are won (0 arabian, 1 science, 2 water).
@@ -135,7 +200,7 @@ public sealed partial class ParkMissions : Node
 			_progress.SetValue( "campaign", "promotion", Math.Max( PromotionLevel, challenge.Promotion ) );
 		}
 		_progress.SetValue( "challenges", $"{challenge.Id}", won );
-		_progress.Save( Store );
+		if ( _session == null ) _progress.Save( Store );
 	}
 
 	public TpiMissionInfo? Mission => SamLoader.LoadMission( $"missions/miss{Number:00}.sam" );
@@ -151,7 +216,7 @@ public sealed partial class ParkMissions : Node
 		if ( _loader.IsWorldPark )
 			return;
 
-		if ( _campaign != _campaigns )
+		if ( _session != _loader.SessionProgress )
 			Read();
 		// A park just entered is left a moment before anyone speaks.
 		if ( _park != _loader.CurrentLevel )
@@ -166,13 +231,6 @@ public sealed partial class ParkMissions : Node
 		}
 		if ( _openedGate != 0 && _loader.ShowGateOpened( _openedGate ) )
 			_openedGate = 0;
-		_challengeWait -= delta;
-		if ( _challengeWait <= 0 && !GetTree().Paused )
-		{
-			_challengeWait = 1;
-			StepChallenges( Day );
-			GiveAwards();
-		}
 		// The new land lights up once the shot is over.
 		if ( _announcePending && !_loader.CinematicPlaying && !_loader.ObstaclePresenting( _presented ) )
 		{
@@ -227,7 +285,7 @@ public sealed partial class ParkMissions : Node
 	/// <summary>Stands in for the research in tests of what follows it.</summary>
 	public bool ForceResearched { get; set; }
 
-	/// <summary>Whether the current obstacle needs no more research. Kept: the lab's work is not saved.</summary>
+	/// <summary>Whether the current obstacle needs no more research.</summary>
 	public bool Researched
 	{
 		get
@@ -319,7 +377,7 @@ public sealed partial class ParkMissions : Node
 			return false;
 		_arriving = false;
 		_progress.SetValue( "arrivals", _park, true );
-		_progress.Save( Store );
+		if ( _session == null ) _progress.Save( Store );
 		return true;
 	}
 
@@ -371,7 +429,7 @@ public sealed partial class ParkMissions : Node
 			.ToList();
 		_opened ??= Enumerable.Range( 0, Count )
 			.Select( i => SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } mission ? Opens( mission ) : 0 ).ToList();
-		for ( int i = 0; i < MissionsDone(); i++ )
+		for ( int i = 0; i < MissionsDone( _session ); i++ )
 			if ( _opened[i] != 0 )
 				_loader.SolveObstacle( _opened[i], watch: false );
 		// The site goes up once the scientists have found how to clear the obstacle
@@ -467,6 +525,6 @@ public sealed partial class ParkMissions : Node
 	private void Save( string key, Variant value )
 	{
 		_progress.SetValue( "campaign", key, value );
-		_progress.Save( Store );
+		if ( _session == null ) _progress.Save( Store );
 	}
 }

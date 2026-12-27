@@ -16,6 +16,19 @@ func check(ok: bool, what: String):
 func frames(n: int):
 	for i in n: await process_frame
 
+func wait_for_park():
+	var settled := 0
+	for i in 1800:
+		var dismiss = root.find_child("mission_dismiss", true, false)
+		if dismiss and dismiss.is_visible_in_tree():
+			dismiss.pressed.emit()
+			await frames(5)
+			if park.current and not paused: return
+		settled = settled + 1 if park.current and not paused else 0
+		if settled >= 150: return
+		await frames(1)
+	check(false, "park camera and controls available after arrival")
+
 func visitors() -> Node:
 	return loader.get_node_or_null("visitors")
 
@@ -33,7 +46,7 @@ func look(x: float, y: float, name: String):
 
 # A real click on the middle of a native tile.
 func click_tile(x: int, y: int):
-	var at3 := Vector3(x * 10 + 5, 0, -y * 10 - 5)
+	var at3:Vector3 = loader.MapTileCentre(Vector2i(y,x)+loader.ParkShadeOrigin)
 	park.set("_target", at3)
 	await frames(40)
 	var at := park.unproject_position(at3)
@@ -73,6 +86,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
+	if park: await wait_for_park()
 	check(visitors() != null and park != null, "the park has visitors and a camera")
 	if visitors() == null:
 		quit(1)

@@ -39,8 +39,13 @@ internal static class Mp2Audio
 
 	/// <summary>A playable clip, cut at <paramref name="maxSeconds"/> when given.</summary>
 	public static AudioStreamWav? Stream( byte[]? mpeg, double maxSeconds = 0 )
+		=> FromDecoded( mpeg == null ? null : Decode( mpeg ), maxSeconds );
+
+	// Godot owns the stream. Construct it on the main thread only while the
+	// requesting player is still present, even if a decode outlives the lobby.
+	public static AudioStreamWav? FromDecoded( (byte[] Pcm, int Rate, int Channels)? data, double maxSeconds = 0 )
 	{
-		if ( mpeg == null || Decode( mpeg ) is not var (pcm, rate, channels) )
+		if ( data is not var (pcm, rate, channels) )
 			return null;
 		int limit = (int)(maxSeconds * rate) * channels * 2;
 		if ( limit > 0 && limit < pcm.Length )

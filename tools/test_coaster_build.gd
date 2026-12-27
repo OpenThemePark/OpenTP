@@ -99,11 +99,16 @@ func run():
 		builder.Undo()
 		builder.Undo()
 		var before_loop: int = builder.PylonCount
+		var previous: Vector2i = builder.EndTile
 		builder.SetTool("cb_prefabloop")
 		for tile in builder.ValidTiles():
 			builder.Click(tile)
 			if builder.PylonCount > before_loop: break
 		check(builder.PylonCount == before_loop + 2, "a loop stands on two supports")
+		if builder.PylonCount == before_loop + 2:
+			var first: Vector2i = builder.TileAt(before_loop)
+			var expected := Vector2i(Vector2(first) + 4.0 * Vector2(previous - first).normalized())
+			check(builder.EndTile == expected, "prefabricated loop returns four cells toward the previous support")
 		var look := Camera3D.new()
 		root.add_child(look)
 		var at: Vector3 = loader.MapTileCentre(builder.EndTile)

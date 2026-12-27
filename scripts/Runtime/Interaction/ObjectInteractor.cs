@@ -548,13 +548,29 @@ public partial class ObjectInteractor : Node3D
 		if ( gate != null || status != null || special )
 		{
 			bool open = gate?.GateOpen ?? (!special && status == RideStatus.Open);
-			bool disabled = gate?.GateBusy ?? (special ? level.OnClosedLand( root ) : status is not (RideStatus.Open or RideStatus.Closed));
-			items.Add( new( MenuOpenCloseId, UiText.Line( open ? UiString.CtxClose : UiString.CtxOpen ), disabled ) );
+			bool disabled = gate?.GateBusy ?? (special ? level.OnClosedLand( root ) : status is not { } current || !level.CanToggleRide( root, current ));
+			string label = UiText.Line( open ? UiString.CtxClose : UiString.CtxOpen );
+			if ( special && level.IsFixedQueueRide( root ) )
+			{
+				disabled = !level.CanOpenFixedQueueRide( root, ui?.Build.Missions );
+				if ( !level.OnClosedLand( root ) && level.Campaign && level.FixedQueueInfo( root ) is { } fixedRide )
+				{
+					var requirements = new List<string>();
+					if ( fixedRide.Usage.GoldenTicketCost > 0 )
+						requirements.Add( $"{fixedRide.Usage.GoldenTicketCost} ticket(s)" );
+					if ( disabled )
+						for ( int i = 0; i < fixedRide.SpecialSkills.Length; ++i )
+							if ( fixedRide.SpecialSkills[i] > 0 )
+								requirements.Add( $"{fixedRide.SpecialSkills[i]} × {UiText.Personnel( "ABILITIES", i + 1 )}" );
+					if ( requirements.Count != 0 ) label += $" ({string.Join( ", ", requirements )})";
+				}
+			}
+			items.Add( new( MenuOpenCloseId, label, disabled ) );
 		}
 		if ( gate != null )
 			items.Add( new( MenuEditEntranceId, French ? "Modifier l’entrée" : "Edit entrance", level.Finance == null,
 				ShortLabel: French ? "Entrée" : "Entrance" ) );
-		if ( gate == null && !special && terrain?.DemolitionTile( root ) != null )
+		if ( gate == null && !special && !level.IsFixedQueueRide( root ) && terrain?.DemolitionTile( root ) != null )
 		{
 			string remove = French ? "Supprimer" : "Delete";
 			string label = remove;
@@ -656,7 +672,12 @@ public partial class ObjectInteractor : Node3D
 					if ( !gate.GateBusy ) gate.SetGateOpen( !gate.GateOpen );
 				}
 				else if ( RideVm is { IsUnbuiltSpecial: true } ride )
-					ride.BuildSpecial();
+				{
+					if ( owner.IsFixedQueueRide( root ) )
+						owner.OpenFixedQueueRide( root, ParkUi?.Build.Missions, ParkUi?.Cursor );
+					else
+						ride.BuildSpecial();
+				}
 				else if ( AttractionStatus is {} status )
 					RideDialog.Toggle( OwningLevel!, ParentObject!, status );
 				else if ( IsObstacleObject() || IsGateLikeObject() )

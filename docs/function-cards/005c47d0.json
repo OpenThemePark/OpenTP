@@ -1,0 +1,15 @@
+{
+  "address": "005c47d0",
+  "evidence_id": "ev_dd26f575b7aefeb18904ca5d757b5c3fb41a63a7ffd96fd0de47313716f0c874",
+  "name": "Challenge_RecordLoss",
+  "role": "Traiter la perte et remettre le défi à disposition.",
+  "callers": "005c7930 après la rupture anticipée détectée par 005c3db0.",
+  "inputs": "Case du défi, campagne et compteur +5c.",
+  "outputs": "État 1, pertes incrémentées et notification de défaite.",
+  "effects": "Première défaite de type 42 avec effet sur la valeur des actions. La seconde ne le répète pas. Le kiosque reste fermé. Témoin dans tools/native_challenge_10.py.",
+  "unknowns": [
+    "Le traitement différé des notifications est hors sonde."
+  ],
+  "status": "partial",
+  "review": "Astra"
+}

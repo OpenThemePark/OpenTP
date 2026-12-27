@@ -142,6 +142,20 @@ them tick for tick (positions, velocities, headings, riders, random seed).
 Templates are at `009d7300 - (type + 1) * 0xd0`. The game's FPU runs in single precision
 (DirectDraw without `DDSCL_FPUPRESERVE`), which the port reproduces.
 
+### Science lake (`vict_hs`, type `-11`)
+
+`00694caf..00694efa` reads the loaded `bumper.sam` settings. Two different anchors give the same
+absolute start and geometry. The `+0xc0` chain visits all eight collision circles in reverse order,
+including coincident circles. The `+0xa8` chain visits twelve buoys in file order. With seeds 22
+and 493, one and four riders respectively, the x86 oracle records 330 states, checks each rider
+leaves once and verifies that `006948d0` frees all four pools. This covers the arena simulation
+only. To compare the fixture, set `SAM` to the extracted `bumper.sam` member of Science's
+`rides/vict_hs.wad` and run the following in the oracle environment.
+
+```sh
+python3 -B tools/native_special_bumper_x86_oracle.py --sam "$SAM" --check
+```
+
 ### BUMP (handler `006a9804`)
 
 The first operand picks the call: 1 wait (person), 2 get off (writes the person), 3 start,
@@ -155,7 +169,7 @@ boarded.
 
 ### Not ported
 
-- Track vehicles (go-karts, water rides) and type `-11` (Fantasy `bbugs`, Science `vict_hs`).
+- Track vehicles (go-karts, water rides) and the Fantasy `bbugs` layout of type `-11`.
 - In the game: `-15` is simulated but not wired (its anchor is checked for one rotation only).
 - Sounds, particles, the wake and bob of the jungle cars' type `-1`.
 - The height samples use the ride model's triangles; `004a68a0` reads the game's own height data.
@@ -190,3 +204,52 @@ boarded.
 - The kart track array uses a 1-byte index (handle `& 0xff`), so at most 255 simultaneous tracks.
 - Build date string at `DAT_009d81d8` = `"Dec 14 2000"` is written as a sentinel to the save
   stream to detect old-format saves.
+
+### Campaign opening of the Great Lake
+
+On Science, the fixed 1110 site consumes one ticket and three gardeners. The SAM
+tables at `009a4524`, `009a5af0` and `009a5ab4` supply price, slots and counts.
+`00623dc0` walks 14 counts at config +0x380, stores ability index + 1 and
+uses `0062b640` for the profession. `00623fb0` checks the job and ability
+before filling a vacancy. `00587219` enables the button through `006243c0`
+only with the slots filled and the balance sufficient. `00586d5a` calls
+`005e8230`, charging config +0x174 against campaign +0x1074 via `0074c8c0`
+before writing VAR_SPECIAL. OpenTP matches the qualified staff already in
+this park. Their individual approach to a work site is not reproduced here.
+
+The original NS2WWgate script clears TRIG, OPN and FLAG before its first
+ENDSLICE. Sending TRIG earlier on cold load loses the command and causes
+the gate to intercept Escape after its shot. Run the initial slice first.
+
+### Arabian Genie Spinner
+
+The same fixed site checks apply to 3109. The original g-spnr configuration
+requests one slot at index 12 (ability 13, excavation) and one ticket.
+Its RSE uses WALKON and ADDHEAD. The fixed site owns its queue and keeps
+its model at reload, as on Science, with scripted boarding in place of
+an arena. In mission 07, inc07d exercised the right-click action, charge
+and queue. inc07i measured 70 for challenge 28 and earned two tickets,
+2500 shares and promotion 4. That result alone gives no boarding evidence.
+
+### OpenTP checkpoint compatibility for Science Hover Bumpers
+
+Early OpenTP v2 saves wrote the passengers and the running RSE without
+the vehicle pools. Re-saving these can create a closed empty arena. This is
+a recovery policy for an incomplete OpenTP checkpoint, not a TPWS rule.
+For the shipped Science hvbumps.RSE (program D60FCC48…0A21D7A), word 199
+polls BUMP 2 (0069b450), 202 loops to 131 on zero, 204 decrements ONRIDE
+and 212 returns to word 18, skipping OPEN at 12. Without vehicles or
+leavers, dispatch never completes. The next cycle at words 28–58 compares
+CARS to CAPACITY and uses BUMP 4 (0069a3f0) to replace missing vehicles.
+
+On the first park turn, only for this script running with positive car
+count, confirmed riders matching ONRIDE, no admission or release in flight
+and missing or empty closed arena, recover using OPEN, BOARD (0069b370),
+CLOSE (00693a20 moves boarding into leaving) and OPEN (00693810). Align
+CARS with the empty pool. Use saved visitor order because historical seat
+order and positions are unavailable. The RSE releases each rider through
+the ordinary payment path. No ride income or rider debt is written by the
+migration. The next start supplies DURATION through BUMP 13 at word 120.
+Test with tools/test_hover_recovery.gd and a copy of the pre-arena v2 or
+its empty-arena descendant. Receipts astra-261226-inc10old and
+astra-261226-inc10legacy. Valid occupied checkpoints retain their pools.

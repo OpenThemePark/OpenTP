@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// Prototype of a lighting pass over the parks (F6 panel): soft sun and ambient,
 /// ambient occlusion, sun shadows and a rim light on the hovered object. On by default in the
-/// parks; off is the unshaded original look. Settings are not saved. Needs the Forward+ renderer.
+/// parks using Forward+. Off uses the original unshaded look. Settings are not saved.
 /// </summary>
 public partial class ParkLighting : CanvasLayer
 {
@@ -164,7 +164,10 @@ public partial class ParkLighting : CanvasLayer
 		var rows = new VBoxContainer { CustomMinimumSize = new Vector2( 320, 0 ) };
 		_panel.AddChild( rows );
 		rows.AddChild( new Label { Text = "Lighting (F6)" } );
-		_enabled = Toggle( rows, "Enhanced lighting", true );
+		// The enhanced pass assumes linear lighting and screen-space effects.
+		// Compatibility renders in sRGB and clips the snow and its path edges.
+		bool forward = RenderingServer.GetCurrentRenderingMethod() == "forward_plus";
+		_enabled = Toggle( rows, "Enhanced lighting", forward );
 		_occlusion = Toggle( rows, "Ambient occlusion", true );
 		rows.AddChild( new Label { Text = "Occlusion distance" } );
 		_distance = new HSlider { MinValue = 0.5, MaxValue = 8, Step = 0.1, Value = 3 };

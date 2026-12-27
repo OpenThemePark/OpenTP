@@ -3,9 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenTP.Simulation.Visitors;
+using OpenTP.Simulation.Staff;
 
 // The challenges of the park on screen, run by ChallengeBoard. Only the types the park can
-// measure are offered. A challenge under way is not saved and ends with the park.
+// measure are offered. Each named campaign keeps one board per park.
 public sealed partial class ParkMissions
 {
 	// levels/Standard.sam, Challenges.DaysBetweenOffers.
@@ -17,12 +18,13 @@ public sealed partial class ParkMissions
 	// The two that bring the first promotions: the worst state of repair of any ride
 	// (005b7d30), and the satisfaction of one ride's customers (005e6d80).
 	private const int SafetyReview = 46, RideSatisfaction = 48;
+	private const int NoHungryThought = 42, NoDirtyThought = 43, SideshowReview = 35, MonthlyProfit = 34, StaffHappiness = 25;
 	// The later two (005c4dd0): one ride's excitement, with the "dirty" thought kept out of the
 	// park's three commonest, or with that ride's satisfaction.
 	private const int CleanExcitement = 55, ExcitingAndLiked = 56;
 	// Share challenges on one ride: a happy thought among the three commonest; riders with the
 	// ride kept in repair; excitement and repair; riders as a share of the visitors.
-	private const int HappyPark = 50, RidersInRepair = 52, ExcitingInRepair = 53, RidersOfVisitors = 58;
+	private const int HappyPark = 50, CoasterLoops = 51, RidersInRepair = 52, ExcitingInRepair = 53, PhotoSales = 57, RidersOfVisitors = 58;
 	// THOUGHTS.str line 8 counts as happy too (005c4dd0 case 0x32).
 	private const int OtherHappyThought = 8;
 	// UsageInfo.ShopType and SpecialIngredient.
@@ -50,8 +52,14 @@ public sealed partial class ParkMissions
 	{
 		if ( ChallengeStateOf( id ) != ChallengeState.Offered || !_runs.TryGetValue( id, out var entry ) )
 			return false;
-		entry.Run.Accept( Day );
+		if ( entry.Challenge.Type is NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness )
+		{
+			long ticks = _loader.ParkTimeTicks;
+			entry.Run.Accept( (int)(ticks / TimeSpan.TicksPerDay), (int)(ticks % TimeSpan.TicksPerDay / TimeSpan.TicksPerSecond) );
+		}
+		else entry.Run.Accept( Day );
 		_baselines[id] = Total( entry.Challenge );
+		RememberBoard();
 		return true;
 	}
 
@@ -66,6 +74,28 @@ public sealed partial class ParkMissions
 		}
 	}
 
+	// 005c8962..005c8985. A booth admission reports its parent's type.
+	// Admission may precede the board's first turn after a restore.
+	private void CountBoarding( int type, bool photo )
+	{
+		if ( _loader.IsWorldPark || ParkNumber( _loader.CurrentLevel ) == 0 ) return;
+		if ( _session != _loader.SessionProgress ) Read();
+		if ( _boardPark != _loader.CurrentLevel ) BuildBoard();
+		foreach ( var (challenge, run) in _runs.Values )
+			if ( challenge.Object == type && run.RecordBoarding( photo ) )
+				RememberBoard();
+	}
+
+	// 006495c1 dispatches the active entities on each simulation turn.
+	// Type 19 (006375e9, 00637898) reaches 005c7930 via 00637767.
+	// The deadline is a calendar date, but early success is checked each turn.
+	private void AdvanceChallenges()
+	{
+		if ( _loader.IsWorldPark || ParkNumber( _loader.CurrentLevel ) == 0 ) return;
+		if ( _session != _loader.SessionProgress ) Read();
+		StepChallenges( Day );
+	}
+
 	/// <summary>One step of the challenges at a park day.</summary>
 	public void StepChallenges( int day )
 	{
@@ -76,13 +106,37 @@ public sealed partial class ParkMissions
 		if ( _loader.Staff is { } staff && staff.Pool.PromotionLevel != PromotionLevel )
 			staff.Pool.PromotionLevel = PromotionLevel;
 
+		// 005c797e looks for an active slot first. Only the idle branch
+		// 005c7b40 checks triggers and calls the offer routine.
+		bool active = _runs.Values.Any( e => e.Run.State is ChallengeState.Preparing or ChallengeState.Running );
 		foreach ( var (id, (challenge, run)) in _runs )
 		{
-			if ( run.State == ChallengeState.Won )
+			// Old OpenTP saves predate staff vitality. No native score can
+			// be read from those contracts, even on the maximum trigger day.
+			if ( challenge.Type == StaffHappiness && run.State == ChallengeState.Waiting &&
+				_loader.Staff?.Members.Any( employee => employee.Condition == null ) == true )
 				continue;
-			var target = Rides( info => info.Id == challenge.Object ).FirstOrDefault();
+			if ( !active && run.State == ChallengeState.Waiting )
+				run.CheckTrigger( day, Number, Triggered( challenge, visitors.All.Count ) );
+			if ( run.State is not (ChallengeState.Preparing or ChallengeState.Running) )
+				continue;
+			var target = challenge.Type is CleanExcitement or ExcitingAndLiked or RidersInRepair or ExcitingInRepair
+				? Rides( info => info.Id == challenge.Object ).FirstOrDefault() : null;
+			var coaster = challenge.Type == CoasterLoops
+				? ChallengeCoaster.Measure( challenge.Object, Coasters() ) : default;
 			run.Value = challenge.Type switch
 			{
+				RideCustomers or PhotoSales => run.Value,
+				// 005c50a0 -> 005b0a30(1). Thirst and combined hunger/thirst have different ids.
+				NoHungryThought => Commonest( visitors ).Contains( NativeThought.Hungry ) ? 1 : 0,
+				// 005c507a, thought 7 in the same three slots. No counter is closed.
+				NoDirtyThought => Commonest( visitors ).Contains( NativeThought.Dirty ) ? 1 : 0,
+				SideshowReview => SideshowScore(),
+				// 005c50c6 -> 005afed0 reads +230, not motivation (+234).
+				StaffHappiness => StaffChallengeReading().Minimum,
+				// 005c4e55..005c4f65 reads only the last closed month.
+				MonthlyProfit => _loader.Finance?.Figures.Closed?.Net ?? 0,
+				CoasterLoops => coaster.Loops,
 				Happiness => visitors.All.Count == 0 ? 0 : (int)visitors.All.Average( v => v.Happiness ),
 				VisitorCount => visitors.All.Count,
 				SafetyReview => (int)Rides( info => info.WhichUiType == 0 ).Select( ride => ride.Condition ).DefaultIfEmpty( 100 ).Min(),
@@ -96,22 +150,36 @@ public sealed partial class ParkMissions
 				CleanExcitement => Commonest( visitors ).Contains( NativeThought.Dirty ) ? 1 : 0,
 				ExcitingAndLiked => target?.Satisfaction ?? 0,
 				RidersInRepair or ExcitingInRepair => (int)(target?.Condition ?? 0),
+				PhotoSales => run.Value2,
+				CoasterLoops => coaster.Upgraded,
 				RidersOfVisitors => visitors.All.Count,
 				_ => 0,
 			};
-			run.CheckTrigger( day, Number, Triggered( challenge, visitors.All.Count ) );
 
 			var before = run.State;
-			run.Update( day );
+			if ( challenge.Type is NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness )
+			{
+				run.UpdateTimed( _loader.ParkTimeTicks );
+				// 005c57bb, 005c73d0 -> 00650800. The expiry path reopens
+				// the counters. Early loss (005c47d0) only releases the lock.
+				if ( challenge.Type == NoHungryThought && before == ChallengeState.Preparing && run.State == ChallengeState.Running )
+					SetSausageCounters( RideStatus.Closed );
+				else if ( challenge.Type == NoHungryThought && before == ChallengeState.Running && run.State == ChallengeState.Won )
+					SetSausageCounters( RideStatus.Open );
+			}
+			else run.Update( day );
 			if ( before != ChallengeState.Running || run.State == ChallengeState.Running )
 				continue;
 			bool won = run.State == ChallengeState.Won;
 			Resolve( challenge, won );
-			_loader.PlaySpeech( challenge.ResultSpeech( won, (int)(Godot.GD.Randi() % 6) ) );
+			_loader.PlayChallengeNotice( challenge, won );
 		}
 
-		if ( _board?.Offer( day ) is { } offered )
-			_loader.PlaySpeech( _runs.Values.First( e => e.Run == offered ).Challenge.Speech );
+		// 005c8320 dispatches event 0x1b. 00635e5e..00635f01 chooses a
+		// short message from the sender, not the letter at 009cd144.
+		if ( !active && _board?.Offer( day ) is { } offered )
+			_loader.PlayChallengeNotice( _runs.Values.First( e => e.Run == offered ).Challenge );
+		RememberBoard();
 	}
 
 	private void BuildBoard()
@@ -122,20 +190,95 @@ public sealed partial class ParkMissions
 		var inPark = SamLoader.LoadLevel( $"levels/{_boardPark}" ).ChallengeTypes;
 		foreach ( var c in ParkChallenges.Load() )
 		{
-			if ( !inPark.Contains( c.Id ) || c.Type is not (HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked
-					or HappyPark or RidersInRepair or ExcitingInRepair or RidersOfVisitors) ||
+			if ( !inPark.Contains( c.Id ) || c.Type is not (NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness or HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked
+					or HappyPark or CoasterLoops or RidersInRepair or ExcitingInRepair or PhotoSales or RidersOfVisitors) ||
 				 ChallengeWon( c.Id ) == true )
 				continue;
 			_runs.Add( c.Id, (c, new ChallengeRun( new ChallengeRule( c.Type, c.Days, c.Preparation, c.Target,
 				c.SecondTarget, c.Cash, c.GoldenTickets, c.MinDays, c.MaxDays, c.Delay, c.CheckAtEndOnly, c.Mission ) )) );
 		}
 		_board = new ChallengeBoard( _runs.Values.Select( e => e.Run ).ToList(), DaysBetweenOffers );
+		if ( _session == null || !_session.HasSection( BoardSection ) ) return;
+		int ReadNumber( string key, int fallback = 0 ) => _session.GetValue( BoardSection, key, fallback ).AsInt32();
+		_board.RestoreNextOfferDay( Math.Max( 0, ReadNumber( "next" ) ) );
+		foreach ( var (id, (challenge, run)) in _runs )
+		{
+			if ( ReadNumber( $"{id}.type", -1 ) != challenge.Type ) continue;
+			var state = (ChallengeState)ReadNumber( $"{id}.state" );
+			// A won slot must have a matching campaign result. BuildBoard
+			// already excludes those, so a stale slot cannot grant a prize.
+			if ( state == ChallengeState.Won ) continue;
+			try
+			{
+				run.Restore( new( state, ReadNumber( $"{id}.offer", -1 ), ReadNumber( $"{id}.end" ),
+					ReadNumber( $"{id}.losses" ), ReadNumber( $"{id}.value" ), ReadNumber( $"{id}.second" ) ), ReadNumber( $"{id}.deadlineSecond" ) );
+				if ( state is ChallengeState.Preparing or ChallengeState.Running )
+					_baselines[id] = ReadNumber( $"{id}.baseline" );
+			}
+			catch ( ArgumentException ) { Godot.GD.PushWarning( $"Invalid saved challenge {id} in {_boardPark}." ); }
+		}
+	}
+
+	private string BoardSection => $"offers-{_boardPark}";
+
+	// Only the in-memory session changes here. The save dialog writes it
+	// atomically with the park, including the board's cooldown (005c8140).
+	private void RememberBoard()
+	{
+		if ( _session == null || _board == null || _runs.Count == 0 ) return;
+		var section = BoardSection;
+		_session.SetValue( section, "next", _board.NextOfferDay );
+		foreach ( var (id, (challenge, run)) in _runs )
+		{
+			var s = run.Capture();
+			if ( s.OfferDay < 0 ) continue;
+			_session.SetValue( section, $"{id}.type", challenge.Type );
+			_session.SetValue( section, $"{id}.state", (int)s.State );
+			_session.SetValue( section, $"{id}.offer", s.OfferDay );
+			_session.SetValue( section, $"{id}.end", s.EndDay );
+			if ( challenge.Type is NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness )
+				_session.SetValue( section, $"{id}.deadlineSecond", run.DeadlineSecond );
+			_session.SetValue( section, $"{id}.losses", s.Losses );
+			_session.SetValue( section, $"{id}.value", s.Value );
+			_session.SetValue( section, $"{id}.second", s.Value2 );
+			_session.SetValue( section, $"{id}.baseline", _baselines.GetValueOrDefault( id ) );
+		}
+	}
+
+	private StaffChallenge StaffChallengeReading()
+	{
+		var reading = new StaffChallenge();
+		if ( _loader.Staff is { } staff )
+			foreach ( var employee in staff.Members )
+				if ( employee.Condition is { } condition )
+					reading.Include( employee.Role, employee.Experience, condition.HappinessPercent );
+		return reading;
+	}
+
+	// 005b70e0. Only a closed track gets a train in DrawCoaster. +64h is
+	// the work completed on that instance, independent of catalogue research.
+	private IEnumerable<ChallengeCoaster> Coasters()
+	{
+		foreach ( var (root, info, _, _) in _loader.Placed() )
+			if ( info.Bumper?.WhichTrackType == 3 && _loader.TrainOf( root ) is { } train )
+				yield return new( info.Id, 3, true, train.GetMeta( "track_loops", 0 ).AsInt32(),
+					_loader.Visitors?.RideAt( root )?.Upgrade.Level ?? 0 );
 	}
 
 	// The three thoughts most visitors have in mind (005b0830).
-	private static IEnumerable<int> Commonest( ParkVisitors visitors )
-		=> visitors.All.Where( v => v.Thought != 0 ).GroupBy( v => v.Thought )
-			.OrderByDescending( g => g.Count() ).Take( 3 ).Select( g => g.Key );
+	private static int[] Commonest( ParkVisitors visitors ) =>
+		ChallengeThoughts.Commonest( visitors.All.Where( visitors.IsSurveyTile ).Select( v => v.Thought ) );
+
+	// 005c8b70 tests the descriptor at +218 and active state 3.
+	internal bool CounterLocked( TpiObjectInfo? info ) =>
+		info?.Usage.SpecialIngredient == Sausage && _boardPark == _loader.CurrentLevel &&
+		_runs.Values.Any( e => e.Challenge.Type == NoHungryThought && e.Run.State == ChallengeState.Running );
+
+	private void SetSausageCounters( RideStatus status )
+	{
+		foreach ( var (root, info, _, _) in _loader.Placed().ToArray() )
+			if ( info.Usage.SpecialIngredient == Sausage ) _loader.SetRideStatus( root, status );
+	}
 
 	// The count a challenge measures from its acceptance on.
 	private int Total( ParkChallenge challenge ) => challenge.Type switch
@@ -144,7 +287,7 @@ public sealed partial class ParkMissions
 		Drinks => Rides( IsDrinkShop ).Sum( ride => ride.Customers ),
 		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ),
 		DrinkAndIceTakings => Rides( info => IsDrinkShop( info ) || IsIceShop( info ) ).Sum( ride => ride.Takings ),
-		RideCustomers or RidersInRepair or RidersOfVisitors =>
+		RidersInRepair or RidersOfVisitors =>
 			Rides( info => info.Id == challenge.Object ).Sum( ride => ride.Customers ),
 		_ => 0,
 	};
@@ -152,13 +295,46 @@ public sealed partial class ParkMissions
 	// The type's condition of 005c36d0. "Visitors ever" is read as visitors present.
 	private bool Triggered( ParkChallenge challenge, int visitors ) => challenge.Type switch
 	{
+		// 005c3828 -> 00647850 and 005e8210. Purchase of the special
+		// attraction unlocks the offer, independently of the booth.
+		PhotoSales or CoasterLoops => _loader.Placed().Any( p => p.Object.Id == challenge.Object && p.Object.IsSpecial ),
+		// 005c38bd -> 005b9380 tests the placed object, not its first sale.
+		NoHungryThought => _loader.Placed().Any( p => p.Object.Usage.SpecialIngredient == Sausage ),
+		// 005c378a -> 005b32f0(6), signed comparison at 005c3917.
+		StaffHappiness => StaffChallengeReading().EntertainerExperience >= challenge.Trigger,
+		// 005c38df -> 005b9880. Gross sales and admissions, before expenses.
+		MonthlyProfit => _loader.Finance?.Figures.Closed is { } month && month.Takings >= challenge.Trigger,
+		// 005c3764 calls 0061d670(2). Placing a free stall cannot unlock this review.
+		SideshowReview => _loader.Visitors is { } fair && IncChallengeResearch.CompletedBases(
+			fair.Research, _loader.ObjectCatalog.GetAll().Select( o => o.Metadata ).OfType<TpiObjectInfo>(), 2 ) >= challenge.Trigger,
+		NoDirtyThought => _loader.Visitors is { } park && IncChallengeResearch.CompletedShops(
+			park.Research, _loader.ObjectCatalog.GetAll().Select( o => o.Metadata ).OfType<TpiObjectInfo>() ) >= challenge.Trigger,
 		HotDogs => Rides( IsHotDogShop ).Any(),
 		Balloons => Rides( IsBalloonShop ).Sum( ride => ride.Customers ) >= challenge.Trigger,
 		DrinkAndIceTakings => Rides( IsDrinkShop ).Any() && Rides( IsIceShop ).Any() && visitors > 25,
-		RideCustomers or RideSatisfaction or CleanExcitement or ExcitingAndLiked or HappyPark or RidersInRepair
+		// 005c3828..005c3890. A special site requires purchase (+12c).
+		// The ordinary shooting gallery (challenge 12) has no such flag.
+		RideCustomers => _loader.Placed().Any( p => p.Object.Id == challenge.Object &&
+			(p.Object.IsSpecial || _loader.Visitors?.RideAt( p.Root ) != null) ),
+		RideSatisfaction or CleanExcitement or ExcitingAndLiked or HappyPark or RidersInRepair
 			or ExcitingInRepair or RidersOfVisitors => Rides( info => info.Id == challenge.Object ).Any(),
 		_ => visitors >= challenge.Trigger,
 	};
+
+	// 005c4e36 -> 005b69c0. Equal weight per eligible stand, zero if none.
+	private int SideshowScore()
+	{
+		int total = 0, count = 0;
+		foreach ( var (root, info, _, _) in _loader.Placed() )
+		{
+			if ( info.WhichUiType != 2 || _loader.AttractionAge( root ) <= 30 ||
+				_loader.Visitors?.RideAt( root ) is not { } ride || !ride.Ratings.HasCompletedCustomers )
+				continue;
+			total += ride.Ratings.Score;
+			count++;
+		}
+		return count == 0 ? 0 : total / count;
+	}
 
 	private static bool IsHotDogShop( TpiObjectInfo info )
 		=> info.Usage.ShopType == FoodShop && info.Usage.SpecialIngredient == Sausage;

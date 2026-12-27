@@ -48,10 +48,52 @@ public sealed class GameFoldersTests : IDisposable
 	}
 
 	[Fact]
+	public void World_needs_its_own_interface_but_no_Inc_park()
+	{
+		Write( "data/lobby.wad", "" );
+		Write( "data/levels/jungle/Standard.sam", "" );
+		Write( "data/Language/French/UITEXT.str", "" );
+		Write( "data/global/sound/SfxHD.sdt", "" );
+		Assert.Null( GameFolders.FindDataDirectory( _root, GameTitle.World ) );
+		Write( "data/UI.WAD", "" );
+		// Avoid relying on the filesystem's timestamp resolution.
+		Directory.SetLastWriteTimeUtc( Path.Combine( _root, "data" ), DateTime.UtcNow.AddMinutes( -1 ) );
+		Assert.Equal( Path.Combine( _root, "data" ), GameFolders.FindDataDirectory( _root, GameTitle.World ) );
+		Assert.Null( GameFolders.FindDataDirectory( _root, GameTitle.Inc ) );
+	}
+
+	[Fact]
 	public void Levels_belong_to_their_game()
 	{
 		Assert.Equal( GameTitle.World, GameFolders.TitleOfLevel( "Jungle" ) );
 		Assert.Equal( GameTitle.Inc, GameFolders.TitleOfLevel( "wIntro" ) );
 		Assert.Null( GameFolders.FindDataDirectory( _root, GameTitle.Inc ) );
+	}
+
+	[Fact]
+	public void Setup_reports_missing_relative_markers_from_one_candidate_only()
+	{
+		Write( "ui.wad", "root" );
+		Write( "DATA/levels/JUNGLE/Standard.sam", "" );
+		Write( "DATA/Language/French/UITEXT.str", "" );
+		Write( "DATA/global/sound/SfxHD.sdt", "" );
+		Write( "DATA/lobby.WAD", "lobby" );
+		var result = GameFolders.Inspect( _root, GameTitle.World );
+		Assert.Null( result.DirectoryPath );
+		Assert.Equal( new[] { "ui.wad" }, result.Missing );
+		Write( "DATA/ui.wad", "game" );
+		Assert.Empty( GameFolders.Inspect( _root, GameTitle.World ).Missing );
+	}
+
+	[Fact]
+	public void A_directory_cannot_replace_an_archive_nor_a_file_a_park()
+	{
+		Write( "ui.wad/fake", "" );
+		Write( "levels/science", "" );
+		Write( "Language/something", "" );
+		Write( "global/sound/something", "" );
+		var result = GameFolders.Inspect( _root, GameTitle.Inc );
+		Assert.Null( result.DirectoryPath );
+		Assert.Equal( new[] { "ui.wad", "levels/science" }, result.Missing );
 	}
 }

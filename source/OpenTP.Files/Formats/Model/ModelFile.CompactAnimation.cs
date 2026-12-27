@@ -182,8 +182,25 @@ public partial class ModelFile
 		public int StartTimeMs { get; init; }
 		public int EndTimeMs { get; init; }
 		public CompactRotationKeyframe[] RotationKeyframes { get; init; } = Array.Empty<CompactRotationKeyframe>();
+		public CompactScaleKeyframe[] ScaleKeyframes { get; init; } = Array.Empty<CompactScaleKeyframe>();
+
+		public System.Numerics.Vector3 SampleScale( float tick )
+		{
+			var keys = ScaleKeyframes;
+			if ( keys.Length == 0 ) return System.Numerics.Vector3.One;
+			if ( tick <= keys[0].Tick ) return keys[0].Scale;
+			for ( int i = 1; i < keys.Length; i++ )
+			{
+				if ( tick > keys[i].Tick ) continue;
+				var a = keys[i - 1];
+				var b = keys[i];
+				return System.Numerics.Vector3.Lerp( a.Scale, b.Scale, (tick - a.Tick) / (b.Tick - a.Tick) );
+			}
+			return keys[^1].Scale;
+		}
 	}
 
+	public readonly record struct CompactScaleKeyframe( int Tick, System.Numerics.Vector3 Scale );
 	public readonly record struct CompactRotationKeyframe( int TimeMs, Quaternion Rotation );
 	public readonly record struct RangeData( ushort StartVertex, ushort VertexCount );
 
@@ -459,6 +476,8 @@ public partial class ModelFile
 				StartTimeMs = startTimeMs,
 				EndTimeMs = endTimeMs,
 				RotationKeyframes = keyframes,
+				ScaleKeyframes = (nativeFlags & 0x80) != 0
+					? ReadScaleKeys( reader, length, trackOffset ) : Array.Empty<CompactScaleKeyframe>(),
 			} );
 		}
 
@@ -488,6 +507,29 @@ public partial class ModelFile
 		};
 
 		return true;
+	}
+
+	// 004de000..004de0a7 interpolates triples at +4, +8, +c of a
+	// four-dword key. 004dae20 assigns these lengths to the rotated axes.
+	private static CompactScaleKeyframe[] ReadScaleKeys( BinaryReader reader, long length, uint track )
+	{
+		int count = ReadUInt16At( reader, track + 0x12 );
+		uint start = ReadUInt32At( reader, track + 0x20 );
+		if ( count == 0 || start == 0 || !IsValidRange( start, count * 16L, length ) )
+			return Array.Empty<CompactScaleKeyframe>();
+
+		var keys = new CompactScaleKeyframe[count];
+		reader.BaseStream.Position = start;
+		for ( int i = 0; i < count; i++ )
+		{
+			int tick = reader.ReadInt32() & 0xffff;
+			var scale = new System.Numerics.Vector3( reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle() );
+			if ( (i > 0 && tick <= keys[i - 1].Tick) ||
+				!float.IsFinite( scale.X ) || !float.IsFinite( scale.Y ) || !float.IsFinite( scale.Z ) )
+				return Array.Empty<CompactScaleKeyframe>();
+			keys[i] = new( tick, scale );
+		}
+		return keys;
 	}
 
 	public sealed record CompactPositionTrack( int NodeIndex, int[] Times, System.Numerics.Vector3[] Points, bool Cubic )

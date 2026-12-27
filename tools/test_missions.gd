@@ -20,7 +20,8 @@ func run():
 	seen.set_value("arrivals", "science", true)
 	seen.save("user://missions.cfg")
 	var scene = load("res://scenes/main.tscn").instantiate()
-	scene.get_node("LevelLoader").LevelName = "science"
+	var loader = scene.get_node("LevelLoader")
+	loader.LevelName = "science"
 	root.add_child(scene)
 	await create_timer(9.0).timeout
 	var dialog = root.find_child("MissionDialog", true, false)
@@ -36,7 +37,10 @@ func run():
 	await shot("details")
 	button("mission_challenges").pressed.emit()
 	await create_timer(0.5).timeout
-	check(root.find_child("WindowSpeech", true, false).playing, "a challenge is read out")
+	check(not speech.playing, "an unavailable challenge does not announce itself")
+	button("mission_voice").pressed.emit()
+	await process_frame
+	check(speech.playing and not loader.has_node("ChallengeSender"), "read the selected letter on request")
 	await shot("challenges")
 	var offers: Tree = root.find_child("mission_offers", true, false)
 	var first := offers.get_root().get_first_child()
@@ -54,7 +58,6 @@ func run():
 		await create_timer(0.2).timeout
 		progress_now.load("user://missions.cfg")
 		if progress_now.get_value("campaign", "briefed", -1) == 1: break
-	var loader = scene.get_node("LevelLoader")
 	var missions = root.find_child("ParkMissions", true, false)
 	print("    state '", loader.ObstacleState(1700), "' opened ", loader.OpenExpansions(), " mission ", progress_now.get_value("campaign", "mission", -1),
 		" completed ", progress_now.get_value("campaign", "completed", false), " paused ", paused, " processing ", missions.can_process())

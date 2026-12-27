@@ -4,7 +4,7 @@ using Godot;
 using OpenTP.Simulation.Staff;
 using OpenTP.Simulation.Timing;
 
-/// <summary>An employee standing in the park. Movement and duties are not implemented.</summary>
+/// <summary>A hired employee and the node drawn by ParkVisitors.</summary>
 public sealed record StaffMember(
 	ushort EntityId,
 	SimulationStaffRole Role,
@@ -14,14 +14,21 @@ public sealed record StaffMember(
 	int AgencyTier,
 	int SpriteVariant,
 	Vector2I Tile,
-	Node3D Node );
+	Node3D Node )
+{
+	// Payroll and ParkVisitors retain this instance when training changes +0x210.
+	public int Experience { get; internal set; } = Experience;
+	public int? WorldGrade { get; init; }
+	public StaffMotivation Morale { get; } = new();
+	public StaffCondition? Condition => Morale.Condition;
+}
 
 /// <summary>The hiring pool and the employees of the loaded park.</summary>
 public sealed partial class ParkStaff : IStaffPoolPark
 {
 	private readonly List<StaffMember> _members = new();
 	private readonly Dictionary<SimulationStaffRole, string[]> _sprites = new();
-	private readonly int _maximumExperience;
+	private readonly StaffCandidateTuning _settings;
 	private ushort _nextEntityId = ParkFinance.FirstStaffEntityId;
 	private readonly ParkFinance _finance;
 	private readonly ParkMessageBus _messages;
@@ -31,13 +38,17 @@ public sealed partial class ParkStaff : IStaffPoolPark
 	{
 		_finance = finance;
 		_messages = messages;
-		_maximumExperience = candidates.MaximumExperience;
+		_settings = candidates;
 		foreach ( var role in System.Enum.GetValues<SimulationStaffRole>() )
 			_sprites[role] = SpriteSheets( parkName, role );
 		// Both native seeds come from the clock of the machine.
 		Pool = new StaffCandidatePool( candidates, pool, this, new MsvcRandom( seed ), new ParkMapRandom( seed ) );
 		Pool.GenerateOpeningPool( 0 );
 	}
+
+	internal StaffCandidateTuning Settings => _settings;
+	internal WorldMechanicSettings? WorldMechanics => _settings.WorldMechanics;
+	internal OpenTP.Simulation.Research.WorldResearchSettings? WorldResearch => _settings.WorldResearch;
 
 	public StaffCandidatePool Pool { get; }
 	public IReadOnlyList<StaffMember> Members => _members;
@@ -49,7 +60,7 @@ public sealed partial class ParkStaff : IStaffPoolPark
 	public StaffMonthlyPayrollState Payroll { get; } = new();
 
 	/// <summary>00630220: experience as a whole percentage of AllStaffConstants.MaxExperience.</summary>
-	public int ExperiencePercent( int experience ) => (int)( experience * 100L / _maximumExperience );
+	public int ExperiencePercent( int experience ) => (int)( experience * 100L / _settings.MaximumExperience );
 
 	public void Update( uint turn ) => Pool.Update( turn, HighlightedSlot );
 
@@ -60,22 +71,29 @@ public sealed partial class ParkStaff : IStaffPoolPark
 		return candidate.SpriteVariant < sheets.Length ? sheets[candidate.SpriteVariant] : null;
 	}
 
+	internal event System.Action? Hired;
+
 	public StaffMember Hire( StaffPoolSlot slot, Vector2I tile, Node3D node )
 	{
 		var candidate = slot.Candidate;
 		var member = new StaffMember( _nextEntityId++, candidate.Role, Pool.NameOf( slot ),
-			candidate.MonthlyWage, candidate.Experience, candidate.AgencyTier, candidate.SpriteVariant, tile, node );
+			candidate.MonthlyWage, candidate.Experience, candidate.AgencyTier, candidate.SpriteVariant, tile, node )
+			{ WorldGrade = candidate.WorldGrade };
+		member.Morale.Condition = StaffCondition.Hire( _settings );
 		_members.Add( member );
 		_messages.Register( new Wage( this, member ) );
 		Pool.ClearSelection( placed: true );
+		Hired?.Invoke();
 		return member;
 	}
 
 	/// <summary>Puts a saved employee back without going through the hiring pool.</summary>
 	public StaffMember Restore( SimulationStaffRole role, string name, int wage, int experience, int agencyTier,
-		int spriteVariant, Vector2I tile, Node3D node )
+		int spriteVariant, Vector2I tile, Node3D node, int? worldGrade = null, float? happiness = null, float? energy = null )
 	{
-		var member = new StaffMember( _nextEntityId++, role, name, wage, experience, agencyTier, spriteVariant, tile, node );
+		var member = new StaffMember( _nextEntityId++, role, name, wage, experience, agencyTier, spriteVariant, tile, node )
+			{ WorldGrade = worldGrade };
+		member.Morale.Condition = StaffCondition.Restore( _settings, happiness, energy );
 		_members.Add( member );
 		_messages.Register( new Wage( this, member ) );
 		return member;
@@ -113,8 +131,11 @@ public sealed partial class ParkStaff : IStaffPoolPark
 
 		public void FinanceWithdraw( int monthlyWage ) => staff._finance.Withdraw( monthlyWage );
 
-		// 0062cda0 changes morale values that no ported behaviour reads yet.
-		public void ApplyMonthlySalaryEffects0062cda0() { }
+		public void ApplyMonthlySalaryEffects0062cda0()
+		{
+			if ( member.Condition != null || member.Role == SimulationStaffRole.Mechanic )
+				member.Morale.ApplySalary( staff._settings, member.Role, member.AgencyTier, member.Experience, member.MonthlyWage );
+		}
 	}
 
 	private static string[] SpriteSheets( string parkName, SimulationStaffRole role )
@@ -130,6 +151,9 @@ public sealed partial class ParkStaff : IStaffPoolPark
 			_ => null,
 		};
 		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		if ( role == SimulationStaffRole.Mechanic && fs.FileExists( $"{root}/Generic/Mechanics/Spr_fa.tpc" ) )
+			return new[] { "Spr_om", "Spr_fa" }.Select( name => $"{root}/Generic/Mechanics/{name}.tpc" )
+				.Where( fs.FileExists ).ToArray();
 		if ( generic != null )
 			return fs.FileExists( $"{root}/Generic/{generic}.tpc" ) ? new[] { $"{root}/Generic/{generic}.tpc" } : System.Array.Empty<string>();
 
@@ -139,6 +163,10 @@ public sealed partial class ParkStaff : IStaffPoolPark
 			"arabian" => new[] { "Arabian/Entertainers/Spr_ge", "Arabian/Entertainers/SPR_PH" },
 			"science" => new[] { "Science/Entertainers/SPR_BU", "Science/Entertainers/SPR_SP" },
 			"water" => new[] { "Water/Entertainers/SPR_FS", "Water/Entertainers/SPR_PG" },
+			"jungle" => new[] { "Jungle/Entertainers/SPR_DI", "Jungle/Entertainers/SPR_EX", "Jungle/Entertainers/SPR_NA" },
+			"fantasy" => new[] { "Fantasy/Entertainers/SPR_FL", "Fantasy/Entertainers/SPR_GN", "Fantasy/Entertainers/SPR_LA" },
+			"hallow" => new[] { "Hallow/Entertainers/SPR_DR", "Hallow/Entertainers/SPR_FK", "Hallow/Entertainers/SPR_HU" },
+			"space" => new[] { "Space/Entertainers/SPR_MO", "Space/Entertainers/SPR_SM", "Space/Entertainers/SPR_SP" },
 			"wintro" => new[] { "wIntro/Entertainers/SPR_BU", "wIntro/Entertainers/SPR_SP" },
 			_ => System.Array.Empty<string>(),
 		};

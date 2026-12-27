@@ -21,6 +21,21 @@ func check(ok: bool, what: String):
 func frames(n: int):
 	for i in n: await process_frame
 
+# A fresh profile starts in the arrival cinematic. Its camera cannot
+# project park clicks, and the briefing that follows can intercept them.
+func wait_for_park():
+	var settled := 0
+	for i in 1800:
+		var dismiss = root.find_child("mission_dismiss", true, false)
+		if dismiss and dismiss.is_visible_in_tree():
+			dismiss.pressed.emit()
+			await frames(5)
+			if park.current and not paused: return
+		settled = settled + 1 if park.current and not paused else 0
+		if settled >= 150: return
+		await frames(1)
+	check(false, "park camera and controls available after arrival")
+
 func queue_nodes() -> Array:
 	return loader.find_children("queue_*", "Node3D", true, false).filter(func(n): return n.has_meta("dbg_path_map_x") and not n.is_queued_for_deletion())
 
@@ -86,6 +101,7 @@ func start():
 		var script = node.get_script()
 		if script and script.resource_path.ends_with("ParkCursorController.cs"): controller = node
 		if script and script.resource_path.ends_with("ParkCamera.cs"): park = node
+	if park: await wait_for_park()
 	check(id != "" and controller != null and park != null and park.current, "ride, cursor and camera found")
 	if park == null or park.get("_orbitYaw") == null:
 		print("FAIL camera state not readable")
@@ -241,6 +257,7 @@ func check_ride(ride: Node3D, shut: bool, when: String):
 func check_without_queue():
 	var tried := {}
 	for template in loader.get_node("_placement_templates").get_children():
+		if not template.has_meta("dbg_catalog_id"): continue
 		var kind: String = template.get_meta("dbg_catalog_subdir", "")
 		if kind.to_lower() == "rides" or tried.get(kind, 0) >= 4: continue
 		var queues := queue_nodes().size()

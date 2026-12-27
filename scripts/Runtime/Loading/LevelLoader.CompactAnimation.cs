@@ -335,7 +335,7 @@ public partial class LevelLoader
 			Textures = textures,
 			Advisor = anim.TransformPlayback != null && spawned.Instance.GetParent()?.HasMeta( "advisor_dialogue" ) == true
 				? new AdvisorPose( spawned, anim ) : null,
-			Translations = new CompactTranslations( spawned.Hierarchy, anim.PositionTracks, authoredPose ),
+			Translations = new CompactTranslations( spawned.Hierarchy, anim, authoredPose ),
 			RouteTracks = BindRouteTracks( spawned, anim ),
 			VisibilityTracks = BindVisibilityTracks( spawned, anim, System.IO.Path.GetFileName( fileName ) ),
 			// The advisor's costume pieces are enabled by its cue, after the clip hid them.
@@ -384,6 +384,7 @@ public partial class LevelLoader
 		string animKind = transformPlayback != null ? "transform" : "morph";
 		metadataNode.SetMeta( "dbg_anim_file", fileName );
 		metadataNode.SetMeta( "dbg_anim_kind", animKind );
+		metadataNode.SetMeta( "section_ticks", anim.DurationTicks );
 		metadataNode.SetMeta( "dbg_anim_frames", anim.FrameCount );
 		metadataNode.SetMeta(
 			"dbg_anim_display_frames",

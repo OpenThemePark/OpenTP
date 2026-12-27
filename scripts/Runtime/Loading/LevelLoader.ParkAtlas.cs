@@ -68,7 +68,7 @@ public partial class LevelLoader
 	internal bool TravelToAtlasZone( int zone )
 	{
 		if ( _atlasTravelPending || !CanSave || !ParkAtlas.HasPark( CurrentLevel ) ||
-			!ParkAtlas.IsOpen( zone, ParkMissions.MissionsDone() ) )
+			!ParkAtlas.IsOpen( zone, ParkMissions.MissionsDone( SessionProgress ) ) )
 			return false;
 
 		string park = ParkAtlas.ParkOfZone( zone );
@@ -83,7 +83,6 @@ public partial class LevelLoader
 		string folder = SaveDirectory( campaign ? player ?? "OpenTP" : FreeSaveFolder );
 		string destination = AtlasCheckpoint( folder, park );
 		string source = AtlasCheckpoint( folder, CurrentLevel );
-		string temp = source + "." + Guid.NewGuid().ToString( "N" ) + ".tmp";
 		ParkSnapshot? save = null;
 
 		try
@@ -110,20 +109,12 @@ public partial class LevelLoader
 			}
 
 			if ( CaptureSave() is not { } current ) return false;
-			Directory.CreateDirectory( Path.GetDirectoryName( source )! );
-			File.WriteAllText( temp, current.ToJson() );
-			File.Move( temp, source, overwrite: true );
+			current.WriteTo( source );
 		}
 		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException )
 		{
 			GD.PushWarning( $"[ParkAtlas] The park could not be saved for travel: {ex.Message}" );
 			return false;
-		}
-		finally
-		{
-			try { File.Delete( temp ); }
-			catch ( IOException ) { }
-			catch ( UnauthorizedAccessException ) { }
 		}
 
 		_atlasTravelPending = true;
@@ -131,7 +122,7 @@ public partial class LevelLoader
 		{
 			try
 			{
-				EnterFromFiles( player, park, destination, save, campaign );
+				EnterFromFiles( player, park, destination, save, campaign, travel: true );
 				FocusAtlasZone( zone );
 			}
 			finally

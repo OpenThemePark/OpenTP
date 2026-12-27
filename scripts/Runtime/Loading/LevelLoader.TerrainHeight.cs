@@ -166,6 +166,12 @@ public partial class LevelLoader
 		return true;
 	}
 
+#if DEBUG
+	// Read-only geometry probe for the Godot replay. GDScript cannot bind the out parameter below.
+	public float DebugGroundClearance( Vector3 world )
+		=> TryGetTerrainHeightAtWorldXZ( world.X, world.Z, out float height ) ? world.Y - height : float.NaN;
+#endif
+
 	public bool TryGetTerrainHeightAtWorldXZ( float worldX, float worldZ, out float worldY )
 	{
 		worldY = 0f;

@@ -17,6 +17,9 @@ public partial class LevelLoader
 
 	private void RebindDuplicatedRuntimeState( Node3D templateRoot, Node3D duplicateRoot )
 	{
+		// Redrawing an animated World queue frees the replaced models at frame end.
+		// Remove their clips before traversing the shared animation lists for the next clone.
+		PruneInvalidCatalogPreviewAnimationStates();
 		var uniqueMeshInstances = new Dictionary<MeshInstance3D, MeshInstance3D>();
 		var originalCompactStates = new List<CompactTerrainAnimationState>();
 		foreach ( var state in _compactTerrainAnimations )

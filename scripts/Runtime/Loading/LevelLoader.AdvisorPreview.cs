@@ -117,6 +117,55 @@ public partial class LevelLoader
 	private AdvisorDialogue? _parkPresenter;
 
 	private AudioStreamPlayer? _speech;
+	private CanvasLayer? _director;
+
+	// The letter already contains its sender. Only a notice gets a HUD portrait.
+	// Keep the framed mugshot clear of the HUD and transparent to input.
+	private readonly OpenTP.Simulation.Missions.ChallengeSpeech _challengeSpeech = new();
+
+	internal void PlayChallengeNotice( ParkChallenge challenge, bool? result = null )
+		=> _challengeSpeech.Play( challenge.Sender, result, id => PlayDirector( id, challenge.Sender ) );
+
+	internal void PlayChallengeSpeech( ParkChallenge challenge ) => PlaySpeech( challenge.Speech );
+
+	private bool PlayDirector( int id, int sender )
+	{
+		// 0071627a -> 0054d3e0 selects the director. 007163cc hides the advisor.
+		PlaySpeech( id );
+		if ( _speech == null || !IsInstanceValid( _speech ) || !_speech.Playing || sender is < 2 or > 6 )
+			return false;
+		_director = new CanvasLayer { Name = "ChallengeSender", Layer = AdvisorDialogue.UnderWindows };
+		AddChild( _director );
+		var holder = new Control { Name = "Portrait", MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2( 414, 414 ) };
+		_director.AddChild( holder );
+		_director.SetMeta( "sender", sender );
+		_director.SetMeta( "speech", id );
+		new PersonnelModels( this, holder ).Portrait( sender - 1, 0, 0, 414, 25, 26, 363, 362 );
+		var viewport = GetViewport();
+		void Layout()
+		{
+			var size = viewport.GetVisibleRect().Size;
+			float scale = 0.8f * Mathf.Min( size.X / 3072f, size.Y / 2048f );
+			holder.Scale = Vector2.One * scale;
+			holder.Position = size - new Vector2( 437 * scale, 437 * scale + new GameUiScale( 2f ).F( IncHudOverlay.BarHeight ) );
+		}
+		Layout();
+		viewport.SizeChanged += Layout;
+		holder.TreeExiting += () => viewport.SizeChanged -= Layout;
+		return true;
+	}
+
+	private void HideDirector()
+	{
+		if ( _director != null && IsInstanceValid( _director ) )
+		{
+			_director.Hide();
+			// Release the name immediately when replay replaces a speaking sender.
+			RemoveChild( _director );
+			_director.QueueFree();
+		}
+		_director = null;
+	}
 
 	/// <summary>A speech clip on its own, for a window whose sender is not the advisor.</summary>
 	internal void PlaySpeech( int speechId )
@@ -127,13 +176,18 @@ public partial class LevelLoader
 			 CameraIntro.Decode( sample ) is not { } voice )
 			return;
 		if ( _speech == null || !IsInstanceValid( _speech ) )
+		{
 			AddChild( _speech = new AudioStreamPlayer { Name = "WindowSpeech", ProcessMode = ProcessModeEnum.Always } );
+			_speech.Finished += HideDirector;
+		}
+		_speech.SetMeta( "speech", speechId );
 		_speech.Stream = voice;
 		_speech.Play();
 	}
 
 	internal void StopSpeech()
 	{
+		HideDirector();
 		if ( _speech != null && IsInstanceValid( _speech ) )
 			_speech.Stop();
 	}
@@ -161,6 +215,7 @@ public partial class LevelLoader
 				catch { dialogue.QueueFree(); throw; }
 				_advisorDialogue = dialogue;
 			}
+			StopSpeech();
 			_advisorDialogue.Play( voice, lips, speechId );
 			return $"{stem} · {voice.GetLength():0.0} s";
 		}

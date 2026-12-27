@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// The weather over a park: rain or snow, storms with lightning and thunder, and the light
-/// that goes with them. The debug menu sets it today; game events are to use the same call.
+/// that goes with them. Inc's calendar and the debug menu use the same renderer.
 /// The look is OpenTPI's; thunder and rain are the park's cat_ambient events 32 and 33.
 /// </summary>
 public sealed partial class ParkWeather : Node3D

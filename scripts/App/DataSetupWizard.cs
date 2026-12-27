@@ -43,8 +43,8 @@ public sealed partial class DataSetupWizard : CanvasLayer
 
 		column.AddChild( Text( T( "Where are your games?", "Où sont vos jeux ?" ), 64 ) );
 		column.AddChild( Text( T(
-			"OpenTPI reads the original files from your own installs and never changes them. Theme Park Inc. is required, Theme Park World is optional.",
-			"OpenTPI lit les fichiers d'origine dans vos installations et ne les modifie jamais. Theme Park Inc. est obligatoire, Theme Park World est facultatif." ), 28 ) );
+			"OpenTPI reads the original files from your own installs and never changes them. Select Theme Park Inc., Theme Park World or both.",
+			"OpenTPI lit les fichiers d'origine dans vos installations et ne les modifie jamais. Sélectionnez Theme Park Inc., Theme Park World ou les deux." ), 28 ) );
 
 		if ( OS.HasFeature( "android" ) )
 		{
@@ -55,8 +55,8 @@ public sealed partial class DataSetupWizard : CanvasLayer
 				"Copiez les dossiers des jeux sur l'appareil, puis autorisez l'accès à tous les fichiers." ), 28 ) );
 		}
 
-		_incState = Row( column, "inc", T( "Theme Park Inc. (required)", "Theme Park Inc. (obligatoire)" ), _inc, GameOptions.IncPath, GameTitle.Inc );
-		_worldState = Row( column, "world", T( "Theme Park World (optional)", "Theme Park World (facultatif)" ), _world, GameOptions.WorldPath, GameTitle.World );
+		_incState = Row( column, "inc", "Theme Park Inc.", _inc, GameOptions.IncPath, GameTitle.Inc );
+		_worldState = Row( column, "world", "Theme Park World", _world, GameOptions.WorldPath, GameTitle.World );
 
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
 		buttons.AddThemeConstantOverride( "separation", 20 );
@@ -79,8 +79,9 @@ public sealed partial class DataSetupWizard : CanvasLayer
 
 	private static void Suggest( LineEdit edit, string folder )
 	{
-		if ( edit.Text == "" )
-			edit.Text = $"/storage/emulated/0/{folder}";
+		var path = $"/storage/emulated/0/{folder}";
+		if ( edit.Text == "" && System.IO.Directory.Exists( path ) )
+			edit.Text = path;
 	}
 
 	// Back from the permission page: the folders may be readable now.
@@ -139,16 +140,19 @@ public sealed partial class DataSetupWizard : CanvasLayer
 		bool inc = State( _incState, _inc.Text, GameTitle.Inc );
 		bool world = State( _worldState, _world.Text, GameTitle.World );
 		// A filled but wrong field is not silently dropped.
-		_confirm.Disabled = !inc || (!world && _world.Text.Trim() != "");
+		_confirm.Disabled = (!inc && !world) || (!inc && _inc.Text.Trim() != "") || (!world && _world.Text.Trim() != "");
 	}
 
 	private static bool State( Label label, string folder, GameTitle title )
 	{
 		bool empty = folder.Trim() == "";
-		bool found = !empty && GameFolders.FindDataDirectory( folder.Trim(), title ) != null;
+		var (data, missing) = GameFolders.Inspect( folder.Trim(), title );
+		bool found = data != null;
 		label.Text = empty ? T( "Not selected.", "Non sélectionné." )
 			: found ? T( "Game found.", "Jeu trouvé." )
-			: T( "This folder does not hold this game.", "Ce dossier ne contient pas ce jeu." );
+			: !System.IO.Directory.Exists( folder.Trim() )
+				? T( "Folder not found or inaccessible.", "Dossier introuvable ou inaccessible." )
+				: T( "Missing files or folders • ", "Fichiers ou dossiers manquants • " ) + string.Join( ", ", missing );
 		label.Modulate = empty ? new Color( 1, 1, 1, 0.6f ) : found ? new Color( "6fe39a" ) : new Color( "ff9d7a" );
 		return found;
 	}

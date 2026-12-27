@@ -78,7 +78,7 @@ only reachable from the debug menu (Level tab, "End of park"): their rules are n
 
 Choices that are not native:
 
-- `SPAWNCHILD` is not implemented in the VM, so `AnimCtrl.RSE` runs as a second
+- This ending has no bound `SPAWNCHILD` companion, so `AnimCtrl.RSE` runs as a second
   script on the same object;
 - `TRIGANIMSPEED` triggers the clip at normal speed;
 - the camera views and the text placement are OpenTPI's (the native constrained

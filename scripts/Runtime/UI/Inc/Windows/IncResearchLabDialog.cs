@@ -95,8 +95,12 @@ public sealed partial class IncResearchLabDialog : Control
 		var teams = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		teams.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
 		_overview.AddChild( teams );
+		_incSlots = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		_incSlots.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
+		teams.AddChild( _incSlots );
 		for ( int i = 0; i < SlotCount; i++ )
-			_slots[i] = BuildSlot( teams, i );
+			_slots[i] = BuildSlot( _incSlots, i );
+		BuildWorldSlots( teams );
 
 		var footer = new HBoxContainer();
 		footer.AddThemeConstantOverride( "separation", _scale.I( 10 ) );
@@ -229,13 +233,17 @@ public sealed partial class IncResearchLabDialog : Control
 		if ( _chooser.Visible && _choosingFor != Lab )
 			CloseChooser();
 
-		for ( int i = 0; i < SlotCount; i++ )
+		var world = Lab?.World;
+		_incSlots.Visible = _newProject.Visible = world == null;
+		_worldSlots.Visible = world != null;
+		if ( world != null ) RefreshWorldSlots( world );
+		for ( int i = 0; world == null && i < SlotCount; i++ )
 		{
 			var slot = _slots[i];
 			var project = Lab?.Project( i );
-			slot.Title.Text = project == null ? UiText.Line( UiString.ResearchNoProject ) : ProjectName( project.ObjectId );
+			slot.Title.Text = project == null ? UiText.Line( UiString.ResearchNoProject ) : ProjectTitle( project.ObjectId, project.Level );
 			slot.Description.Text = project == null ? UiText.Line( UiString.ResearchClickNew )
-				: Scientists == 0 ? UiText.Line( UiString.ResearchSuspendNoSci ) : UiText.Line( UiString.ResearchProgress );
+				: Scientists == 0 ? UiText.Line( UiString.ResearchSuspendNoSci ) : UiText.Line( UiString.ResearchProgress ).Replace( "{4}", project.Percent.ToString() );
 			slot.Progress.Visible = project != null;
 			slot.Progress.Value = project?.Percent ?? 0;
 			slot.Edit.Disabled = slot.Cancel.Disabled = project == null || _chooser.Visible;
@@ -247,9 +255,11 @@ public sealed partial class IncResearchLabDialog : Control
 		ShowWorkRate( Lab?.WorkRate ?? 0 );
 
 		int hired = _loader.Staff?.HiredCount( SimulationStaffRole.Researcher ) ?? 0;
-		_status.Text = _helping
-			? Local( "Scientists develop new attractions and research park expansions.", "Les chercheurs développent de nouvelles attractions et étudient les agrandissements du parc." )
-			: !_loader.HasResearchRoom() ? UiText.Line( 104 )
+		_status.Text = _helping && world != null
+			? Local( "Choose a project in each category and distribute the researchers’ effort with the sliders.",
+				"Choisissez un projet par catégorie et répartissez le travail des chercheurs avec les curseurs." )
+			: _helping ? Local( "Scientists develop new attractions and research park expansions.", "Les chercheurs développent de nouvelles attractions et étudient les agrandissements du parc." )
+			: !_loader.IsWorldPark && !_loader.HasResearchRoom() ? UiText.Line( 104 )
 			: hired == 0 ? UiText.Line( 105 )
 			: Local( $"{Scientists} of {hired} scientists at work", $"{Scientists} chercheurs au travail sur {hired}" );
 	}
