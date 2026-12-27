@@ -13,6 +13,15 @@ public sealed partial class NativeVisitors
 	{
 		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull )]
 		public NativeCell? RestEntrance { get; init; }
+
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public int Suspect { get; init; }
+
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public int UpsetTurns { get; init; }
+
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public NativeStaffState BeforeUpset { get; init; }
 	}
 
 	public StaffSnapshot? CaptureStaff( int id )
@@ -28,15 +37,27 @@ public sealed partial class NativeVisitors
 		}
 		return new( person.Job, person.Walker.Capture(), index, person.PreviousPosition, person.State,
 			person.RideId, person.Litter, person.Experience, person.Wage, person.TrainingBonus,
-			person.Learning, person.TrainingProgress, person.Timer, person.Lost ) { RestEntrance = person.RestEntrance };
+			person.Learning, person.TrainingProgress, person.Timer, person.Lost ) { RestEntrance = person.RestEntrance, Suspect = person.Suspect,
+			UpsetTurns = person.UpsetTurns, BeforeUpset = person.BeforeUpset };
 	}
 
 	public static void ValidateStaff( StaffSnapshot s )
 	{
 		if ( s == null || !Enum.IsDefined( s.Job ) || !Enum.IsDefined( s.State ) || s.ChainIndex < 0 ||
-			s.Walker is not { Points.Length: 5, Segments.Length: 4, Count: >= 0, Index: >= 0, Mode: 0 } ||
+			s.Walker is not { Points.Length: 5, Segments.Length: 4, Count: >= 0, Index: >= 0, Mode: 0 or 1 } ||
 			s.Walker.WindowSize != Math.Min( 5, s.Walker.Count ) || s.Walker.Index >= Math.Max( 1, s.Walker.WindowSize ) )
 			throw new InvalidDataException( "Invalid staff route." );
+
+		if ( s.UpsetTurns < 0 || !Enum.IsDefined( s.BeforeUpset ) || s.BeforeUpset == NativeStaffState.Upset )
+			throw new InvalidDataException( "Invalid staff interruption." );
+		// 00628180 keeps every assignment of the interrupted state.
+		if ( s.State == NativeStaffState.Upset ) s = s with { State = s.BeforeUpset };
+
+		bool pursuing = s.State is NativeStaffState.Chasing or NativeStaffState.Escorting;
+		if ( s.Suspect < 0 || !pursuing && s.Suspect != 0 ||
+			(s.Job != NativeStaffJob.Guard && (pursuing || s.State == NativeStaffState.Returning || s.Walker.Mode != 0)) ||
+			(s.State == NativeStaffState.Chasing && s.Timer < 0) )
+			throw new InvalidDataException( "Invalid guard assignment." );
 
 		bool onBreak = s.State is NativeStaffState.ToRest or NativeStaffState.Resting or NativeStaffState.WaitingToRest;
 		if ( onBreak != s.RestEntrance.HasValue || s.RestEntrance is { X: >= 128 } or { Y: >= 128 } )
@@ -75,6 +96,9 @@ public sealed partial class NativeVisitors
 		person.PreviousPosition = s.PreviousPosition;
 		person.State = s.State;
 		person.RestEntrance = s.RestEntrance;
+		person.Suspect = s.Suspect;
+		person.UpsetTurns = s.UpsetTurns;
+		person.BeforeUpset = s.BeforeUpset;
 		person.RideId = s.RideId;
 		person.Litter = s.Litter;
 		person.Experience = s.Experience;

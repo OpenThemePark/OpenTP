@@ -17,6 +17,54 @@ public sealed partial class ParkVisitors
 	/// <summary>Takings of shops, side shows and attractions since the park was loaded.</summary>
 	public int Sales { get; private set; }
 
+	public IEnumerable<NativeCell> SecurityCameras
+	{
+		get
+		{
+			foreach ( var (_, info, anchor, _) in _level.Placed() )
+				if ( info.Usage.ProvidesSecurity ) yield return Native( anchor );
+		}
+	}
+
+	private readonly List<NativeFlammable> _flammables = [];
+	// Origins of the plants that still smoke, against the turn on which they stop.
+	private readonly Dictionary<NativeCell, uint> _smokingPlants = [];
+	private uint _turn;
+
+	/// <summary>Placed bins and plants, latest first like the entity list (0064f3e0).</summary>
+	public IEnumerable<NativeFlammable> Flammables => _flammables;
+
+	private void SyncFlammables()
+	{
+		_flammables.Clear();
+		if ( _level.IsWorldPark ) return;
+		foreach ( var (root, info, anchor, _) in _level.Placed() )
+		{
+			if ( !info.Usage.HoldsLitter && !info.Usage.RequiresWatering ) continue;
+			var origin = Native( anchor );
+			var stands = PathsAround( root ).Select( tile => Native( tile.Path ) ).Distinct().ToArray();
+			if ( info.Usage.HoldsLitter )
+			{
+				if ( root.GetChildren().OfType<GodotRideVM>().FirstOrDefault( vm => vm.HasVar( "VAR_BOMB" ) ) is not { } script ) continue;
+				_flammables.Add( new( origin, false, stands,
+					() => script.GetVarByName( "VAR_PRANKED" ) == 0 && script.GetVarByName( "VAR_ONFIRE" ) == 0,
+					() =>
+					{
+						// 005db814..005db82c gives each bin its threshold. The port does not count
+						// the litter thrown in, so the contents stay below it and the bin only smokes.
+						script.SetVar( "VAR_FIRERISK", _binFireRisk );
+						script.SetVar( "VAR_BOMB", 1 );
+					} ) );
+			}
+			// vegetation.RSE is not attached to plants, which never dry in the port. A fresh
+			// plant (words 133..160) smokes for 500 ms and can then be tried again.
+			else _flammables.Add( new( origin, true, stands,
+				() => !_smokingPlants.TryGetValue( origin, out uint until ) || _turn >= until,
+				() => _smokingPlants[origin] = _turn + 1 + (uint)(0.5f / TurnSeconds) ) );
+		}
+		_flammables.Reverse();
+	}
+
 	public IReadOnlyList<NativeStaff> Employees => _visitors.Staff;
 
 	private readonly List<NativeCell> _schools = [], _labs = [];

@@ -7,7 +7,7 @@ namespace OpenTP.Simulation.Visitors;
 
 /// <summary>
 /// The visitors of one park: the states of the person dispatcher at 00619ff0 from the bus
-/// stop to the gate, about the paths, on the rides and back. Pranks are not ported.
+/// stop to the gate, about the paths, on the rides and back.
 /// </summary>
 public sealed partial class NativeVisitors
 {
@@ -80,9 +80,11 @@ public sealed partial class NativeVisitors
 		visitor.Thirst = _random.Next() % 50;
 		visitor.Hunger = _random.Next() % 50;
 		visitor.Toilet = _random.Next() % 30;
-		// One discarded draw, then the prankster roll.
+		// 0060c7c2..0060c82c. The second draw is used even if no prank is assigned.
 		_random.Next();
-		_random.Next();
+		uint prankRoll = _random.Next();
+		if ( _settings.Pranks != null )
+			visitor.Prank = IncPrankSettings.Assign( visitor.Generation, visitor.Id, prankRoll, _settings.PrankeryLikelihood );
 		visitor.SpriteVariant = (int)((_random.Next() >> 2) % (uint)Math.Max( 1, _spriteVariants[visitor.Generation] ));
 
 		// The crossing side is drawn and not used.
@@ -147,6 +149,11 @@ public sealed partial class NativeVisitors
 			case NativeVisitorState.Deciding:
 				Deciding( visitor );
 				break;
+			case NativeVisitorState.Escorted:
+				// 0061a317..0061a376. A fired guard cannot leave someone detained.
+				if ( !_staff.Any( g => g.State == NativeStaffState.Escorting && g.Suspect == visitor.Id ) )
+					Remove( visitor );
+				break;
 			case NativeVisitorState.Wandering:
 				// A finished walk may go straight on.
 				if ( Walk( visitor ) != 1 &&
@@ -159,6 +166,19 @@ public sealed partial class NativeVisitors
 				break;
 			case NativeVisitorState.ToBin:
 				ToBin( visitor );
+				break;
+			case NativeVisitorState.ToBinFire:
+			case NativeVisitorState.ToPlantFire:
+				ToFire( visitor );
+				break;
+			case NativeVisitorState.Whingeing:
+			case NativeVisitorState.SpreadingRumours:
+				Complain( visitor );
+				break;
+			case NativeVisitorState.Upset:
+				// 0061a2c8.
+				if ( --visitor.UpsetTurns > 0 ) Cheer( visitor, -1 );
+				else Enter( visitor, NativeVisitorState.Deciding );
 				break;
 			case NativeVisitorState.ToRide:
 				ToRide( visitor );
@@ -339,6 +359,10 @@ public sealed partial class NativeVisitors
 			visitor.State = NativeVisitorState.Leaving;
 		}
 
+		// 00614e56 and 0061523f reuse the same decision draw.
+		if ( visitor.Prank != 0 && _settings.Pranks is { } pranks && PrankDecision( visitor, roll, pranks ) )
+			return;
+
 		switch ( roll & 3 )
 		{
 			case 0 or 2:
@@ -440,6 +464,9 @@ public sealed partial class NativeVisitors
 		visitor.Walker.Leave();
 		_byWalker.Remove( visitor.Walker );
 		_visitors.Remove( visitor );
+		// 005d3493..005d34af. A deleted visitor no longer has a chase target.
+		foreach ( var guard in _staff )
+			if ( guard.Suspect == visitor.Id ) guard.Suspect = 0;
 	}
 
 	private void GiveUp( NativeVisitor visitor )

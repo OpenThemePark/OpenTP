@@ -18,6 +18,7 @@ public sealed partial class ParkMissions
 	// The two that bring the first promotions: the worst state of repair of any ride
 	// (005b7d30), and the satisfaction of one ride's customers (005e6d80).
 	private const int SafetyReview = 46, RideSatisfaction = 48;
+	private const int AnyPrank = 38, AdultPrank = 39, ChildPrank = 40;
 	private const int CostumeShare = 10, NoHungryThought = 42, NoDirtyThought = 43, SideshowReview = 35, MonthlyProfit = 34, StaffHappiness = 25;
 	// The later two (005c4dd0): one ride's excitement, with the "dirty" thought kept out of the
 	// park's three commonest, or with that ride's satisfaction.
@@ -52,15 +53,33 @@ public sealed partial class ParkMissions
 	{
 		if ( ChallengeStateOf( id ) != ChallengeState.Offered || !_runs.TryGetValue( id, out var entry ) )
 			return false;
-		if ( entry.Challenge.Type is CostumeShare or NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness or NoStrikes )
+		if ( UsesTimedDeadline( entry.Challenge.Type ) )
 		{
 			long ticks = _loader.ParkTimeTicks;
 			entry.Run.Accept( (int)(ticks / TimeSpan.TicksPerDay), (int)(ticks % TimeSpan.TicksPerDay / TimeSpan.TicksPerSecond) );
+			// 005c4ae0..005c4b35 starts zero-grace surveillance at acceptance.
+			if ( entry.Challenge.Type is AnyPrank or AdultPrank or ChildPrank )
+				entry.Run.UpdateTimed( ticks );
 		}
 		else entry.Run.Accept( Day );
 		_baselines[id] = Total( entry.Challenge );
 		RememberBoard();
 		return true;
+	}
+
+	private static bool UsesTimedDeadline( int type ) => type is
+		AnyPrank or AdultPrank or ChildPrank or CostumeShare or NoHungryThought or NoDirtyThought or
+		SideshowReview or MonthlyProfit or StaffHappiness or NoStrikes;
+
+	// 005d4243 and 005d431a. Count reported outcomes, not dispatches.
+	internal void ReportPrank( ParkVisitors source, int generation, bool caught )
+	{
+		if ( _loader.IsWorldPark || _loader.Visitors != source || ParkNumber( _loader.CurrentLevel ) == 0 ) return;
+		if ( _session != _loader.SessionProgress ) Read();
+		if ( _boardPark != _loader.CurrentLevel ) BuildBoard();
+		if ( _board == null ) return;
+		_ = default( ChallengePranks ).Resolve( _board, generation, caught );
+		RememberBoard();
 	}
 
 	private int Day
@@ -126,7 +145,7 @@ public sealed partial class ParkMissions
 				? ChallengeCoaster.Measure( challenge.Object, Coasters() ) : default;
 			run.Value = challenge.Type switch
 			{
-				RideCustomers or PhotoSales => run.Value,
+				RideCustomers or PhotoSales or AnyPrank or AdultPrank or ChildPrank => run.Value,
 				CostumeShare => visitors.CostumePercent,
 				// 005c50a0 -> 005b0a30(1). Thirst and combined hunger/thirst have different ids.
 				NoHungryThought => Commonest( visitors ).Contains( NativeThought.Hungry ) ? 1 : 0,
@@ -160,7 +179,7 @@ public sealed partial class ParkMissions
 			};
 
 			var before = run.State;
-			if ( challenge.Type is CostumeShare or NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness or NoStrikes )
+			if ( UsesTimedDeadline( challenge.Type ) )
 			{
 				run.UpdateTimed( _loader.ParkTimeTicks );
 				// 005c57bb, 005c73d0 -> 00650800. The expiry path reopens
@@ -194,7 +213,7 @@ public sealed partial class ParkMissions
 		BindStrikes( inPark.Contains( 18 ) );
 		foreach ( var c in ParkChallenges.Load() )
 		{
-			if ( !inPark.Contains( c.Id ) || (c.Type == NoStrikes && _strikes == null) || c.Type is not (CostumeShare or NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness or NoStrikes or HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked
+			if ( !inPark.Contains( c.Id ) || (c.Type == NoStrikes && _strikes == null) || c.Type is not (AnyPrank or AdultPrank or ChildPrank or CostumeShare or NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness or NoStrikes or HotDogs or Drinks or Balloons or DrinkAndIceTakings or Happiness or VisitorCount or RideCustomers or SafetyReview or RideSatisfaction or CleanExcitement or ExcitingAndLiked
 					or HappyPark or CoasterLoops or RidersInRepair or ExcitingInRepair or PhotoSales or RidersOfVisitors) ||
 				 ChallengeWon( c.Id ) == true )
 				continue;
@@ -240,7 +259,7 @@ public sealed partial class ParkMissions
 			_session.SetValue( section, $"{id}.state", (int)s.State );
 			_session.SetValue( section, $"{id}.offer", s.OfferDay );
 			_session.SetValue( section, $"{id}.end", s.EndDay );
-			if ( challenge.Type is CostumeShare or NoHungryThought or NoDirtyThought or SideshowReview or MonthlyProfit or StaffHappiness or NoStrikes )
+			if ( UsesTimedDeadline( challenge.Type ) )
 				_session.SetValue( section, $"{id}.deadlineSecond", run.DeadlineSecond );
 			_session.SetValue( section, $"{id}.losses", s.Losses );
 			_session.SetValue( section, $"{id}.value", s.Value );
@@ -302,6 +321,11 @@ public sealed partial class ParkMissions
 		// 005c3828 -> 00647850 and 005e8210. Purchase of the special
 		// attraction unlocks the offer, independently of the booth.
 		PhotoSales or CoasterLoops => _loader.Placed().Any( p => p.Object.Id == challenge.Object && p.Object.IsSpecial ),
+		// 005c39d8 reads the filtered population. 005c380f and 005c394a
+		// both read the lifetime total, irrespective of past offenders' ages.
+		AnyPrank or AdultPrank or ChildPrank => _loader.Visitors is { } crowd &&
+			new ChallengePranks( 0, 0, crowd.PranksEver ).Triggered( challenge.Type, challenge.Trigger,
+				challenge.Type == AnyPrank ? crowd.All.Count( crowd.IsSurveyTile ) : 0 ),
 		// 005c3991 -> 005b9ad0. The comparison is strictly greater than TriggerData.
 		CostumeShare => _loader.Visitors is { } guests && guests.CostumesIssued > challenge.Trigger,
 		// 005c38bd -> 005b9380 tests the placed object, not its first sale.

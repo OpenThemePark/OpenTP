@@ -570,8 +570,8 @@ public sealed partial class IncMissionDialog : Control
 
 		var note = new PanelContainer { CustomMinimumSize = new Vector2( 0, 130 ) };
 		note.AddThemeStyleboxOverride( "panel", Screen() );
-		var words = Text( T( "Some challenges are not simulated yet and are never offered.",
-			"Certains défis ne sont pas encore simulés et ne sont jamais proposés." ), 23, Label_ );
+		var words = Text( T( "Each park offers its own challenges, once its mission and conditions are met.",
+			"Chaque parc propose ses propres défis, une fois la mission et les conditions atteintes." ), 23, Label_ );
 		words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		words.VerticalAlignment = VerticalAlignment.Center;
 		note.AddChild( words );

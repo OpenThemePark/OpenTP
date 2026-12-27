@@ -22,18 +22,34 @@ public sealed partial class NativeVisitors
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
 		NativeBalloon? Balloon = null,
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
-		bool WearingCostume = false );
+		bool WearingCostume = false,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int Prank = 0 )
+	{
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public bool ToiletPrank { get; init; }
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public int ComplaintTurns { get; init; }
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public bool ComplaintReported { get; init; }
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		public int UpsetTurns { get; init; }
+		[System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull )]
+		public NativeCell? FireTarget { get; init; }
+	}
 
 	public sealed record Snapshot( uint Turn, int NextId, uint Random, uint Stamp, uint[] Blocks,
 		PersonSnapshot[] People, KeyValuePair<NativeCell, int>[] Litter,
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
-		int CostumesIssued = 0 );
+		int CostumesIssued = 0,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int PranksEver = 0 );
 
 	public Snapshot Capture()
 	{
 		if ( _random is not ParkMapRandom random ) throw new InvalidOperationException( "Unsupported random source." );
 		return new( _turn, _nextId, random.State, _map.CurrentStamp, _map.BlockStamps,
-			_visitors.Select( CapturePerson ).ToArray(), [.. _litter], CostumesIssued );
+			_visitors.Select( CapturePerson ).ToArray(), [.. _litter], CostumesIssued, PranksEver );
 	}
 
 	private PersonSnapshot CapturePerson( NativeVisitor v )
@@ -51,15 +67,20 @@ public sealed partial class NativeVisitors
 			v.SpriteVariant, v.Happiness, v.Thirst, v.Hunger, v.Toilet, v.Nausea,
 			v.Litter, v.Owed, v.Won, v.Cash, v.Spent, v.ExitLevel,
 			v.Paid, v.Wait, v.Running, v.Landing, v.RideId, v.QueueIndex,
-			v.Called, v.Shuffle, v.LastChoice, v.LastEmote, v.BeforeEmote, [.. v.Ridden], [.. v.Refused], v.PhotoTargetId, v.Balloon, v.WearingCostume );
+			v.Called, v.Shuffle, v.LastChoice, v.LastEmote, v.BeforeEmote, [.. v.Ridden], [.. v.Refused], v.PhotoTargetId, v.Balloon, v.WearingCostume, v.Prank )
+		{
+			ToiletPrank = v.ToiletPrank, ComplaintTurns = v.ComplaintTurns, ComplaintReported = v.ComplaintReported,
+			UpsetTurns = v.UpsetTurns, FireTarget = v.FireTarget,
+		};
 	}
 
 	public static void Validate( Snapshot s )
 	{
 		if ( s.Blocks is not { Length: 64 } || s.People == null || s.Litter == null || s.NextId <= 0 || s.CostumesIssued < 0 ||
 			s.People.Any( p => p == null || p.Id <= 0 || p.Id >= s.NextId || !Enum.IsDefined( p.State ) ||
-				p.Generation is < 0 or > 2 || p.SpriteVariant < 0 || (p.WearingCostume && p.SpriteVariant != 0) || p.Type is < 0 or >= 24 ||
+				p.Generation is < 0 or > 2 || p.Prank is < 0 or > 8 || p.SpriteVariant < 0 || (p.WearingCostume && p.SpriteVariant != 0) || p.Type is < 0 or >= 24 ||
 				p.Ridden is not { Length: 4 } || p.Refused is not { Length: 4 } || p.PhotoTargetId < 0 ||
+				p.ComplaintTurns < 0 || p.UpsetTurns < 0 || p.FireTarget is { X: >= 128 } or { Y: >= 128 } ||
 				p.Balloon is { Colour: < 0 or > 3 } or { Life: < 1 or > 255 } ||
 				p.Walker is not { Points.Length: 5, Segments.Length: 4, Index: >= 0 and < 5, WindowSize: >= 0 and <= 5 } ||
 				(p.ChainIndex < 0) != (p.State == NativeVisitorState.Riding) ) ||
@@ -73,7 +94,7 @@ public sealed partial class NativeVisitors
 		if ( s.People.Any( p => p.Type >= _settings.Types.Count ) )
 			throw new InvalidDataException( "Visitor type not present in the loaded park." );
 		if ( _visitors.Count != 0 ) throw new InvalidOperationException( "Expected a new park." );
-		(_turn, _nextId, CostumesIssued) = (s.Turn, s.NextId, s.CostumesIssued);
+		(_turn, _nextId, CostumesIssued, PranksEver) = (s.Turn, s.NextId, s.CostumesIssued, s.PranksEver);
 		if ( _random is ParkMapRandom random ) random.Cell.Seed( s.Random );
 		else _random = new ParkMapRandom( s.Random );
 		_map.RestoreStamps( s.Stamp, s.Blocks );
@@ -102,7 +123,9 @@ public sealed partial class NativeVisitors
 				Cash = p.Cash, Spent = p.Spent, ExitLevel = p.ExitLevel,
 				Paid = p.Paid, Wait = p.Wait, Running = p.Running,
 				Landing = p.Landing, RideId = p.RideId, QueueIndex = p.QueueIndex,
-				PhotoTargetId = p.PhotoTargetId, Balloon = p.Balloon, WearingCostume = p.WearingCostume,
+				PhotoTargetId = p.PhotoTargetId, Balloon = p.Balloon, WearingCostume = p.WearingCostume, Prank = p.Prank,
+				ToiletPrank = p.ToiletPrank, ComplaintTurns = p.ComplaintTurns, ComplaintReported = p.ComplaintReported,
+				UpsetTurns = p.UpsetTurns, FireTarget = p.FireTarget,
 				Called = p.Called, Shuffle = p.Shuffle, LastChoice = p.LastChoice,
 				LastEmote = p.LastEmote, BeforeEmote = p.BeforeEmote,
 			};

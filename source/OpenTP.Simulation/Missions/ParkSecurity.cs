@@ -51,6 +51,9 @@ public sealed class ParkSecurity
 			_effect[y * Size + x] += (short)(strength / (1 + Math.Abs( cell.X - x ) + Math.Abs( cell.Y - y )));
 	}
 
+	// 005d7420, 00632459. This is the signed short used by the guard dispatcher.
+	public short Level( NativeCell cell ) => _effect[cell.Y * Size + cell.X];
+
 	public SecurityCoverage Measure( ReadOnlySpan<ParkAwardTile> tiles )
 	{
 		if ( tiles.Length != Size * Size ) throw new ArgumentException( "Expected a full park map.", nameof( tiles ) );

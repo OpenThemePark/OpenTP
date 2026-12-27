@@ -129,6 +129,10 @@ public partial class NativeVisitorsTests
 		public void CollectAdmission() => Takings += AdmissionFee;
 		public List<NativeRide> Attractions = [];
 		public IReadOnlyList<NativeRide> Rides => Attractions;
+		public List<NativeCell> Cameras = [];
+		public IEnumerable<NativeCell> SecurityCameras => Cameras;
+		public List<NativeFlammable> Hazards = [];
+		public IEnumerable<NativeFlammable> Flammables => Hazards;
 		public List<NativeCell> Litterbins = [];
 		public IReadOnlyList<NativeCell> Bins => Litterbins;
 		public int Sales;

@@ -28,6 +28,10 @@ public enum NativeStaffState
 	ToRest,
 	Resting,
 	WaitingToRest,
+	Chasing,
+	Escorting,
+	Returning,
+	Upset,
 }
 
 public sealed class NativeStaff
@@ -112,6 +116,13 @@ public sealed class NativeStaff
 
 	internal int Timer { get; set; }
 
+	/// <summary>Inc guard +5d2, the visitor pursued or escorted.</summary>
+	public int Suspect { get; internal set; }
+
+	/// <summary>Inc +e0 and +1b8 in state 14: a whingeing visitor holds the employee up.</summary>
+	internal int UpsetTurns { get; set; }
+	internal NativeStaffState BeforeUpset { get; set; }
+
 	// The last walk to a room failed: wander off before trying again.
 	internal bool Lost { get; set; }
 }
@@ -161,7 +172,8 @@ public sealed partial class NativeVisitors
 			return false;
 		staff.Learning = ability;
 		staff.TrainingProgress = 0;
-		Done( staff );
+		// A guard first finishes the chase or the escort. Their detainee depends on it.
+		if ( !OnPursuit( staff ) ) Done( staff );
 		return true;
 	}
 
@@ -172,7 +184,7 @@ public sealed partial class NativeVisitors
 			return;
 		staff.Learning = 0;
 		staff.TrainingProgress = 0;
-		Done( staff );
+		if ( !OnPursuit( staff ) ) Done( staff );
 	}
 
 	// 0062aa50.
@@ -216,6 +228,10 @@ public sealed partial class NativeVisitors
 	{
 		if ( _staff.FirstOrDefault( staff => staff.Id == id ) is not { } staff )
 			return;
+		// 005d33e5..005d342d. Dismissal puts the detainee down where the guard stands,
+		// without the thought and happiness of an ordinary release.
+		if ( staff.State == NativeStaffState.Escorting && Person( staff.Suspect ) is { } detainee )
+			LetGo( staff, detainee );
 		staff.Walker.Leave();
 		_staff.Remove( staff );
 	}
@@ -237,6 +253,16 @@ public sealed partial class NativeVisitors
 			staff.PreviousPosition = staff.Walker.Position;
 			switch ( staff.State )
 			{
+				case NativeStaffState.Chasing:
+				case NativeStaffState.Escorting:
+				case NativeStaffState.Returning:
+					GuardTurn( staff );
+					break;
+				case NativeStaffState.Upset:
+					// 005d14d0 family, state 14. Every timer of the interrupted task waits.
+					if ( --staff.UpsetTurns > 0 ) staff.Morale.Condition?.ChangeHappiness( -1 );
+					else staff.State = staff.BeforeUpset;
+					break;
 				case NativeStaffState.Idle:
 					FindWork( staff );
 					break;

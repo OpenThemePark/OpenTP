@@ -10,7 +10,7 @@ namespace OpenTP.Simulation.Visitors;
 /// at 006118d0 with 00612740 and 00611da0, and the bin states of 00614a40 and 00616f10.
 /// </summary>
 /// <remarks>
-/// Not ported: the weather tick, pranks, umbrellas, and the special
+/// Not ported: the weather tick, umbrellas, and the special
 /// ingredient of food.
 /// </remarks>
 public sealed partial class NativeVisitors
@@ -36,8 +36,10 @@ public sealed partial class NativeVisitors
 			return;
 
 		var cell = Cell( person );
-		if ( _litter.ContainsKey( cell ) )
+		// 005d8c80: a stink bomb is region 5, not a common piece of litter.
+		if ( _litter.TryGetValue( cell, out int mark ) && mark != Stinkbomb )
 			Cheer( person, -1 );
+		if ( _settings.Pranks != null ) SmellStinkbombs( person, cell );
 		Cheer( person, EntertainmentAt( cell ) );
 
 		if ( (_turn & 15) == 0 )
@@ -254,7 +256,16 @@ public sealed partial class NativeVisitors
 	// 00612740, the toilet branch, and 005e78e0.
 	private void UseToilet( NativeVisitor person, NativeRide toilet )
 	{
+		if ( _settings.Pranks is { } rules ) SufferToiletPrank( person, toilet, rules );
 		var need = (int)person.Toilet;
+		if ( person.ToiletPrank )
+		{
+			// 0061326f..006132da. The trap waits for whoever comes next.
+			toilet.PrankedBy = person.Id;
+			person.ToiletPrank = false;
+			Cheer( person, 1 );
+			Think( person, NativeThought.Mischief );
+		}
 		if ( (int)person.Nausea > 90 )
 		{
 			person.Nausea = 0;

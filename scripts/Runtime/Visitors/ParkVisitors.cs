@@ -44,6 +44,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	private readonly HashSet<(int X, int Y)> _paths = [];
 	private readonly Dictionary<int, Body> _bodies = [];
 	private readonly Sheet?[][] _sheets = new Sheet?[3][];
+	internal int PranksEver => _visitors.PranksEver;
+	private int _binFireRisk;
 	internal int CostumesIssued => _visitors.CostumesIssued;
 	internal int CostumePercent => _visitors.CostumePercent();
 	private Sheet? _costume, _costumeHead;
@@ -172,7 +174,11 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		park._visitors = new NativeVisitors( park._map, settings.Visitors, settings.Layout,
 			System.Array.ConvertAll( park._sheets, sheets => sheets.Length ), park,
 			random ) { CollectIncSideshowRatings = !level.IsWorldPark };
+		if ( !level.IsWorldPark )
+			park._visitors.PrankReported += ( generation, caught ) =>
+				level.ActiveChallenges?.ReportPrank( park, generation, caught );
 		park._busStops = settings.Layout.BusStops.Count;
+		park._binFireRisk = settings.Visitors.Pranks?.BinFireRisk ?? 0;
 		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
 		level.AddChild( park );
 		level.Calendar.Messages.Register( park );
@@ -263,6 +269,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 				// A vehicle drops its load at its own stop: A, B or C.
 				() => _visitors.Spawn( System.Math.Min( _vehicle, _busStops ) - 1 ), CallVehicle );
 		SyncRides();
+		_turn = (uint)turn;
+		SyncFlammables();
 		if ( _legacyBumpers.Count != 0 ) RecoverMissingVehicles();
 		SyncStaff();
 		AgeRides( (uint)turn );
@@ -502,6 +510,12 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		}
 
 		body.Seen = true;
+		// 00614560 hides the detained visitor until 00614650 releases them.
+		if ( visitor.State == NativeVisitorState.Escorted )
+		{
+			body.Node.Visible = false;
+			return;
+		}
 		if ( visitor.State != NativeVisitorState.Riding )
 			body.Node.Visible = true;
 		var moved = World( visitor.Walker.Position ) - World( visitor.PreviousPosition );

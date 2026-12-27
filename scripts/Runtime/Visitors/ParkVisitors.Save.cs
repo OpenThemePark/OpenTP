@@ -90,7 +90,10 @@ public sealed partial class ParkVisitors
 				throw new InvalidDataException( "Invalid attraction checkpoint." );
 			NativeRideSatisfaction.Validate( a.Ride.Ratings );
 			foreach ( int id in a.Ride.Queue )
-				if ( !queued.Add( id ) || !people.TryGetValue( id, out var person ) || person.RideId != a.Ride.Id )
+				// 0061a906 clears the ride of a visitor arrested during a gesture in a queue, but
+				// leaves them linked in it (+2cc, +2ce) until they are deleted.
+				if ( !queued.Add( id ) || !people.TryGetValue( id, out var person ) ||
+					person.RideId != a.Ride.Id && !NativeVisitors.KeepsPlaceInQueue( person ) )
 					throw new InvalidDataException( "Invalid visitor in queue." );
 		}
 		if ( people.Values.Any( p => p.State == NativeVisitorState.Riding && !ids.Contains( p.RideId ) ) )

@@ -392,6 +392,14 @@ public static class SamLoader
 		if ( !world )
 			visitors = visitors with
 			{
+				Pranks = new( Value( "PeepInfo.PrankHappinessThreshold" ), Value( "PeepInfo.PrankLikelihood" ),
+					Value( "PeepInfo.StinkbombLikelihood" ), Value( "Guard.MinWorkDuration" ), Value( "Guard.MaxWorkDuration" ),
+					Value( "AllStaffConstants.MotivationFactor" ), Value( "AllStaffConstants.RestLevel" ),
+					Cell( "KidRelease[0]." ), Cell( "KidRelease[1]." ) )
+				{
+					WhingeDuration = Value( "PeepInfo.WhingeDuration" ), RumoursArea = Value( "PeepInfo.ViciousRumoursArea" ),
+					WhingeArea = Value( "PeepInfo.WhingeToStaffArea" ), BinFireRisk = Value( "LitterBin.FireRisk" ),
+				},
 				DistanceWeightForPhoto = Value( "PeepInfo.DistanceWeightForPhoto" ),
 				SatisfactionWeightForPhoto = Value( "PeepInfo.SatisfactionWeightForPhoto" ),
 				PhotoThreshold = Value( "PeepInfo.PhotoThreshold" )

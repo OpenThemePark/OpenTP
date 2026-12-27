@@ -120,11 +120,13 @@ public sealed class NativeRide
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
 		int PhotoParentId = 0,
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
-		NativeRideUpgrade Upgrade = default );
+		NativeRideUpgrade Upgrade = default,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int PrankedBy = 0 );
 
 	public Snapshot Capture() => new( Id, _price, Cleanliness, Customers, CustomersThisMonth, CustomersLastMonth,
 		Takings, _happiness, Condition, Life, Called, [.. Queue.People], MechanicRequested,
-		Ratings.IsEmpty ? null : Ratings.Capture(), PhotoBoothId, PhotoParentId, Upgrade );
+		Ratings.IsEmpty ? null : Ratings.Capture(), PhotoBoothId, PhotoParentId, Upgrade, PrankedBy );
 
 	public void Restore( Snapshot s )
 	{
@@ -138,6 +140,7 @@ public sealed class NativeRide
 		Upgrade = s.Upgrade;
 		MechanicRequested = s.MechanicRequested;
 		(PhotoBoothId, PhotoParentId) = (s.PhotoBoothId, s.PhotoParentId);
+		PrankedBy = s.PrankedBy;
 		Ratings.Restore( s.Ratings );
 		foreach ( int person in s.Queue ) Queue.Add( person );
 	}
@@ -192,6 +195,9 @@ public sealed class NativeRide
 
 	/// <summary>+0x54 of a toilet: below 25 it is dirty.</summary>
 	public float Cleanliness { get; internal set; } = 100;
+
+	/// <summary>Inc +3c: the child whose prank awaits the next user of this toilet, or zero.</summary>
+	public int PrankedBy { get; internal set; }
 
 	public bool Dirty => Settings.Stall?.Kind == StallKind.Toilet && Cleanliness < 25;
 

@@ -120,6 +120,10 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 		NativeStaffState.Working => T( "Working", "Au travail" ),
 		NativeStaffState.Going => T( "On the way to a job", "Part travailler" ),
 		NativeStaffState.Walking => T( "Patrolling", "En ronde" ),
+		NativeStaffState.Chasing => T( "Chasing a troublemaker", "Poursuit un farceur" ),
+		NativeStaffState.Escorting => T( "Escorting a troublemaker out", "Raccompagne un farceur" ),
+		NativeStaffState.Returning => T( "Returning to patrol", "Reprend sa ronde" ),
+		NativeStaffState.Upset => T( "Listening to a complaint", "Écoute une plainte" ),
 		_ => UiText.Personnel( "STAFFSTATES", 0 ),
 	};
 

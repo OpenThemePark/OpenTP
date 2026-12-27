@@ -19,9 +19,15 @@ public enum NativeVisitorState
 	Boarding = 0x10,
 	Admitting = 0x11,
 	ToBin = 9,
+	ToBinFire = 10,
+	ToPlantFire = 11,
 	LeavingRide = 0x13,
 	Riding = 0x14,
+	Escorted = 0x15,
 	Leaving = 0x16,
+	Whingeing = 0x18,
+	SpreadingRumours = 0x19,
+	Upset = 0x1a,
 	AtBusStop = 0x1e,
 }
 
@@ -48,6 +54,8 @@ public sealed record VisitorSettings(
 	IReadOnlyList<VisitorType> Types,
 	RideChoiceSettings Choice )
 {
+	public IncPrankSettings? Pranks { get; init; }
+
 	public ThoughtSettings Thoughts { get; init; } = new();
 
 	// PeepInfo, levels/Standard.sam.
@@ -99,6 +107,11 @@ public interface INativeVisitorPark
 
 	/// <summary>The tiles beside which a litter bin stands.</summary>
 	IReadOnlyList<NativeCell> Bins { get; }
+
+	IEnumerable<NativeCell> SecurityCameras => Array.Empty<NativeCell>();
+
+	/// <summary>Bins (+42 bit 0x40) and plants (+43 bit 0x10) a child can set alight.</summary>
+	IEnumerable<NativeFlammable> Flammables => Array.Empty<NativeFlammable>();
 
 	/// <summary>A use was paid: the price comes in, the goods go out.</summary>
 	void CollectSale( int price, int costOfGoods );
@@ -156,6 +169,24 @@ public sealed class NativeVisitor
 
 	/// <summary>+0x34: 0 kid, 1 parent, 2 grandparent.</summary>
 	public int Generation { get; internal set; }
+
+	/// <summary>Inc +1e4. Assigned once on arrival, independently of any costume.</summary>
+	public int Prank { get; internal set; }
+
+	/// <summary>Inc +29c: a toilet prank is planned, and no other prank may start.</summary>
+	public bool ToiletPrank { get; internal set; }
+
+	/// <summary>Inc +1e8: turns of whingeing or rumour left.</summary>
+	public int ComplaintTurns { get; internal set; }
+
+	/// <summary>Inc +2b0: this complaint has already called the guards.</summary>
+	internal bool ComplaintReported { get; set; }
+
+	/// <summary>Inc +e0 in state 26: turns before a rumour is forgotten.</summary>
+	internal int UpsetTurns { get; set; }
+
+	/// <summary>Inc +204 in states 10 and 11: the bin or plant to set alight.</summary>
+	internal NativeCell? FireTarget { get; set; }
 
 	/// <summary>+0x200: the number the lists call the person by.</summary>
 	public int Number => Id;
