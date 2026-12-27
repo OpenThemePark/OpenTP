@@ -180,6 +180,19 @@ public static class SamLoader
 		return complete ? tuning : null;
 	}
 
+	// Inc StaffStrike_ConsiderAdvance (00633117) and 00633740..00633fb5.
+	public static OpenTP.Simulation.Staff.StaffStrikeRules? LoadStrikeRules( string level )
+	{
+		var shared = ReadSharedSettings();
+		var park = ReadSettingsFile( $"levels/{level}/Standard.sam" );
+		if ( shared == null || park == null ) return null;
+		int Read( string key ) => int.TryParse( park["Strike." + key] ?? shared["Strike." + key], out int v ) ? v : -1;
+		var rules = new OpenTP.Simulation.Staff.StaffStrikeRules( Read( "MinMonthsForStrike" ),
+			Read( "MinStaffOfTypeForStrike" ), Read( "EnergyPercentToStrike" ), Read( "HappyPercentToStrike" ),
+			Read( "MotivationPercentToStrike" ) );
+		return rules.IsValid ? rules : null;
+	}
+
 	/// <summary>The hiring settings of the Standard.sam files, or null when a key is missing.</summary>
 	public static (OpenTP.Simulation.Staff.StaffCandidateTuning Candidates, OpenTP.Simulation.Staff.StaffPoolTuning Pool)?
 		LoadStaffSettings( string level )

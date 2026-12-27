@@ -20,16 +20,20 @@ public sealed partial class NativeVisitors
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
 		int PhotoTargetId = 0,
 		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
-		NativeBalloon? Balloon = null );
+		NativeBalloon? Balloon = null,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		bool WearingCostume = false );
 
 	public sealed record Snapshot( uint Turn, int NextId, uint Random, uint Stamp, uint[] Blocks,
-		PersonSnapshot[] People, KeyValuePair<NativeCell, int>[] Litter );
+		PersonSnapshot[] People, KeyValuePair<NativeCell, int>[] Litter,
+		[property: System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault )]
+		int CostumesIssued = 0 );
 
 	public Snapshot Capture()
 	{
 		if ( _random is not ParkMapRandom random ) throw new InvalidOperationException( "Unsupported random source." );
 		return new( _turn, _nextId, random.State, _map.CurrentStamp, _map.BlockStamps,
-			_visitors.Select( CapturePerson ).ToArray(), [.. _litter] );
+			_visitors.Select( CapturePerson ).ToArray(), [.. _litter], CostumesIssued );
 	}
 
 	private PersonSnapshot CapturePerson( NativeVisitor v )
@@ -47,14 +51,14 @@ public sealed partial class NativeVisitors
 			v.SpriteVariant, v.Happiness, v.Thirst, v.Hunger, v.Toilet, v.Nausea,
 			v.Litter, v.Owed, v.Won, v.Cash, v.Spent, v.ExitLevel,
 			v.Paid, v.Wait, v.Running, v.Landing, v.RideId, v.QueueIndex,
-			v.Called, v.Shuffle, v.LastChoice, v.LastEmote, v.BeforeEmote, [.. v.Ridden], [.. v.Refused], v.PhotoTargetId, v.Balloon );
+			v.Called, v.Shuffle, v.LastChoice, v.LastEmote, v.BeforeEmote, [.. v.Ridden], [.. v.Refused], v.PhotoTargetId, v.Balloon, v.WearingCostume );
 	}
 
 	public static void Validate( Snapshot s )
 	{
-		if ( s.Blocks is not { Length: 64 } || s.People == null || s.Litter == null || s.NextId <= 0 ||
+		if ( s.Blocks is not { Length: 64 } || s.People == null || s.Litter == null || s.NextId <= 0 || s.CostumesIssued < 0 ||
 			s.People.Any( p => p == null || p.Id <= 0 || p.Id >= s.NextId || !Enum.IsDefined( p.State ) ||
-				p.Generation is < 0 or > 2 || p.SpriteVariant < 0 || p.Type is < 0 or >= 24 ||
+				p.Generation is < 0 or > 2 || p.SpriteVariant < 0 || (p.WearingCostume && p.SpriteVariant != 0) || p.Type is < 0 or >= 24 ||
 				p.Ridden is not { Length: 4 } || p.Refused is not { Length: 4 } || p.PhotoTargetId < 0 ||
 				p.Balloon is { Colour: < 0 or > 3 } or { Life: < 1 or > 255 } ||
 				p.Walker is not { Points.Length: 5, Segments.Length: 4, Index: >= 0 and < 5, WindowSize: >= 0 and <= 5 } ||
@@ -69,7 +73,7 @@ public sealed partial class NativeVisitors
 		if ( s.People.Any( p => p.Type >= _settings.Types.Count ) )
 			throw new InvalidDataException( "Visitor type not present in the loaded park." );
 		if ( _visitors.Count != 0 ) throw new InvalidOperationException( "Expected a new park." );
-		(_turn, _nextId) = (s.Turn, s.NextId);
+		(_turn, _nextId, CostumesIssued) = (s.Turn, s.NextId, s.CostumesIssued);
 		if ( _random is ParkMapRandom random ) random.Cell.Seed( s.Random );
 		else _random = new ParkMapRandom( s.Random );
 		_map.RestoreStamps( s.Stamp, s.Blocks );
@@ -98,7 +102,7 @@ public sealed partial class NativeVisitors
 				Cash = p.Cash, Spent = p.Spent, ExitLevel = p.ExitLevel,
 				Paid = p.Paid, Wait = p.Wait, Running = p.Running,
 				Landing = p.Landing, RideId = p.RideId, QueueIndex = p.QueueIndex,
-				PhotoTargetId = p.PhotoTargetId, Balloon = p.Balloon,
+				PhotoTargetId = p.PhotoTargetId, Balloon = p.Balloon, WearingCostume = p.WearingCostume,
 				Called = p.Called, Shuffle = p.Shuffle, LastChoice = p.LastChoice,
 				LastEmote = p.LastEmote, BeforeEmote = p.BeforeEmote,
 			};

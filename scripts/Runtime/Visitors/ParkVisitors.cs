@@ -44,6 +44,9 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 	private readonly HashSet<(int X, int Y)> _paths = [];
 	private readonly Dictionary<int, Body> _bodies = [];
 	private readonly Sheet?[][] _sheets = new Sheet?[3][];
+	internal int CostumesIssued => _visitors.CostumesIssued;
+	internal int CostumePercent => _visitors.CostumePercent();
+	private Sheet? _costume, _costumeHead;
 	private readonly Sheet?[][] _heads = new Sheet?[3][];
 
 	// .TPC draws the visitor as the park camera sees it, from above; .FPC at eye level, for
@@ -393,11 +396,47 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		"Kids/SPR_KI", "Kids/SPR_SA", "Kids/SPR_SU", "Kids/SPR_TA",
 	];
 
+	// Game.exe 00612f58 / 0060ffc4. Costume bodies and heads occupy
+	// separate single-sheet groups and must not enter the normal spawn pool.
+	private void LoadCostumeSheets()
+	{
+		var name = _parkName.ToLowerInvariant() switch
+		{
+			"water" => "SPR_ES",
+			"arabian" => "SPR_AK",
+			"science" or "wintro" => "SPR_GK",
+			_ => null
+		};
+		if ( name == null ) return;
+		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
+		Sheet? Load( string folder )
+		{
+			var path = $"esprites.wad/{_parkName}/{folder}/{name}";
+			if ( !fs.FileExists( $"{path}.tpc" ) || !fs.FileExists( $"{path}.esp" ) ) return null;
+			var above = new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.tpc" ) ) );
+			var eye = fs.FileExists( $"{path}.fpc" )
+				? new OpenTP.TPCFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.fpc" ) ) ) : above;
+			var clips = new OpenTP.ESPFile( new System.IO.MemoryStream( fs.ReadAllBytes( $"{path}.esp" ) ) );
+			if ( clips.Animations.Count == 0 || clips.Animations[0].FramesPerDirection == 0 ) return null;
+			if ( folder == "CostumeHeads" && clips.Animations[0] is not { Directions: 7, FramesPerDirection: 8 } ) return null;
+			foreach ( var clip in clips.Animations )
+				if ( clip.FirstFrame + clip.Length > above.Frames.Count || clip.FirstFrame + clip.Length > eye.Frames.Count )
+					return null;
+			return new Sheet( above, eye, clips );
+		}
+		_costume = Load( "Costumes" );
+		_costumeHead = Load( "CostumeHeads" );
+	}
+
 	private bool LoadSheets()
 	{
 		var fs = OpenTP.Common.GlobalNamespace.FileSystem;
 		bool world = OpenTP.GameFolders.TitleOfLevel( _parkName ) == OpenTP.GameTitle.World;
-		if ( !world ) LoadBalloonSheet();
+		if ( !world )
+		{
+			LoadBalloonSheet();
+			LoadCostumeSheets();
+		}
 		for ( int generation = 0; generation < SheetNames.Length; generation++ )
 		{
 			var sheets = new List<Sheet>();
@@ -538,7 +577,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 
 		var sector = SpriteSector( camera, body.Heading );
 		var sheets = _sheets[visitor.Generation];
-		var sheet = sheets[visitor.SpriteVariant % sheets.Length]!;
+		var sheet = visitor.WearingCostume && _costume != null
+			? _costume : sheets[visitor.SpriteVariant % sheets.Length]!;
 		var animation = sheet.Animation( animationId );
 		// Only kids have a run.
 		if ( animation.FramesPerDirection == 0 )

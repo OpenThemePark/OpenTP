@@ -10,7 +10,7 @@ namespace OpenTP.Simulation.Visitors;
 /// at 006118d0 with 00612740 and 00611da0, and the bin states of 00614a40 and 00616f10.
 /// </summary>
 /// <remarks>
-/// Not ported: the weather tick, pranks, umbrellas and costumes, and the special
+/// Not ported: the weather tick, pranks, umbrellas, and the special
 /// ingredient of food.
 /// </remarks>
 public sealed partial class NativeVisitors
@@ -206,6 +206,8 @@ public sealed partial class NativeVisitors
 						person.Balloon = NativeBalloon.Issue( _random.Next() );
 						_random.Next();
 					}
+					else if ( ride.Settings.IncAppearanceEffect == 2 )
+						SettleCostume( person );
 					break;
 				case StallKind.Sideshow when stall.Prize > 0 && ride.Price > 0:
 					Cheer( person, (int)(Math.Log2( (double)stall.Prize / ride.Price ) * 15) );

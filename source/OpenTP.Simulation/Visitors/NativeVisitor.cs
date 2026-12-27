@@ -189,6 +189,9 @@ public sealed class NativeVisitor
 
 	public int SpriteVariant { get; internal set; }
 
+	/// <summary>Inc sprite group +34h is 6 while the visitor is dressed up.</summary>
+	public bool WearingCostume { get; internal set; }
+
 	/// <summary>+0x1bc, 0 to 100.</summary>
 	public float Happiness { get; internal set; }
 

@@ -331,7 +331,9 @@ public sealed partial class ParkVisitors
 		if ( attraction != null && _level.TryGetArenaRider( attraction.Root, visitor.Id, out var seat, out var frame ) )
 		{
 			var heads = _heads[visitor.Generation];
-			if ( frame is { } mounted && heads[visitor.SpriteVariant % heads.Length] is { } sheet )
+			// 0060ffcf returns the high-bit selector for group 7 at 0049a765.
+			var selected = visitor.WearingCostume ? _costumeHead : heads[visitor.SpriteVariant % heads.Length];
+			if ( frame is { } mounted && selected is { } sheet )
 			{
 				// 0069a250 attaches 0049a700's head to marker 0x80, number seat + 1.
 				// This is an absolute .TPC view with its own pivot, never a mirrored walker.
