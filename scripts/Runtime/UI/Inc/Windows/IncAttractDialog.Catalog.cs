@@ -44,13 +44,25 @@ public sealed partial class IncAttractDialog
 			};
 			tree.SetColumnTitle(0, UiText.Line(276));
 			tree.SetColumnTitle(1, UiText.Line(277));
-			tree.SetColumnTitle(2, "#");
+			tree.SetColumnTitle(2, GameOptions.Language == GameLanguage.French ? "Qté" : "Qty");
 			tree.SetColumnTitlesVisible(true);
 			tree.SetColumnExpand(0, true);
 			tree.SetColumnExpand(1, false);
 			tree.SetColumnExpand(2, false);
-			tree.SetColumnCustomMinimumWidth(1, _scale.I(60));
-			tree.SetColumnCustomMinimumWidth(2, _scale.I(28));
+			tree.SetColumnCustomMinimumWidth(1, _scale.I(70));
+			tree.SetColumnCustomMinimumWidth(2, _scale.I(34));
+			// Large lines, readable from the sofa and on a handheld.
+			tree.AddThemeFontSizeOverride("font_size", _scale.I(11));
+			tree.AddThemeFontSizeOverride("title_button_font_size", _scale.I(10));
+			tree.AddThemeConstantOverride("v_separation", _scale.I(6));
+			tree.AddThemeStyleboxOverride("panel", IncWindowSkin.Box(Colors.Black, _scale.I(5), 0));
+			// Column titles as the blue blocks of the load and save window.
+			var title = IncWindowSkin.Box(UiTheme.Color("catalogue/column_header"), _scale.I(4), _scale.I(4));
+			title.SetBorderWidthAll(_scale.I(1));
+			title.BorderColor = Colors.Black;
+			foreach (var state in new[] { "title_button_normal", "title_button_hover", "title_button_pressed" })
+				tree.AddThemeStyleboxOverride(state, title);
+			tree.AddThemeColorOverride("title_button_color", Colors.White);
 
 			var treeRoot = tree.CreateItem();
 			for (int i = 0; i < entries.Count; i++)
@@ -64,10 +76,12 @@ public sealed partial class IncAttractDialog
 				var item = tree.CreateItem(treeRoot);
 				item.SetText(0, name);
 				item.SetText(1, entry.Tickets > 0 ? $"{entry.Tickets} ticket{(entry.Tickets == 1 ? "" : "s")}" : price);
-				if (entry.Tickets > 0) item.SetCustomColor(1, new Color("ffd462"));
+				// Mystery rides stand out: their name and price in tickets.
+				for (int column = 0; entry.Tickets > 0 && column < 2; column++)
+					item.SetCustomColor(column, UiTheme.Color("catalogue/mystery"));
 				int owned = Owned(entry.Definition);
 				item.SetText(2, owned > 0 ? "✔" : "");
-				item.SetCustomColor(2, new Color("2fd12f"));
+				item.SetCustomColor(2, UiTheme.Color( "catalogue/set_custom_color_2" ));
 				item.SetTooltipText(2, owned.ToString());
 				item.SetMetadata(0, i);
 				AddDesignLines(tree, item, i, metadata.Id);

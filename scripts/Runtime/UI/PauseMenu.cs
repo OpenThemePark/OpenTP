@@ -9,6 +9,7 @@ public partial class PauseMenu : CanvasLayer
 	private Control _menuRoot = null!;
 	private OptionsMenuDialog _optionsDialog = null!;
 	private IncPersonnelFileDialog _personnelFileDialog = null!;
+	private IncSaveDialog _saveDialog = null!;
 	private LevelLoader? _loader;
 
 	public void Init( LevelLoader loader )
@@ -16,10 +17,12 @@ public partial class PauseMenu : CanvasLayer
 		_loader = loader;
 		if ( _personnelFileDialog != null )
 			_personnelFileDialog.Init( loader );
+		_saveDialog?.Init( loader );
 	}
 
 	public override void _Ready()
 	{
+		Name = "PauseMenu";
 		ProcessMode = ProcessModeEnum.Always;
 		Layer       = 100;
 
@@ -34,6 +37,15 @@ public partial class PauseMenu : CanvasLayer
 		AddChild( _menuRoot );
 		AddChild( _optionsDialog );
 		AddChild( _personnelFileDialog );
+		_saveDialog = new IncSaveDialog { Name = "SaveWindow" };
+		if ( _loader != null )
+			_saveDialog.Init( _loader );
+		_saveDialog.Cancelled += ShowPauseMenu;
+		_saveDialog.Done += () => SetPaused( false );
+		AddChild( _saveDialog );
+		// Inc's main menu, the saves and the settings are touched on the lower screen.
+		foreach ( var window in new Control[] { _personnelFileDialog, _saveDialog, _optionsDialog } )
+			SecondScreen.DockDialog( this, window );
 	}
 
 	// Loaded once; null if the font file is not yet extracted.
@@ -100,7 +112,7 @@ public partial class PauseMenu : CanvasLayer
 		return root;
 	}
 
-	private enum Symbol { Resume, Save, Load, Player, Options, Home, Quit }
+	private enum Symbol { Resume, Save, Load, Options, Home, Quit }
 
 	// A blue column on the left; the rest of the screen only veils the park, which stays in view.
 	private Control BuildPauseMenu()
@@ -109,35 +121,68 @@ public partial class PauseMenu : CanvasLayer
 		var french = GameOptions.Language == GameLanguage.French;
 
 		var side = new Panel { AnchorBottom = 1f, OffsetRight = 600 };
-		side.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = new Color( 0.29f, 0.61f, 0.83f, 0.95f ) } );
+		side.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = UiTheme.Color( "pause/side_panel" ) } );
 		root.AddChild( side );
 
 		var column = new VBoxContainer { Position = new Vector2( 50, 56 ), Size = new Vector2( 500, 960 ) };
 		column.AddThemeConstantOverride( "separation", 18 );
 		side.AddChild( column );
 
-		var title = new Label { Text = "OpenTPI", HorizontalAlignment = HorizontalAlignment.Center };
+		var title = new Label { Text = "PAUSE", HorizontalAlignment = HorizontalAlignment.Center };
 		title.AddThemeFontSizeOverride( "font_size", 92 );
 		title.AddThemeColorOverride( "font_color", Colors.White );
 		column.AddChild( title );
-		var paused = new Label { Text = "PAUSE", HorizontalAlignment = HorizontalAlignment.Center };
-		paused.AddThemeFontSizeOverride( "font_size", 34 );
-		paused.AddThemeColorOverride( "font_color", new Color( 1, 1, 1, 0.75f ) );
-		column.AddChild( paused );
 		column.AddChild( new Control { CustomMinimumSize = new Vector2( 0, 24 ) } );
 
 		AddMenuItem( column, Symbol.Resume, french ? "Reprendre" : "Resume", () => SetPaused( false ) );
 		AddMenuItem( column, Symbol.Save, french ? "Sauvegarder" : "Save", SavePark );
-		AddMenuItem( column, Symbol.Load, french ? "Charger" : "Load", OpenPersonnelFile );
-		AddMenuItem( column, Symbol.Player, french ? "Changer de joueur" : "New player", OpenPersonnelFile );
+		AddMenuItem( column, Symbol.Load, french ? "Charger" : "Load", LoadPark );
 		AddMenuItem( column, Symbol.Options, french ? "Paramètres" : "Settings", OpenOptions );
 		AddMenuItem( column, Symbol.Home, french ? "Menu principal" : "Main menu", ReturnToMainMenu );
 		AddMenuItem( column, Symbol.Quit, french ? "Quitter" : "Quit", () => GetTree().Quit() );
 
 		var help = BuildPadHelp( french );
 		root.AddChild( help );
+		DockPauseMenu( root, side, column, title, help );
 		root.VisibilityChanged += () => help.Visible = Input.GetConnectedJoypads().Count > 0;
 		return root;
+	}
+
+	// With a lower screen the buttons go there and the park keeps the yellow word.
+	private void DockPauseMenu( Control root, Panel side, VBoxContainer column, Label title, Control help )
+	{
+		var word = new Label { Text = "PAUSE", HorizontalAlignment = HorizontalAlignment.Center, Visible = false,
+			AnchorRight = 1, OffsetTop = 40, OffsetBottom = 180, MouseFilter = Control.MouseFilterEnum.Ignore };
+		if ( LoadBiglaFont() is { } font )
+			word.AddThemeFontOverride( "font", font );
+		word.AddThemeFontSizeOverride( "font_size", 120 );
+		word.AddThemeColorOverride( "font_color", Colors.Yellow );
+		root.AddChild( word );
+
+		bool docked = false;
+		void Show()
+		{
+			side.Visible = !docked || root.Visible;
+			// The last child takes the finger first, and the park's buttons dock after this menu.
+			if ( docked && root.Visible ) side.MoveToFront();
+		}
+		root.VisibilityChanged += Show;
+		SecondScreen.Dock( this, side, below =>
+		{
+			docked = below;
+			word.Visible = below;
+			title.Visible = !below;
+			side.AnchorRight = below ? 1 : 0;
+			side.OffsetRight = below ? 0 : 600;
+			side.ZIndex = below ? 500 : 0;
+			column.AnchorLeft = column.AnchorRight = below ? 0.5f : 0;
+			column.OffsetLeft = below ? -250 : 50;
+			column.OffsetRight = column.OffsetLeft + 500;
+			column.OffsetTop = 56;
+			column.OffsetBottom = 1016;
+			help.Position = new Vector2( below ? 540 : 850, 190 );
+			Show();
+		} );
 	}
 
 	private void AddMenuItem( VBoxContainer parent, Symbol symbol, string label, System.Action action )
@@ -150,19 +195,19 @@ public partial class PauseMenu : CanvasLayer
 
 		StyleBoxFlat Box( Color colour, bool outlined )
 		{
-			var box = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 92, ShadowColor = new Color( 0, 0, 0, 0.2f ),
+			var box = new StyleBoxFlat { BgColor = colour, ContentMarginLeft = 92, ShadowColor = UiTheme.Color( "pause/box_shadow_color" ),
 				ShadowSize = 2, ShadowOffset = new Vector2( 0, 3 ) };
 			box.SetCornerRadiusAll( 14 );
 			if ( outlined )
 			{
-				box.SetBorderWidthAll( 4 );
+				box.SetBorderWidthAll( UiTheme.Size( "button_border" ) );
 				box.BorderColor = Colors.White;
 			}
 			return box;
 		}
-		button.AddThemeStyleboxOverride( "normal", Box( new Color( "2f6d99" ), false ) );
-		button.AddThemeStyleboxOverride( "hover", Box( new Color( "3a82b5" ), true ) );
-		button.AddThemeStyleboxOverride( "pressed", Box( new Color( "24587d" ), true ) );
+		button.AddThemeStyleboxOverride( "normal", Box( UiTheme.Color( "pause/button_normal" ), false ) );
+		button.AddThemeStyleboxOverride( "hover", Box( UiTheme.Color( "pause/button_hover" ), true ) );
+		button.AddThemeStyleboxOverride( "pressed", Box( UiTheme.Color( "pause/button_pressed" ), true ) );
 
 		var picture = new Control { Size = new Vector2( 92, 84 ), MouseFilter = Control.MouseFilterEnum.Ignore };
 		picture.Draw += () => DrawSymbol( picture, symbol, new Vector2( 46, 42 ) );
@@ -189,10 +234,6 @@ public partial class PauseMenu : CanvasLayer
 				if ( symbol == Symbol.Save ) Path( new( -9, -1 ), new( 0, 8 ), new( 9, -1 ) );
 				else Path( new( -9, -9 ), new( 0, -18 ), new( 9, -9 ) );
 				break;
-			case Symbol.Player:
-				on.DrawCircle( c + new Vector2( 0, -9 ), 9, white );
-				on.DrawArc( c + new Vector2( 0, 20 ), 17, Mathf.Pi, Mathf.Tau, 24, white, 6, true );
-				break;
 			case Symbol.Options:
 				for ( int tooth = 0; tooth < 8; tooth++ )
 				{
@@ -217,7 +258,7 @@ public partial class PauseMenu : CanvasLayer
 	{
 		var panel = new PanelContainer { Position = new Vector2( 850, 190 ), Size = new Vector2( 840, 700 ),
 			MouseFilter = Control.MouseFilterEnum.Ignore };
-		var box = new StyleBoxFlat { BgColor = new Color( 0.05f, 0.17f, 0.30f, 0.72f ) };
+		var box = new StyleBoxFlat { BgColor = UiTheme.Color( "pause/box_bg_color" ) };
 		box.SetCornerRadiusAll( 28 );
 		box.SetContentMarginAll( 40 );
 		panel.AddThemeStyleboxOverride( "panel", box );
@@ -238,17 +279,17 @@ public partial class PauseMenu : CanvasLayer
 			(new[] { "dpad" }, "Move the square, browse menus", "Déplacer le carré, parcourir les menus"),
 			(new[] { "cross" }, "Select, place", "Sélectionner, poser"),
 			(new[] { "circle" }, "Back, cancel", "Retour, annuler"),
-			(new[] { "square" }, "Object actions", "Actions sur l'objet"),
-			(new[] { "triangle" }, "Square or bar buttons", "Carré ou boutons de la barre"),
-			(new[] { "r" }, "Camera", "Caméra"),
-			(new[] { "l1", "r1" }, "Turn the view, change tab", "Pivoter la vue, changer d'onglet"),
-			(new[] { "share" }, "Debug menu", "Menu debug"),
+			(new[] { "square" }, "Duplicate / repeat", "Dupliquer / poser en série"),
+			(new[] { "triangle" }, "Toolbar / hold for actions", "Barre / maintenir pour les actions"),
+			(new[] { "r" }, "Orbit and tilt · L2/R2 zoom", "Rotation et inclinaison · L2/R2 zoom"),
+			(new[] { "l1", "r1" }, "Turn view / category", "Tourner la vue / catégorie"),
+			(new[] { "share" }, "Park map", "Carte du parc"),
 		} )
 		{
 			var row = new HBoxContainer();
 			row.AddThemeConstantOverride( "separation", 8 );
 			foreach ( var name in pictures )
-				row.AddChild( new TextureRect { Texture = GD.Load<Texture2D>( $"res://content/input/ps_{name}.png" ),
+				row.AddChild( new TextureRect { Texture = GD.Load<Texture2D>( GameOptions.PadIcon( name ) ),
 					CustomMinimumSize = new Vector2( 58, 58 ), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize } );
 			row.AddChild( Text( "  " + (french ? translated : english), 30 ) );
 			rows.AddChild( row );
@@ -269,7 +310,7 @@ public partial class PauseMenu : CanvasLayer
 		if ( e is not InputEventKey key || !key.Pressed || key.Echo )
 			return;
 
-		if ( _personnelFileDialog.Visible && key.Keycode == Key.P ) return;
+		if ( (_personnelFileDialog.Visible || _saveDialog.Visible) && key.Keycode == Key.P ) return;
 
 		if ( key.Keycode == Key.P )
 		{
@@ -326,6 +367,12 @@ public partial class PauseMenu : CanvasLayer
 		_menuRoot.Visible = true;
 	}
 
+	internal void ToggleGameMenu()
+	{
+		if ( GetTree().Paused ) SetPaused( false );
+		else ShowPauseMenu();
+	}
+
 	public void OpenGameMenu()
 	{
 		ShowPauseMenu();
@@ -342,8 +389,22 @@ public partial class PauseMenu : CanvasLayer
 
 	private void SavePark()
 	{
-		if ( _loader?.SaveGame() == true )
-			SetPaused( false );
+		if ( _loader?.CanSave != true )
+			return;
+		_menuRoot.Visible = false;
+		_saveDialog.Open( saving: true );
+	}
+
+	// The intro office picks a player first; a running park picks a save.
+	private void LoadPark()
+	{
+		if ( _loader?.CurrentLevel == "wIntro" )
+		{
+			OpenPersonnelFile();
+			return;
+		}
+		_menuRoot.Visible = false;
+		_saveDialog.Open( saving: false );
 	}
 
 	private void OpenOptions()

@@ -5,7 +5,9 @@ public partial class TextureFile
 	struct TextureFileData
 	{
 		public TextureFlags Flags { get; set; }
-		public bool HasAlphaChannel { get; set; }
+		public byte HeaderByte1 { get; set; }
+		// Some 32-bit WCTs have byte 1 clear despite carrying a separate alpha block.
+		public bool HasAlphaChannel => AlphaChunkSize > 0;
 		public byte BitsPerPixel { get; set; }
 		public byte Version { get; set; }
 

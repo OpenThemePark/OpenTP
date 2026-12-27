@@ -16,7 +16,6 @@ public partial class CameraIntro : Node
     private GodotRideVM _vm = null!;
     private Node _animation = null!;
     private Transform3D[] _keys = System.Array.Empty<Transform3D>();
-    private Vector3 _orbitPivot;
     private readonly List<CanvasLayer> _layers = new();
     private readonly AudioStreamWav?[] _voices = new AudioStreamWav?[3];
     private AudioStreamPlayer _speaker = null!;
@@ -27,11 +26,7 @@ public partial class CameraIntro : Node
     private double _silenceUntil;
     // Preview preference, not an inferred native duration.
     [Export] public double SpeechGapSeconds { get; set; } = 1.5;
-    // Visual continuation requested for the preview. The authored track ends at 800.
-    [Export] public double OrbitPeriodSeconds { get; set; } = 20;
     private bool Audible => AudioServer.GetDriverName() != "Dummy";
-
-    [Export] public float OrbitRadius { get; set; } = 30f;
 
     private System.Action<float>? _moveParticles;
 
@@ -95,16 +90,13 @@ public partial class CameraIntro : Node
                 };
             }
         }
-        var forward = -_keys[^1].Basis.Z;
-        forward.Y = 0;
-        _orbitPivot = _keys[^1].Origin + forward.Normalized() * OrbitRadius;
         GD.Print($"[CameraIntro] {_keys.Length} poses, first={_keys[0].Origin}, last={_keys[^1].Origin}");
     }
 
     internal event System.Action<AudioStreamWav?>? Completed;
     private AudioStreamWav? _fileSpeech;
     private CanvasLayer? _portrait;
-    private IncMd2Button? _skip;
+    private IntroPrompt? _skip, _play;
 
     // Game.exe 0052d5a0 binds slot 1b19b. Its UI record at 009ba278
     // overlays !frame on mugshot at (1636,49)-(1999,411) on a 2048x1536 canvas.
@@ -117,20 +109,20 @@ public partial class CameraIntro : Node
         holder.Size = new Vector2(414, 414);
         var models = new PersonnelModels(_loader, holder);
         models.Portrait(0, 0, 0, 414, 25, 26, 363, 362);
-        // Game.exe 009ba2a8, control 1b19c: b_skip, (1826,1315)-(2031,1519).
-        // Keep it independent of the speaking portrait during pauses.
+        // Game.exe has b_skip and b_play buttons here. A held prompt replaces the first, so
+        // that a stray press does not skip; continuing sends the same event as Skip did.
         var controls = new CanvasLayer { Name = "IntroControls", Layer = 81 };
         AddChild(controls);
-        _skip = IncMd2Button.Create(_loader, "skip", new Vector2(205, 204));
-        _skip.Name = "SkipIntro";
-        _skip.Pressed += Finish;
+        _skip = new IntroPrompt { Name = "SkipIntro", Hold = true };
+        _skip.Pressed += Skip;
         controls.AddChild(_skip);
+        _play = new IntroPrompt { Name = "ContinueIntro", Visible = false };
+        _play.Pressed += Complete;
+        controls.AddChild(_play);
         void Layout()
         {
             var size = GetViewport().GetVisibleRect().Size;
             float scale = Mathf.Min(size.X / 2048f, size.Y / 1536f);
-            _skip.Scale = Vector2.One * scale;
-            _skip.Position = size - new Vector2(222, 221) * scale;
             holder.Scale = Vector2.One * scale;
             holder.Position = new Vector2(size.X - 437 * scale, 23 * scale);
         }
@@ -211,29 +203,26 @@ public partial class CameraIntro : Node
     {
         if (!_running || HasMeta("intro_finished") || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }) return;
         GetViewport().SetInputAsHandled();
-        Finish();
+        Skip();
     }
 
     public override void _Process(double delta)
     {
         if (!_running) return;
         if (!IsInstanceValid(_vm) || _loader.CurrentLevel != "wIntro") { QueueFree(); return; }
-        if (!HasMeta("intro_finished") && Input.IsActionJustPressed("ui_accept")) { Finish(); return; }
         _elapsed += delta;
         // Presentation timing uses the loader tick. Speech is queued, never cut short.
         int last = _keys.Length - 1;
+        // After the sequence the view stays on the tabletop until the level changes.
+        if (HasMeta("intro_finished"))
+        {
+            if (!_camera.HasMeta("diving")) _camera.GlobalTransform = _keys[last];
+            return;
+        }
         float tick = Mathf.Min(last, (float)(_elapsed * 1000 / _loader.AnimationTickMs));
         _moveParticles?.Invoke(tick);
         int k = (int)tick;
         _camera.GlobalTransform = _keys[k].InterpolateWith(_keys[System.Math.Min(k+1, last)], tick-k);
-        if (k == last)
-        {
-            double seconds = _elapsed - last * _loader.AnimationTickMs / 1000.0;
-            double ramp = seconds < 1 ? seconds * seconds / 2 : seconds - 0.5;
-            var turn = new Basis(Vector3.Up, (float)(Mathf.Tau * ramp / System.Math.Max(1,OrbitPeriodSeconds)));
-            _camera.GlobalTransform = new Transform3D(turn * _keys[last].Basis,
-                _orbitPivot + turn * (_keys[last].Origin - _orbitPivot));
-        }
         // Use the same fractional sample as the camera, including the final key.
         if (!_tableStarted)
         {
@@ -270,13 +259,46 @@ public partial class CameraIntro : Node
         if (k == last && _nextVoice == 3 && !talking && _elapsed >= _voiceEnd &&
             (_vm.GetVar("VAR_OBSTACLEFLAG", 0) != 0 || _elapsed > 50))
         {
-            if (!HasMeta("intro_finished"))
-            {
-                SetMeta("intro_finished",true);
-                if (HasMeta("keep_orbiting")) NotifyCompletion();
-                else Finish();
-            }
+            _skip!.Hide();
+            _play!.Show();
         }
+    }
+
+    private void Skip()
+    {
+        if (_keys.Length > 0)
+        {
+            _camera.GlobalTransform = _keys[^1];
+            _moveParticles?.Invoke(_keys.Length - 1);
+            StartTabletop();
+        }
+        Complete();
+    }
+
+    private void StartTabletop()
+    {
+        if (_tableStarted) return;
+        _loader.SeekAnimation(_animation, 1f);
+        _loader.LoopTabletop(_animation, 560, 155);
+        _tableStarted = true;
+    }
+
+    // Hands the screen to the UI without releasing the camera.
+    private void Complete()
+    {
+        if (HasMeta("intro_finished")) return;
+        SetMeta("intro_finished",true);
+        _speaker.Stop();
+        _portrait?.Hide();
+        _play?.Hide();
+        ShowLayers();
+        NotifyCompletion();
+    }
+
+    private void ShowLayers()
+    {
+        foreach (var layer in _layers) if (IsInstanceValid(layer)) layer.Show();
+        _layers.Clear();
     }
 
     private void NotifyCompletion()
@@ -286,15 +308,9 @@ public partial class CameraIntro : Node
         Completed = null;
     }
 
+    // Only for an intro that could not start: give everything back.
     private void Finish()
     {
-        if (_running && !_tableStarted && _keys.Length > 0)
-        {
-            _camera.GlobalTransform = _keys[^1];
-            _loader.SeekAnimation(_animation, 1f);
-            _loader.LoopTabletop(_animation, 560, 155);
-            _tableStarted = true;
-        }
         Restore();
         NotifyCompletion();
         QueueFree();
@@ -317,7 +333,7 @@ public partial class CameraIntro : Node
             _camera.Fov = _previousFov;
             _camera.ProcessMode = _previous;
         }
-        foreach (var layer in _layers) if (IsInstanceValid(layer)) layer.Show();
+        ShowLayers();
     }
     public override void _ExitTree() => Restore();
 }

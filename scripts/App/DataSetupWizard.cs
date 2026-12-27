@@ -33,7 +33,7 @@ public sealed partial class DataSetupWizard : CanvasLayer
 
 	public override void _Ready()
 	{
-		var back = new ColorRect { Color = new Color( "082a47" ) };
+		var back = new ColorRect { Color = UiTheme.Color( "setup/back_color" ) };
 		back.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
 		AddChild( back );
 

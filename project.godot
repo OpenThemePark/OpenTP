@@ -22,6 +22,7 @@ config/quit_on_go_back=false
 [autoload]
 
 McpInteractionServer="*res://scripts/Runtime/McpInteractionServer.gd"
+SecondScreen="*res://scripts/App/SecondScreen.cs"
 
 [display]
 
@@ -33,6 +34,10 @@ window/vsync/vsync_mode=1
 [dotnet]
 
 project/assembly_name="OpenTP"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/AynThor/plugin.cfg")
 
 [file_customization]
 

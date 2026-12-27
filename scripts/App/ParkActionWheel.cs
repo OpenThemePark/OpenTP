@@ -5,13 +5,16 @@ using System.Collections.Generic;
 internal sealed partial class ParkActionWheel : Control
 {
 	private ObjectInteractor? _target;
+	private IncToolPalette? _tools;
 	private List<ObjectInteractor.WheelItem> _items = new();
 	private int _selected = -1;
 	private Vector2 _stick;
+	private bool _stickAimed;
 	private int _device;
 	private Vector2? _pointer;
+	private string? _operationTitle;
 	private float Radius => Mathf.Min( Size.X, Size.Y ) * 0.305f;
-	private Vector2 Centre => _pointer?.Clamp( new Vector2( 1.36f, 1.08f ) * Radius,
+	private Vector2 Centre => _pointer?.Clamp( new Vector2( 1.36f, _operationTitle == null ? 1.08f : 1.32f ) * Radius,
 		Size - new Vector2( 1.36f, 1.30f ) * Radius ) ?? Size / 2;
 	private static bool French => GameOptions.Language == GameLanguage.French;
 
@@ -37,16 +40,37 @@ internal sealed partial class ParkActionWheel : Control
 			_items.Insert( (_items.Count + 1) / 2, action );
 		}
 		_target = target;
+		_operationTitle = target.ObstacleOperation;
+		Present( device, pointer );
+	}
+
+	internal void OpenTools( IncToolPalette tools, int device, Vector2? pointer = null )
+	{
+		_tools = tools;
+		_items = new()
+		{
+			new( (int)TerrainCursorTool.Pointer, French ? "Sélection" : "Select" ),
+			new( (int)TerrainCursorTool.Path, French ? "Chemin" : "Path" ),
+			new( (int)TerrainCursorTool.Delete, French ? "Détruire" : "Demolish", Destructive: true ),
+			new( (int)TerrainCursorTool.Camera, French ? "Caméscope" : "Camcorder" ),
+		};
+		Present( device, pointer );
+	}
+
+	private void Present( int device, Vector2? pointer )
+	{
 		_device = device;
 		_pointer = pointer;
 		_selected = -1;
 		_stick = Vector2.Zero;
+		_stickAimed = false;
 		UiWindowStack.Push( Close );
 		Show();
 		QueueRedraw();
 	}
 
-	private bool ValidTarget => IsInstanceValid( _target ) && _target!.IsInsideTree() &&
+	private bool ValidTarget => _tools != null ? IsInstanceValid( _tools ) && _tools.IsInsideTree()
+		: IsInstanceValid( _target ) && _target!.IsInsideTree() &&
 		_target.Target is { } parent && !parent.IsQueuedForDeletion() && parent.IsVisibleInTree();
 
 	public override void _Process( double delta )
@@ -60,6 +84,8 @@ internal sealed partial class ParkActionWheel : Control
 		UiWindowStack.Remove( Close );
 		Hide();
 		_target = null;
+		_tools = null;
+		_operationTitle = null;
 	}
 
 	public override void _ExitTree() => Close();
@@ -93,17 +119,29 @@ internal sealed partial class ParkActionWheel : Control
 			if ( axis.Axis == JoyAxis.LeftX ) _stick.X = axis.AxisValue;
 			else if ( axis.Axis == JoyAxis.LeftY ) _stick.Y = axis.AxisValue;
 			else return;
-			if ( _stick.Length() < 0.5f ) return;
-			Select( Sector( _stick ) );
+			// The indicator follows the stick back to the middle.
+			if ( _stick.Length() >= 0.5f ) { _stickAimed = true; Select( Sector( _stick ) ); }
+			else if ( _stickAimed && _stick.Length() < 0.35f ) { _stickAimed = false; Select( -1 ); }
 			return;
 		}
-		if ( ev is not InputEventJoypadButton { Pressed: true } button ) return;
+		if ( ev is not InputEventJoypadButton button ) return;
+		// Letting go of the button that holds the wheel takes the aimed action.
+		if ( !button.Pressed )
+		{
+			if ( button.ButtonIndex == JoyButton.Y )
+			{
+				if ( _selected >= 0 ) Confirm();
+				Close();
+			}
+			return;
+		}
 		switch ( button.ButtonIndex )
 		{
-			case JoyButton.B or JoyButton.Y or JoyButton.Start:
+			case JoyButton.B or JoyButton.X or JoyButton.Y or JoyButton.Start:
 				Close();
 				break;
 			case JoyButton.DpadLeft or JoyButton.DpadUp or JoyButton.DpadRight or JoyButton.DpadDown:
+				_stickAimed = false;
 				int step = button.ButtonIndex is JoyButton.DpadLeft or JoyButton.DpadUp ? -1 : 1;
 				Select( _selected < 0 ? 0 : Mathf.PosMod( _selected + step, _items.Count ) );
 				break;
@@ -120,9 +158,11 @@ internal sealed partial class ParkActionWheel : Control
 	{
 		var item = _items[_selected];
 		if ( item.Disabled || !ValidTarget ) return;
-		var target = _target!;
+		var target = _target;
+		var tools = _tools;
 		Close();
-		target.HandleContextMenuAction( item.Id );
+		if ( tools != null ) tools.SelectTool( (TerrainCursorTool)item.Id, playSound: true );
+		else target?.HandleContextMenuAction( item.Id );
 	}
 
 	private void Select( int index )
@@ -138,7 +178,6 @@ internal sealed partial class ParkActionWheel : Control
 		var center = Centre;
 		float radius = Radius;
 		float arc = Mathf.Tau / _items.Count;
-		DrawRect( new Rect2( Vector2.Zero, Size ), new Color( 0, 0.04f, 0.1f, 0.22f ) );
 		void Caption( Vector2 at, string text, float width, int size, Color colour )
 		{
 			var font = ThemeDB.FallbackFont;
@@ -146,6 +185,12 @@ internal sealed partial class ParkActionWheel : Control
 			DrawString( font, at + new Vector2( -width/2, size*0.34f ), text, HorizontalAlignment.Center, width, size, colour );
 		}
 		int fontSize = Mathf.Max( 12, Mathf.RoundToInt( radius * 0.078f ) );
+		if ( _operationTitle is { } title )
+		{
+			var header = new Rect2( center + new Vector2( -1.35f, -1.27f ) * radius, new Vector2( 2.7f, 0.2f ) * radius );
+			DrawRect( header, UiTheme.Color( "radial_menu/draw_rect" ) );
+			Caption( header.GetCenter(), title, header.Size.X * 0.95f, fontSize, Colors.White );
+		}
 		for ( int i = 0; i < _items.Count; i++ )
 		{
 			var item = _items[i];
@@ -164,26 +209,21 @@ internal sealed partial class ParkActionWheel : Control
 			points[66] = points[0];
 			var color = new Color( item.Disabled ? "526573" : item.Destructive ? "be3945" : selected ? "168dda" : "095d9a" );
 			DrawColoredPolygon( points[..66], color );
-			DrawPolyline( points, selected ? Colors.White : new Color( 1,1,1,0.35f ), selected ? 4 : 1.5f, true );
+			DrawPolyline( points, selected ? Colors.White : UiTheme.Color( "radial_menu/draw_polyline" ), selected ? 4 : 1.5f, true );
 			Vector2 pos = origin + direction * radius * 0.65f;
-			var ink = item.Disabled ? new Color( "bac6cd" ) : Colors.White;
+			var ink = item.Disabled ? UiTheme.Color( "radial_menu/ink" ) : Colors.White;
 			Caption( pos + Vector2.Down*radius*0.062f, item.ShortLabel ?? item.Label, radius*0.48f, fontSize, ink );
 			DrawSymbol( pos - Vector2.Down*radius*0.077f, radius*0.057f, item.Id, ink );
 		}
-		DrawCircle( center, radius*0.29f, new Color( "082a47" ) );
-		DrawCircle( center, radius*0.29f, new Color( "80cff6" ), false, 2, true );
-		if ( _selected < 0 )
-			Caption( center, French ? "Choisir" : "Choose", radius*0.5f, fontSize, Colors.White );
-		else
-		{
-			var direction = Vector2.FromAngle( _selected*arc - Mathf.Pi/2 );
-			DrawCircle( center + direction*radius*0.17f, radius*0.068f, Colors.White, true, -1, true );
-		}
-		string hint = French ? "Stick ou croix directionnelle     ×  Valider     ○  Annuler" : "Stick or D-pad     ×  Confirm     ○  Cancel";
+		// Only the indicator sits in the middle: the park stays visible around it.
+		var aim = _selected < 0 ? center : center + Vector2.FromAngle( _selected*arc - Mathf.Pi/2 )*radius*0.17f;
+		DrawCircle( aim, radius*0.082f, UiTheme.Color( "radial_menu/draw_circle" ), true, -1, true );
+		DrawCircle( aim, radius*0.062f, Colors.White, true, -1, true );
+		string hint = French ? $"Visez, puis relâchez  {GameOptions.PadName( "triangle" )}  pour valider     {GameOptions.PadName( "circle" )}  Annuler" : $"Aim, then release  {GameOptions.PadName( "triangle" )}  to confirm     {GameOptions.PadName( "circle" )}  Cancel";
 		if ( _pointer.HasValue ) hint = French ? "Clic gauche   Valider     Clic droit   Annuler" : "Left click   Confirm     Right click   Cancel";
 		if ( _selected >= 0 ) hint = _items[_selected].Label;
 		var bar = new Rect2( center + new Vector2( -radius*1.35f, radius*1.09f ), new Vector2( radius*2.7f, radius*0.2f ) );
-		DrawRect( bar, new Color( "082a47" ) );
+		DrawRect( bar, UiTheme.Color( "radial_menu/draw_rect" ) );
 		Caption( bar.GetCenter(), hint, bar.Size.X*0.95f, fontSize, Colors.White );
 	}
 
@@ -207,6 +247,18 @@ internal sealed partial class ParkActionWheel : Control
 				DrawRect( new Rect2( p-new Vector2(1,0.8f)*r, new Vector2(2,1.3f)*r ), ink, false, r*0.18f );
 				Line(-0.5f,0.5f,-0.5f,1); Line(-0.5f,1,0,0.5f);
 				break;
+			case (int)TerrainCursorTool.Pointer:
+				Line(-0.7f,-1,-0.6f,0.8f); Line(-0.7f,-1,0.9f,0.1f);
+				Line(0.9f,0.1f,0,0.1f); Line(0,0.1f,-0.6f,0.8f); Line(0,0.1f,0.5f,1);
+				break;
+			case (int)TerrainCursorTool.Path:
+				Line(-1,1,-0.45f,-1); Line(1,1,0.45f,-1); Line(0,-1,0,-0.35f); Line(0,0.1f,0,1);
+				break;
+			case (int)TerrainCursorTool.Camera:
+				DrawRect( new Rect2( p+new Vector2(-1,-0.6f)*r, new Vector2(1.3f,1.2f)*r ), ink );
+				Line(0.3f,0,1,-0.55f); Line(1,-0.55f,1,0.55f); Line(1,0.55f,0.3f,0);
+				break;
+			case (int)TerrainCursorTool.Delete:
 			case ObjectInteractor.MenuDestroyId:
 				Line(-1,-0.6f,1,-0.6f); Line(-0.4f,-0.9f,0.4f,-0.9f);
 				Line(-0.7f,-0.4f,-0.55f,0.9f); Line(0.7f,-0.4f,0.55f,0.9f);

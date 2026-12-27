@@ -24,6 +24,7 @@ public sealed partial class MusicPlayer : Node
 	private Tween? _crossfadeTween;
 	private SceneTreeTimer? _crossfadeTimer;
 	private float _volumeScale = 0.6f;
+	private bool _paused;
 
 	private bool _startWhenReady;
 	private Task<AudioStreamWav?>? _preparedNext;
@@ -39,8 +40,9 @@ public sealed partial class MusicPlayer : Node
 	public string CurrentTrackName => _currentTrackIndex >= 0 && _currentTrackIndex < _trackNames.Count
 		? _trackNames[_currentTrackIndex]
 		: "";
-	public bool IsPaused => _activePlayer != null && _activePlayer.StreamPaused;
-	public bool IsPlaying => (_playerA != null && _playerA.Playing) || (_playerB != null && _playerB.Playing);
+	public bool IsPaused => _paused;
+	public bool IsPlaying => (_playerA != null && _playerA.Playing) || (_playerB != null && _playerB.Playing)
+		|| _previewMusic?.IsPlaying == true;
 	public float PlaybackPositionSeconds => _clip is { } clip
 		? (float)_clipFrame / clip.Rate
 		: _activePlayer?.GetPlaybackPosition() ?? 0f;
@@ -49,6 +51,7 @@ public sealed partial class MusicPlayer : Node
 	{
 		_volumeScale = Mathf.Clamp( scale, 0f, 1f );
 		ApplyVolumeScale();
+		_previewMusic?.SetVolumeScale( scale );
 	}
 
 	public override void _Ready()
@@ -317,6 +320,8 @@ public sealed partial class MusicPlayer : Node
 
 	public void Stop()
 	{
+		PreviewParkMusic( null );
+		_paused = false;
 		StopPark();
 		CancelScheduledCrossfade();
 		_crossfadeTween?.Kill();
@@ -345,16 +350,20 @@ public sealed partial class MusicPlayer : Node
 		_preparedNextIndex = -1;
 	}
 
-	public void Pause()
+	public void Pause() => SetPaused( true );
+
+	public void Resume() => SetPaused( false );
+
+	private void SetPaused( bool paused )
 	{
-		_playerA.StreamPaused = true;
-		_playerB.StreamPaused = true;
+		_paused = paused;
+		_previewMusic?.SetPaused( paused );
+		UpdateStreamPause();
 	}
 
-	public void Resume()
+	private void UpdateStreamPause()
 	{
-		_playerA.StreamPaused = false;
-		_playerB.StreamPaused = false;
+		_playerA.StreamPaused = _playerB.StreamPaused = _paused || _previewMusic != null;
 	}
 
 	public void NextTrack()

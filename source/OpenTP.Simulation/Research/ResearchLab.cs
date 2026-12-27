@@ -43,10 +43,14 @@ public sealed class ResearchLab
 	/// <summary>Puts a free team on an object; false when both are busy or it is under way.</summary>
 	public bool Start( int objectId, int goal )
 	{
-		if ( _done.Contains( objectId ) || Array.Exists( _projects, p => p?.ObjectId == objectId ) )
-			return false;
 		var team = Array.IndexOf( _projects, null );
-		if ( team < 0 )
+		return team >= 0 && Assign( team, objectId, goal );
+	}
+
+	/// <summary>Assigns a project to the selected team, replacing its previous project on success.</summary>
+	public bool Assign( int team, int objectId, int goal )
+	{
+		if ( (uint)team >= Teams || _done.Contains( objectId ) || Array.Exists( _projects, p => p?.ObjectId == objectId ) )
 			return false;
 		_projects[team] = new ResearchProject( objectId, goal );
 		return true;

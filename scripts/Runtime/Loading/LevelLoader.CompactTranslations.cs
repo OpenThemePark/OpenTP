@@ -33,8 +33,11 @@ public partial class LevelLoader
 	{
 		private readonly List<(int Mesh, Model.CompactPositionTrack Track, bool Absolute, N.Matrix4x4 Basis, N.Matrix4x4 Frame)> _bindings = new();
 
+		public IReadOnlyList<Model.HierarchyNodeInfo> Nodes { get; }
+
 		public CompactTranslations( IReadOnlyList<Model.HierarchyNodeInfo> nodes, Model.CompactPositionTrack[] tracks, bool absolutePose )
 		{
+			Nodes = nodes;
 			foreach ( var track in tracks )
 			{
 				if ( track.NodeIndex >= nodes.Count ) continue;

@@ -139,8 +139,8 @@ public sealed partial class ParkVisitors : Node3D, INativeVisitorPark, IParkMess
 		park._visitors = new NativeVisitors( park._map, settings.Visitors, settings.Layout,
 			System.Array.ConvertAll( park._sheets, sheets => sheets.Length ), park,
 			new OpenTP.Simulation.Staff.ParkMapRandom( unchecked((uint)System.DateTime.Now.Ticks) ) );
-		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
 		park._busStops = settings.Layout.BusStops.Count;
+		park._arrival = new NativeArrival( settings.Arrival, (uint)level.Calendar.Turn );
 		level.AddChild( park );
 		level.Calendar.Messages.Register( park );
 		park.TakeOverTransports();

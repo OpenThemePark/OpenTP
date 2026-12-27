@@ -13,7 +13,7 @@ public partial class LevelLoader
 		string fileName,
 		Dictionary<string, ImageTexture> texCache,
 		Node3D parent,
-		out SpawnedModelInfo? spawned )
+		out SpawnedModelInfo? spawned, IReadOnlySet<int>? includedMeshes = null )
 	{
 		spawned = null;
 
@@ -42,6 +42,8 @@ public partial class LevelLoader
 		var wrappedTextures = new HashSet<string>( System.StringComparer.OrdinalIgnoreCase );
 		for ( int meshIndex = 0; meshIndex < model.Meshes.Count; meshIndex++ )
 		{
+			if ( includedMeshes != null && !includedMeshes.Contains( meshIndex ) )
+				continue;
 			var mesh = model.Meshes[meshIndex];
 			if ( mesh.Vertices.Length == 0 || mesh.Indices == null || mesh.Indices.Length == 0 )
 				continue;
@@ -182,9 +184,6 @@ public partial class LevelLoader
 			surfaceNameList.Append( name ?? "" );
 		}
 		instance.SetMeta( "SurfaceNames", surfaceNameList.ToString() );
-		if ( advisorDialogue )
-			instance.SetMeta( "AdvisorHiddenAtRest", Enumerable.Range( 0, sourceMeshNames.Length )
-				.Where( i => AdvisorDialogue.HiddenAtRest( sourceMeshNames[i] ) ).ToArray() );
 		
 		parent.AddChild( instance );
 

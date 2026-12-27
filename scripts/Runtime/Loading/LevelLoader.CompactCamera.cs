@@ -124,7 +124,9 @@ public partial class LevelLoader
 
 	private void StartClipCamera( CompactTerrainAnimationState anim )
 	{
-		if ( anim.CameraPath == null ) return;
+		// In wIntro the camera is CameraIntro's: it follows cameram.MD2 and then stays
+		// on the tabletop, so a clip the room script starts later must not take over.
+		if ( anim.CameraPath == null || CurrentLevel.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) ) return;
 		if ( _cameraClip?.Instance == anim.Instance && GodotObject.IsInstanceValid( _clipCamera ) && _clipCamera!.Current )
 		{
 			_cameraClip = anim;

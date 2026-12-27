@@ -18,13 +18,18 @@ public static class EntranceDialog
 		layer.AddChild( dialog );
 		host.AddChild( layer );
 		dialog.Init( level );
-		dialog.Open( gates: true );
-		dialog.VisibilityChanged += () =>
+		SecondScreen.DockDialog( layer, dialog );
+		// Opened once it has moved: leaving its parent takes a window off the stack.
+		Callable.From( () =>
 		{
-			if ( dialog.Visible )
-				return;
-			UiWindowStack.Remove( dialog.Close );
-			layer.QueueFree();
-		};
+			dialog.Open( gates: true );
+			dialog.VisibilityChanged += () =>
+			{
+				if ( dialog.Visible )
+					return;
+				UiWindowStack.Remove( dialog.Close );
+				layer.QueueFree();
+			};
+		} ).CallDeferred();
 	}
 }

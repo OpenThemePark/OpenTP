@@ -16,6 +16,24 @@ public partial class LevelLoader
 	// What a save holds is already standing: no construction is played for it.
 	private bool _placingBuilt;
 
+	/// <summary>Whether the running park belongs to a campaign; otherwise it is free play.</summary>
+	internal bool Campaign { get; private set; }
+
+	// The lobby and the intro office lead to campaign parks; the title screen leaves them.
+	private void TrackSaveMode( string level )
+	{
+		if ( level.Equals( "menu", StringComparison.OrdinalIgnoreCase ) )
+		{
+			Campaign = false;
+			PlayerName = null;
+		}
+		else if ( level.Equals( "lobby", StringComparison.OrdinalIgnoreCase ) || level.Equals( "wIntro", StringComparison.OrdinalIgnoreCase ) )
+			Campaign = true;
+	}
+
+	/// <summary>Free play parks belong to no player.</summary>
+	internal const string FreeSaveFolder = "_free";
+
 	/// <summary>OpenTP's own saves; the original game folder is never written.</summary>
 	internal static string SaveRoot => ProjectSettings.GlobalizePath( "user://saves" );
 
@@ -41,9 +59,10 @@ public partial class LevelLoader
 		}
 	}
 
-	internal void EnterFromFiles( string player, string level, string? path, ParkSnapshot? save )
+	internal void EnterFromFiles( string? player, string level, string? path, ParkSnapshot? save, bool campaign = true )
 	{
 		_explicitSession = true;
+		Campaign = campaign;
 		PlayerName = player;
 		_selectedPath = path;
 		_selectedSave = save;
@@ -129,8 +148,10 @@ public partial class LevelLoader
 
 		var savedPaths = paths.ToHashSet();
 		var exitLinks = new List<TerrainPathPlacement>();
+		var unjoined = new HashSet<Vector2I>();
 		foreach ( var (anchor, saved, footprint) in queued )
 		{
+			if ( saved.QueueOpen ) unjoined.Add( anchor );
 			Vector2I? exit = null;
 			if ( saved.Exit is { } door )
 				foreach ( var direction in PathDirections )
@@ -157,7 +178,7 @@ public partial class LevelLoader
 
 		_terrainModule.PlacePathTiles( paths );
 		_terrainModule.PlacePathTiles( exitLinks );
-		_terrainModule.TryConnectQueues( paths );
+		_terrainModule.TryConnectQueues( paths, unjoined );
 
 		int staff = save.Staff.Count( RestoreStaff );
 		GD.Print( $"[Save] '{Path.GetFileName( _selectedPath )}': {paths.Count} path tiles, {placed} objects " +
@@ -288,17 +309,27 @@ public partial class LevelLoader
 		return save;
 	}
 
-	/// <summary>Writes a new OpenTP save of the running park.</summary>
-	internal bool SaveGame()
+	// The intro office has no park to come back to.
+	internal bool CanSave => Finance != null && CurrentLevel != "wIntro";
+
+	/// <summary>Where a save of this name would go for the running park, or null for an empty name.</summary>
+	internal string? SavePathFor( string name )
 	{
-		// The intro office has no park to come back to.
-		if ( CurrentLevel == "wIntro" || CaptureSave() is not { } save )
+		var safe = string.Concat( name.Split( Path.GetInvalidFileNameChars() ) ).Trim( ' ', '.' );
+		if ( safe.Length == 0 )
+			return null;
+		var folder = SaveDirectory( Campaign ? PlayerName ?? "OpenTP" : FreeSaveFolder );
+		return Path.Combine( folder, CurrentLevel.ToLowerInvariant(), safe + ParkSnapshot.Extension );
+	}
+
+	/// <summary>Writes the running park as an OpenTP save, replacing one of the same name.</summary>
+	internal bool SaveGame( string name )
+	{
+		if ( !CanSave || SavePathFor( name ) is not { } path || CaptureSave() is not { } save )
 			return false;
 		try
 		{
-			string dir = Path.Combine( SaveDirectory( PlayerName ?? "OpenTP" ), save.Level.ToLowerInvariant() );
-			Directory.CreateDirectory( dir );
-			string path = Path.Combine( dir, $"{DateTime.Now:yyyy-MM-dd HH-mm-ss}{ParkSnapshot.Extension}" );
+			Directory.CreateDirectory( Path.GetDirectoryName( path )! );
 			File.WriteAllText( path, save.ToJson() );
 			GD.Print( $"[Save] written '{path}'" );
 			return true;

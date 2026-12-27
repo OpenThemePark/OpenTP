@@ -35,6 +35,10 @@ public sealed partial class ParkTerrainRuntime : IParkTerrainRuntime
 		Vector2I Anchor,
 		List<Vector2I> Footprint );
 
+	internal Node3D? PlacedAt( Vector2I tile )
+		=> _placedObjectAnchorByMapCoord.TryGetValue( tile, out var anchor ) &&
+			_placedObjectsByAnchor.TryGetValue( anchor, out var placed ) ? placed.Root : null;
+
 	internal Vector2I? PlacedAnchor( Node3D root )
 		=> _placedObjectsByAnchor.Values.FirstOrDefault( placed => placed.Root == root )?.Anchor;
 

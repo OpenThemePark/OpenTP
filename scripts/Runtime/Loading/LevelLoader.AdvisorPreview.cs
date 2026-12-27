@@ -89,7 +89,7 @@ public partial class LevelLoader
 
 			// Its own dialogue: the next call goes back to the global model.
 			_advisorDialogue?.QueueFree();
-			var dialogue = new AdvisorDialogue { Name = "ParkIntroduction", Layer = 110 };
+			var dialogue = new AdvisorDialogue { Name = "ParkIntroduction", Layer = AdvisorDialogue.UnderWindows };
 			AddChild( dialogue );
 			dialogue.Setup( this, model );
 			dialogue.Present( voice, lips );
@@ -155,7 +155,7 @@ public partial class LevelLoader
 			_parkPresenter = null;
 			if ( _advisorDialogue == null || !IsInstanceValid( _advisorDialogue ) )
 			{
-				var dialogue = new AdvisorDialogue { Name = "AdvisorDialogue", Layer = 110 };
+				var dialogue = new AdvisorDialogue { Name = "AdvisorDialogue", Layer = AdvisorDialogue.UnderWindows };
 				AddChild( dialogue );
 				try { dialogue.Setup( this, BuildAdvisorModel() ); }
 				catch { dialogue.QueueFree(); throw; }

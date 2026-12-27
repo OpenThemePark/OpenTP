@@ -21,10 +21,14 @@ public partial class IncBuildLayer : CanvasLayer
 	private IncParkInfoDialog _parkDialog = null!;
 	private IncVisitorDialog _visitorDialog = null!;
 	private IncMapDialog _mapDialog = null!;
+	private IncParkAtlasDialog _atlasDialog = null!;
+	private LevelLoader _level = null!;
+	internal ParkMissions Missions { get; private set; } = null!;
 	private ParkCursorController? _cursorController;
 
 	public void Init( LevelLoader loader, float uiScale = 1.0f )
 	{
+		_level = loader;
 		var scale = new GameUiScale( uiScale );
 		Layer       = 25;
 		ProcessMode = ProcessModeEnum.Always;
@@ -36,31 +40,38 @@ public partial class IncBuildLayer : CanvasLayer
 
 		_attractDialog = new IncAttractDialog();
 		root.AddChild( _attractDialog );
+		SecondScreen.DockDialog( this, _attractDialog );
 		_attractDialog.Init( loader, scale );
 		_attractDialog.PlaceRequested += OnPlaceRequested;
 		_attractDialog.CanPlace = definition => _cursorController?.CanSelectFromCatalogue( definition ) ?? true;
 
 		_parkAwardsDialog = new IncParkAwardsDialog();
 		root.AddChild( _parkAwardsDialog );
+		SecondScreen.DockDialog( this, _parkAwardsDialog );
 		_parkAwardsDialog.Init( loader, scale );
 
 		_attractListDialog = new IncAttractionListDialog();
 		root.AddChild( _attractListDialog );
+		SecondScreen.DockDialog( this, _attractListDialog );
 		_attractListDialog.Init( loader, scale );
 		RideDialog.ShowList = () => _attractListDialog.Open();
 
 		_hireStaffDialog = new IncHireStaffDialog();
 		root.AddChild( _hireStaffDialog );
+		SecondScreen.DockDialog( this, _hireStaffDialog );
 		_hireStaffDialog.Init( loader, scale );
 		_hireStaffDialog.HireRequested = slot => _cursorController?.BeginStaffPlacement( slot );
 
 		_researchLabDialog = new IncResearchLabDialog();
 		root.AddChild( _researchLabDialog );
+		SecondScreen.DockDialog( this, _researchLabDialog );
 		_researchLabDialog.Init( loader, scale );
 
 		_bottomBar = new IncBottomBar();
 		root.AddChild( _bottomBar );
-		_bottomBar.Init( scale, OnBottomBarCommand );
+		_bottomBar.Init( loader, scale, OnBottomBarCommand );
+		// Below, the dock holds the left corner, so the categories move right.
+		SecondScreen.Dock( this, _bottomBar, _bottomBar.SetLower );
 
 		_staffDialog = Window( new IncStaffDialog() );
 		_trainingDialog = Window( new IncTrainingDialog() );
@@ -69,6 +80,7 @@ public partial class IncBuildLayer : CanvasLayer
 		_parkDialog = Window( new IncParkInfoDialog() );
 		_visitorDialog = Window( new IncVisitorDialog() );
 		_mapDialog = Window( new IncMapDialog() );
+		AddLowerScreenMap( root, scale );
 		_staffDialog.Hire = _hireStaffDialog.Open;
 		_staffDialog.Train = _trainingDialog.Show;
 		_trainingDialog.ShowStaff = () => _staffDialog.Open();
@@ -77,25 +89,53 @@ public partial class IncBuildLayer : CanvasLayer
 		{
 			root.AddChild( window );
 			window.Init( loader );
+			SecondScreen.DockDialog( this, window );
 			return window;
 		}
 
-		var missions = new ParkMissions();
+		var missions = Missions = new ParkMissions();
 		AddChild( missions );
 		missions.Init( loader );
+		// Cover the desktop preview of the lower screen as well as the park HUD.
+		var atlasLayer = new CanvasLayer { Name = "ParkAtlasLayer", Layer = 125 };
+		AddChild( atlasLayer );
+		_atlasDialog = new IncParkAtlasDialog { Name = "ParkAtlas" };
+		atlasLayer.AddChild( _atlasDialog );
+		_atlasDialog.Init( loader );
+		_atlasDialog.BindMissions( missions );
 		_missionDialog = new IncMissionDialog();
 		root.AddChild( _missionDialog );
+		SecondScreen.DockDialog( this, _missionDialog );
 		_missionDialog.Init( missions, loader );
 		missions.Announce += _missionDialog.Open;
 		var tracker = new IncObjectiveTracker();
 		root.AddChild( tracker );
 		tracker.Init( missions, loader, _missionDialog.Open );
 		_researchLabDialog.Obstacle = () => missions.Here && missions.Mission?.BlockingObstacle is { ResearchEffort: > 0 } blocking
-			? (blocking.Type, blocking.ResearchEffort, UiText.ObjectSign( blocking.Type )?.Replace( '\n', ' ' ) ?? $"#{blocking.Type}")
+			? (blocking.Type, blocking.ResearchEffort, ParkMissions.OperationName( missions.Number ))
 			: null;
 
 		_cameraStaticOverlay = new IncCameraStaticOverlay();
 		root.AddChild( _cameraStaticOverlay );
+	}
+
+	// The lower screen's own map, under the toolbar. It only exists on screen while docked.
+	private void AddLowerScreenMap( Control root, GameUiScale scale )
+	{
+		var map = _mapDialog.CreateLiveMap();
+		map.Name = "LowerMap";
+		map.Visible = false;
+		map.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
+		// Between the categories and the tools.
+		map.OffsetTop = IncBottomBar.LowerHeight + 16;
+		map.OffsetBottom = -(IncBottomBar.LowerHeight + 16);
+		root.AddChild( map );
+		SecondScreen.Dock( this, map, docked =>
+		{
+			map.Visible = docked;
+			// Just above the background, so every button and popup takes the finger first.
+			if ( docked ) map.GetParent().MoveChild( map, 1 );
+		} );
 	}
 
 	public void BindCursorController( ParkCursorController cursorController )
@@ -109,15 +149,40 @@ public partial class IncBuildLayer : CanvasLayer
 		_bottomBar.SetVisible( visible );
 	}
 
+	internal IncAttractDialog? ActiveCatalogue => _attractDialog.PadActive ? _attractDialog : null;
+
 	internal void ToggleParkMap()
 	{
-		if ( _mapDialog.Visible ) _mapDialog.Close();
-		else if ( !UiWindowStack.HasAny ) _mapDialog.Open( overview: false );
+		if ( _atlasDialog.Visible ) _atlasDialog.Close();
+		else if ( _mapDialog.Visible ) _mapDialog.Close();
+		else if ( !UiWindowStack.HasAny ) OpenParkMap();
+	}
+
+	private void OpenParkMap()
+	{
+		if ( ParkAtlas.HasPark( _level.CurrentLevel ) )
+			_atlasDialog.Open();
+		else
+			_mapDialog.Open( overview: false );
 	}
 
 	internal void ShowFinances( Node3D root ) => _attractFinanceDialog.OpenFor( root );
 
 	internal void ShowVisitor( int id ) => _visitorDialog.OpenFor( id );
+
+	internal void OpenResearchLab() => _researchLabDialog.Open();
+
+	internal void OpenObjectives()
+	{
+		if ( !_level.IsWorldPark )
+			_missionDialog.Open();
+	}
+
+	internal void OpenTraining()
+	{
+		if ( !_level.IsWorldPark )
+			_trainingDialog.Show( null );
+	}
 
 	public void OpenParkAwards( string parkName = "" )
 	{
@@ -147,13 +212,15 @@ public partial class IncBuildLayer : CanvasLayer
 				_staffDialog.Open();
 				break;
 			case "staff_train":
-				_trainingDialog.Show( null );
+				OpenTraining();
 				break;
 			// Locating is what the map does.
 			case "staff_locate":
 			case "visitor_locate":
-			case "map_park":
 				_mapDialog.Open( overview: false );
+				break;
+			case "map_park":
+				OpenParkMap();
 				break;
 			case "map_overview":
 				_mapDialog.Open( overview: true );
@@ -182,7 +249,7 @@ public partial class IncBuildLayer : CanvasLayer
 			case "park_stats":
 				_parkDialog.Open( gates: false );
 				break;
-			case "challenges":
+			case "challenges" when !_level.IsWorldPark:
 				_missionDialog.OpenChallenges();
 				break;
 			case "staff_hire":
@@ -192,10 +259,10 @@ public partial class IncBuildLayer : CanvasLayer
 				_parkAwardsDialog.Open();
 				break;
 			case "objectives":
-				_missionDialog.Open();
+				OpenObjectives();
 				break;
 			case "research_lab":
-				_researchLabDialog.Open();
+				OpenResearchLab();
 				break;
 		}
 	}

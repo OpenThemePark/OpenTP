@@ -158,6 +158,10 @@ public partial class LevelLoader
 			var outgoing = i < line.Count - 1 ? line[i + 1] - line[i] : Vector2I.Zero;
 			int mask = (incoming == Vector2I.Zero ? 0 : FenceBit( -incoming ))
 				| (outgoing == Vector2I.Zero ? 0 : FenceBit( outgoing ));
+			// tp.exe 0053aa1d..0053aa54 adds the opposite neighbour (004d8c00)
+			// at the two gate cells. The rail meets the gate across the whole block.
+			if ( i == 0 || i == line.Count - 1 )
+				mask |= FenceBit( i == 0 ? -outgoing : incoming );
 			var (name, angle) = HoardingPiece( mask );
 
 			if ( incoming != Vector2I.Zero && outgoing != Vector2I.Zero )

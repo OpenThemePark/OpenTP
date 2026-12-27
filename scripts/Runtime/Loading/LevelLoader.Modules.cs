@@ -85,7 +85,7 @@ public partial class LevelLoader
 				var levelName = _deferredMusicLevel;
 				_deferredMusicLevel = "";
 
-				var musicPlayer = new MusicPlayer();
+				var musicPlayer = new MusicPlayer { Name = "ParkMusic" };
 				_owner.AddChild( musicPlayer );
 				musicPlayer.LoadParkMusic( levelName,
 					() => OpenTP.MusicSequencer.LevelFromVisitors( _owner.Visitors?.OnFootCount ?? 0 ) );
@@ -539,6 +539,7 @@ public partial class LevelLoader
 				if ( anim.Tabletop is {} loop )
 				{
 					loop.Phase = ( loop.Phase + delta * 1000 / System.Math.Max( 0.1, _owner.AnimationTickMs ) ) % ( loop.End - loop.Start );
+					loop.Seconds += delta;
 					_owner.RebuildTransformAnimatedMesh( anim, loop.Start + (float)loop.Phase, loop );
 				}
 				if ( anim.HasCompleted || !anim.IsPlaying )

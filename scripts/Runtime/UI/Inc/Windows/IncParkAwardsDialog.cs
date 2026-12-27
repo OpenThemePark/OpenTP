@@ -205,10 +205,9 @@ public sealed partial class IncParkAwardsDialog : Control
 
         _titleLabel = IncWindowSkin.Title( BuildTitleText(), _scale.F( 1 ) );
         titleRow.AddChild( _titleLabel );
+        titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 
         // Slots 0x36C5 (help) and 0x36B1 (close).
-        titleRow.AddChild( IncWindowSkin.Help( _scale.F( 32 ) ) );
-        titleRow.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
     }
 
     // Slot 0x36B2 — content sheet + 4×2 award grid.
@@ -220,7 +219,7 @@ public sealed partial class IncParkAwardsDialog : Control
             SizeFlagsVertical   = SizeFlags.ExpandFill,
         };
         outer.AddChild( _contentFrame );
-        UiViewportHelper.AddFlatBackdrop( _contentFrame, IncWindowSkin.SheetColour );
+        UiViewportHelper.AddFlatBackdrop( _contentFrame, IncWindowSkin.SheetColour, rim: true );
 
         var contentMargin = new MarginContainer();
         contentMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );

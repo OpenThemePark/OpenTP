@@ -58,6 +58,16 @@ public partial class LevelLoader
 				Label: "feature",
 				WhichUiTypeFilter: 4 ) );
 
+		// wIntro is a room with a model on its table. Its seaplane feature flies in the
+		// room itself, across the intro camera, so it is left out.
+		if ( CurrentLevel.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
+			foreach ( var item in installed.Where( item => item.WadName.Equals( "seaplane", System.StringComparison.OrdinalIgnoreCase ) ).ToList() )
+			{
+				item.RootNode.GetParent()?.RemoveChild( item.RootNode );
+				item.RootNode.QueueFree();
+				installed = installed.Where( other => other != item ).ToList();
+			}
+
 		if ( TransportAnimationTest )
 			foreach ( var item in installed )
 				if ( item.WadName.ToLowerInvariant() is "bus" or "heli" or "mono" or "seaplane" or "ferry" )

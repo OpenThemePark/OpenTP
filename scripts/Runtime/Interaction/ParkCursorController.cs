@@ -134,8 +134,55 @@ public partial class ParkCursorController : Node
 		_objectPreviewInOutTexture = TpiLoader.LoadTexture( "generic/dynamic/textures/m_inout.fsh" );
 	}
 
+	private bool _repeatPlacement;
+	private IGameObject? _afterConnection;
+	internal bool DrawingPath => _tool == TerrainCursorTool.Path;
+	internal bool ExtendingPath => DrawingPath && _pathAnchor.HasValue;
+
+	internal void PlacePadPath()
+	{
+		if ( !DrawingPath || !ShouldProcessCursor() || _context.ParkCamera is not {} camera ) return;
+		var centre = GetViewport().GetVisibleRect().GetCenter();
+		if ( _context.Terrain.TryProjectMouseToTerrainTileWorld( camera, centre, out var tile, out _ ) )
+			HandlePathClick( tile, pad: true );
+	}
+
+	internal bool Placing => _pendingPlacementObject?.Metadata != null;
+	internal bool Repeating => _repeatPlacement;
+	internal int PendingTurns => _pendingPlacementObject?.Metadata?.PlacementTurns ?? -1;
+	internal bool Selecting => _tool == TerrainCursorTool.Pointer && !Placing &&
+		_pendingLandPurchaseObject == null && _pendingStaffSlot == null && !HasNode( "PatrolEditor" );
+
+	internal void CopyOrRepeat( Vector2 centre )
+	{
+		if ( Placing )
+		{
+			if ( _pendingPlacementObject!.Metadata!.IsSpecial ) return;
+			_repeatPlacement = !_repeatPlacement;
+			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Toggle );
+		}
+		else if ( Selecting && ObjectInteractor.Pick( GetTree(), centre, o => o.IsVisibleInTree() )?.Target is {} target )
+			PickUpCopy( target );
+	}
+
+	internal bool CancelPadTool()
+	{
+		if ( Selecting || HasNode( "PatrolEditor" ) ) return false;
+		if ( ExtendingPath )
+		{
+			_pathAnchor = null;
+			HidePreview();
+			return true;
+		}
+		SetTool( TerrainCursorTool.Pointer );
+		SelectionRestored?.Invoke();
+		return true;
+	}
+
 	public void SetTool( TerrainCursorTool tool )
 	{
+		_repeatPlacement = false;
+		if ( tool != TerrainCursorTool.ExitPath ) _afterConnection = null;
 		EndRideConnection();
 		_tool = tool;
 		_pendingPlacementObject = null;
@@ -164,16 +211,19 @@ public partial class ParkCursorController : Node
 	}
 
 	// W turns the object being placed by a quarter turn; the model, its tiles and its doors follow.
-	private void TurnPendingObject()
+	internal void TurnPendingObject( int step = 1 )
 	{
+		if ( !Placing ) return;
 		var pending = _pendingPlacementObject!;
 		_pendingPlacementObject = new TpiGameObject( pending.SubDir, pending.WadName, pending.WadPath,
-			pending.Metadata!.Turned( pending.Metadata.PlacementTurns + 1 ) );
+			pending.Metadata!.Turned( pending.Metadata.PlacementTurns + step ) );
 		HidePreview();
 	}
 
 	public void BeginObjectPlacement( IGameObject definition )
 	{
+		_repeatPlacement = false;
+		_afterConnection = null;
 		if ( definition.Metadata == null && !IsLandPurchaseDefinition( definition ) )
 			return;
 
@@ -232,6 +282,7 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingPlacementObject?.Metadata != null )
 		{
+			hoveredTile = CentredAnchor( _pendingPlacementObject.Metadata, hoveredTile );
 			var previewTiles = BuildObjectFootprint( _pendingPlacementObject.Metadata, hoveredTile );
 			var track = _context.Loader.CoasterPlan( _pendingPlacementObject.Metadata.Id, hoveredTile,
 				previewTiles.Select( tile => tile.Coord ) );
@@ -263,7 +314,9 @@ public partial class ParkCursorController : Node
 					_pathAnchor.HasValue
 						? BuildOrthogonalPath( _pathAnchor.Value, hoveredTile, disableLPositioning: true )
 						: BuildOrthogonalPath( hoveredTile, hoveredTile, disableLPositioning: true );
-				SyncPathPreview( pathTiles );
+				if ( GamepadControls.GridActive && pathTiles.Count == 1 && _pathAnchor == hoveredTile )
+					HidePreview();
+				else SyncPathPreview( pathTiles );
 				break;
 			case TerrainCursorTool.Queue:
 				ProcessQueuePreview( hoveredTile );
@@ -341,7 +394,7 @@ public partial class ParkCursorController : Node
 
 		if ( _pendingPlacementObject != null )
 		{
-			HandleObjectPlacementClick( hoveredTile );
+			HandleObjectPlacementClick( _pendingPlacementObject.Metadata is { } info ? CentredAnchor( info, hoveredTile ) : hoveredTile );
 			GetViewport()?.SetInputAsHandled();
 			return;
 		}
@@ -447,7 +500,7 @@ public partial class ParkCursorController : Node
 		if ( viewport == null )
 			return false;
 
-		var mousePos = viewport.GetMousePosition();
+		var mousePos = GamepadControls.GridActive ? viewport.GetVisibleRect().GetCenter() : viewport.GetMousePosition();
 		var visible = viewport.GetVisibleRect();
 		if ( mousePos.X < 0f || mousePos.Y < 0f || mousePos.X > visible.Size.X || mousePos.Y > visible.Size.Y )
 			return false;
@@ -468,41 +521,30 @@ public partial class ParkCursorController : Node
 		};
 	}
 
-	private void HandlePathClick( Vector2I hoveredTile )
+	private void HandlePathClick( Vector2I hoveredTile, bool pad = false )
 	{
-		if ( !_pathAnchor.HasValue )
+		if ( !_pathAnchor.HasValue && TryResumeQueue( hoveredTile ) ) return;
+		var stroke = BuildOrthogonalPath( _pathAnchor ?? hoveredTile, hoveredTile, disableLPositioning: true );
+		if ( !CanLayPath( stroke ) )
 		{
-			if ( TryResumeQueue( hoveredTile ) )
-				return;
-
-			var initialPath = BuildOrthogonalPath( hoveredTile, hoveredTile );
-			if ( !CanLayPath( initialPath ) )
-			{
-				UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error3 );
-				SyncPathPreview( initialPath );
-				return;
-			}
-
+			UiSoundPlayer.Play( _pathAnchor.HasValue ? UiSoundPlayer.UiSound.Error : UiSoundPlayer.UiSound.Error3 );
+			SyncPathPreview( stroke );
+			return;
+		}
+		// Mouse clicks mark the start and end. A on the pad commits immediately,
+		// then continues from the last tile actually built, including snapped turns.
+		if ( !pad && !_pathAnchor.HasValue )
+		{
 			_pathAnchor = hoveredTile;
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
-			SyncPreview( initialPath, PreviewKind.Path, true );
+			SyncPreview( stroke, PreviewKind.Path, true );
 			return;
 		}
-
-		var previewTiles = BuildOrthogonalPath( _pathAnchor.Value, hoveredTile, disableLPositioning: true );
-		if ( !CanLayPath( previewTiles ) )
-		{
-			UiSoundPlayer.Play( UiSoundPlayer.UiSound.Error );
-			SyncPathPreview( previewTiles );
-			return;
-		}
-		LayPaidPath( previewTiles );
-		UiSoundPlayer.Play( _context.Terrain.TryConnectQueues( previewTiles )
-			? UiSoundPlayer.UiSound.ConnectPath : UiSoundPlayer.UiSound.LayPath );
-		_pathAnchor = null;
+		LayPaidPath( stroke );
+		UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );
+		_pathAnchor = pad ? stroke[^1] : null;
 		HidePreview();
 	}
-
 
 	private void HandleDeleteClick( Vector2I hoveredTile )
 	{
@@ -580,12 +622,17 @@ public partial class ParkCursorController : Node
 		else
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayRide );
 
+		var next = _repeatPlacement && CanSelectFromCatalogue( _pendingPlacementObject ) ? _pendingPlacementObject : null;
 		_pendingPlacementObject = null;
 		HidePreview();
 		void Connect()
 		{
 			if ( queueStarted )
+			{
 				BeginQueue( hoveredTile );
+				_afterConnection = next;
+			}
+			else ResumeSeries( next );
 		}
 
 		// A track ride bought without a design has its track built before its queue.
@@ -596,6 +643,14 @@ public partial class ParkCursorController : Node
 			builder.Start( _context.Loader, _context.Terrain, placedNode, placedInfo, hoveredTile, Connect );
 		}
 		else Connect();
+	}
+
+	private void ResumeSeries( IGameObject? next )
+	{
+		_repeatPlacement = false;
+		if ( next == null || !CanSelectFromCatalogue( next ) ) return;
+		BeginObjectPlacement( next );
+		_repeatPlacement = true;
 	}
 
 	private bool CanAfford( int cost ) => _context.Loader.Finance?.CanAfford( cost ) ?? true;
@@ -898,6 +953,17 @@ public partial class ParkCursorController : Node
 		cached = BuildPreviewMaterial( texture, rotate180: rotate180, flipHorizontal: false, rotateQuarterTurns: normalizedTurns );
 		_objectPreviewVariantMaterials[key] = cached;
 		return cached;
+	}
+
+	// Objects are anchored on a corner tile: put their middle under the cursor instead,
+	// so that they turn in place.
+	private static Vector2I CentredAnchor( TpiObjectInfo obj, Vector2I cursor )
+	{
+		var cells = PlacementValidator.GetPlacedShapeCells( obj, 0, 0 );
+		if ( cells.Count == 0 )
+			return cursor;
+		return cursor - new Vector2I( (cells.Min( c => c.TileX ) + cells.Max( c => c.TileX )) / 2,
+			(cells.Min( c => c.TileY ) + cells.Max( c => c.TileY )) / 2 );
 	}
 
 	private static List<ObjectPreviewTile> BuildObjectFootprint( TpiObjectInfo obj, Vector2I anchor )

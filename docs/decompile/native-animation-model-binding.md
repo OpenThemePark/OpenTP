@@ -295,3 +295,14 @@ The retained Ghidra dossier for `FUN_004ddae0` (`gates-track-pose-04/evidence.js
 
 This narrows the native question but does not explain the reported right-blade inversion. Do not add a per-blade or global transform-order fix until the two Arabian target-state modes and a native pose comparison are verified.
 
+## Node visibility
+
+Read in `Game.exe` with Ghidra 12.1.4 (decompilation only, not traced at run time).
+
+- A clip header holds a node list: count at `+0x1a`, pointer at `+0x38`, 16-bit node indices (below `model+0x44` a mesh record of `0xa0` bytes, else a helper of `0x58`).
+- Starting a clip (`004df220`) calls `004defa0`, which sets node flag `0x10` on each listed node unless the node has `0x80000000`.
+- Replacing it (`004df220` calls `004de800` with the old clip) clears `0x10` on the old list and on every node the old clip's tracks target. With owner flag `8`, every node is cleared.
+- A track with flag `0x20000` (`004ddae0`) takes the last key whose absolute tick has passed: a positive key clears `0x10`, zero or negative sets it.
+- The transform walk (`00499b30`) does not test `0x10` and recurses into all children; it skips subtrees only on `0x40000000`. The save writer (`004c4f80`) stores the bit per node. The draw call that reads it was not located.
+- At instance creation (`00499720`) a marker with type bits `0x30` on a node flagged `0x400` starts with `0x10` in its marker state.
+

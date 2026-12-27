@@ -11,8 +11,11 @@ using System.Linq;
 /// </summary>
 public sealed partial class IncMissionDialog : Control
 {
-	private static readonly Color Ink = Colors.White, Label_ = new( "d9e46a" ), Accent = new( "7fc4ff" ),
-		Title = new( "ffffff" ), Arrow = new( "d8f000" );
+	private static Color Ink => Colors.White;
+	private static Color Label_ => UiTheme.Color( "objectives/label" );
+	private static Color Accent => UiTheme.Color( "objectives/accent" );
+	private static Color Title => UiTheme.Color( "objectives/title" );
+	private static Color Arrow => UiTheme.Color( "objectives/arrow" );
 
 	// ui.wad/objectim.MD2 picture of each mission, matched on what the pictures show.
 	private static readonly int[] MissionPictures = { 9, 11, 2, 14, 3, 7, 5, 4, 10, 12, 4, 16, 13, 15, 4, 6, 8, 3 };
@@ -49,6 +52,7 @@ public sealed partial class IncMissionDialog : Control
 		_loader = loader;
 		_close = Close;
 		Name = "MissionDialog";
+		AddToGroup( "mission_dialog" );
 		MouseFilter = MouseFilterEnum.Stop;
 		ProcessMode = ProcessModeEnum.Always;
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -112,15 +116,84 @@ public sealed partial class IncMissionDialog : Control
 		_details.Text = _page == Page.Mail ? Caption( 859 ) : T( "Back to the mail", "Revenir au message" );
 		// The shoulder buttons switch tabs: said only with a pad at hand.
 		_previousTab.Modulate = _nextTab.Modulate = new Color( 1, 1, 1, Input.GetConnectedJoypads().Count > 0 ? 1 : 0 );
+		SizeTexts( this, SecondScreen.Instance?.Shows( this ) == true );
+		ShowPadButtons();
+	}
+
+	// ── Pad: every action has its button, there is no cursor to move here ─────
+
+	private Button _help = null!, _dismiss = null!;
+
+	/// <summary>A button of the pad, already remapped.</summary>
+	public void Pad( JoyButton button )
+	{
+		void Press( Button target )
+		{
+			if ( target.Visible && !target.Disabled )
+				target.EmitSignal( BaseButton.SignalName.Pressed );
+		}
+		switch ( button )
+		{
+			case JoyButton.A: Press( _accept.Visible ? _accept : _proceed ); break;
+			case JoyButton.B: Press( _dismiss ); break;
+			case JoyButton.X: Press( _help ); break;
+			case JoyButton.Y: Press( _voice ); break;
+			case JoyButton.RightStick: Press( _details ); break;
+			case JoyButton.LeftShoulder or JoyButton.RightShoulder:
+				Press( button == JoyButton.LeftShoulder ? _objectivesTab : _challengesTab );
+				break;
+			case JoyButton.DpadUp or JoyButton.DpadDown:
+				int by = button == JoyButton.DpadUp ? -1 : 1;
+				if ( !_onChallenges )
+				{
+					_scroll.ScrollVertical += by * 120;
+					break;
+				}
+				int count = Offered().Count;
+				if ( count < 2 )
+					break;
+				_challenge = Math.Clamp( _challenge + by, 0, count - 1 );
+				_page = Page.Mail;
+				Build();
+				break;
+		}
+	}
+
+	private void ShowPadButtons()
+	{
+		bool pad = Input.GetConnectedJoypads().Count > 0;
+		foreach ( var (button, prompt) in new[] { (_accept, "cross"), (_proceed, _accept.Visible ? "" : "cross"),
+			(_voice, "triangle"), (_help, "square"), (_dismiss, "circle") } )
+		{
+			button.Icon = pad && prompt.Length > 0 ? GD.Load<Texture2D>( GameOptions.PadIcon( prompt ) ) : null;
+			button.AddThemeConstantOverride( "icon_max_width", 40 );
+		}
+		if ( pad )
+			_details.Text += "   (R3)";
+	}
+
+
+	// The lower screen is a few inches wide: its texts are written larger.
+	private static void SizeTexts( Node node, bool small )
+	{
+		if ( node is Label or Button or Tree )
+		{
+			var control = (Control)node;
+			if ( !control.HasMeta( "font_size" ) )
+				control.SetMeta( "font_size", control.GetThemeFontSize( "font_size" ) );
+			// Buttons grow less: the footer has to stay on one row.
+			float factor = !small ? 1 : node is Button ? 1.15f : 1.45f;
+			control.AddThemeFontSizeOverride( "font_size", Mathf.RoundToInt( control.GetMeta( "font_size" ).AsInt32() * factor ) );
+		}
+		foreach ( var child in node.GetChildren() )
+			SizeTexts( child, small );
 	}
 
 	private void ShowMission()
 	{
 		int number = _missions.Number;
 		var mission = _missions.Mission;
-		var operation = UiText.Personnel( "OPERATION", number );
-		if ( operation.Length == 0 )
-			operation = $"Mission {number + 1}";
+		var operation = ParkMissions.OperationName( number );
 		_heading.Text = operation;
 		_subject.Text = operation;
 		_from.Text = UiText.Personnel( "TAG_SYSTEM", 173 );
@@ -252,7 +325,7 @@ public sealed partial class IncMissionDialog : Control
 	{
 		_challenges = ParkChallenges.Load();
 
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.35f ) };
+		var shade = new ColorRect { Color = UiTheme.Color( "objectives/shade_color" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( shade );
 
@@ -279,10 +352,10 @@ public sealed partial class IncMissionDialog : Control
 		titleBar.AddChild( header );
 		_window = IncWindowSkin.Title( "", 1, 40 );
 		header.AddChild( _window );
-		var help = IncWindowSkin.Help( 60, () => { _page = _page == Page.Help ? Page.Mail : Page.Help; Build(); } );
+		var help = _help = IncWindowSkin.Help( 60, () => { _page = _page == Page.Help ? Page.Mail : Page.Help; Build(); } );
 		help.Name = "mission_help";
 		header.AddChild( help );
-		var dismiss = IncWindowSkin.Close( 60, Close );
+		var dismiss = _dismiss = IncWindowSkin.Close( 60, Close );
 		dismiss.Name = "mission_dismiss";
 		header.AddChild( dismiss );
 
@@ -321,7 +394,6 @@ public sealed partial class IncMissionDialog : Control
 		_heading.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_heading.CustomMinimumSize = new Vector2( 0, 100 );
 		_heading.VerticalAlignment = VerticalAlignment.Center;
-		Shadow( _heading );
 		left.AddChild( _heading );
 		var frame = new PanelContainer();
 		frame.AddThemeStyleboxOverride( "panel", Screen() );
@@ -338,7 +410,6 @@ public sealed partial class IncMissionDialog : Control
 		// The head of the mail, as the original: sender, recipient, subject, the portrait to the right.
 		var envelope = Row( 20 );
 		mail.AddChild( envelope );
-		_portrait = Picture( new Vector2( 112, 112 ) );
 		var fields = Column( 4 );
 		fields.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		envelope.AddChild( fields );
@@ -359,6 +430,8 @@ public sealed partial class IncMissionDialog : Control
 		}
 		_to = Field( 855 );
 		_subject = Field( 857 );
+		// A square picture on the right, as in the original.
+		_portrait = Picture( new Vector2( 128, 128 ) );
 		envelope.AddChild( _portrait );
 
 		_scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -406,8 +479,8 @@ public sealed partial class IncMissionDialog : Control
 				_missions.Complete();
 		} );
 		_proceed.CustomMinimumSize = new Vector2( 360, 68 );
-		_proceed.AddThemeStyleboxOverride( "disabled", IncWindowSkin.Box( new Color( "5c6773" ), 14, 12 ) );
-		_proceed.AddThemeColorOverride( "font_disabled_color", new Color( "b8bec6" ) );
+		_proceed.AddThemeStyleboxOverride( "disabled", IncWindowSkin.Box( UiTheme.Color( "objectives/proceed_disabled" ), 14, 12 ) );
+		_proceed.AddThemeColorOverride( "font_disabled_color", UiTheme.Color( "objectives/proceed_font_disabled_color" ) );
 		footer.AddChild( _proceed );
 
 		_missions.Announce += () => { if ( Visible ) Build(); };
@@ -453,7 +526,7 @@ public sealed partial class IncMissionDialog : Control
 		{
 			var header = new PanelContainer { CustomMinimumSize = new Vector2( width, 56 ),
 				SizeFlagsHorizontal = width == 0 ? SizeFlags.ExpandFill : SizeFlags.Fill };
-			header.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( "1d4f86" ), 10, 8 ) );
+			header.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( UiTheme.Color( "objectives/header_panel" ), 10, 8 ) );
 			var label = Text( caption, 25, Colors.White );
 			label.HorizontalAlignment = HorizontalAlignment.Center;
 			header.AddChild( label );
@@ -557,7 +630,7 @@ public sealed partial class IncMissionDialog : Control
 		bool counted = requirement.Target > 1;
 
 		var row = Row( 12 );
-		var mark = Text( requirement.Met ? "✔" : "", 24, new Color( "5cff6a" ) );
+		var mark = Text( requirement.Met ? "✔" : "", 24, UiTheme.Color( "objectives/mark" ) );
 		mark.CustomMinimumSize = new Vector2( 24, 0 );
 		row.AddChild( mark );
 		var lines = Column( 0 );
@@ -613,13 +686,6 @@ public sealed partial class IncMissionDialog : Control
 		return label;
 	}
 
-	private static void Shadow( Label label )
-	{
-		label.AddThemeColorOverride( "font_shadow_color", new Color( 0, 0, 0, 0.45f ) );
-		label.AddThemeConstantOverride( "shadow_offset_x", 3 );
-		label.AddThemeConstantOverride( "shadow_offset_y", 3 );
-	}
-
 	private static TextureRect Picture( Vector2 size ) => new()
 	{
 		CustomMinimumSize = size,
@@ -633,8 +699,8 @@ public sealed partial class IncMissionDialog : Control
 	private static StyleBoxFlat Screen()
 	{
 		var box = Box( Colors.Black, 16, 14 );
-		box.BorderColor = new Color( "3d7fc2" );
-		box.SetBorderWidthAll( 6 );
+		box.BorderColor = UiTheme.Color( "objectives/border_color" );
+		box.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
 		return box;
 	}
 
@@ -662,7 +728,7 @@ public sealed partial class IncMissionDialog : Control
 	{
 		foreach ( var state in new[] { "normal", "hover", "pressed" } )
 		{
-			var box = Box( open ? IncWindowSkin.SheetColour : state == "normal" ? new Color( "12365a" ) : new Color( "1b4a78" ), 14, 12 );
+			var box = Box( open ? IncWindowSkin.SheetColour : state == "normal" ? UiTheme.Color( "objectives/box_normal" ) : UiTheme.Color( "objectives/box_normal_2" ), 14, 12 );
 			box.CornerRadiusBottomLeft = box.CornerRadiusBottomRight = 0;
 			tab.AddThemeStyleboxOverride( state, box );
 		}
@@ -676,8 +742,8 @@ public sealed partial class IncMissionDialog : Control
 		foreach ( var (state, colour) in new[] { ("normal", "1d4f86"), ("hover", "3f9bea"), ("pressed", "256bb0") } )
 		{
 			var box = Box( new Color( colour ), 10, 10 );
-			box.BorderColor = new Color( "9fd0ff" );
-			box.SetBorderWidthAll( 3 );
+			box.BorderColor = UiTheme.Color( "objectives/border_color_2" );
+			box.SetBorderWidthAll( UiTheme.Size( "button_border" ) );
 			button.AddThemeStyleboxOverride( state, box );
 		}
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )

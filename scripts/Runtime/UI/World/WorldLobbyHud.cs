@@ -157,12 +157,8 @@ internal sealed partial class WorldLobbyHud : Control
 			Display( button.Disabled ? 1 : 0 );
 		}
 
-		Model( "islandlobby", 28, 855, 476, 1521, -1, 1, 0 );
-		Model( "f_lobbutbg", 67, 1273, 438, 1484, -1, 2, 0 );
-		ButtonAt( "b_entpark", 68, 1114, 221, 1267, 345, controller.Enter );
-		ButtonAt( "b_worldview", 68, 946, 221, 1099, 346, null );
-		ButtonAt( "b_lobleft", 97, 1299, 250, 1453, 343, () => controller.Step( -1 ) );
-		ButtonAt( "b_lobright", 260, 1299, 413, 1453, 344, () => controller.Step( 1 ) );
+		// The original's panel and its four buttons are left out: the controller shows
+		// what the pad and the keys do instead.
 		_key = Model( "s_key", 554, 170, 990, 437, 0, 2, 0, 1 );
 		_spendingKey = (MeshInstance3D)_key[0].Duplicate();
 		_spendingKey.Name = "SpendingKey";
@@ -188,7 +184,7 @@ internal sealed partial class WorldLobbyHud : Control
 			AddChild( label );
 			return label;
 		}
-		_name = Caption( "ParkName", new Rect2( 477, 1303, 1094, 134 ), 92, new Color( "fce807" ) );
+		_name = Caption( "ParkName", new Rect2( 327, 1180, 1394, 180 ), 140, UiTheme.Color( "lobby/name_park_name" ) );
 		_balance = Caption( "KeysOwned", new Rect2( 1688, 82, 141, 90 ), 62, Colors.White );
 	}
 
@@ -215,7 +211,7 @@ internal sealed partial class WorldLobbyHud : Control
 			mesh.Position = origin + new Vector3( extra * (anchor + 1) / 2, anchor == -1 ? 1536 - Size.Y : 0, 0 );
 		foreach ( var (button, y) in _buttons )
 			button.Position = new Vector2( button.Position.X, Size.Y - 1536 + y );
-		_name.Position = new Vector2( 477 + extra / 2, Size.Y - 233 );
+		_name.Position = new Vector2( 327 + extra / 2, Size.Y - 356 );
 		_balance.Position = new Vector2( 1688 + extra, 82 );
 		UiViewportHelper.QueueViewportRender( _viewport );
 	}

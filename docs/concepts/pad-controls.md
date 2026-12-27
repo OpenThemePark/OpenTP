@@ -27,22 +27,26 @@ with a pad, starting with the Objectives and Challenges window.
 
 ## Objectives and Challenges
 
-| Button | Action | In this branch |
-|---|---|---|
-| A | Start the mission's clearing, or accept the challenge | no: A clicks under the cursor |
-| B | Close | yes, the shared window rule |
-| X | Help | no |
-| Y | Listen again | no |
-| R3 | Details | no |
-| L1 / R1 | Objectives / Challenges | yes, with their pictures |
-| Up / Down | Choose a challenge, or scroll the mission text | no |
-| Right stick | Scroll the text | yes |
+| Button | Action |
+|---|---|
+| A | Start the mission's clearing, or accept the challenge; else proceed |
+| B | Close |
+| X | Help |
+| Y | Listen again |
+| R3 | Details |
+| L1 / R1 | Objectives / Challenges |
+| Up / Down | Choose a challenge, or scroll the mission text |
+| Right stick | Scroll the text |
 
-The other windows do not follow these rules yet.
+## Catalogue
 
-The full table was built and reported in an earlier work session (an APK was built, never
-installed: the AYN Thor was not seen by adb). Those bindings are not in this branch's code; the
-"In this branch" column is what the code here does.
+Up and down pick a line, A buys or reveals, B closes, L1 / R1 change category.
+
+## Other windows
+
+`scripts/App/PadWindow.cs` serves them all: up and down go through the lines, left and right
+change a value, A presses the line, L1 / R1 change tab, X asks for help, B closes, the right
+stick scrolls. The settings window keeps its own shortcuts.
 
 ## Not tested on hardware
 

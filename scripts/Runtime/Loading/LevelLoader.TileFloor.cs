@@ -150,6 +150,12 @@ public partial class LevelLoader
 		_terrainModule.BeginLoad( CurrentLevel, grid, bbMinTx, bbMaxTx, bbMinTy, bbMaxTy );
 
 		var groundMaterials = LoadGroundTileMaterials( texCache );
+		if ( groundMaterials?.GetMaterial( 0, 0 ) is { } ground )
+		{
+			// World-space sampling would slide under the rotating preview.
+			_previewGroundMaterial = (ShaderMaterial)ground.Material.Duplicate();
+			_previewGroundMaterial.SetShaderParameter( "Untile", false );
+		}
 
 		// Obstacle SAMs drive occupancy metadata and lighting; floor visibility follows terrain attributes.
 		var obstacleFootprints = BuildObstacleFootprints( bbMinTx, bbMinTy );

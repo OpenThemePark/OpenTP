@@ -393,7 +393,7 @@ public partial class IncPersonnelFileDialog : Control
 			ParkMissions.NewCampaign();
 		Close();
 		GetTree().Paused = false;
-		Callable.From( () => _loader.EnterFromFiles( player, park, path, save ) ).CallDeferred();
+		_loader.TravelFromTable( park, () => _loader.EnterFromFiles( player, park, path, save ) );
 	}
 
 	private static string Ui( int stringId )

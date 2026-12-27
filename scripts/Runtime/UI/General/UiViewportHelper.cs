@@ -12,13 +12,13 @@ internal static class UiViewportHelper
 	public static readonly Color HeaderColour = new( 0.10f, 0.38f, 0.70f );
 
 	/// <summary>An opaque panel behind a control's content. It takes the clicks meant for what it covers.</summary>
-	public static void AddFlatBackdrop( Control control, Color colour )
+	public static void AddFlatBackdrop( Control control, Color colour, bool rim = false )
 	{
 		var panel = new Panel();
 		panel.SetAnchorsAndOffsetsPreset( Control.LayoutPreset.FullRect );
 		var style = new StyleBoxFlat { BgColor = colour };
 		style.SetCornerRadiusAll( 6 );
-		panel.AddThemeStyleboxOverride( "panel", style );
+		panel.AddThemeStyleboxOverride( "panel", rim ? IncWindowSkin.Rim( style ) : style );
 		control.AddChild( panel );
 	}
 

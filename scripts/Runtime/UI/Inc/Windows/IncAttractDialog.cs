@@ -20,7 +20,7 @@ public sealed partial class IncAttractDialog : Control
 	private IncMd2Button _placeButton = null!;
 	private Button _revealButton = null!;
 	private int _shownBalance = -1;
-	private const float CatalogWidthRatio = 0.58f;
+	private const float CatalogWidthRatio = 0.62f;
 	private const int DialogContentPadding = 20;
 	private const int SplitGutter = 20;
 
@@ -104,7 +104,7 @@ public sealed partial class IncAttractDialog : Control
 		public override void _Draw()
 		{
 			var size = Size;
-			DrawRect(new Rect2(Vector2.Zero, size), new Color(0f, 0f, 0f, 0.35f));
+			DrawRect(new Rect2(Vector2.Zero, size), UiTheme.Color( "catalogue/rect2" ));
 
 			float padding = _scale.I(6);
 			float available = Mathf.Min(size.X, size.Y) - padding * 2f;
@@ -126,7 +126,7 @@ public sealed partial class IncAttractDialog : Control
 					var rect = new Rect2(
 						origin + new Vector2(x * tileSize, y * tileSize),
 						new Vector2(tileSize, tileSize));
-					DrawRect(rect, new Color(0f, 0f, 0f, 0.10f));
+					DrawRect(rect, UiTheme.Color( "catalogue/draw_rect" ));
 				}
 			}
 
@@ -134,12 +134,12 @@ public sealed partial class IncAttractDialog : Control
 			{
 				Color fillColor = cell.Type switch
 				{
-					'2' => new Color(0.2f, 0.8f, 0.2f, 0.75f),
-					'N' => new Color(0.85f, 0.2f, 0.2f, 0.75f),
-					'<' => new Color(0.2f, 0.45f, 0.85f, 0.75f),
-					'>' => new Color(0.2f, 0.45f, 0.85f, 0.75f),
-					'S' => new Color(0.2f, 0.45f, 0.85f, 0.75f),
-					_   => new Color(0.2f, 0.45f, 0.85f, 0.75f),
+					'2' => UiTheme.Color( "catalogue/color" ),
+					'N' => UiTheme.Color( "catalogue/color_2" ),
+					'<' => UiTheme.Color( "catalogue/color_3" ),
+					'>' => UiTheme.Color( "catalogue/color_3" ),
+					'S' => UiTheme.Color( "catalogue/color_3" ),
+					_   => UiTheme.Color( "catalogue/color_3" ),
 				};
 
 				var rectPos = origin + new Vector2(cell.Dx * tileSize, cell.Dy * tileSize);
@@ -148,7 +148,7 @@ public sealed partial class IncAttractDialog : Control
 
 			DrawRect(
 				new Rect2(origin, new Vector2(totalWidth, totalHeight)),
-				new Color(1f, 1f, 1f, 0.25f),
+				UiTheme.Color( "catalogue/color_4" ),
 				false,
 				2f);
 		}
@@ -195,6 +195,26 @@ public sealed partial class IncAttractDialog : Control
 			UpdateTicketButton();
 		if (_panel.Visible && GameOptions.AnimateMenus && _currentPreviewNode != null && GodotObject.IsInstanceValid(_currentPreviewNode))
 			_previewPivot.RotateY((float)delta * 0.65f);
+	}
+
+	internal bool PadActive => _panel.IsVisibleInTree();
+	internal bool Mystery => _currentSelection is { Tickets: > 0 };
+
+	internal void PadChoose()
+	{
+		if ( !Mystery ) OnPlacePressed();
+		else if ( _revealButton.Visible && !_revealButton.Disabled ) RevealRide();
+	}
+
+	internal void PadMove( int step )
+	{
+		if ( GetTreeForTab( _tabContainer.CurrentTab ) is not {} tree || tree.GetRoot() is not {} root ) return;
+		int count = root.GetChildCount();
+		if ( count == 0 ) return;
+		int index = tree.GetSelected()?.GetIndex() ?? -1;
+		var item = root.GetChild( Mathf.Clamp( index + step, 0, count - 1 ) );
+		tree.SetSelected( item, 0 );
+		tree.ScrollToItem( item );
 	}
 
 	public void Open(string? initialSubDir = null)

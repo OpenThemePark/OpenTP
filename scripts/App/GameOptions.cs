@@ -32,6 +32,9 @@ public enum UpscaleFilter { Bilinear, Fsr1, Fsr2 }
 
 public enum ScreenSmoothing { Off, Fxaa, Smaa }
 
+/// <summary>Button pictures of the pad: Type 1, 2 and 3 in the settings.</summary>
+public enum PadType { PlayStation, Xbox, Nintendo }
+
 public enum TextureSampling { Pixel, Smooth, Aniso2, Aniso4, Aniso8, Aniso16 }
 
 public static class GameOptions
@@ -52,6 +55,8 @@ public static class GameOptions
 	/// <summary>Frame rate cap, 0 for none.</summary>
 	public static int MaxFps { get; set; }
 	public static bool ShowFps { get; set; }
+	/// <summary>What a dual screen handheld does with its lower screen.</summary>
+	public static SecondScreenMode SecondScreen { get; set; } = SecondScreenMode.Auto;
 	public static int RenderScalePercent { get; set; } = 100;
 	public static UpscaleFilter Upscaler { get; set; } = UpscaleFilter.Bilinear;
 	public static int MsaaSamples { get; set; } = 4;
@@ -70,12 +75,55 @@ public static class GameOptions
 	public static bool Confirmations { get; set; } = true;
 	public static bool AnimateMenus { get; set; } = true;
 	public static bool RadialMouseMenu { get; set; }
+	public static PadType PadType { get; set; } = PadType.PlayStation;
+	// Some handhelds report their face buttons by the letter printed on them.
+	public static bool PadSwapXY { get; set; }
+	public static bool PadSwapAB { get; set; }
+
+	/// <summary>The button the game reads for the one the pad reports.</summary>
+	public static JoyButton PadRemap( JoyButton button ) => button switch
+	{
+		JoyButton.X when PadSwapXY => JoyButton.Y,
+		JoyButton.Y when PadSwapXY => JoyButton.X,
+		JoyButton.A when PadSwapAB => JoyButton.B,
+		JoyButton.B when PadSwapAB => JoyButton.A,
+		_ => button,
+	};
+
+	// The game names its actions after the PlayStation shapes; the other types write the
+	// letter of the button to press.
+	private static string? PadLetter( string prompt )
+	{
+		JoyButton? button = prompt switch
+		{
+			"cross" => JoyButton.A, "circle" => JoyButton.B, "square" => JoyButton.X, "triangle" => JoyButton.Y, _ => null,
+		};
+		if ( PadType == PadType.PlayStation || button is not { } read )
+			return null;
+		var pressed = PadRemap( read );
+		// Android reports a button by the letter printed on it. Elsewhere it is reported by
+		// its place, where Nintendo prints the other letter of each pair.
+		if ( PadType == PadType.Nintendo && !OS.HasFeature( "android" ) )
+			return pressed switch { JoyButton.A => "b", JoyButton.B => "a", JoyButton.X => "y", _ => "x" };
+		return pressed switch { JoyButton.A => "a", JoyButton.B => "b", JoyButton.X => "x", _ => "y" };
+	}
+
+	/// <summary>Picture of a prompt for the chosen pad type.</summary>
+	public static string PadIcon( string prompt ) => PadLetter( prompt ) is { } letter
+		? $"res://content/input/{(PadType == PadType.Xbox ? "xb" : "nt")}_{letter}.png"
+		: $"res://content/input/ps_{prompt}.png";
+
+	/// <summary>The same prompt written in a line of text.</summary>
+	public static string PadName( string prompt ) => PadLetter( prompt )?.ToUpperInvariant() ?? prompt switch
+	{
+		"cross" => "✕", "circle" => "○", "square" => "□", "triangle" => "△", _ => prompt,
+	};
 	public static bool ShowTipOfTheDay { get; set; } = true;
 	/// <summary>The current objective in the top right corner, and whether it is folded.</summary>
 	public static bool ShowObjectiveTracker { get; set; } = true;
 	public static bool ObjectiveTrackerFolded { get; set; }
 	public static int GameSpeedPercent { get; set; } = 100;
-	public static CameraRotationMode RotationMode { get; set; } = CameraRotationMode.Smooth;
+	public static CameraRotationMode RotationMode { get; set; } = CameraRotationMode.Step90Degrees;
 	/// <summary>View turn once a ride's queue is connected, to link its exit. 0 keeps the view.</summary>
 	public static int ExitViewTurnDegrees { get; set; } = 0;
 	public static CameraScrollingMode ScrollingMode { get; set; } = CameraScrollingMode.Both;
@@ -127,6 +175,7 @@ public static class GameOptions
 		WindowHeight = GetInt( config, "graphics", "window_height", WindowHeight, 0, 16384 );
 		MaxFps = GetInt( config, "graphics", "max_fps", MaxFps, 0, 1000 );
 		ShowFps = GetBool( config, "graphics", "show_fps", ShowFps );
+		SecondScreen = GetEnum( config, "graphics", "second_screen", SecondScreen );
 		RenderScalePercent = GetInt( config, "graphics", "render_scale_percent", RenderScalePercent, 50, 200 );
 		Upscaler = GetEnum( config, "graphics", "upscaler", Upscaler );
 		MsaaSamples = GetInt( config, "graphics", "msaa", MsaaSamples, 0, 8 );
@@ -143,6 +192,9 @@ public static class GameOptions
 		Confirmations = GetBool( config, "game", "confirmations", Confirmations );
 		AnimateMenus = GetBool( config, "game", "animate_menus", AnimateMenus );
 		RadialMouseMenu = GetBool( config, "game", "radial_mouse_menu", false );
+		PadType = GetEnum( config, "pad", "type", PadType );
+		PadSwapXY = GetBool( config, "pad", "swap_xy", false );
+		PadSwapAB = GetBool( config, "pad", "swap_ab", false );
 		ShowTipOfTheDay = GetBool( config, "game", "show_tip_of_the_day", ShowTipOfTheDay );
 		ShowObjectiveTracker = GetBool( config, "game", "show_objective_tracker", ShowObjectiveTracker );
 		ObjectiveTrackerFolded = GetBool( config, "game", "objective_tracker_folded", ObjectiveTrackerFolded );
@@ -169,6 +221,7 @@ public static class GameOptions
 		config.SetValue( "graphics", "window_height", WindowHeight );
 		config.SetValue( "graphics", "max_fps", MaxFps );
 		config.SetValue( "graphics", "show_fps", ShowFps );
+		config.SetValue( "graphics", "second_screen", SecondScreen.ToString() );
 		config.SetValue( "graphics", "render_scale_percent", RenderScalePercent );
 		config.SetValue( "graphics", "upscaler", Upscaler.ToString() );
 		config.SetValue( "graphics", "msaa", MsaaSamples );
@@ -188,6 +241,9 @@ public static class GameOptions
 		config.SetValue( "game", "show_tip_of_the_day", ShowTipOfTheDay );
 		config.SetValue( "game", "show_objective_tracker", ShowObjectiveTracker );
 		config.SetValue( "game", "objective_tracker_folded", ObjectiveTrackerFolded );
+		config.SetValue( "pad", "type", PadType.ToString() );
+		config.SetValue( "pad", "swap_xy", PadSwapXY );
+		config.SetValue( "pad", "swap_ab", PadSwapAB );
 		config.SetValue( "game", "game_speed_percent", GameSpeedPercent );
 		config.SetValue( "game", "rotation_mode", RotationMode.ToString() );
 		config.SetValue( "game", "exit_view_turn_degrees", ExitViewTurnDegrees );

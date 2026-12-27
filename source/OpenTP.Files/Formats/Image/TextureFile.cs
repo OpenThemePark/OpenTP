@@ -38,7 +38,7 @@ public partial class TextureFile : BaseFormat
 		var fileData = new TextureFileData()
 		{
 			Flags = (TextureFlags)binaryReader.ReadByte(),
-			HasAlphaChannel = binaryReader.ReadByte() == 0x01,
+			HeaderByte1 = binaryReader.ReadByte(),
 			BitsPerPixel = binaryReader.ReadByte(),
 			Version = binaryReader.ReadByte(),
 			Width = binaryReader.ReadInt16(),
@@ -65,7 +65,7 @@ public partial class TextureFile : BaseFormat
 		fileData.ColorChunk = binaryReader.ReadBytes( fileData.ColorChunkSize );
 
 		// Alpha
-		if ( fileData.AlphaChunkSize > 0 )
+		if ( fileData.HasAlphaChannel )
 			fileData.AlphaChunk = binaryReader.ReadBytes( fileData.AlphaChunkSize );
 
 		//

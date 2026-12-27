@@ -1,122 +1,54 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using OpenTP.Simulation.Staff;
 
-/// <summary>
-/// Research Lab dialog — 1:1 reconstruction from Game.exe.
-///
-/// Layout source: binary blob DAT_009c2c24 decoded via Ghidra read_memory.
-/// Virtual coordinate space: 2048×1536. Design pixels = virtual ÷ 2.
-///
-/// Widget positions (virtual → design pixels):
-///   0x4650  !window   (203,68)→(2021,1288)  panel: Left=102, Top=34, Right=-14, Bottom=-124
-///   0x4651  help btn  (1880,73)→(1963,156)
-///   0x4663  close btn (1786,73)→(1870,156)
-///   0x4658  title     (300,78)→(1372,157)
-///   0x4653  slot0 container  (263,203)→(1656,641)   — left 76% of window width
-///   0x4655  slot0 header     (285,231)→(1585,311)
-///   0x4654  slot0 !frame     (279,324)→(1177,624)
-///   0x4657  slot0 "Start New Project" btn  (1191,374)→(1633,457) — right of frame
-///   0x4656  slot0 "Edit Project" btn       (1191,482)→(1633,565) — right of frame
-///   0x465b  slot1 container  (263,666)→(1656,1104)  — same x, below slot0
-///   0x465d  slot1 header     (292,694)→(1579,774)
-///   0x465c  slot1 !frame     (279,787)→(1177,1087)
-///   0x465f  slot1 "Cancel Project" btn (1191,837)→(1633,920)  — right of frame
-///   0x465e  slot1 "Edit Project" btn   (1191,944)→(1633,1028) — right of frame
-///   0x4659  work-rate slider (1779,201)→(1881,817) — right column, VERTICAL, spans both slots
-///   0x465a  work-rate bar    (1727,817)→(1932,1022)
-///   0x4660  optional btn     (1684,1022)→(1975,1107)
-///   0x4661  bottom action container (722,1128)→(1197,1242)
-///   0x4662  bottom action btn       (739,1143)→(1181,1227)
-///
-/// Entry:   ResearchScreen_Open  0x00575570
-/// Handler: FUN_00575ca0 / FUN_005725a0
-/// Update:  thunk_FUN_00576220 (called on open + slider events)
-///
-/// UIText assignments confirmed from ResearchScreen_Open disassembly:
-///   0x11d=285 → 0x4658 title          "Research Lab"
-///   0x122=290 → 0x4657 + 0x4662 btns  "Start New Project"
-///   0x11e=286 → 0x4656 edit slot0     "Edit Project"
-///   0x120=288 → 0x465f cancel slot1   "Cancel Project"
-///   0x11f=287 → 0x465e edit slot1     "Edit Project"
-///   0x126=294 → 0x4660 optional btn   "Work rate"
-///
-/// Slot 0 has no dedicated Cancel button in the layout blob.
-/// The bottom action area (0x4661/0x4662) is a secondary "Start New Project".
-/// </summary>
+/// <summary>The research teams and their shared work rate.</summary>
 public sealed partial class IncResearchLabDialog : Control
 {
 	private const int SlotCount = 2;
 
-	// ── Root panel ────────────────────────────────────────────────────────────────
-	private Control     _panel                = null!;
+	private sealed record Slot( Label Title, Label Description, ProgressBar Progress, Button Edit, Button Cancel );
 
-	// ── Per-slot controls ─────────────────────────────────────────────────────────
-	private Label[]         _slotNoProjectLabel = new Label[SlotCount];
-	private Label[]         _slotNameLabel      = new Label[SlotCount];
-	private Label[]         _progressLabel      = new Label[SlotCount];
-	private Label[]         _workRateInfoLabel  = new Label[SlotCount];
-	private IncMd2Button[] _editBtn            = new IncMd2Button[SlotCount];
-	private IncMd2Button?  _startNewShortcut;   // 0x4657: shown in slot 0 when empty
-	private IncMd2Button?  _cancelBtn1;         // 0x465f: shown in slot 1 when active
-
-	// ── Right column (work-rate, widgets 0x4659/0x465a/0x4660) ───────────────────
-	private VSlider        _workRateSlider     = null!;
-	private Label          _workRateValueLabel = null!;
-	private IncMd2Button? _workRateBtn;
-
-	// ── Bottom action (widgets 0x4661/0x4662) ─────────────────────────────────────
-	private IncMd2Button _startNewBtn = null!;
-
-	private Label          _status             = null!;
-	private bool           _helping;
-
-	// ── Wiring ────────────────────────────────────────────────────────────────────
-	private LevelLoader _loader      = null!;
+	private readonly Slot[] _slots = new Slot[SlotCount];
+	private readonly Texture2D?[] _effortFaces = new Texture2D?[9];
+	private Control _panel = null!;
+	private HBoxContainer _overview = null!;
+	private VSlider _workRateSlider = null!;
+	private Label _workRateValue = null!;
+	private TextureRect _researcherFace = null!;
+	private Button _newProject = null!;
+	private Label _status = null!;
+	private bool _helping;
+	private LevelLoader _loader = null!;
 	private GameUiScale _scale;
-	private Action      _closeAction = null!;
-
-	// ── Stub data model ───────────────────────────────────────────────────────────
-	public Func<int, string>? GetProjectName;
-	public Func<int, int>?    GetProjectProgress;
-	public Func<int, string>? GetProjectStatus;
-	public Func<int>?         GetWorkRate;
-	public Action<int>?       OnEditProject;
-	public Action<int>?       OnCancelProject;
-	public Action?            OnStartNewProject;
-
-	// ─────────────────────────────────────────────────────────────────────────────
-	// Init
-	// ─────────────────────────────────────────────────────────────────────────────
+	private Action _closeAction = null!;
 
 	public void Init( LevelLoader loader, GameUiScale scale )
 	{
-		_loader      = loader;
-		_scale       = scale;
+		_loader = loader;
+		_scale = scale;
 		_closeAction = CloseDialog;
 
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		Build();
-		WireProjects();
 	}
-
-	// ─────────────────────────────────────────────────────────────────────────────
-	// Open / Close
-	// ─────────────────────────────────────────────────────────────────────────────
 
 	public void Open()
 	{
 		if ( !_panel.Visible )
 			UiWindowStack.Push( _closeAction );
-
 		_panel.Visible = true;
 		RefreshState();
 	}
 
 	public void CloseDialog()
 	{
+		CloseChooser();
 		UiWindowStack.Remove( _closeAction );
 		_panel.Visible = false;
+		_helping = false;
 	}
 
 	public override void _Process( double delta )
@@ -125,403 +57,226 @@ public sealed partial class IncResearchLabDialog : Control
 			RefreshState();
 	}
 
-	// ─────────────────────────────────────────────────────────────────────────────
-	// Build
-	// ─────────────────────────────────────────────────────────────────────────────
-
 	private void Build()
 	{
-		// Widget 0x4650 — !window panel.
-		// Virtual (203,68)→(2021,1288); ÷2 → design Left=102, Top=34, Right=-14, Bottom=-124.
-		_panel = new Control { Visible = false, ClipContents = true };
+		_panel = new Control { Name = "ResearchPanel", Visible = false, ClipContents = true };
 		_panel.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		_panel.OffsetLeft = _scale.F( 58f );
+		_panel.OffsetLeft = _scale.F( 58 );
 		_panel.OffsetRight = -_panel.OffsetLeft;
-		_panel.OffsetTop = _scale.F( 79f );
+		_panel.OffsetTop = _scale.F( 64 );
 		_panel.OffsetBottom = -_panel.OffsetTop;
 		AddChild( _panel );
-
 		IncWindowSkin.Backdrop( _panel );
 
-		// Content padding.
 		var padding = new MarginContainer();
 		padding.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		padding.AddThemeConstantOverride( "margin_left",   _scale.I( 12 ) );
-		padding.AddThemeConstantOverride( "margin_top",    _scale.I(  8 ) );
-		padding.AddThemeConstantOverride( "margin_right",  _scale.I( 12 ) );
-		padding.AddThemeConstantOverride( "margin_bottom", _scale.I(  8 ) );
+		foreach ( var side in new[] { "left", "top", "right", "bottom" } )
+			padding.AddThemeConstantOverride( "margin_" + side, _scale.I( 12 ) );
 		_panel.AddChild( padding );
-
-		var outer = new VBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-		};
-		outer.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
+		var outer = new VBoxContainer();
+		outer.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
 		padding.AddChild( outer );
 
-		BuildTitleRow( outer );
-		BuildBody( outer );
-	}
-
-	// ── Title row (0x4658 label, 0x4651 help, 0x4663 close) ──────────────────────
-
-	private void BuildTitleRow( VBoxContainer outer )
-	{
-		var row = new HBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			CustomMinimumSize   = new Vector2( 0, _scale.I( 40 ) ),
-		};
-		row.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
-		outer.AddChild( row );
-
-		row.AddChild( IncWindowSkin.Title( UiText.Get( UiString.ResearchLab ).Replace( '\n', ' ' ), _scale.F( 1 ) ) );
-		// The help button swaps the status line for an explanation of the screen.
-		row.AddChild( IncWindowSkin.Help( _scale.F( 32 ), () => _helping = !_helping ) );
-		row.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
-	}
-
-	// ── Body: left content (76%) + right column (24%) ────────────────────────────
-
-	private void BuildBody( VBoxContainer outer )
-	{
-		var body = new HBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-		};
-		body.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
-		var sheet = IncWindowSkin.Sheet( _scale.F( 1 ) );
-		outer.AddChild( sheet );
-		sheet.AddChild( body );
-
-		BuildLeftContent( body );
-		BuildRightColumn( body );
-	}
-
-	// ── Left content: slot 0, slot 1, bottom action ───────────────────────────────
-
-	private void BuildLeftContent( HBoxContainer body )
-	{
-		var left = new VBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-		};
-		left.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
-		body.AddChild( left );
-
-		left.AddChild( BuildProjectSlot( 0 ) );
-		left.AddChild( BuildProjectSlot( 1 ) );
-		left.AddChild( BuildBottomAction() );
-
-		_status = new Label { Name = "ResearchStatus", HorizontalAlignment = HorizontalAlignment.Center,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart };
-		_status.AddThemeColorOverride( "font_color", Colors.White );
-		_status.AddThemeFontSizeOverride( "font_size", _scale.I( 13 ) );
-		left.AddChild( _status );
-	}
-
-	// ── Right column: work-rate slider (0x4659) + value (0x465a) + opt btn (0x4660) ──
-
-	private void BuildRightColumn( HBoxContainer body )
-	{
-		// Width derived from virtual: 2021-1656=365 → design 183px.
-		var col = new VBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ShrinkEnd,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-			CustomMinimumSize   = new Vector2( _scale.F( 92 ), 0 ),
-		};
-		col.AddThemeConstantOverride( "separation", _scale.I( 4 ) );
-		body.AddChild( col );
-
-		var workLbl = new Label
-		{
-			Text                = UiText.Get( UiString.ResearchWorkRate ).Replace( '\n', ' ' ),
-			HorizontalAlignment = HorizontalAlignment.Center,
-		};
-		workLbl.AddThemeColorOverride( "font_color", Colors.White );
-		workLbl.AddThemeFontSizeOverride( "font_size", _scale.I( 12 ) );
-		col.AddChild( workLbl );
-
-		// Widget 0x4659 — vertical slider, spans full height of both project slots.
-		// Virtual height: 817-201=616 → design 308px.
-		_workRateSlider = new VSlider
-		{
-			MinValue            = 0,
-			MaxValue            = 100,
-			Step                = 1,
-			Value               = 50,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			CustomMinimumSize   = new Vector2( 0, _scale.I( 80 ) ),
-		};
-		_workRateSlider.ValueChanged += OnWorkRateChanged;
-		col.AddChild( _workRateSlider );
-
-		// Widget 0x465a — work-rate value label.
-		_workRateValueLabel = new Label
-		{
-			Text                = "50%",
-			HorizontalAlignment = HorizontalAlignment.Center,
-		};
-		_workRateValueLabel.AddThemeColorOverride( "font_color", Colors.White );
-		_workRateValueLabel.AddThemeFontSizeOverride( "font_size", _scale.I( 12 ) );
-		col.AddChild( _workRateValueLabel );
-
-		// Widget 0x4660 — optional "Work rate" button; hidden until a project is active.
-		_workRateBtn = IncButton.Create( _loader, "okay", _scale.V( 32, 32 ),
-			UiText.Get( UiString.ResearchWorkRate ).Replace( '\n', ' ' ) );
-		_workRateBtn.Visible = false;
-		col.AddChild( _workRateBtn );
-	}
-
-	// ── Project slot (0x4653 / 0x465b) ───────────────────────────────────────────
-
-	/// <summary>
-	/// Each slot: header strip (0x4655/0x465d) + HBox of !frame (64%) + button col (36%).
-	///
-	/// Slot 0 buttons (0x4657 Start-New, 0x4656 Edit):
-	///   Virtual: Start (1191,374)→(1633,457) — top of button column
-	///            Edit  (1191,482)→(1633,565) — below Start
-	///
-	/// Slot 1 buttons (0x465f Cancel, 0x465e Edit):
-	///   Virtual: Cancel (1191,837)→(1633,920)
-	///            Edit   (1191,944)→(1633,1028)
-	/// </summary>
-	private Control BuildProjectSlot( int slot )
-	{
-		var outer = new VBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-		};
-		outer.AddThemeConstantOverride( "separation", _scale.I( 4 ) );
-
-		// Header strip (0x4655 / 0x465d) — project name or "No Project".
-		var header = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		var header = new HBoxContainer { CustomMinimumSize = _scale.V( 0, 34 ) };
 		outer.AddChild( header );
-
-		var noProjectLbl = new Label
+		header.AddChild( IncWindowSkin.Title( UiText.Line( UiString.ResearchLab ), _scale.Value ) );
+		header.AddChild( IncWindowSkin.Help( _scale.F( 32 ), () =>
 		{
-			Text                = UiText.Get( UiString.ResearchNoProject ).Replace( '\n', ' ' ),
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			HorizontalAlignment = HorizontalAlignment.Center,
-		};
-		noProjectLbl.AddThemeColorOverride( "font_color", Colors.White );
-		noProjectLbl.AddThemeFontSizeOverride( "font_size", _scale.I( 13 ) );
-		header.AddChild( noProjectLbl );
-		_slotNoProjectLabel[slot] = noProjectLbl;
+			_helping = !_helping;
+			if ( _chooser.Visible )
+				ShowProjectDescription();
+		} ) );
+		header.AddChild( IncWindowSkin.Close( _scale.F( 32 ), CloseDialog ) );
 
-		var nameLbl = new Label
-		{
-			Text                = "",
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			HorizontalAlignment = HorizontalAlignment.Center,
-			Visible             = false,
-		};
-		nameLbl.AddThemeColorOverride( "font_color", Colors.White );
-		nameLbl.AddThemeFontSizeOverride( "font_size", _scale.I( 13 ) );
-		header.AddChild( nameLbl );
-		_slotNameLabel[slot] = nameLbl;
+		_overview = new HBoxContainer { Name = "ResearchOverview", SizeFlagsVertical = SizeFlags.ExpandFill };
+		_overview.AddThemeConstantOverride( "separation", _scale.I( 14 ) );
+		outer.AddChild( _overview );
 
-		// Slot body: !frame (64%) + button column (36%).
-		// Frame width ratio derived from virtual: frame 898px / slot 1393px ≈ 0.645.
-		var body = new HBoxContainer
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			SizeFlagsVertical   = SizeFlags.ExpandFill,
-		};
-		body.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
-		outer.AddChild( body );
+		var teams = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		teams.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
+		_overview.AddChild( teams );
+		for ( int i = 0; i < SlotCount; i++ )
+			_slots[i] = BuildSlot( teams, i );
 
-		// Widget 0x4654 / 0x465c — !frame backdrop with project status content.
-		var frameCtrl = new Control
-		{
-			SizeFlagsHorizontal   = SizeFlags.ExpandFill,
-			SizeFlagsVertical     = SizeFlags.ExpandFill,
-			SizeFlagsStretchRatio = 0.645f,
-			CustomMinimumSize     = new Vector2( 0, _scale.I( 100 ) ),
-		};
-		body.AddChild( frameCtrl );
+		var footer = new HBoxContainer();
+		footer.AddThemeConstantOverride( "separation", _scale.I( 10 ) );
+		teams.AddChild( footer );
+		_status = Text( "", 13 );
+		_status.Name = "ResearchStatus";
+		_status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		_status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		footer.AddChild( _status );
+		_newProject = MakeButton( "ResearchStart", UiString.ResearchStartProject, () => Choose( null ) );
+		footer.AddChild( _newProject );
+		var done = IncButton.Create( _loader, "okay", _scale.V( 32, 32 ), Local( "Close", "Fermer" ) );
+		done.Name = "ResearchDone";
+		done.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+		done.Pressed += CloseDialog;
+		footer.AddChild( done );
 
-		UiViewportHelper.AddFlatBackdrop( frameCtrl, new Color( 0.06f, 0.14f, 0.22f ) );
-
-		var frameMargin = new MarginContainer();
-		frameMargin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
-		frameMargin.AddThemeConstantOverride( "margin_left",   _scale.I( 8 ) );
-		frameMargin.AddThemeConstantOverride( "margin_top",    _scale.I( 8 ) );
-		frameMargin.AddThemeConstantOverride( "margin_right",  _scale.I( 8 ) );
-		frameMargin.AddThemeConstantOverride( "margin_bottom", _scale.I( 8 ) );
-		frameCtrl.AddChild( frameMargin );
-
-		var frameContent = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		frameContent.AddThemeConstantOverride( "separation", _scale.I( 4 ) );
-		frameMargin.AddChild( frameContent );
-
-		var progressLbl = new Label { Text = "", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		progressLbl.AddThemeColorOverride( "font_color", Colors.White );
-		progressLbl.AddThemeFontSizeOverride( "font_size", _scale.I( 12 ) );
-		frameContent.AddChild( progressLbl );
-		_progressLabel[slot] = progressLbl;
-
-		var workInfoLbl = new Label { Text = "", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		workInfoLbl.AddThemeColorOverride( "font_color", Colors.White );
-		workInfoLbl.AddThemeFontSizeOverride( "font_size", _scale.I( 12 ) );
-		frameContent.AddChild( workInfoLbl );
-		_workRateInfoLabel[slot] = workInfoLbl;
-
-		// Button column (right ~35.5%).
-		// Virtual button width 442px / slot 1393px ≈ 0.317; gap 7px leaves 0.355.
-		var btnCol = new VBoxContainer
-		{
-			SizeFlagsHorizontal   = SizeFlags.ExpandFill,
-			SizeFlagsVertical     = SizeFlags.ExpandFill,
-			SizeFlagsStretchRatio = 0.355f,
-		};
-		btnCol.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
-		body.AddChild( btnCol );
-
-		// Top button of each slot.
-		// Slot 0 — 0x4657 "Start New Project" (UIText 290), shown when slot is empty.
-		// Slot 1 — 0x465f "Cancel Project"    (UIText 288), shown when slot has project.
-		if ( slot == 0 )
-		{
-			var startShortcut = IncButton.Create( _loader, "okay", _scale.V( 32, 32 ),
-				UiText.Get( UiString.ResearchStartProject ).Replace( '\n', ' ' ) );
-			startShortcut.Pressed += () => OnStartNewProject?.Invoke();
-			btnCol.AddChild( startShortcut );
-			_startNewShortcut = startShortcut;
-		}
-		else
-		{
-			int cs = slot;
-			var cancelBtn = IncButton.Create( _loader, "cancel", _scale.V( 32, 32 ),
-				UiText.Get( UiString.ResearchCancelProject ).Replace( '\n', ' ' ) );
-			cancelBtn.Pressed  += () => OnCancelProject?.Invoke( cs );
-			cancelBtn.Visible   = false;
-			btnCol.AddChild( cancelBtn );
-			_cancelBtn1 = cancelBtn;
-		}
-
-		// Bottom button of each slot — 0x4656 / 0x465e "Edit Project" (UIText 286/287).
-		int editIdx = slot == 0 ? UiString.ResearchEditProject : UiString.ResearchEditProject2;
-		var editBtn = IncButton.Create( _loader, "okay", _scale.V( 32, 32 ),
-			UiText.Get( editIdx ).Replace( '\n', ' ' ) );
-		editBtn.Visible = false;
-		int ce = slot;
-		editBtn.Pressed += () => OnEditProject?.Invoke( ce );
-		btnCol.AddChild( editBtn );
-		_editBtn[slot] = editBtn;
-
-		return outer;
+		BuildWorkRate( _overview );
+		BuildChooser( outer );
 	}
 
-	// ── Bottom action area (0x4661 container, 0x4662 "Start New Project" button) ──
-
-	private Control BuildBottomAction()
+	private Slot BuildSlot( VBoxContainer teams, int index )
 	{
-		// Virtual: container (722,1128)→(1197,1242); centred in the left content column.
-		var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		row.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
+		var card = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		card.AddThemeStyleboxOverride( "panel", IncWindowSkin.Rim(
+			IncWindowSkin.Box( UiTheme.Color( "window/tree" ), _scale.I( 10 ), _scale.I( 10 ) ) ) );
+		teams.AddChild( card );
 
-		var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		row.AddChild( spacer );
+		var section = new VBoxContainer();
+		section.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
+		card.AddChild( section );
+		var title = Text( "", 17 );
+		title.Name = $"ResearchTitle{index}";
+		section.AddChild( title );
+		var row = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+		row.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
+		section.AddChild( row );
 
-		// Widget 0x4662 — "Start New Project" (UIText 290).
-		_startNewBtn = IncButton.Create( _loader, "okay", _scale.V( 32, 32 ),
-			UiText.Get( UiString.ResearchStartProject ).Replace( '\n', ' ' ) );
-		_startNewBtn.Pressed += () => OnStartNewProject?.Invoke();
-		row.AddChild( _startNewBtn );
+		var screen = Screen();
+		screen.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		row.AddChild( screen );
+		var info = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		screen.AddChild( info );
+		var description = Text( "", 13 );
+		description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		info.AddChild( description );
+		var progress = new ProgressBar { CustomMinimumSize = _scale.V( 0, 17 ) };
+		info.AddChild( progress );
 
-		return row;
+		var actions = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		actions.AddThemeConstantOverride( "separation", _scale.I( 6 ) );
+		row.AddChild( actions );
+		var edit = MakeButton( $"ResearchEdit{index}", UiString.ResearchEditProject, () => Choose( index ) );
+		var cancel = MakeButton( $"ResearchCancel{index}", UiString.ResearchCancelProject, () => Lab?.Cancel( index ) );
+		actions.AddChild( edit );
+		actions.AddChild( cancel );
+		return new Slot( title, description, progress, edit, cancel );
 	}
 
-	// ─────────────────────────────────────────────────────────────────────────────
-	// State refresh — mirrors thunk_FUN_00576220
-	// ─────────────────────────────────────────────────────────────────────────────
+	private void BuildWorkRate( HBoxContainer body )
+	{
+		var sidebar = Screen();
+		sidebar.CustomMinimumSize = _scale.V( 115, 0 );
+		body.AddChild( sidebar );
+		var column = new VBoxContainer();
+		column.AddThemeConstantOverride( "separation", _scale.I( 8 ) );
+		sidebar.AddChild( column );
+		var caption = Text( UiText.Line( UiString.ResearchWorkRate ), 13 );
+		caption.HorizontalAlignment = HorizontalAlignment.Center;
+		column.AddChild( caption );
+
+		var textures = _loader.GetUiWadTextures();
+		for ( int i = 0; i < _effortFaces.Length; i++ )
+			_effortFaces[i] = textures.GetValueOrDefault( $"effort{i + 1}" );
+
+		var gauge = new Control { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+			CustomMinimumSize = _scale.V( 44, 105 ), MouseFilter = MouseFilterEnum.Ignore };
+		column.AddChild( gauge );
+		var empty = new StyleBoxEmpty();
+		if ( textures.TryGetValue( "effortslid", out var rail ) )
+		{
+			// The rail occupies only the left strip of its WAD texture.
+			var track = new NinePatchRect { Texture = rail, RegionRect = rail.GetImage().GetUsedRect(),
+				PatchMarginTop = 28, PatchMarginBottom = 22, MouseFilter = MouseFilterEnum.Ignore };
+			track.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+			gauge.AddChild( track );
+		}
+		_workRateSlider = new VSlider { Name = "ResearchWorkRate", MinValue = 0, MaxValue = 100, Step = 1 };
+		_workRateSlider.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
+		_workRateSlider.OffsetTop = _scale.F( 19 );
+		_workRateSlider.OffsetBottom = -_scale.F( 19 );
+		if ( rail != null )
+		{
+			foreach ( var style in new[] { "slider", "grabber_area", "grabber_area_highlight" } )
+				_workRateSlider.AddThemeStyleboxOverride( style, empty );
+		}
+		if ( textures.TryGetValue( "b_vscroller", out var grip ) )
+		{
+			foreach ( var state in new[] { "grabber", "grabber_highlight", "grabber_disabled" } )
+				_workRateSlider.AddThemeIconOverride( state, grip );
+		}
+		_workRateSlider.ValueChanged += rate =>
+		{
+			if ( Lab is { } lab )
+				lab.WorkRate = (int)rate;
+			ShowWorkRate( (int)rate );
+		};
+		gauge.AddChild( _workRateSlider );
+
+		_researcherFace = new TextureRect { Name = "ResearcherEffort", CustomMinimumSize = _scale.V( 64, 64 ),
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
+		column.AddChild( _researcherFace );
+		_workRateValue = Text( "", 15 );
+		_workRateValue.HorizontalAlignment = HorizontalAlignment.Center;
+		column.AddChild( _workRateValue );
+	}
+
+	private void ShowWorkRate( int rate )
+	{
+		// ResearchScreen's slider event maps 0–100 to the nine effort frames.
+		var face = _effortFaces[Math.Clamp( rate, 0, 100 ) * 8 / 100];
+		_researcherFace.Texture = face;
+		_researcherFace.Visible = face != null;
+		_workRateValue.Text = $"{rate}%";
+	}
 
 	private void RefreshState()
 	{
-		bool anyActive = false;
+		if ( _chooser.Visible && _choosingFor != Lab )
+			CloseChooser();
 
 		for ( int i = 0; i < SlotCount; i++ )
 		{
-			string name    = GetProjectName?.Invoke( i ) ?? "";
-			bool   hasProj = !string.IsNullOrEmpty( name );
-			int    pct     = GetProjectProgress?.Invoke( i ) ?? 0;
-			string status  = GetProjectStatus?.Invoke( i ) ?? "";
-
-			_slotNameLabel[i].Text         = name;
-			_slotNameLabel[i].Visible      = hasProj;
-			_slotNoProjectLabel[i].Visible = !hasProj;
-			_editBtn[i].Visible            = hasProj;
-
-			if ( hasProj )
-			{
-				_progressLabel[i].Text    = UiText.Get( UiString.ResearchProgress ).Replace( '\n', ' ' )
-				                          + $" {pct}%";
-				_workRateInfoLabel[i].Text = string.IsNullOrEmpty( status )
-					? UiText.Get( UiString.ResearchNoWorkDone ).Replace( '\n', ' ' )
-					: status;
-				anyActive = true;
-			}
-			else
-			{
-				_progressLabel[i].Text     = "";
-				_workRateInfoLabel[i].Text = "";
-			}
+			var slot = _slots[i];
+			var project = Lab?.Project( i );
+			slot.Title.Text = project == null ? UiText.Line( UiString.ResearchNoProject ) : ProjectName( project.ObjectId );
+			slot.Description.Text = project == null ? UiText.Line( UiString.ResearchClickNew )
+				: Scientists == 0 ? UiText.Line( UiString.ResearchSuspendNoSci ) : UiText.Line( UiString.ResearchProgress );
+			slot.Progress.Visible = project != null;
+			slot.Progress.Value = project?.Percent ?? 0;
+			slot.Edit.Disabled = slot.Cancel.Disabled = project == null || _chooser.Visible;
 		}
 
-		// Slot 0: shortcut "Start New" visible when that slot is empty.
-		if ( _startNewShortcut != null )
-			_startNewShortcut.Visible = string.IsNullOrEmpty( GetProjectName?.Invoke( 0 ) ?? "" );
+		_newProject.Disabled = Lab == null || (Lab.Project( 0 ) != null && Lab.Project( 1 ) != null);
+		_workRateSlider.Editable = Lab != null;
+		_workRateSlider.SetValueNoSignal( Lab?.WorkRate ?? 0 );
+		ShowWorkRate( Lab?.WorkRate ?? 0 );
 
-		// Slot 1: Cancel visible when slot 1 has a project.
-		if ( _cancelBtn1 != null )
-			_cancelBtn1.Visible = !string.IsNullOrEmpty( GetProjectName?.Invoke( 1 ) ?? "" );
-
-		_workRateSlider.Editable = GetWorkRate != null;
-		_workRateSlider.SetValueNoSignal( GetWorkRate?.Invoke() ?? 0 );
-		_workRateValueLabel.Text = GetWorkRate is { } rate ? $"{rate()}%" : UiText.Line( 65 );
-		if ( OnStartNewProject == null )
-		{
-			_startNewBtn.Visible = false;
-			if ( _startNewShortcut != null )
-				_startNewShortcut.Visible = false;
-		}
-
-		bool french = GameOptions.Language == GameLanguage.French;
-		int scientists = _loader.Staff?.HiredCount( OpenTP.Simulation.Staff.SimulationStaffRole.Researcher ) ?? 0;
+		int hired = _loader.Staff?.HiredCount( SimulationStaffRole.Researcher ) ?? 0;
 		_status.Text = _helping
-			? french ? "Le labo de recherche fait découvrir de nouvelles attractions par les chercheurs."
-				: "The research lab is where scientists discover new attractions."
+			? Local( "Scientists develop new attractions and research park expansions.", "Les chercheurs développent de nouvelles attractions et étudient les agrandissements du parc." )
 			: !_loader.HasResearchRoom() ? UiText.Line( 104 )
-			: scientists == 0 ? UiText.Line( 105 )
-			: $"{UiText.Line( 482 )} : {scientists}. " + (french
-				? $"{Scientists} au travail au labo." : $"{Scientists} at work in the lab.");
-
-		// Optional work-rate button: shown when any project is active.
-		// Mirrors FUN_0084b8e6(0x4660) conditional check in ResearchScreen_Open.
-		if ( _workRateBtn != null )
-			_workRateBtn.Visible = anyActive;
+			: hired == 0 ? UiText.Line( 105 )
+			: Local( $"{Scientists} of {hired} scientists at work", $"{Scientists} chercheurs au travail sur {hired}" );
 	}
 
-	// ─────────────────────────────────────────────────────────────────────────────
-	// Event callbacks
-	// ─────────────────────────────────────────────────────────────────────────────
-
-	/// <summary>
-	/// Mirrors case 0x800 for widget 0x4659:
-	///   iVar4 = (param_4 * 8) / 100  — maps 0-100% to 0-8 bar units
-	///   thunk_FUN_0061d310(param_4)   — notifies game engine
-	/// </summary>
-	private void OnWorkRateChanged( double value )
+	private Label Text( string text, int size )
 	{
-		_workRateValueLabel.Text = $"{(int)value}%";
-		if ( Lab != null )
-			Lab.WorkRate = (int)value;
+		var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
+		label.AddThemeFontSizeOverride( "font_size", _scale.I( size ) );
+		label.AddThemeColorOverride( "font_color", Colors.White );
+		return label;
 	}
+
+	private Button MakeButton( string name, int caption, Action pressed )
+	{
+		var button = new Button { Name = name, Text = UiText.Line( caption ), CustomMinimumSize = _scale.V( 108, 30 ) };
+		button.AddThemeFontSizeOverride( "font_size", _scale.I( 14 ) );
+		button.Pressed += pressed;
+		return button;
+	}
+
+	private PanelContainer Screen()
+	{
+		var screen = new PanelContainer();
+		screen.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen( _scale.Value ) );
+		return screen;
+	}
+
+	private static string Local( string english, string french )
+		=> GameOptions.Language == GameLanguage.French ? french : english;
 }

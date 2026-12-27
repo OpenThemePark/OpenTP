@@ -57,7 +57,7 @@ internal sealed partial class RseParticles : Node3D
         bool intro = key.Contains("/wintro/obstacles/camera");
         var cues = program.Instructions.Where(i =>
             i.Opcode is OpenTP.RseOpcode.EVENT or OpenTP.RseOpcode.EVENT_EXT or OpenTP.RseOpcode.ADDOBJ &&
-            i.Operands.Length >= 3 && i.Operands[0].Value == 2).Select(i =>
+            i.Operands.Length >= 3 && i.Operands[0].Value is 1 or 2).Select(i =>
             (Node:i.Operands[1].Value, Id:i.Operands[2].Value)).Distinct().ToArray();
         if (cues.Length == 0) return null;
         var fx = new RseParticles { Name = "RseParticles" };
@@ -125,7 +125,7 @@ internal sealed partial class RseParticles : Node3D
 
     internal void Cue(int kind,int node,int id,int slot=-1)
     {
-        if(_stopped || kind!=2 || !_points.TryGetValue(node,out var origin) || !ParticleSprite.Valid(id)) return;
+        if(_stopped || kind is not (1 or 2) || !_points.TryGetValue(node,out var origin) || !ParticleSprite.Valid(id)) return;
         if(slot>=0 && _active.Any(x=>x.Slot==slot && x.Fx.Emitting &&
             x.Fx.GetMeta("rse_node").AsInt32()==node && x.Fx.GetMeta("particle_id").AsInt32()==id)) return;
         var emitter=new ParticleSprite { Name=$"Fx_{id}_{node}_{++_serial}",Position=origin };
@@ -137,12 +137,13 @@ internal sealed partial class RseParticles : Node3D
             if(_demolition && _active.Count==0) QueueFree();
         };
         AddChild(emitter);
-        if(_directions.TryGetValue(node,out var local))
+        if(kind==2 && _directions.TryGetValue(node,out var local))
         {
             var axis=(GlobalBasis*local).Normalized();
             emitter.Direction=(Vector3I)(new Vector3(axis.X,axis.Y,-axis.Z)*1024);
         }
-        emitter.Configure(id,_random);
+        // 0065bd10 takes velocity from the PLB. Only 0065b6e0 uses the marker axis.
+        emitter.Configure(id,_random, useDefinitionVelocity: kind==1);
         SetMeta("cue_count",_serial);
     }
 

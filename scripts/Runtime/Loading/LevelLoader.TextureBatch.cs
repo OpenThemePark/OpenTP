@@ -43,7 +43,7 @@ public partial class LevelLoader
 		}
 		var decoded = new TextureData?[jobs.Count];
 		var alphas = new TextureAlpha[jobs.Count];
-		string dir = ProjectSettings.GlobalizePath("user://cache/texture-v1");
+		string dir = ProjectSettings.GlobalizePath("user://cache/texture-v2");
 		try { Directory.CreateDirectory(dir); }
 		catch (Exception e) when (e is IOException or UnauthorizedAccessException) { dir = ""; }
 		return new TextureJobs(jobs, decoded, alphas, dir);

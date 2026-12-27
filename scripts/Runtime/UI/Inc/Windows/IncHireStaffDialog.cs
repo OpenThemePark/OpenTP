@@ -214,7 +214,7 @@ public sealed partial class IncHireStaffDialog : Control
 
 		var money = new GridContainer { Columns = 2 };
 		Panel( side ).AddChild( money );
-		var red = new Color( "e8261c" );
+		var red = UiTheme.Color( "hire_staff/red" );
 		Label Line( string name, Color colour )
 		{
 			var left = Text( 12 );
@@ -237,9 +237,9 @@ public sealed partial class IncHireStaffDialog : Control
 	private PanelContainer Panel( Control parent )
 	{
 		var panel = new PanelContainer();
-		var style = IncWindowSkin.Box( new Color( 0.02f, 0.02f, 0.04f ), _scale.I( 8 ), _scale.I( 8 ) );
-		style.BorderColor = new Color( "14285a" );
-		style.SetBorderWidthAll( _scale.I( 3 ) );
+		var style = IncWindowSkin.Box( UiTheme.Color( "hire_staff/style" ), _scale.I( 8 ), _scale.I( 8 ) );
+		style.BorderColor = UiTheme.Color( "hire_staff/border_color" );
+		style.SetBorderWidthAll( UiTheme.Size( "screen_rim" ) );
 		panel.AddThemeStyleboxOverride( "panel", style );
 		parent.AddChild( panel );
 		return panel;
@@ -249,7 +249,7 @@ public sealed partial class IncHireStaffDialog : Control
 	{
 		var frame = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
 		parent.AddChild( frame );
-		UiViewportHelper.AddFlatBackdrop( frame, UiViewportHelper.FrameColour );
+		UiViewportHelper.AddFlatBackdrop( frame, UiViewportHelper.FrameColour, rim: true );
 
 		var margin = new MarginContainer();
 		margin.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -282,7 +282,7 @@ public sealed partial class IncHireStaffDialog : Control
 		}
 
 		var dark = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-		dark.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = new Color( 0.02f, 0.02f, 0.04f ) } );
+		dark.AddThemeStyleboxOverride( "panel", new StyleBoxFlat { BgColor = UiTheme.Color( "hire_staff/dark_panel" ) } );
 		column.AddChild( dark );
 
 		_tree = new Tree

@@ -102,6 +102,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 	/// <summary>Level that was last successfully loaded.</summary>
 	internal ParkSoundBank? ParkAudio { get; private set; }
 	public string CurrentLevel { get; private set; } = "";
+	internal bool IsWorldPark => OpenTP.GameFolders.TitleOfLevel( CurrentLevel ) == OpenTP.GameTitle.World;
 
 	public IGameClock Clock => _clockModule;
 	public ILevelAnimationService AnimationService => _animationModule;
@@ -244,6 +245,7 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		_reportedMeshErrors.Clear();
 		_reportedMissingTextures.Clear();
 		CurrentLevel = levelName;
+		TrackSaveMode( levelName );
 		ParkAudio = levelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase )
 			? null : new ParkSoundBank( _fs, levelName );
 		GD.Print( $"[LevelLoader] Loading '{levelName}'" );
@@ -487,7 +489,13 @@ public partial class LevelLoader : Node3D, ILevelLoadInstallerHost
 		MergeInto( cache, LoadAllTexturesFromWad( ResolveVfsPath( $"levels/{levelName}/sharetex" ), cache ), overwrite: false );
 		MergeInto( cache, LoadAllTexturesFromWad( ResolveWadPath( $"levels/{levelName}/miscmesh.wad" ) ), overwrite: false );
 		if ( !levelName.Equals( "wIntro", System.StringComparison.OrdinalIgnoreCase ) )
+		{
 			MergeInto( cache, LoadAllTexturesFromWad( terrainBase ), overwrite: true );
+			// PathTextureTable resolves paths directly. Some models borrow path art,
+			// but a path must never replace a same-named model or ground texture.
+			foreach ( var dir in new[] { "pathtex", "spathtex" } )
+				MergeInto( cache, LoadTextureDir( $"{terrainBase}/{dir}", cache ), overwrite: false );
+		}
 		return cache;
 	}
 

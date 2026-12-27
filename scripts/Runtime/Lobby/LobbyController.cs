@@ -54,7 +54,9 @@ public sealed partial class LobbyController : Node
 	private static readonly Vector3 SkyCentre = new( 500, 75, -500 ), SkyBoxSize = new( 400, 50, 400 );
 	private const float ArrivalSeconds = 6f, TravelSeconds = 2.2f, ReturnSeconds = 1.5f;
 	private const float AlignStep = 0.05f;     // 0x93ab38
-	private const float DiveEndRadius = 8f;
+	// The dive fades between these distances from the island's middle: it is black just
+	// before the gate, where the inside of the island would show.
+	private const float FadeStartRadius = 55f, DarkRadius = 28f;
 
 	private readonly LevelLoader _loader;
 	private readonly IReadOnlyList<Island> _islands;
@@ -72,7 +74,6 @@ public sealed partial class LobbyController : Node
 	private CanvasLayer _hud = null!;
 	private Label _name = null!, _keys = null!;
 	private ColorRect _fade = null!, _flash = null!;
-	private TextureButton _enter = null!;
 	private Node3D _floatingKey = null!;
 	private Label3D _floatingCount = null!;
 	private MusicPlayer _music = null!;
@@ -102,6 +103,7 @@ public sealed partial class LobbyController : Node
 	public void Init()
 	{
 		_camera = new Camera3D { Name = "LobbyCamera", Far = 4000f, Fov = _fov, KeepAspect = Camera3D.KeepAspectEnum.Width };
+		_camera.Fov *= 0.85f; // closer on the chosen island than the original
 		AddChild( _camera );
 		BuildHud();
 		_atmosphere = new LobbyAtmosphere( _islands );
@@ -140,7 +142,7 @@ public sealed partial class LobbyController : Node
 	/// <summary>Previous or next island, wrapping, only while orbiting (007a62c0, 007a63e0).</summary>
 	public void Step( int direction )
 	{
-		if ( _state == State.Orbit )
+		if ( _state == State.Orbit && !AskingToLeave )
 		{
 			Select( (_selected + direction + _islands.Count) % _islands.Count );
 			Fly( TravelSeconds, 25f );
@@ -150,6 +152,11 @@ public sealed partial class LobbyController : Node
 	/// <summary>Enter the chosen park if enough keys are owned.</summary>
 	public void Enter()
 	{
+		if ( AskingToLeave )
+		{
+			Leave();
+			return;
+		}
 		if ( _state != State.Orbit )
 			return;
 		if ( LobbyProgress.GoldenKeys < _islands[_selected].Cost )
@@ -170,8 +177,8 @@ public sealed partial class LobbyController : Node
 			return false;
 		if ( _state == State.Orbit )
 		{
-			_state = State.Loading;
-			_loader.CallDeferred( nameof( LevelLoader.Reload ), "menu" );
+			if ( AskingToLeave ) CloseQuestion();
+			else AskToLeave();
 			return true;
 		}
 		if ( _state == State.Dive )
@@ -203,6 +210,7 @@ public sealed partial class LobbyController : Node
 		if ( _islands.Count == 0 )
 			return;
 		_hold.Apply( _loader.GetParent() );
+		_hints.Visible = _state == State.Orbit && !AskingToLeave;
 		_time += delta;
 		var island = _islands[_selected];
 		float ticks = (float)delta * TicksPerSecond;
@@ -230,8 +238,8 @@ public sealed partial class LobbyController : Node
 				_angle = GateAngle( island );
 				_radius *= Mathf.Pow( 1f - 0.07f, ticks );
 				_vertical *= Mathf.Pow( 1f - 0.6f, ticks );
-				fade = Mathf.Clamp( 1f - (_radius - DiveEndRadius) / (_spinRadius - DiveEndRadius), 0f, 1f );
-				if ( _radius < DiveEndRadius )
+				fade = Mathf.Clamp( (FadeStartRadius - _radius) / (FadeStartRadius - DarkRadius), 0f, 1f );
+				if ( _radius < DarkRadius )
 				{
 					_state = State.Loading;
 					_loader.CallDeferred( nameof( LevelLoader.Reload ), island.Park );
@@ -276,7 +284,6 @@ public sealed partial class LobbyController : Node
 
 		_keys.Text = $"{LobbyProgress.GoldenKeys}×";
 		_keys.AddThemeColorOverride( "font_color", flash ? Colors.Red : Colors.White );
-		_enter.Disabled = _state != State.Orbit || LobbyProgress.GoldenKeys < island.Cost;
 	}
 
 	// Camera angle on the gate side. Natively heading + π; with Godot's flipped Z the
@@ -379,6 +386,7 @@ public sealed partial class LobbyController : Node
 		if ( _worldHud != null )
 		{
 			screen.AddChild( _worldHud );
+			BuildHints( screen );
 			return;
 		}
 		// Legacy mixed installs may have lobby.wad but only Inc's ui.wad.
@@ -396,8 +404,8 @@ public sealed partial class LobbyController : Node
 			label.OffsetRight = offsets.End.X; label.OffsetBottom = offsets.End.Y;
 			return label;
 		}
-		_name = Text( 84, new Color( 1f, 0.87f, 0.15f ), Control.LayoutPreset.CenterBottom,
-			new Rect2( -600, -150, 1200, 120 ), HorizontalAlignment.Center );
+		_name = Text( 120, new Color( 1f, 0.87f, 0.15f ), Control.LayoutPreset.CenterBottom,
+			new Rect2( -700, -300, 1400, 170 ), HorizontalAlignment.Center );
 		_keys = Text( 64, Colors.White, Control.LayoutPreset.TopRight, new Rect2( -330, 30, 180, 90 ), HorizontalAlignment.Right );
 
 		var icon = new KeyIcon { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -405,26 +413,7 @@ public sealed partial class LobbyController : Node
 		icon.SetAnchorsPreset( Control.LayoutPreset.TopRight );
 		icon.OffsetLeft = -135; icon.OffsetTop = 30; icon.OffsetRight = -30; icon.OffsetBottom = 120;
 
-		var buttons = new HBoxContainer();
-		buttons.AddThemeConstantOverride( "separation", 14 );
-		screen.AddChild( buttons );
-		buttons.SetAnchorsPreset( Control.LayoutPreset.BottomLeft );
-		buttons.OffsetLeft = 30; buttons.OffsetTop = -140; buttons.OffsetRight = 600; buttons.OffsetBottom = -30;
-
-		TextureButton Button( string stem, string tooltip, Action pressed )
-		{
-			var button = GameUiTextures.CreateTextureButton( stem, new Vector2( 104, 104 ), tooltip );
-			button.FocusMode = Control.FocusModeEnum.None;
-			button.Pressed += pressed;
-			buttons.AddChild( button );
-			return button;
-		}
-		Button( "b_arleft", "Previous park", () => Step( -1 ) );
-		_enter = Button( "b_doorc", "Enter park", Enter );
-		_enter.TextureHover = GameUiTextures.LoadOptional( "b_dooro" ) ?? _enter.TextureNormal;
-		_enter.TextureDisabled = GameUiTextures.LoadOptional( "b_doorg" ) ?? _enter.TextureNormal;
-		Button( "b_arright", "Next park", () => Step( 1 ) );
-		Button( "b_cancel", "Back", () => Cancel() );
+		BuildHints( screen );
 	}
 
 	private sealed partial class KeyIcon : Control

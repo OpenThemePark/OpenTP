@@ -10,7 +10,7 @@ using Godot;
 /// </summary>
 public sealed partial class RideDialog : Control
 {
-	private static readonly Color Label_ = new( "d9e46a" );
+	private static Color Label_ => UiTheme.Color( "ride/label" );
 
 	/// <summary>Opens the park's list of attractions; set by the layer that owns it.</summary>
 	internal static Action? ShowList;
@@ -52,14 +52,19 @@ public sealed partial class RideDialog : Control
 		host.AddChild( layer );
 		dialog.Build();
 		dialog._close = dialog.Hide;
-		UiWindowStack.Push( dialog._close );
-		dialog.VisibilityChanged += () =>
+		SecondScreen.DockDialog( layer, dialog );
+		// Stacked once it has moved: leaving its parent takes a window off the stack.
+		Callable.From( () =>
 		{
-			if ( dialog.Visible ) return;
-			UiWindowStack.Remove( dialog._close );
-			layer.QueueFree();
-		};
-		dialog.Refresh();
+			UiWindowStack.Push( dialog._close );
+			dialog.VisibilityChanged += () =>
+			{
+				if ( dialog.Visible ) return;
+				UiWindowStack.Remove( dialog._close );
+				layer.QueueFree();
+			};
+			dialog.Refresh();
+		} ).CallDeferred();
 	}
 
 	public override void _ExitTree() => UiWindowStack.Remove( _close );
@@ -83,15 +88,13 @@ public sealed partial class RideDialog : Control
 		rows.AddChild( header );
 		var sign = UiText.ObjectSign( _info.Id )?.Replace( '\n', ' ' );
 		header.AddChild( IncWindowSkin.Title( sign ?? _info.Name, 1, 40 ) );
-		header.AddChild( IncWindowSkin.Help( 60 ) );
 		var dismiss = IncWindowSkin.Close( 60, Hide );
 		dismiss.Name = "Done";
 		header.AddChild( dismiss );
 
-		var sheet = IncWindowSkin.Sheet();
-		rows.AddChild( sheet );
 		var body = Column( 14 );
-		sheet.AddChild( body );
+		body.SizeFlagsVertical = SizeFlags.ExpandFill;
+		rows.AddChild( body );
 		var columns = Row( 18 );
 		columns.SizeFlagsVertical = SizeFlags.ExpandFill;
 		body.AddChild( columns );
@@ -187,7 +190,7 @@ public sealed partial class RideDialog : Control
 		Func<int> read, Action<int> write )
 	{
 		var box = new PanelContainer();
-		box.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( 1, 1, 1, 0.14f ), 14, 10 ) );
+		box.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( UiTheme.Color( "ride/box_panel" ), 14, 10 ) );
 		var column = Column( 6 );
 		box.AddChild( column );
 
@@ -195,7 +198,7 @@ public sealed partial class RideDialog : Control
 		if ( redLine > minimum && redLine < maximum )
 		{
 			var line = Row( 0 );
-			foreach ( var (share, colour) in new[] { (redLine - minimum, new Color( "1ec41e" )), (maximum - redLine, new Color( "e02a1a" )) } )
+			foreach ( var (share, colour) in new[] { (redLine - minimum, UiTheme.Color( "ride/color" )), (maximum - redLine, UiTheme.Color( "ride/color_2" )) } )
 				line.AddChild( new ColorRect { Color = colour, CustomMinimumSize = new Vector2( 0, 12 ),
 					SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = share } );
 			column.AddChild( line );
@@ -206,15 +209,15 @@ public sealed partial class RideDialog : Control
 		var slider = new HSlider { Name = name, MinValue = minimum, MaxValue = maximum, Step = 1,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
 			CustomMinimumSize = new Vector2( 0, 40 ), FocusMode = FocusModeEnum.None };
-		controls.AddChild( Step( name + "Less", "−", new Color( "d03428" ), () => slider.Value-- ) );
+		controls.AddChild( Step( name + "Less", "−", UiTheme.Color( "ride/less" ), () => slider.Value-- ) );
 		controls.AddChild( slider );
-		controls.AddChild( Step( name + "More", "+", new Color( "2ea52e" ), () => slider.Value++ ) );
+		controls.AddChild( Step( name + "More", "+", UiTheme.Color( "ride/more" ), () => slider.Value++ ) );
 		slider.ValueChanged += value => write( (int)value );
 
 		var shown = Text( "", 24, Colors.White );
 		shown.HorizontalAlignment = HorizontalAlignment.Center;
 		var screen = new PanelContainer();
-		screen.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( new Color( 0.02f, 0.02f, 0.04f ), 8, 6 ) );
+		screen.AddThemeStyleboxOverride( "panel", IncWindowSkin.Box( UiTheme.Color( "ride/screen_panel" ), 8, 6 ) );
 		screen.AddChild( shown );
 		column.AddChild( screen );
 		_refresh.Add( () =>

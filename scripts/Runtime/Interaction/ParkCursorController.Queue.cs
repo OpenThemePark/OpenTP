@@ -92,6 +92,13 @@ public partial class ParkCursorController
 			OnQueueConnected();
 	}
 
+	private void FinishRideConnection()
+	{
+		var next = _afterConnection;
+		SetTool( TerrainCursorTool.Pointer );
+		ResumeSeries( next );
+	}
+
 	private void LeaveRideConnection() => SetTool( TerrainCursorTool.Pointer );
 
 	// Whatever was built stays; only the mode and the turned view are undone.
@@ -112,7 +119,7 @@ public partial class ParkCursorController
 		if ( _context.Terrain.RideExit( ride ) is not { } exit || !_context.Terrain.IsNormalPath( exit ) ||
 			_context.Terrain.JoinsOtherPath( new[] { exit } ) )
 		{
-			SetTool( TerrainCursorTool.Pointer );
+			FinishRideConnection();
 			return;
 		}
 
@@ -208,14 +215,13 @@ public partial class ParkCursorController
 		// Drawing onto an existing path connects, as does ending up beside one.
 		bool joined = stroke.Any( tile => !_exitTiles.Contains( tile ) && _context.Terrain.IsNormalPath( tile ) );
 		LayPaidPath( stroke );
-		_context.Terrain.TryConnectQueues( stroke );
 		_exitTiles.AddRange( stroke.Skip( 1 ) );
 		HidePreview();
 
 		if ( joined || _context.Terrain.JoinsOtherPath( _exitTiles ) )
 		{
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.ConnectPath );
-			SetTool( TerrainCursorTool.Pointer );
+			FinishRideConnection();
 		}
 		else
 			UiSoundPlayer.Play( UiSoundPlayer.UiSound.LayPath );

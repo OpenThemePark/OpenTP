@@ -12,6 +12,16 @@ func check(ok: bool, what: String):
 	print(("ok   " if ok else "FAIL ") + what)
 	if not ok: failures += 1
 
+func check_gate(loader, blocks: Dictionary):
+	var gate = loader.get_node("features/gates").find_children("*", "MeshInstance3D", true, false)[0]
+	var opening: AABB = gate.global_transform * gate.get_aabb()
+	for tile in ["17,43", "17,51"]:
+		var rail = blocks.get(tile)
+		check(rail != null, "gate rail at " + tile)
+		if rail:
+			var bounds: AABB = rail.global_transform * rail.get_aabb()
+			check(bounds.grow(0.01).intersects(opening), "rail reaches the gate at " + tile)
+
 func start():
 	var scene = load("res://scenes/main.tscn").instantiate()
 	var loader = scene.get_node("LevelLoader")
@@ -27,12 +37,12 @@ func start():
 		if not node.has_meta("dbg_hoarding_variant"): continue
 		pieces += 1
 		var tile: String = node.get_meta("dbg_hoarding_anchor")
-		blocks[tile] = true
+		blocks[tile] = node
 		if str(node.get_meta("dbg_hoarding_variant")).begins_with("ho_end"): ends.append(tile)
 	check(pieces > 50 and blocks.size() == pieces, "one piece per block (%d)" % pieces)
 	# "row,column" from the park's first cell, as level files count; entrance column 48.
-	ends.sort()
-	check(ends == ["17,43", "17,51"], "the only ends frame the gate %s" % str(ends))
+	check(ends.is_empty(), "no disconnected fence ends")
+	check_gate(loader, blocks)
 
 	var id := ""
 	for template in loader.get_node("_placement_templates").get_children():
@@ -95,11 +105,11 @@ func start():
 	for node in loader.find_children("*", "Node3D", true, false):
 		if not node.has_meta("dbg_hoarding_variant"): continue
 		after += 1
-		seen[node.get_meta("dbg_hoarding_anchor")] = true
+		seen[node.get_meta("dbg_hoarding_anchor")] = node
 		if str(node.get_meta("dbg_hoarding_variant")).begins_with("ho_end"): ends.append(node.get_meta("dbg_hoarding_anchor"))
-	ends.sort()
 	check(after > pieces and seen.size() == after, "the fence goes round it (%d then %d pieces)" % [pieces, after])
-	check(ends == ["17,43", "17,51"], "still open at the gate only %s" % str(ends))
+	check(ends.is_empty(), "no disconnected fence ends after buying land")
+	check_gate(loader, seen)
 	for i in 5: await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("user://land_bought.png")

@@ -21,6 +21,7 @@ public partial class GodotRideVM : Node
 	internal ILevelLoadInstallerHost? AnimationHost { get; init; }
 
 	/// <summary>Resource identity and compact poses belonging to this RSE object.</summary>
+	internal bool IsCatalogPreview { get; init; }
 	internal bool IsObstacle { get; init; }
 	internal bool IsCameraPath { get; init; }
 	internal bool IsEntranceGate { get; private set; }
@@ -71,7 +72,7 @@ public partial class GodotRideVM : Node
 			loader.BindRseParticles(CompactAnimationNodes, _particles);
 		_machine.ObjectCue += OnObjectCue;
 		_machine.SoundParameter += OnSoundParameter;
-		if ( AnimationHost is LevelLoader { ParkAudio: { } bank } && GetParent() is Node3D root )
+		if ( !IsCatalogPreview && AnimationHost is LevelLoader { ParkAudio: { } bank } && GetParent() is Node3D root )
 		{
 			var sounds = _sounds = new ParkSoundEmitter { Name = "ParkSounds", Bank = bank };
 			root.AddChild( sounds );
@@ -151,6 +152,7 @@ public partial class GodotRideVM : Node
 
 	public override void _Process( double delta )
 	{
+		if ( IsCatalogPreview && !GameOptions.AnimateMenus ) return;
 		AdvancePresentation( delta );
 		// Once the last shot ends, consume off-camera pose changes in this frame.
 		// A new shot (including the second part of a two-stage obstacle) still plays.

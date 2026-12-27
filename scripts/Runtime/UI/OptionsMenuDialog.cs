@@ -11,8 +11,13 @@ public partial class OptionsMenuDialog : Control
 {
 	private const ulong ConfirmMilliseconds = 15000;
 	// A light sheet under a blue header carrying the tabs, as on a console.
-	private static readonly Color Header = new( "4a9bd4" ), Sheet = new( "e6e7e9" ), Footer = new( "c9cbce" ),
-		Accent = new( "2f7fbd" ), Ink = new( "333a40" ), Pill = new( "ffffff" ), Side = new( "0a3961" );
+	private static Color Header => UiTheme.Color( "settings/header" );
+	private static Color Sheet => UiTheme.Color( "settings/sheet" );
+	private static Color Footer => UiTheme.Color( "settings/footer" );
+	private static Color Accent => UiTheme.Color( "settings/accent" );
+	private static Color Ink => UiTheme.Color( "settings/ink" );
+	private static Color Pill => UiTheme.Color( "settings/pill" );
+	private static Color Side => UiTheme.Color( "settings/side" );
 
 	private Node? _applyRoot;
 	private Action _closeAction = null!, _revertAction = null!;
@@ -31,6 +36,7 @@ public partial class OptionsMenuDialog : Control
 
 	public override void _Ready()
 	{
+		AddToGroup( "options_dialog" );
 		ProcessMode = ProcessModeEnum.Always;
 		MouseFilter = MouseFilterEnum.Stop;
 		SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
@@ -80,6 +86,19 @@ public partial class OptionsMenuDialog : Control
 	private static bool French => GameOptions.Language == GameLanguage.French;
 	private static string T( string english, string french ) => French ? french : english;
 
+	private static void CentreSheet( Control parent, PanelContainer panel )
+	{
+		void Fit()
+		{
+			float scale = Mathf.Min( 1, Mathf.Min( (parent.Size.X - 32) / panel.Size.X, (parent.Size.Y - 32) / panel.Size.Y ) );
+			panel.Scale = Vector2.One * Mathf.Max( 0.1f, scale );
+			panel.Position = (parent.Size - panel.Size * panel.Scale) / 2;
+		}
+		parent.Resized += Fit;
+		panel.Resized += Fit;
+		Fit();
+	}
+
 	// Built afresh on every opening, so it shows the current screens, sizes and language.
 	private void Rebuild()
 	{
@@ -94,13 +113,14 @@ public partial class OptionsMenuDialog : Control
 		_screen = new Control();
 		_screen.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		AddChild( _screen );
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.55f ) };
+		var shade = new ColorRect { Color = UiTheme.Color( "settings/shade_color" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_screen.AddChild( shade );
 
-		var panel = new PanelContainer { Position = new Vector2( 210, 76 ), Size = new Vector2( 1500, 990 ) };
+		var panel = new PanelContainer { Size = new Vector2( 1500, 990 ) };
 		panel.AddThemeStyleboxOverride( "panel", Box( Sheet, 28, 0 ) );
 		_screen.AddChild( panel );
+		CentreSheet( _screen, panel );
 		var split = new VBoxContainer();
 		split.AddThemeConstantOverride( "separation", 0 );
 		panel.AddChild( split );
@@ -151,7 +171,11 @@ public partial class OptionsMenuDialog : Control
 		Page( categories, holder, "camera", T( "Camera", "Caméra" ), CameraRows );
 		Page( categories, holder, "game", T( "Game", "Jeu" ), Game );
 		Page( categories, holder, "language", T( "Language", "Langue" ), LanguageRows );
-		Page( categories, holder, "keyboard", T( "Keyboard", "Clavier" ), Keyboard );
+		// A handheld has its buttons, not a keyboard.
+		if ( OS.HasFeature( "android" ) )
+			Page( categories, holder, "controller", T( "Controller", "Manette" ), Controller );
+		else
+			Page( categories, holder, "keyboard", T( "Keyboard", "Clavier" ), Keyboard );
 		Select( _page );
 		Refresh();
 	}
@@ -210,7 +234,7 @@ public partial class OptionsMenuDialog : Control
 	private static Button Action( string name, string text, string prompt, Action pressed )
 	{
 		var button = Push( name, text, pressed, Pill );
-		button.Icon = GD.Load<Texture2D>( $"res://content/input/ps_{prompt}.png" );
+		button.Icon = GD.Load<Texture2D>( GameOptions.PadIcon( prompt ) );
 		button.AddThemeConstantOverride( "icon_max_width", 44 );
 		foreach ( var state in new[] { "font_color", "font_hover_color", "font_pressed_color" } )
 			button.AddThemeColorOverride( state, Accent );
@@ -233,7 +257,7 @@ public partial class OptionsMenuDialog : Control
 		public void Chosen( bool chosen )
 		{
 			_chosen = chosen;
-			var box = OptionsMenuDialog.Box( chosen ? Sheet : new Color( 0, 0, 0, 0.18f ), 0, 0 );
+			var box = OptionsMenuDialog.Box( chosen ? Sheet : UiTheme.Color( "settings/box" ), 0, 0 );
 			box.CornerRadiusTopLeft = box.CornerRadiusTopRight = 14;
 			foreach ( var state in new[] { "normal", "hover", "pressed", "focus" } )
 				AddThemeStyleboxOverride( state, box );
@@ -279,6 +303,10 @@ public partial class OptionsMenuDialog : Control
 					Line( 0, -19, 0, 19, 3 );
 					DrawArc( c + new Vector2( -14, 0 ), 24, -0.9f, 0.9f, 20, ink, 3, true );
 					DrawArc( c + new Vector2( 14, 0 ), 24, Mathf.Pi - 0.9f, Mathf.Pi + 0.9f, 20, ink, 3, true );
+					break;
+				case "controller": // The four face buttons.
+					foreach ( var (x, y) in new[] { (0, -15), (15, 0), (0, 15), (-15, 0) } )
+						DrawCircle( c + new Vector2( x, y ), 6, ink );
 					break;
 				default: // A keyboard.
 					Frame( -24, -14, 48, 28 );
@@ -362,6 +390,15 @@ public partial class OptionsMenuDialog : Control
 				_ => T( "Bilinear", "Bilinéaire" ),
 			}, GameOptions.Upscaler, UpscaleFilter.Bilinear, value => GameOptions.Upscaler = value,
 			() => scale() > 100 ? T( "Supersampling", "Suréchantillonnage" ) : null );
+		Choice( "second_screen", T( "Second screen", "Second écran" ),
+			T( "Map, tools and menus go to the lower screen. The preview shows it in a corner.",
+				"Carte, outils et menus passent sur l'écran du bas. L'aperçu l'affiche dans un coin." ),
+			Enum.GetValues<SecondScreenMode>(), value => value switch
+			{
+				SecondScreenMode.Off => T( "Single screen", "Un seul écran" ),
+				SecondScreenMode.Preview => T( "Preview", "Aperçu" ),
+				_ => T( "Automatic", "Automatique" ),
+			}, GameOptions.SecondScreen, SecondScreenMode.Auto, value => GameOptions.SecondScreen = value );
 		Choice( "msaa", T( "Anti-aliasing (MSAA)", "Anticrénelage (MSAA)" ),
 			T( "Smooths the edges of models.", "Lisse les contours des modèles." ),
 			new[] { 0, 2, 4, 8 }, value => value == 0 ? T( "Off", "Désactivé" ) : $"{value}×",
@@ -407,7 +444,7 @@ public partial class OptionsMenuDialog : Control
 		Section( T( "Camera", "Caméra" ) );
 		Choice( "rotation", T( "Rotation", "Rotation" ), "", Enum.GetValues<CameraRotationMode>(),
 			value => value == CameraRotationMode.Smooth ? T( "Smooth", "Fluide" ) : T( "90° steps", "Par pas de 90°" ),
-			GameOptions.RotationMode, CameraRotationMode.Smooth, value => GameOptions.RotationMode = value );
+			GameOptions.RotationMode, CameraRotationMode.Step90Degrees, value => GameOptions.RotationMode = value );
 		Choice( "scrolling", T( "Scrolling", "Défilement" ), "", Enum.GetValues<CameraScrollingMode>(), value => value switch
 			{
 				CameraScrollingMode.RightMouseButton => T( "Right mouse button", "Bouton droit" ),
@@ -427,7 +464,7 @@ public partial class OptionsMenuDialog : Control
 		Toggle( "tooltips", T( "Tooltips", "Info-bulles" ), "", GameOptions.Tooltips, true, value => GameOptions.Tooltips = value );
 		Toggle( "confirmations", T( "Confirmations", "Confirmations" ), "", GameOptions.Confirmations, true, value => GameOptions.Confirmations = value );
 		Choice( "radial_mouse_menu", T( "Right-click menu", "Menu du clic droit" ),
-			T( "Triangle always opens the radial menu.", "Triangle ouvre toujours le menu radial." ),
+			T( "Hold Triangle for the radial menu in the park.", "Maintenir Triangle pour le menu radial dans le parc." ),
 			new[] { false, true }, radial => radial ? "Radial" : T( "Classic", "Classique" ),
 			GameOptions.RadialMouseMenu, false, value => GameOptions.RadialMouseMenu = value );
 		Toggle( "animate_menus", T( "Animated menus", "Menus animés" ), "", GameOptions.AnimateMenus, true, value => GameOptions.AnimateMenus = value );
@@ -461,6 +498,39 @@ public partial class OptionsMenuDialog : Control
 		Section( T( "Current bindings", "Touches actuelles" ) );
 		foreach ( var binding in GameOptions.KeyboardBindings )
 			Row( binding.Key, "" ).AddChild( Value( binding.Value ) );
+		Controller();
+	}
+
+	private void Controller()
+	{
+		Section( T( "Controller", "Manette" ) );
+		Choice( "pad_type", T( "Button type", "Type de boutons" ),
+			T( "Pictures shown for the buttons.", "Images affichées pour les boutons." ),
+			Enum.GetValues<PadType>(), value => value switch
+			{
+				PadType.Xbox => "Type 2 — Xbox (A B X Y)",
+				PadType.Nintendo => "Type 3 — Nintendo (B A Y X)",
+				_ => "Type 1 — PlayStation (✕ ○ □ △)",
+			}, GameOptions.PadType, PadType.PlayStation, value => GameOptions.PadType = value );
+		Toggle( "pad_swap_xy", T( "Swap the left and top buttons", "Inverser les boutons gauche et haut" ),
+			T( "If the toolbar and duplicate buttons are the wrong way round.", "Si la barre et la duplication sont inversées." ),
+			GameOptions.PadSwapXY, false, value => GameOptions.PadSwapXY = value );
+		Toggle( "pad_swap_ab", T( "Swap the bottom and right buttons", "Inverser les boutons bas et droit" ),
+			T( "If confirm and cancel are the wrong way round.", "Si valider et annuler sont inversés." ),
+			GameOptions.PadSwapAB, false, value => GameOptions.PadSwapAB = value );
+		Section( T( "Controls", "Commandes" ) );
+		foreach ( var (action, button) in new[]
+		{
+			(T( "Confirm / place", "Valider / poser" ), GameOptions.PadName( "cross" )),
+			(T( "Cancel / back", "Annuler / retour" ), GameOptions.PadName( "circle" )),
+			(T( "Duplicate / repeat", "Dupliquer / série" ), GameOptions.PadName( "square" )),
+			(T( "Toolbar (hold: radial menu)", "Barre (maintenir : menu radial)" ), GameOptions.PadName( "triangle" )),
+			(T( "Rotate object (hold: cancel)", "Pivoter l'objet (maintenir : annuler)" ), GameOptions.PadName( "circle" )),
+			(T( "Turn view / tabs", "Tourner la vue / onglets" ), "L1 / R1"),
+			(T( "Park map", "Carte du parc" ), "Select"),
+			(T( "Pause menu", "Menu pause" ), "Start"),
+		} )
+			Row( action, "" ).AddChild( Value( button ) );
 	}
 
 	private void Section( string title )
@@ -484,7 +554,7 @@ public partial class OptionsMenuDialog : Control
 
 		var pill = new PanelContainer { CustomMinimumSize = new Vector2( 620, 0 ) };
 		var box = Box( Pill, 14, 4 );
-		box.ShadowColor = new Color( "9fb8cc" );
+		box.ShadowColor = UiTheme.Color( "settings/shadow_color" );
 		box.ShadowSize = 2;
 		box.ShadowOffset = new Vector2( 0, 2 );
 		pill.AddThemeStyleboxOverride( "panel", box );
@@ -623,26 +693,27 @@ public partial class OptionsMenuDialog : Control
 		_confirm = new Control();
 		_confirm.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_screen!.AddChild( _confirm );
-		var shade = new ColorRect { Color = new Color( 0, 0, 0, 0.6f ) };
+		var shade = new ColorRect { Color = UiTheme.Color( "settings/shade_color_2" ) };
 		shade.SetAnchorsAndOffsetsPreset( LayoutPreset.FullRect );
 		_confirm.AddChild( shade );
-		var panel = new PanelContainer { Position = new Vector2( 560, 390 ), Size = new Vector2( 800, 300 ) };
+		var panel = new PanelContainer { Size = new Vector2( 800, 300 ) };
 		panel.AddThemeStyleboxOverride( "panel", Box( Side, 20, 34 ) );
 		_confirm.AddChild( panel );
+		CentreSheet( _confirm, panel );
 		var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
 		column.AddThemeConstantOverride( "separation", 26 );
 		panel.AddChild( column );
 		var question = Text( T( "Keep these display settings?", "Garder ces réglages d'affichage ?" ), 36, Colors.White );
 		question.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild( question );
-		_countdown = Text( "", 24, new Color( 1, 1, 1, 0.75f ) );
+		_countdown = Text( "", 24, UiTheme.Color( "settings/countdown" ) );
 		_countdown.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild( _countdown );
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
 		buttons.AddThemeConstantOverride( "separation", 24 );
 		column.AddChild( buttons );
 		buttons.AddChild( Push( "revert", T( "Revert", "Annuler" ), Revert ) );
-		buttons.AddChild( Push( "keep", T( "Keep", "Garder" ), Keep, new Color( "1c7c4a" ) ) );
+		buttons.AddChild( Push( "keep", T( "Keep", "Garder" ), Keep, UiTheme.Color( "settings/garder" ) ) );
 		_deadline = Time.GetTicksMsec() + ConfirmMilliseconds;
 		UiWindowStack.Push( _revertAction );
 	}

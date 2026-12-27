@@ -15,9 +15,18 @@ related:
 
 # Game Screen Cinematics And ATM
 
-## Attract Tour Mode (ATM) — Screen Slots 10–12
+## ATM — Screen Slots 10–12
 
-The ATM system is an idle/attract camera animation that automatically tours attractions.
+The ATM code also drives the campaign’s three-dimensional park selector, with a second presentation mode selected by the byte at `+0x2e`.
+
+### Campaign atlas
+
+- `00521c90` constructs the atlas controls. The left and right handlers at `00521368` and `005213a1` call the wrapped theme steppers `005be9d0` and `005bea60`. `0093dc4c` contains the view headings `0, 2.093, 4.186` radians for Science, Water and Arabian. The theme handed to the park loader uses the native order Arabian 0, Science 1, Water 2 (`005beca0`, `005be11b`).
+- `005bd570` reads `Mask.msk` as 320 × 240 16-bit cells. `005bd4a0` picks one of five positions for the facing park. The native slot ranges are Arabian 0–4, Water 5–9 and Science 10–14. The bit-selection jump tables at `005bd374`, `005bd388` and `005bd39c` correspond to the numbered `an`, `iw` and `ns` mesh roots of `atm.MD2`.
+- `0074be9c` clears the fifteen 32-bit entries at campaign state `+0x1078`; `0074beaf` opens slot 14. `0074c206` maps the incremented mission number through `009e907c` and opens the returned nonnegative slot: `[-1,13,10,8,7,1,2,0,-1,12,11,-1,6,5,9,-1,4,3,-1]`. `005bd607–005bd685` uses those entries when tinting unavailable pieces. `005bf017` selects the open/closed text (UITEXT 494/495), and `005be04e` requires value 1 before it begins the dive.
+- `005bf09d–005bf0ef` copies five words from a runtime table at `00a03394 + 20*slot` into the ATM camera state. `005be144–005be154` calls the park-load path `006a26b0` when the selected theme differs from the current one. The table’s runtime initializer and exact landing coordinates remain unverified.
+
+OpenTP uses the same slot order and unlock table. Its map ray-tests the supplied `atm.MD2` geometry instead of the native screen-space mask and displays it with the local `atmdesk.MD2` in the park UI. It focuses on the restored mission region when available, or the park entrance. On departure it writes an atomic checkpoint with the existing park snapshot format.
 
 ### Flow
 

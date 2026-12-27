@@ -52,7 +52,18 @@ public partial class LevelLoader
 		var meshes = gate!.FindChildren( "*", nameof(MeshInstance3D), true, false ).OfType<MeshInstance3D>().ToList();
 		if ( meshes.Count == 0 )
 			return true;
-		var from = camera.GlobalPosition;
+		// Frame the emergence at ground level. The closed mesh is buried and its
+		// animated bounds rise past the final pose before settling.
+		var box = meshes.Select( mesh => mesh.GlobalTransform * mesh.GetAabb() )
+			.Aggregate( ( all, next ) => all.Merge( next ) );
+		var centre = box.GetCenter();
+		float ground = TryGetTerrainHeightAtWorldXZ( centre.X, centre.Z, out float terrainY )
+			? terrainY : gate.GlobalPosition.Y;
+		centre.Y = ground + box.Size.Y * 0.65f;
+		float size = Mathf.Clamp( box.Size.Length(), 20, 60 );
+		var back = camera.GlobalPosition - centre;
+		back.Y = 0;
+		back = back.LengthSquared() > 1 ? back.Normalized() : Vector3.Back;
 
 		var mode = camera.ProcessMode;
 		camera.ProcessMode = ProcessModeEnum.Disabled;
@@ -63,33 +74,14 @@ public partial class LevelLoader
 		_gateCamera = new Camera3D { Name = "ClipCamera", Fov = 55, Near = camera.Near, Far = camera.Far };
 		CinematicView.Apply( _gateCamera, GetParent() );
 		AddChild( _gateCamera );
+		// Leave room for the sign’s overshoot while holding the same viewing angle.
+		_gateCamera.LookAtFromPosition( centre + (back + Vector3.Up * 0.5f) * (size * 1.7f), centre );
 		_gateCamera.MakeCurrent();
 		PlayCinematicStatic();
 
 		var shot = _gateCamera;
-		// The clip raises the gate out of the ground, so the shot follows it.
-		void Follow()
+		GetTree().CreateTimer( GateShotSeconds, processAlways: false ).Timeout += () =>
 		{
-			var boxes = meshes.Where( mesh => IsInstanceValid( mesh ) )
-				.Select( mesh => mesh.GlobalTransform * mesh.GetAabb() ).ToList();
-			if ( boxes.Count == 0 || !IsInstanceValid( shot ) )
-				return;
-			var box = boxes.Aggregate( ( all, next ) => all.Merge( next ) );
-			var centre = box.GetCenter();
-			var size = Mathf.Clamp( box.Size.Length(), 20, 60 );
-			var back = from - centre;
-			back.Y = 0;
-			back = back.LengthSquared() > 1 ? back.Normalized() : Vector3.Back;
-			shot.LookAtFromPosition( centre + back * size * 1.4f + Vector3.Up * size * 0.7f, centre );
-		}
-
-		Follow();
-		var tree = GetTree();
-		System.Action follow = Follow;
-		tree.ProcessFrame += follow;
-		tree.CreateTimer( GateShotSeconds, processAlways: false ).Timeout += () =>
-		{
-			tree.ProcessFrame -= follow;
 			foreach ( var layer in layers )
 				if ( IsInstanceValid( layer ) )
 					layer.Show();

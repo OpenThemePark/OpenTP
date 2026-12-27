@@ -148,6 +148,9 @@ public sealed partial class ParkMissions : Node
 
 	public override void _Process( double delta )
 	{
+		if ( _loader.IsWorldPark )
+			return;
+
 		if ( _campaign != _campaigns )
 			Read();
 		// A park just entered is left a moment before anyone speaks.
@@ -268,6 +271,40 @@ public sealed partial class ParkMissions : Node
 	/// <summary>Whether the objective is met and waits for the player's Proceed.</summary>
 	public bool AwaitingStart => !Completed && Here &&
 		(ForceReady || MissionRules.Complete( Requirements() ));
+
+	internal static string OperationName( int number )
+	{
+		var name = UiText.Personnel( "OPERATION", number );
+		return name.Length == 0 ? $"Mission {number + 1}" : name;
+	}
+
+	internal string? ObstacleOperation( int objectId )
+	{
+		if ( objectId <= 0 || _loader.IsWorldPark )
+			return null;
+
+		if ( Mission is { } current && IsObstacleOf( current, objectId ) )
+			return OperationName( Number );
+
+		for ( int i = 0; i < Count; i++ )
+			if ( i != Number && SamLoader.LoadMission( $"missions/miss{i:00}.sam" ) is { } mission && IsObstacleOf( mission, objectId ) )
+				return OperationName( i );
+
+		return null;
+	}
+
+	private bool IsObstacleOf( TpiMissionInfo mission, int objectId )
+		=> Opens( mission ) == objectId && ParkOf( mission ).Equals( _loader.CurrentLevel, StringComparison.OrdinalIgnoreCase );
+
+	internal bool CanResolveObstacle( int objectId )
+		=> objectId > 0 && !_loader.IsWorldPark && !_loader.CinematicPlaying && !_loader.ObstaclePresenting( objectId ) &&
+			Mission is { } mission && IsObstacleOf( mission, objectId ) && AwaitingStart;
+
+	internal void ResolveObstacle( int objectId )
+	{
+		if ( CanResolveObstacle( objectId ) )
+			Complete();
+	}
 
 	/// <summary>The employees filling an ability an obstacle asks for; they are assigned on their own.</summary>
 	public IEnumerable<string> Assigned( MissionRequirement need )

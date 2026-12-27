@@ -137,7 +137,10 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 
 		var head = Row( 16 );
 		_card.AddChild( head );
-		head.AddChild( new TextureRect
+		var portrait = new PanelContainer();
+		portrait.AddThemeStyleboxOverride( "panel", IncWindowSkin.Screen() );
+		head.AddChild( portrait );
+		portrait.AddChild( new TextureRect
 		{
 			Texture = staff.SpritePath( member.Role, member.SpriteVariant ) is { } sprite ? TpiLoader.LoadTpcFrame( sprite ) : null,
 			CustomMinimumSize = new Vector2( 110, 120 ),
@@ -197,7 +200,8 @@ internal sealed partial class IncStaffDialog : IncParkWindow
 			Close();
 			LookAt( where );
 		}, S( 610 ) ) );
-		buttons.AddChild( IconButton( "Train", "b_train.MD2", "T", () => { Close(); Train?.Invoke( member ); }, S( 606 ) ) );
+		if ( !Level.IsWorldPark )
+			buttons.AddChild( IconButton( "Train", "b_train.MD2", "T", () => { Close(); Train?.Invoke( member ); }, S( 606 ) ) );
 		buttons.AddChild( IconButton( "Fire", "b_fire.MD2", "✘", () => Confirm( UiText.Flow( UiText.Get( 914 ) ), () =>
 		{
 			staff.Fire( member.EntityId );

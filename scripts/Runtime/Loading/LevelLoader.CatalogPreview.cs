@@ -5,19 +5,47 @@ using System.Linq;
 
 public partial class LevelLoader
 {
+	private readonly Dictionary<string, OpenTP.RseFile> _previewScripts = new( System.StringComparer.OrdinalIgnoreCase );
+	private ShaderMaterial? _previewGroundMaterial;
 	private const string PreviewBoundsPosMeta = "catalog_preview_bounds_pos";
 	private const string PreviewBoundsSizeMeta = "catalog_preview_bounds_size";
 
 	public Node3D BuildCatalogPreviewNode( string subDir, string wadName )
+		=> CreateCatalogPreview( subDir, wadName, includeGround: true );
+
+	internal Node3D CreateCatalogPreview( string subDir, string wadName, bool includeGround )
 	{
 		var timer = Stopwatch.StartNew();
 		var definition = ResolveCatalogDefinition( subDir, wadName );
 		var previewNode = definition != null
 			? InstantiateCatalogPreviewTemplate( definition ) ?? new Node3D { Name = $"{wadName}_preview_missing" }
 			: new Node3D { Name = $"{wadName}_preview_missing" };
+		if ( includeGround && _previewGroundMaterial != null && TryGetCachedPreviewBounds( previewNode, out var bounds ) )
+			AddPreviewGround( previewNode, bounds, _previewGroundMaterial );
 		timer.Stop();
 		GD.Print( $"[LevelLoader] catalog/{subDir}/{wadName}: preview instanced in {timer.ElapsedMilliseconds} ms" );
 		return previewNode;
+	}
+
+	// Attach only to the displayed clone, after measuring the model. The extra
+	// ground must not affect camera framing, placement or animation bindings.
+	private static void AddPreviewGround( Node3D root, Aabb bounds, ShaderMaterial material )
+	{
+		float tile = TileGrid.TileWorldSize;
+		float u = Mathf.Ceil( bounds.Size.X / tile - 0.001f ) + 1;
+		float v = Mathf.Ceil( bounds.Size.Z / tile - 0.001f ) + 1;
+		float x = u * tile / 2, z = v * tile / 2;
+		var mesh = new ArrayMesh();
+		mesh.AddSurfaceFromArrays( Mesh.PrimitiveType.Triangles, BuildSurfaceArrays(
+			[new(-x, 0, -z), new(x, 0, -z), new(x, 0, z), new(-x, 0, z)],
+			[new(0, v), new(u, v), new(u, 0), Vector2.Zero],
+			[Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up], [0, 1, 2, 0, 2, 3] ) );
+		var center = bounds.GetCenter();
+		root.AddChild( new MeshInstance3D
+		{
+			Name = "PreviewGround", Mesh = mesh, MaterialOverride = material,
+			Position = new Vector3( center.X, bounds.Position.Y + FloorTerrainClearanceY, center.Z ),
+		} );
 	}
 
 	private void WarmCatalogPreviewCache( LoadingScreen loading )
@@ -43,6 +71,8 @@ public partial class LevelLoader
 
 	private void ClearCatalogPreviewCache()
 	{
+		_previewScripts.Clear();
+		_previewGroundMaterial = null;
 		_catalogPreviewGeneration++;
 		_catalogPreviewPreparations.Clear();
 		_catalogPreviewTemplateByObjectId.Clear();
@@ -78,7 +108,22 @@ public partial class LevelLoader
 				return null;
 		}
 
+		int firstClip = _compactTerrainAnimations.Count;
 		var clone = InstantiateTemplateClone( template, cloneAnimations: true );
+		// Run only the displayed copy. Its private script starts at the built pose
+		// and chooses the idle clips and effects without a park sound emitter.
+		if ( clone != null && _previewScripts.TryGetValue( definition.Id, out var script ) )
+		{
+			var clips = ((ILevelLoadInstallerHost)this).GetCompactAnimationMetadataNodes(
+				firstClip, _compactTerrainAnimations.Count - firstClip );
+			// The VM adds sibling emitters on startup, after the parent has entered the tree.
+			clone.Ready += () => clone.AddChild( new GodotRideVM
+			{
+				Name = "PreviewScript", IsCatalogPreview = true, RseData = script, AnimationHost = this,
+				CompactAnimationResourcePath = $"{ResolveCategoryDir( definition.SubDir )}/{definition.WadName}",
+				CompactAnimationNodes = clips,
+			} );
+		}
 		if (clone != null) ApplyCatalogSign(clone, definition);
 		return clone;
 	}
@@ -91,6 +136,8 @@ public partial class LevelLoader
 			return;
 		}
 
+		// QueueFree runs at frame end. Stop the script before unregistering its clips.
+		previewRoot.ProcessMode = ProcessModeEnum.Disabled;
 		_compactTerrainAnimations.RemoveAll( anim =>
 			IsInvalidAnimationStateNode( anim.Instance ) ||
 			IsInvalidAnimationStateNode( anim.MetadataNode ) ||
@@ -177,6 +224,13 @@ public partial class LevelLoader
 		foreach ( var kv in wadOwnTex )
 			localTex[kv.Key] = kv.Value;
 
+		if ( definition.Category is ObjectCategory.Shop or ObjectCategory.Sideshow )
+		{
+			var path = ResolveCaseInsensitiveCompanionPath( definition.WadPath, $"{definition.WadName}.RSE" );
+			if ( TryLoadRseFile( path, definition.WadName ) is { } script )
+				_previewScripts[definition.Id] = script;
+		}
+
 		string[]? explicitMeshList = null;
 		if ( string.Equals( definition.SubDir, "rides", System.StringComparison.OrdinalIgnoreCase ) )
 			explicitMeshList = TryGetRidePreviewMeshList( definition.WadPath, definition.WadName );
@@ -186,6 +240,7 @@ public partial class LevelLoader
 			localTex,
 			root,
 			$"catalog/{definition.Id}",
+			rseControlled: _previewScripts.ContainsKey( definition.Id ),
 			autoPlayCompactAnimations: true,
 			firstOnly: false,
 			texAnimEnabled: true,

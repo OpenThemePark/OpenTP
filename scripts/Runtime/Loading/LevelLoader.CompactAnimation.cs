@@ -338,6 +338,11 @@ public partial class LevelLoader
 			Translations = new CompactTranslations( spawned.Hierarchy, anim.PositionTracks, authoredPose ),
 			RouteTracks = BindRouteTracks( spawned, anim ),
 			VisibilityTracks = BindVisibilityTracks( spawned, anim, System.IO.Path.GetFileName( fileName ) ),
+			// The advisor's costume pieces are enabled by its cue, after the clip hid them.
+			ClipHidden = BindNodes( spawned, anim.HiddenNodes.Where( node =>
+				spawned.Instance.GetParent()?.HasMeta( "advisor_dialogue" ) != true ||
+				node >= spawned.Hierarchy.Count || !AdvisorDialogue.Worn( spawned.Hierarchy[node].Name ) ) ),
+			ClipTargets = BindNodes( spawned, anim.TargetNodes ),
 			Instance = spawned.Instance,
 			Mesh = spawned.Mesh,
 			Surfaces = spawned.Surfaces,

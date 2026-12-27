@@ -95,10 +95,10 @@ public partial class IncObjectiveTracker : PanelContainer
 		for ( int i = 0; !folded && i < words.Count; i++ )
 			Line( requirements[i].Target > 1 ? $"{words[i].Label} : {words[i].State}" : words[i].Label, requirements[i].Met );
 		if ( !folded && research is { } percent )
-			Line( $"{(GameOptions.Language == GameLanguage.French ? "Recherche" : "Research")} : {percent} %", false, new Color( "7fc4ff" ) );
+			Line( $"{(GameOptions.Language == GameLanguage.French ? "Recherche" : "Research")} : {percent} %", false, UiTheme.Color( "objective_tracker/research" ) );
 		if ( !folded && _missions.AwaitingStart )
 			Line( GameOptions.Language == GameLanguage.French ? "Tout est prêt : menu Parc, Objectifs."
-				: "All set: Park menu, Objectives.", false, new Color( "ffe56b" ) );
+				: "All set: Park menu, Objectives.", false, UiTheme.Color( "objective_tracker/color" ) );
 		ResetSize();
 	}
 
@@ -109,14 +109,14 @@ public partial class IncObjectiveTracker : PanelContainer
 			AutowrapMode = TextServer.AutowrapMode.WordSmart };
 		label.Text = done ? $"[s]{text}[/s]" : text;
 		label.AddThemeFontSizeOverride( "normal_font_size", 19 );
-		label.AddThemeColorOverride( "default_color", done ? new Color( 0.62f, 0.66f, 0.72f ) : colour ?? Colors.White );
+		label.AddThemeColorOverride( "default_color", done ? UiTheme.Color( "objective_tracker/label_default_color" ) : colour ?? Colors.White );
 		Outline( label );
 		_lines.AddChild( label );
 	}
 
 	private static void Outline( Control words )
 	{
-		words.AddThemeColorOverride( "font_outline_color", new Color( 0, 0, 0, 0.85f ) );
+		words.AddThemeColorOverride( "font_outline_color", UiTheme.Color( "objective_tracker/words_font_outline_color" ) );
 		words.AddThemeConstantOverride( "outline_size", 6 );
 	}
 }
